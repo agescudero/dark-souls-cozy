@@ -1,0 +1,23 @@
+# Godot
+juego/.godot/
+juego/export/
+juego/builds/
+
+# Blender
+*.blend1
+*.blend2
+
+# Fotogramas intermedios de las vistas previas (se regeneran)
+arte/previews/**/fotogramas/
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Herramientas portátiles (Godot, etc.): no se versionan
+herramientas/
