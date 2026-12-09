@@ -267,11 +267,11 @@ nombres exactos de los archivos en `juego/arte/<personaje>/`.
   verde.
 - [x] **CA5** — `tejido.png` se repite sin costuras: los bordes opuestos coinciden dentro de una tolerancia. · *Cómo se
   comprueba:* prueba unitaria (se rompe desplazando medio hilo el patrón).
-- [ ] **CA6** — De cerca, la piel se ve como madera barnizada con vetas suaves de su especie, y los rasgos de la cara se
+- [x] **CA6** — De cerca, la piel se ve como madera barnizada con vetas suaves de su especie, y los rasgos de la cara se
   leen igual de bien que antes. · *Cómo se comprueba:* capturas antes/después de cerca. Lo valida Álvaro.
-- [ ] **CA7** — Con los zooms normal y lejos no hay parpadeo ni moiré en la veta ni en la trama, y los esqueletos de boj
+- [x] **CA7** — Con los zooms normal y lejos no hay parpadeo ni moiré en la veta ni en la trama, y los esqueletos de boj
   se leen contra el escenario. · *Cómo se comprueba:* GIF en movimiento y capturas. Lo valida Álvaro.
-- [ ] **CA8** — En la cinemática desaturada del tutorial la madera se ve bien. · *Cómo se comprueba:* captura de
+- [x] **CA8** — En la cinemática desaturada del tutorial la madera se ve bien. · *Cómo se comprueba:* captura de
   `tutorial_ruinas`. Lo valida Álvaro.
 - [x] **CA9** — `pruebas.bat` en verde, sin `ERROR` de Godot ni fugas. · *Cómo se comprueba:* `pruebas.bat`.
 - [x] **CA10** — La biblia de arte, los docs de los personajes y `CLAUDE.md` describen la madera, el barniz y el tejido.
@@ -327,3 +327,4 @@ nombres exactos de los archivos en `juego/arte/<personaje>/`.
   - el GIF se sustituye por una hoja de fotogramas seguidos, porque no hay Python;
   - en `main` hay que reimportar los `.glb` a mano una vez: cambiar el script de importación no los reimporta, y tocar
     los `.import` dejaría cambios sueltos en `main`.
+- 2026-12-09 — Álvaro valida CA6–CA8 jugando (madera de cerca, sin parpadeo de lejos, cinemática desaturada). Tarea cerrada.
