@@ -40,7 +40,9 @@ La arquitectura que sí encaja es la propia de Godot. Equivalencias con Spring:
 - **Entre hermanos:** señales, o un *contrato* común. Ejemplo: cualquier golpeable implementa
   `recibir_golpe(golpe)`.
 - **Servicios globales:** autoloads (`Sonidos.reproducir(...)`) o grupos (`get_first_node_in_group(&"camara")`)
-  con tipo y con comprobación de nulo.
+  con tipo y con comprobación de nulo. El nivel activo está en el grupo `mapa` (se apunta en `_enter_tree`, antes de
+  cualquier `_ready`) y responde `zona_en(p)`: así los personajes saben su zona en la demo (`Nivel`) y en el tutorial
+  (`NivelTutorial`) sin conocer el nivel (`Personaje.zona_en`).
 - **Excepción aceptada:** el Jugador espera el fundido a negro de la Interfaz para reaparecer
   (`Interfaz.fundido`). Es la única llamada «hacia un lado» y está documentada en el código.
 

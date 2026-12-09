@@ -82,7 +82,7 @@ tutorial.tscn
 │  ├─ Limites       paredes invisibles justo en el borde de lo transitable («marching squares»; paran por las dos caras)
 │  ├─ Puente, Arroyo, Rocas, Objetos (cajas de greybox), ArbolHueco
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
-│  ├─ Marcadores    Marker3D B01…B15 (los beats del mapa), CP1, CP2 e Inicio
+│  ├─ Marcadores    Marker3D B01…B15 (los beats del mapa) e Inicio; CP1 y CP2 son Checkpoint
 │  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ ⑦ (despertar, armas del suelo, salida, pergamino)
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
 │  └─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, lección, fin)
@@ -106,6 +106,13 @@ tutorial.tscn
   con la pausa); sus tiempos son `@export`. La cámara se desplaza con `CamaraIso.enfocar()` / `volver_al_jugador()`;
   barras de cine y desaturado, en el componente `Cine` de la interfaz. **La escala de tiempo solo la cambia `Efectos`**
   (`poner_escala`, `camara_lenta`, `parada`): la parada de impacto vuelve a la cámara lenta vigente, no a 1.
+- **Checkpoints y muerte:** al pasar por CP1 (entrada del claro) o CP2 (pie de la rampa de las ruinas), un `Checkpoint`
+  (`scripts/escenario/checkpoint.gd`) guarda en `EstadoJuego` dónde reaparecer, solo para esa escena y sin volver a uno
+  anterior. Al morir, el caballero reaparece en él (`Jugador._reaparecer`, señal `reaparecio`); con la pantalla aún en
+  negro, `NivelTutorial` devuelve a su puesto, con la vida llena, a los enemigos que siguen en pie en la zona donde cayó.
+  Los muertos siguen muertos y las llamitas, donde cayeron. En las ruinas, tras la cinemática, B espera en su puesto
+  hasta tener al caballero a 6 m. Las **zonas** de enemigos las da el nivel activo (grupo `mapa`: `Nivel` en la demo,
+  `NivelTutorial` en el tutorial, con el claro y la meseta de las ruinas; ver `Personaje.zona_en`).
 - Fotos: fase 2 en `arte/previews/tutorial/f2/` (`tutorial_inicio`), fase 3 en `f3/` (`tutorial_combate1`), fase 4 en
   `f4/` (`tutorial_ruinas`), siempre con `--capturas`.
 - Fotos de cada beat con los tres zooms y una vista cenital: `arte/previews/tutorial/` (las saca el guion

@@ -130,6 +130,26 @@ const ARBOL_HUECO := [Vector2(44, 26.3), 1.8]
 ## Árbol contra el que está sentado el caballero muerto (④).
 const ARBOL_SENTADO := Vector2(24.95, 20.5)
 
+## Checkpoints (F5), en orden: [nombre, hacia dónde mira el caballero al reaparecer]. Su sitio está en BEATS.
+## CP1, a la entrada del claro, mirando al este (al claro); CP2, al pie de la rampa, mirando a la plaza de las ruinas.
+const CHECKPOINTS := [[&"CP1", Vector2(1, 0)], [&"CP2", Vector2(8, -4)]]
+## Radio (m) en que se activa un checkpoint: cubre el ancho del sendero (4,5 m) y de la hondonada (5 m).
+const RADIO_CHECKPOINT := 3.0
+
+## Zonas de enemigos (como Nivel.ZONAS en la demo): los enemigos solo persiguen dentro de la suya.
+##   claro: el círculo de la correa del esqueleto del claro (9 m alrededor del centro), así la zona no le corta antes;
+##   ruinas: la meseta (polígono RUINAS), sin la rampa: B no baja a la hondonada.
+const ZONA_CLARO := [Vector2(42, 8), 9.0]
+
+
+## La zona de enemigos a la que pertenece un punto (&"" fuera de ellas).
+static func zona_en(p: Vector2) -> StringName:
+	if p.distance_to(ZONA_CLARO[0]) <= ZONA_CLARO[1]:
+		return &"claro"
+	if Geometry2D.is_point_in_polygon(p, RUINAS):
+		return &"ruinas"
+	return &""
+
 
 ## ¿Va aquí un árbol muerto (sin copa)? Ver ARBOLEDA_MUERTA y ARBOLEDA_HUECO.
 static func en_arboleda_muerta(p: Vector2) -> bool:

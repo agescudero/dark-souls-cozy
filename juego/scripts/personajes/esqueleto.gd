@@ -77,6 +77,18 @@ func _exit_tree() -> void:
 		_turno = null
 
 
+## Además de volver a su puesto, olvida el ataque a medias: sin turno, sin contraataque pendiente y con la guardia lista.
+func reiniciar() -> void:
+	if not esta_vivo():
+		return
+	super()
+	_contraataque = 0.0
+	_t_sin_guardia = 0.0
+	_ha_golpeado = false
+	if _turno == self:
+		_turno = null
+
+
 func _physics_process(delta: float) -> void:
 	_t_desde_ataque += delta
 	_contraataque -= delta

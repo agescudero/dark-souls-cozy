@@ -3,6 +3,7 @@ extends "res://pruebas/prueba.gd"
 ## reiniciar_partida() lo pone todo a cero. Se prueba sobre una instancia nueva del script para no tocar el autoload.
 
 const SCRIPT := preload("res://scripts/nucleo/estado_juego.gd")
+const TUTORIAL := "res://escenas/tutorial.tscn"
 
 
 func prueba_autoload() -> void:
@@ -30,11 +31,28 @@ func prueba_reiniciar_partida() -> void:
 	e.esperanza_vista = true
 	e.cinematica_ruinas_vista = true
 	e.leccion_bloqueo = true
-	e.guardar_checkpoint(Transform3D(Basis(), Vector3(30.3, 0, 8)))
+	e.guardar_checkpoint(Transform3D(Basis(), Vector3(30.3, 0, 8)), 1, TUTORIAL)
 	var avisos: Array[int] = []
 	e.esperanza_cambiada.connect(func(total: int) -> void: avisos.append(total))
 	e.reiniciar_partida()
 	comprobar(e.esperanza == 0 and not e.esperanza_vista and not e.cinematica_ruinas_vista and not e.leccion_bloqueo
-			and not e.hay_checkpoint, "reiniciar_partida lo pone todo a cero")
+			and not e.hay_checkpoint and e.checkpoint_orden == 0 and not e.checkpoint_en(TUTORIAL),
+			"reiniciar_partida lo pone todo a cero (checkpoint incluido)")
 	iguales(avisos, [0] as Array[int], "y avisa de que la esperanza vuelve a 0")
+	e.free()
+
+
+## Checkpoints (F5): en orden (volver a pasar por uno anterior no lo sustituye) y solo valen en su escena.
+func prueba_checkpoints() -> void:
+	var e: Node = SCRIPT.new()
+	comprobar(not e.checkpoint_en(TUTORIAL), "la partida empieza sin checkpoint")
+	var cp1 := Transform3D(Basis(), Vector3(30.3, 0, 8))
+	var cp2 := Transform3D(Basis(), Vector3(76, 0.5, 26))
+	e.guardar_checkpoint(cp1, 1, TUTORIAL)
+	comprobar(e.checkpoint_en(TUTORIAL) and e.checkpoint == cp1, "pasar por CP1 lo guarda")
+	e.guardar_checkpoint(cp2, 2, TUTORIAL)
+	comprobar(e.checkpoint == cp2 and e.checkpoint_orden == 2, "pasar por CP2 lo sustituye")
+	e.guardar_checkpoint(cp1, 1, TUTORIAL)
+	comprobar(e.checkpoint == cp2, "volver a pasar por CP1 no sustituye a CP2")
+	comprobar(not e.checkpoint_en("res://escenas/demo.tscn"), "el checkpoint del tutorial no vale en la demo")
 	e.free()

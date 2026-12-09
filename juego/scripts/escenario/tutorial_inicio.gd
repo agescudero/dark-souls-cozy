@@ -78,7 +78,7 @@ func _empezar() -> void:
 	var b02: Vector2 = MapaTutorial.BEATS[&"B02"]
 	_jugador.orientar(Vector3(b02.x, 0, b02.y) - _jugador.global_position)
 	_jugador.modelo.rotation.y = _jugador.mirada
-	_jugador.tumbar()
+	_jugador.guion.tumbar()
 	_interfaz.poner_negro(1.0)
 	_interfaz.fundido(0.0, t_fundido)
 	_camara.toma_desde(Vector3(HOGUERA.x, MapaTutorial.altura_pisable(HOGUERA) + 0.45, HOGUERA.y),
@@ -92,7 +92,7 @@ func omitir() -> void:
 	_omitido = true
 	_despertando = false
 	_buscar()
-	if _jugador.esta_tendido():
+	if _jugador.guion.esta_tendido():
 		_jugador.devolver_control()
 	_recoger_sin_escena()
 	_interfaz.poner_negro(0.0)
@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		_t_despertar += delta
 		if _jugador.entrada_movimiento().length() > 0.2 or _t_despertar >= t_levantarse_solo:
 			_despertando = false
-			_jugador.levantarse(ritmo_levantarse)
+			_jugador.guion.levantarse(ritmo_levantarse)
 	if _vigilar_mover:
 		_t_mover += delta
 		if _jugador.global_position.distance_to(_desde_mover) >= metros_aviso_mover:

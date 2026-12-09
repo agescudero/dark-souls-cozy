@@ -71,7 +71,23 @@ guarda con `/game-commit` y relanza para la siguiente.
   - fotos: `arte/previews/tutorial/f4/` (pelea desde la entrada, barras, parry del aliado, aliado caído, lección
     «Protegerte» y «Contraatacar», «Continuará…»).
   - batería completa en verde (salvo el cierre brusco ocasional del motor en `reinicio`/`combate`, ver problemas).
-- [ ] 5. F5 Checkpoints y muerte
+- [x] 5. **F5 Checkpoints y muerte** (rama `tarea/tutorial-v1`, worktree `.claude/worktrees/tutorial-v1`) — archivos:
+  - nuevos: `scripts/personajes/guion_jugador.gd` (componente: tenderse, levantarse, andar solo; sale de `jugador.gd`,
+    que baja de 1020 a ≈ 980 líneas), `scripts/escenario/checkpoint.gd`, `pruebas/guiones/tutorial_muerte.gd` (25
+    comprobaciones), `pruebas/guiones/tutorial_reinicio.gd` (6);
+  - cambiados: `jugador.gd` (`guion`, `_reaparecer` en el checkpoint, señal `reaparecio`), `personaje.gd`
+    (`zona_en` del nivel activo, grupo `mapa`), `enemigo.gd` (`reiniciar`, `cambiar_puesto`; zona del mapa),
+    `esqueleto.gd` (`reiniciar` suelta el turno y el contraataque), `aldeano.gd` y `deambulante.gd` (zona del mapa),
+    `nivel.gd` (grupo `mapa`), `nivel_tutorial.gd` (grupo `mapa`, `zona_en`, `Checkpoint` en CP1/CP2, reinicio de la
+    zona al reaparecer), `mapa_tutorial.gd` (`zona_en`, `ZONA_CLARO`, `CHECKPOINTS`, `RADIO_CHECKPOINT`),
+    `secuencia_ruinas.gd` (puesto de B en `RONDA_B`, `b_esperando`, regla de Z4 al reaparecer, `VISTA_B`),
+    `estado_juego.gd` (`checkpoint_orden`, `checkpoint_escena`, `checkpoint_en`), `tutorial_inicio.gd` y los guiones
+    `tutorial_inicio`/`tutorial_ruinas` (llaman a `jugador.guion.*`), `prueba_estado_juego.gd` (`checkpoints`),
+    `prueba_mapa_tutorial.gd` (`zonas_y_checkpoints`);
+  - validadas rompiendo: reaparecer sin checkpoint, orden de checkpoints, `reiniciar_partida` sin borrar el checkpoint,
+    sin reiniciar enemigos, `reiniciar` que resucita a los muertos (cazó un fallo del guion: la segunda muerte era fuera
+    de la zona), esperanza a 0 al morir, B sin vista reducida, zonas vacías, R sin `reiniciar_partida`. Todas fallaron.
+  - fotos: ninguna (no cambia nada que se vea, salvo dónde se reaparece: lo mide el guion).
 - [ ] 6. F6 Atmósfera y decorado
 - [ ] 7. Verificación final (todos los CA, documentación, estado `implementada`)
 
@@ -149,9 +165,29 @@ guarda con `/game-commit` y relanza para la siguiente.
   baja. En la rampa de las ruinas, una cara del terreno cóncavo lo frenaba en seco → `floor_block_on_wall = false` en el
   jugador (sube pendientes suaves sin quedarse clavado en la unión de dos caras).
 
+- **F5, checkpoints:** `Checkpoint` es un Node3D que mide la distancia (radio 3 m: cubre el ancho del sendero y de la
+  hondonada), no un Area3D. Van en orden (volver a CP1 desde CP2 no lo sustituye) y se guardan con la ruta de su
+  escena: sin eso, tras «Continuará…» el checkpoint del tutorial seguía en el autoload y en la demo se reaparecía en
+  sus coordenadas. Solo se usa al morir (`_reaparecer(true)`); caer al vacío sigue yendo al último sitio pisado.
+- **F5, reaparición:** el caballero mira hacia el frente del checkpoint (CP1, al claro; CP2, a la plaza). La señal
+  `Jugador.reaparecio` sale con la pantalla aún en negro: así los enemigos se recolocan sin verse.
+- **F5, zonas:** `Personaje.zona_en(p)` pregunta al nodo del grupo `mapa` (cacheado). En el tutorial antes caían en los
+  rectángulos de la demo (por suerte, todos en `&""`). Claro = círculo de la correa (9 m), para no recortar lo que ya
+  probaba `tutorial_combate1`; ruinas = la meseta sin la rampa (B no baja a la hondonada). CP2 queda dentro de las
+  ruinas.
+- **F5, B:** su puesto pasa a `RONDA_B` al soltarlo tras la cinemática (y en `_ya_vista`). Mientras espera tiene la
+  vista a 6 m; al entrar el caballero en ellos, vuelve a 14 m (si no, lo perdía al apartarse un paso).
+- **F5, CA21:** guion nuevo `tutorial_reinicio` en vez de ampliar `reinicio`: este juega la demo y el CA pide volver a ①.
+- **F5, `GuionJugador`:** tomar y devolver el control siguen en `Jugador` (tocan sus búferes y su estado); el
+  componente lleva lo que pasa mientras tanto. Los llamantes usan `jugador.guion.tumbar()` y demás.
+
 ## Problemas abiertos
-- `jugador.gd` ronda las 990 líneas (885 antes del tutorial). Lo de guion (`tomar_control`, `tumbar`, `levantarse`,
-  `caminar_a`) pide ya un componente `GuionJugador`; no lo he sacado en la F4 por no mezclar la refactorización. Proponer en F5.
+- `jugador.gd` sigue grande (≈ 980 líneas, también por la carrera) aunque `GuionJugador` ya salió en la F5. Lo
+  siguiente a sacar serían la defensa (guardia, parry, defensa perfecta) o el ataque en caída.
+- F5: con la zona del tutorial rota a propósito (todo `&""`), salieron ~100 `ERROR: Parameter "material" is null` del
+  renderizador vacío (`material_get_instance_shader_parameters`), ligados a mallas con `instance uniform`
+  (`Geometria.marcar`: las rocas). En ninguna ejecución sana aparecen. Si vuelven a salir, mirar qué lee los
+  parámetros por instancia de las rocas.
 - En ② y ⑦ no hay farol ni decorado definitivo (el haz de luna de ② sí está): es la fase 6.
 - El zoom «lejos» enseña poco más que el normal (11 m de alto frente a 8,5): es el de la tarea `zoom`, no se toca.
 - El motor se cierra de golpe al salir (código -1073741819) ≈ 1 de cada 15 veces en `reinicio`; la batería lo repite y
@@ -159,5 +195,5 @@ guarda con `/game-commit` y relanza para la siguiente.
 - CA19 (la cinemática se entiende sin texto) lo valida Álvaro jugando.
 
 ## Última sesión
-2026-12-09 — F4 terminada: batería completa en verde, CA15–CA18 marcados. Falta que Álvaro la pruebe (CA19: ¿se
-entiende la cinemática sin texto?) y guarde con `/game-commit`. Siguiente: F5 (checkpoints y muerte).
+2026-12-09 — F5 terminada en la rama `tarea/tutorial-v1`: CA20 y CA21 marcados. Falta que Álvaro la pruebe y guarde
+con `/game-commit tutorial-v1` (sigue pendiente CA19 de la F4). Siguiente: F6 (atmósfera y decorado).

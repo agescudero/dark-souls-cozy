@@ -133,7 +133,12 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   Hecha la fase 4 (`SecuenciaRuinas`): en las ruinas, cinemática del aliado azul (`Aliado`), entre dos esqueletos, que hace un parry de ataque a uno y
   cae por la espalda a manos de otro (barras de cine, desaturado, cámara `enfocar`); lección de bloqueo a cámara lenta
   (0,1× hasta alzar la guardia, 0,5× para contraatacar) y salida norte con «Continuará…» que carga la demo. La escala
-  de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`. Faltan F5 (checkpoints y muerte) y F6 (atmósfera).
+  de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`.
+  Hecha la fase 5: checkpoints CP1 y CP2 (`Checkpoint`, en `EstadoJuego`, solo para su escena) donde se reaparece al
+  morir (señal `Jugador.reaparecio`); los enemigos vivos de la zona donde se cayó vuelven a su puesto con la vida
+  llena (`Enemigo.reiniciar`) y, tras la cinemática, B espera hasta tener al caballero a 6 m. Las zonas las da el nivel
+  activo (grupo `mapa`, `Personaje.zona_en`). Lo que hace el caballero bajo un guion (tenderse, levantarse, andar
+  solo) está en el componente `GuionJugador`. Falta F6 (atmósfera y decorado).
 
 ## Convención: radios en «personajes»
 

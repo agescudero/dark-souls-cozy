@@ -131,3 +131,19 @@ func prueba_ruta_del_presagio() -> void:
 	comprobar(not Geometry2D.is_point_in_polygon(ruta[0], MapaTutorial.ARBOLEDA_MUERTA)
 			and not Geometry2D.is_point_in_polygon(ruta[ruta.size() - 1], MapaTutorial.ARBOLEDA_MUERTA),
 			"empieza y acaba entre las copas del bosque vivo (aparece y desaparece sin verse)")
+
+
+## Zonas de enemigos (F5): el claro y las ruinas; los caminos entre ellas no son de nadie. Los checkpoints, en mitad
+## del camino; CP2 ya dentro de las ruinas (al reaparecer allí, B lo tiene en su zona).
+func prueba_zonas_y_checkpoints() -> void:
+	var casos := {
+		Vector2(42, 8): &"claro", Vector2(45, 8.5): &"claro", Vector2(35.5, 8): &"claro",
+		Vector2(83, 21.5): &"ruinas", Vector2(79.3, 25.0): &"ruinas", Vector2(76, 26): &"ruinas",
+		Vector2(11, 40): &"", Vector2(30.3, 8): &"", Vector2(55.1, 30.5): &"", Vector2(73, 26.5): &"",
+		Vector2(86, 12.4): &"",
+	}
+	for p: Vector2 in casos:
+		iguales(MapaTutorial.zona_en(p), casos[p], "zona de %s" % p)
+	for cp: Array in MapaTutorial.CHECKPOINTS:
+		var s := MapaTutorial.transitable(MapaTutorial.BEATS[cp[0]])
+		comprobar(s > 1.5, "%s está en mitad del camino" % cp[0], "%.2f m al borde" % s)

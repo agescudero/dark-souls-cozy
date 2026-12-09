@@ -308,7 +308,8 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
   - las llamitas recogidas se conservan y las que no se recogieron siguen donde cayeron.
 - **Muerte en Z4 tras la cinemática:**
   - reaparece en CP2 sin cinemática;
-  - B espera en (82,3, 22,2) y se activa cuando el jugador está a menos de 6 m;
+  - B espera en su puesto tras la espalda del aliado (`SecuenciaRuinas.RONDA_B` ≈ (82,1, 22,4)) y se activa cuando
+    el jugador está a menos de 6 m;
   - la lección de ⑭ solo vuelve a salir si no estaba superada.
 - **Zonas de enemigos en el tutorial:** `Enemigo.en_mi_zona()` hoy usa `Nivel.ZONAS`. Se generaliza para que el nivel
   activo responda `zona_en(p)` (por ejemplo, un nodo del grupo `mapa` que implementan `Nivel` y `NivelTutorial`).
@@ -526,8 +527,8 @@ demo no se toca.
 - [ ] **CA19** — La cinemática se entiende sin texto. · *Cómo se comprueba:* Álvaro jugando.
 
 **F5**
-- [ ] **CA20** — Morir en Z2 tras CP1 reaparece en CP1 con el esqueleto de Z2 reiniciado si seguía vivo. Morir en Z4 reaparece en CP2 sin cinemática, y B espera en (83,5, 20,4) hasta que el jugador está a 6 m. La esperanza se conserva. · *Cómo se comprueba:* guion `tutorial_muerte`.
-- [ ] **CA21** — Reiniciar pone `EstadoJuego` a cero y vuelve a ①. · *Cómo se comprueba:* guion `reinicio` (ampliado).
+- [x] **CA20** — Morir en Z2 tras CP1 reaparece en CP1 con el esqueleto de Z2 reiniciado si seguía vivo. Morir en Z4 reaparece en CP2 sin cinemática, y B espera en su puesto tras la espalda del aliado (`RONDA_B` ≈ (82,1, 22,4); antes decía (83,5, 20,4), de la composición anterior a la F4) hasta que el jugador está a 6 m. La esperanza se conserva. · *Cómo se comprueba:* guion `tutorial_muerte`. · ✔ `tutorial_muerte` (25 comprobaciones: CP1 y CP2 se guardan; reaparece en el checkpoint con la vida llena y mirando hacia delante; el esqueleto vivo vuelve sano a su puesto y el muerto sigue muerto; la llamita sin recoger sigue en su sitio; esperanza conservada; morir en la lección devuelve el tiempo a 1; B espera y a 6 m ataca). Validada rompiendo: sin checkpoint, sin reiniciar enemigos, reiniciando también a los muertos, esperanza a 0 al morir, B sin vista reducida, zonas vacías (F5)
+- [x] **CA21** — Reiniciar pone `EstadoJuego` a cero y vuelve a ①. · *Cómo se comprueba:* guion `tutorial_reinicio` (nuevo; `reinicio` se queda en la demo). · ✔ `tutorial_reinicio` (R con CP2, esperanza 3 y todo visto → `EstadoJuego` a cero, tendido en ① y desarmado); validada quitando `reiniciar_partida()` de R. Unitaria `prueba_estado_juego · reiniciar_partida` (checkpoint incluido) (F5)
 
 **F6**
 - [ ] **CA22** — El nivel se lee de noche sin forzar la vista; las luces cálidas y blancas guían a cada objetivo; la única luz blanca pura es la de las llamitas. · *Cómo se comprueba:* capturas por beat + Álvaro.
@@ -573,6 +574,13 @@ demo no se toca.
 - Ninguna que cambie lo que se construye. La línea `perg_01_ambiente` es PROVISIONAL: la reescribirá Álvaro.
 
 ## Historial
+
+- 2026-12-09 — F5 implementada (checkpoints, reaparición, reinicio de los enemigos vivos de la zona, regla de Z4,
+  zonas del nivel activo). CA20 y CA21 cumplidos. Decisiones técnicas: los checkpoints miden por distancia (Node3D,
+  como `Interactuable`), van en orden y solo valen en su escena (si no, pasarían a la demo); B espera en `RONDA_B`, no
+  en (82,3, 22,2) ni (83,5, 20,4); zonas del tutorial: el claro (círculo de la correa, 9 m) y la meseta de las ruinas;
+  guion nuevo `tutorial_reinicio` en vez de ampliar `reinicio` (que juega la demo). Además, `GuionJugador` saca de
+  `Jugador` lo de tenderse, levantarse y andar solo.
 
 - 2026-12-09 — F4, segunda corrección de Álvaro: el parry del aliado pasa de defensa perfecta (se le veía quieto y A se
   aturdía de pronto) a **parry de ataque**: responde al golpe de A con un tajo que lo manda 1,1 m atrás, y acto seguido B

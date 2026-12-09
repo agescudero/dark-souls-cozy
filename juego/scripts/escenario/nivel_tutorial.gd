@@ -39,6 +39,7 @@ var combate: TutorialCombate
 ## De las ruinas al final (⑪ ⑫ ⑬ ⑭ ⑮).
 var ruinas: SecuenciaRuinas
 var _rng := RandomNumberGenerator.new()
+var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
 # Rejilla: (nx + 1) × (nz + 1) vértices desde «_origen».
 var _origen := Vector2.ZERO
@@ -71,7 +72,40 @@ func _ready() -> void:
 	ruinas.name = "SecuenciaRuinas"
 	ruinas.combate = combate
 	add_child(ruinas)
+	_conectar_jugador.call_deferred()  # el jugador aún no está listo
 	print_verbose("NivelTutorial: construido en %d ms" % (Time.get_ticks_msec() - t0))
+
+
+## Grupo «mapa»: los personajes le preguntan su zona (Personaje.zona_en). En _enter_tree, antes de cualquier _ready.
+func _enter_tree() -> void:
+	add_to_group(&"mapa")
+
+
+## La zona de enemigos de un punto (ver MapaTutorial.zona_en).
+static func zona_en(p: Vector3) -> StringName:
+	return MapaTutorial.zona_en(Vector2(p.x, p.z))
+
+
+# --- Muerte y reaparición (F5) -----------------------------------------------------------------------
+# Al morir, el caballero reaparece en el último checkpoint (Jugador._reaparecer). Mientras la pantalla sigue en negro,
+# los enemigos que siguen en pie en la zona donde cayó vuelven a su puesto con la vida llena; los muertos siguen
+# muertos y las llamitas sin recoger, donde cayeron.
+
+func _conectar_jugador() -> void:
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if not j:
+		return
+	j.murio.connect(func() -> void: _zona_muerte = zona_en(j.global_position))
+	j.reaparecio.connect(_al_reaparecer)
+
+
+func _al_reaparecer(revivido: bool) -> void:
+	if not revivido or _zona_muerte == &"":
+		return
+	for e: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var enemigo := e as Enemigo
+		if enemigo and enemigo.zona == _zona_muerte:
+			enemigo.reiniciar()
 
 
 
@@ -555,14 +589,27 @@ func _objetos() -> void:
 	_cuerpo_estatico("ArbolHuecoColision", forma, Transform3D(Basis(), hueco.position + Vector3.UP * 2.5))
 
 
-## Un Marker3D por beat (B01…B15), los checkpoints y el inicio, a la altura de lo que se pisa.
+## Un Marker3D por beat (B01…B15) y el inicio, y un Checkpoint por checkpoint, a la altura de lo que se pisa.
 func _marcadores() -> void:
 	var nodo := Node3D.new()
 	nodo.name = "Marcadores"
 	add_child(nodo)
+	var checkpoints := {}
+	for i in MapaTutorial.CHECKPOINTS.size():
+		checkpoints[MapaTutorial.CHECKPOINTS[i][0]] = i
 	for b: StringName in MapaTutorial.BEATS:
 		var p: Vector2 = MapaTutorial.BEATS[b]
-		var m := Marker3D.new()
+		var m: Node3D
+		if b in checkpoints:
+			var datos: Array = MapaTutorial.CHECKPOINTS[checkpoints[b]]
+			var cp := Checkpoint.new()
+			cp.orden = checkpoints[b] + 1
+			cp.radio = MapaTutorial.RADIO_CHECKPOINT
+			var mira: Vector2 = datos[1]
+			cp.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z local) mira hacia donde mirará el caballero
+			m = cp
+		else:
+			m = Marker3D.new()
 		m.name = b
 		m.position = Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
 		nodo.add_child(m)
