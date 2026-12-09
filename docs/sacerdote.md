@@ -34,3 +34,8 @@ paseo (sin combate). Tarea: `juego/tasks/sacerdote-curandero-oscuro/SPEC.md`.
 - Holguras (cm; reposo / caminar / correr): manos y báculo–cabeza/tronco 0,4 / 0,4 / 0,4; tela–piernas 5,3 / 5,2 / 4,0;
   mangas–manos y báculo 1,1 / 1,1 / 0,2.
 - Paleta: `docs/biblia_arte.md`, «Paleta de la corte».
+
+## En el juego: muñeco de madera (tarea `juguetes`)
+
+- La cara y el cuello son de **cedro** barnizado (rojizo); las sombras, el mismo cedro ×0,7. Colores:
+  `docs/biblia_arte.md`, «Maderas».

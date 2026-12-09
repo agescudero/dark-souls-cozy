@@ -17,10 +17,11 @@ const SEPARACION_BORDE := 1.5  ## m mínimos entre árboles de la primera fila, 
 const SEPARACION_BOSQUE := 1.7  ## m mínimos entre árboles del interior del bosque
 const LEJOS_COLISION := -2.5  ## los árboles más cerca del camino que esto llevan tronco con colisión
 
+## «hueso»: el montón del que se alza el esqueleto, en el tono del boj de sus huesos (tarea juguetes).
 const COLORES := {
 	"brasa": Color("5a2a1a"), "tela": Color("6e6656"), "madera": Color("4a3a2c"), "estandarte": Color("7a2424"),
 	"cuerpo": Color("3a3c40"), "cuerpo_armas": Color("8a8d94"), "luz": Color("b07a3a"), "piedra": Color("5a5a60"),
-	"hueso": Color("cfc6ad"), "arbusto": Color("2c4433"),
+	"hueso": Color("d9c28f"), "arbusto": Color("2c4433"),
 }
 const VERDES_COPA := [Color("1f3a2e"), Color("24423a"), Color("2b4836")]
 const CORTEZA := Color("3a2e2a")
