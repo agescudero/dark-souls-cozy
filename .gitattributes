@@ -1,5 +1,7 @@
 # Finales de línea normalizados
 * text=auto eol=lf
+# Los .bat, con CRLF: cmd.exe falla con etiquetas y saltos si el archivo llega con LF (por ejemplo, en un clon nuevo)
+*.bat text eol=crlf
 
 # Binarios a Git LFS
 *.glb   filter=lfs diff=lfs merge=lfs -text
