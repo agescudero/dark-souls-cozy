@@ -48,6 +48,7 @@ const EVENTOS := {
 	&"pasos_piedra": ["Paso sobre losas de piedra (footstep stone)", -13.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
+	&"parry_fallido": ["Parry fallido (toque antes de tiempo): tac seco y apagado del escudo, madera y metal amortiguados (shield tap, dull wood knock, muted)", -8.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
@@ -222,6 +223,9 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"pasos_piedra": m = _mezclar(_golpe_sordo(0.06, 160.0), _ruido_corto(0.05, 0.6, 0.45))
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
+		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
+		&"parry_fallido": m = _mezclar(_golpe_sordo(0.08, 230.0), _mezclar(_ruido_corto(0.02, 0.5, 0.3),
+				_metal(0.06, [880.0, 1760.0])))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)

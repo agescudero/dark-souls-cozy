@@ -17,6 +17,7 @@ signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la
 signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
 signal reaparecio(revivido: bool)  ## ya está en su sitio, con la pantalla aún en negro (revivido: tras morir)
 signal curar_sin_esperanza  ## quiso curarse sin esperanza (la interfaz hace parpadear el contador)
+signal parry_fallido  ## la ventana de parry se agotó sin golpe, con la guardia aún alzada (suena el «tac»)
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
 enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR }
@@ -80,7 +81,9 @@ var vel_correr := Equipo.VELOCIDAD_BASE
 @export var t_invulnerable_herido := 0.9  ## s de gracia tras un golpe (no encadenar daños)
 @export var angulo_bloqueo := 80.0  ## grados a cada lado del frente que cubre el escudo
 @export var ventana_parry := 0.3  ## s que dura el intento de parry (atacar con la guardia alzada)
-@export var enfriamiento_parry := 2.0  ## s sin parry tras atacar fuera de tiempo (que no se pueda machacar el botón)
+## s sin parry tras fallarlo; cada pulsación durante ese tiempo lo reinicia (que no se pueda machacar el botón).
+## Más corto que la cadencia de los esqueletos (1 s): adelantarse pierde ese tajo, no el siguiente.
+@export var enfriamiento_parry := 0.75
 @export var ventana_perfecta := 0.2  ## s tras alzar el escudo en que un bloqueo es defensa perfecta
 @export var alcance_fijar := 9.0  ## m a los que se puede fijar un enemigo
 
@@ -161,7 +164,7 @@ func _physics_process(delta: float) -> void:
 	t_estado += delta
 	_t_gracia -= delta
 	if _t_parry > 0.0 and _t_parry - delta <= 0.0:
-		_t_sin_parry = enfriamiento_parry  # la ventana se cerró sin golpe que parar: parry fallido
+		_fallar_parry()  # la ventana se cerró sin golpe que parar
 	_t_parry -= delta
 	_t_sin_parry -= delta
 	_t_desde_guardia += delta
@@ -287,6 +290,7 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 ## Con el escudo alzado, atacar NUNCA ataca: abre la ventana de parry (ver recibir_golpe). Si se vuelve a
 ## pulsar con la ventana abierta o con el parry desactivado (machacar el botón), o si la ventana se cierra sin
 ## golpe que parar, el parry queda desactivado «enfriamiento_parry» segundos: el siguiente golpe solo se bloquea.
+## Machacar no avisa (nada de una ráfaga de «tacs»): el aviso es solo para la ventana que se agota en vacío.
 func _intentar_parry() -> void:
 	_t_buffer_ataque = 0.0
 	if _t_parry > 0.0 or _t_sin_parry > 0.0:
@@ -294,6 +298,15 @@ func _intentar_parry() -> void:
 		_t_sin_parry = enfriamiento_parry
 	else:
 		_t_parry = ventana_parry
+
+
+## La ventana de parry se agotó sin golpe: parry desactivado un rato y, si la guardia sigue alzada, un «tac» seco
+## del escudo para que se note que el toque fue pronto (rodando o herido no suena: ahí no hay escudo que oír).
+func _fallar_parry() -> void:
+	_t_sin_parry = enfriamiento_parry
+	if guardia_alta and esta_vivo():
+		Sonidos.reproducir(&"parry_fallido", global_position)
+		parry_fallido.emit()
 
 
 func _cambiar(nuevo: Estado) -> void:
