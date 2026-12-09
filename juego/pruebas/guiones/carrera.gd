@@ -9,7 +9,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA7: la estocada quita 1 y empuja 1,5 m al de delante; al de detrás, nada.
 ##   - CA8: contra la guardia alzada: sin daño, aturdido 1 s con estrellas, empujado 1,5 m; el caballero no rebota.
 ##   - CA9: no encadena ni se cancela antes del fotograma 16; desde el 16, la voltereta la corta.
-## En el pasillo central de la sala del trono (16 m rectos), sin la corte ni la realeza.
+## En el pasillo central de la sala del trono (16 m rectos), sin la corte ni la realeza. La sala es zona poblada (las
+## armas se guardan solas): tras colocar al caballero se sacan con _sacar_armas().
 
 const ADELANTE := Vector3(0, 0, -1)
 const SALIDA := Vector3(8.6, 0, 15.0)
@@ -46,6 +47,7 @@ func _desde_la_salida() -> void:
 	Input.action_release(&"rodar")
 	_mover(Vector3.ZERO)
 	_colocar(SALIDA)
+	await _sacar_armas()  # la sala del trono es zona poblada: las armas se guardan solas
 	await _esperar(0.3)
 	var t := 0.0
 	while jugador.estado != Jugador.Estado.LIBRE and t < 2.0:  # que acabe la voltereta o el ataque
@@ -205,6 +207,7 @@ func _fijado() -> void:
 	e.add_to_group(&"enemigos")
 	e.global_position = Vector3(8.6, 0, 7.0)
 	_colocar(Vector3(8.6, 0, 9.5))
+	await _sacar_armas()
 	await _esperar(0.3)
 	await _pulsar(&"fijar")
 	_comprobar(jugador.fijado == e, "carrera: se fija al esqueleto")
@@ -290,6 +293,7 @@ func _muneco(nodo: NodePath, p: Vector3, guardia: bool) -> Esqueleto:
 ## Corre hacia el esqueleto y lanza la estocada a 2 m. Devuelve [posición del esqueleto en el impacto, vida antes].
 func _embestir(e: Esqueleto) -> Array:
 	_colocar(SALIDA)
+	await _sacar_armas()  # la sala del trono es zona poblada: las armas se guardan solas
 	await _esperar(0.3)
 	Input.action_press(&"rodar")
 	_mover(ADELANTE)
@@ -304,6 +308,8 @@ func _embestir(e: Esqueleto) -> Array:
 
 
 func _estocada_sin_escudo() -> void:
+	_colocar(SALIDA)  # antes de poner el muñeco: colocar le guarda las armas (sala del trono) y sacarlas lleva tiempo
+	await _sacar_armas()
 	var e := _muneco(^"Esqueleto", Vector3(8.6, 0, 9.0), false)
 	await _esperar(0.3)
 	var antes: Array = await _embestir(e)
@@ -324,6 +330,8 @@ func _estocada_sin_escudo() -> void:
 
 
 func _estocada_contra_escudo() -> void:
+	_colocar(SALIDA)
+	await _sacar_armas()
 	var e := _muneco(^"Esqueleto", Vector3(8.6, 0, 9.0), true)
 	await _esperar(0.3)
 	var antes: Array = await _embestir(e)

@@ -132,6 +132,9 @@ Entre zona y zona hay un pasillo corto. Las zonas son rectángulos en el plano X
 aldeano pertenece a la zona donde empieza, y ni persigue ni dispara ni camina fuera de ella. Por eso **nadie
 sigue al caballero por un pasillo**.
 
+La aldea y la sala del trono son **zonas pobladas** (`Nivel.POBLADAS`; ver `docs/arquitectura.md`): al entrar, el
+caballero guarda las armas a la espalda.
+
 **Aspecto:** los bloques son cajas biseladas (`Geometria.caja_biselada`) pintadas por `arte/shaders/escenario.gdshader`
 (sillares, musgo, hierba, tierra, adobe, madera, tejas). Lo que cambia de un bloque a otro (dónde está su borde de
 arriba, qué lo cubre, su tono) va en «instance uniforms» (`Geometria.marcar`): un solo material para muchos bloques.
@@ -220,6 +223,13 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
 - **Salto:** el despegue es inmediato (el clip entra por el fotograma 7, justo antes de despegar), la pose de
   vuelo se congela mientras dure la caída y el aterrizaje salta al aplastamiento del clip. Salto variable
   (soltar pronto = más bajo), *coyote time* y búfer de pulsación: perdona pulsar un pelín tarde o pronto.
+- **Guardar las armas** (componente `Funda` + reglas puras `EstadoFunda`, tarea `guardar-armas`): cruceta abajo / ↓
+  las guarda a la espalda y las saca (clips `guardar` y `sacar`, solo los brazos: se anda mientras). Guardadas,
+  atacar, defender o fijar las sacan sin atacar (defender alza la guardia si sigue pulsado); en el aire no se guardan
+  ni se sacan; la voltereta, el salto o un golpe cortan la transición (la resuelve el fotograma de cambio). Al entrar
+  en una zona poblada se guardan solas; aparecer dentro las guarda al instante. Con ellas guardadas, la marcha es la de
+  brazos sueltos (`*_libre`, `Animador.libre_obj`). Las copias de la espalda (`funda_*`) las enseña
+  `AparienciaJugador.poner_en_espalda()`.
 - **Correr** (componente `Carrera`, tarea `correr`): el botón de esquivar se lee con `PulsacionEsquivar` (pura): soltarlo
   antes de 0,25 s es voltereta (sale al soltar); mantenido, se corre a `Carrera.FACTOR_CARRERA` (1,4) × la velocidad
   del equipo (coraza + escudo 3,72 m/s; túnica 5,32), sin aguante. La guardia lo corta; con enemigo fijado se corre

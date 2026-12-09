@@ -9,8 +9,18 @@ var torso: Node3D
 var escudo: Node3D
 var cristal: Node3D  ## remate del bastón: de ahí sale la bola de fuego
 
+## Con la túnica, la capa granate es más ancha y las armas guardadas van más atrás (fundas.py, FUNDAS_TUNICA, pasado
+## de Blender a Godot: su +Y, la espalda, es el -Z de Godot).
+const FUNDAS_TUNICA := Vector3(0, 0, -0.115)
+
 var _modelo: Node3D
 var _piezas := {}  ## categoría (id de pieza: coraza, tunica, espada, baston, escudo) → Array de mallas
+## Copias de las armas a la espalda (tarea guardar-armas; nodos «funda_*» bajo «fundas», arte/.../fundas.py):
+## categoría (espada, baston, escudo) → Array de mallas. Vacío en modelos sin fundas.
+var _espalda := {}
+var _fundas: Node3D  ## grupo de las copias (se importa oculto: ver importar_personaje.gd)
+var _equipo: Equipo
+var _en_espalda := false
 
 
 func _init(personaje: Node3D, modelo: Node3D) -> void:
@@ -18,17 +28,46 @@ func _init(personaje: Node3D, modelo: Node3D) -> void:
 	torso = modelo.find_child("torso", true, false)
 	escudo = modelo.find_child("escudo_borde", true, false)
 	cristal = modelo.find_child("baston_cristal", true, false)
+	_fundas = modelo.find_child("fundas", true, false)
 	_preparar_mallas()
 	_clasificar_piezas()
 	personaje.add_child(_sombra())
 
 
-## Enseña solo lo que se lleva puesto.
+## Enseña solo lo que se lleva puesto (las armas, en la mano o a la espalda según poner_en_espalda()).
 func aplicar(equipo: Equipo) -> void:
+	_equipo = equipo
 	var puestas: Array[StringName] = [equipo.vestimenta, equipo.arma, equipo.defensa]
 	for k: StringName in _piezas:
+		var en_mano := not (_en_espalda and _espalda.has(k))
 		for mi: MeshInstance3D in _piezas[k]:
-			mi.visible = k in puestas
+			mi.visible = k in puestas and en_mano
+	for k: StringName in _espalda:
+		for mi: MeshInstance3D in _espalda[k]:
+			mi.visible = k in puestas and _en_espalda
+	if _fundas:
+		_fundas.visible = _en_espalda
+		_fundas.position = FUNDAS_TUNICA if equipo.vestimenta == Equipo.TUNICA else Vector3.ZERO
+
+
+## Armas a la espalda (true) o en la mano. Cambiar de sitio es mostrar unas mallas y ocultar otras.
+func poner_en_espalda(si: bool) -> void:
+	_en_espalda = si
+	if _equipo:
+		aplicar(_equipo)
+
+
+func en_espalda() -> bool:
+	return _en_espalda
+
+
+## Mallas de un arma a la espalda (para las pruebas).
+func mallas_espalda(pieza: StringName) -> Array:
+	return _espalda.get(pieza, [])
+
+
+func mallas(pieza: StringName) -> Array:
+	return _piezas.get(pieza, [])
 
 
 ## Dónde se clava una flecha: en el escudo si se ha parado, en el torso si ha herido.
@@ -61,6 +100,16 @@ func _clasificar_piezas() -> void:
 		var mi := n as MeshInstance3D
 		var nombre := String(mi.name)
 		var cat: StringName = Equipo.CORAZA
+		if nombre.begins_with("funda_"):
+			var arma: StringName = Equipo.ESPADA
+			if _cuelga_de(mi, "funda_baston"):
+				arma = Equipo.BASTON
+			elif _cuelga_de(mi, "funda_escudo"):
+				arma = Equipo.ESCUDO
+			if not _espalda.has(arma):
+				_espalda[arma] = []
+			(_espalda[arma] as Array).append(mi)
+			continue
 		if nombre.begins_with("mago_"):
 			cat = Equipo.TUNICA
 		elif _cuelga_de(mi, "baston"):

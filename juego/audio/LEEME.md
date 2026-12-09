@@ -30,6 +30,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
 | `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
 | `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
+| `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
+| `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

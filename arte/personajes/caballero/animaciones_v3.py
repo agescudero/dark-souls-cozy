@@ -98,6 +98,8 @@ else:
         # enseña las del equipo puesto. Así todas las animaciones sirven para cualquier combinación.
         piezas = _construir_caballero()
         HECH.anadir_hechicero()
+        import fundas  # tarea guardar-armas: copias de las armas a la espalda (el juego las enseña al guardarlas)
+        fundas.anadir_fundas()
         return piezas
     ARCHIVO = "caballero_v3_animado.glb"
 
@@ -254,7 +256,7 @@ def min_z():
     armas = set(P[MR].children_recursive) | set(P[ML].children_recursive)
     m = 1e9
     for o in P[RAIZ].children_recursive:
-        if o.type == "MESH" and o not in armas and not o.name.startswith("mago_"):
+        if o.type == "MESH" and o not in armas and not o.name.startswith(("mago_", "funda_")):
             mw = o.matrix_world
             for v in o.data.vertices:
                 m = min(m, (mw @ v.co).z)
@@ -446,8 +448,26 @@ def colision_capa(x):
             f = rmin / max(r, 1e-6)
             p.x, p.y = p.x * f, p.y * f
             x[j] = M @ p
+        tope_fundas(x, j, M, TOPE_CAPA)
         if x[j].z < 0.02:  # tampoco atraviesa el suelo
             x[j].z = 0.02
+
+
+# Capa contenida (tarea guardar-armas): en los clips con las armas a la espalda, la capa no pasa por detrás de ellas.
+# Tope en el marco del torso (y = hacia atrás) para las juntas de la capa: la espada (la pieza más cercana a la
+# espalda) está a ≈ 0,245 m con la coraza; con la túnica, el bastón a ≈ 0,375 (las juntas de su capa van 4,5 cm por
+# dentro de la tela). Ver fundas.py.
+CLIPS_CAPA_CONTENIDA = ("reposo_libre", "caminar_libre", "correr_libre", "esprintar_libre")
+TOPE_CAPA, TOPE_CAPA_MAGO = 0.205, 0.315
+
+
+def tope_fundas(x, j, M, ymax):
+    if CLIP_ACTUAL not in CLIPS_CAPA_CONTENIDA or PERSONAJE != "caballero":
+        return
+    p = M.inverted() @ x[j]
+    if p.y > ymax:
+        p.y = ymax
+        x[j] = M @ p
 
 
 # Altura mínima de las juntas de los faldones: la realeza los lleva hasta casi el suelo y, a 2 cm, el bajo se
@@ -609,6 +629,7 @@ def colision_capa_mago(x):
         d = x[j] - cabeza[0]
         if d.length < cabeza[1]:
             x[j] = cabeza[0] + d.normalized() * cabeza[1]
+        tope_fundas(x, j, M, TOPE_CAPA_MAGO)
         if x[j].z < suelo:
             x[j].z = suelo
 
@@ -1213,6 +1234,56 @@ def curar():
     return [(1, {}, {}), (6, recoge, {}), (8, abre, {}), (10, aguanta, {}), (17, {}, {})]
 
 
+# --- Guardar las armas a la espalda (tarea guardar-armas; colocación en fundas.py) --------------------------------
+# El juego solo toma de «sacar» y «guardar» los brazos (hombros, manos, bastón): las piernas y el torso siguen con la
+# marcha. Las armas de la mano no se ven antes del fotograma de cambio (sacar) o después (guardar), pero existen y se
+# miden: mientras tanto van «aparcadas» con la hoja hacia atrás, como al correr (nunca hacia el suelo).
+CAMBIO_SACAR, CAMBIO_GUARDAR = 4, 6  # = EstadoFunda.CAMBIO_SACAR / CAMBIO_GUARDAR (juego/scripts/personajes)
+HOJA_APARCADA = esp((-0.6, 0.75, 0.12), (0, 0, 1))
+ESCUDO_APARCADO = esc((0.85, -0.5, 0))
+# Brazos sueltos (armas guardadas): caídos a los costados, algo separados del faldón; manos con el puño cerrado.
+BRAZOS_LIBRES = {"BR": br(-0.3, 0.04, -0.95), "BL": br(0.3, 0.04, -0.95), "ESP": HOJA_APARCADA,
+                 "ESC": ESCUDO_APARCADO}
+# Manos a la espalda, donde están las armas: la derecha baja a la cadera derecha (la empuñadura), la izquierda va
+# detrás de la cintura (el borde de abajo del escudo). Con estos brazos tan cortos no llegan del todo: en el
+# fotograma de cambio el arma pasa de la espalda a la mano. Nada por encima del hombro.
+MANOS_ESPALDA = {"BR": br(-0.45, 0.5, -0.74), "BL": br(0.4, 0.55, -0.73), "ESP": HOJA_APARCADA,
+                 "ESC": esc((0.55, 0.83, 0.0)), "BAST": bast((-0.55, 0.3, 0.78), (0, -1, 0), "torso")}
+# Saliendo: la espada viene de atrás hacia fuera y delante, baja; el escudo, de la espalda al costado.
+SALIENDO = {"BR": br(-0.75, 0.15, -0.64), "BL": br(0.7, 0.2, -0.68), "ESP": esp((-0.85, 0.3, -0.05), (0, 0, 1)),
+            "ESC": esc((0.95, 0.25, 0.0))}
+
+
+def sacar():
+    """Sacar las armas (8 fotogramas, cambio en el 4): los brazos van a la espalda (1–4), cogen las armas y las traen
+    por fuera hasta el reposo armado (5–8)."""
+    return [(1, BRAZOS_LIBRES, {}), (3, MANOS_ESPALDA, {}), (CAMBIO_SACAR, MANOS_ESPALDA, {}), (6, SALIENDO, {}),
+            (8, {}, {})]
+
+
+def guardar():
+    """Guardar las armas (10 fotogramas, cambio en el 6): espada y escudo van por fuera hacia atrás (1–5), se dejan en
+    la espalda (6) y los brazos caen sueltos a los costados (7–10). Más pausado que sacar."""
+    return [(1, {}, {}), (4, SALIENDO, {}), (CAMBIO_GUARDAR, MANOS_ESPALDA, {}), (7, MANOS_ESPALDA, {}),
+            (10, BRAZOS_LIBRES, {})]
+
+
+def _libre(base, vaiven, atras=0.0):
+    """Marcha con las armas guardadas: las piernas, el torso y la cabeza de «base» (misma duración y misma pierna
+    delante: la mezcla con la armada no cruza los pies) y los brazos sueltos que se balancean ±vaiven por delante y
+    por detrás (nunca hacia la cara); «atras», los dos un poco hacia atrás (esprintar). La capa va contenida."""
+    claves = base()
+    giros = [abs(p.get(PR, {}).get("rot", (0, 0, 0))[0]) for _, p, _ in claves]
+    maximo = max(giros) or 1.0
+    out = []
+    for f, pose, kw in claves:
+        p = {k: v for k, v in pose.items() if k not in (R, L, "BR", "BL", "ESP", "ESC")}
+        s = -pose.get(PR, {}).get("rot", (0, 0, 0))[0] / maximo  # +1: pierna derecha delante → brazo derecho atrás
+        y_r, y_l = 0.04 + atras + vaiven * s, 0.04 + atras - vaiven * s
+        out.append((f, {**p, **BRAZOS_LIBRES, "BR": br(-0.3, y_r, -0.95), "BL": br(0.3, y_l, -0.95)}, kw))
+    return out
+
+
 CLIPS_ALDEANO = ("reposo", "caminar", "correr", "recibir_dano", "caer_bocabajo", "reverencia", "asustarse")
 
 
@@ -1248,6 +1319,16 @@ ANIMS = {
     "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_carrera": (20, False, (250, 12, 2.4, (0, -0.25, 0.45)), ataque_carrera, PERSONAJE == "caballero"),
     "curar": (17, False, (250, 12, 2.0, (-0.1, 0, 0.45)), curar, PERSONAJE == "caballero"),
+    "sacar": (8, False, (135, 14, 2.0, (0, 0.1, 0.45)), sacar, PERSONAJE == "caballero"),
+    "guardar": (10, False, (135, 14, 2.0, (0, 0.1, 0.45)), guardar, PERSONAJE == "caballero"),
+    "reposo_libre": (48, True, (135, 14, 2.0, (0, 0.1, 0.45)), lambda: _libre(reposo, 0.0),
+                     PERSONAJE == "caballero"),
+    "caminar_libre": (24, True, (150, 14, 2.0, (0, 0.1, 0.45)), lambda: _libre(caminar, 0.25),
+                      PERSONAJE == "caballero"),
+    "correr_libre": (16, True, (150, 14, 2.0, (0, 0.1, 0.45)), lambda: _libre(correr, 0.45),
+                     PERSONAJE == "caballero"),
+    "esprintar_libre": (12, True, (150, 14, 2.0, (0, 0.1, 0.45)), lambda: _libre(esprintar, 0.5, 0.2),
+                        PERSONAJE == "caballero"),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
     "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),
@@ -1257,7 +1338,7 @@ ANIMS = {
 def grabar(nombre):
     global CLIP_ACTUAL
     CLIP_ACTUAL = nombre
-    VIENTO_BASE[:] = VIENTO.get(nombre, (0, 0, 0))
+    VIENTO_BASE[:] = VIENTO.get(nombre.removesuffix("_libre"), (0, 0, 0))  # la marcha libre, el de su par
     VIENTO_ACT[:] = VIENTO_BASE
     ULTIMO_Q.clear()
     for o in ORDEN + RIGS_ACT:
@@ -1291,6 +1372,38 @@ def archivar(nombre, exportar):
     aplicar({})
 
 
+MAGO_RENDER = False  # el render es con la túnica («-- render mago ...»)
+
+
+def _armas_en_espalda(nombre, f):
+    """Dónde se ven las armas en el fotograma f de un clip (solo en los renders; en el juego lo decide Funda)."""
+    if nombre == "sacar":
+        return f < CAMBIO_SACAR
+    if nombre == "guardar":
+        return f >= CAMBIO_GUARDAR
+    return nombre.endswith("_libre")
+
+
+def _ver_armas(espalda):
+    """Renders: enseña las armas de la espalda o las de la mano (las de la vestimenta del render)."""
+    import fundas
+    O = bpy.data.objects
+    if "fundas" not in O:
+        return
+    O["fundas"].location = fundas.FUNDAS_TUNICA if MAGO_RENDER else Vector()
+    if MAGO_RENDER:
+        mano = [o for o in BASTON.children if o.type == "MESH"]
+    else:
+        mano = [o for o in P[MR].children if o.type == "MESH"] + \
+               [o for o in P[ML].children if o.type == "MESH" and o.name.startswith("escudo_")]
+    nombres = {o.name for o in mano}
+    for o in mano:
+        o.hide_render = espalda
+    for o in O["fundas"].children_recursive:
+        if o.type == "MESH":
+            o.hide_render = not (espalda and o.name[6:] in nombres)
+
+
 def renderizar(nombre, n, res):
     _, _, (az, el, escala, objetivo), _, _ = ANIMS[nombre]
     az = float(os.environ.get("AZIMUT", az))  # para ver un clip desde otro lado (p. ej. AZIMUT=180: de perfil)
@@ -1301,6 +1414,8 @@ def renderizar(nombre, n, res):
     sc.render.resolution_x = sc.render.resolution_y = res
     for f in range(1, n + 1):
         sc.frame_set(f)
+        if nombre in ("sacar", "guardar") or nombre.endswith("_libre"):
+            _ver_armas(_armas_en_espalda(nombre, f))
         kit.render(cam, str(carpeta / f"{f:03d}.png"))
 
 
@@ -1308,13 +1423,14 @@ if __name__ == "__main__":
     a_renderizar = ARGS[1:] if ARGS and ARGS[0] == "render" else []
     if "mago" in a_renderizar:  # vista previa con la vestimenta de hechicero (solo afecta al render)
         a_renderizar.remove("mago")
+        MAGO_RENDER = True
         for o in P[RAIZ].children_recursive:
             if o.type == "MESH":
                 o.hide_render = not (o.name.startswith(("mago_", "baston_"))
                                      or (o.name == "capa_tela" and "mago_capa_tela" not in bpy.data.objects))
     elif PERSONAJE == "caballero":
         for o in P[RAIZ].children_recursive:
-            if o.type == "MESH" and o.name.startswith(("mago_", "baston_")):
+            if o.type == "MESH" and o.name.startswith(("mago_", "baston_", "funda_")):
                 o.hide_render = True
     if a_renderizar:
         kit.cylinder("suelo", 1.1, 1.1, 0.04, kit.material("suelo", "#5E6857", rough=0.95),

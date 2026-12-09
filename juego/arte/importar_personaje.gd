@@ -52,6 +52,11 @@ func _post_import(escena: Node) -> Object:
 					hechos[mat] = de_madera(mat.resource_name, madera)
 			if hechos[mat] != mat:
 				mi.mesh.surface_set_material(i, hechos[mat])
+	# Armas a la espalda (tarea guardar-armas): las copias llegan ocultas. Solo las enseña AparienciaJugador al
+	# guardarlas; el aliado y cualquier otro uso del modelo no las ven nunca.
+	var fundas := escena.find_child("fundas", true, false) as Node3D
+	if fundas:
+		fundas.visible = false
 	return escena
 
 

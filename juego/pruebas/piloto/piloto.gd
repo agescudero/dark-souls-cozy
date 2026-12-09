@@ -282,3 +282,12 @@ func _pulsar_sin_esperar(k: Key) -> void:
 func _restaurar_eventos(accion: StringName) -> void:
 	for ev: InputEvent in _eventos_reales.get(accion, []):
 		InputMap.action_add_event(accion, ev)
+
+
+## Saca las armas si están guardadas (tarea guardar-armas: en las zonas pobladas, aldea y sala del trono, se guardan
+## solas al entrar o al aparecer dentro). Los guiones que pelean allí la llaman tras colocar al caballero.
+func _sacar_armas() -> void:
+	await get_tree().physics_frame
+	if jugador.funda.guardadas():
+		await _pulsar(&"guardar_armas")
+		await _esperar(EstadoFunda.segundos(EstadoFunda.DURACION_SACAR) + 0.05)

@@ -49,7 +49,13 @@ var _s := PackedFloat32Array()  ## distancia con signo a lo transitable en cada 
 var _h := PackedFloat32Array()  ## altura del suelo en cada vértice
 
 
+## Contrato de los niveles (grupo «nivel», ver Nivel.zona_poblada_en): el tutorial no tiene zonas pobladas.
+func zona_poblada_en(_p: Vector3) -> bool:
+	return false
+
+
 func _ready() -> void:
+	add_to_group(&"nivel")
 	_rng.seed = SEMILLA
 	var t0 := Time.get_ticks_msec()
 	_medir_rejilla()

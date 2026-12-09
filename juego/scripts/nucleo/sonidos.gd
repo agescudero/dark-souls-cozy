@@ -39,7 +39,11 @@ const EVENTOS := {
 	&"huesos": ["Huesos que se mueven y entrechocan: un esqueleto que se alza o camina (bones rattle, skeleton rise)", -3.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
+	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
+	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
 }
+
+signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
 var _bancos := {}  ## evento → Array[AudioStream]
 var _voces: Array[AudioStreamPlayer] = []
@@ -106,6 +110,7 @@ func reproducir(evento: StringName, pos: Variant = null, volumen_db := 0.0) -> v
 	if lista.is_empty():
 		push_warning("Sonidos: evento desconocido %s" % evento)
 		return
+	reproducido.emit(evento)
 	var v := _voces[_siguiente]
 	_siguiente = (_siguiente + 1) % VOCES
 	v.stream = lista.pick_random()
@@ -154,6 +159,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"huesos": m = _chasquidos(1.1, 30)
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
+		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))
+		&"sacar_armas": m = _mezclar(_soplido(0.22, 0.5, 0.3), _metal(0.25, [1650.0, 2480.0, 3300.0]))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)

@@ -52,7 +52,8 @@ cabeza_mallas = [o for o in A.P[A.C].children_recursive
                  if o.type == "MESH" and not o.name.startswith(("penacho", "mechon", "mago_"))]
 cuerpo_mallas = [o for o in A.P[A.T].children_recursive
                  if o.type == "MESH" and o not in A.P[A.MR].children_recursive
-                 and o not in A.P[A.ML].children_recursive and o.name != "capa_tela"]
+                 and o not in A.P[A.ML].children_recursive and o.name != "capa_tela"
+                 and not o.name.startswith("funda_")]  # armas a la espalda: se miden aparte
 escudo = bpy.data.objects.get("escudo_borde")
 # Capa (malla con esqueleto, ya deformada) frente al escudo: cuenta lo que un vértice de la capa se mete dentro del
 # escudo (prisma cerrado). Hace falta desde la estocada en carrera, con el escudo hacia atrás (tarea correr).
@@ -306,6 +307,79 @@ def holgura_mallas(p, arboles):
             mejor = min(mejor, (-dist if dist < 0.1 and _dentro(p, a) else dist, nombre))
     return mejor
 
+# --- Armas guardadas a la espalda (tarea guardar-armas; fundas.py) ---------------------------------------------------
+# Las copias de la espalda solo se ven con las armas guardadas: en sacar antes del cambio, en guardar después, en los
+# clips «_libre» siempre, y en las acciones rápidas que se hacen con ellas guardadas (voltereta, salto, golpe), donde
+# el cruce con la capa se acepta (solo se informa). Se miden con la coraza (espada y escudo) y con la túnica (bastón,
+# todo el grupo desplazado FUNDAS_TUNICA), contra la capa deformada, la cabeza, el cuerpo, las piernas y el suelo.
+FUNDAS = bpy.data.objects.get("fundas")
+RAPIDAS_CON_FUNDAS = ("rodar", "saltar", "recibir_dano")
+
+
+def fotogramas_con_fundas(nombre, n):
+    if nombre == "sacar":
+        return range(1, A.CAMBIO_SACAR)
+    if nombre == "guardar":
+        return range(A.CAMBIO_GUARDAR, n + 1)
+    if nombre.endswith("_libre") or nombre in RAPIDAS_CON_FUNDAS:
+        return range(1, n + 1)
+    return range(0)
+
+
+def _mallas(objs):
+    return [o for o in objs if o.type == "MESH"]
+
+
+def medir_fundas(nombre, n):
+    """Holguras de las armas de la espalda; devuelve la peor (en m) de las que deben ser ≥ 0."""
+    import fundas as FU
+    fs = list(fotogramas_con_fundas(nombre, n))
+    if FUNDAS is None or not fs:
+        return None
+    O = bpy.data.objects
+    copias_coraza = _mallas(O["funda_espada"].children) + _mallas(O["funda_escudo"].children)
+    copias_tunica = _mallas(O["funda_baston"].children)
+    piernas_k = [o for lado in ("R", "L") for o in _mallas(A.P[f"pierna_{lado}"].children_recursive)
+                 if not o.name.startswith("mago_")]
+    piernas_m = [o for lado in ("R", "L") for o in _mallas(A.P[f"pierna_{lado}"].children_recursive)
+                 if o.name.startswith("mago_")]
+    cuerpo_k = [o for o in cuerpo_mallas if not o.name.startswith("mago_")]
+    cuerpo_m = [o for o in _mallas(A.P[A.T].children_recursive) if o.name.startswith("mago_")
+                and not o.name.startswith(("mago_capa", "mago_manga", "mago_guante", "mago_hombro"))
+                and o not in A.P[A.C].children_recursive]
+    cabeza_k = [o for o in cabeza_mallas]
+    capas_m = [o for o in O if o.type == "MESH" and o.name.startswith("mago_capa")]
+    ala = [o for o in (O.get("mago_ala"), O.get("mago_copa")) if o]
+    peor = {}
+
+    def anota(k, h, f, que):
+        if h < peor.get(k, (1e9,))[0]:
+            peor[k] = (h, f, que)
+    for tunica in (False, True):
+        FUNDAS.location = FU.FUNDAS_TUNICA if tunica else Vector()
+        copias = copias_tunica if tunica else copias_coraza
+        v = "túnica" if tunica else "coraza"
+        for f in fs:
+            A.sc.frame_set(f)
+            bpy.context.view_layer.update()
+            capa = capas_m if tunica else [capa_tela]
+            h, que = peor_contra(copias, arbol_deformado(capa))
+            anota(f"{v}: armas–capa", h, f, que)
+            h, que = peor_contra(copias, arbol_mundo(cuerpo_m if tunica else cuerpo_k))
+            anota(f"{v}: armas–cuerpo", h, f, que)
+            h, que = peor_contra(copias, arbol_mundo(piernas_m if tunica else piernas_k))
+            anota(f"{v}: armas–piernas", h, f, que)
+            cab = arbol_deformado(ala) + arbol_mundo([O["mago_cara"]]) if tunica else arbol_mundo(cabeza_k)
+            h, que = peor_contra(copias, cab)
+            anota(f"{v}: armas–cabeza/sombrero", h, f, que)
+            anota(f"{v}: armas–suelo", min(p.z for p in vertices_mundo(copias)), f, "")
+    FUNDAS.location = Vector()
+    aceptado = nombre in RAPIDAS_CON_FUNDAS
+    print(f"{nombre}: [fundas{' (acción rápida: el cruce con la capa se acepta)' if aceptado else ''}] " + "; ".join(
+        f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
+    return min(h for k, (h, _f, _q) in peor.items() if not (aceptado and k.endswith("capa")))
+
+
 ARGS = A.ARGS
 for nombre in ARGS:
     n = A.grabar(nombre)
@@ -411,6 +485,8 @@ for nombre in ARGS:
                     if h < peor_arco[0]:
                         peor_arco = (h, f, o.name)
             continue
+        if A.PERSONAJE == "caballero" and A._armas_en_espalda(nombre, f):
+            continue  # armas guardadas: las de la mano no se ven en el juego (las de la espalda, en medir_fundas)
         # Escudo frente a la cabeza: holgura entre la cara trasera del escudo y el yelmo (sin escudo, nada que medir)
         inv = escudo.matrix_world.inverted() if escudo else None
         for p in vertices_mundo(cabeza_mallas) if escudo else []:
@@ -496,4 +572,6 @@ for nombre in ARGS:
             f"{k} = {v[0] * 100:.1f} cm (fotograma {v[1]}, {v[2]})" for k, v in
             zip(("abalorios–armas (exceso sobre arma–cuerpo)", "charreteras–cabeza (exceso sobre la hombrera)", "cordón–hombrera",
                      "abalorios–suelo (exceso sobre el cuerpo)"), peor_cap.values())))
+    if A.PERSONAJE == "caballero":
+        medir_fundas(nombre, n)
     A.archivar(nombre, False)
