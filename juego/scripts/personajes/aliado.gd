@@ -2,10 +2,14 @@ class_name Aliado
 extends Personaje
 ## El caballero aliado de las ruinas del tutorial (⑬): el mismo modelo que el protagonista, con la capa y el penacho
 ## en azul noche (un *override* de material: el .glb no se toca). Es un actor: no tiene IA ni recibe golpes de verdad;
-## lo mueve SecuenciaRuinas con estos métodos (guardia, bloquear, parry, estocada, morir).
+## lo mueve SecuenciaRuinas con estos métodos (guardia, bloquear, contraatacar, morir).
 
 const AZUL_NOCHE := Color("2e4a7a")
-const CLIPS: Array[StringName] = [&"bloquear", &"atacar_1_estocada", &"recibir_dano", &"caer_bocabajo"]
+## El tajo del parry: el golpe 4 del combo, desde el final de su preparación hasta el impacto (Jugador.COMBO[3]).
+const TAJO_PARRY := &"atacar_4_tajo_izq_der"
+const TAJO_DESDE := 5
+const TAJO_IMPACTO := 9
+const CLIPS: Array[StringName] = [&"bloquear", TAJO_PARRY, &"recibir_dano", &"caer_bocabajo"]
 const FOTOGRAMA_TENDIDO := 39.0
 
 var apariencia: AparienciaJugador
@@ -54,35 +58,36 @@ func guardia() -> void:
 	anim.soltar(0.15)
 
 
-## Para un golpe con el escudo: el impacto en el escudo, chispas, un paso atrás de 0,2 m y (si se pide) el «clang».
-func bloquear(hacia: Vector3, sonido := true) -> void:
+## Para un golpe con el escudo: el impacto en el escudo, chispas, un paso atrás de 0,2 m (si se pide «retroceso») y (si
+## se pide) el «clang». En la pelea en bucle va sin retroceso: nada le devuelve a su sitio y acabaría encima de B.
+func bloquear(hacia: Vector3, sonido := true, retroceso := true) -> void:
 	anim.poner(&"bloquear", 0.0, 0.04)
 	var d := (hacia - global_position) * Vector3(1, 0, 1)
-	empujar(-d.normalized(), 0.2, 0.25)
+	if retroceso:
+		empujar(-d.normalized(), 0.2, 0.25)
 	Efectos.chispas(get_parent(), global_position + d.normalized() * 0.35 + Vector3.UP * 0.4)
 	if sonido:
 		Sonidos.reproducir(&"bloqueo_espada", global_position)
 	_volver_a_guardia(13.0 / FPS)
 
 
-## Defensa perfecta: destello grande, chispas dobles, «clang» fuerte y sacudida de cámara.
-func parry(hacia: Vector3) -> void:
-	anim.poner(&"bloquear", 0.0, 0.04)
+## Parry de ataque, como el del protagonista (Jugador._parry): con la guardia alzada, cuando el golpe va a llegar,
+## responde con el tajo 4 del combo desde el final de su preparación. Con await, vuelve en el impacto (fotograma 9,
+## 4 fotogramas después), que es cuando quien llama manda al esqueleto hacia atrás. En el impacto: «clang» fuerte,
+## chispas dobles, destello, congelado de impacto y sacudida. Se queda con el brazo extendido: vendido, de espaldas.
+func contraatacar(hacia: Vector3) -> void:
 	var d := ((hacia - global_position) * Vector3(1, 0, 1)).normalized()
-	for k in 2:
-		Efectos.chispas(get_parent(), global_position + d * 0.35 + Vector3.UP * (0.35 + 0.15 * k))
-	Efectos.destello(modelo, Color(0.85, 0.95, 1.0, 0.85))
-	Sonidos.reproducir(&"bloqueo_espada", global_position, 5.0)
-	Efectos.sacudir(get_tree(), 0.14)
-	_volver_a_guardia(13.0 / FPS)
-
-
-## Contraataca con la estocada (golpe 1 del combo). Con await, espera al impacto (fotograma 7).
-func estocada() -> void:
+	orientar(d)
 	anim.guardia_obj = 0.0
-	anim.poner(&"atacar_1_estocada", 0.0, 0.06)
+	anim.poner(TAJO_PARRY, float(TAJO_DESDE), 0.04)
 	Sonidos.reproducir(&"espadazo", global_position)
-	await esperar(7.0 / FPS)
+	await esperar(float(TAJO_IMPACTO - TAJO_DESDE) / FPS)
+	Sonidos.reproducir(&"bloqueo_espada", global_position, 5.0)
+	for k in 2:
+		Efectos.chispas(get_parent(), global_position + d * 0.45 + Vector3.UP * (0.35 + 0.15 * k))
+	Efectos.destello(modelo, Color(0.85, 0.95, 1.0, 0.85))
+	Efectos.parada(get_tree(), 0.16)
+	Efectos.sacudir(get_tree(), 0.14)
 
 
 ## Recibe un golpe por la espalda y cae; se queda en el suelo.

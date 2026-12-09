@@ -54,7 +54,7 @@ const BEATS := {
 	&"B01": Vector2(11, 40), &"B02": Vector2(14.5, 37.5), &"B03": Vector2(18.2, 30.4), &"B04": Vector2(23.4, 20.8),
 	&"B05": Vector2(19.4, 13.8), &"B06": Vector2(20, 16), &"B07": Vector2(32.2, 9.4), &"B08": Vector2(37, 8),
 	&"B09": Vector2(45, 8.5), &"B10": Vector2(46, 25.4), &"B11": Vector2(55.1, 30.5), &"B12": Vector2(77.5, 26.2),
-	&"B13": Vector2(85, 21), &"B14": Vector2(78.5, 25.8), &"B15": Vector2(86, 12.4),
+	&"B13": Vector2(83, 21.5), &"B14": Vector2(79.3, 25.0), &"B15": Vector2(86, 12.4),
 	&"CP1": Vector2(30.3, 8), &"CP2": Vector2(76, 26), &"Inicio": Vector2(11, 40),
 }
 

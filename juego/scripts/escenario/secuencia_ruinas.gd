@@ -26,18 +26,23 @@ const ESQUELETO := "res://escenas/esqueleto.tscn"
 ## Entrada de las ruinas (trigger ⑫): la línea x = 77,5, de z = 22,8 a z = 29,6.
 const TRIGGER_X := 77.5
 const TRIGGER_Z := Vector2(22.8, 29.6)
-const PARADA := Vector2(78.5, 25.8)  ## donde el caballero se para a mirar
-const CENTRO_PELEA := Vector2(85.2, 19.4)  ## a donde se desplaza la cámara
-const POS_ALIADO := Vector2(85, 21)
-const POS_A := Vector2(87.2, 21)
-const POS_B := Vector2(82, 17.4)
-const RONDA_B := Vector2(83.5, 20.4)  ## a donde llega B rodeando al aliado (y donde espera si ya se vio la escena)
+## Composición de la escena: el aliado en el centro de la plaza y un esqueleto a cada lado, los tres en línea DE TRAVÉS
+## en la pantalla (con la cámara a 45°, la dirección (1, −1) del mundo): se ven de perfil, sin taparse. A, a la derecha,
+## le ataca de frente; B, a la izquierda (del lado del jugador), acecha a su espalda. El jugador se para en la misma
+## fila, a la izquierda: al volver la cámara a él, la escena queda dentro del encuadre.
+const PARADA := Vector2(79.3, 25.0)  ## donde el caballero se para a mirar
+const POS_ALIADO := Vector2(83, 21.5)
+const EJE_PELEA := Vector2(0.7071, -0.7071)  ## de B hacia A (de izquierda a derecha en pantalla)
+const POS_A := POS_ALIADO + EJE_PELEA * 1.5
+const POS_B := POS_ALIADO - EJE_PELEA * 1.6
+const RONDA_B := POS_ALIADO - EJE_PELEA * 1.25  ## a donde se acerca B por la espalda (y donde espera si ya se vio)
+const CENTRO_PELEA := POS_ALIADO  ## a donde se desplaza la cámara
 const CENTRO_RUINAS := Vector2(84, 22)
 ## Salida norte (trigger ⑮): la línea z = 13 (el prompt dice 12,4, pero ahí empiezan las rocas del derrumbe y el cuerpo
 ## del caballero apenas la alcanza), de x = 83,8 a x = 88,2.
 const FIN_Z := 13.0
 const FIN_X := Vector2(83.8, 88.2)
-const EMISOR := Vector2(88, 21)
+const EMISOR := POS_ALIADO + EJE_PELEA * 0.75  ## entre el aliado y A, donde chocan las armas
 
 enum Fase { ESPERA, PROTEGER, RESULTADO, CONTRAATACAR, SUPERADA }
 
@@ -47,14 +52,15 @@ enum Fase { ESPERA, PROTEGER, RESULTADO, CONTRAATACAR, SUPERADA }
 @export var t_vuelta_camara := 1.0
 
 @export_group("⑬ Tiempos (s desde que la cámara llega)")
-@export var t_segundo_golpe := 1.6  ## A prepara el golpe largo y muy visible
-@export var t_parry := 2.2  ## defensa perfecta del aliado
-@export var t_contraataque := 2.8  ## estocada del aliado: A se desmorona
-@export var t_golpe_b := 3.4  ## B, ya a su espalda, golpea
-@export var t_aliado_cae := 3.7
-@export var t_b_mira := 4.8  ## B se gira hacia el caballero y la cámara vuelve
-@export var t_b_anda := 6.0  ## B va a por el caballero (⑭)
-@export var t_b_rodea := 3.2  ## s que tarda B en llegar a la espalda del aliado
+@export var t_segundo_golpe := 1.6  ## A prepara un golpe largo y muy visible
+@export var t_parry := 2.2  ## impacto: el tajo del aliado desvía el de A (parry de ataque) y lo manda atrás
+@export var t_golpe_b := 2.35  ## acto seguido, B, ya a su espalda, levanta la espada
+@export var t_aliado_cae := 2.85  ## el tajo de B le alcanza (≈ 0,5 s de preparación: el ritmo de la demo)
+@export var t_a_cae := 3.2  ## A, malherido por el contraataque, se desmorona al acabar el traspié
+@export var t_b_mira := 4.4  ## B se gira hacia el caballero y la cámara vuelve
+@export var t_b_anda := 5.6  ## B va a por el caballero (⑭)
+@export var t_b_acecha := 2.3  ## s que tarda B en acercarse, paso a paso, a la espalda del aliado
+@export var traspie_a := Vector2(1.1, 0.7)  ## m y s del traspié de A (los del parry del protagonista)
 @export var t_mirada_b := 0.6
 @export var camara_lenta_parry := Vector2(0.3, 0.25)  ## escala de tiempo y s reales del fogonazo del parry
 
@@ -91,6 +97,7 @@ var _interfaz: Interfaz
 var _camara: CamaraIso
 var _t_real := 0.0  ## s de reloj en la fase actual de la lección
 var _vida_b := 0
+var _b_se_recupera := false  ## en CONTRAATACAR: ya se ha visto a B en su recuperación (la ventana se abrió)
 
 
 func _ready() -> void:
@@ -102,10 +109,10 @@ func _ready() -> void:
 	aliado = (load(ALIADO) as PackedScene).instantiate() as Aliado
 	aliado.name = "Aliado"
 	aliado.position = TutorialCombate.en(POS_ALIADO)
-	aliado.rotation.y = PI / 2.0  # mira al este, hacia A
+	aliado.rotation.y = _giro(POS_ALIADO, POS_A)  # de cara a A, de espaldas a B
 	add_child(aliado)
-	a = _crear_esqueleto("EsqueletoA", POS_A, -PI / 2.0)
-	b = _crear_esqueleto("EsqueletoB", POS_B, atan2(POS_ALIADO.x - POS_B.x, POS_ALIADO.y - POS_B.y))
+	a = _crear_esqueleto("EsqueletoA", POS_A, _giro(POS_A, POS_ALIADO))
+	b = _crear_esqueleto("EsqueletoB", POS_B, _giro(POS_B, POS_ALIADO))
 	b.vida_maxima = vida_b
 	b.vida = vida_b
 	b.paciencia = paciencia_b
@@ -188,8 +195,11 @@ func _process(delta: float) -> void:
 				fase = Fase.ESPERA
 				_interfaz.ocultar_aviso()
 		Fase.CONTRAATACAR:
-			# (justo al pararle el tajo aún no ha pasado su impacto: se le da un instante antes de mirar)
-			if b.vida < _vida_b or b.estado == Enemigo.Estado.MUERTO or (_t_real > 0.25 and not b.en_recuperacion()):
+			# Justo al pararle el tajo aún no ha pasado su impacto (y la parada del bloqueo congela un instante): la
+			# ventana no se da por cerrada hasta haberla visto abierta. El tope, por si B no llegara a recuperarse.
+			_b_se_recupera = _b_se_recupera or b.en_recuperacion()
+			if b.vida < _vida_b or b.estado == Enemigo.Estado.MUERTO or (_b_se_recupera and not b.en_recuperacion()) \
+					or _t_real > 3.0:
 				_superar()
 
 
@@ -202,7 +212,7 @@ func _a_golpea_en_bucle() -> void:
 
 func _aliado_para_en_bucle() -> void:
 	if not en_cinematica and a and not aliado.muerto:
-		aliado.bloquear(a.global_position, false)  # el «clang» ya lo pone el emisor
+		aliado.bloquear(a.global_position, false, false)  # el «clang» ya lo pone el emisor; sin retroceso
 
 
 # --- ⑫ ⑬ La escena -------------------------------------------------------------------------------
@@ -219,9 +229,9 @@ func _cinematica() -> void:
 	_camara.ajustar_zoom(zoom_cinematica, t_encuadre)
 	await _esperar(t_encuadre)
 	var t := 0.0
-	# 0,0: A golpea el escudo (bloqueo normal); B empieza a rodear al aliado.
+	# 0,0: A golpea el escudo (bloqueo normal); B se acerca despacio a su espalda.
 	a.guion_atacar(emisor.adelanto)
-	_mover_actor(b, RONDA_B, t_b_rodea)
+	_mover_actor(b, RONDA_B, t_b_acecha)
 	await _esperar(emisor.adelanto)
 	aliado.bloquear(a.global_position)
 	t += emisor.adelanto
@@ -230,37 +240,36 @@ func _cinematica() -> void:
 	t = t_segundo_golpe
 	Sonidos.reproducir(&"aviso_ataque", a.global_position)
 	a.guion_atacar(t_parry - t_segundo_golpe)
-	# 2,2: ...y el aliado hace la defensa perfecta: A queda aturdido.
-	await _esperar(t_parry - t)
+	# ...y el aliado, en guardia, responde con un tajo justo antes (parry de ataque, como el del protagonista):
+	# su impacto cae a la vez que el de A. A sale despedido hacia atrás.
+	var adelanto_tajo := float(Aliado.TAJO_IMPACTO - Aliado.TAJO_DESDE) / Esqueleto.FPS
+	await _esperar(t_parry - adelanto_tajo - t)
+	await aliado.contraatacar(a.global_position)
 	t = t_parry
-	aliado.parry(a.global_position)
 	Efectos.camara_lenta(get_tree(), camara_lenta_parry.x, camara_lenta_parry.y)
-	a.guion_aturdir(0.5)
-	# 2,8: estocada; A se desmorona.
-	await _esperar(t_contraataque - t)
-	await aliado.estocada()
-	t = t_contraataque + 7.0 / Esqueleto.FPS
-	Sonidos.reproducir(&"impacto", a.global_position, -3.0)
-	Efectos.destello(a.modelo)
-	a.morir_ya()
-	# 3,4: el aliado sigue vendido tras atacar, de espaldas a B, que golpea.
-	await _esperar(maxf(t_golpe_b - t, 0.0))
-	t = maxf(t, t_golpe_b)
+	a.guion_traspie(traspie_a.x, traspie_a.y)
+	# 2,35: acto seguido, con el brazo aún extendido y de espaldas, B le ataca.
+	await _esperar(t_golpe_b - t)
+	t = t_golpe_b
 	b.orientar(aliado.global_position - b.global_position)
 	b.guion_atacar(t_aliado_cae - t_golpe_b)
-	# 3,7: el aliado cae y ya no se levanta. Se acaban los choques.
+	# 2,85: el aliado cae y ya no se levanta. Se acaban los choques.
 	await _esperar(t_aliado_cae - t)
 	t = t_aliado_cae
 	aliado.morir()
 	emisor.apagar()
-	# 4,8: B se gira despacio hacia el caballero; la cámara vuelve y salen las barras.
+	# 3,2: A, malherido por el contraataque, se desmorona.
+	await _esperar(t_a_cae - t)
+	t = t_a_cae
+	a.morir_ya()
+	# 4,4: B se gira despacio hacia el caballero; la cámara vuelve y salen las barras.
 	await _esperar(t_b_mira - t)
 	t = t_b_mira
 	_girar_actor(b, _jugador.global_position, t_mirada_b)
 	_camara.volver_al_jugador(t_vuelta_camara)
 	_camara.ajustar_zoom(1.0, t_vuelta_camara)
 	_interfaz.cine().barras(false)
-	# 6,0: B va a por el caballero, despacio al principio (⑭).
+	# 5,6: B va a por el caballero, despacio al principio (⑭).
 	await _esperar(maxf(t_b_anda - t, t_vuelta_camara))
 	en_cinematica = false
 	_interfaz.menu_bloqueado = false
@@ -334,6 +343,7 @@ func _al_resolver_golpe_b(resultado: StringName) -> void:
 			fase = Fase.CONTRAATACAR
 			_t_real = 0.0
 			_vida_b = b.vida
+			_b_se_recupera = false
 			Efectos.poner_escala(escala_contraatacar)
 			_interfaz.mostrar_aviso(tr(&"tut_contraatacar"), 30.0)
 		Golpe.PARRY:
@@ -383,3 +393,8 @@ func _fin() -> void:
 	await _esperar(t_continuara)
 	await _interfaz.fundido(1.0, t_fundido_fin)
 	get_tree().change_scene_to_file(escena_siguiente)
+
+
+## Giro Y de Godot para que un actor en «desde» mire hacia «hacia» (su frente es +Z local).
+static func _giro(desde: Vector2, hacia: Vector2) -> float:
+	return atan2(hacia.x - desde.x, hacia.y - desde.y)

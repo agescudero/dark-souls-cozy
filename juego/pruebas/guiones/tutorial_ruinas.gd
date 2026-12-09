@@ -4,7 +4,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - ⑪ Los choques de la pelea se oyen desde el puente y no desde el claro; antes de la escena, A golpea el escudo
 ##     del aliado una y otra vez.
 ##   - ⑫ ⑬ Cruzar la entrada de las ruinas: sin control, el caballero anda solo, barras de cine y cámara a la pelea; el
-##     aliado hace la defensa perfecta (cámara lenta 0,3×), A se desmorona, el aliado cae y se queda, se acaban los
+##     aliado, en medio de los dos esqueletos, hace un parry de ataque (un tajo; cámara lenta 0,3×) que manda a A hacia
+##     atrás, y acto seguido B lo mata por la espalda; A se desmorona, el cuerpo del aliado se queda, se acaban los
 ##     choques, la cámara vuelve, salen las barras y B pasa a la IA. Volver a cruzar no la repite.
 ##   - ⑭ En el primer ataque de B: 0,1× con el mundo desaturado y «{bloquear} Protegerte» hasta alzar la guardia; tras
 ##     bloquear, 0,5× y «{atacar} Contraatacar»; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
@@ -98,13 +99,38 @@ func _llamada() -> void:
 
 func _cinematica() -> void:
 	var cam := jugador.camara
-	await _ir_a(_en(Vector2(78.0, 25.8)), 0.15, 4.0)
+	# Hacia dentro hasta que salta la escena (desde ahí el caballero anda solo: no se espera a llegar a ningún punto).
+	var meta := _en(Vector2(78.5, 25.8))
+	var espera := 0.0
+	while not ruinas.en_cinematica and espera < 4.0:
+		var d := meta - jugador.global_position
+		d.y = 0.0
+		_mover(d.normalized())
+		await get_tree().physics_frame
+		espera += get_physics_process_delta_time()
+	_mover(Vector3.ZERO)
 	await get_tree().physics_frame
+	# Composición: el aliado en el centro, A delante y B a su espalda, en línea y de través en la pantalla.
+	var pa := ruinas.a.global_position - ruinas.aliado.global_position
+	var pb := ruinas.b.global_position - ruinas.aliado.global_position
+	pa.y = 0.0
+	pb.y = 0.0
+	var frente := ruinas.aliado.modelo.global_basis.z  # gira el modelo, no el cuerpo
+	frente.y = 0.0
+	var derecha_pantalla := cam.global_basis.x
+	derecha_pantalla.y = 0.0
+	_comprobar(pa.normalized().dot(pb.normalized()) < -0.97 and frente.normalized().dot(pa.normalized()) > 0.97
+			and absf(pa.normalized().dot(derecha_pantalla.normalized())) > 0.97 and pa.length() < 2.0 and pb.length() < 2.0,
+			"tutorial_ruinas: el aliado pelea en medio, A delante y B a su espalda, en línea de través en la pantalla",
+			"A %s, B %s, frente %s" % [pa, pb, frente])
 	_comprobar(EstadoJuego.cinematica_ruinas_vista and ruinas.en_cinematica and not jugador.con_control(),
 			"tutorial_ruinas: cruzar la entrada empieza la escena y quita el control")
 	await _esperar(0.8)
 	_comprobar(interfaz.cine().barras_puestas() > 0.99, "tutorial_ruinas: entran las barras de cine")
-	await _esperar(0.5)
+	var llega := 0.0
+	while not jugador.en_destino() and llega < 2.0:  # anda unos 2 m desde la entrada
+		await get_tree().physics_frame
+		llega += get_physics_process_delta_time()
 	var p := Vector2(jugador.global_position.x, jugador.global_position.z)
 	_comprobar(p.distance_to(SecuenciaRuinas.PARADA) < 0.3 and jugador.en_destino(),
 			"tutorial_ruinas: el caballero anda solo hasta pararse", "a %.2f m" % p.distance_to(SecuenciaRuinas.PARADA))
@@ -113,18 +139,33 @@ func _cinematica() -> void:
 			"peso %.2f, zoom %.2f" % [cam.peso_enfoque, cam.factor_zoom])
 	await _foto("barras_y_pelea")
 	var min_escala := 1.0
-	var a_muere_antes := false
+
 	var a_murio := false
 	var foto_parry := false
 	var foto_caido := false
+	var t_juego := 0.0  # tiempo de juego (escalado): el de la tabla de la escena
+	var t_parry := -1.0
+	var t_muere_aliado := -1.0
+	var a_en_parry := Vector3.ZERO
+	var retroceso_a := 0.0
+	var tajo_antes_de_morir := false
 	var t := 0.0
 	while ruinas.en_cinematica and t < 12.0:
 		await get_tree().process_frame
 		t += get_process_delta_time() / maxf(Engine.time_scale, 0.01)
 		min_escala = minf(min_escala, Engine.time_scale) if Engine.time_scale > 0.1 else min_escala
+		t_juego += get_process_delta_time()
+		if ruinas.aliado.anim.accion == Aliado.TAJO_PARRY and not ruinas.aliado.muerto:
+			tajo_antes_de_morir = true
+		if t_parry < 0.0 and Engine.time_scale < 0.5 and Engine.time_scale > 0.1:
+			t_parry = t_juego
+			a_en_parry = ruinas.a.global_position
+		if t_parry >= 0.0 and ruinas.a.estado != Enemigo.Estado.MUERTO:
+			retroceso_a = maxf(retroceso_a, (ruinas.a.global_position - a_en_parry).length())
+		if t_muere_aliado < 0.0 and ruinas.aliado.muerto:
+			t_muere_aliado = t_juego
 		if not a_murio and ruinas.a.estado == Enemigo.Estado.MUERTO:
 			a_murio = true
-			a_muere_antes = not ruinas.aliado.muerto
 		if not foto_parry and Engine.time_scale < 0.5 and Engine.time_scale > 0.1:
 			foto_parry = true
 			await _foto("parry_del_aliado")
@@ -132,9 +173,14 @@ func _cinematica() -> void:
 			foto_caido = true
 			await _foto("aliado_caido")
 	_comprobar(not ruinas.en_cinematica, "tutorial_ruinas: la escena termina", "%.1f s" % t)
-	_comprobar(absf(min_escala - 0.3) < 0.05, "tutorial_ruinas: la defensa perfecta del aliado pone cámara lenta (0,3×)",
+	_comprobar(absf(min_escala - 0.3) < 0.05, "tutorial_ruinas: el parry del aliado pone cámara lenta (0,3×)",
 			"%.2f" % min_escala)
-	_comprobar(a_murio and a_muere_antes, "tutorial_ruinas: A se desmorona antes de que caiga el aliado")
+	_comprobar(tajo_antes_de_morir, "tutorial_ruinas: el parry del aliado es un tajo (parry de ataque), no un bloqueo")
+	_comprobar(retroceso_a > 0.9, "tutorial_ruinas: el parry manda a A hacia atrás", "%.2f m" % retroceso_a)
+	_comprobar(t_parry >= 0.0 and t_muere_aliado > t_parry and t_muere_aliado - t_parry < 1.0,
+			"tutorial_ruinas: acto seguido, B mata al aliado (menos de 1 s tras el parry)",
+			"%.2f s" % (t_muere_aliado - t_parry))
+	_comprobar(a_murio, "tutorial_ruinas: A, malherido, se desmorona")
 	_comprobar(ruinas.aliado.muerto and ruinas.aliado.visible and ruinas.aliado.anim.accion == &"caer_bocabajo",
 			"tutorial_ruinas: el aliado cae y su cuerpo se queda")
 	_comprobar(ruinas.emisor.apagado, "tutorial_ruinas: al morir el aliado se acaban los choques")
@@ -184,6 +230,7 @@ func _leccion_y_combate() -> void:
 	await _atacar_hacia(b.global_position, 2)
 	_comprobar(b.vida < vida_b, "tutorial_ruinas: el contraataque en su recuperación le hiere",
 			"vida %d (antes %d)" % [b.vida, vida_b])
+	await _esperar(0.3)  # el tiempo vuelve a 1 en 0,15 s
 	_comprobar(EstadoJuego.leccion_bloqueo and ruinas.fase == SecuenciaRuinas.Fase.SUPERADA and is_equal_approx(Engine.time_scale, 1.0),
 			"tutorial_ruinas: lección superada y el tiempo, normal")
 	# El resto del combate: guardia alzada; cuando le para el tajo, contraataca.

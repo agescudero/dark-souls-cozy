@@ -165,19 +165,29 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
   - mensaje narrativo `esperanza_01`, una sola vez;
   - tintineo, destello blanco de 0,5 s y vibración del mando.
 - **⑩ Desvío:** como en el prompt.
-- **⑪ Puente y llamada:** como en el prompt. El emisor de choques de (88, 21) es un nodo que repite el sonido actual
-  `bloqueo_espada` (más su metal) a intervalos de 0,6–1,4 s, con atenuación 3D y distancia máxima de 45 m. Se apaga cuando
+- **⑪ Puente y llamada:** como en el prompt. El emisor de choques, entre el aliado y A, es un nodo que repite el sonido actual
+  `bloqueo_espada` (más su metal) a intervalos de 0,6–1,4 s, con atenuación 3D y distancia máxima de 40 m. Se apaga cuando
   muere el aliado.
-- **⑫ Trigger de la cinemática y CP2:** como en el prompt. El caballero camina solo hasta (78,5, 25,8) con
+- **⑫ Trigger de la cinemática y CP2:** como en el prompt. El caballero camina solo hasta (79,3, 25,0) con
   `Controles.forzado`, la misma vía que usa el piloto.
 - **⑬ Secuencia del aliado**
   - Guion y tiempos del prompt, en una tabla `@export` del secuenciador.
+  - **Composición (corrección de Álvaro tras probar la F4):** el aliado en el centro de la plaza (83, 21,5) con un esqueleto
+    a cada lado, los tres en línea de través en la pantalla (dirección (1, −1) del mundo con la cámara a 45°): A delante,
+    a 1,5 m, le ataca; B a su espalda, a 1,6 m, acecha con el escudo alzado y se acerca despacio hasta 1,25 m. El jugador
+    se para en la misma fila, a la izquierda.
+    En la pelea en bucle el aliado bloquea sin retroceder (si no, se iba desplazando hasta B).
   - El aliado es el caballero (`jugador.tscn` no: una escena de actor con el mismo `.glb`) con la capa y el penacho
     en azul noche `#2E4A7A`, mediante *override* de material.
-  - Equivalencias de clips: `defender` → `guardia` y `bloquear`; `ataque1` → `atacar_1_estocada`;
+  - Equivalencias de clips: `defender` → `guardia` y `bloquear`; parry → `atacar_4_tajo_izq_der` (desde el fotograma 5);
     `caer` → `caer_bocabajo`.
-  - **El «parry» del aliado (t = 2,2) es la defensa perfecta del juego:** destello grande, sonido agudo, sacudida de
-    cámara, 0,25 s a `time_scale` 0,3, y A aturdido con `aturdir()`.
+  - **El parry del aliado es un parry de ataque, como el del protagonista** (corrección de Álvaro: con la defensa perfecta
+    se veía al aliado quieto bloqueando y al esqueleto aturdirse de pronto). En guardia, cuando A descarga un golpe largo
+    y visible, el aliado responde con el tajo 4 del combo, con el impacto a la vez que el de A (t = 2,2): «clang» fuerte,
+    chispas, destello, congelado de impacto, sacudida y 0,25 s a `time_scale` 0,3. A sale despedido 1,1 m hacia atrás en
+    0,7 s (el traspié del parry del juego, sin estrellas). Acto seguido (t = 2,35), con el brazo aún extendido y de
+    espaldas, B le ataca y le alcanza a t = 2,85. A, malherido por el contraataque, se desmorona a t = 3,2 (así ⑭ es
+    contra B solo). B mira al jugador a t = 4,4 y va a por él a t = 5,6.
   - A y B son instancias de `esqueleto.tscn` (con escudo) en modo guionizado. El cuerpo del aliado se queda en el suelo.
 - **⑭ Lección de bloqueo, en el momento del golpe** (sustituye al panel congelado del prompt; decisión de Álvaro):
   1. Cuando vuelve la cámara, B pasa a IA: se acerca al 60 % de su velocidad durante los primeros 3 s.
@@ -298,7 +308,7 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
   - las llamitas recogidas se conservan y las que no se recogieron siguen donde cayeron.
 - **Muerte en Z4 tras la cinemática:**
   - reaparece en CP2 sin cinemática;
-  - B espera en (83,5, 20,4) y se activa cuando el jugador está a menos de 6 m;
+  - B espera en (82,3, 22,2) y se activa cuando el jugador está a menos de 6 m;
   - la lección de ⑭ solo vuelve a salir si no estaba superada.
 - **Zonas de enemigos en el tutorial:** `Enemigo.en_mi_zona()` hoy usa `Nivel.ZONAS`. Se generaliza para que el nivel
   activo responda `zona_en(p)` (por ejemplo, un nodo del grupo `mapa` que implementan `Nivel` y `NivelTutorial`).
@@ -311,7 +321,7 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
 - Encuadres especiales:
   - despertar (①);
   - combate de Z2 (+15 %);
-  - cinemática: objetivo (85,2, 19,4) con un ligero acercamiento, el mismo ángulo y 1,2 s.
+  - cinemática: objetivo, el aliado (83, 21,5), con un ligero acercamiento, el mismo ángulo y 1,2 s.
 
 ### Atmósfera (F6)
 
@@ -563,6 +573,15 @@ demo no se toca.
 - Ninguna que cambie lo que se construye. La línea `perg_01_ambiente` es PROVISIONAL: la reescribirá Álvaro.
 
 ## Historial
+
+- 2026-12-09 — F4, segunda corrección de Álvaro: el parry del aliado pasa de defensa perfecta (se le veía quieto y A se
+  aturdía de pronto) a **parry de ataque**: responde al golpe de A con un tajo que lo manda 1,1 m atrás, y acto seguido B
+  lo mata por la espalda; A se desmorona después. También: la ventana de «Contraatacar» de ⑭ ya no se da por cerrada
+  antes de haber visto a B en su recuperación (con la parada del bloqueo, a veces se cerraba sin dejar contraatacar).
+
+- 2026-12-09 — F4, corrección de Álvaro al probarla: la escena no se entendía (el aliado acababa junto a los árboles y
+  B entraba de lejos). Ahora el aliado pelea en el centro de la plaza entre los dos esqueletos, en línea de través en la
+  pantalla, y el caballero se para más cerca, en la misma fila (ver «⑬ Secuencia del aliado»). Emisor a 40 m.
 
 - 2026-12-09 — F4 implementada (escala de tiempo única, cámara `enfocar`/`volver_al_jugador`, barras de cine,
   desaturado, aliado azul, emisor de choques, secuencia ⑬, lección ⑭, fin ⑮ con paso a la demo). Cambios de Álvaro al

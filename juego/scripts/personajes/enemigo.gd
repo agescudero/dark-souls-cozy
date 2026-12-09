@@ -251,18 +251,15 @@ func desguionizar() -> void:
 	volver_a_reposo(0.2)
 
 
-## Queda aturdido en un guion (sin dejar de ser actor): tambaleo congelado, estrellas, ojos casi apagados y un
-## traspié hacia atrás de «empuje_m» metros.
-func guion_aturdir(empuje_m: float) -> void:
-	anim.poner(&"recibir_dano", 0.0, 0.05)
+## Traspié de guion (lo que hace el parry del protagonista: Jugador._parry): el clip de recibir daño entero y
+## «empuje_m» hacia atrás en «segundos», sin estrellas (las estrellas son de la defensa perfecta).
+func guion_traspie(empuje_m: float, segundos: float) -> void:
+	anim.ritmo_accion = 1.0
+	anim.poner(&"recibir_dano", 0.0, 0.04)
 	_brillar(0.15, 0.2)
-	_estrellas.visible = true
 	var t := create_tween()
-	t.tween_property(self, "global_position", global_position - frente_visual() * empuje_m, 0.5) \
+	t.tween_property(self, "global_position", global_position - frente_visual() * empuje_m, segundos) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	await esperar(0.25)
-	if estado == Estado.GUION:
-		anim.ritmo_accion = 0.0
 
 
 ## Muere en el acto (un guion lo decide): se desmorona como siempre.

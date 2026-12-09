@@ -10,7 +10,8 @@ signal va_a_chocar  ## dentro de «adelanto» s sonará un choque
 signal choque  ## acaba de sonar
 
 @export var intervalo := Vector2(0.6, 1.4)  ## s entre choques (mín, máx)
-@export var distancia_max := 45.0  ## m: más lejos no se oye
+@export var distancia_max := 40.0  ## m: más lejos no se oye (el SPEC decía 45 con el emisor en (88, 21); con la pelea
+## en el centro de la plaza, a 45 m ya llegaba al claro, a 43,5 m)
 @export var adelanto := 0.0  ## s de aviso antes de cada choque
 
 var activo := true

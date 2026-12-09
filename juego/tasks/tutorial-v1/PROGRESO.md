@@ -132,6 +132,18 @@ guarda con `/game-commit` y relanza para la siguiente.
 - **F4:** el silencio de 2,5 s del ambiente al morir B queda enganchado a la señal `b_murio` para la F6 (aún no hay
   ambiente).
 - **F4:** trigger ⑮ a z = 13 (no 12,4): ahí empiezan las rocas y el cuerpo del caballero apenas llegaba.
+- **F4, composición** (corrección de Álvaro tras probarla): aliado en el centro de la plaza entre A y B, en línea de
+  través en la pantalla (`EJE_PELEA`); el caballero se para en la misma fila. En el bucle el aliado bloquea sin
+  retroceder (antes se iba desplazando 0,2 m por choque hasta quedar encima de B). Emisor entre el aliado y A, oído
+  hasta 40 m (a 45 m ya llegaba al claro). Lo comprueba `tutorial_ruinas` («el aliado pelea en medio…»).
+- **F4, parry de ataque** (corrección de Álvaro): `Aliado.contraatacar()` (tajo 4 del combo desde el fotograma 5,
+  impacto 4 fotogramas después, a la vez que el de A) sustituye a `parry()` + `estocada()`; A hace
+  `Enemigo.guion_traspie(1,1 m, 0,7 s)` (sin estrellas; fuera `guion_aturdir`). B ataca a t = 2,35 y A se desmorona a
+  t = 3,2. Lo comprueban tres puntos de `tutorial_ruinas` (tajo, retroceso de A, muerte del aliado < 1 s tras el
+  parry), validados rompiendo. Hoja: `arte/previews/tutorial/f4/parry_secuencia.png`.
+- **F4, ventana de «Contraatacar»:** el margen de 0,25 s reales se lo comía la parada del bloqueo y la lección se
+  daba por superada sin dejar contraatacar (pasaba de casualidad). Ahora espera a ver a B en su recuperación
+  (`_b_se_recupera`), con un tope de 3 s.
 - **F4, atascos del caballero** (salieron al poner más cosas en el nivel; dependían del punto exacto que se pisaba):
   la colisión del tablero del puente iba a ras del terreno de las orillas y su arista paraba como una pared → 1 cm más
   baja. En la rampa de las ruinas, una cara del terreno cóncavo lo frenaba en seco → `floor_block_on_wall = false` en el

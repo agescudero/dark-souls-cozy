@@ -120,7 +120,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   `EstadoJuego` (esperanza e indicadores; «Reiniciar» lo pone a cero) y `ContadorEsperanza` arriba a la derecha.
   Datos y geometría del nivel en `MapaTutorial` (pura, con pruebas); lo construye `NivelTutorial`. Los guiones del
   piloto que empiezan por `tutorial_` juegan el tutorial; los demás, la demo.
-  Hecha la fase 4 (`SecuenciaRuinas`): en las ruinas, cinemática del aliado azul (`Aliado`) que hace parry a un esqueleto y
+  Hecha la fase 4 (`SecuenciaRuinas`): en las ruinas, cinemática del aliado azul (`Aliado`), entre dos esqueletos, que hace un parry de ataque a uno y
   cae por la espalda a manos de otro (barras de cine, desaturado, cámara `enfocar`); lección de bloqueo a cámara lenta
   (0,1× hasta alzar la guardia, 0,5× para contraatacar) y salida norte con «Continuará…» que carga la demo. La escala
   de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`. Faltan F5 (checkpoints y muerte) y F6 (atmósfera).
