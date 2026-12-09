@@ -129,6 +129,8 @@ const RUTA_PRESAGIO: PackedVector2Array = [Vector2(15.0, 8.0), Vector2(19.5, 5.6
 const ARBOL_HUECO := [Vector2(44, 26.3), 1.8]
 ## Árbol contra el que está sentado el caballero muerto (④).
 const ARBOL_SENTADO := Vector2(24.95, 20.5)
+## Lo que tiene que verse desde la cámara aunque esté al borde del bosque: el caballero sentado (④) y el estandarte.
+const VISTAS: Array[Vector2] = [Vector2(24.3, 20.6), Vector2(18.4, 30.0)]
 
 ## Checkpoints (F5), en orden: [nombre, hacia dónde mira el caballero al reaparecer]. Su sitio está en BEATS.
 ## CP1, a la entrada del claro, mirando al este (al claro); CP2, al pie de la rampa, mirando a la plaza de las ruinas.

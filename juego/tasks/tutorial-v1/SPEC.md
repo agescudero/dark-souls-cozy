@@ -1,8 +1,8 @@
 # Nivel tutorial 01, «El campamento caído» (primeras cinco secciones)
 
 - **Tarea:** `tutorial-v1`
-- **Estado:** en curso <!-- borrador | aprobada | en curso | implementada -->
-- **Creada:** 2026-12-08 · **Última revisión:** 2026-12-08
+- **Estado:** implementada <!-- borrador | aprobada | en curso | implementada -->
+- **Creada:** 2026-12-08 · **Última revisión:** 2026-12-09
 
 ## Petición original
 
@@ -532,11 +532,11 @@ demo no se toca.
 - [x] **CA21** — Reiniciar pone `EstadoJuego` a cero y vuelve a ①. · *Cómo se comprueba:* guion `tutorial_reinicio` (nuevo; `reinicio` se queda en la demo). · ✔ `tutorial_reinicio` (R con CP2, esperanza 3 y todo visto → `EstadoJuego` a cero, tendido en ① y desarmado); validada quitando `reiniciar_partida()` de R. Unitaria `prueba_estado_juego · reiniciar_partida` (checkpoint incluido) (F5)
 
 **F6**
-- [ ] **CA22** — El nivel se lee de noche sin forzar la vista; las luces cálidas y blancas guían a cada objetivo; la única luz blanca pura es la de las llamitas. · *Cómo se comprueba:* capturas por beat + Álvaro.
-- [ ] **CA23** — Rendimiento: ≥ 60 fps a 1080p en el PC de Álvaro en los puntos más cargados (campamento y Z4). · *Cómo se comprueba:* contador de fps + Álvaro.
+- [ ] **CA22** — El nivel se lee de noche sin forzar la vista; las luces cálidas y blancas guían a cada objetivo; la única luz blanca pura es la de las llamitas. · *Cómo se comprueba:* capturas por beat + Álvaro. · `tutorial_atmosfera` (ninguna luz blanca salvo las llamitas; luces cálidas que parpadean; rastro de luciérnagas a la salida) y `tutorial_decorado` (solo brillan las brasas, en naranja; los cuerpos, apagados) + capturas `arte/previews/tutorial/f6a/` y `f6b/` (15 beats × 3 zooms), revisadas por Claude; **falta que lo vea Álvaro jugando**
+- [ ] **CA23** — Rendimiento: ≥ 60 fps a 1080p en el PC de Álvaro en los puntos más cargados (campamento y Z4). · *Cómo se comprueba:* contador de fps + Álvaro. · `tutorial_rendimiento` con ventana a 1920×1080 en el PC de desarrollo (RTX 4060): 179 fps en el campamento y 180 en Z4, con el decorado completo (F6b); **falta medirlo en el PC de Álvaro**
 
 **Siempre**
-- [ ] **CA24** — `pruebas.bat` en verde al cerrar cada fase, sin `ERROR` de Godot ni fugas al cerrar. · *Cómo se comprueba:* `pruebas.bat`.
+- [x] **CA24** — `pruebas.bat` en verde al cerrar cada fase, sin `ERROR` de Godot ni fugas al cerrar. · *Cómo se comprueba:* `pruebas.bat`. · ✔ en verde al cerrar cada fase; la última, tras la F6b: 0 fallos en 169 s, sin `ERROR` ni fugas
 
 ## Pruebas
 
@@ -576,6 +576,15 @@ demo no se toca.
 
 ## Historial
 
+- 2026-12-09 — F6b implementada y tarea **implementada**: decorado low-poly por código (`DecoradoTutorial`: tiendas
+  rasgadas, troncos, armero roto, estandarte con la estrella, hoguera, carro, cajas, faroles, antorcha, brasero, huesos,
+  arbustos, árbol hueco, pilares y arco); las cajas de *greybox* quedan solo como colisión. Cuerpos (`CuerpoCaido`):
+  8 tendidos en el fotograma 39 de `caer_bocabajo`, más el sentado de ④, con materiales apagados por *override* y armas
+  rotas al lado de los 7 de decorado. Decisiones técnicas: no hay clip de sentarse, así que el de ④ es la pose de reposo
+  con las piernas giradas al frente, la cabeza gacha y la espalda contra un tronco **muerto** (una copa lo tapaba); el
+  bosque deja una «vista libre» sin copas hacia la cámara en el sentado y el estandarte (`MapaTutorial.VISTAS`); las
+  copas varían también de matiz (hacia oliva). Guion nuevo `tutorial_decorado`. Quedan para Álvaro CA4, CA19, CA22 y
+  CA23.
 - 2026-12-09 — F6 partida en dos tandas con parada (F6a atmósfera, F6b decorado), aprobado en el plan. F6a
   implementada: noche (ACES, niebla volumétrica, luna del noroeste), 4 haces, 5 luces cálidas con parpadeo, brasas,
   humo, luciérnagas, niebla del arroyo, ambientes en bucle, búho, pasos por suelo y silencio de 2,5 s al morir B.

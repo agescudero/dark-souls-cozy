@@ -98,8 +98,8 @@ guarda con `/game-commit` y relanza para la siguiente.
     `prueba_mapa_tutorial · atmosfera` (21); guiones nuevos `tutorial_atmosfera` (21) y `tutorial_rendimiento`.
     Roturas a propósito: luz cálida blanca, haz sin niebla, pasos siempre de tierra, sin silencio tras B, umbral de fps
     imposible: todas cazadas. Capturas: `arte/previews/tutorial/f6a/`.
-  - [ ] 6b. Decorado: objetos, cuerpos con armas rotas, árboles; capturas `f6b/`
-- [ ] 7. Verificación final (todos los CA, documentación, estado `implementada`)
+  - [x] 6b. Decorado — archivos: `decorado_tutorial.gd` (una función por objeto, armas rotas, árbol hueco), `cuerpo_caido.gd` (nuevo), `nivel_tutorial.gd` (cada objeto con su malla y la caja oculta; vista libre en el bosque; `copas`), `mapa_tutorial.gd` (`VISTAS`), `liso.gdshader` (`emision`), `copa.gdshader` (matiz) — pruebas: guion nuevo `tutorial_decorado` (14 comprobaciones) — capturas `arte/previews/tutorial/f6b/`
+- [x] 7. Verificación final — `pruebas.bat` en verde (0 fallos, 169 s); CA24 marcado; CA4, CA19, CA22 y CA23 quedan para Álvaro con su evidencia en el SPEC; docs: `docs/niveles/tutorial_01.md` (+ copia del mapa), `docs/arquitectura.md`, `juego/README.md`, `pruebas/LEEME.md`, `CLAUDE.md`; SPEC `implementada`
 
 ## Decisiones técnicas tomadas al implementar
 - **`Interactuable` es un Node3D, no un Area3D** (el SPEC decía Area3D): se elige por distancia exacta desde
@@ -226,6 +226,20 @@ guarda con `/game-commit` y relanza para la siguiente.
 - **F6a, CA23:** `tutorial_rendimiento` con ventana a 1920×1080 en este PC: ≈ 180 fps en campamento y ruinas
   (fotograma más lento 16,8 ms al empezar). Falta medirlo en el PC de Álvaro si es distinto.
 
+- **F6b, cuerpos:** no hay clip de sentarse; el de ④ es `reposo` parado, con las piernas giradas 90° al frente (el
+  muñeco no tiene rodillas), la cabeza gacha, los brazos caídos y el modelo bajado hasta la cadera. Los tendidos están
+  en el fotograma 39 de `caer_bocabajo`, desplazados 0,45 m atrás para quedar centrados en su sitio. Los materiales se
+  copian una vez por material original (`Recursos`, clave `cuerpo_<id>`): 50 % de luz y 60 % hacia el gris; la madera
+  (ShaderMaterial) se apaga en sus dos colores. Son 9 `CuerpoCaido`: los 8 tendidos del SPEC y el sentado.
+- **F6b, vista libre:** desde la cámara (azimut 45°, al sureste) las copas tapaban al sentado y al estandarte, incluso
+  a 4–5 m (una copa alta tapa el suelo que tiene detrás). El árbol del sentado pasa a ser un tronco muerto y no se
+  planta ningún árbol a menos de 2 m de `MapaTutorial.VISTAS` ni a menos de 6 m en un cono hacia la cámara.
+  Sin ventana, el renderizador vacío devuelve las posiciones del MultiMesh a cero: la prueba lee `NivelTutorial.copas`.
+- **F6b, decorado:** `liso.gdshader` gana un `emision` (por defecto negro) para las brasas de la hoguera, el brasero y
+  la antorcha (naranja). Las lonas y prismas usan caras planas (`set_smooth_group(-1)`): con doble cara, el suavizado
+  las anulaba. Las copas varían también de matiz hacia oliva (`copa.gdshader`: `tinte`, `mezcla_tinte`).
+- **F6b, rendimiento:** con el decorado y los 9 cuerpos, 179 fps en el campamento y 180 en Z4 (1920×1080). Los cuerpos
+  tienen la animación en pausa: no cuestan nada por fotograma.
 ## Problemas abiertos
 - `jugador.gd` sigue grande (≈ 980 líneas, también por la carrera) aunque `GuionJugador` ya salió en la F5. Lo
   siguiente a sacar serían la defensa (guardia, parry, defensa perfecta) o el ataque en caída.
@@ -233,13 +247,13 @@ guarda con `/game-commit` y relanza para la siguiente.
   renderizador vacío (`material_get_instance_shader_parameters`), ligados a mallas con `instance uniform`
   (`Geometria.marcar`: las rocas). En ninguna ejecución sana aparecen. Si vuelven a salir, mirar qué lee los
   parámetros por instancia de las rocas.
-- Decorado definitivo (objetos, cuerpos, armas rotas): es la F6b. Las luces cálidas y su llamita ya están sobre las
-  cajas de greybox.
+- (Resuelto en la F6b) Decorado definitivo: ya no quedan cajas de greybox a la vista.
 - El zoom «lejos» enseña poco más que el normal (11 m de alto frente a 8,5): es el de la tarea `zoom`, no se toca.
 - El motor se cierra de golpe al salir (código -1073741819) ≈ 1 de cada 15 veces en `reinicio`; la batería lo repite y
   suele pasar. Igual con y sin la interfaz de cine (medido 15 + 15): no lo trae la F4.
 - CA19 (la cinemática se entiende sin texto) lo valida Álvaro jugando.
 
 ## Última sesión
-2026-12-09 — F6a (atmósfera) terminada en la rama `tarea/tutorial-v1`, sin commit. Falta que Álvaro la mire de noche
-(CA22) y guarde con `/game-commit tutorial-v1`. Siguiente: F6b (decorado) y la verificación final (paso 7).
+2026-12-09 — F6b (decorado) y verificación final hechas en la rama `tarea/tutorial-v1`, sin commit. SPEC
+`implementada`. Falta que Álvaro valide jugando CA4, CA19, CA22 y CA23, y guardar con `/game-commit tutorial-v1`
+(que la fusionará en `main`).

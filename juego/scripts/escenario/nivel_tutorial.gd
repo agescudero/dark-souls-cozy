@@ -15,6 +15,7 @@ const ALTO_MURO := 4.0  ## m por encima del suelo de los límites invisibles (un
 const SEMILLA := 11
 const SEPARACION_BORDE := 1.5  ## m mínimos entre árboles de la primera fila, junto al camino
 const SEPARACION_BOSQUE := 1.7  ## m mínimos entre árboles del interior del bosque
+const RADIO_VISTA := 6.0  ## m sin árboles hacia la cámara de MapaTutorial.VISTAS (una copa tapa el suelo 4–5 m detrás)
 const LEJOS_COLISION := -2.5  ## los árboles más cerca del camino que esto llevan tronco con colisión
 
 ## «hueso»: el montón del que se alza el esqueleto, en el tono del boj de sus huesos (tarea juguetes).
@@ -40,6 +41,7 @@ var combate: TutorialCombate
 ## De las ruinas al final (⑪ ⑫ ⑬ ⑭ ⑮).
 var ruinas: SecuenciaRuinas
 var atmosfera: AtmosferaTutorial
+var copas := PackedVector2Array()  ## dónde hay un árbol con copa (para las pruebas: el MultiMesh no se lee sin ventana)
 var _rng := RandomNumberGenerator.new()
 var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
@@ -378,9 +380,11 @@ func _bosque() -> void:
 		var t := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * esc),
 				Vector3(p.x, MapaTutorial.altura(p) - 0.05, p.y))
 		var variante := _rng.randi() % 3
-		if MapaTutorial.en_arboleda_muerta(p):
-			variante = 3  # arboleda muerta (⑥ ⑩): solo el tronco
+		if MapaTutorial.en_arboleda_muerta(p) or p == MapaTutorial.ARBOL_SENTADO:
+			variante = 3  # arboleda muerta (⑥ ⑩) y el del sentado (④, que no lo tape su copa): solo el tronco
 		(por_variante[variante] as Array).append(t)
+		if variante != 3:
+			copas.append(p)
 		if _s_en(p) > LEJOS_COLISION:
 			var col := CollisionShape3D.new()
 			col.shape = forma_tronco
@@ -418,6 +422,11 @@ func _libre_para_arbol(p: Vector2, separacion: float, celdas: Dictionary) -> boo
 		for o: Array in MapaTutorial.OBJETOS:
 			var tam: Vector3 = o[2]
 			if p.distance_to(o[1]) < maxf(tam.x, tam.z) * 0.5 + 0.4:
+				return false
+		# Vista libre: ninguna copa entre la cámara (al sureste) y lo que tiene que verse de lejos (MapaTutorial.VISTAS).
+		for v: Vector2 in MapaTutorial.VISTAS:
+			var d := p - v
+			if d.length() < 2.0 or (d.length() < RADIO_VISTA and d.normalized().dot(Vector2.ONE.normalized()) > 0.35):
 				return false
 	var c := Vector2i((p / 2.0).floor())
 	for dj in range(-1, 2):
@@ -572,9 +581,21 @@ func _objetos() -> void:
 		pie.rotation.y = deg_to_rad(o[3] as float)
 		nodo.add_child(pie)
 		_caja_con_colision(pie, "Caja", tam, Vector3(0, tam.y * 0.5, 0), _mat_liso(COLORES[o[5]]), o[4])
-		if o[0] == "Carro":  # ya con su malla definitiva: la caja solo deja la colisión
+		# Decorado definitivo (F6): la caja de greybox se oculta y solo deja su colisión.
+		var visto: Node3D = null
+		if o[5] == "cuerpo" or o[5] == "cuerpo_armas":
+			var cuerpo := CuerpoCaido.new()
+			cuerpo.name = "Cuerpo"
+			cuerpo.sentado = o[0] == "CaballeroSentado"
+			cuerpo.armas_rotas = o[5] == "cuerpo" and not cuerpo.sentado
+			if not cuerpo.sentado:
+				cuerpo.position.z = -0.45  # cae hacia delante: así queda centrado en su sitio
+			visto = cuerpo
+		else:
+			visto = DecoradoTutorial.pieza(o[0], tam)
+		if visto:
 			(pie.get_node(^"Caja") as Node3D).visible = false
-			pie.add_child(DecoradoTutorial.carro())
+			pie.add_child(visto)
 	# Árbol hueco del desvío (⑩): un tronco enorme.
 	var hueco := Node3D.new()
 	hueco.name = "ArbolHueco"
@@ -582,16 +603,7 @@ func _objetos() -> void:
 	var rh: float = MapaTutorial.ARBOL_HUECO[1]
 	hueco.position = Vector3(ch.x, MapaTutorial.altura(ch), ch.y)
 	nodo.add_child(hueco)
-	var cil := CylinderMesh.new()
-	cil.top_radius = rh * 0.7
-	cil.bottom_radius = rh
-	cil.height = 5.0
-	cil.radial_segments = 10
-	var mi := MeshInstance3D.new()
-	mi.mesh = cil
-	mi.material_override = _mat_liso(CORTEZA)
-	mi.position.y = 2.5
-	hueco.add_child(mi)
+	hueco.add_child(DecoradoTutorial.arbol_hueco(rh, 5.0))
 	var forma := CylinderShape3D.new()
 	forma.radius = rh
 	forma.height = 5.0

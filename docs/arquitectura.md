@@ -152,7 +152,11 @@ vasija?».
     ir a ritmo real usa tweens con `set_ignore_time_scale(true)`;
   - empujes y orientación: `Personaje`;
   - capas de colisión: `Capas`;
-  - radios: `Medidas`.
+  - radios: `Medidas`;
+  - variantes de un modelo (el aliado azul, los cuerpos apagados del tutorial): *override* de material en Godot, con
+    copias del material (los cuerpos las comparten vía `Recursos`); el `.glb` no se toca (`Aliado`, `CuerpoCaido`);
+  - decorado por código: clases sin estado con una función por pieza que devuelve un `Node3D` (`DecoradoTutorial`,
+    `Geometria`); la colisión la pone el nivel con sus datos, no la pieza.
 - **Nada de números mágicos de capas:** `Capas.ENEMIGOS`, no `16`. Los nombres también están en `project.godot`.
 - **Constantes de diseño en un solo sitio**, con nombre y comentario: `Equipo.VELOCIDAD_BASE`,
   `Jugador.CAIDA_DANO`, tablas como `Jugador.COMBO`.

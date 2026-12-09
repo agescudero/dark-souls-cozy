@@ -134,7 +134,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   `arte/maderas.gd`), sin tocar Blender. Cambiar la tabla no reimporta los `.glb` por sí solo. Ver
   `docs/biblia_arte.md`, «Maderas».
 
-- En curso: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; ver su `PROGRESO.md`).
+- Hecho: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; resumen en `docs/niveles/tutorial_01.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
   la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
   textos en `datos/textos.csv` con iconos de botón del autoload `IconosEntrada`).
@@ -155,7 +155,9 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   solo) está en el componente `GuionJugador`.
   Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
   parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
-  según el suelo (`PasosTutorial`). Falta la F6b (decorado: objetos, cuerpos, armas rotas).
+  según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
+  greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
+  sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
 
 ## Convención: radios en «personajes»
 

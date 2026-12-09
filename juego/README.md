@@ -5,7 +5,7 @@
 - Abrir en el editor: `herramientas\godot\Godot_v4.7.2-stable_win64.exe --path juego -e` y pulsar **F5**.
 - Jugar directamente: `herramientas\godot\Godot_v4.7.2-stable_win64.exe --path juego`
 - **El juego arranca en un menú** (`escenas/menu_inicio.tscn`, `scripts/interfaz/menu_inicio.gd`) para elegir:
-  - **Tutorial** (`escenas/tutorial.tscn`; tarea `tutorial-v1`, que se construye por fases: ver «El nivel tutorial»
+  - **Tutorial** (`escenas/tutorial.tscn`; tarea `tutorial-v1`: ver «El nivel tutorial»
     más abajo);
   - **Demo** (`escenas/demo.tscn`, la escena de pruebas con todo lo hecho).
 
@@ -66,27 +66,32 @@ demo.tscn (escena principal)
 └─ Interfaz          interfaz/interfaz.gd: vida, maná, chuleta, «Has caído», fundido, menús de pausa y equipo
 ```
 
-### El nivel tutorial «El campamento caído» (`tutorial.tscn`; en construcción)
+### El nivel tutorial «El campamento caído» (`tutorial.tscn`)
 
-Diseño completo: `tasks/tutorial-v1/SPEC.md` (con el mapa de Álvaro en `tasks/tutorial-v1/recursos/`). Hecho hasta ahora:
+Diseño completo: `tasks/tutorial-v1/SPEC.md`; resumen de lo construido y mapa: `docs/niveles/tutorial_01.md`. Fases:
 **fase 1, greybox**, **fase 2, interacción y textos** (beats ① despertar, ② recoger las armas, ③ no salir desarmado y
 ⑦ pergamino), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
-cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo). El nivel usa las
+cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo), **fase 5, checkpoints** y
+**fase 6, noche y decorado** (6a atmósfera y sonido de ambiente; 6b decorado y cuerpos). El nivel usa las
 coordenadas del mapa tal cual (metros; X = este, Z = sur, origen en la esquina de arriba a la izquierda del mapa).
 
 ```
 tutorial.tscn
-├─ Entorno, Luna    provisionales (la noche de verdad llega en la fase 6)
+├─ Entorno, Luna    noche: ACES, niebla volumétrica, resplandor, desenfoque lejano; luna fría del noroeste con sombras
 ├─ Nivel            escenario/nivel_tutorial.gd: lo construye todo por código a partir de escenario/mapa_tutorial.gd
 │  ├─ Terreno       rejilla de 0,5 m con el cauce del arroyo (Y −1), la meseta de las ruinas (Y +0,5) y su rampa;
 │  │                el color de cada vértice dice al sombreador (suelo_tutorial.gdshader) dónde hay camino, losas o barro
 │  ├─ Limites       paredes invisibles justo en el borde de lo transitable («marching squares»; paran por las dos caras)
-│  ├─ Puente, Arroyo, Rocas, Objetos (cajas de greybox), ArbolHueco
+│  ├─ Puente, Arroyo, Rocas, ArbolHueco
+│  ├─ Objetos       uno por objeto del mapa: su malla (DecoradoTutorial o un CuerpoCaido) y la caja de greybox, oculta,
+│  │                que deja solo la colisión
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
 │  ├─ Marcadores    Marker3D B01…B15 (los beats del mapa) e Inicio; CP1 y CP2 son Checkpoint
 │  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ ⑦ (despertar, armas del suelo, salida, pergamino)
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
-│  └─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, lección, fin)
+│  ├─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, fin)
+│  └─ Atmosfera     escenario/atmosfera_tutorial.gd: haces de luna, luces cálidas (LuzParpadeo), fuego, luciérnagas,
+│                   niebla del arroyo, ambientes en bucle, búho y pasos según el suelo (PasosTutorial)
 ├─ Jugador, Camara, Interfaz, Vineta   los mismos de la demo
 ```
 
@@ -115,8 +120,19 @@ tutorial.tscn
   Los muertos siguen muertos y las llamitas, donde cayeron. En las ruinas, tras la cinemática, B espera en su puesto
   hasta tener al caballero a 6 m. Las **zonas** de enemigos las da el nivel activo (grupo `mapa`: `Nivel` en la demo,
   `NivelTutorial` en el tutorial, con el claro y la meseta de las ruinas; ver `Personaje.zona_en`).
+- **Noche (fase 6a):** el entorno y la luna están en la escena; lo demás lo crea `AtmosferaTutorial` con los datos de
+  `MapaTutorial` (`HACES`, `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`). Regla de color del nivel: **lo
+  blanco es la esperanza** (las llamitas); las demás luces son cálidas o frías y apagadas. Los ambientes suenan con
+  `Sonidos.reproducir_bucle()` (emisores 3D) y los pasos dependen del suelo (`MapaTutorial.suelo_en`). Al morir B, el
+  ambiente calla 2,5 s. Sonidos pendientes de CC0: `docs/niveles/tutorial_01_audio.md`.
+- **Decorado (fase 6b):** cada objeto de `MapaTutorial.OBJETOS` tiene su malla low-poly hecha por código en
+  `DecoradoTutorial` (todas con el sombreador `liso`, que deja ver al caballero); la caja de *greybox* se queda,
+  oculta, como colisión. Los cuerpos de la compañía son `CuerpoCaido`: el modelo del caballero parado en el fotograma 39
+  de `caer_bocabajo` (o sentado, el de ④), sin espada ni escudo y con los materiales oscurecidos por *override* (el
+  `.glb` no se toca); a su lado, armas rotas. El bosque deja una vista libre hacia la cámara en lo que tiene que verse
+  de lejos (`MapaTutorial.VISTAS`).
 - Fotos: fase 2 en `arte/previews/tutorial/f2/` (`tutorial_inicio`), fase 3 en `f3/` (`tutorial_combate1`), fase 4 en
-  `f4/` (`tutorial_ruinas`), siempre con `--capturas`.
+  `f4/` (`tutorial_ruinas`), fase 6 en `f6a/` y `f6b/` (`tutorial_recorrido`), siempre con `--capturas`.
 - Fotos de cada beat con los tres zooms y una vista cenital: `arte/previews/tutorial/` (las saca el guion
   `tutorial_recorrido` con `--capturas`; ver `pruebas/LEEME.md`).
 
