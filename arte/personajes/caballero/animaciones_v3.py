@@ -125,7 +125,8 @@ MUELLES_EXTRA = [(bpy.data.objects[r], spec) for r, spec in getattr(TELA if TELA
 RIGS_ACT += [r for r, _ in MUELLES_EXTRA]
 # Viento relativo de cada clip (m/s², marco del mundo): las animaciones van en el sitio, así que al andar o correr
 # la tela no notaría el avance. Se simula como un empuje del aire hacia atrás (+Y), con rachas suaves.
-VIENTO = {"caminar": (0, 2.2, 0), "correr": (0, 4.5, 0), "caminar_atras": (0, -1.2, 0),
+VIENTO = {"caminar": (0, 2.2, 0), "correr": (0, 4.5, 0), "esprintar": (0, 6.5, 0), "ataque_carrera": (0, 4.5, 0),
+          "caminar_atras": (0, -1.2, 0),
           "paso_der": (1.3, 0, 0), "paso_izq": (-1.3, 0, 0), "saltar": (0, 0.8, 1.0)}
 VIENTO_BASE = Vector((0, 0, 0))
 VIENTO_ACT = Vector((0, 0, 0))
@@ -749,6 +750,41 @@ def correr():
     return [(1, a, {}), (5, vuelo, {}), (9, b, {}), (13, vuelo, {}), (17, a, {})]
 
 
+def esprintar():
+    """Carrera (tarea correr): más inclinado que «correr», zancada más larga y alta, brazos con más vaivén (nunca por
+    encima del hombro). Espada baja arrastrada atrás y escudo al costado, como en «correr». Ciclo de 12 fotogramas
+    (0,5 s, dos zancadas), con la misma pierna delante al empezar que «caminar» y «correr» (la mezcla no las cruza)."""
+    hoja_a = esp((-0.5, 0.85, 0.14), (0, 0, 1))
+    hoja_b = esp((-0.5, 0.85, 0.10), (0, 0, 1))
+    escudo = esc((0.85, -0.5, 0))
+    a = {PR: rot(-46), PL: rot(48), R: rot(38), L: rot(-32), T: rot(22, 0, -6), C: rot(-17, 0, 5),
+         RAIZ: loc(0, 0, -0.06), CP: rot(22), "ESP": hoja_a, "ESC": escudo}
+    vuelo = {T: {"rot": (22, 0, 0), "loc": (0, 0, 0.012)}, C: rot(-17), RAIZ: loc(0, 0, 0.07), CP: rot(22),
+             "ESP": esp((-0.52, 0.83, 0.18), (0, 0, 1)), "ESC": escudo}
+    b = {PR: rot(48), PL: rot(-46), R: rot(-32), L: rot(16), T: rot(22, 0, 6), C: rot(-17, 0, -5),
+         RAIZ: loc(0, 0, -0.06), CP: rot(22), "ESP": hoja_b, "ESC": escudo}
+    return [(1, a, {}), (4, vuelo, {}), (7, b, {}), (10, vuelo, {}), (13, a, {})]
+
+
+def ataque_carrera():
+    """Estocada en carrera (tarea correr): viene con la inercia de la carrera, recoge la espada a la altura del pecho
+    (1–3), se lanza con el brazo de la espada estirado AL FRENTE y a la altura del pecho y el escudo hacia atrás, por
+    detrás del costado y paralelo al cuerpo (4–6; impacto en el 6), mantiene la estocada mientras se desliza (7–10) y
+    vuelve al reposo (11–20). Nada por encima del hombro; el escudo nunca hacia la cara."""
+    escudo_atras = {"BL": br(0.5, 0.7, -0.55), "ESC": esc((0.9, 0.35, 0.0))}
+    viene = {PR: rot(-18), PL: rot(20), R: rot(20), T: rot(18, 0, -4), C: rot(-12, 0, 4), RAIZ: loc(0, 0, -0.03),
+             CP: rot(20), "ESP": esp((-0.5, 0.85, 0.12), (0, 0, 1)), "ESC": esc((0.85, -0.5, 0))}
+    recoge = {"BR": br(-0.35, 0.55, -0.75), "ESP": esp((0.0, -1, 0.06), PLANO), T: rot(10, 0, -20),
+              C: rot(-6, 0, 12), PR: rot(-18), PL: rot(16), RAIZ: loc(0, 0.02, -0.02), CP: rot(18), **ESCUDO_ATAQUE}
+    estocada = {"BR": br(-0.06, -1, 0.04), "ESP": esp((0.02, -1, 0.0), PLANO), T: rot(20, 0, 12),
+                C: rot(-8, 0, -8), PR: rot(-30), PL: rot(28), CP: rot(16), **escudo_atras,
+                RAIZ: {"loc": (0, -0.14, -0.03), "scale": (0.97, 0.97, 1.02)}}
+    desliza = {"BR": br(-0.08, -1, 0.0), "ESP": esp((0.0, -1, -0.03), PLANO), T: rot(15, 0, 7),
+               C: rot(-6, 0, -4), PR: rot(-22), PL: rot(20), CP: rot(12), **escudo_atras, RAIZ: loc(0, -0.13, -0.035)}
+    vuelve = {"BR": br(-0.3, -0.6, -0.6), "ESP": esp((-0.15, -0.9, -0.12), PLANO), T: rot(8, 0, 4), C: rot(-2),
+              PR: rot(-12), PL: rot(10), **ESCUDO_ATAQUE, RAIZ: loc(0, -0.05, -0.01)}
+    return [(1, viene, {}), (3, recoge, {}), (6, estocada, {}), (10, desliza, {}), (14, vuelve, {}), (20, {}, {})]
+
 
 def caminar_atras():
     """Marcha atrás (con un enemigo fijado): zancada más corta, peso atrás y la cabeza baja."""
@@ -1174,6 +1210,7 @@ ANIMS = {
     "reposo": (48, True, CAM, reposo, True),
     "caminar": (24, True, (272, 14, 2.0, (-0.15, 0, 0.45)), caminar, True),
     "correr": (16, True, (272, 14, 2.0, (-0.15, 0, 0.45)), correr, True),
+    "esprintar": (12, True, (272, 14, 2.0, (-0.15, 0, 0.45)), esprintar, PERSONAJE == "caballero"),
     "caminar_atras": (24, True, (272, 14, 2.0, (-0.15, 0, 0.45)), caminar_atras, True),
     "paso_der": (24, True, (270, 8, 1.5, (0, 0, 0.35)), paso_der, True),
     "paso_izq": (24, True, (270, 8, 1.5, (0, 0, 0.35)), paso_izq, True),
@@ -1193,6 +1230,7 @@ ANIMS = {
     "asustarse": (36, False, (300, 10, 1.6, (0, -0.1, 0.45)), asustarse, PERSONAJE.startswith("aldeano")),
     "lanzar": (24, False, (185, 10, 2.4, (0, -0.25, 0.5)), lanzar, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
+    "ataque_carrera": (20, False, (250, 12, 2.4, (0, -0.25, 0.45)), ataque_carrera, PERSONAJE == "caballero"),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
     "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),

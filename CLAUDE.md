@@ -27,10 +27,13 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 | Comando | Etapa | Qué hace | Qué NO hace |
 |---|---|---|---|
-| `/game-refine NOMBRE_TAREA <petición>` | 1. Refinar | Analiza la petición, pregunta lo ambiguo, detecta contradicciones con lo existente, propone mejoras de diseño y escribe `juego/tasks/NOMBRE_TAREA/SPEC.md` hasta que Álvaro lo aprueba | No toca código, arte ni escenas |
-| `/game-implement NOMBRE_TAREA` | 2. Implementar | Ejecuta el SPEC aprobado en bucle (prueba → código → romper la prueba a propósito → corregir → verificar) hasta cumplir todos los criterios de aceptación con `pruebas.bat` en verde | No cambia el diseño por su cuenta ni hace commit |
-| `/game-commit [pista]` | 3. Guardar | `git add`, commit con un mensaje representativo en español y push al remoto | No fuerza el push ni reescribe la historia |
+| `/game-refine NOMBRE_TAREA <petición>` | 1. Refinar | Crea la rama `tarea/NOMBRE_TAREA` desde `main` (en su worktree), analiza la petición, pregunta lo ambiguo, detecta contradicciones con lo existente, propone mejoras de diseño y escribe `juego/tasks/NOMBRE_TAREA/SPEC.md` hasta que Álvaro lo aprueba | No toca código, arte ni escenas |
+| `/game-implement NOMBRE_TAREA` | 2. Implementar | En la rama de la tarea, ejecuta el SPEC aprobado en bucle (prueba → código → romper la prueba a propósito → corregir → verificar) hasta cumplir todos los criterios de aceptación con `pruebas.bat` en verde | No cambia el diseño por su cuenta ni hace commit |
+| `/game-commit [pista]` | 3. Guardar | Commit en español; trae lo nuevo de `main` a la rama (merge, resuelve choques, repite pruebas) y la sube; si la tarea está terminada, la fusiona en `main`, la sube y borra la rama y su worktree | No fuerza el push ni reescribe la historia |
 
+- **Ramas:** la carpeta principal del repo está **siempre en `main`** (Álvaro tiene ahí abierto Godot para probar).
+  Cada tarea se trabaja en la rama `tarea/<T>`, en el worktree `.claude/worktrees/<T>/` (ignorado; Godot no lo ve).
+  Nunca se cambia de rama en la carpeta principal. Procedimiento: `.claude/skills/game-refine/rama_de_trabajo.md`.
 - Definiciones: `.claude/skills/game-*/SKILL.md`. Plantilla del SPEC: `.claude/skills/game-refine/plantilla_spec.md`.
 - `NOMBRE_TAREA` en kebab-case, sin tildes: `ataque-cargado`, `jefe-arena`.
 - Cada tarea tiene su carpeta `juego/tasks/NOMBRE_TAREA/`:
@@ -41,12 +44,12 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 - Estados del SPEC: `borrador` → `aprobada` → `en curso` → `implementada`. `/game-implement` solo arranca con un SPEC
   `aprobada` (o `en curso`, para reanudar) y sin preguntas abiertas que cambien lo que se construye.
 - **El SPEC tiene que bastar por sí solo:** lo ejecuta otra sesión sin memoria de la conversación en que se refinó.
-- Los cambios pequeños y evidentes (un valor, un fallo claro) pueden hacerse sin este flujo.
+- Los cambios pequeños y evidentes (un valor, un fallo claro) pueden hacerse sin este flujo, directamente en `main`.
 - `juego/tareas/` es anterior a este flujo (tarea programada del 7-12-2026); no se usa para tareas nuevas.
 
 ## Estado actual (diciembre 2026)
 
-- Hecho: el caballero (modelo v3) con 20 animaciones exportadas en `arte/exportados/caballero/caballero_v3_animado.glb`.
+- Hecho: el caballero (modelo v3) con 22 animaciones exportadas (20 + `esprintar` y `ataque_carrera`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
   Ver `docs/caballero.md`. El mismo .glb lleva las piezas del hechicero v2 (túnica negra, capa y sombrero granates,
   cara negra, bastón; `docs/hechicero.md`). La v1 es el mago enemigo, exportado aparte y aún fuera del juego
   (`docs/mago_enemigo.md`).
@@ -110,6 +113,13 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 - Hecho: el **mago v2** (tarea `mago-v2`): la túnica del protagonista según la referencia de Álvaro; cada vestimenta
   trae su capa (`AparienciaJugador` ya no tiñe nada). Tela con muelles: ala, copa, capa (huesos por dentro de la tela),
   faldón con abertura, caída del cinturón, colgante y mangas.
+
+- Hecho: **correr** (tarea `correr`): mantener el botón de esquivar corre a 1,4 × la velocidad del equipo (pulsarlo y
+  soltarlo antes de 0,25 s sigue siendo la voltereta; `PulsacionEsquivar`, componente `Carrera`); la guardia lo corta,
+  con fijado se corre mirando adonde se va y el salto mide lo mismo. Clip `esprintar` (tercer punto de la mezcla de
+  marcha). **Estocada en carrera** (solo espada, tras ≥ 0,3 s corriendo; clip `ataque_carrera`): 1 de daño, empuje de
+  1,5 m solo delante y, contra un escudo alzado, rompe la guardia (`Golpe.rompe_guardia`: aturde 1 s sin daño). No
+  encadena ni se cancela antes del fotograma 16. Guion `carrera`.
 
 - En curso: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; ver su `PROGRESO.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
@@ -193,7 +203,7 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 2. Los scripts se ejecutan con Blender en modo consola:
    ```bash
    blender --background --python arte/personajes/caballero/caballero_v3.py          # modelo + 2 vistas
-   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 20 clips (caballero + hechicero)
+   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 22 clips (caballero + hechicero)
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago lanzar   # fotogramas con la túnica
    blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)
    blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemigo   # vistas del mago enemigo (v1)
@@ -277,7 +287,7 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 
 ## Motor
 
-- **Godot:** importar el `.glb` en `juego/`; las 20 animaciones llegan como clips con nombre. GDScript con tipos.
+- **Godot:** importar el `.glb` en `juego/`; las animaciones (22 en el caballero) llegan como clips con nombre. GDScript con tipos.
   El combo se encadena con la tabla de `docs/caballero.md` (preparación, impacto, ventana de encadenado).
 - Tras regenerar un `.glb`, copiarlo a `juego/arte/<personaje>/` (`caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`,
   `esqueleto_mago`, `aldeano`, `realeza`, `trono`, `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`) y lanzar `--import`: Godot solo importa lo que hay dentro del proyecto.

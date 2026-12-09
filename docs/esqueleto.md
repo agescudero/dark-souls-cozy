@@ -47,6 +47,9 @@
 - 3 golpes de vida. Cada golpe que entra lo interrumpe (`recibir_dano`) y lo empuja.
 - Parry del caballero: pierde 2 vidas y da un traspié de 1,1 m en 0,7 s. Defensa perfecta: traspié de 0,7 m y queda
   aturdido 2 s (estrellas, ojos casi apagados); aturdido no se cubre y los golpes no le despiertan.
+- **Estocada en carrera** del caballero (`Golpe.rompe_guardia`): si le da de frente con la guardia alzada, no le hace daño
+  pero le rompe la guardia: chispas y choque de metal, aturdido `T_GUARDIA_ROTA` (1 s) y empujado 1,5 m en 0,5 s; el
+  caballero no rebota. Devuelve `Golpe.GUARDIA_ROTA`.
 - Al caer (`caer_bocabajo`) se queda tendido, se hunde en el suelo y a los 3,5 s se levanta de nuevo en su puesto.
 
 **Arquero** (en lo alto del pilar del fondo, junto a las dos vasijas)

@@ -14,6 +14,8 @@ extends Enemigo
 
 ## Ataque: clip, preparación, impacto, duración (fotogramas). Mismo tajo que el golpe 2 del caballero.
 const ATAQUE := [&"atacar_2_tajo_izq_der", 5, 9, 18]
+## Segundos que queda aturdido cuando una estocada en carrera le rompe la guardia.
+const T_GUARDIA_ROTA := 1.0
 
 ## El esqueleto que está atacando ahora. Es estático (compartido por todos), así que sobrevive a reiniciar la
 ## escena: al salir del árbol cada esqueleto lo suelta si era suyo (_exit_tree), para no apuntar a uno borrado.
@@ -290,11 +292,23 @@ func guion_atacar(t_impacto: float) -> void:
 func recibir_golpe(golpe: Golpe) -> StringName:
 	var cubierto := con_escudo and ((estado == Estado.ACECHO and _t_sin_guardia <= 0.0) or estado == Estado.BLOQUEO)
 	if cubierto and cubre(golpe.origen, angulo_escudo) and not golpe.imbloqueable:
+		if golpe.rompe_guardia:
+			_romper_guardia(golpe)
+			return Golpe.GUARDIA_ROTA
 		_parar(golpe.origen)
 		if golpe.dano_bloqueado > 0:
 			danar_a_traves(golpe.dano_bloqueado)
 		return Golpe.BLOQUEADO
 	return super(golpe)
+
+
+## La estocada en carrera le rompe la guardia: chispas y choque de metal, sin daño; retrocede aturdido 1 s.
+func _romper_guardia(golpe: Golpe) -> void:
+	var hacia := direccion_hacia(golpe.origen)
+	Efectos.chispas(get_parent(), global_position + hacia * 0.35 + Vector3.UP * 0.4)
+	Sonidos.reproducir(&"bloqueo_espada", global_position)
+	_contraataque = 0.0
+	aturdir(golpe.origen, T_GUARDIA_ROTA, golpe.empuje_m, golpe.duracion_empuje)
 
 
 ## Para el golpe con el escudo y se prepara para devolverlo.

@@ -16,7 +16,7 @@ signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la
 signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
-enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION }
+enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA }
 
 ## Combo: clip, preparación, impacto, fin de ventana, duración (fotogramas), avance (m), fuerza del golpe.
 const COMBO := [
@@ -29,7 +29,7 @@ const COMBO := [
 const CLIPS_ACCION: Array[StringName] = [
 	&"saltar", &"rodar", &"atacar_1_estocada", &"atacar_2_tajo_izq_der", &"atacar_3_tajo_der_izq",
 	&"atacar_4_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
-	&"lanzar", &"ataque_caida",
+	&"lanzar", &"ataque_caida", &"ataque_carrera",
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
 const LANZAR_SUELTA := 9.0
@@ -93,6 +93,8 @@ var _t_coyote := 0.0
 var _t_buffer_salto := 0.0
 var _t_buffer_ataque := 0.0
 var _t_buffer_rodar := 0.0
+## Botón de esquivar: pulsación corta = voltereta (al soltar); mantenido = correr (tarea correr).
+var esquivar := PulsacionEsquivar.new()
 var _saltando := false  ## subiendo por un salto con el botón aún pulsado
 var _t_aire := 0.0
 var _salto_propio := false  ## está en el aire por un salto suyo (no por caer de un borde): habilita el ataque en caída
@@ -118,6 +120,7 @@ var fijado: Enemigo:
 	get: return fijador.objetivo if fijador else null
 	set(v): fijador.objetivo = v
 var fijador: Fijador
+var carrera: Carrera
 var interaccion: Interaccion
 var apariencia: AparienciaJugador
 var equipo: Equipo = Equipo.new()
@@ -144,6 +147,7 @@ func _ready() -> void:
 	apariencia = AparienciaJugador.new(self, modelo)
 	apariencia.aplicar(equipo)
 	fijador = Fijador.new(self, alcance_fijar)
+	carrera = Carrera.new(self)
 	interaccion = Interaccion.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
@@ -160,6 +164,8 @@ func _physics_process(delta: float) -> void:
 	_t_sin_parry -= delta
 	_t_desde_guardia += delta
 	_recargar_mana(delta)
+	if estado != Estado.LIBRE:
+		carrera.parar()
 	fijador.actualizar(esta_vivo())
 	interaccion.actualizar(estado == Estado.LIBRE and is_on_floor())
 
@@ -171,6 +177,9 @@ func _physics_process(delta: float) -> void:
 		Estado.HERIDO: _estado_herido(delta)
 		Estado.LANZAR: _estado_lanzar(delta, dir)
 		Estado.CAIDA: _estado_caida(delta, dir)
+		Estado.ESTOCADA:
+			if carrera.estado_estocada(dir):
+				_cambiar(Estado.LIBRE)
 		Estado.GUION: _estado_guion(delta)
 		Estado.MUERTO, Estado.BLOQUEADO: _frenar(delta, frenada_suelo)
 
@@ -204,10 +213,15 @@ func _leer_botones(delta: float) -> void:
 		_t_buffer_salto = 0.0
 		_t_buffer_ataque = 0.0
 		_t_buffer_rodar = 0.0
+		esquivar.descartar()
 		return
 	_t_buffer_salto = buffer_entrada if Input.is_action_just_pressed(&"saltar") else _t_buffer_salto - delta
 	_t_buffer_ataque = buffer_entrada * 2.0 if Input.is_action_just_pressed(&"atacar") else _t_buffer_ataque - delta
-	_t_buffer_rodar = buffer_entrada if Input.is_action_just_pressed(&"rodar") else _t_buffer_rodar - delta
+	# La voltereta sale al SOLTAR una pulsación corta (mantener es correr: ver PulsacionEsquivar).
+	# (también «recién pulsado»: una pulsación más corta que un fotograma de física también cuenta)
+	var pulsado := Input.is_action_pressed(&"rodar") or Input.is_action_just_pressed(&"rodar")
+	var voltereta := esquivar.actualizar(pulsado, delta)
+	_t_buffer_rodar = buffer_entrada if voltereta else _t_buffer_rodar - delta
 	if Input.is_action_just_pressed(&"defender"):
 		_t_desde_guardia = 0.0
 
@@ -221,8 +235,12 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	# Sin escudo no hay guardia (ni bloqueo, ni parry, ni defensa perfecta).
 	guardia_alta = Input.is_action_pressed(&"defender") and is_on_floor() and equipo.defensa == Equipo.ESCUDO
 	# En el aire, el equipo no frena (decisión de diseño): los saltos miden lo mismo con cualquier equipo.
-	var vel_max := vel_correr if is_on_floor() else Equipo.VELOCIDAD_BASE
-	var vel_obj := dir * vel_max * (factor_guardia if guardia_alta else 1.0)
+	# Corriendo (botón de esquivar mantenido), 1,4 × la velocidad del equipo: ver Carrera.
+	carrera.actualizar(delta, dir)
+	var vel_max := (carrera.vel_carrera() if carrera.corriendo else vel_correr) if is_on_floor() \
+			else Equipo.VELOCIDAD_BASE
+	# Corriendo, a toda la carrera aunque el stick vaya poco inclinado o con Ctrl (caminar): gana correr.
+	var vel_obj := (dir.normalized() if carrera.corriendo else dir) * vel_max * (factor_guardia if guardia_alta else 1.0)
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 	var acel := acel_aire
 	if is_on_floor():
@@ -230,8 +248,8 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	hv = hv.move_toward(vel_obj, acel * delta)
 	velocity.x = hv.x
 	velocity.z = hv.z
-	if fijado:
-		_mirar_fijado()  # siempre de cara al fijado: el paso lateral y la marcha atrás ponen las piernas
+	if fijado and not carrera.corriendo:
+		_mirar_fijado()  # de cara al fijado: el paso lateral y la marcha atrás ponen las piernas (corriendo, no)
 	elif dir.length() > 0.1:
 		orientar(dir)
 
@@ -246,7 +264,12 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 		_intentar_parry()
 	elif is_on_floor() and _t_buffer_ataque > 0.0:
 		match equipo.arma:
-			Equipo.ESPADA: _empezar_ataque(0, dir)
+			Equipo.ESPADA:
+				if carrera.puede_estocada():
+					carrera.empezar_estocada()
+					_cambiar(Estado.ESTOCADA)
+				else:
+					_empezar_ataque(0, dir)
 			Equipo.BASTON: _empezar_lanzar(dir)
 			_: _t_buffer_ataque = 0.0  # sin arma, atacar no hace nada
 	elif anim.accion == &"saltar" and _aterrizado_en >= 0.0:
@@ -282,8 +305,12 @@ func _saltar() -> void:
 	_salto_propio = true
 	# Al despegar, la velocidad horizontal pasa de la del equipo a la base (en la misma proporción: si iba
 	# a media carrera, salta a media carrera). Así el salto mide lo mismo con coraza que con túnica.
+	# Corriendo, la proporción se toma sobre la velocidad de carrera: el salto en carrera mide lo mismo que trotando.
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
-	hv *= maxf(1.0, Equipo.VELOCIDAD_BASE / vel_correr)
+	if carrera.corriendo:
+		hv *= Equipo.VELOCIDAD_BASE / carrera.vel_carrera()
+	else:
+		hv *= maxf(1.0, Equipo.VELOCIDAD_BASE / vel_correr)
 	velocity.x = hv.x
 	velocity.z = hv.z
 	_saltando = true
@@ -544,6 +571,8 @@ func en_recuperacion() -> bool:
 			return true
 		Estado.LANZAR:
 			return t_estado * FPS > LANZAR_SUELTA
+		Estado.ESTOCADA:
+			return t_estado * FPS > Carrera.ESTOCADA_IMPACTO + 1.0
 		Estado.CAIDA:
 			return _caida_en_suelo and anim.fotograma() > CAIDA_IMPACTO + 1.0
 	return false
@@ -915,7 +944,7 @@ func _aplicar_velocidad() -> void:
 	vel_correr = Equipo.VELOCIDAD_BASE * equipo.factor_velocidad()
 	vel_caminar = vel_correr * Equipo.PROPORCION_CAMINAR
 	if anim:
-		anim.cambiar_velocidades(vel_caminar, vel_correr)
+		anim.cambiar_velocidades(vel_caminar, vel_correr, vel_correr * Carrera.FACTOR_CARRERA)
 
 
 func _recargar_mana(delta: float) -> void:

@@ -19,6 +19,7 @@ const ESQUIVADO := &"esquivado"  ## no le afecta (rodando, invulnerable, ya muer
 const BLOQUEADO := &"bloqueado"  ## lo ha parado un escudo
 const PARRY := &"parry"  ## el caballero lo ha devuelto (parry o defensa perfecta)
 const HERIDO := &"herido"  ## ha recibido el daño (o, si es un objeto, se ha tambaleado o roto)
+const GUARDIA_ROTA := &"guardia_rota"  ## lo ha parado un escudo, pero le ha roto la guardia (sin daño; ver rompe_guardia)
 
 ## Desde dónde viene. Decide si un escudo lo cubre (de frente sí, por la espalda no) y hacia dónde empuja.
 var origen := Vector3.ZERO
@@ -28,6 +29,8 @@ var fuerza := 1.0
 var dano := 1
 ## Vida que quita aunque lo pare un escudo (el fuego quema a través: la bola de fuego).
 var dano_bloqueado := 0
+## Un escudo lo para sin daño, pero rompe la guardia: aturde y empuja (estocada en carrera).
+var rompe_guardia := false
 ## Ningún escudo lo para (ataque en caída).
 var imbloqueable := false
 ## Golpe de arma, no proyectil: solo estos se pueden devolver con parry o defensa perfecta.

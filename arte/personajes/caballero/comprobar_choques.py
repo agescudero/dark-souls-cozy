@@ -54,6 +54,9 @@ cuerpo_mallas = [o for o in A.P[A.T].children_recursive
                  if o.type == "MESH" and o not in A.P[A.MR].children_recursive
                  and o not in A.P[A.ML].children_recursive and o.name != "capa_tela"]
 escudo = bpy.data.objects.get("escudo_borde")
+# Capa (malla con esqueleto, ya deformada) frente al escudo: cuenta lo que un vértice de la capa se mete dentro del
+# escudo (prisma cerrado). Hace falta desde la estocada en carrera, con el escudo hacia atrás (tarea correr).
+capa_tela = bpy.data.objects.get("capa_tela")
 # Hechicero: bastón y guantes frente al rostro y al sombrero (ver hechicero_v1.py), y bastón frente al suelo
 import hechicero_v1  # noqa: E402
 H = A.HECH if A.HECH is not None else hechicero_v1  # v2 en el protagonista, v1 en mago_enemigo
@@ -307,6 +310,7 @@ ARGS = A.ARGS
 for nombre in ARGS:
     n = A.grabar(nombre)
     peor_escudo, peor_hoja, peor_hoja_suelo = (1e9, None), (1e9, None), (1e9, None)
+    peor_escudo_capa = (1e9, None)
     peor_arco = (1e9, None)
     peor_manos = (1e9, None, "-")
     peor_tela, peor_mangas = (1e9, None, "-"), (1e9, None, "-")
@@ -415,6 +419,12 @@ for nombre in ARGS:
                 h = q.y - GROSOR  # el cuerpo queda en +Y local; negativo = atraviesa
                 if h < peor_escudo[0]:
                     peor_escudo = (h, f)
+        if escudo and capa_tela:
+            arb_escudo = arbol_mundo([escudo])
+            for p in vertices_mundo([capa_tela]):
+                h, _contra = holgura_mallas(p, arb_escudo)
+                if h < peor_escudo_capa[0]:
+                    peor_escudo_capa = (h, f)
         # Hoja frente a la cabeza y la coraza
         centro = A.P[A.C].matrix_world @ Vector((0, 0.01, 0.22))
         inv_t = torso_caja.matrix_world.inverted()
@@ -479,6 +489,8 @@ for nombre in ARGS:
     txt_escudo = f"{peor_escudo[0] * 100:.1f} cm (fotograma {peor_escudo[1]})" if escudo else "— (sin escudo)"
     print(f"{nombre}: holgura mínima escudo–yelmo = {txt_escudo}; hoja–cuerpo = {peor_hoja[0] * 100:.1f} cm (fotograma {peor_hoja[1]}); "
           f"hoja–suelo = {peor_hoja_suelo[0] * 100:.1f} cm (fotograma {peor_hoja_suelo[1]})")
+    if escudo and capa_tela:
+        print(f"{nombre}: holgura mínima escudo–capa = {peor_escudo_capa[0] * 100:.1f} cm (fotograma {peor_escudo_capa[1]})")
     if capitan:
         print(f"{nombre}: [capitán] " + "; ".join(
             f"{k} = {v[0] * 100:.1f} cm (fotograma {v[1]}, {v[2]})" for k, v in

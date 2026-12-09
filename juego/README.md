@@ -16,7 +16,8 @@
 |---|---|---|
 | Mover (analógico: poco = andar) | stick izquierdo | WASD (Ctrl = andar) |
 | Saltar (mantener = más alto) | A / ✕ | Espacio |
-| Rodar | B / ◯ | Shift |
+| Rodar (pulsar y soltar en menos de 0,25 s) · correr (mantener; 1,4 × la velocidad del equipo; la guardia lo corta) | B / ◯ | Shift (gana a Ctrl) |
+| Estocada en carrera (atacar tras correr ≥ 0,3 s, solo con espada): embestida que empuja 1,5 m y rompe la guardia | B / ◯ mantenido + X / ▢ | Shift mantenido + J |
 | Atacar (pulsar en ritmo = combo de 5) | X / ▢ o RB / R1 | J o clic izquierdo |
 | Ataque en caída (saltar desde alto y atacar en el aire) | A / ✕ y luego X / ▢ | Espacio y luego J |
 | Guardia (mantener; se anda a la mitad de velocidad) | RT / R2 | K o clic derecho |
@@ -217,6 +218,16 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
 - **Salto:** el despegue es inmediato (el clip entra por el fotograma 7, justo antes de despegar), la pose de
   vuelo se congela mientras dure la caída y el aterrizaje salta al aplastamiento del clip. Salto variable
   (soltar pronto = más bajo), *coyote time* y búfer de pulsación: perdona pulsar un pelín tarde o pronto.
+- **Correr** (componente `Carrera`, tarea `correr`): el botón de esquivar se lee con `PulsacionEsquivar` (pura): soltarlo
+  antes de 0,25 s es voltereta (sale al soltar); mantenido, se corre a `Carrera.FACTOR_CARRERA` (1,4) × la velocidad
+  del equipo (coraza + escudo 3,72 m/s; túnica 5,32), sin aguante. La guardia lo corta; con enemigo fijado se corre
+  mirando hacia donde se va. El salto en carrera mide lo mismo que trotando (al despegar se baja a la velocidad base).
+  Polvo cada 0,25 s. La locomoción tiene un tercer punto, `esprintar`, más allá de `correr`.
+- **Estocada en carrera:** tras ≥ 0,3 s corriendo con espada, atacar lanza `ataque_carrera` (estado `ESTOCADA`):
+  conserva la velocidad hasta el impacto (fotograma 6) y se frena hasta el 10; golpe del 5 al 8 en una esfera de radio 1
+  (`Medidas.radio(1)`) a radio 1 por delante: 1 de daño y empuje de 1,5 m en 0,5 s. Contra un escudo alzado
+  (`Golpe.rompe_guardia`): sin daño, el esqueleto queda aturdido 1 s y retrocede 1,5 m, y el caballero no rebota.
+  No encadena con el combo ni se cancela antes del fotograma 16.
 - **Voltereta:** impulso con velocidad decreciente (2,5 m), invulnerable entre 0,03 y 0,5 s, se puede guiar un
   poco y cancelar al final moviéndose, saltando o atacando.
 - **Golpes:** consulta de esfera delante del caballero en los fotogramas de impacto; al acertar, *hitstop*

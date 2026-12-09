@@ -37,8 +37,8 @@ const MAX_ROMBOS := 4  ## 3 de base + 1 de la coraza
 func _ready() -> void:
 	add_to_group(&"interfaz")
 	var ayuda := Label.new()
-	ayuda.text = ("Mando: stick mover · A saltar · B rodar · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · cruceta o stick der. ← → cambiar · stick der. ↑ ↓ zoom · Y / △ equipo · Back reiniciar · Start pausa\n"
-			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar · J atacar · K defender · Q fijar · ← → cambiar · rueda / RePág AvPág zoom · I / Tab equipo · R reiniciar · Esc pausa")
+	ayuda.text = ("Mando: stick mover · A saltar · B rodar (mantener: correr) · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · cruceta o stick der. ← → cambiar · stick der. ↑ ↓ zoom · Y / △ equipo · Back reiniciar · Start pausa\n"
+			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar (mantener: correr) · J atacar · K defender · Q fijar · ← → cambiar · rueda / RePág AvPág zoom · I / Tab equipo · R reiniciar · Esc pausa")
 	ayuda.add_theme_font_size_override(&"font_size", 15)
 	ayuda.add_theme_color_override(&"font_color", Color(0.95, 0.92, 0.85, 0.75))
 	ayuda.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))

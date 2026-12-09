@@ -16,11 +16,16 @@ var accion := &""  ## clip de acción activo ("" = ninguno)
 var t_anim := 0.0  ## posición del clip de acción, en segundos
 var ritmo_accion := 1.0  ## 0 congela el clip (pose de vuelo, tendido en el suelo...)
 var guardia_obj := 0.0  ## 0..1: cuánto se quiere la capa de guardia
+## Punto de la mezcla de marcha: 0 = caminar, 1 = correr, 2 = esprintar (solo lectura).
+var marcha: float:
+	get: return _marcha
 
 var _arbol: AnimationTree
 var _nodo_accion: AnimationNodeTransition
 var _vel_caminar: float
 var _vel_correr: float
+var _vel_esprintar := 0.0  ## carrera (botón de esquivar mantenido); 0 = no esprinta
+var _con_esprintar := false
 var _con_guardia: bool
 var _mezcla := 0.0
 var _mezcla_obj := 0.0
@@ -46,10 +51,14 @@ func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, 
 	bt.add_node(&"reposo", _clip(&"reposo", 2.0, true))
 	var marcha := AnimationNodeBlendSpace1D.new()
 	marcha.min_space = 0.0
-	marcha.max_space = 1.0
+	# Esprintar (tarea correr): un tercer punto más allá de correr, solo si el modelo trae el clip.
+	_con_esprintar = ap.has_animation(&"esprintar")
+	marcha.max_space = 2.0 if _con_esprintar else 1.0
 	marcha.sync = true
 	marcha.add_blend_point(_clip(&"caminar", 1.0, true), 0.0, -1, &"caminar")
 	marcha.add_blend_point(_clip(&"correr", 1.0, true), 1.0, -1, &"correr")
+	if _con_esprintar:
+		marcha.add_blend_point(_clip(&"esprintar", 1.0, true), 2.0, -1, &"esprintar")
 	var locomocion: AnimationRootNode = marcha
 	if con_lateral:
 		# Espacio 2D de direcciones: un rombo con la marcha normal delante, la marcha atrás detrás y los
@@ -157,9 +166,11 @@ func fotograma() -> float:
 
 
 ## Si el personaje cambia de velocidad máxima (p. ej. por el equipo), la mezcla andar ↔ correr se reescala.
-func cambiar_velocidades(vel_caminar: float, vel_correr: float) -> void:
+## vel_esprintar: velocidad de la carrera, a la que se ve «esprintar» del todo (0 = sin carrera).
+func cambiar_velocidades(vel_caminar: float, vel_correr: float, vel_esprintar := 0.0) -> void:
 	_vel_caminar = vel_caminar
 	_vel_correr = vel_correr
+	_vel_esprintar = vel_esprintar
 
 
 ## direccion: hacia dónde se mueve respecto a su frente (x = su derecha, y = adelante); solo cuenta con «lateral».
@@ -170,18 +181,21 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 
 	var v := velocidad if en_suelo else minf(velocidad, _vel_correr)
 	_andar = lerpf(_andar, clampf(v / _vel_caminar, 0.0, 1.0), 1.0 - exp(-12.0 * delta))
-	_marcha = lerpf(_marcha, clampf((v - _vel_caminar) / (_vel_correr - _vel_caminar), 0.0, 1.0),
-			1.0 - exp(-8.0 * delta))
+	var marcha_obj := clampf((v - _vel_caminar) / (_vel_correr - _vel_caminar), 0.0, 1.0)
+	if _con_esprintar and _vel_esprintar > _vel_correr + 0.05 and v > _vel_correr:
+		marcha_obj += clampf((v - _vel_correr) / (_vel_esprintar - _vel_correr), 0.0, 1.0)
+	_marcha = lerpf(_marcha, marcha_obj, 1.0 - exp(-8.0 * delta))
 	# Zancada (m por ciclo de dos pasos): ciclos/s = velocidad / zancada.
-	var zancada := lerpf(1.0, 2.0, _marcha)
+	# Esprintando la zancada se alarga hasta 2,4 m: el ritmo sube, pero menos que la velocidad.
+	var zancada := lerpf(1.0, 2.0, minf(_marcha, 1.0)) + 0.4 * maxf(_marcha - 1.0, 0.0)
 	if _con_lateral:
 		_dir = _dir.lerp(direccion.normalized() if direccion.length() > 0.1 else Vector2(0, 1),
 				1.0 - exp(-10.0 * delta))
 		# Hacia atrás la zancada es más corta (0,8 m andando); de lado, dos chassés de unos 0,35 m (0,7 m por
 		# ciclo). A la carrera se alargan (1,5 y 1,4 m) para que el ritmo no se dispare: de lado y hacia atrás
 		# se va tan rápido como de frente.
-		zancada = lerpf(zancada, lerpf(0.8, 1.5, _marcha), clampf(-_dir.y, 0.0, 1.0))
-		zancada = lerpf(zancada, lerpf(0.7, 1.4, _marcha), absf(_dir.x))
+		zancada = lerpf(zancada, lerpf(0.8, 1.5, minf(_marcha, 1.0)), clampf(-_dir.y, 0.0, 1.0))
+		zancada = lerpf(zancada, lerpf(0.7, 1.4, minf(_marcha, 1.0)), absf(_dir.x))
 	var ritmo := clampf(v / zancada, 0.8, 2.8) if v > 0.05 else 1.0
 
 	_arbol.set(&"parameters/andar/blend_amount", smoothstep(0.0, 1.0, _andar))
