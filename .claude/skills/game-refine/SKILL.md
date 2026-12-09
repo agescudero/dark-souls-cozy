@@ -21,7 +21,13 @@ Argumentos recibidos: `$ARGUMENTS`
   si hace falta verla.
 
 **Regla de oro: en esta etapa no se toca código, arte ni escenas.** Solo se lee, se pregunta y se escribe dentro de
-`juego/tasks/<NOMBRE_TAREA>/`.
+`juego/tasks/<NOMBRE_TAREA>/`, en el worktree de la tarea.
+
+## 0. Rama de trabajo (lo primero, antes de leer o escribir nada)
+
+En cuanto tengas `NOMBRE_TAREA`, entra en su rama `tarea/<NOMBRE_TAREA>`, en su worktree, creándola desde `main` si
+no existe: sigue [rama_de_trabajo.md](rama_de_trabajo.md). Todo lo que viene después (lectura de contexto, imágenes
+en `recursos/`, el SPEC) se hace dentro de ese worktree. Esta etapa no hace commit.
 
 ## 1. Contexto (antes de preguntar nada)
 

@@ -11,6 +11,9 @@ Tarea: `$ARGUMENTS` (la primera palabra; normalízala a kebab-case si hace falta
 
 ## 0. Comprobaciones previas (si falla alguna, para y explica por qué)
 
+- **Lo primero, entra en la rama de trabajo** `tarea/<T>` y su worktree, siguiendo
+  [rama_de_trabajo.md](../game-refine/rama_de_trabajo.md). Si no existen (tarea anterior a este flujo, con el SPEC
+  ya en `main`), se crean desde `main` igual que allí. Todo lo que sigue se hace dentro del worktree.
 - Existe `juego/tasks/<T>/SPEC.md`. Si no, sugiere `/game-refine <T> <petición>`.
 - Estado del SPEC:
   - `aprobada`: se empieza;
@@ -21,8 +24,10 @@ Tarea: `$ARGUMENTS` (la primera palabra; normalízala a kebab-case si hace falta
   `/game-refine`.
 - **Reanudación:** si existe `juego/tasks/<T>/PROGRESO.md`, léelo y sigue desde el primer paso sin terminar.
   No repitas lo hecho. Así, si la sesión se corta (por ejemplo, por el límite de uso), basta con relanzar el comando.
-- Mira `git status`. Si hay cambios sin commit ajenos a la tarea, avísalo en una línea, para que el commit no los
-  mezcle sin querer, y sigue.
+- Mira `git status` (en el worktree). Si hay cambios sin commit ajenos a la tarea, avísalo en una línea, para que el
+  commit no los mezcle sin querer, y sigue.
+- Si el worktree aún no tiene `juego/.godot/`, importa el proyecto antes de la primera prueba (ver
+  `rama_de_trabajo.md`).
 
 ## 1. Preparar
 
@@ -67,7 +72,9 @@ resulta contradictorio o imposible, o un cambio afectaría al diseño o al alcan
 ## 4. Cierre
 
 Resumen breve para Álvaro: qué se ha hecho, qué tiene que probar él jugando y cómo (zona, teclas, botones),
-capturas y desviaciones respecto al SPEC. Siguiente paso: `/game-commit <T>`.
+capturas y desviaciones respecto al SPEC. Siguiente paso: `/game-commit <T>`, que la fusionará en `main` (hasta
+entonces, en el Godot de Álvaro, abierto sobre `main`, no se ve nada; si quiere probarla antes, puede abrir el
+proyecto `.claude/worktrees/<T>/juego/` en otra ventana de Godot).
 
 **No hagas commit:** eso es `/game-commit`.
 

@@ -29,3 +29,6 @@ juego/pruebas/resultado.txt
 # Claude Code: ajustes locales y bloqueos de sesión
 .claude/settings.local.json
 .claude/*.lock
+
+# Worktrees de las tareas (flujo /game-*): ramas tarea/<nombre>
+.claude/worktrees/
