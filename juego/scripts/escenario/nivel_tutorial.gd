@@ -15,6 +15,7 @@ const ALTO_MURO := 4.0  ## m por encima del suelo de los límites invisibles (un
 const SEMILLA := 11
 const SEPARACION_BORDE := 1.5  ## m mínimos entre árboles de la primera fila, junto al camino
 const SEPARACION_BOSQUE := 1.7  ## m mínimos entre árboles del interior del bosque
+const RADIO_VISTA := 6.0  ## m sin árboles hacia la cámara de MapaTutorial.VISTAS (una copa tapa el suelo 4–5 m detrás)
 const LEJOS_COLISION := -2.5  ## los árboles más cerca del camino que esto llevan tronco con colisión
 
 ## «hueso»: el montón del que se alza el esqueleto, en el tono del boj de sus huesos (tarea juguetes).
@@ -39,7 +40,10 @@ var inicio: TutorialInicio
 var combate: TutorialCombate
 ## De las ruinas al final (⑪ ⑫ ⑬ ⑭ ⑮).
 var ruinas: SecuenciaRuinas
+var atmosfera: AtmosferaTutorial
+var copas := PackedVector2Array()  ## dónde hay un árbol con copa (para las pruebas: el MultiMesh no se lee sin ventana)
 var _rng := RandomNumberGenerator.new()
+var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
 # Rejilla: (nx + 1) × (nz + 1) vértices desde «_origen».
 var _origen := Vector2.ZERO
@@ -72,7 +76,44 @@ func _ready() -> void:
 	ruinas.name = "SecuenciaRuinas"
 	ruinas.combate = combate
 	add_child(ruinas)
+	atmosfera = AtmosferaTutorial.new()
+	atmosfera.name = "Atmosfera"
+	atmosfera.ruinas = ruinas
+	add_child(atmosfera)
+	_conectar_jugador.call_deferred()  # el jugador aún no está listo
 	print_verbose("NivelTutorial: construido en %d ms" % (Time.get_ticks_msec() - t0))
+
+
+## Grupo «mapa»: los personajes le preguntan su zona (Personaje.zona_en). En _enter_tree, antes de cualquier _ready.
+func _enter_tree() -> void:
+	add_to_group(&"mapa")
+
+
+## La zona de enemigos de un punto (ver MapaTutorial.zona_en).
+static func zona_en(p: Vector3) -> StringName:
+	return MapaTutorial.zona_en(Vector2(p.x, p.z))
+
+
+# --- Muerte y reaparición (F5) -----------------------------------------------------------------------
+# Al morir, el caballero reaparece en el último checkpoint (Jugador._reaparecer). Mientras la pantalla sigue en negro,
+# los enemigos que siguen en pie en la zona donde cayó vuelven a su puesto con la vida llena; los muertos siguen
+# muertos y las llamitas sin recoger, donde cayeron.
+
+func _conectar_jugador() -> void:
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if not j:
+		return
+	j.murio.connect(func() -> void: _zona_muerte = zona_en(j.global_position))
+	j.reaparecio.connect(_al_reaparecer)
+
+
+func _al_reaparecer(revivido: bool) -> void:
+	if not revivido or _zona_muerte == &"":
+		return
+	for e: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var enemigo := e as Enemigo
+		if enemigo and enemigo.zona == _zona_muerte:
+			enemigo.reiniciar()
 
 
 
@@ -339,9 +380,11 @@ func _bosque() -> void:
 		var t := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * esc),
 				Vector3(p.x, MapaTutorial.altura(p) - 0.05, p.y))
 		var variante := _rng.randi() % 3
-		if MapaTutorial.en_arboleda_muerta(p):
-			variante = 3  # arboleda muerta (⑥ ⑩): solo el tronco
+		if MapaTutorial.en_arboleda_muerta(p) or p == MapaTutorial.ARBOL_SENTADO:
+			variante = 3  # arboleda muerta (⑥ ⑩) y el del sentado (④, que no lo tape su copa): solo el tronco
 		(por_variante[variante] as Array).append(t)
+		if variante != 3:
+			copas.append(p)
 		if _s_en(p) > LEJOS_COLISION:
 			var col := CollisionShape3D.new()
 			col.shape = forma_tronco
@@ -379,6 +422,11 @@ func _libre_para_arbol(p: Vector2, separacion: float, celdas: Dictionary) -> boo
 		for o: Array in MapaTutorial.OBJETOS:
 			var tam: Vector3 = o[2]
 			if p.distance_to(o[1]) < maxf(tam.x, tam.z) * 0.5 + 0.4:
+				return false
+		# Vista libre: ninguna copa entre la cámara (al sureste) y lo que tiene que verse de lejos (MapaTutorial.VISTAS).
+		for v: Vector2 in MapaTutorial.VISTAS:
+			var d := p - v
+			if d.length() < 2.0 or (d.length() < RADIO_VISTA and d.normalized().dot(Vector2.ONE.normalized()) > 0.35):
 				return false
 	var c := Vector2i((p / 2.0).floor())
 	for dj in range(-1, 2):
@@ -533,6 +581,21 @@ func _objetos() -> void:
 		pie.rotation.y = deg_to_rad(o[3] as float)
 		nodo.add_child(pie)
 		_caja_con_colision(pie, "Caja", tam, Vector3(0, tam.y * 0.5, 0), _mat_liso(COLORES[o[5]]), o[4])
+		# Decorado definitivo (F6): la caja de greybox se oculta y solo deja su colisión.
+		var visto: Node3D = null
+		if o[5] == "cuerpo" or o[5] == "cuerpo_armas":
+			var cuerpo := CuerpoCaido.new()
+			cuerpo.name = "Cuerpo"
+			cuerpo.sentado = o[0] == "CaballeroSentado"
+			cuerpo.armas_rotas = o[5] == "cuerpo" and not cuerpo.sentado
+			if not cuerpo.sentado:
+				cuerpo.position.z = -0.45  # cae hacia delante: así queda centrado en su sitio
+			visto = cuerpo
+		else:
+			visto = DecoradoTutorial.pieza(o[0], tam)
+		if visto:
+			(pie.get_node(^"Caja") as Node3D).visible = false
+			pie.add_child(visto)
 	# Árbol hueco del desvío (⑩): un tronco enorme.
 	var hueco := Node3D.new()
 	hueco.name = "ArbolHueco"
@@ -540,30 +603,34 @@ func _objetos() -> void:
 	var rh: float = MapaTutorial.ARBOL_HUECO[1]
 	hueco.position = Vector3(ch.x, MapaTutorial.altura(ch), ch.y)
 	nodo.add_child(hueco)
-	var cil := CylinderMesh.new()
-	cil.top_radius = rh * 0.7
-	cil.bottom_radius = rh
-	cil.height = 5.0
-	cil.radial_segments = 10
-	var mi := MeshInstance3D.new()
-	mi.mesh = cil
-	mi.material_override = _mat_liso(CORTEZA)
-	mi.position.y = 2.5
-	hueco.add_child(mi)
+	hueco.add_child(DecoradoTutorial.arbol_hueco(rh, 5.0))
 	var forma := CylinderShape3D.new()
 	forma.radius = rh
 	forma.height = 5.0
 	_cuerpo_estatico("ArbolHuecoColision", forma, Transform3D(Basis(), hueco.position + Vector3.UP * 2.5))
 
 
-## Un Marker3D por beat (B01…B15), los checkpoints y el inicio, a la altura de lo que se pisa.
+## Un Marker3D por beat (B01…B15) y el inicio, y un Checkpoint por checkpoint, a la altura de lo que se pisa.
 func _marcadores() -> void:
 	var nodo := Node3D.new()
 	nodo.name = "Marcadores"
 	add_child(nodo)
+	var checkpoints := {}
+	for i in MapaTutorial.CHECKPOINTS.size():
+		checkpoints[MapaTutorial.CHECKPOINTS[i][0]] = i
 	for b: StringName in MapaTutorial.BEATS:
 		var p: Vector2 = MapaTutorial.BEATS[b]
-		var m := Marker3D.new()
+		var m: Node3D
+		if b in checkpoints:
+			var datos: Array = MapaTutorial.CHECKPOINTS[checkpoints[b]]
+			var cp := Checkpoint.new()
+			cp.orden = checkpoints[b] + 1
+			cp.radio = MapaTutorial.RADIO_CHECKPOINT
+			var mira: Vector2 = datos[1]
+			cp.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z local) mira hacia donde mirará el caballero
+			m = cp
+		else:
+			m = Marker3D.new()
 		m.name = b
 		m.position = Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
 		nodo.add_child(m)

@@ -136,11 +136,11 @@ func _cinematica() -> void:
 	await _esperar(0.8)
 	_comprobar(interfaz.cine().barras_puestas() > 0.99, "tutorial_ruinas: entran las barras de cine")
 	var llega := 0.0
-	while not jugador.en_destino() and llega < 2.0:  # anda unos 2 m desde la entrada
+	while not jugador.guion.en_destino() and llega < 2.0:  # anda unos 2 m desde la entrada
 		await get_tree().physics_frame
 		llega += get_physics_process_delta_time()
 	var p := Vector2(jugador.global_position.x, jugador.global_position.z)
-	_comprobar(p.distance_to(SecuenciaRuinas.PARADA) < 0.3 and jugador.en_destino(),
+	_comprobar(p.distance_to(SecuenciaRuinas.PARADA) < 0.3 and jugador.guion.en_destino(),
 			"tutorial_ruinas: el caballero anda solo hasta pararse", "a %.2f m" % p.distance_to(SecuenciaRuinas.PARADA))
 	_comprobar(cam.peso_enfoque > 0.99 and cam.factor_zoom < 0.95,
 			"tutorial_ruinas: la cámara se desplaza a la pelea con un ligero acercamiento",

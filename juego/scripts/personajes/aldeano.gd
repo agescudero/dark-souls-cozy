@@ -48,7 +48,7 @@ func _ready() -> void:
 	vida = vida_maxima
 	_casa = global_position
 	_destino = _casa
-	zona = Nivel.zona_en(_casa)
+	zona = zona_en(_casa)
 	mirada = rotation.y
 	rotation.y = 0.0
 	modelo.rotation.y = mirada

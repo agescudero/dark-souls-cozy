@@ -1,0 +1,65 @@
+# Nivel tutorial 01 — «El campamento caído»
+
+Lo que se ha construido (tarea `tutorial-v1`, diciembre 2026). El diseño completo, con todas las decisiones y su
+porqué, está en `juego/tasks/tutorial-v1/SPEC.md`; el prompt original, en su carpeta `recursos/`. El mapa de Álvaro:
+
+![Mapa del tutorial](tutorial_01_mapa.png)
+
+## En una frase
+
+El caballero despierta de noche entre los cuerpos de su compañía, recoge espada y escudo, sigue un sendero por el
+bosque, aprende a atacar contra un esqueleto que se alza de un montón de huesos, encuentra la esperanza, ve morir a un
+aliado en las ruinas y se enfrenta solo al esqueleto que lo mató. Acaba con «Continuará…», que lleva a la demo.
+
+## Recorrido
+
+Coordenadas del mapa en metros (X = este, Z = sur, origen arriba a la izquierda), las mismas en Godot.
+
+| Beat | Dónde | Qué pasa | Quién lo lleva |
+|---|---|---|---|
+| ① | campamento (12, 37) | despierta tendido; se levanta al moverse o a los 4 s | `TutorialInicio`, `GuionJugador` |
+| ② | junto a la hoguera | recoge espada y escudo del suelo, junto a un cuerpo (Y) | `TutorialInicio`, `Interactuable` |
+| ③ | salida del campamento | desarmado, no le deja salir; un rastro de luciérnagas marca la salida | `TutorialInicio`, `AtmosferaTutorial` |
+| ④ | sendero | caballero sentado contra un árbol muerto, con su farol | decorado (`CuerpoCaido`) |
+| ⑤ | sendero | carro volcado que cierra medio camino | decorado |
+| ⑥ | arboleda muerta | presagio: algo se mueve entre los troncos | `TutorialCombate` |
+| ⑦ | piedra con farol | pergamino con los controles de ataque (pausa) | `TutorialInicio` |
+| ⑧ ⑨ | el claro (42, 8) | el esqueleto se alza del montón de huesos; primer combate; suelta una llamita | `TutorialCombate`, `Enemigo` |
+| ⑩ | desvío al árbol hueco | segunda llamita, opcional | `TutorialCombate`, `LlamaEsperanza` |
+| ⑪ | hondonada y puente | choques de espadas a lo lejos que guían hacia las ruinas | `SecuenciaRuinas`, `EmisorChoques` |
+| ⑫ ⑬ | ruinas | cinemática: el aliado azul hace un parry de ataque a un esqueleto y otro lo mata por la espalda | `SecuenciaRuinas`, `Aliado` |
+| ⑭ | ruinas | combate con B, sin ayudas | `SecuenciaRuinas` |
+| ⑮ | salida norte | «Continuará…» y paso a la demo con la esperanza conservada | `SecuenciaRuinas` |
+
+Checkpoints: **CP1** a la entrada del claro y **CP2** al pie de la rampa de las ruinas (`Checkpoint`, en `EstadoJuego`).
+Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su puesto con la vida llena.
+
+## Cómo está hecho
+
+- **Datos puros:** `MapaTutorial` tiene toda la geometría (zonas, caminos, arroyo, puente, rocas, objetos, luces,
+  haces, luciérnagas, beats) y la prueba `prueba_mapa_tutorial` la comprueba sin motor.
+- **Construcción por código:** `NivelTutorial` monta terreno, límites, bosque (MultiMesh), objetos y marcadores, y crea
+  los guiones de cada tramo (`TutorialInicio`, `TutorialCombate`, `SecuenciaRuinas`) y la atmósfera
+  (`AtmosferaTutorial`).
+- **Noche:** entorno con ACES, niebla volumétrica y luna en `tutorial.tscn`; haces de luna, luces cálidas con parpadeo
+  (`LuzParpadeo`), fuego, brasas, humo, luciérnagas y niebla del arroyo en `AtmosferaTutorial`. **El blanco puro solo
+  está en las llamitas de esperanza.**
+- **Decorado:** mallas low-poly por código (`DecoradoTutorial`); las cajas de *greybox* quedan solo como colisión.
+  Cuerpos con el modelo del caballero y materiales apagados (`CuerpoCaido`), con armas rotas al lado. Nada de sangre.
+- **Sonido:** ambientes en bucle, búho y pasos según el suelo. Todo provisional sintetizado; lo que hace falta grabar
+  está en [tutorial_01_audio.md](tutorial_01_audio.md).
+- **Textos:** en `juego/datos/textos.csv`, con iconos de botón (`IconosEntrada`).
+
+## Pruebas
+
+Los guiones del piloto que empiezan por `tutorial_` juegan este nivel: `tutorial_recorrido`, `tutorial_limites`,
+`tutorial_inicio`, `tutorial_combate1`, `tutorial_ruinas`, `tutorial_muerte`, `tutorial_reinicio`,
+`tutorial_atmosfera`, `tutorial_decorado` y `tutorial_rendimiento` (ver `juego/pruebas/LEEME.md`). Fotos por beat en
+`arte/previews/tutorial/` (`f6b/` es la última).
+
+## Pendiente
+
+- Validar jugando (Álvaro): fotos de los beats (CA4), la cinemática se entiende sin texto (CA19), la noche se lee y
+  las luces guían (CA22), y ≥ 60 fps en su PC (CA23).
+- Sustituir los sonidos provisionales por grabaciones CC0.
+- Las secciones del prompt más allá de la quinta (el tutorial sigue en la demo).

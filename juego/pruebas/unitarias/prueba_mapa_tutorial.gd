@@ -131,3 +131,64 @@ func prueba_ruta_del_presagio() -> void:
 	comprobar(not Geometry2D.is_point_in_polygon(ruta[0], MapaTutorial.ARBOLEDA_MUERTA)
 			and not Geometry2D.is_point_in_polygon(ruta[ruta.size() - 1], MapaTutorial.ARBOLEDA_MUERTA),
 			"empieza y acaba entre las copas del bosque vivo (aparece y desaparece sin verse)")
+
+
+## Zonas de enemigos (F5): el claro y las ruinas; los caminos entre ellas no son de nadie. Los checkpoints, en mitad
+## del camino; CP2 ya dentro de las ruinas (al reaparecer allí, B lo tiene en su zona).
+func prueba_zonas_y_checkpoints() -> void:
+	var casos := {
+		Vector2(42, 8): &"claro", Vector2(45, 8.5): &"claro", Vector2(35.5, 8): &"claro",
+		Vector2(83, 21.5): &"ruinas", Vector2(79.3, 25.0): &"ruinas", Vector2(76, 26): &"ruinas",
+		Vector2(11, 40): &"", Vector2(30.3, 8): &"", Vector2(55.1, 30.5): &"", Vector2(73, 26.5): &"",
+		Vector2(86, 12.4): &"",
+	}
+	for p: Vector2 in casos:
+		iguales(MapaTutorial.zona_en(p), casos[p], "zona de %s" % p)
+	for cp: Array in MapaTutorial.CHECKPOINTS:
+		var s := MapaTutorial.transitable(MapaTutorial.BEATS[cp[0]])
+		comprobar(s > 1.5, "%s está en mitad del camino" % cp[0], "%.2f m al borde" % s)
+
+
+## Atmósfera (F6): los haces caen en lo transitable; cada luz cálida está sobre su objeto (hoguera, faroles, antorcha,
+## brasero) y la del brasero es la más fuerte; las luciérnagas, cerca del camino; los pasos suenan según lo que se pisa.
+func prueba_atmosfera() -> void:
+	iguales(MapaTutorial.HACES.size(), 4, "cuatro haces de luna")
+	for h: Array in MapaTutorial.HACES:
+		comprobar(MapaTutorial.transitable(h[0]) > 0.0, "el haz de %s cae en lo transitable" % h[0])
+	var objetos := {}
+	for o: Array in MapaTutorial.OBJETOS:
+		objetos[o[0]] = o[1]
+	var objeto_de := {&"Hoguera": "Hoguera", &"FarolSentado": "Farol1", &"FarolPergamino": "PostePergamino",
+			&"Antorcha": "Antorcha", &"Brasero": "Brasero"}
+	var mas_fuerte: StringName
+	var energia := 0.0
+	for l: Array in MapaTutorial.LUCES_CALIDAS:
+		var o: String = objeto_de[l[0]]
+		comprobar((l[1] as Vector2).distance_to(objetos[o]) < 0.05, "la luz %s está sobre su objeto (%s)" % [l[0], o])
+		if float(l[3]) > energia:
+			energia = l[3]
+			mas_fuerte = l[0]
+	iguales(mas_fuerte, &"Brasero", "el brasero es la luz cálida más fuerte")
+	iguales(MapaTutorial.LUCIERNAGAS.size(), 5, "cinco nubes de luciérnagas")
+	for l: Array in MapaTutorial.LUCIERNAGAS:
+		comprobar(MapaTutorial.transitable(l[0]) > -3.0, "las luciérnagas de %s se ven desde el camino" % l[0])
+	# Rastro de la salida: sobre el camino, empieza dentro del campamento y se aleja de la hoguera punto a punto.
+	var centro: Vector2 = MapaTutorial.CAMPAMENTO[0]
+	var radio: float = MapaTutorial.CAMPAMENTO[1]
+	var r := MapaTutorial.RASTRO_SALIDA
+	comprobar(r.size() >= 5, "el rastro de la salida tiene al menos 5 puntos")
+	comprobar(r[0].distance_to(centro) < radio * 0.6 and r[r.size() - 1].distance_to(centro) > radio,
+			"el rastro empieza dentro del campamento (se ve al despertar) y acaba fuera",
+			"%.1f → %.1f m del centro" % [r[0].distance_to(centro), r[r.size() - 1].distance_to(centro)])
+	var alejandose := true
+	for i in r.size():
+		comprobar(MapaTutorial.transitable(r[i]) > 0.5, "el punto %d del rastro está en el camino" % i)
+		if i > 0 and r[i].distance_to(centro) <= r[i - 1].distance_to(centro):
+			alejandose = false
+	comprobar(alejandose, "el rastro se aleja del campamento")
+	comprobar(r[r.size() - 1].distance_to(MapaTutorial.LUCIERNAGAS[0][0]) < 3.5,
+			"el rastro acaba junto a la primera nube de luciérnagas")
+	iguales(MapaTutorial.suelo_en(MapaTutorial.PUENTE), &"madera", "en el puente se pisa madera")
+	iguales(MapaTutorial.suelo_en(Vector2(83, 21.5)), &"piedra", "en las ruinas se pisa piedra")
+	iguales(MapaTutorial.suelo_en(Vector2(12, 40)), &"tierra", "en el campamento se pisa tierra")
+	iguales(MapaTutorial.suelo_en(Vector2(73, 26.5)), &"tierra", "en la rampa, aún tierra")

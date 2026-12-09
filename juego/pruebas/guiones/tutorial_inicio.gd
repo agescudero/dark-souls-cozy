@@ -29,7 +29,7 @@ func guion() -> void:
 	await _esperar(0.6)
 	await _foto("01_despertar_toma")
 	var e: Equipo = jugador.equipo
-	_comprobar(jugador.esta_tendido() and not jugador.con_control(), "tutorial_inicio: empieza tendido y sin control")
+	_comprobar(jugador.guion.esta_tendido() and not jugador.con_control(), "tutorial_inicio: empieza tendido y sin control")
 	_comprobar(e.arma == Equipo.NADA and e.defensa == Equipo.NADA and e.obtenidas.size() == 1 and e.tiene(Equipo.CORAZA),
 			"tutorial_inicio: empieza con la coraza, sin arma ni escudo", "%s %s %s" % [e.arma, e.defensa, e.obtenidas])
 	_comprobar(not _pieza_visible(Equipo.ESPADA) and not _pieza_visible(Equipo.ESCUDO),
@@ -40,10 +40,10 @@ func guion() -> void:
 	_mover(Vector3(1, 0, -0.7))
 	await _esperar(0.25)
 	_mover(Vector3.ZERO)
-	_comprobar(jugador._levantando, "tutorial_inicio: con el primer movimiento se levanta")
+	_comprobar(jugador.guion.levantando, "tutorial_inicio: con el primer movimiento se levanta")
 	await _foto("02_levantandose")
 	await _esperar_control(4.0)
-	_comprobar(jugador.con_control() and not jugador.esta_tendido(), "tutorial_inicio: al levantarse recupera el control")
+	_comprobar(jugador.con_control() and not jugador.guion.esta_tendido(), "tutorial_inicio: al levantarse recupera el control")
 	await _esperar(0.3)
 	_comprobar("stick.svg" in m.aviso_visible(), "tutorial_inicio: sale «{mover} Moverse» con el icono del stick",
 			m.aviso_visible())
@@ -63,13 +63,13 @@ func guion() -> void:
 	_comprobar(m.aviso_visible() == "", "tutorial_inicio: andados 2 m, el aviso de mover se va")
 
 	# 2. Y si nadie toca nada, se levanta solo a los 4 s
-	jugador.tumbar()
+	jugador.guion.tumbar()
 	inicio_t._despertando = true
 	inicio_t._t_despertar = 0.0
 	await _esperar(3.5)
-	_comprobar(jugador.esta_tendido() and not jugador._levantando, "tutorial_inicio: sin tocar nada sigue tendido a los 3,5 s")
+	_comprobar(jugador.guion.esta_tendido() and not jugador.guion.levantando, "tutorial_inicio: sin tocar nada sigue tendido a los 3,5 s")
 	await _esperar(0.8)
-	_comprobar(jugador._levantando, "tutorial_inicio: sin tocar nada se levanta solo a los 4 s")
+	_comprobar(jugador.guion.levantando, "tutorial_inicio: sin tocar nada se levanta solo a los 4 s")
 	await _esperar_control(4.0)
 
 	# 3. Desarmado, atacar y defender no hacen nada
