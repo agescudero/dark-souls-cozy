@@ -187,8 +187,10 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   El clip `bloquear` solo suena al parar un golpe de frente (±80°). Rodando o recién golpeado no se recibe daño.
 - **Parry y defensa perfecta** (solo contra espadas; las flechas solo se bloquean): con la guardia alzada, *atacar* no
   ataca, abre 0,3 s de parry; si el tajo llega en ese margen, el caballero contraataca (golpe 4 del combo, 2 de daño,
-  el enemigo da un traspié de 1,1 m). Si la ventana se cierra sin golpe que parar, el parry queda desactivado 0,5 s
-  (`enfriamiento_parry`): machacar el botón con la guardia alzada ya no funciona. Si el escudo se alzó menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
+  el enemigo da un traspié de 1,1 m). Si la ventana se cierra sin golpe que parar, el parry queda desactivado 0,75 s
+  (`enfriamiento_parry`; adelantarse pierde ese tajo, no el siguiente) y, con la guardia aún alzada, suena un «tac»
+  seco del escudo (evento `parry_fallido`, señal `Jugador.parry_fallido`). Pulsar atacar con la ventana abierta o con
+  el parry desactivado reinicia esos 0,75 s, sin sonido: machacar el botón con la guardia alzada no funciona. Si el escudo se alzó menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
   da un traspié de 0,7 m y queda aturdido 2 s sin daño. Ambas ventanas son `@export` en `jugador.gd` para ajustarlas.
 - **Ataque en caída** (armas cuerpo a cuerpo, `Equipo.MELE`; hoy la espada): en el aire, atacar solo vale si se saltó
   (caer por un borde no cuenta) y los pies están a ≥ 0,95 m (`ALTURA_PERSONAJE`) del suelo que hay debajo. Un salto en

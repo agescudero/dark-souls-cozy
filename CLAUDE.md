@@ -59,7 +59,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 - Hecho: esqueletos (`arte/personajes/esqueleto/`, `docs/esqueleto.md`) que usan el mismo muñeco y las mismas
   animaciones: tres de espada que persiguen y atacan cada segundo, y un arquero con clip propio `disparar`.
   3 golpes de vida; daño, muerte bocabajo y reaparición; guardia andando al 50 %, parry (atacar con la guardia
-  alzada justo antes del golpe), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
+  alzada justo antes del golpe; si se falla, 0,75 s sin parry y un «tac»: tarea `revisa-parry`), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
 - Hecho: equipo (menú con Start / Options, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
   cambia mostrando u ocultando piezas. Coraza +1 rombo; túnica 3 de maná; bastón lanza bolas de fuego (explosión de
   1,5 m, 2 de daño). Cada pieza frena según su `Pieza.mod_velocidad` sobre `Equipo.VELOCIDAD_BASE` (coraza −0,2,
