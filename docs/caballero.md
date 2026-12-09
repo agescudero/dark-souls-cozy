@@ -1,7 +1,7 @@
 # Ficha: el caballero (protagonista)
 
 - Scripts: `arte/personajes/caballero/` (`caballero_v3.py`, `animaciones_v3.py`, `comprobar_choques.py`)
-- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 22 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
+- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 23 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
 - Vistas previas: `arte/previews/caballero/`
 - Referencias de Álvaro: `referencias/ref_*.png`
 
@@ -54,6 +54,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `caer_bocabajo` | 40 | no | tendido desde el fotograma 29 |
 | `lanzar` | 24 | no | hechicero: recoge el bastón y lo empuja al frente a la altura del pecho; la bola sale en el 9 |
 | `ataque_carrera` | 20 | no | estocada en carrera: recoge la espada a la altura del pecho (1–3), la lanza al frente con el escudo hacia atrás (impacto en el 6, golpe del 5 al 8), se desliza hasta el 10 y vuelve al reposo; no se cancela antes del 16. Holguras todas ≥ 0 (escudo–capa 3,1 cm). Hojas: `arte/previews/caballero/ataque_carrera_hoja.png` y `correr_perfil.png` |
+| `curar` | 17 | no | curarse con esperanza (tarea `curar-tutorial-esperanza-menus`): recogimiento con la cabeza gacha y los brazos que bajan y se abren (1–6), el pecho se abre y sube unos cm en el 8 (el motor cura ahí), aguanta (10) y vuelve al reposo (17). Espada baja hacia fuera, casi horizontal (hacia atrás atravesaba el suelo al salir del reposo); escudo al costado. Holguras ≥ 0: escudo–yelmo 2,6 cm, hoja–suelo 8,7 cm (la del reposo); con la túnica, bastón–rostro 6,3 cm, capa–mangas 1,7 cm. Hojas: `arte/previews/caballero/curar_hoja.png` y `curar_mago_hoja.png` |
 | `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
 
 ### Combo de 5 ataques

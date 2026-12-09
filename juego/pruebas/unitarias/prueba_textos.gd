@@ -3,12 +3,12 @@ extends "res://pruebas/prueba.gd"
 ## existen, y los scripts y la escena del tutorial no llevan texto visible escrito a mano.
 
 const CSV := "res://datos/textos.csv"
-## Las claves del prompt (apartado 8) con los cambios del SPEC: fuera tut_bloqueo y ui_continuar; nuevas tut_proteger y
-## tut_contraatacar.
+## Las claves del prompt (apartado 8) con los cambios del SPEC: fuera tut_bloqueo y ui_continuar. Fuera también
+## tut_proteger y tut_contraatacar (la lección de bloqueo se quitó en curar-tutorial-esperanza-menus).
 const CLAVES := [&"tut_mover", &"tut_recoger", &"tut_equipado", &"tut_desarmado", &"tut_leer", &"perg_01_ambiente",
-		&"perg_01", &"tut_atacar_recordatorio", &"esperanza_01", &"tut_proteger", &"tut_contraatacar", &"ui_cerrar",
+		&"perg_01", &"tut_atacar_recordatorio", &"esperanza_01", &"ui_cerrar",
 		&"fin_seccion"]
-const FUERA := [&"tut_bloqueo", &"ui_continuar"]
+const FUERA := [&"tut_bloqueo", &"ui_continuar", &"tut_proteger", &"tut_contraatacar"]
 const ESCENA := "res://escenas/tutorial.tscn"
 
 

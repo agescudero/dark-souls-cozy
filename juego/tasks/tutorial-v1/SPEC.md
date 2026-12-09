@@ -189,7 +189,8 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
     espaldas, B le ataca y le alcanza a t = 2,85. A, malherido por el contraataque, se desmorona a t = 3,2 (así ⑭ es
     contra B solo). B mira al jugador a t = 4,4 y va a por él a t = 5,6.
   - A y B son instancias de `esqueleto.tscn` (con escudo) en modo guionizado. El cuerpo del aliado se queda en el suelo.
-- **⑭ Lección de bloqueo, en el momento del golpe** (sustituye al panel congelado del prompt; decisión de Álvaro):
+- **⑭ Lección de bloqueo, en el momento del golpe** — **QUITADA** en la tarea `curar-tutorial-esperanza-menus` (B pelea
+  normal; ver Historial). Se conserva el texto como registro. (Sustituía al panel congelado del prompt; decisión de Álvaro):
   1. Cuando vuelve la cámara, B pasa a IA: se acerca al 60 % de su velocidad durante los primeros 3 s.
   2. **En el primer ataque de B**, al empezar su preparación: `Engine.time_scale = 0.1`, mundo desaturado un 50 % y
      aviso `tut_proteger` («{bloquear} Protegerte»).
@@ -290,7 +291,7 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
   - `OmniLight3D` blanca tenue y partículas;
   - se mueve hacia el jugador cuando está a menos de `Medidas.radio(4.5)` = 2,5 m, y se recoge a `Medidas.radio(0.7)`
     = 0,6 m;
-  - la llamita del desvío **vale 2**; las demás, 1.
+  - la llamita del desvío **vale 1**, como las demás (antes 2; cambiado en `curar-tutorial-esperanza-menus`).
 
 ### Checkpoints y muerte
 
@@ -574,6 +575,10 @@ demo no se toca.
 
 ## Historial
 
+- 2026-12-09 — Tarea `curar-tutorial-esperanza-menus` (Álvaro): **se quita la lección ⑭** (sin cámara lenta, desaturado
+  ni avisos; B pelea como un esqueleto normal tras la cinemática: el parry se aprende mirando), el fogonazo del parry
+  del aliado pasa a 0,5 s, la llamita del desvío **vale 1** y el equipo pasa a Start (Y cura). Lo que dicen ⑭ y el
+  valor 2 del desvío queda sustituido por esa tarea (ver `juego/tasks/curar-tutorial-esperanza-menus/SPEC.md`).
 - 2026-12-09 — F4, segunda corrección de Álvaro: el parry del aliado pasa de defensa perfecta (se le veía quieto y A se
   aturdía de pronto) a **parry de ataque**: responde al golpe de A con un tajo que lo manda 1,1 m atrás, y acto seguido B
   lo mata por la espalda; A se desmorona después. También: la ventana de «Contraatacar» de ⑭ ya no se da por cerrada

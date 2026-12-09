@@ -58,15 +58,21 @@ func guion() -> void:
 	print("equipo: círculo / B -> menú abierto %s, pausado %s" % [get_tree().get_first_node_in_group(&"interfaz")._equipo.visible, get_tree().paused])
 	_comprobar(not get_tree().get_first_node_in_group(&"interfaz")._equipo.visible and not get_tree().paused,
 			"equipo: círculo / B cierra el menú")
-	# Y abre el menú en la demo (no hay nada con lo que interactuar), que ofrece todo como siempre (tutorial-v1).
+	# Start abre el menú en la demo, que ofrece todo como siempre (tutorial-v1). Y ya no lo abre: cura
+	# (curar-tutorial-esperanza-menus).
 	_comprobar(jugador.equipo.obtenidas.size() == 5, "equipo: en la demo se tienen todas las piezas")
 	_restaurar_eventos(&"equipo")
 	_restaurar_eventos(&"interactuar")
-	await _boton_mando(JOY_BUTTON_Y)
+	_restaurar_eventos(&"curar")
 	var menu: Control = get_tree().get_first_node_in_group(&"interfaz")._equipo
-	_comprobar(menu.visible, "equipo: en la demo, Y abre el menú")
 	await _boton_mando(JOY_BUTTON_Y)
-	_comprobar(not menu.visible and not get_tree().paused, "equipo: y Y lo cierra")
+	_comprobar(not menu.visible, "equipo: Y ya no abre el menú")
+	await _boton_mando(JOY_BUTTON_START)
+	_comprobar(menu.visible, "equipo: en la demo, Start abre el menú")
+	await _boton_mando(JOY_BUTTON_START)
+	_comprobar(not menu.visible and not get_tree().paused, "equipo: y Start lo cierra")
+	InputMap.action_erase_events(&"curar")
+	InputMap.action_erase_events(&"interactuar")
 	await _esperar(0.2)
 	# 2. Sin arma, atacar no hace nada
 	jugador.equipar(Equipo.Ranura.ARMA, Equipo.NADA)

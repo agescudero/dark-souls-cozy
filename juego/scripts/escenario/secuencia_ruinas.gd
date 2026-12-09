@@ -5,12 +5,12 @@ extends Node3D
 ##      y, al llegar, se ve a A golpear su escudo una y otra vez.
 ##   ⑫ Al cruzar la entrada de las ruinas (una sola vez): el caballero anda solo hasta pararse, entran las barras de cine
 ##      y la cámara se desplaza a la pelea.
-##   ⑬ Secuencia: el aliado para un golpe, hace la defensa perfecta (cámara lenta), mata a A con una estocada y, aún
-##      vendido tras atacar, B le mata por la espalda. B se gira hacia el caballero, la cámara vuelve y B va a por él.
-##      Lección sin texto: después de atacar quedas vendido, y con varios enemigos no se baja la guardia.
-##   ⑭ Lección de bloqueo en el momento del golpe: en el primer ataque de B, cámara lenta (0,1×), mundo desaturado y
-##      «{bloquear} Protegerte» hasta alzar la guardia (o 4 s reales). Tras el primer bloqueo, 0,5× y «{atacar}
-##      Contraatacar» mientras B se recupera de su tajo. Si le dan sin bloquear, se repite (hasta 2 veces más).
+##   ⑬ Secuencia: el aliado para un golpe y responde al siguiente con un parry de ataque (fogonazo de cámara lenta,
+##      0,3× durante 0,5 s reales) que manda a A atrás; aún con el brazo extendido, B le mata por la espalda. B se gira
+##      hacia el caballero, la cámara vuelve y B va a por él. Lección sin texto: el parry se aprende mirando, y después
+##      de atacar quedas vendido.
+##   ⑭ Combate con B: un esqueleto de espada normal, sin cámara lenta, avisos ni ayudas (la lección de bloqueo guiada
+##      se quitó en la tarea curar-tutorial-esperanza-menus). Solo arranca despacio unos segundos, para dar margen.
 ##   ⑮ Fin: al cruzar el arco del norte, «Continuará…», fundido y se carga la demo (la esperanza se conserva).
 ##
 ## La secuencia es un guion con esperas («await») sobre temporizadores de este nodo: se congelan con la pausa y
@@ -18,7 +18,6 @@ extends Node3D
 
 signal cinematica_terminada
 signal b_murio
-signal leccion_superada
 
 const ALIADO := "res://escenas/aliado.tscn"
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -44,8 +43,6 @@ const FIN_Z := 13.0
 const FIN_X := Vector2(83.8, 88.2)
 const EMISOR := POS_ALIADO + EJE_PELEA * 0.75  ## entre el aliado y A, donde chocan las armas
 
-enum Fase { ESPERA, PROTEGER, RESULTADO, CONTRAATACAR, SUPERADA }
-
 @export_group("⑫ Encuadre")
 @export var t_encuadre := 1.2  ## s que tarda la cámara en llegar a la pelea
 @export var zoom_cinematica := 0.9  ## ligero acercamiento (× el encuadre normal)
@@ -62,19 +59,14 @@ enum Fase { ESPERA, PROTEGER, RESULTADO, CONTRAATACAR, SUPERADA }
 @export var t_b_acecha := 2.3  ## s que tarda B en acercarse, paso a paso, a la espalda del aliado
 @export var traspie_a := Vector2(1.1, 0.7)  ## m y s del traspié de A (los del parry del protagonista)
 @export var t_mirada_b := 0.6
-@export var camara_lenta_parry := Vector2(0.3, 0.25)  ## escala de tiempo y s reales del fogonazo del parry
+@export var camara_lenta_parry := Vector2(0.3, 0.5)  ## escala de tiempo y s reales del fogonazo del parry
 
-@export_group("⑭ Lección y B")
+@export_group("⑭ B")
 @export var vida_b := 3
 @export var paciencia_b := Vector2(2.0, 3.0)  ## s que espera una brecha (≈ cadencia de 2–3 s)
 @export var giro_guardia_b := 3.14  ## rad/s con el escudo alzado (180°/s)
-@export var lento_b := 0.6  ## fracción de su velocidad durante la aproximación inicial
+@export var lento_b := 0.6  ## fracción de su velocidad durante la aproximación inicial (margen, no ayuda)
 @export var t_lento_b := 3.0
-@export var escala_proteger := 0.1
-@export var t_max_proteger := 4.0  ## s reales como mucho de cámara lenta esperando la guardia
-@export var escala_contraatacar := 0.5
-@export var desaturado := 0.5
-@export var repeticiones := 2  ## veces que se repite la lección si le dan sin bloquear
 @export var dist_activar_b := 6.0  ## m: si la escena ya se vio, B espera hasta tener al caballero así de cerca
 
 @export_group("⑮ Fin")
@@ -88,16 +80,11 @@ var a: Esqueleto
 var b: Esqueleto
 var emisor: EmisorChoques
 var en_cinematica := false
-var fase := Fase.ESPERA
-var intentos := 0  ## lecciones que quedan
 var fin_cruzado := false
 
 var _jugador: Jugador
 var _interfaz: Interfaz
 var _camara: CamaraIso
-var _t_real := 0.0  ## s de reloj en la fase actual de la lección
-var _vida_b := 0
-var _b_se_recupera := false  ## en CONTRAATACAR: ya se ha visto a B en su recuperación (la ventana se abrió)
 
 
 func _ready() -> void:
@@ -121,9 +108,6 @@ func _ready() -> void:
 	b.correa = 13.0
 	b.ancla_correa = TutorialCombate.en(CENTRO_RUINAS)
 	b.murio.connect(_al_morir_b)
-	b.ataque_empezado.connect(_al_atacar_b)
-	b.golpe_resuelto.connect(_al_resolver_golpe_b)
-	intentos = 1 + repeticiones
 	emisor.va_a_chocar.connect(_a_golpea_en_bucle)
 	emisor.choque.connect(_aliado_para_en_bucle)
 	_buscar.call_deferred()
@@ -147,7 +131,6 @@ func _buscar() -> void:
 	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	a.objetivo = _jugador
 	b.objetivo = _jugador
-	_jugador.murio.connect(_al_morir_jugador)
 	if EstadoJuego.cinematica_ruinas_vista:
 		_ya_vista()
 
@@ -178,29 +161,6 @@ func _physics_process(_delta: float) -> void:
 		_cinematica()
 	if not fin_cruzado and _jugador.con_control() and p.y <= FIN_Z and p.x >= FIN_X.x and p.x <= FIN_X.y:
 		_fin()
-
-
-func _process(delta: float) -> void:
-	if fase == Fase.ESPERA or fase == Fase.SUPERADA or Engine.time_scale <= 0.0:
-		return
-	_t_real += delta / Engine.time_scale  # delta llega escalado: así se mide en segundos de reloj
-	match fase:
-		Fase.PROTEGER:
-			if _jugador.guardia_alta or _t_real >= t_max_proteger:
-				_fin_camara_lenta()
-				fase = Fase.RESULTADO
-		Fase.RESULTADO:
-			# El tajo acabó sin tocarle (o B fue interrumpido): se espera al siguiente.
-			if b.estado != Enemigo.Estado.ATAQUE and _t_real > 0.3:
-				fase = Fase.ESPERA
-				_interfaz.ocultar_aviso()
-		Fase.CONTRAATACAR:
-			# Justo al pararle el tajo aún no ha pasado su impacto (y la parada del bloqueo congela un instante): la
-			# ventana no se da por cerrada hasta haberla visto abierta. El tope, por si B no llegara a recuperarse.
-			_b_se_recupera = _b_se_recupera or b.en_recuperacion()
-			if b.vida < _vida_b or b.estado == Enemigo.Estado.MUERTO or (_b_se_recupera and not b.en_recuperacion()) \
-					or _t_real > 3.0:
-				_superar()
 
 
 # --- ⑪ La pelea en bucle (antes de la escena) --------------------------------------------------------
@@ -314,70 +274,10 @@ func _esperar(s: float) -> Signal:
 	return t.finished
 
 
-# --- ⑭ Lección de bloqueo --------------------------------------------------------------------------
-
-func _al_atacar_b() -> void:
-	if EstadoJuego.leccion_bloqueo or fase != Fase.ESPERA or intentos <= 0 or not _jugador.esta_vivo():
-		return
-	intentos -= 1
-	fase = Fase.PROTEGER
-	_t_real = 0.0
-	_interfaz.menu_bloqueado = true
-	Efectos.poner_escala(escala_proteger)
-	_interfaz.cine().desaturar(desaturado, 0.15)
-	_interfaz.mostrar_aviso(tr(&"tut_proteger"), 30.0)
-
-
-func _fin_camara_lenta() -> void:
-	Efectos.poner_escala(1.0, 0.15)
-	_interfaz.cine().desaturar(0.0, 0.15)
-
-
-func _al_resolver_golpe_b(resultado: StringName) -> void:
-	if EstadoJuego.leccion_bloqueo or (fase != Fase.RESULTADO and fase != Fase.PROTEGER):
-		return
-	if fase == Fase.PROTEGER:
-		_fin_camara_lenta()
-	match resultado:
-		Golpe.BLOQUEADO:
-			fase = Fase.CONTRAATACAR
-			_t_real = 0.0
-			_vida_b = b.vida
-			_b_se_recupera = false
-			Efectos.poner_escala(escala_contraatacar)
-			_interfaz.mostrar_aviso(tr(&"tut_contraatacar"), 30.0)
-		Golpe.PARRY:
-			_superar()  # el premio de quien lo clava: ya sabe protegerse
-		_:
-			# Le han dado sin bloquear: la lección vuelve en el siguiente ataque (si quedan intentos).
-			fase = Fase.ESPERA
-			_interfaz.menu_bloqueado = false
-			_interfaz.ocultar_aviso()
-
-
-func _superar() -> void:
-	fase = Fase.SUPERADA
-	EstadoJuego.leccion_bloqueo = true
-	_interfaz.menu_bloqueado = false
-	Efectos.poner_escala(1.0, 0.15)
-	_interfaz.ocultar_aviso()
-	leccion_superada.emit()
-
-
-## Morir con la cámara lenta puesta: el tiempo vuelve a 1 antes del fundido.
-func _al_morir_jugador() -> void:
-	if fase == Fase.PROTEGER or fase == Fase.RESULTADO or fase == Fase.CONTRAATACAR:
-		fase = Fase.ESPERA
-		_interfaz.menu_bloqueado = false
-		_interfaz.ocultar_aviso()
-	Efectos.poner_escala(1.0)
-	_interfaz.cine().desaturar(0.0, 0.1)
-
+# --- ⑭ B ----------------------------------------------------------------------------------------------
 
 func _al_morir_b() -> void:
 	emisor.apagar()
-	if fase != Fase.SUPERADA and fase != Fase.ESPERA:
-		_superar()
 	combate.soltar_llamita(Vector2(b.global_position.x, b.global_position.z)).name = "LlamitaRuinas"
 	b_murio.emit()  # (F6: aquí, 2,5 s de silencio del ambiente antes de que vuelva)
 
