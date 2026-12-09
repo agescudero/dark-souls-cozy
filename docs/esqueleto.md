@@ -96,3 +96,10 @@ de ninguna zona, así que **nadie le sigue por un pasillo**.
   `en_recuperacion()` es la ventana tras su tajo (la de la demo, 0,5 s) en la que se le contraataca.
 - La «brecha legible» del SPEC (0,8 s, escudo bajado, «clonc») se **descartó**: el ataque es el de la demo. El
   esqueleto del claro también ataca a ese ritmo (`ritmo_aviso` 0,5).
+
+## En el juego: marioneta de boj (tarea `juguetes`)
+
+- Los huesos son de **boj**, una madera muy pálida de veta finísima: parecen marionetas talladas. `hueso` es boj y
+  `hueso_oscuro`, boj sombreado. Las cuencas y los ojos que brillan no cambian.
+- El montón de huesos del tutorial (`nivel_tutorial.gd`, `"hueso"`) tiene el mismo tono.
+- Colores: `docs/biblia_arte.md`, «Maderas».

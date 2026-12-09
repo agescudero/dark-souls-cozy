@@ -1,0 +1,71 @@
+@tool
+class_name Maderas
+extends RefCounted
+## Tabla de maderas de los personajes (tarea «juguetes»): los personajes son muñecos tallados, y la piel que se les
+## ve es madera barnizada (madera.gdshader); los huesos de los esqueletos, boj. La aplica arte/importar_personaje.gd
+## al importar cada .glb. Aquí solo hay datos y una consulta pura.
+##
+## La clave es el archivo .glb (sin extensión) + el nombre del material: «rostro_sombra» y «piel» se repiten entre
+## personajes (y el mago enemigo tiene una cara negra que no es madera). Lo que no está en la tabla no se toca.
+## Las sombras de la cara son la misma madera oscurecida (×0,7 sanos, ×0,45 corrompidos): se leen como tinte
+## pintado sobre la madera, con la veta debajo.
+
+const SHADER := "res://arte/shaders/madera.gdshader"
+
+## Especie → colores (sRGB) de la madera temprana (clara) y de la tardía (veta), espaciado entre anillos (m) y
+## contraste (cuánto se acerca la banda al color de veta).
+const ESPECIES := {
+	&"arce": {"claro": Color("e6c9a1"), "veta": Color("b98e62"), "espaciado": 0.04, "contraste": 0.45},
+	&"roble": {"claro": Color("c9a273"), "veta": Color("8a6239"), "espaciado": 0.04, "contraste": 0.45},
+	&"cedro": {"claro": Color("c98e68"), "veta": Color("8e5538"), "espaciado": 0.04, "contraste": 0.45},
+	&"haya": {"claro": Color("d9ae8a"), "veta": Color("a97a58"), "espaciado": 0.04, "contraste": 0.45},
+	&"nogal": {"claro": Color("8a5e3e"), "veta": Color("4e3220"), "espaciado": 0.04, "contraste": 0.45},
+	&"blanqueada": {"claro": Color("cfcbc6"), "veta": Color("8f8a86"), "espaciado": 0.04, "contraste": 0.45},
+	&"gris_envejecida": {"claro": Color("8c8780"), "veta": Color("4f4a45"), "espaciado": 0.04, "contraste": 0.6},
+	&"boj": {"claro": Color("e2cd98"), "veta": Color("bfa56e"), "espaciado": 0.022, "contraste": 0.32},
+	&"boj_oscuro": {"claro": Color("a88e5e"), "veta": Color("7a6440"), "espaciado": 0.022, "contraste": 0.32},
+}
+
+## Archivo .glb → material → [especie, oscurecer].
+const PERSONAJES := {
+	"reina_v1_animado": {"piel_reina": [&"arce", 1.0], "rostro_sombra": [&"arce", 0.7]},
+	"rey_v1_animado": {"piel_rey": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
+	"reina_oscura_v1_animado": {"piel_reina": [&"blanqueada", 1.0], "rostro_sombra": [&"blanqueada", 0.45]},
+	"rey_oscuro_v1_animado": {"piel_rey": [&"gris_envejecida", 1.0], "rostro_sombra": [&"gris_envejecida", 0.45]},
+	"sacerdote_v1_animado": {"piel_sacerdote": [&"cedro", 1.0], "rostro_sombra": [&"cedro", 0.7]},
+	"curandero_v1_animado": {"piel_curandero": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
+	"aldeano_sombrero_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.3]},
+	"aldeano_bufanda_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.3]},
+	"esqueleto_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
+	"arquero_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
+	"esqueleto_sin_escudo_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
+	"esqueleto_mago_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
+}
+
+## Materiales de tela: llevan la trama de tejido (tejido.png) como capa de detalle en vez del poro. Fuera, a
+## propósito: terciopelo (sin trama), encaje, armiño, pieles, plumas, penachos, cuero y cuerdas.
+const TELAS: Array[String] = [
+	"tela", "tela_verde", "azul_gastado", "tunica_morada", "tunica_morada_osc", "ropa", "ropa_oscura", "lino",
+	"panuelo", "capa_rey", "manto", "manto_osc", "vestido", "vestido_osc", "camisa_pizarra", "tabardo", "rojo",
+	"capitan_ocre", "capitan_granate", "mago_granate", "mago_granate_forro", "mago_negro", "mago_ribete",
+	"sacerdote_rojo", "sacerdote_rojo_osc", "sacerdote_granate", "sacerdote_vino", "curandero_pardo",
+	"curandero_gris", "curandero_tunica", "curandero_tunica_osc", "oscuro_noche", "oscuro_banda",
+]
+
+
+## Madera de un material de un .glb (ruta o nombre de archivo), o {} si no lleva. Devuelve especie, colores claro y
+## veta, espaciado, contraste y oscurecer.
+static func madera(archivo: String, material: String) -> Dictionary:
+	var tabla: Dictionary = PERSONAJES.get(archivo.get_file().get_basename(), {})
+	if not tabla.has(material):
+		return {}
+	var entrada: Array = tabla[material]
+	var especie: StringName = entrada[0]
+	var r: Dictionary = (ESPECIES[especie] as Dictionary).duplicate()
+	r["especie"] = especie
+	r["oscurecer"] = entrada[1]
+	return r
+
+
+static func es_tela(material: String) -> bool:
+	return material in TELAS

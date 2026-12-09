@@ -32,3 +32,8 @@ zurrón, frascos y ramilletes de hierbas. Manos libres. Personaje de paseo (sin 
   tela–piernas 6,0 / 6,0 / 4,9; mangas–manos 2,9 / 2,8 / 2,1. La barba, el zurrón y los frascos cuentan como tronco
   (la barba, en reposo: la medida no la deforma).
 - Paleta: `docs/biblia_arte.md`, «Paleta de la corte».
+
+## En el juego: muñeco de madera (tarea `juguetes`)
+
+- La cara y las manos son de **haya** barnizada; las sombras, la misma haya ×0,7. Colores: `docs/biblia_arte.md`,
+  «Maderas».
