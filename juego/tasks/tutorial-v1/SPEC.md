@@ -354,7 +354,7 @@ demo no se toca.
 | Parámetro | Valor | Dónde |
 |---|---|---|
 | Radio de interacción | `Medidas.radio(3)` = 1,75 m | `Interactuable` |
-| Ventanas de parry y defensa perfecta | las actuales (0,3 s y 0,2 s; enfriamiento 0,5 s) | `Jugador` (sin cambios) |
+| Ventanas de parry y defensa perfecta | las actuales (0,3 s y 0,2 s; enfriamiento 0,75 s desde la tarea `revisa-parry`) | `Jugador` (sin cambios) |
 | Recuperación tras un tajo del esqueleto | 0,5 s (la de la demo; la brecha de 0,8 s se descartó) | `Esqueleto.t_recuperacion` |
 | Aturdimiento tras la defensa perfecta | el actual (2 s) | sin cambios |
 | *Hitstop* | el actual (`Efectos.parada`) | sin cambios |
