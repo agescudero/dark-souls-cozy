@@ -2,7 +2,8 @@ class_name Jugador
 extends Personaje
 ## El protagonista: movimiento, salto, voltereta, combo de 5 ataques, guardia, parry, defensa perfecta,
 ## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
-## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo) y AparienciaJugador (aspecto).
+## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo), AparienciaJugador (aspecto), Carrera
+## (correr y estocada en carrera), Curarse (curarse con esperanza) e Interaccion.
 ##
 ## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
 ## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
@@ -14,9 +15,10 @@ signal mana_cambiado(mana: int, maxima: int)  ## maxima = 0: sin túnica (la bar
 signal equipo_cambiado
 signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la barra)
 signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
+signal curar_sin_esperanza  ## quiso curarse sin esperanza (la interfaz hace parpadear el contador)
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
-enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA }
+enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR }
 
 ## Combo: clip, preparación, impacto, fin de ventana, duración (fotogramas), avance (m), fuerza del golpe.
 const COMBO := [
@@ -29,7 +31,7 @@ const COMBO := [
 const CLIPS_ACCION: Array[StringName] = [
 	&"saltar", &"rodar", &"atacar_1_estocada", &"atacar_2_tajo_izq_der", &"atacar_3_tajo_der_izq",
 	&"atacar_4_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
-	&"lanzar", &"ataque_caida", &"ataque_carrera",
+	&"lanzar", &"ataque_caida", &"ataque_carrera", &"curar",
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
 const LANZAR_SUELTA := 9.0
@@ -121,6 +123,7 @@ var fijado: Enemigo:
 	set(v): fijador.objetivo = v
 var fijador: Fijador
 var carrera: Carrera
+var curarse: Curarse
 var interaccion: Interaccion
 var apariencia: AparienciaJugador
 var equipo: Equipo = Equipo.new()
@@ -148,6 +151,7 @@ func _ready() -> void:
 	apariencia.aplicar(equipo)
 	fijador = Fijador.new(self, alcance_fijar)
 	carrera = Carrera.new(self)
+	curarse = Curarse.new(self)
 	interaccion = Interaccion.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
@@ -179,6 +183,9 @@ func _physics_process(delta: float) -> void:
 		Estado.CAIDA: _estado_caida(delta, dir)
 		Estado.ESTOCADA:
 			if carrera.estado_estocada(dir):
+				_cambiar(Estado.LIBRE)
+		Estado.CURAR:
+			if curarse.estado_curar(delta, dir):
 				_cambiar(Estado.LIBRE)
 		Estado.GUION: _estado_guion(delta)
 		Estado.MUERTO, Estado.BLOQUEADO: _frenar(delta, frenada_suelo)
@@ -560,9 +567,12 @@ func _rebotar(contra: Node3D) -> void:
 	Efectos.sacudir(get_tree(), 0.05)
 
 
-## La brecha que buscan los enemigos: acaba de atacar (tras el impacto), rebotar, rodar o recibir un golpe.
+## La brecha que buscan los enemigos: acaba de atacar (tras el impacto), rebotar, rodar, recibir un golpe o se está
+## curando (curarse expone: hay que buscar el momento).
 func en_recuperacion() -> bool:
 	match estado:
+		Estado.CURAR:
+			return true
 		Estado.ATAQUE:
 			return _rebotado or t_estado * FPS > float(COMBO[_golpe][2]) + 1.0
 		Estado.RODAR:

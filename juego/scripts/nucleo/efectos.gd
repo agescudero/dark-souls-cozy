@@ -78,6 +78,21 @@ static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
 				(m as MeshInstance3D).material_overlay = null)
 
 
+## La esperanza ilumina al caballero: una luz blanca breve sobre él (0,5 s), al recoger una llamita y al curarse.
+## Es hija del caballero y se borra sola.
+static func luz_esperanza(j: Node3D) -> void:
+	var luz := OmniLight3D.new()
+	luz.name = "DestelloEsperanza"
+	luz.light_color = Color(1, 1, 1)  # el blanco puro es la esperanza (docs/biblia_arte.md)
+	luz.light_energy = 3.0
+	luz.omni_range = 3.5
+	luz.position = Vector3.UP * 0.9
+	j.add_child(luz)
+	var t := luz.create_tween()
+	t.tween_property(luz, "light_energy", 0.0, 0.5).set_ease(Tween.EASE_IN)
+	t.tween_callback(luz.queue_free)
+
+
 ## Chispas al parar un golpe con el escudo.
 static func chispas(padre: Node, pos: Vector3) -> void:
 	var p := _particulas(_caja(&"efecto_chispa", 0.03, Color(1.0, 0.85, 0.45)), 12, 0.35, 70.0, Vector2(1.5, 3.0), -9.0)

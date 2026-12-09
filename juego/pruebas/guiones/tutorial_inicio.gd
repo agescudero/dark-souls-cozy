@@ -97,20 +97,21 @@ func guion() -> void:
 			m.aviso_visible())
 	await _foto("04_desarmado")
 
-	# 5. Y sin nada delante abre el menú, que solo ofrece lo obtenido
+	# 5. Start abre el menú, que solo ofrece lo obtenido (antes era Y; curar-tutorial-esperanza-menus)
 	_restaurar_eventos(&"interactuar")
 	_restaurar_eventos(&"equipo")
-	await _boton_mando(JOY_BUTTON_Y)
-	_comprobar(interfaz._equipo.visible and get_tree().paused, "tutorial_inicio: Y sin nada delante abre el menú de equipo")
+	_restaurar_eventos(&"curar")
+	await _boton_mando(JOY_BUTTON_START)
+	_comprobar(interfaz._equipo.visible and get_tree().paused, "tutorial_inicio: Start abre el menú de equipo")
 	_comprobar(e.siguiente(Equipo.Ranura.ARMA, 1) == Equipo.NADA and e.siguiente(Equipo.Ranura.DEFENSA, 1) == Equipo.NADA
 			and e.siguiente(Equipo.Ranura.VESTIMENTA, 1) == Equipo.CORAZA,
 			"tutorial_inicio: el menú solo ofrece lo obtenido (la coraza)")
 	await _foto("05_menu_sin_armas")
-	await _boton_mando(JOY_BUTTON_Y)
-	_comprobar(not interfaz._equipo.visible and not get_tree().paused, "tutorial_inicio: Y lo vuelve a cerrar")
+	await _boton_mando(JOY_BUTTON_START)
+	_comprobar(not interfaz._equipo.visible and not get_tree().paused, "tutorial_inicio: Start lo vuelve a cerrar")
 	await _esperar(0.3)
 
-	# 6. Recoger: delante de las armas, Y recoge y no abre el menú
+	# 6. Recoger: delante de las armas, Y recoge y no abre el menú ni cura (aunque falte vida y haya esperanza)
 	var armas := TutorialInicio.ARMAS
 	_colocar(_en(armas + Vector2(-1.1, 0.6)))
 	await _mirar_a(_en(armas))
@@ -120,12 +121,18 @@ func guion() -> void:
 	_comprobar("xbox/y.svg" in m.flotante_visible(), "tutorial_inicio: el aviso flotante enseña el icono de Y",
 			m.flotante_visible())
 	await _foto("06_recoger")
+	jugador.vida = 1
+	EstadoJuego.sumar_esperanza(1)
 	await _boton_mando(JOY_BUTTON_Y)
 	_comprobar(not interfaz._equipo.visible and not get_tree().paused, "tutorial_inicio: con algo delante, Y no abre el menú")
 	_comprobar(not jugador.con_control(), "tutorial_inicio: al recoger se pierde el control un momento")
 	await _esperar(0.45)
 	await _foto("07_guardia_tras_recoger")
 	await _esperar_control(2.0)
+	_comprobar(jugador.vida == 1 and EstadoJuego.esperanza == 1,
+			"tutorial_inicio: con algo delante, Y interactúa y no cura", "vida %d, esperanza %d" % [jugador.vida, EstadoJuego.esperanza])
+	jugador.vida = jugador.vida_max()
+	EstadoJuego.reiniciar_partida()
 	_comprobar(e.arma == Equipo.ESPADA and e.defensa == Equipo.ESCUDO and e.tiene(Equipo.ESPADA) and e.tiene(Equipo.ESCUDO),
 			"tutorial_inicio: recoger equipa y obtiene espada y escudo", "%s %s %s" % [e.arma, e.defensa, e.obtenidas])
 	_comprobar(_pieza_visible(Equipo.ESPADA) and _pieza_visible(Equipo.ESCUDO), "tutorial_inicio: se ven la espada y el escudo")

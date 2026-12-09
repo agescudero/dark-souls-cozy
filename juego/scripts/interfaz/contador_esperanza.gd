@@ -12,6 +12,8 @@ const DESPLAZAMIENTO := 40.0  ## px desde los que entra (desde la derecha)
 const ANCHO := 240.0
 const ALTO := 70.0
 
+var parpadeos := 0  ## veces que ha parpadeado por querer curarse sin esperanza (lo leen las pruebas)
+
 var _caja: Control
 var _numero: Label
 var _icono: Node2D
@@ -91,6 +93,28 @@ func _al_cambiar(total: int) -> void:
 	_t.tween_callback(func() -> void: _numero.text = str(total))
 	_t.tween_callback(func() -> void: _numero.scale = Vector2(1.3, 1.3))
 	_t.tween_property(_numero, "scale", Vector2.ONE, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+
+## Quiso curarse sin esperanza (Jugador.curar_sin_esperanza): parpadea dos veces para que se entienda por qué no ha
+## curado. Si estaba oculto (esperanza 0), aparece un momento con el «0» y vuelve a ocultarse.
+func parpadear() -> void:
+	parpadeos += 1
+	if _t:
+		_t.kill()
+	var oculto := not visible or _caja.modulate.a < 0.05
+	visible = true
+	_caja.position.x = 0.0
+	_numero.text = str(EstadoJuego.esperanza)
+	_numero.scale = Vector2.ONE
+	_t = create_tween()
+	_t.tween_property(_caja, "modulate:a", 1.0, 0.08)
+	for i in 2:
+		_t.tween_property(_caja, "modulate:a", 0.2, 0.12)
+		_t.tween_property(_caja, "modulate:a", 1.0, 0.12)
+	if oculto:
+		_t.tween_interval(0.5)
+		_t.tween_property(_caja, "modulate:a", 0.0, 0.3)
+		_t.tween_callback(func() -> void: visible = EstadoJuego.esperanza > 0)
 
 
 ## Lo que enseña ahora ("" si está oculto). Lo usan las pruebas.

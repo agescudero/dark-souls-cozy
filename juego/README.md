@@ -27,10 +27,11 @@
 | Cambiar de enemigo fijado | cruceta ← → o stick derecho a un lado | flechas ← → |
 | Acercar · alejar la cámara (3 niveles) | stick derecho arriba · abajo | rueda del ratón o Re Pág · Av Pág |
 | Interactuar con lo que se tiene delante y tiene su aviso (recoger, leer) | Y / △ | E |
-| Menú de equipo (pausa; solo ofrece las piezas obtenidas; ↑ ↓ ranura, ← → o atacar cambia, ◯ / B, Esc o Retroceso cierran). Con algo delante que interactuar, Y interactúa y no abre el menú | Y / △ | I o Tab |
+| Curarse: gasta 1 esperanza y cura 4 rombos (gesto de ≈ 0,7 s: anda despacio, sin atacar ni rodar; un golpe antes del fotograma 8 lo corta sin gastar). Con la vida llena o sin esperanza no hace nada. Con algo delante que interactuar, Y interactúa y no cura | Y / △ | F |
+| Menú de equipo (pausa; solo ofrece las piezas obtenidas; ↑ ↓ ranura, ← → o atacar cambia, Start, ◯ / B, Esc o Retroceso cierran) | Start / Options | I o Tab |
 | Cerrar un panel (el pergamino; no antes de 0,8 s) | A / ✕ | Espacio o Intro |
-| Pausa (Continuar · Reiniciar · Salir; se elige con atacar o saltar, y pausa siempre reanuda) | Start | Esc o P |
-| Reiniciar | Back | R |
+| Pausa (Continuar · Reiniciar · Salir; se elige con atacar o saltar, y pausa siempre reanuda) | Back / Select (Create) | Esc o P |
+| Reiniciar (en el mando, desde la pausa) | — | R |
 
 ## Estructura, en clave Java
 
@@ -70,7 +71,7 @@ demo.tscn (escena principal)
 Diseño completo: `tasks/tutorial-v1/SPEC.md` (con el mapa de Álvaro en `tasks/tutorial-v1/recursos/`). Hecho hasta ahora:
 **fase 1, greybox**, **fase 2, interacción y textos** (beats ① despertar, ② recoger las armas, ③ no salir desarmado y
 ⑦ pergamino), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
-cinemática del aliado, ⑭ lección de bloqueo en cámara lenta, ⑮ «Continuará…» y paso a la demo). El nivel usa las
+cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo). El nivel usa las
 coordenadas del mapa tal cual (metros; X = este, Z = sur, origen en la esquina de arriba a la izquierda del mapa).
 
 ```
@@ -102,7 +103,8 @@ tutorial.tscn
   `BrilloUsable` da un destello cada 2,5 s.
 - **Empieza sin armas:** `Equipo.obtenidas` dice qué piezas se tienen; el tutorial empieza solo con la coraza y recoge
   espada y escudo en ②. La chuleta de controles se oculta en el tutorial (`Interfaz.mostrar_chuleta`).
-- **Cinemática y cámara lenta:** `SecuenciaRuinas` es un guion con esperas sobre temporizadores propios (se congelan
+- **Cinemática y cámara lenta:** (fogonazo de 0,3× durante 0,5 s en el parry del aliado; ya no hay lección a cámara
+  lenta) `SecuenciaRuinas` es un guion con esperas sobre temporizadores propios (se congelan
   con la pausa); sus tiempos son `@export`. La cámara se desplaza con `CamaraIso.enfocar()` / `volver_al_jugador()`;
   barras de cine y desaturado, en el componente `Cine` de la interfaz. **La escala de tiempo solo la cambia `Efectos`**
   (`poner_escala`, `camara_lenta`, `parada`): la parada de impacto vuelve a la cámara lenta vigente, no a 1.

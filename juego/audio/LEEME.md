@@ -28,6 +28,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
 | `aviso_ataque` | el esqueleto del claro prepara su tajo (tutorial ⑨) | bone creak, low whoosh, warning swell |
 | `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
+| `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
+| `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

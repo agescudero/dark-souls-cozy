@@ -6,9 +6,10 @@ extends Node
 ## Mando (nombres Xbox; en PlayStation: A=✕, B=◯, X=▢, LB=L1, LT=L2):
 ##   stick izquierdo mover · A saltar · B rodar · X o RB atacar · RT defender · R3 (pulsar stick derecho)
 ##   fijar enemigo · cruceta ← → o stick derecho a un lado cambiar de enemigo fijado · stick derecho arriba / abajo
-##   acercar / alejar la cámara · Y interactuar (si hay algo delante) o menú de equipo · A confirmar en los paneles ·
-##   Back reiniciar · Start pausa
-## Teclado: rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara · E interactuar · I o Tab equipo.
+##   acercar / alejar la cámara · Y interactuar (si hay algo delante) o curarse · A confirmar en los paneles ·
+##   Start menú de equipo · Back / Select pausa (reiniciar no está en el mando: se hace desde la pausa)
+## Teclado: rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara · E interactuar · F curarse · I o Tab equipo ·
+##   Esc o P pausa · R reiniciar.
 
 ## El piloto automático (capturas de vídeo) puede imponer una dirección en coordenadas de mundo.
 var forzado := false
@@ -38,13 +39,16 @@ func _ready() -> void:
 	_accion(&"zoom_cerca", [_tecla(KEY_PAGEUP), _raton(MOUSE_BUTTON_WHEEL_UP), _eje(JOY_AXIS_RIGHT_Y, -1.0)], 0.5)
 	_accion(&"zoom_lejos", [_tecla(KEY_PAGEDOWN), _raton(MOUSE_BUTTON_WHEEL_DOWN), _eje(JOY_AXIS_RIGHT_Y, 1.0)], 0.5)
 	_accion(&"volver", [_tecla(KEY_BACKSPACE), _boton(JOY_BUTTON_B)])  # cerrar menús (círculo / B)
-	_accion(&"reiniciar", [_tecla(KEY_R), _boton(JOY_BUTTON_BACK)])
-	_accion(&"pausa", [_tecla(KEY_ESCAPE), _tecla(KEY_P), _boton(JOY_BUTTON_START)])
-	# Menú de equipo: Triángulo en mando de PlayStation = Y en mando de Xbox (mismo botón físico).
-	_accion(&"equipo", [_tecla(KEY_I), _tecla(KEY_TAB), _boton(JOY_BUTTON_Y)])
-	# Interactuar (recoger, leer): el mismo Y que el equipo. Si hay algo delante con su aviso, Y interactúa y el menú no
-	# se abre (lo resuelve Interfaz). En teclado, E; I y Tab siguen siendo solo el menú.
+	# Reiniciar solo con R: en el mando se hace desde el menú de pausa (así no se reinicia sin querer).
+	_accion(&"reiniciar", [_tecla(KEY_R)])
+	# Pausa: Back en Xbox = Select = Share / Create en PlayStation (mismo botón físico).
+	_accion(&"pausa", [_tecla(KEY_ESCAPE), _tecla(KEY_P), _boton(JOY_BUTTON_BACK)])
+	# Menú de equipo: Start en Xbox = Options en PlayStation.
+	_accion(&"equipo", [_tecla(KEY_I), _tecla(KEY_TAB), _boton(JOY_BUTTON_START)])
+	# Interactuar (recoger, leer) y curarse comparten Y (Triángulo en PlayStation): si hay algo delante con su aviso,
+	# Y interactúa y no cura (lo resuelve Interfaz). En teclado son teclas distintas: E interactúa y F cura.
 	_accion(&"interactuar", [_tecla(KEY_E), _boton(JOY_BUTTON_Y)])
+	_accion(&"curar", [_tecla(KEY_F), _boton(JOY_BUTTON_Y)])
 	# Confirmar: solo en los paneles que pausan el juego (el pergamino). A, Espacio o Intro.
 	_accion(&"confirmar", [_tecla(KEY_SPACE), _tecla(KEY_ENTER), _tecla(KEY_KP_ENTER), _boton(JOY_BUTTON_A)])
 

@@ -8,7 +8,7 @@ extends Node3D
 ##   ⑨ Combate 1: un esqueleto sin escudo, lento y de aviso largo, con correa (si el caballero se va del claro, vuelve
 ##      a su sitio y recupera la vida). Al morir suelta una llamita de esperanza. Si no se leyó el pergamino y pasan
 ##      6 s sin atacar, sale «{atacar} Atacar».
-##   ⑩ Desvío: una llamita que vale 2 junto al árbol hueco; su luz se ve desde el camino.
+##   ⑩ Desvío: una llamita oculta (vale 1, como las demás) junto al árbol hueco; su luz se ve desde el camino.
 ## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez.
 
 const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
@@ -40,7 +40,7 @@ const PUESTO := Vector2(45, 8.5)
 const CENTRO_CLARO := Vector2(42, 8)
 ## Llamita extra del desvío, junto al árbol hueco.
 const LLAMITA_DESVIO := Vector2(46, 25.4)
-const VALOR_DESVIO := 2
+const VALOR_DESVIO := 1
 const LUZ_DESVIO := Vector2(6.0, 2.2)  ## alcance (m) y energía: su brillo tiene que verse desde el camino
 
 var inicio: TutorialInicio  ## para saber si se leyó el pergamino (lo pone NivelTutorial)

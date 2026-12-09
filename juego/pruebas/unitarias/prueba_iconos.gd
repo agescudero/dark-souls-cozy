@@ -31,8 +31,19 @@ func prueba_tablas_completas() -> void:
 		comprobar(ic.ruta_icono(xbox[marca], ic.Familia.XBOX) != "", "«{%s}» tiene icono de Xbox" % marca)
 		for f: int in [ic.Familia.PLAYSTATION, ic.Familia.TECLADO]:
 			comprobar((ic.TABLAS[f] as Dictionary).has(marca), "«{%s}» está en la tabla de %s" % [marca, ic.Familia.keys()[f]])
-	for nombre: String in ["a", "b", "x", "y", "lb", "rb", "rt", "stick"]:
+	for nombre: String in ["a", "b", "x", "y", "lb", "rb", "rt", "stick", "start", "back"]:
 		comprobar(ResourceLoader.exists("res://ui/iconos/xbox/%s.svg" % nombre), "existe el icono %s.svg" % nombre)
+
+
+## Marcas de los botones nuevos (curar-tutorial-esperanza-menus): Y cura, Start es el equipo y Back la pausa.
+func prueba_marcas_de_menu_y_curar() -> void:
+	var ic := _iconos()
+	if not ic:
+		return
+	iguales(ic.formatear("{curar}"), "[img=30x30]res://ui/iconos/xbox/y.svg[/img]", "«{curar}» es Y")
+	iguales(ic.formatear("{equipo}"), "[img=30x30]res://ui/iconos/xbox/start.svg[/img]", "«{equipo}» es Start")
+	iguales(ic.formatear("{pausa}"), "[img=30x30]res://ui/iconos/xbox/back.svg[/img]", "«{pausa}» es Back")
+	iguales(ic.formatear_para("{curar}", ic.Familia.TECLADO), "[b]F[/b]", "en teclado, «{curar}» es F")
 
 
 func prueba_familia_cambiada() -> void:

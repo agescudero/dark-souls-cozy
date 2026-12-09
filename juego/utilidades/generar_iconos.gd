@@ -1,6 +1,7 @@
 extends SceneTree
 ## Genera los iconos de botón del mando de Xbox en ui/iconos/xbox/ (SVG neutros, sin logotipos: un círculo con la
-## letra, una pastilla para LB / RB, un gatillo para RT y un stick). Los usa IconosEntrada.
+## letra, una pastilla para LB / RB, un gatillo para RT, un stick y dos botones pequeños redondos para Start (tres
+## rayas) y Back (dos ventanas superpuestas)). Los usa IconosEntrada.
 ##   herramientas/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path juego -s res://utilidades/generar_iconos.gd
 ## y después  --import  para que Godot los importe. Más adelante se pueden cambiar por el paquete «Input Prompts» de
 ## Kenney (CC0) con los mismos nombres de archivo.
@@ -48,6 +49,15 @@ func _init() -> void:
 		flechas += '<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f Z" fill="%s"/>' % [p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, CLARO]
 	_guardar("stick", '<circle cx="32" cy="32" r="28" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
 			+ '<circle cx="32" cy="32" r="13" fill="#4a4550" stroke="%s" stroke-width="2.5"/>' % CLARO + flechas)
+	# Start y Back: botones pequeños del centro del mando (círculo más chico, con su símbolo).
+	var boton_centro := '<circle cx="32" cy="32" r="22" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
+	var rayas := ""
+	for y: int in [24, 32, 40]:
+		rayas += '<path d="M21,%d L43,%d" stroke="%s" stroke-width="3.5" stroke-linecap="round"/>' % [y, y, CLARO]
+	_guardar("start", boton_centro + rayas)
+	_guardar("back", boton_centro
+			+ '<rect x="20" y="21" width="16" height="13" rx="2" fill="none" stroke="%s" stroke-width="3"/>' % CLARO
+			+ '<rect x="28" y="29" width="16" height="13" rx="2" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, CLARO])
 	print("Iconos generados en %s" % CARPETA)
 	quit()
 

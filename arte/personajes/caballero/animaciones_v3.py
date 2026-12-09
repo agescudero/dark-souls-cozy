@@ -1197,6 +1197,22 @@ def asustarse():
             (26, cubre, {}), (36, {}, {})]
 
 
+def curar():
+    """Curarse con esperanza (tarea curar-tutorial-esperanza-menus): un gesto de recogimiento. Se inclina un poco con la
+    cabeza gacha y los brazos bajan y se abren (1–6); en el 8 (cuando el motor cura) el pecho se abre, la cabeza se alza
+    un poco y el cuerpo sube unos centímetros; aguanta (10) y vuelve al reposo (17) para enlazar con la marcha.
+    La espada queda baja y hacia fuera, casi horizontal, como al andar (hacia atrás, al pasar del reposo, la punta
+    atravesaba el suelo); el escudo, al costado y paralelo al cuerpo (nunca hacia la cara). Nada por encima del hombro."""
+    hoja = esp((-0.85, -0.3, -0.05), (0, 1, 0))
+    escudo = esc((0.95, -0.3, 0.0))
+    recoge = {T: rot(10), C: rot(10), RAIZ: loc(0, 0, -0.02), PR: rot(-4), PL: rot(4),
+              "BR": br(-0.35, -0.12, -0.93), "BL": br(0.35, -0.12, -0.93), "ESP": hoja, "ESC": escudo}
+    abre = {T: {"rot": (-6, 0, 0), "loc": (0, 0, 0.01)}, C: rot(-6), RAIZ: loc(0, 0, 0.03),
+            "BR": br(-0.5, -0.08, -0.86), "BL": br(0.5, -0.08, -0.86), "ESP": hoja, "ESC": escudo}
+    aguanta = {**abre, T: {"rot": (-4, 0, 0), "loc": (0, 0, 0.008)}, RAIZ: loc(0, 0, 0.02)}
+    return [(1, {}, {}), (6, recoge, {}), (8, abre, {}), (10, aguanta, {}), (17, {}, {})]
+
+
 CLIPS_ALDEANO = ("reposo", "caminar", "correr", "recibir_dano", "caer_bocabajo", "reverencia", "asustarse")
 
 
@@ -1231,6 +1247,7 @@ ANIMS = {
     "lanzar": (24, False, (185, 10, 2.4, (0, -0.25, 0.5)), lanzar, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_carrera": (20, False, (250, 12, 2.4, (0, -0.25, 0.45)), ataque_carrera, PERSONAJE == "caballero"),
+    "curar": (17, False, (250, 12, 2.0, (-0.1, 0, 0.45)), curar, PERSONAJE == "caballero"),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
     "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),

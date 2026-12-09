@@ -24,15 +24,15 @@ const ALTO_ICONO := 30  ## px del icono dentro del texto
 const TABLAS := {
 	Familia.XBOX: {
 		&"mover": "stick", &"atacar": "x", &"bloquear": "rt", &"interactuar": "y", &"confirmar": "a",
-		&"saltar": "a", &"rodar": "b", &"volver": "b", &"equipo": "y",
+		&"saltar": "a", &"rodar": "b", &"volver": "b", &"equipo": "start", &"pausa": "back", &"curar": "y",
 	},
 	Familia.PLAYSTATION: {
 		&"mover": "L", &"atacar": "▢", &"bloquear": "R2", &"interactuar": "△", &"confirmar": "✕",
-		&"saltar": "✕", &"rodar": "◯", &"volver": "◯", &"equipo": "△",
+		&"saltar": "✕", &"rodar": "◯", &"volver": "◯", &"equipo": "Options", &"pausa": "Create", &"curar": "△",
 	},
 	Familia.TECLADO: {
 		&"mover": "WASD", &"atacar": "J", &"bloquear": "K", &"interactuar": "E", &"confirmar": "Espacio",
-		&"saltar": "Espacio", &"rodar": "Mayús", &"volver": "Retroceso", &"equipo": "I",
+		&"saltar": "Espacio", &"rodar": "Mayús", &"volver": "Retroceso", &"equipo": "I", &"pausa": "Esc", &"curar": "F",
 	},
 }
 
