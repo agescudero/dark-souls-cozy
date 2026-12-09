@@ -575,6 +575,12 @@ demo no se toca.
 
 ## Historial
 
+- 2026-12-09 — F6 partida en dos tandas con parada (F6a atmósfera, F6b decorado), aprobado en el plan. F6a
+  implementada: noche (ACES, niebla volumétrica, luna del noroeste), 4 haces, 5 luces cálidas con parpadeo, brasas,
+  humo, luciérnagas, niebla del arroyo, ambientes en bucle, búho, pasos por suelo y silencio de 2,5 s al morir B.
+  Guiones `tutorial_atmosfera` y `tutorial_rendimiento` (≈ 180 fps a 1080p en el PC de desarrollo).
+  Tras la primera revisión de Álvaro: foco pálido de luna que sigue al caballero, rastro de luciérnagas que marca la
+  salida del campamento (`RASTRO_SALIDA`) y hoguera con llamas de verdad y luz rojiza fuerte con sombras.
 - 2026-12-09 — F5 implementada (checkpoints, reaparición, reinicio de los enemigos vivos de la zona, regla de Z4,
   zonas del nivel activo). CA20 y CA21 cumplidos. Decisiones técnicas: los checkpoints miden por distancia (Node3D,
   como `Interactuable`), van en orden y solo valen en su escena (si no, pasarían a la demo); B espera en `RONDA_B`, no

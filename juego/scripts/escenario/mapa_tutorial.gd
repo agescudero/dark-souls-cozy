@@ -136,6 +136,39 @@ const CHECKPOINTS := [[&"CP1", Vector2(1, 0)], [&"CP2", Vector2(8, -4)]]
 ## Radio (m) en que se activa un checkpoint: cubre el ancho del sendero (4,5 m) y de la hondonada (5 m).
 const RADIO_CHECKPOINT := 3.0
 
+## Atmósfera (F6). Haces de luna: [centro, radio del círculo de luz en el suelo]. Iluminan lo que importa: las armas
+## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario y dos respiros de la hondonada.
+const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 18.5), 2.5], [Vector2(63.5, 32.5), 2.5]]
+## Luces cálidas (naranja apagado, con parpadeo): [nombre, posición, altura de la llama, energía, alcance]. Son los
+## señuelos que llevan de un objetivo al siguiente; el brasero de las ruinas, la más fuerte.
+const LUCES_CALIDAS := [
+	[&"Hoguera", Vector2(12, 37), 1.2, 4.0, 12.0],  # alumbra todo el campamento (Álvaro: «apenas alumbra»)
+	[&"FarolSentado", Vector2(23.4, 21.9), 0.35, 0.9, 3.5],
+	[&"FarolPergamino", Vector2(31.3, 10.5), 1.75, 1.1, 4.5],
+	[&"Antorcha", Vector2(74.2, 23.4), 1.45, 1.5, 6.0],
+	[&"Brasero", Vector2(88.2, 26.6), 0.9, 4.5, 11.0],
+]
+## Luciérnagas: [centro, cuántas]. En el desvío del árbol hueco, más.
+const LUCIERNAGAS := [[Vector2(21, 20), 14], [Vector2(26, 9), 12], [Vector2(55.5, 27.5), 16], [Vector2(47.5, 24.5), 26],
+		[Vector2(64, 33), 16]]
+## Rastro de luciérnagas que marca la salida del campamento (③): del borde del campamento al sendero, cada vez más
+## lejos, hasta la nube de (21, 20). Álvaro no veía por dónde se salía del primer claro.
+const RASTRO_SALIDA: PackedVector2Array = [Vector2(15.6, 34.6), Vector2(17, 32.5), Vector2(18.3, 30.2),
+		Vector2(19.6, 27.9), Vector2(20.9, 25.6), Vector2(21.3, 23.0)]
+## Donde ulula el búho, de vez en cuando.
+const BUHO := Vector2(59.6, 21.2)
+
+
+## Qué se pisa en un punto (para el sonido de los pasos): madera en el puente, piedra en las losas de las ruinas,
+## tierra en el resto.
+static func suelo_en(p: Vector2) -> StringName:
+	if en_puente(p) > 0.0:
+		return &"madera"
+	if Geometry2D.is_point_in_polygon(p, RUINAS):
+		return &"piedra"
+	return &"tierra"
+
+
 ## Zonas de enemigos (como Nivel.ZONAS en la demo): los enemigos solo persiguen dentro de la suya.
 ##   claro: el círculo de la correa del esqueleto del claro (9 m alrededor del centro), así la zona no le corta antes;
 ##   ruinas: la meseta (polígono RUINAS), sin la rampa: B no baja a la hondonada.

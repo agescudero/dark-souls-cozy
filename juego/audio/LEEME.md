@@ -28,6 +28,15 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
 | `aviso_ataque` | el esqueleto del claro prepara su tajo (tutorial ⑨) | bone creak, low whoosh, warning swell |
 | `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
+| `grillos` | ambiente en bucle del tutorial: grillos por el camino (emisor 3D) | crickets night loop, insects night |
+| `viento` | ambiente en bucle del tutorial: viento suave que sigue al caballero | wind through trees loop |
+| `brasas` | ambiente en bucle del tutorial: hoguera y brasero | campfire crackle loop, embers |
+| `arroyo` | ambiente en bucle del tutorial: bajo el puente | small stream loop, creek |
+| `buho` | el búho del tutorial, cada 15–30 s | owl hoot |
+| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero en el tutorial según lo que pisa (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+
+Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
+también (se le activa el bucle al cargarlo).
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

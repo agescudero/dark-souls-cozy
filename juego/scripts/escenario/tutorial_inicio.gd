@@ -130,7 +130,7 @@ func _al_levantarse() -> void:
 # --- ② Recoger las armas ------------------------------------------------------------------------
 
 ## Espada y escudo tirados junto al cuerpo: copias de las mallas que el caballero lleva en las manos (el .glb no se
-## toca), tumbadas en el suelo. Con haz de luna, destello y su Interactuable.
+## toca), tumbadas en el suelo. Con destello y su Interactuable (el haz de luna lo pone AtmosferaTutorial).
 func _armas_en_el_suelo() -> Node3D:
 	var armas := Node3D.new()
 	armas.name = "ArmasDelCuerpo"
@@ -152,15 +152,6 @@ func _armas_en_el_suelo() -> Node3D:
 				pieza.add_child(n.duplicate())
 	caballero.free()
 	armas.add_child(BrilloUsable.new())
-	var haz := SpotLight3D.new()
-	haz.name = "HazDeLuna"
-	haz.light_color = Color(0.72, 0.82, 1.0)
-	haz.light_energy = 5.0
-	haz.spot_range = 12.0
-	haz.spot_angle = 15.0
-	haz.position = Vector3(ARMAS.x, MapaTutorial.altura_pisable(ARMAS) + 8.0, ARMAS.y)
-	haz.rotation.x = -PI / 2.0
-	armas.add_child(haz)
 	var i := Interactuable.new()
 	i.name = "Recoger"
 	i.texto_clave = &"tut_recoger"

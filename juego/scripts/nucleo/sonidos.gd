@@ -37,12 +37,24 @@ const EVENTOS := {
 	&"esperanza": ["Recoger una llamita de esperanza: tintineo suave y cálido (chime, soft bell, magic pickup)", -6.0],
 	&"aviso_ataque": ["Un esqueleto prepara el tajo: crujido seco y silbido grave (bone creak, low whoosh, warning)", -3.0],
 	&"huesos": ["Huesos que se mueven y entrechocan: un esqueleto que se alza o camina (bones rattle, skeleton rise)", -3.0],
+	# Ambiente del tutorial (F6). Los cuatro primeros suenan en bucle desde un emisor 3D (reproducir_bucle).
+	&"grillos": ["Grillos de noche, continuo (crickets night ambience loop)", -14.0],
+	&"viento": ["Viento suave entre las hojas, continuo (wind leaves forest loop)", -16.0],
+	&"brasas": ["Brasas que crepitan, continuo (embers crackle, campfire low loop)", -10.0],
+	&"arroyo": ["Arroyo que corre, continuo (stream, creek water loop)", -12.0],
+	&"buho": ["Un búho ulula a lo lejos (owl hoot)", -10.0],
+	&"pasos_tierra": ["Paso sobre tierra y hojas (footstep dirt, forest floor)", -14.0],
+	&"pasos_madera": ["Paso sobre tablas de madera (footstep wood plank)", -12.0],
+	&"pasos_piedra": ["Paso sobre losas de piedra (footstep stone)", -13.0],
 }
+## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
+const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
 
 var _bancos := {}  ## evento → Array[AudioStream]
 var _voces: Array[AudioStreamPlayer] = []
 var _siguiente := 0
 var _saliendo := false  ## cerrando el juego: ya no se aceptan sonidos nuevos
+var _bucles: Array[AudioStreamPlayer3D] = []  ## emisores en bucle vivos (para cortarlos al cerrar)
 
 
 func _ready() -> void:
@@ -69,6 +81,11 @@ func _ready() -> void:
 func callar() -> void:
 	for v in _voces:
 		v.stop()
+	for b in _bucles:
+		if is_instance_valid(b):
+			b.stop()
+			b.stream = null
+	_bucles.clear()
 
 
 ## Cierra el juego con orden:
@@ -117,6 +134,47 @@ func reproducir(evento: StringName, pos: Variant = null, volumen_db := 0.0) -> v
 	v.play()
 
 
+## Un ambiente en bucle (grillos, viento, brasas, arroyo) que suena desde «padre»: un AudioStreamPlayer3D, el
+## altavoz «colocado en el mundo» de Godot, que baja de volumen con la distancia al oyente (la cámara) y se apaga del
+## todo a «distancia_max» m. Es hijo de «padre»: se borra con él. Devuelve el emisor (para bajarle el volumen).
+func reproducir_bucle(evento: StringName, padre: Node3D, volumen_db := 0.0, distancia_max := 30.0) -> AudioStreamPlayer3D:
+	var lista: Array = _bancos.get(evento, [])
+	if lista.is_empty() or _saliendo:
+		push_warning("Sonidos: evento de bucle desconocido %s" % evento)
+		return null
+	var e := AudioStreamPlayer3D.new()
+	e.name = "Bucle_%s" % evento
+	e.stream = _en_bucle(lista.pick_random() as AudioStream)
+	e.volume_db = EVENTOS[evento][1] + volumen_db
+	e.max_distance = distancia_max
+	e.unit_size = 6.0
+	e.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	e.autoplay = true
+	padre.add_child(e)
+	# Fuera los que ya se borraron con su escena (al recargar el nivel). Sin filter: un nodo liberado no pasa el tipo.
+	for i in range(_bucles.size() - 1, -1, -1):
+		if not is_instance_valid(_bucles[i]):
+			_bucles.remove_at(i)
+	_bucles.append(e)
+	return e
+
+
+## Copia del sonido que se repite sin fin (un WAV real se suelta y vuelve al principio; un OGG o MP3 tiene «loop»).
+func _en_bucle(s: AudioStream) -> AudioStream:
+	if s is AudioStreamWAV:
+		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = w.data.size() / (2 * (2 if w.stereo else 1)) if w.format == AudioStreamWAV.FORMAT_16_BITS \
+				else w.get_length() * w.mix_rate
+		return w
+	if &"loop" in s:
+		var d := s.duplicate()
+		d.set(&"loop", true)
+		return d
+	return s
+
+
 ## Cuántos archivos reales (no provisionales) tiene cada evento; lo usa el piloto para el informe.
 func archivos_reales(evento: StringName) -> int:
 	var lista: Array = _bancos.get(evento, [])
@@ -150,6 +208,16 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"esperanza": m = _mezclar(_metal(0.9, [1318.5, 1975.5]), _metal(0.6, [2637.0, 3951.0]))
 		&"aviso_ataque": m = _mezclar(_chasquidos(0.16, 4), _mezclar(_cuerda(0.32, 98.0), _soplido(0.3, 0.1, 0.35)))
 		&"huesos": m = _chasquidos(1.1, 30)
+		# Ambientes en bucle (2–4 s; sin chasquido al volver al principio: empiezan y acaban en silencio o en ruido).
+		&"grillos": m = _grillos(3.0)
+		&"viento": m = _ruido_continuo(4.0, 0.02, 0.5, 0.25)
+		&"brasas": m = _mezclar(_ruido_continuo(3.0, 0.05, 0.15, 0.6), _chasquidos(3.0, 26))
+		&"arroyo": m = _ruido_continuo(3.0, 0.35, 0.3, 2.5)
+		&"buho": m = _mezclar(_voz(0.45, 330.0, 300.0, Vector2(320, 700), Vector2(300, 650), 0.5),
+				_retrasar(_voz(0.7, 320.0, 280.0, Vector2(320, 700), Vector2(290, 620), 0.45), 0.6))
+		&"pasos_tierra": m = _mezclar(_golpe_sordo(0.08, 110.0), _ruido_corto(0.09, 0.15, 0.5))
+		&"pasos_madera": m = _mezclar(_golpe_sordo(0.12, 210.0), _metal(0.1, [420.0, 980.0]))
+		&"pasos_piedra": m = _mezclar(_golpe_sordo(0.06, 160.0), _ruido_corto(0.05, 0.6, 0.45))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)
@@ -290,6 +358,45 @@ func _resonar(x: float, f: float, bw: float, y: Array) -> float:
 	y[1] = y[0]
 	y[0] = s
 	return s
+
+
+## Ruido continuo filtrado con el volumen ondulando «ondas» veces (viento que sube y baja, agua que corre). Entra y
+## sale con un fundido corto para que el bucle no chasquee al empalmar.
+func _ruido_continuo(dur: float, corte: float, vol: float, ondas: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var y := 0.0
+	for i in n:
+		var t := float(i) / n
+		y += corte * (randf_range(-1.0, 1.0) - y)
+		var fundido := minf(minf(t, 1.0 - t) / 0.03, 1.0)
+		out[i] = y * vol * (0.7 + 0.3 * sin(TAU * ondas * t)) * fundido / sqrt(corte)
+	return out
+
+
+## Grillos: trinos agudos (un seno de ~4,5 kHz cortado en ráfagas rápidas), en grupos de tres.
+func _grillos(dur: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for g in int(dur * 2.0):
+		var ini := int((g + randf_range(0.0, 0.3)) * 0.5 * MUESTREO)
+		var f := randf_range(4200.0, 4800.0)
+		for pulso in 3:
+			var p0 := ini + int(pulso * 0.045 * MUESTREO)
+			var largo := int(0.03 * MUESTREO)
+			for i in largo:
+				if p0 + i < n:
+					out[p0 + i] += sin(TAU * f * i / MUESTREO) * 0.25 * sin(PI * float(i) / largo)
+	return out
+
+
+func _retrasar(a: PackedFloat32Array, s: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(s * MUESTREO))
+	out.append_array(a)
+	return out
 
 
 func _mezclar(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Array:

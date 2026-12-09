@@ -138,7 +138,10 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   morir (señal `Jugador.reaparecio`); los enemigos vivos de la zona donde se cayó vuelven a su puesto con la vida
   llena (`Enemigo.reiniciar`) y, tras la cinemática, B espera hasta tener al caballero a 6 m. Las zonas las da el nivel
   activo (grupo `mapa`, `Personaje.zona_en`). Lo que hace el caballero bajo un guion (tenderse, levantarse, andar
-  solo) está en el componente `GuionJugador`. Falta F6 (atmósfera y decorado).
+  solo) está en el componente `GuionJugador`.
+  Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
+  parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
+  según el suelo (`PasosTutorial`). Falta la F6b (decorado: objetos, cuerpos, armas rotas).
 
 ## Convención: radios en «personajes»
 

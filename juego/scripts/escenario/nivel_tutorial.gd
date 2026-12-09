@@ -38,6 +38,7 @@ var inicio: TutorialInicio
 var combate: TutorialCombate
 ## De las ruinas al final (⑪ ⑫ ⑬ ⑭ ⑮).
 var ruinas: SecuenciaRuinas
+var atmosfera: AtmosferaTutorial
 var _rng := RandomNumberGenerator.new()
 var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
@@ -72,6 +73,10 @@ func _ready() -> void:
 	ruinas.name = "SecuenciaRuinas"
 	ruinas.combate = combate
 	add_child(ruinas)
+	atmosfera = AtmosferaTutorial.new()
+	atmosfera.name = "Atmosfera"
+	atmosfera.ruinas = ruinas
+	add_child(atmosfera)
 	_conectar_jugador.call_deferred()  # el jugador aún no está listo
 	print_verbose("NivelTutorial: construido en %d ms" % (Time.get_ticks_msec() - t0))
 
@@ -566,6 +571,9 @@ func _objetos() -> void:
 		pie.rotation.y = deg_to_rad(o[3] as float)
 		nodo.add_child(pie)
 		_caja_con_colision(pie, "Caja", tam, Vector3(0, tam.y * 0.5, 0), _mat_liso(COLORES[o[5]]), o[4])
+		if o[0] == "Carro":  # ya con su malla definitiva: la caja solo deja la colisión
+			(pie.get_node(^"Caja") as Node3D).visible = false
+			pie.add_child(DecoradoTutorial.carro())
 	# Árbol hueco del desvío (⑩): un tronco enorme.
 	var hueco := Node3D.new()
 	hueco.name = "ArbolHueco"
