@@ -34,7 +34,7 @@ func _ready() -> void:
 	collision_layer = Capas.ENEMIGOS
 	vida = vida_maxima
 	_casa = global_position
-	zona = Nivel.zona_en(_casa)
+	zona = zona_en(_casa)
 	mirada = rotation.y
 	rotation.y = 0.0
 	modelo.rotation.y = mirada
@@ -262,6 +262,27 @@ func guion_traspie(empuje_m: float, segundos: float) -> void:
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
+## El caballero ha muerto y reaparece (tutorial F5): si sigue en pie, vuelve a su puesto con la vida llena y en reposo,
+## como al empezar. Muerto, dormido bajo tierra o actor de un guion, no hace nada.
+func reiniciar() -> void:
+	if not esta_vivo():
+		return
+	global_position = _casa
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	vida = vida_maxima
+	_actualizar_marcador()
+	_estrellas.visible = false
+	anim.ritmo_accion = 1.0
+	volver_a_reposo(0.01)
+
+
+## Su puesto (a donde vuelve al reiniciarse o al dejar de perseguir) pasa a ser «p».
+func cambiar_puesto(p: Vector3) -> void:
+	_casa = p
+
+
 ## Muere en el acto (un guion lo decide): se desmorona como siempre.
 func morir_ya() -> void:
 	if estado == Estado.MUERTO:
@@ -316,7 +337,7 @@ func vector_al_objetivo() -> Vector3:
 
 ## ¿Está el punto en la zona de este enemigo? Los pasillos no son de nadie: ahí no se le puede seguir.
 func en_mi_zona(p: Vector3) -> bool:
-	return zona == &"" or Nivel.zona_en(p) == zona
+	return zona == &"" or zona_en(p) == zona
 
 
 func objetivo_vivo() -> bool:

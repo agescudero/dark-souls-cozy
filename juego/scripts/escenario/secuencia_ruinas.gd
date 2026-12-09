@@ -42,6 +42,7 @@ const CENTRO_RUINAS := Vector2(84, 22)
 const FIN_Z := 13.0
 const FIN_X := Vector2(83.8, 88.2)
 const EMISOR := POS_ALIADO + EJE_PELEA * 0.75  ## entre el aliado y A, donde chocan las armas
+const VISTA_B := 14.0  ## m: en la plaza, B ve al caballero desde cualquier punto (salvo cuando espera: dist_activar_b)
 
 @export_group("⑫ Encuadre")
 @export var t_encuadre := 1.2  ## s que tarda la cámara en llegar a la pelea
@@ -81,6 +82,7 @@ var b: Esqueleto
 var emisor: EmisorChoques
 var en_cinematica := false
 var fin_cruzado := false
+var b_esperando := false  ## B espera en su puesto a tener al caballero cerca (escena ya vista, o tras morir)
 
 var _jugador: Jugador
 var _interfaz: Interfaz
@@ -104,7 +106,7 @@ func _ready() -> void:
 	b.vida = vida_b
 	b.paciencia = paciencia_b
 	b.giro_guardia = giro_guardia_b
-	b.vista = 14.0
+	b.vista = VISTA_B
 	b.correa = 13.0
 	b.ancla_correa = TutorialCombate.en(CENTRO_RUINAS)
 	b.murio.connect(_al_morir_b)
@@ -131,6 +133,7 @@ func _buscar() -> void:
 	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	a.objetivo = _jugador
 	b.objetivo = _jugador
+	_jugador.reaparecio.connect(_al_reaparecer_jugador)
 	if EstadoJuego.cinematica_ruinas_vista:
 		_ya_vista()
 
@@ -143,8 +146,24 @@ func _ya_vista() -> void:
 	a.queue_free()
 	a = null
 	b.global_position = TutorialCombate.en(RONDA_B)
+	b.cambiar_puesto(TutorialCombate.en(RONDA_B))
 	b.desguionizar()
+	_b_espera()
+
+
+## B espera en su puesto, tras la espalda del aliado, hasta tener al caballero a «dist_activar_b» m (ver _physics_process).
+func _b_espera() -> void:
 	b.vista = dist_activar_b
+	b_esperando = true
+
+
+## Tras morir en las ruinas (F5): el caballero reaparece en CP2 sin cinemática (ya está vista) y NivelTutorial ha
+## devuelto a B a su puesto con la vida llena. B vuelve a esperar a tenerle cerca.
+func _al_reaparecer_jugador(revivido: bool) -> void:
+	if not revivido or not EstadoJuego.cinematica_ruinas_vista or not is_instance_valid(b) \
+			or b.estado == Enemigo.Estado.MUERTO:
+		return
+	_b_espera()
 
 
 func _exit_tree() -> void:
@@ -156,6 +175,10 @@ func _physics_process(_delta: float) -> void:
 	if not _jugador:
 		return
 	var p := Vector2(_jugador.global_position.x, _jugador.global_position.z)
+	if b_esperando and is_instance_valid(b) and _jugador.esta_vivo() \
+			and b.global_position.distance_to(_jugador.global_position) <= dist_activar_b:
+		b_esperando = false
+		b.vista = VISTA_B  # ya le ha visto: no lo pierde en cuanto el caballero se aparte un paso
 	if not EstadoJuego.cinematica_ruinas_vista and _jugador.con_control() and p.x >= TRIGGER_X \
 			and p.y >= TRIGGER_Z.x and p.y <= TRIGGER_Z.y:
 		_cinematica()
@@ -183,7 +206,7 @@ func _cinematica() -> void:
 	emisor.pausar(true)
 	_interfaz.menu_bloqueado = true
 	_jugador.fijado = null
-	_jugador.caminar_a(TutorialCombate.en(PARADA))
+	_jugador.guion.caminar_a(TutorialCombate.en(PARADA))
 	_interfaz.cine().barras(true)
 	_camara.enfocar(TutorialCombate.en(CENTRO_PELEA), t_encuadre)
 	_camara.ajustar_zoom(zoom_cinematica, t_encuadre)
@@ -242,6 +265,7 @@ func _cinematica() -> void:
 func _soltar_b() -> void:
 	var vel := b.vel_persecucion
 	b.vel_persecucion = vel * lento_b
+	b.cambiar_puesto(TutorialCombate.en(RONDA_B))  # si el caballero muere, B le esperará aquí (F5)
 	b.desguionizar()
 	await _esperar(t_lento_b)
 	if is_instance_valid(b):

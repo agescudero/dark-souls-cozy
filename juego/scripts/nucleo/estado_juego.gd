@@ -5,7 +5,7 @@ extends Node
 ##
 ##   - esperanza: las llamitas recogidas; curarse gasta una. Se conserva al morir (decisión provisional) y al pasar a
 ##     la demo.
-##   - checkpoint: dónde reaparecer (la usa la fase 5 del tutorial).
+##   - checkpoint: dónde reaparecer al morir (Checkpoint lo guarda; Jugador._reaparecer lo usa), solo en su escena.
 ##   - indicadores de lo que ya se ha visto: el mensaje de la primera llamita y la cinemática de las ruinas, para no
 ##     repetirlos.
 ## reiniciar_partida() lo pone todo a cero (lo llama «Reiniciar», desde la pausa o con R).
@@ -15,6 +15,8 @@ signal esperanza_cambiada(total: int)
 var esperanza := 0
 var hay_checkpoint := false
 var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
+var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
+var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var cinematica_ruinas_vista := false
 
@@ -35,9 +37,19 @@ func gastar_esperanza(n: int) -> bool:
 	return true
 
 
-func guardar_checkpoint(t: Transform3D) -> void:
+## Guarda dónde reaparecer, si «orden» no es anterior al último guardado. «escena», la ruta de la escena activa.
+func guardar_checkpoint(t: Transform3D, orden := 1, escena := "") -> void:
+	if checkpoint_en(escena) and orden < checkpoint_orden:
+		return
 	checkpoint = t
+	checkpoint_orden = orden
+	checkpoint_escena = escena
 	hay_checkpoint = true
+
+
+## ¿Hay checkpoint para esta escena?
+func checkpoint_en(escena: String) -> bool:
+	return hay_checkpoint and checkpoint_escena == escena
 
 
 func reiniciar_partida() -> void:
@@ -45,6 +57,8 @@ func reiniciar_partida() -> void:
 	esperanza = 0
 	hay_checkpoint = false
 	checkpoint = Transform3D.IDENTITY
+	checkpoint_orden = 0
+	checkpoint_escena = ""
 	esperanza_vista = false
 	cinematica_ruinas_vista = false
 	if habia != 0:

@@ -71,9 +71,35 @@ guarda con `/game-commit` y relanza para la siguiente.
   - fotos: `arte/previews/tutorial/f4/` (pelea desde la entrada, barras, parry del aliado, aliado caído, lección
     «Protegerte» y «Contraatacar», «Continuará…»).
   - batería completa en verde (salvo el cierre brusco ocasional del motor en `reinicio`/`combate`, ver problemas).
-- [ ] 5. F5 Checkpoints y muerte
+- [x] 5. **F5 Checkpoints y muerte** (rama `tarea/tutorial-v1`, worktree `.claude/worktrees/tutorial-v1`) — archivos:
+  - nuevos: `scripts/personajes/guion_jugador.gd` (componente: tenderse, levantarse, andar solo; sale de `jugador.gd`,
+    que baja de 1020 a ≈ 980 líneas), `scripts/escenario/checkpoint.gd`, `pruebas/guiones/tutorial_muerte.gd` (25
+    comprobaciones), `pruebas/guiones/tutorial_reinicio.gd` (6);
+  - cambiados: `jugador.gd` (`guion`, `_reaparecer` en el checkpoint, señal `reaparecio`), `personaje.gd`
+    (`zona_en` del nivel activo, grupo `mapa`), `enemigo.gd` (`reiniciar`, `cambiar_puesto`; zona del mapa),
+    `esqueleto.gd` (`reiniciar` suelta el turno y el contraataque), `aldeano.gd` y `deambulante.gd` (zona del mapa),
+    `nivel.gd` (grupo `mapa`), `nivel_tutorial.gd` (grupo `mapa`, `zona_en`, `Checkpoint` en CP1/CP2, reinicio de la
+    zona al reaparecer), `mapa_tutorial.gd` (`zona_en`, `ZONA_CLARO`, `CHECKPOINTS`, `RADIO_CHECKPOINT`),
+    `secuencia_ruinas.gd` (puesto de B en `RONDA_B`, `b_esperando`, regla de Z4 al reaparecer, `VISTA_B`),
+    `estado_juego.gd` (`checkpoint_orden`, `checkpoint_escena`, `checkpoint_en`), `tutorial_inicio.gd` y los guiones
+    `tutorial_inicio`/`tutorial_ruinas` (llaman a `jugador.guion.*`), `prueba_estado_juego.gd` (`checkpoints`),
+    `prueba_mapa_tutorial.gd` (`zonas_y_checkpoints`);
+  - validadas rompiendo: reaparecer sin checkpoint, orden de checkpoints, `reiniciar_partida` sin borrar el checkpoint,
+    sin reiniciar enemigos, `reiniciar` que resucita a los muertos (cazó un fallo del guion: la segunda muerte era fuera
+    de la zona), esperanza a 0 al morir, B sin vista reducida, zonas vacías, R sin `reiniciar_partida`. Todas fallaron.
+  - fotos: ninguna (no cambia nada que se vea, salvo dónde se reaparece: lo mide el guion).
 - [ ] 6. F6 Atmósfera y decorado
-- [ ] 7. Verificación final (todos los CA, documentación, estado `implementada`)
+  - [x] 6a. **Atmósfera** — archivos: `escenas/tutorial.tscn` (entorno nocturno, niebla volumétrica, DOF, luna del
+    noroeste), `atmosfera_tutorial.gd` (nuevo: haces, luces cálidas, brasas, humo, luciérnagas, niebla del arroyo,
+    ambientes, búho, silencio al morir B), `luz_parpadeo.gd` (nuevo), `pasos_tutorial.gd` (nuevo), `mapa_tutorial.gd`
+    (`HACES`, `LUCES_CALIDAS`, `LUCIERNAGAS`, `BUHO`, `suelo_en`), `sonidos.gd` (`reproducir_bucle`, 8 eventos con
+    provisional), `nivel_tutorial.gd` (crea `Atmosfera`), `tutorial_inicio.gd` (sin el haz provisional);
+    `docs/niveles/tutorial_01_audio.md` (nuevo), `audio/LEEME.md`, `pruebas/LEEME.md` — pruebas: unitaria
+    `prueba_mapa_tutorial · atmosfera` (21); guiones nuevos `tutorial_atmosfera` (21) y `tutorial_rendimiento`.
+    Roturas a propósito: luz cálida blanca, haz sin niebla, pasos siempre de tierra, sin silencio tras B, umbral de fps
+    imposible: todas cazadas. Capturas: `arte/previews/tutorial/f6a/`.
+  - [x] 6b. Decorado — archivos: `decorado_tutorial.gd` (una función por objeto, armas rotas, árbol hueco), `cuerpo_caido.gd` (nuevo), `nivel_tutorial.gd` (cada objeto con su malla y la caja oculta; vista libre en el bosque; `copas`), `mapa_tutorial.gd` (`VISTAS`), `liso.gdshader` (`emision`), `copa.gdshader` (matiz) — pruebas: guion nuevo `tutorial_decorado` (14 comprobaciones) — capturas `arte/previews/tutorial/f6b/`
+- [x] 7. Verificación final — `pruebas.bat` en verde (0 fallos, 169 s); CA24 marcado; CA4, CA19, CA22 y CA23 quedan para Álvaro con su evidencia en el SPEC; docs: `docs/niveles/tutorial_01.md` (+ copia del mapa), `docs/arquitectura.md`, `juego/README.md`, `pruebas/LEEME.md`, `CLAUDE.md`; SPEC `implementada`
 
 ## Decisiones técnicas tomadas al implementar
 - **`Interactuable` es un Node3D, no un Area3D** (el SPEC decía Area3D): se elige por distancia exacta desde
@@ -149,15 +175,85 @@ guarda con `/game-commit` y relanza para la siguiente.
   baja. En la rampa de las ruinas, una cara del terreno cóncavo lo frenaba en seco → `floor_block_on_wall = false` en el
   jugador (sube pendientes suaves sin quedarse clavado en la unión de dos caras).
 
+- **F5, checkpoints:** `Checkpoint` es un Node3D que mide la distancia (radio 3 m: cubre el ancho del sendero y de la
+  hondonada), no un Area3D. Van en orden (volver a CP1 desde CP2 no lo sustituye) y se guardan con la ruta de su
+  escena: sin eso, tras «Continuará…» el checkpoint del tutorial seguía en el autoload y en la demo se reaparecía en
+  sus coordenadas. Solo se usa al morir (`_reaparecer(true)`); caer al vacío sigue yendo al último sitio pisado.
+- **F5, reaparición:** el caballero mira hacia el frente del checkpoint (CP1, al claro; CP2, a la plaza). La señal
+  `Jugador.reaparecio` sale con la pantalla aún en negro: así los enemigos se recolocan sin verse.
+- **F5, zonas:** `Personaje.zona_en(p)` pregunta al nodo del grupo `mapa` (cacheado). En el tutorial antes caían en los
+  rectángulos de la demo (por suerte, todos en `&""`). Claro = círculo de la correa (9 m), para no recortar lo que ya
+  probaba `tutorial_combate1`; ruinas = la meseta sin la rampa (B no baja a la hondonada). CP2 queda dentro de las
+  ruinas.
+- **F5, B:** su puesto pasa a `RONDA_B` al soltarlo tras la cinemática (y en `_ya_vista`). Mientras espera tiene la
+  vista a 6 m; al entrar el caballero en ellos, vuelve a 14 m (si no, lo perdía al apartarse un paso).
+- **F5, CA21:** guion nuevo `tutorial_reinicio` en vez de ampliar `reinicio`: este juega la demo y el CA pide volver a ①.
+- **F5, `GuionJugador`:** tomar y devolver el control siguen en `Jugador` (tocan sus búferes y su estado); el
+  componente lleva lo que pasa mientras tanto. Los llamantes usan `jugador.guion.tumbar()` y demás.
+- **F6, reparto:** la F6 va en dos tandas con parada entre ellas (aprobado en el plan): F6a atmósfera, F6b decorado.
+- **F6a, haces:** `SpotLight3D` a 10 m sobre el suelo con `spot_attenuation = 0` (si no, a 10 m apenas llegaba luz) y
+  ángulo `atan(radio / 10)`. El de ② sustituye al provisional de `TutorialInicio`. Sin sombras.
+- **F6a, luces cálidas:** `LuzParpadeo` sin sombras (cinco omni con sombra cuestan mucho y con esta cámara apenas se
+  notan); color (1, 0,55, 0,24). La prueba de «nada blanco» mira la saturación (< 0,15 = blanca) de toda `Light3D`
+  visible fuera de una `LlamaEsperanza`.
+- **F6a, entorno:** el de la escena del tutorial (la demo no se toca): ACES, ambiente azul 0,6, luna (0,62, 0,72, 1)
+  1,25 desde el noroeste (norte = −Z), niebla volumétrica 0,012 con 50 m de alcance (la cámara está a 30 m), DOF lejano
+  suave. La primera prueba (ambiente 0,42, luna 0,75) quedaba demasiado oscura en las capturas.
+- **F6a, partículas:** `GPUParticles3D` con un cuadradito que mira a la cámara y una mancha radial generada
+  (`GradientTexture2D`): con el cuadrado liso el humo se veía en bloques.
+- **F6a, sonido:** `Sonidos.reproducir_bucle(evento, padre, db, distancia)` crea un `AudioStreamPlayer3D` hijo de
+  `padre` con una copia del sonido en bucle; `callar()` también los corta (para salir sin fugas). Pasos por distancia
+  recorrida (`PasosTutorial`, 0,62 m) y no por fotogramas de los clips: no toca `Jugador`. La prueba de piedra la cubre
+  la unitaria (`suelo_en`): en el guion, entrar en las ruinas dispara la cinemática. La lista de bucles vivos se limpia
+  con un bucle y no con `filter`: tras recargar la escena tiene nodos liberados, que no pasan un parámetro tipado
+  (lo cazó `tutorial_reinicio` en la batería completa).
+- **F6a, revisión de Álvaro (2026-12-09):** «demasiado oscuro», «no se ve la salida del primer claro», «la hoguera parece
+  una brasita». Cambios:
+  - foco pálido de luna que sigue al caballero (`LunaJugador`, `SpotLight3D` a 14 m desde el noroeste, círculo de
+    7 m de borde muy suave, con sombras, sin rayo en la niebla);
+  - `MapaTutorial.RASTRO_SALIDA`: seis nubecitas de luciérnagas (más grandes) desde dentro del campamento hasta la
+    nube del sendero;
+  - hoguera: llamas de partículas con mezcla aditiva y rampa amarillo-naranja → rojo (la primera prueba, con muchas
+    partículas y brillo 2,2, se quemaba a una bola blanca, y el blanco es de las llamitas), luz más rojiza
+    (1, 0,36, 0,12), 4,0 de energía, 12 m de alcance, con sombras, a 1,2 m (dentro de la caja de greybox se tapaba). El
+    brasero sube a 4,5 para seguir siendo la luz cálida más fuerte, como pide el prompt.
+- **F6a, «colisión invisible» tras el campamento (Álvaro):** era el carro volcado de ⑤, que por diseño invade la
+  mitad oeste del sendero (prompt), pero de noche su caja de greybox oscura no se distinguía. Una sonda temporal
+  (consulta de formas por toda la zona transitable entre el campamento y el carro) confirmó que no hay ninguna
+  colisión oculta: solo carro, caja caída y armero. Se adelanta su malla definitiva (`DecoradoTutorial.carro()`,
+  nuevo: caja de tablas bocabajo en madera clara, rueda en su eje, otra caída, varas); la caja queda solo como
+  colisión. El resto del decorado sigue en la F6b.
+- **F6a, CA23:** `tutorial_rendimiento` con ventana a 1920×1080 en este PC: ≈ 180 fps en campamento y ruinas
+  (fotograma más lento 16,8 ms al empezar). Falta medirlo en el PC de Álvaro si es distinto.
+
+- **F6b, cuerpos:** no hay clip de sentarse; el de ④ es `reposo` parado, con las piernas giradas 90° al frente (el
+  muñeco no tiene rodillas), la cabeza gacha, los brazos caídos y el modelo bajado hasta la cadera. Los tendidos están
+  en el fotograma 39 de `caer_bocabajo`, desplazados 0,45 m atrás para quedar centrados en su sitio. Los materiales se
+  copian una vez por material original (`Recursos`, clave `cuerpo_<id>`): 50 % de luz y 60 % hacia el gris; la madera
+  (ShaderMaterial) se apaga en sus dos colores. Son 9 `CuerpoCaido`: los 8 tendidos del SPEC y el sentado.
+- **F6b, vista libre:** desde la cámara (azimut 45°, al sureste) las copas tapaban al sentado y al estandarte, incluso
+  a 4–5 m (una copa alta tapa el suelo que tiene detrás). El árbol del sentado pasa a ser un tronco muerto y no se
+  planta ningún árbol a menos de 2 m de `MapaTutorial.VISTAS` ni a menos de 6 m en un cono hacia la cámara.
+  Sin ventana, el renderizador vacío devuelve las posiciones del MultiMesh a cero: la prueba lee `NivelTutorial.copas`.
+- **F6b, decorado:** `liso.gdshader` gana un `emision` (por defecto negro) para las brasas de la hoguera, el brasero y
+  la antorcha (naranja). Las lonas y prismas usan caras planas (`set_smooth_group(-1)`): con doble cara, el suavizado
+  las anulaba. Las copas varían también de matiz hacia oliva (`copa.gdshader`: `tinte`, `mezcla_tinte`).
+- **F6b, rendimiento:** con el decorado y los 9 cuerpos, 179 fps en el campamento y 180 en Z4 (1920×1080). Los cuerpos
+  tienen la animación en pausa: no cuestan nada por fotograma.
 ## Problemas abiertos
-- `jugador.gd` ronda las 990 líneas (885 antes del tutorial). Lo de guion (`tomar_control`, `tumbar`, `levantarse`,
-  `caminar_a`) pide ya un componente `GuionJugador`; no lo he sacado en la F4 por no mezclar la refactorización. Proponer en F5.
-- En ② y ⑦ no hay farol ni decorado definitivo (el haz de luna de ② sí está): es la fase 6.
+- `jugador.gd` sigue grande (≈ 980 líneas, también por la carrera) aunque `GuionJugador` ya salió en la F5. Lo
+  siguiente a sacar serían la defensa (guardia, parry, defensa perfecta) o el ataque en caída.
+- F5: con la zona del tutorial rota a propósito (todo `&""`), salieron ~100 `ERROR: Parameter "material" is null` del
+  renderizador vacío (`material_get_instance_shader_parameters`), ligados a mallas con `instance uniform`
+  (`Geometria.marcar`: las rocas). En ninguna ejecución sana aparecen. Si vuelven a salir, mirar qué lee los
+  parámetros por instancia de las rocas.
+- (Resuelto en la F6b) Decorado definitivo: ya no quedan cajas de greybox a la vista.
 - El zoom «lejos» enseña poco más que el normal (11 m de alto frente a 8,5): es el de la tarea `zoom`, no se toca.
 - El motor se cierra de golpe al salir (código -1073741819) ≈ 1 de cada 15 veces en `reinicio`; la batería lo repite y
   suele pasar. Igual con y sin la interfaz de cine (medido 15 + 15): no lo trae la F4.
 - CA19 (la cinemática se entiende sin texto) lo valida Álvaro jugando.
 
 ## Última sesión
-2026-12-09 — F4 terminada: batería completa en verde, CA15–CA18 marcados. Falta que Álvaro la pruebe (CA19: ¿se
-entiende la cinemática sin texto?) y guarde con `/game-commit`. Siguiente: F5 (checkpoints y muerte).
+2026-12-09 — F6b (decorado) y verificación final hechas en la rama `tarea/tutorial-v1`, sin commit. SPEC
+`implementada`. Falta que Álvaro valide jugando CA4, CA19, CA22 y CA23, y guardar con `/game-commit tutorial-v1`
+(que la fusionará en `main`).

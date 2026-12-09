@@ -134,7 +134,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   `arte/maderas.gd`), sin tocar Blender. Cambiar la tabla no reimporta los `.glb` por sí solo. Ver
   `docs/biblia_arte.md`, «Maderas».
 
-- En curso: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; ver su `PROGRESO.md`).
+- Hecho: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; resumen en `docs/niveles/tutorial_01.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
   la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
   textos en `datos/textos.csv` con iconos de botón del autoload `IconosEntrada`).
@@ -147,7 +147,17 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   cae por la espalda a manos de otro (barras de cine, desaturado, cámara `enfocar`, fogonazo de 0,3× durante 0,5 s en el parry);
   después, B pelea como un esqueleto normal (la lección de bloqueo a cámara lenta se quitó: el parry se aprende mirando),
   y salida norte con «Continuará…» que carga la demo. La escala
-  de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`. Faltan F5 (checkpoints y muerte) y F6 (atmósfera).
+  de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`.
+  Hecha la fase 5: checkpoints CP1 y CP2 (`Checkpoint`, en `EstadoJuego`, solo para su escena) donde se reaparece al
+  morir (señal `Jugador.reaparecio`); los enemigos vivos de la zona donde se cayó vuelven a su puesto con la vida
+  llena (`Enemigo.reiniciar`) y, tras la cinemática, B espera hasta tener al caballero a 6 m. Las zonas las da el nivel
+  activo (grupo `mapa`, `Personaje.zona_en`). Lo que hace el caballero bajo un guion (tenderse, levantarse, andar
+  solo) está en el componente `GuionJugador`.
+  Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
+  parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
+  según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
+  greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
+  sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
 
 ## Convención: radios en «personajes»
 

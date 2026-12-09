@@ -78,7 +78,7 @@ func _empezar() -> void:
 	var b02: Vector2 = MapaTutorial.BEATS[&"B02"]
 	_jugador.orientar(Vector3(b02.x, 0, b02.y) - _jugador.global_position)
 	_jugador.modelo.rotation.y = _jugador.mirada
-	_jugador.tumbar()
+	_jugador.guion.tumbar()
 	_interfaz.poner_negro(1.0)
 	_interfaz.fundido(0.0, t_fundido)
 	_camara.toma_desde(Vector3(HOGUERA.x, MapaTutorial.altura_pisable(HOGUERA) + 0.45, HOGUERA.y),
@@ -92,7 +92,7 @@ func omitir() -> void:
 	_omitido = true
 	_despertando = false
 	_buscar()
-	if _jugador.esta_tendido():
+	if _jugador.guion.esta_tendido():
 		_jugador.devolver_control()
 	_recoger_sin_escena()
 	_interfaz.poner_negro(0.0)
@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		_t_despertar += delta
 		if _jugador.entrada_movimiento().length() > 0.2 or _t_despertar >= t_levantarse_solo:
 			_despertando = false
-			_jugador.levantarse(ritmo_levantarse)
+			_jugador.guion.levantarse(ritmo_levantarse)
 	if _vigilar_mover:
 		_t_mover += delta
 		if _jugador.global_position.distance_to(_desde_mover) >= metros_aviso_mover:
@@ -130,7 +130,7 @@ func _al_levantarse() -> void:
 # --- ② Recoger las armas ------------------------------------------------------------------------
 
 ## Espada y escudo tirados junto al cuerpo: copias de las mallas que el caballero lleva en las manos (el .glb no se
-## toca), tumbadas en el suelo. Con haz de luna, destello y su Interactuable.
+## toca), tumbadas en el suelo. Con destello y su Interactuable (el haz de luna lo pone AtmosferaTutorial).
 func _armas_en_el_suelo() -> Node3D:
 	var armas := Node3D.new()
 	armas.name = "ArmasDelCuerpo"
@@ -152,15 +152,6 @@ func _armas_en_el_suelo() -> Node3D:
 				pieza.add_child(n.duplicate())
 	caballero.free()
 	armas.add_child(BrilloUsable.new())
-	var haz := SpotLight3D.new()
-	haz.name = "HazDeLuna"
-	haz.light_color = Color(0.72, 0.82, 1.0)
-	haz.light_energy = 5.0
-	haz.spot_range = 12.0
-	haz.spot_angle = 15.0
-	haz.position = Vector3(ARMAS.x, MapaTutorial.altura_pisable(ARMAS) + 8.0, ARMAS.y)
-	haz.rotation.x = -PI / 2.0
-	armas.add_child(haz)
 	var i := Interactuable.new()
 	i.name = "Recoger"
 	i.texto_clave = &"tut_recoger"
