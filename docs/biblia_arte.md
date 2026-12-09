@@ -4,17 +4,70 @@ Reglas para que todo lo que se modele por código sea coherente y barato de prod
 
 ## Estilo
 
-- Low-poly con **sombreado plano**, vista isométrica, inspirado en *Tunic*.
+- Low-poly **suavizado**, vista isométrica, inspirado en *Tunic*. Desde diciembre de 2026 (petición de Álvaro: «se ven
+  muy angulosos») las superficies curvas tienen sombreado suave y más lados. Las aristas de más de 40° se quedan
+  marcadas: los cantos de cajas, placas y tapas siguen nítidos. Lo hace solo el kit (`kit.DETALLE`,
+  `kit.ARISTA_VIVA`, `kit.lados()`); las piezas diminutas, como los remaches, no ganan lados porque ahí no se nota.
 - Fantasía oscura "cozy": tono de *Dark Souls* (ruinas, armaduras, criaturas inquietantes) con personajes
   cabezones y entrañables.
-- **Sin texturas pintadas:** colores sólidos de una paleta fija.
+- **Sin texturas pintadas a mano:** colores de una paleta fija, con un **acabado** por código (ver abajo).
 - La coherencia importa más que el número de polígonos.
+
+## Acabado e iluminación (prueba del aspecto final, diciembre 2026)
+
+Petición de Álvaro: personajes y escenarios «menos planos y limpios», jugar con la luz, con capturas de *Tunic* como
+referencia del acabado (no de sus diseños). Todo se genera por código; nada se pinta a mano ni necesita UV:
+- **Texturas de ruido** (`juego/utilidades/generar_texturas.gd` → `juego/arte/texturas/`): grano, poro (grano muy
+  fino), relieve (mapa de normales) y cuatro ruidos para el escenario. Se repiten sin costuras. 1024 px (poro, 512),
+  importadas **sin pérdida** (la compresión de vídeo dejaba bloques) y con filtrado anisótropo ×16: la cámara mira el
+  suelo muy de lado y sin él se emborrona.
+- **Personajes:** al importar cada `.glb`, `juego/arte/importar_personaje.gd` añade a sus materiales manchas suaves
+  (de unos 10 cm), una segunda capa «de detalle» de poro (unos 2 cm: textura de cerca sin manchar de lejos),
+  bultos en la luz a las dos escalas (más en el metal) y un poco de luz de contorno. Vasijas, cajas y árboles usan
+  la misma receta (`Geometria.con_grano`). Proyectado desde los ejes de cada pieza (triplanar). Los materiales
+  que brillan se quedan lisos.
+- **Escenario** (`juego/arte/shaders/escenario.gdshader`): sillares con juntas y cantos con luz cenital, musgo que
+  cuelga del borde de arriba, churretes de humedad, hierba con losas que asoman y calvas de tierra, adobe con
+  ladrillos al descubierto, tablas con veta, tejas con verdín. Hacia abajo la piedra se apaga y azulea (profundidad).
+  Bloques con cantos biselados. Encima de todo, a la escala que se ve desde la cámara (1–2 cm por píxel): grano de
+  1 y 2 cm, manchas grandes de suciedad (`mugre`) y bultos finos que inclinan la normal (`relieve`): la piedra coge
+  la luz como si fuera rugosa, sin geometría.
+- **Agua** alrededor de las ruinas (`agua.gdshader`), con espuma en las orillas. Islotes, árboles de otoño y secos,
+  matas que se mecen, flores y piedras (`juego/scripts/escenario/decorado.gd`).
+- **Luz (versión sombría, «más Dark Souls»):** atardecer; un sol cálido y bajo de intensidad es la única nota
+  cálida. Luz ambiente gris azulada (sombras frías), relleno gris azul desde el lado contrario, oclusión ambiental
+  (SSAO) fuerte, rebote de color (SSIL), poco resplandor. Saturación 0,8 y contraste 1,12. Viñeta suave en los bordes
+  (`arte/shaders/vineta.gdshader`). Fondo casi negro.
+- **Paleta sombría:** piedra fría y oscura, musgo oliva, tierra parda, tejas y adobe apagados, árboles de otoño
+  óxido, flores desvaídas. Agua oscura y verdosa con espuma gris. Paleta del escenario: `Nivel.MATERIALES`, `MUSGO`,
+  `MUSGO_CLARO`, `TIERRA`; del decorado, en `decorado.gd`; luz y ambiente, en `demo.tscn`.
+- Vistas: `arte/previews/demo/capturas/sombrio/` y `sombrio_personajes/` (la versión anterior, más luminosa y
+  saturada: `acabado/` y `acabado_personajes/`).
 
 ## Proporciones
 
 - Cabeza ≈ 50 % de la altura del personaje; extremidades cortas.
 - **Caras siempre tapadas:** yelmos, máscaras, capuchas, calaveras. Ahorra animación facial y encaja con la estética.
+  Cuando un personaje tenga que enseñar el rostro, se usa el **rostro estándar** (ver «Rostros», abajo).
+- **Pelo en tiras:** finas, paralelas y pegadas, cada una con su muelle; nunca una lámina entera.
 - Armas y escudos exagerados (la espada del caballero ≈ su altura).
+
+## Rostros
+
+Las caras van tapadas por defecto. Cuando un personaje necesite enseñar el rostro, se hace como la realeza
+(`docs/realeza.md`), que es el estándar, con `kit.rostro(cabeza, centro, radio, escala, piel, sombra, ojo=None)`:
+
+- **Cabeza en elipsoide**, no una bola: más estrecha que honda y más alta que ancha (la realeza usa
+  `escala = (0,86, 0,92, 1,07)` sobre un radio de 0,18–0,19 m).
+- **Sin ojos ni boca.** Los rasgos los sugieren pinceladas de sombra (`kit.pincelada`), gruesas (≈ 3,4 cm), finas
+  al empezar y al acabar, con cuerpo:
+  - una **L invertida** a cada lado: bajo la ceja, de la sien a la nariz, y baja por el lado de la nariz (la nariz
+    es la piel que queda entre las dos);
+  - una más baja, **casi recta**, que marca la barbilla (curvada parece una sonrisa).
+- **Color de la sombra:** la piel oscurecida, ≈ ×0,7 en personajes sanos y ≈ ×0,4 en corrompidos o criaturas.
+  Nunca negro: tiene que ser sutil.
+- **Ojos que brillan** (rendijas dentro de la sombra, parámetro `ojo`): solo corrompidos o criaturas.
+- El pelo que enmarque la cara, en tiras (ver «Pelo en tiras», arriba).
 
 ## Qué se modela bien por código (y qué no)
 
@@ -30,7 +83,9 @@ Reglas para que todo lo que se modele por código sea coherente y barato de prod
   con movimiento simulado y horneado.
 - Esqueletos compartidos entre personajes del mismo tipo para reutilizar animaciones.
 - Escenario por piezas modulares sobre una cuadrícula fija.
-- Presupuesto orientativo: protagonista < 3.000 triángulos; enemigos comunes < 2.000.
+- Presupuesto orientativo: protagonista < 6.000 triángulos por vestimenta visible; enemigos comunes y aldeanos
+  < 4.000. Se dobló con el suavizado: para Godot sigue siendo muy poco (una escena llena de personajes no llega
+  a 100.000).
 
 ## Paleta actual (caballero)
 
@@ -48,6 +103,55 @@ Reglas para que todo lo que se modele por código sea coherente y barato de prod
 | hoja | `#C9CED4` | hoja de la espada |
 | acanaladura | `#8A919A` | acanaladura de la hoja |
 | rendija | `#0E0F11` | rendija y respiraderos |
+
+## Paleta del capitán de la guardia (añade a la del caballero; `docs/capitan.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| capitan_ocre | `#A88437` (rugosidad 0,85, sin metal) | capa, pluma: **paño** dorado mate, para que no se funda con el oro metálico de los adornos |
+| capitan_ocre_oscuro | `#6E5424` | mechones de la pluma |
+| capitan_granate | `#5C1A1F` | forro de la capa, banda, cintas de las medallas, gemas de los broches, campo del escudo |
+
+## Paleta de la corte (sacerdote, curandero y hechicero oscuro; `docs/sacerdote.md`, `docs/curandero.md`, `docs/hechicero_oscuro.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| sacerdote_rojo | `#3E0A10` | sotana, mangas (la v1, `#5E1418`, salía rojo ladrillo en el juego) |
+| sacerdote_granate | `#22060A` | faja y sus caídas |
+| sacerdote_vino | `#561019` | esclavina, ínfulas |
+| sacerdote_terciopelo | `#4A0C14` | cuerpo de la tiara |
+| perla_sacerdote | `#EDE6D6` | perlas de las coronas |
+| sacerdote_guante | `#E8E4DA` | guantes |
+| oro (el del caballero) | `#C8962E` (metal) | sacerdote: estola, coronas, rombo del reino, botones, ribetes |
+| curandero_pardo | `#5A4632` | capa |
+| curandero_gris | `#3E3D3A` | cuello envolvente |
+| curandero_tunica | `#6B5E4E` | túnica, barriga, mangas (pardo claro) |
+| curandero_cuero | `#6A4A2E` | cinturón, zurrón, botas |
+| curandero_barba | `#E9E6DF` | barba, herradura, cejas, bigote |
+| curandero_hierba | `#6E6A3A` / `#9A7E45` | ramilletes (verde seco, paja) |
+| oscuro_noche | `#141B33` | túnica, capucha, esclavina, mangas: se lee casi negro en el juego, a propósito |
+| oscuro_banda | `#1E2747` | banda central de la túnica, runas pequeñas del ribete |
+| oscuro_oro | `#B8923A` (metal) | ribetes, runas, estrellas, emblemas, garras del bastón |
+| oscuro_guante | `#1A2140` | guantes |
+| oscuro_vacio | `#000000`, **sin luz** | el hueco de la capucha (todo material `*_vacio` se importa sin luz) |
+| oscuro_llama | `#9B4DFF` / núcleo `#EBDDFF` (brillan) | llama del bastón; la luz `LuzLlama` usa el mismo violeta |
+| oscuro_gema | `#CFE6FF` (brilla) | gema del broche |
+
+## Paleta del hechicero v2 (túnica del protagonista; `docs/hechicero.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| mago_granate | `#7E1C27` | sombrero, capa, cuello alto |
+| mago_granate_forro | `#4A1018` | forro de la capa |
+| mago_negro | `#1C1B20` | túnica, faldón, mangas, pantalón |
+| mago_ribete | `#2E2C33` | solapas y ribetes |
+| mago_cinta / mago_cuero | `#2A1F22` / `#221E1E` | cinta del sombrero; cinturón, zurrón, botas |
+| mago_guante | `#18171B` | guantes |
+| mago_plata | `#A9ADB3` (algo metálico) | hebillas, colgante |
+| mago_vacio | `#000000`, **sin luz** | la cara: un hueco negro sin ojos |
+| madera_baston / laton / cristal_fuego | `#4E3220` / `#B98A3A` / `#FF6A2A` (brilla) | el bastón (el de la v1) |
+
+La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemigo: `docs/mago_enemigo.md`.
 
 ## Animación
 

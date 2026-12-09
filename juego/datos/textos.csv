@@ -1,0 +1,17 @@
+keys,es
+tut_mover,{mover} Moverse
+tut_recoger,{interactuar} Recoger
+tut_equipado,Espada y escudo equipados
+tut_desarmado,No puedo seguir desarmado.
+tut_leer,{interactuar} Leer
+perg_01_ambiente,Se alzan de sus propios huesos. No les des tiempo.
+perg_01,Pulsa {atacar} para atacar.
+tut_atacar_recordatorio,{atacar} Atacar
+esperanza_01,Recoge esperanza para un mundo mejor
+tut_proteger,{bloquear} Protegerte
+tut_contraatacar,{atacar} Contraatacar
+ui_cerrar,{confirmar} Cerrar
+fin_seccion,Continuará…
+menu_titulo,¿Qué quieres probar?
+menu_tutorial,Tutorial
+menu_demo,Demo

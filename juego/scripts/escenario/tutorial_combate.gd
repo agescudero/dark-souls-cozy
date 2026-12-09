@@ -1,0 +1,192 @@
+class_name TutorialCombate
+extends Node3D
+## Tutorial, del presagio al desvío (beats ⑥ ⑧ ⑨ ⑩; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea NivelTutorial.
+##   ⑥ Presagio: al cruzar un tramo del sendero, un esqueleto cruza a lo lejos entre los árboles, sin fijarse en el
+##      caballero, y desaparece. Presenta al enemigo antes de la pelea.
+##   ⑧ Umbral: al cruzar la entrada del claro, el esqueleto se alza de su montón de huesos (1,5 s) y la cámara abre el
+##      encuadre un 15 % mientras dura el combate.
+##   ⑨ Combate 1: un esqueleto sin escudo, lento y de aviso largo, con correa (si el caballero se va del claro, vuelve
+##      a su sitio y recupera la vida). Al morir suelta una llamita de esperanza. Si no se leyó el pergamino y pasan
+##      6 s sin atacar, sale «{atacar} Atacar».
+##   ⑩ Desvío: una llamita que vale 2 junto al árbol hueco; su luz se ve desde el camino.
+## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez.
+
+const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
+const LLAMA := "res://escenas/llama_esperanza.tscn"
+
+@export_group("⑥ Presagio")
+@export var t_presagio := 6.5  ## s que tarda en cruzar (17 m: corre como el caballero, que va por el sendero a su lado)
+
+@export_group("⑧ ⑨ Combate 1")
+@export var vida := 3
+@export var vel_persecucion := 1.6  ## m/s (el caballero armado corre a 2,66)
+@export var ritmo_aviso := 0.5  ## como en la demo (preparación ≈ 0,4 s): más lento costaba más hacer el parry
+@export var cadencia := 2.0  ## s entre ataques
+@export var correa := 9.0  ## m alrededor del centro del claro
+@export var vista := 12.0  ## m: dentro del claro siempre le ve
+@export var brillo_aviso := 6.0  ## ojos al preparar el tajo (× el brillo normal; los demás esqueletos, 4)
+@export var zoom_combate := 1.15  ## encuadre durante el combate (× el normal)
+@export var t_zoom := 0.6
+@export var t_sin_atacar := 6.0  ## red de seguridad: s sin atacar (sin haber leído el pergamino) hasta el aviso
+@export var t_aviso_atacar := 4.0
+
+## Trigger de un solo uso del presagio: de (17,6, 15) a (22,4, 17).
+const TRIGGER_PRESAGIO := Rect2(17.6, 15.0, 4.8, 2.0)
+## Umbral del claro: la línea x = 37, de z = 2,6 a z = 13,4.
+const UMBRAL_X := 37.0
+const UMBRAL_Z := Vector2(2.6, 13.4)
+## Donde se alza el esqueleto (el montón de huesos) y centro de su correa (el del claro).
+const PUESTO := Vector2(45, 8.5)
+const CENTRO_CLARO := Vector2(42, 8)
+## Llamita extra del desvío, junto al árbol hueco.
+const LLAMITA_DESVIO := Vector2(46, 25.4)
+const VALOR_DESVIO := 2
+const LUZ_DESVIO := Vector2(6.0, 2.2)  ## alcance (m) y energía: su brillo tiene que verse desde el camino
+
+var inicio: TutorialInicio  ## para saber si se leyó el pergamino (lo pone NivelTutorial)
+var esqueleto: Esqueleto
+var presagio: Esqueleto  ## el del presagio, mientras cruza (null antes y después)
+var presagio_visto := false
+var umbral_cruzado := false
+var combate_activo := false
+var aviso_atacar_dado := false
+
+var _jugador: Jugador
+var _interfaz: Interfaz
+var _camara: CamaraIso
+var _t_sin_atacar := 0.0
+var _tramo := 0
+
+
+func _ready() -> void:
+	esqueleto = _crear_esqueleto()
+	soltar_llamita(LLAMITA_DESVIO, VALOR_DESVIO, LUZ_DESVIO.x, LUZ_DESVIO.y).name = "LlamitaDesvio"
+	EstadoJuego.esperanza_cambiada.connect(_al_cambiar_esperanza)
+	_buscar.call_deferred()  # el jugador, la cámara y la interfaz aún no están listos
+
+
+func _buscar() -> void:
+	if _jugador:
+		return
+	_jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
+	_interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
+	esqueleto.objetivo = _jugador
+
+
+static func en(p: Vector2) -> Vector3:
+	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+
+
+func _crear_esqueleto() -> Esqueleto:
+	var e := (load(ESQUELETO_SIN_ESCUDO) as PackedScene).instantiate() as Esqueleto
+	e.name = "EsqueletoClaro"
+	e.position = en(PUESTO)
+	e.rotation.y = atan2(-1.0, 0.0)  # mira hacia la entrada del claro (oeste)
+	e.vida_maxima = vida
+	e.vel_persecucion = vel_persecucion
+	e.ritmo_aviso = ritmo_aviso
+	e.cadencia = cadencia
+	e.correa = correa
+	e.vista = vista
+	e.brillo_aviso = brillo_aviso
+	e.avisa_con_sonido = true
+	e.recupera_vida = true
+	e.rearmarse = false
+	e.ancla_correa = en(CENTRO_CLARO)
+	add_child(e)
+	e.dormir()
+	e.murio.connect(_al_morir_esqueleto)
+	return e
+
+
+## Una llamita de esperanza en el suelo, en p (flota sola a su altura).
+func soltar_llamita(p: Vector2, valor := 1, alcance_luz := 3.2, energia_luz := 0.9) -> LlamaEsperanza:
+	var l := (load(LLAMA) as PackedScene).instantiate() as LlamaEsperanza
+	l.valor = valor
+	l.alcance_luz = alcance_luz
+	l.energia_luz = energia_luz
+	l.position = en(p)
+	add_child(l)
+	return l
+
+
+func _physics_process(delta: float) -> void:
+	if not _jugador:
+		return
+	var p := Vector2(_jugador.global_position.x, _jugador.global_position.z)
+	if not presagio_visto and TRIGGER_PRESAGIO.has_point(p):
+		_empezar_presagio()
+	_mover_presagio(delta)
+	if not umbral_cruzado and p.x >= UMBRAL_X and p.y >= UMBRAL_Z.x and p.y <= UMBRAL_Z.y:
+		umbral_cruzado = true
+		esqueleto.alzarse()
+	_vigilar_combate(p, delta)
+
+
+# --- ⑥ Presagio ---------------------------------------------------------------------------------
+
+func _empezar_presagio() -> void:
+	presagio_visto = true
+	presagio = (load(ESQUELETO_SIN_ESCUDO) as PackedScene).instantiate() as Esqueleto
+	presagio.name = "Presagio"
+	presagio.position = en(MapaTutorial.RUTA_PRESAGIO[0])
+	presagio.ataca = false
+	add_child(presagio)
+	presagio.guionizar()
+	_tramo = 1
+	Sonidos.reproducir(&"huesos", presagio.global_position, -4.0)
+
+
+## Lo lleva de punto en punto de la ruta a velocidad constante; al llegar al último, desaparece.
+func _mover_presagio(delta: float) -> void:
+	if not is_instance_valid(presagio):
+		return
+	var vel := MapaTutorial.largo_polilinea(MapaTutorial.RUTA_PRESAGIO) / t_presagio
+	var meta := en(MapaTutorial.RUTA_PRESAGIO[_tramo])
+	var d := meta - presagio.global_position
+	d.y = 0.0
+	if d.length() <= vel * delta:
+		presagio.global_position = meta
+		_tramo += 1
+		if _tramo >= MapaTutorial.RUTA_PRESAGIO.size():
+			presagio.queue_free()
+			presagio = null
+		return
+	presagio.velocity = d.normalized() * vel
+	presagio.mirada = atan2(d.x, d.z)
+
+
+# --- ⑧ ⑨ Combate 1 ------------------------------------------------------------------------------
+
+## El combate está activo desde que cruza el umbral mientras el esqueleto siga en pie y el caballero dentro de la
+## correa. Mientras tanto, encuadre más abierto y red de seguridad del pergamino.
+func _vigilar_combate(p: Vector2, delta: float) -> void:
+	var activo := umbral_cruzado and esqueleto.estado != Enemigo.Estado.MUERTO \
+			and p.distance_to(CENTRO_CLARO) <= correa
+	if activo != combate_activo:
+		combate_activo = activo
+		_camara.ajustar_zoom(zoom_combate if activo else 1.0, t_zoom)
+	if not activo or esqueleto.esta_dormido() or aviso_atacar_dado or inicio.pergamino_leido:
+		return
+	if _jugador.estado == Jugador.Estado.ATAQUE:
+		_t_sin_atacar = 0.0
+		return
+	_t_sin_atacar += delta
+	if _t_sin_atacar >= t_sin_atacar:
+		aviso_atacar_dado = true
+		_interfaz.mostrar_aviso(tr(&"tut_atacar_recordatorio"), t_aviso_atacar)
+
+
+func _al_morir_esqueleto() -> void:
+	var p := Vector2(esqueleto.global_position.x, esqueleto.global_position.z)
+	soltar_llamita(p).name = "LlamitaClaro"
+
+
+# --- Esperanza -----------------------------------------------------------------------------------
+
+## La primera llamita: mensaje narrativo, una sola vez en toda la partida (el contador lo enseña ContadorEsperanza).
+func _al_cambiar_esperanza(total: int) -> void:
+	if total > 0 and not EstadoJuego.esperanza_vista:
+		EstadoJuego.esperanza_vista = true
+		_interfaz.mostrar_mensaje_narrativo(tr(&"esperanza_01"))

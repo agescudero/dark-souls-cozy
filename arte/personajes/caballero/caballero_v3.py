@@ -131,33 +131,8 @@ def construir():
         q = p + Vector((p.x, p.y, 0)).normalized() * 0.004
         kit.sphere(f"remache_{i}", 0.011, ORO, u=6, v=4, loc=(q.x, q.y, q.z), parent=cabeza)
 
-    # --- Penacho flexible: tubo suavizado sobre una cadena de 6 huesos ----------
-    kit.cylinder("porta_penacho", 0.022, 0.018, 0.05, ORO, loc=(0, 0.03, 0.475), rot=(-20, 0, 0), parent=cabeza)
-    ruta = [(0, 0.04, 0.50), (0, 0.07, 0.57), (0, 0.13, 0.62), (0, 0.21, 0.63), (0, 0.28, 0.60),
-            (0, 0.33, 0.53), (0, 0.355, 0.44), (0, 0.36, 0.35), (0, 0.35, 0.28)]
-    radios = [0.035, 0.07, 0.09, 0.095, 0.09, 0.08, 0.065, 0.045, 0.014]
-    P = kit.suavizar(ruta, 2)
-    Rr = kit.interpolar(radios, 2)
-    juntas = [0, 3, 5, 8, 11, 13, 16]
-
-    def s_de(idx):
-        for j in range(len(juntas) - 1):
-            if juntas[j] <= idx <= juntas[j + 1]:
-                return j + (idx - juntas[j]) / (juntas[j + 1] - juntas[j])
-        return len(juntas) - 1
-
-    rig_pen, _ = kit.armadura("rig_penacho", {"pluma": [P[j] for j in juntas]}, parent=cabeza)
-    nb = len(juntas) - 1
-    pen = kit.tube("penacho", P, Rr, ROJO, sides=7, squash=(0.8, 1.0), parent=cabeza)
-    kit.piel(pen, rig_pen, [{f"pluma_{i}": w for i, w in kit.tienda(s_de(v // 7), nb).items()}
-                            for v in range(len(pen.data.vertices))])
-    for s in (-1, 1):
-        idxs = list(range(2, 15))
-        ruta_m = [(P[i].x + 0.05 * s, P[i].y * 0.95, P[i].z - 0.01) for i in idxs]
-        mech = kit.tube(f"mechon_{s}", ruta_m, [Rr[i] * 0.6 for i in idxs], ROJO_OSC, sides=6,
-                        squash=(0.8, 1.0), parent=cabeza)
-        kit.piel(mech, rig_pen, [{f"pluma_{i}": w for i, w in kit.tienda(s_de(v // 6 + 2), nb).items()}
-                                 for v in range(len(mech.data.vertices))])
+    # --- Penacho flexible (función aparte: el capitán lo reutiliza más grande) -----
+    penacho(cabeza, ROJO, ROJO_OSC)
 
     # --- Brazos (reposo relajado) ----------------------------------------------
     hombros = {}
@@ -205,6 +180,50 @@ def construir():
 
     bpy.context.view_layer.update()
     return {n: bpy.data.objects[n] for n in PIVOTES + RIGS}
+
+
+# Mechones del caballero: (desplazamiento lateral, desplazamiento en z, grosor relativo, primer aro del penacho)
+MECHONES = ((0.05, -0.01, 0.6, 2),)
+
+
+def penacho(cabeza, mat, mat_mechon, grosor=1.0, largo=1.0, mechones=MECHONES, lados_mechon=6):
+    """Penacho flexible: tubo suavizado sobre una cadena de 6 huesos (rig_penacho), con mechones a los dos lados.
+
+    «grosor» y «largo» escalan el tubo (el largo, desde la base); cada mechón se pone a los dos lados (±x). Con los
+    valores por defecto sale el penacho del caballero; el capitán (capitan_v1.py) lo pide mayor y con más mechones."""
+    oro = kit.material("oro", "#C8962E", rough=0.35, metal=0.55)
+    kit.cylinder("porta_penacho", 0.022, 0.018, 0.05, oro, loc=(0, 0.03, 0.475), rot=(-20, 0, 0), parent=cabeza)
+    ruta = [(0, 0.04, 0.50), (0, 0.07, 0.57), (0, 0.13, 0.62), (0, 0.21, 0.63), (0, 0.28, 0.60),
+            (0, 0.33, 0.53), (0, 0.355, 0.44), (0, 0.36, 0.35), (0, 0.35, 0.28)]
+    if largo != 1.0:
+        base = Vector(ruta[0])
+        ruta = [tuple(base + (Vector(p) - base) * largo) for p in ruta]
+    radios = [r * grosor for r in (0.035, 0.07, 0.09, 0.095, 0.09, 0.08, 0.065, 0.045, 0.014)]
+    P = kit.suavizar(ruta, 2)
+    Rr = kit.interpolar(radios, 2)
+    juntas = [0, 3, 5, 8, 11, 13, 16]
+
+    def s_de(idx):
+        for j in range(len(juntas) - 1):
+            if juntas[j] <= idx <= juntas[j + 1]:
+                return j + (idx - juntas[j]) / (juntas[j + 1] - juntas[j])
+        return len(juntas) - 1
+
+    rig_pen, _ = kit.armadura("rig_penacho", {"pluma": [P[j] for j in juntas]}, parent=cabeza)
+    nb = len(juntas) - 1
+    pen = kit.tube("penacho", P, Rr, mat, sides=7, squash=(0.8, 1.0), parent=cabeza)
+    kit.piel(pen, rig_pen, [{f"pluma_{i}": w for i, w in kit.tienda(s_de(v // pen["lados"]), nb).items()}
+                            for v in range(len(pen.data.vertices))])
+    for m, (dx, dz, g, i0) in enumerate(mechones):
+        for s in (-1, 1):
+            idxs = list(range(i0, 15))
+            ruta_m = [(P[i].x + dx * s, P[i].y * 0.95, P[i].z + dz) for i in idxs]
+            mech = kit.tube(f"mechon_{s}" if m == 0 else f"mechon{m}_{s}", ruta_m, [Rr[i] * g for i in idxs],
+                            mat_mechon, sides=lados_mechon, squash=(0.8, 1.0), parent=cabeza)
+            kit.piel(mech, rig_pen,
+                     [{f"pluma_{i}": w for i, w in kit.tienda(s_de(v // mech["lados"] + i0), nb).items()}
+                      for v in range(len(mech.data.vertices))])
+    return rig_pen
 
 
 if __name__ == "__main__":

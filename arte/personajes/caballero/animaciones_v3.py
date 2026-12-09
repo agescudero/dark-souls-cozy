@@ -14,6 +14,7 @@ Uso:
     blender --background --python animaciones_v3.py -- render combo # además renderiza fotogramas
 """
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -24,29 +25,134 @@ import bpy  # noqa: E402
 from mathutils import Euler, Matrix, Quaternion, Vector  # noqa: E402
 
 import kit  # noqa: E402
-from caballero_v3 import PIVOTES, construir  # noqa: E402
+# Personaje: el caballero por defecto; «-- personaje esqueleto» anima al esqueleto (mismo muñeco articulado).
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+PERSONAJE = "caballero"
+if ARGS[:1] == ["personaje"]:
+    PERSONAJE, ARGS = ARGS[1], ARGS[2:]
+TELA = None
+HECH = None  # módulo del hechicero: hechicero_v2 (protagonista) o hechicero_v1 (mago_enemigo); ver más abajo
+CORTE = ("sacerdote", "curandero", "hechicero_oscuro")  # la corte de la sala del trono (ropa larga, como la realeza)
+if PERSONAJE in ("esqueleto", "arquero", "esqueleto_sin_escudo", "esqueleto_mago"):
+    sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "esqueleto"))
+    from esqueleto_v1 import PIVOTES  # noqa: E402
+    from esqueleto_v1 import construir as _construir_esqueleto  # noqa: E402
+    VARIANTE = {"arquero": "arco", "esqueleto_sin_escudo": "sin_escudo", "esqueleto_mago": "mago"}.get(PERSONAJE,
+                                                                                                    "espada")
 
-OUT = PROYECTO / "arte" / "exportados" / "caballero"
-FRAMES = PROYECTO / "arte" / "previews" / "caballero" / "fotogramas"  # ignorado por git
+    def construir():
+        return _construir_esqueleto(VARIANTE)
+    ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
+elif PERSONAJE.startswith("aldeano"):
+    sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "aldeano"))
+    from aldeano_v1 import PIVOTES  # noqa: E402
+    from aldeano_v1 import construir as _construir_aldeano  # noqa: E402
+
+    def construir():
+        return _construir_aldeano(PERSONAJE.split("_", 1)[1])
+    ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
+elif PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE:
+    # Personajes «de tela» (ropa larga con muelles): la realeza y la corte (tarea sacerdote-curandero-oscuro). Su
+    # script da pivotes(), medidas() (lo que leen las colisiones), construir(), CLIPS y, si los tiene, MUELLES
+    # (cadenas propias: ver cadenas()). Las medidas pueden pedir «zancada» (giro de las piernas; 0,45 por defecto),
+    # «brazos» (balanceo de los brazos) y «flota» (alto y vaivén, sin pies).
+    import importlib
+    _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else PERSONAJE
+    sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / _carpeta))
+    TELA = importlib.import_module("realeza_v1" if _carpeta == "realeza" else f"{PERSONAJE}_v1")
+    PIVOTES = TELA.pivotes(PERSONAJE)
+    MEDIDAS = TELA.medidas(PERSONAJE)
+
+    def construir():
+        return TELA.construir(PERSONAJE)
+    ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
+elif PERSONAJE == "capitan":  # el caballero con uniforme de capitán; todos sus clips (tarea capitan)
+    sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "capitan"))
+    from capitan_v1 import PIVOTES  # noqa: E402
+    from capitan_v1 import construir  # noqa: E402
+    ARCHIVO = "capitan_v1_animado.glb"
+elif PERSONAJE == "mago_enemigo":
+    # El mago v1 (tarea mago-v2): el caballero con la túnica v1 y SIN lo que no es del mago (coraza, yelmo, penacho,
+    # espada, escudo). Queda para una futura tarea de enemigo; no va al juego todavía. Los 20 clips del protagonista.
+    # Las mallas del caballero se borran justo antes de exportar (solo_mago), no al construir: los clips apoyan el
+    # cuerpo en el suelo con ellas (min_z) y así la animación sale idéntica a la del protagonista.
+    from caballero_v3 import PIVOTES as _PIV  # noqa: E402
+    from caballero_v3 import construir as _construir_caballero  # noqa: E402
+    import hechicero_v1 as HECH  # noqa: E402
+    PIVOTES = ["MagoEnemigo"] + list(_PIV[1:])
+
+    def construir():
+        piezas = _construir_caballero()
+        HECH.anadir_hechicero()
+        piezas[_PIV[0]].name = "MagoEnemigo"
+        piezas["MagoEnemigo"] = piezas.pop(_PIV[0])
+        return piezas
+    ARCHIVO = "mago_enemigo_v1_animado.glb"
+else:
+    from caballero_v3 import PIVOTES  # noqa: E402
+    from caballero_v3 import construir as _construir_caballero  # noqa: E402
+    import hechicero_v2 as HECH  # noqa: E402  (tarea mago-v2: la túnica nueva)
+
+    def construir():
+        # El protagonista lleva TODAS sus piezas (coraza y túnica, espada y bastón, escudo): el juego
+        # enseña las del equipo puesto. Así todas las animaciones sirven para cualquier combinación.
+        piezas = _construir_caballero()
+        HECH.anadir_hechicero()
+        return piezas
+    ARCHIVO = "caballero_v3_animado.glb"
+
+if TELA is None:  # medidas de la túnica del hechicero (v2: faldón, pie, capa), o ninguna
+    MEDIDAS = HECH.medidas() if HECH is not None and hasattr(HECH, "medidas") else {}
+OUT = PROYECTO / "arte" / "exportados" / PERSONAJE
+FRAMES = PROYECTO / "arte" / "previews" / PERSONAJE / "fotogramas"  # ignorado por git
 FPS = 24
 
 TODO = construir()
 P = {n: TODO[n] for n in PIVOTES}
-RIG_PEN, RIG_CAPA = TODO["rig_penacho"], TODO["rig_capa"]
+if "baston" in bpy.data.objects:  # el bastón del hechicero gira por su cuenta respecto a la mano (ver clave)
+    P["baston"] = bpy.data.objects["baston"]
+if "sombrero" in bpy.data.objects:  # se aplasta si rozaría el suelo (ver clave)
+    P["sombrero"] = bpy.data.objects["sombrero"]
+RIG_PEN, RIG_CAPA = TODO.get("rig_penacho"), TODO.get("rig_capa")  # el esqueleto no tiene penacho
+RIG_ALA = bpy.data.objects.get("rig_ala")  # ala flexible del sombrero del hechicero
+RIG_COPA = bpy.data.objects.get("rig_copa")  # y su copa, que se cimbrea
+RIG_FAL = bpy.data.objects.get("rig_faldon")  # y los faldones de su abrigo
+RIG_PELO = bpy.data.objects.get("rig_pelo")  # melena de la realeza
+RIG_MANGAS = [r for r in (bpy.data.objects.get("rig_manga_R"), bpy.data.objects.get("rig_manga_L")) if r]  # realeza
+RIGS_ACT = [r for r in (RIG_PEN, RIG_CAPA, RIG_ALA, RIG_COPA, RIG_FAL, RIG_PELO, *RIG_MANGAS) if r is not None]
+TELA_SI = PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE
+MUELLES_EXTRA = [(bpy.data.objects[r], spec) for r, spec in getattr(TELA if TELA_SI else HECH, "MUELLES", {}).items()]
+RIGS_ACT += [r for r, _ in MUELLES_EXTRA]
+# Viento relativo de cada clip (m/s², marco del mundo): las animaciones van en el sitio, así que al andar o correr
+# la tela no notaría el avance. Se simula como un empuje del aire hacia atrás (+Y), con rachas suaves.
+VIENTO = {"caminar": (0, 2.2, 0), "correr": (0, 4.5, 0), "caminar_atras": (0, -1.2, 0),
+          "paso_der": (1.3, 0, 0), "paso_izq": (-1.3, 0, 0), "saltar": (0, 0.8, 1.0)}
+VIENTO_BASE = Vector((0, 0, 0))
+VIENTO_ACT = Vector((0, 0, 0))
+
+
+def rachas(f, n):
+    """Viento del fotograma f: el del clip con dos rachas por ciclo (periódico: no rompe el bucle)."""
+    VIENTO_ACT[:] = VIENTO_BASE * (1 + 0.3 * math.sin(4 * math.pi * f / n))
 ORDEN = list(P.values())
 sc = bpy.context.scene
 sc.render.fps = FPS
 
-RAIZ, T, C = "Caballero", "torso", "cabeza"
+RAIZ, T, C = PIVOTES[0], "torso", "cabeza"
 PR, PL, R, L, MR, ML = "pierna_R", "pierna_L", "hombro_R", "hombro_L", "mano_R", "mano_L"
 CP = "capa"
-QUAT = [R, L, MR, ML]
+QUAT = [R, L, MR, ML] + (["baston"] if "baston" in P else [])
 for n in QUAT:
     P[n].rotation_mode = "QUATERNION"
 bpy.context.view_layer.update()
 REPOSO = {o.name: (o.location.copy(), o.rotation_euler.copy(), o.rotation_quaternion.copy(),
                    o.scale.copy()) for o in ORDEN}
 BRAZO_LOCAL = {R: Vector((-0.02, 0, -0.165)).normalized(), L: Vector((0.02, 0, -0.165)).normalized()}
+# Bastón: la mano comparte animación con la espada, pero el bastón no debe seguir los giros de muñeca de la espada
+# (con ellos atravesaba el sombrero y el suelo). Su pivote se reorienta en cada clave: por defecto va erguido en
+# el marco del torso, un poco hacia fuera; un clip puede pedir otra dirección con la clave «BAST», y algunos
+# clips compartidos tienen la suya en BAST_CLIP.
+BASTON = P.get("baston")
 
 
 # --- Ayudas para escribir poses ---------------------------------------------
@@ -67,6 +173,25 @@ def br(x, y, z, marco=None):
 def esp(hoja, plano, marco=None):
     """Dirección de la hoja y hacia dónde mira una de sus caras planas."""
     return {"hoja": hoja, "plano": plano, "marco": marco}
+
+
+def bast(direccion, plano=(0, -1, 0), marco=None):
+    """Hacia dónde apunta el bastón (de la mano al cristal) y su eje Y local (el garfio mira hacia Y×dir).
+    marco: None = personaje, "mundo" o "torso"."""
+    return {"dir": direccion, "plano": plano, "marco": marco}
+
+
+BAST_REPOSO = bast((-0.5, -0.12, 1), (0, -1, 0), "torso")
+if HECH is not None and hasattr(HECH, "BAST_REPOSO"):  # v2: el ala es más ancha, el bastón va más abierto
+    BAST_REPOSO = bast(HECH.BAST_REPOSO, (0, -1, 0), "torso")
+if TELA_SI and "bast_reposo" in MEDIDAS:  # bastón largo (hechicero oscuro, báculo del sacerdote): casi vertical
+    BAST_REPOSO = bast(MEDIDAS["bast_reposo"], (0, -1, 0), "torso")
+BAST_CLIP = {
+    # Voltereta: el bastón paralelo al eje del giro (hacia su derecha), así nunca se clava en el suelo.
+    # (solo durante el giro: fotogramas 3–13; al empezar y al acabar va erguido como siempre).
+    "rodar": (bast((-1, 0, 0.04), (0, -1, 0), "mundo"), 3, 13),
+}
+CLIP_ACTUAL = None
 
 
 def esc(normal, arriba=(0, 0, 1), marco=None):
@@ -128,7 +253,7 @@ def min_z():
     armas = set(P[MR].children_recursive) | set(P[ML].children_recursive)
     m = 1e9
     for o in P[RAIZ].children_recursive:
-        if o.type == "MESH" and o not in armas:
+        if o.type == "MESH" and o not in armas and not o.name.startswith("mago_"):
             mw = o.matrix_world
             for v in o.data.vertices:
                 m = min(m, (mw @ v.co).z)
@@ -138,21 +263,73 @@ def min_z():
 ULTIMO_Q = {}
 
 
+def aplastar_sombrero(margen=0.04):  # holgada: el ala flexible se dobla con sus muelles después
+    """Encoge el sombrero del hechicero (escala uniforme desde el centro del ala) lo justo para que no
+    atraviese el suelo. Escala mínima 0,6; en casi todos los clips se queda en 1."""
+    som = P["sombrero"]
+    som.scale = (1, 1, 1)
+    piezas = [o for o in som.children_recursive if o.type == "MESH"]
+
+    def hondo():
+        bpy.context.view_layer.update()
+        return min((o.matrix_world @ v.co).z for o in piezas for v in o.data.vertices)
+    if hondo() >= margen:
+        return
+    lo, hi = 0.6, 1.0
+    for _ in range(12):
+        m = (lo + hi) / 2
+        som.scale = (m, m, m)
+        lo, hi = (m, hi) if hondo() >= margen else (lo, m)
+    som.scale = (lo, lo, lo)
+
+
+# La realeza lleva ropa larga: da pasos más cortos (con la zancada del caballero, al correr la punta del zapato subía
+# hasta la cintura y atravesaba la falda). Factor sobre el giro de las piernas en todas sus claves.
+ZANCADA_REALEZA = 0.45
+
+
 def clave(frame, pose, suelo=False, elevar=0.0):
     sc.frame_set(frame)
     aplicar(pose)
+    if TELA_SI:
+        zancada = MEDIDAS.get("zancada", ZANCADA_REALEZA)
+        for n in ("pierna_R", "pierna_L"):
+            if n in QUAT:
+                P[n].rotation_quaternion = Quaternion().slerp(P[n].rotation_quaternion, zancada)
+            else:
+                P[n].rotation_euler = [a * zancada for a in P[n].rotation_euler]
     if "BR" in pose:
         dirigir_brazo(R, pose["BR"])
     if "BL" in pose:
         dirigir_brazo(L, pose["BL"])
+    if TELA_SI and "brazos" in MEDIDAS:  # brazos que se balancean menos (el hechicero oscuro se desliza)
+        for n in (R, L):
+            P[n].rotation_quaternion = REPOSO[n][2].slerp(P[n].rotation_quaternion, MEDIDAS["brazos"])
     if "ESP" in pose:
         s = pose["ESP"]
         orientar_mano(MR, al_mundo(s["plano"], s.get("marco")), al_mundo(s["hoja"], s.get("marco")), "z")
     if "ESC" in pose:
         s = pose["ESC"]
         orientar_mano(ML, -al_mundo(s["normal"], s.get("marco")), al_mundo(s["arriba"], s.get("marco")), "y")
+    if BASTON is not None:
+        s = pose.get("BAST")
+        if s is None and CLIP_ACTUAL in BAST_CLIP:
+            spec, f0, f1 = BAST_CLIP[CLIP_ACTUAL]
+            s = spec if f0 <= frame <= f1 else None
+        s = s or BAST_REPOSO
+        bpy.context.view_layer.update()
+        if s.get("marco") == "torso":
+            q = q_de(P[T])
+            z, y = q @ Vector(s["dir"]).normalized(), q @ Vector(s["plano"]).normalized()
+        else:
+            z, y = al_mundo(s["dir"], s.get("marco")), al_mundo(s["plano"], s.get("marco"))
+        y = (y - y.dot(z) * z).normalized()
+        deseado = Matrix((y.cross(z), y, z)).transposed()
+        BASTON.rotation_quaternion = q_de(BASTON.parent).inverted() @ deseado.to_quaternion()  # su mano (der. o izq.)
     if suelo:
         P[RAIZ].location.z += -min_z() + elevar
+    if "sombrero" in P:
+        aplastar_sombrero()
     for n in QUAT:  # evita saltos de signo en la interpolación de cuaterniones
         q = P[n].rotation_quaternion.copy()
         if n in ULTIMO_Q and q.dot(ULTIMO_Q[n]) < 0:
@@ -170,8 +347,14 @@ def clave(frame, pose, suelo=False, elevar=0.0):
 class Cadena:
     """Simula una cadena de huesos con inercia, gravedad y rigidez hacia su forma de reposo."""
 
-    def __init__(self, arm, nombres, rigidez, amort=0.12, grav=0.5, colision=None):
+    def __init__(self, arm, nombres, rigidez, amort=0.12, grav=0.5, colision=None, arrastre=1.0, iteraciones=3,
+                 cierre=False):
         self.arm = arm
+        # iteraciones de largos + colisión por subpaso; «cierre»: un último ajuste de largos tras la colisión. Al
+        # hornear solo cuenta la dirección de cada hueso con su largo de reposo: si la colisión acorta un tramo (la
+        # capa contra el suelo), el hueso siguiente salía de más y atravesaba el suelo (túnica v2).
+        self.iteraciones, self.cierre = iteraciones, cierre
+        self.arrastre = arrastre  # cuánto le afecta el viento relativo (VIENTO_ACT)
         self.huesos = [arm.data.bones[n] for n in nombres]
         self.rest = [b.head_local.copy() for b in self.huesos] + [self.huesos[-1].tail_local.copy()]
         self.k, self.amort, self.grav, self.colision = rigidez, amort, grav, colision
@@ -189,7 +372,7 @@ class Cadena:
     def paso(self, sub=4):
         T1 = self.objetivos()
         dt = 1.0 / (FPS * sub)
-        g = Vector((0, 0, -9.8 * self.grav * dt * dt))
+        g = (Vector((0, 0, -9.8 * self.grav)) + VIENTO_ACT * self.arrastre) * dt * dt
         for s in range(1, sub + 1):
             Ts = [a.lerp(b, s / sub) for a, b in zip(self.T, T1)]
             for j in range(1, len(self.x)):
@@ -197,7 +380,7 @@ class Cadena:
                 self.xp[j] = self.x[j].copy()
                 self.x[j] = self.x[j] + v + g + (Ts[j] - self.x[j]) * self.k[j]
             self.x[0] = Ts[0].copy()
-            for _ in range(3):
+            for _ in range(self.iteraciones):
                 for j in range(1, len(self.x)):
                     L = (Ts[j] - Ts[j - 1]).length
                     d = self.x[j] - self.x[j - 1]
@@ -205,6 +388,12 @@ class Cadena:
                         self.x[j] = self.x[j - 1] + d.normalized() * L
                 if self.colision:
                     self.colision(self.x)
+            if self.cierre:
+                for j in range(1, len(self.x)):
+                    L = (Ts[j] - Ts[j - 1]).length
+                    d = self.x[j] - self.x[j - 1]
+                    if d.length > 1e-9:
+                        self.x[j] = self.x[j - 1] + d.normalized() * L
         self.T = T1
 
     def hornear(self, frame):
@@ -228,17 +417,86 @@ class Cadena:
             P_padre = P0 @ ql.to_matrix().to_4x4()
 
 
+def radio_tronco(z):
+    """Radio (marco del torso) que no atraviesan capa y melena a la altura z: el del caballero o, en la realeza,
+    el de sus medidas (de arriba, a 20 cm, a abajo, a -15 cm: incluye los faldones)."""
+    if TELA_SI and "tronco_perfil" in MEDIDAS:  # perfil por alturas (de arriba abajo): esclavinas, barrigas...
+        perfil = MEDIDAS["tronco_perfil"]
+        if z >= perfil[0][0]:
+            return perfil[0][1]
+        for (z0, r0), (z1, r1) in zip(perfil, perfil[1:]):
+            if z1 <= z <= z0:
+                return r0 + (r1 - r0) * (z0 - z) / (z0 - z1)
+        return perfil[-1][1]
+    if TELA_SI:
+        ra, rb = MEDIDAS["tronco_r"]
+        return ra + (rb - ra) * min(max((0.2 - z) / 0.35, 0), 1)
+    return 0.17 + 0.04 * min(max((0.05 - z) / 0.15, 0), 1)
+
+
 def colision_capa(x):
     M = P[T].matrix_world
     Mi = M.inverted()
     for j in range(1, len(x)):
         p = Mi @ x[j]
-        rmin = 0.17 + 0.04 * min(max((0.05 - p.z) / 0.15, 0), 1)
+        rmin = radio_tronco(p.z)
         r = math.hypot(p.x, p.y)
         if r < rmin:
             f = rmin / max(r, 1e-6)
             p.x, p.y = p.x * f, p.y * f
             x[j] = M @ p
+        if x[j].z < 0.02:  # tampoco atraviesa el suelo
+            x[j].z = 0.02
+
+
+# Altura mínima de las juntas de los faldones: la realeza los lleva hasta casi el suelo y, a 2 cm, el bajo se
+# veía hundido (en el juego, además, dentro de la alfombra).
+SUELO_FALDON = 0.04 if TELA_SI else 0.02
+
+
+def colision_faldon(x):
+    """Los faldones no se meten en el tronco (cilindro de 19 cm) ni en las piernas (cápsulas), ni bajo el suelo."""
+    M = P[T].matrix_world
+    Mi = M.inverted()
+    piernas = []  # cápsulas (a, b, radio)
+    for lado in ("R", "L"):
+        Pm = P[f"pierna_{lado}"].matrix_world
+        if TELA_SI:  # pierna y, aparte, el pie hasta la punta del zapato (medidas de realeza_v1)
+            piernas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector((0, -0.02, -0.15)), 0.09))
+        else:  # (la túnica v2 pide más margen: la tela entre cadenas no choca)
+            piernas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector((0, -0.02, -0.17)), MEDIDAS.get("pierna_r", 0.085)))
+        if MEDIDAS.get("pie"):  # (el hechicero oscuro flota: no tiene pies)
+            a, b, rp = MEDIDAS["pie"]
+            piernas.append((Pm @ Vector(a), Pm @ Vector(b), rp))
+    for j in range(1, len(x)):
+        p = Mi @ x[j]
+        if "faldon_z" in MEDIDAS:  # (la realeza, la corte y la túnica v2 del hechicero)
+            # Ropa larga: no se hunde hacia dentro de su forma de reposo (al 92 %). Al correr el torso se inclina y,
+            # sin esto, la tela de delante caía hacia el cuerpo y se arrugaba bajo el cinturón.
+            (za, zb), (ra, rb) = MEDIDAS["faldon_z"], MEDIDAS["faldon_r"]
+            tt = min(max((za - p.z) / (za - zb), 0.0), 1.0)
+            rmin = (ra + (rb - ra) * tt ** 1.2) * 0.92
+            dy = p.y - 0.005
+            r = math.hypot(p.x, dy)
+            if r < rmin:
+                f = rmin / max(r, 1e-6)
+                p.x, p.y = p.x * f, 0.005 + dy * f
+                x[j] = M @ p
+        else:
+            r = math.hypot(p.x, p.y)
+            if p.z > -0.04 and r < 0.19:
+                f = 0.19 / max(r, 1e-6)
+                p.x, p.y = p.x * f, p.y * f
+                x[j] = M @ p
+        for a, b, rc in piernas:
+            ab = b - a
+            s = min(max((x[j] - a).dot(ab) / ab.length_squared, 0), 1)
+            q = a + ab * s
+            d = x[j] - q
+            if d.length < rc:
+                x[j] = q + (d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))) * rc
+        if x[j].z < MEDIDAS.get("suelo_faldon", SUELO_FALDON):
+            x[j].z = MEDIDAS.get("suelo_faldon", SUELO_FALDON)
 
 
 def colision_penacho(x):
@@ -247,17 +505,192 @@ def colision_penacho(x):
         d = x[j] - centro
         if d.length < 0.30:
             x[j] = centro + d.normalized() * 0.30
+        if x[j].z < 0.03:  # ahora que es blanda, en la voltereta se apoyaría bajo el suelo
+            x[j].z = 0.03
+
+
+def colision_pelo(x):
+    """El pelo no se mete en la cabeza (el elipsoide del rostro, con margen) ni en el tronco, ni bajo el suelo."""
+    M = P[C].matrix_world
+    Mi = M.inverted()
+    c = Vector(MEDIDAS["cara_c"])
+    s = Vector(MEDIDAS["cara_s"])
+    radio = MEDIDAS["pelo_r"] + 0.012
+    for j in range(1, len(x)):
+        q = (Mi @ x[j] - c)
+        q = Vector((q.x / s.x, q.y / s.y, q.z / s.z))  # al espacio en que la cabeza es una esfera
+        if q.length < radio:
+            q = q.normalized() * radio
+            x[j] = M @ (c + Vector((q.x * s.x, q.y * s.y, q.z * s.z)))
+    colision_capa(x)
+
+
+def colision_manga(rig):
+    """Colisión de una manga de tela (realeza): no se acerca al eje del brazo más de rig["radio_min"] (así no se
+    mete en la mano). El rig cuelga del hombro, en su mismo marco; el eje va por x = rig["eje_x"]."""
+    cx, rmin = rig["eje_x"], rig["radio_min"]
+
+    def colision(x):
+        M = rig.matrix_world
+        Mi = M.inverted()
+        for j in range(1, len(x)):
+            p = Mi @ x[j]
+            dx, dy = p.x - cx, p.y
+            r = math.hypot(dx, dy)
+            if r < rmin:
+                f = rmin / max(r, 1e-6)
+                x[j] = M @ Vector((cx + dx * f, dy * f, p.z))
+            if HECH is not None and hasattr(HECH, "CARA_C"):  # mangas del hechicero: tampoco entran en la cara
+                c = P[C].matrix_world @ Vector(HECH.CARA_C)
+                d = x[j] - c
+                if d.length < HECH.CARA_R + 0.03:
+                    x[j] = c + d.normalized() * (HECH.CARA_R + 0.03)
+    return colision
+
+
+def _num_cadenas(rig, pref):
+    """Cuántas cadenas «<pref><k>_<i>» tiene un rig."""
+    return len({b.name.rsplit("_", 1)[0] for b in rig.data.bones if b.name.startswith(pref)})
+
+
+def colision_ala(x):
+    """El ala no se mete en la cabeza (esfera del rostro con margen) ni sube por encima de su arranque."""
+    centro = P[C].matrix_world @ Vector(HECH.CARA_C)
+    for j in range(1, len(x)):
+        d = x[j] - centro
+        if d.length < HECH.CARA_R + 0.05:
+            x[j] = centro + d.normalized() * (HECH.CARA_R + 0.05)
+
+
+def colision_copa(x):
+    """La copa, como el ala, no entra en la cabeza; y su punta blanda no atraviesa el suelo (voltereta, caída)."""
+    colision_ala(x)
+    for j in range(1, len(x)):  # las juntas van por el eje del tubo: el fieltro tiene unos centímetros alrededor
+        if x[j].z < 0.08:
+            x[j].z = 0.08
+
+
+def colision_capa_mago(x):
+    """Capa de la túnica v2: no se mete en el tronco ni el faldón (perfil MEDIDAS["capa_perfil"]), ni en los brazos
+    con sus mangas, ni en las piernas, ni en la cabeza (voltereta), ni bajo el suelo."""
+    M = P[T].matrix_world
+    Mi = M.inverted()
+    dentro = getattr(HECH, "CAPA_HUESOS_DENTRO", 0.0)  # las juntas van por dentro de la tela: se descuenta
+    perfil = [(z, r - dentro + 0.012) for z, r in MEDIDAS["capa_perfil"]]
+    # boca abajo (voltereta), la tela que va por fuera de los huesos queda por debajo de ellos: más margen al suelo
+    suelo = MEDIDAS["suelo_capa"] + 1.3 * dentro * max(0.0, -(M.to_3x3() @ Vector((0, 0, 1))).z)
+    capsulas = []  # (a, b, radio) en el mundo
+    for lado in ("R", "L"):
+        H_ = P[f"hombro_{lado}"].matrix_world
+        capsulas.append((H_ @ Vector((0, 0, 0.0)), H_ @ Vector((0.02 if lado == "L" else -0.02, 0, -0.2)), 0.165 - dentro))
+        Pm = P[f"pierna_{lado}"].matrix_world
+        capsulas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector((0, -0.02, -0.17)), 0.09))
+    cabeza = (P[C].matrix_world @ Vector(HECH.CARA_C), HECH.CARA_R + 0.03)
+    for j in range(1, len(x)):
+        p = Mi @ x[j]
+        rmin = perfil[0][1] if p.z >= perfil[0][0] else perfil[-1][1]
+        for (z0, r0), (z1, r1) in zip(perfil, perfil[1:]):
+            if z1 <= p.z <= z0:
+                rmin = r0 + (r1 - r0) * (z0 - p.z) / (z0 - z1)
+        dy = p.y - 0.02
+        r = math.hypot(p.x, dy)
+        if r < rmin:
+            f = rmin / max(r, 1e-6)
+            p.x, p.y = p.x * f, 0.02 + dy * f
+            x[j] = M @ p
+        for a, b, rc in capsulas:
+            ab = b - a
+            s_ = min(max((x[j] - a).dot(ab) / ab.length_squared, 0), 1)
+            q = a + ab * s_
+            d = x[j] - q
+            if d.length < rc:
+                x[j] = q + (d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))) * rc
+        d = x[j] - cabeza[0]
+        if d.length < cabeza[1]:
+            x[j] = cabeza[0] + d.normalized() * cabeza[1]
+        if x[j].z < suelo:
+            x[j].z = suelo
 
 
 def cadenas():
-    lista = [Cadena(RIG_PEN, [f"pluma_{i}" for i in range(6)],
-                    [0, 0.30, 0.22, 0.16, 0.12, 0.09, 0.07], amort=0.10, grav=0.5,
-                    colision=colision_penacho)]
-    for k, f in ((0, 0.9), (1, 1.0), (2, 1.1)):
+    lista = []
+    if RIG_ALA is not None:
+        for k in range(HECH.ALA_CADENAS):
+            lista.append(Cadena(RIG_ALA, [f"ala{k}_{i}" for i in range(2)], [0, 0.35, 0.2], amort=0.14,
+                                grav=0.35, colision=colision_ala))
+    if RIG_COPA is not None:  # fieltro: firme en la base, blanda hacia la punta
+        nh = getattr(HECH, "COPA_HUESOS", 4)
+        lista.append(Cadena(RIG_COPA, [f"copa_{i}" for i in range(nh)],
+                            getattr(HECH, "COPA_RIGIDEZ", [0, 0.45, 0.22, 0.12, 0.07]), amort=0.09,
+                            grav=0.3, colision=colision_copa))
+    if RIG_PEN is not None:
+        # v3.1: pluma más blanda (antes 0,30 → 0,07; ahora 0,15 → 0,04): la base aguanta, la punta se deja llevar.
+        lista.append(Cadena(RIG_PEN, [f"pluma_{i}" for i in range(6)],
+                            [0, 0.15, 0.10, 0.07, 0.055, 0.045, 0.04], amort=0.075, grav=0.35,
+                            colision=colision_penacho, arrastre=0.35))
+    if RIG_CAPA is not None and TELA_SI:  # capa del rey: más cadenas y más suelta (×0,7)
+        n = _num_cadenas(RIG_CAPA, "capa")
+        for k in range(n):
+            f = 0.7 * (0.9 + 0.2 * k / (n - 1))
+            lista.append(Cadena(RIG_CAPA, [f"capa{k}_{i}" for i in range(3)],
+                                [0, 0.09 * f, 0.05 * f, 0.03 * f], amort=0.07, grav=0.6,
+                                colision=colision_capa))
+    for k, f in ((0, 0.9), (1, 1.0), (2, 1.1)) if RIG_CAPA is not None and not TELA_SI else ():
         lista.append(Cadena(RIG_CAPA, [f"capa{k}_{i}" for i in range(3)],
-                            [0, 0.22 * f, 0.15 * f, 0.10 * f], amort=0.12, grav=0.6,
+                            [0, 0.09 * f, 0.05 * f, 0.03 * f], amort=0.07, grav=0.6,
                             colision=colision_capa))
+    # pelo: una cadena por tira (kit.tiras_pelo). El primer hueso, de la raíz a donde deja el cráneo, firme; lo que
+    # cuelga, blando. Cada tira un poco distinta (f), para que no se muevan como una sola lámina.
+    tiras = len({b.name.rsplit("_", 1)[0] for b in RIG_PELO.data.bones}) if RIG_PELO is not None else 0
+    for k in range(tiras):
+        f = 0.85 + 0.3 * ((k * 7) % 5) / 4
+        lista.append(Cadena(RIG_PELO, [f"pelo{k}_{i}" for i in range(3)], [0, 0.4, 0.11 * f, 0.07 * f], amort=0.09,
+                            grav=0.55, colision=colision_pelo, arrastre=0.5))
+    if RIG_FAL is not None and TELA_SI:  # realeza (mejora-realeza): 3 huesos por cadena, más blandos
+        for k in range(_num_cadenas(RIG_FAL, "faldon")):
+            lista.append(Cadena(RIG_FAL, [f"faldon{k}_{i}" for i in range(3)], [0, 0.35, 0.07, 0.04], amort=0.11,
+                                grav=0.6, colision=colision_faldon, arrastre=0.5))
+    elif RIG_FAL is not None and getattr(HECH, "FALDON_HUESOS", 2) == 3:  # túnica v2: al tobillo, con abertura
+        nc = _num_cadenas(RIG_FAL, "faldon")
+        for k in range(nc):
+            borde = k in (0, nc - 1)  # las dos cadenas de la abertura, algo más firmes: no aletean tanto
+            lista.append(Cadena(RIG_FAL, [f"faldon{k}_{i}" for i in range(3)],
+                                [0, 0.38, 0.12, 0.08] if borde else [0, 0.32, 0.08, 0.05], amort=0.11,
+                                grav=0.6, colision=colision_faldon, arrastre=0.5, iteraciones=6, cierre=True))
+    elif RIG_FAL is not None:  # hechicero v1: tal cual
+        for k in range(_num_cadenas(RIG_FAL, "faldon")):
+            lista.append(Cadena(RIG_FAL, [f"faldon{k}_{i}" for i in range(2)], [0, 0.2, 0.12], amort=0.12,
+                                grav=0.6, colision=colision_faldon, arrastre=0.5))
+    for rig in RIG_MANGAS:  # mangas de tela de la realeza
+        lado = rig.name[-1]
+        for k in range(_num_cadenas(rig, f"manga{lado}")):
+            lista.append(Cadena(rig, [f"manga{lado}{k}_{i}" for i in range(2)], [0, 0.15, 0.08], amort=0.1,
+                                grav=0.5, colision=colision_manga(rig), arrastre=0.4))
+    for rig, spec in MUELLES_EXTRA:  # cadenas propias de un personaje de la corte (MUELLES de su script)
+        # spec: pref (huesos «<pref><k>_<i>»), rigidez (una por junta), y opcionales amort, grav (negativa: tira hacia
+        # arriba, como una llama), arrastre y colision (nombre: «pelo» → colision_pelo, «capa» → colision_capa...)
+        col = globals()[f"colision_{spec['colision']}"] if spec.get("colision") else None
+        nh = len(spec["rigidez"]) - 1
+        for k in range(_num_cadenas(rig, spec["pref"])):
+            lista.append(Cadena(rig, [f"{spec['pref']}{k}_{i}" for i in range(nh)], spec["rigidez"],
+                                amort=spec.get("amort", 0.1), grav=spec.get("grav", 0.5), colision=col,
+                                arrastre=spec.get("arrastre", 0.5), iteraciones=spec.get("iteraciones", 3),
+                                cierre=spec.get("cierre", False)))
     return lista
+
+
+def flotar(n, ultimo):
+    """Sin pies (hechicero oscuro): el cuerpo va MEDIDAS["flota"][0] m más alto y sube y baja ±[1] m, un ciclo por
+    clip (si el clip es un bucle, el vaivén también). Se hornea en la raíz fotograma a fotograma sobre lo que ya
+    traía el clip (el pequeño bote del paso)."""
+    alto, amp = MEDIDAS["flota"]
+    zs = []
+    for f in range(1, ultimo + 1):
+        sc.frame_set(f)
+        zs.append(P[RAIZ].location.z)
+    for f, z in zip(range(1, ultimo + 1), zs):
+        P[RAIZ].location.z = z + alto + amp * math.sin(2 * math.pi * (f - 1) / n)
+        P[RAIZ].keyframe_insert("location", index=2, frame=f)
 
 
 def hornear_secundario(n_frames, bucle):
@@ -269,6 +702,7 @@ def hornear_secundario(n_frames, bucle):
         for ciclo in range(3):
             for f in range(1, n_frames + 1):
                 sc.frame_set(f)
+                rachas(f, n_frames)
                 for c in cs:
                     c.paso()
                     if ciclo == 2:
@@ -314,6 +748,48 @@ def correr():
          RAIZ: loc(0, 0, -0.05), CP: rot(15), "ESP": esp((-0.6, 0.75, 0.08), (0, 0, 1)), "ESC": esc((0.85, -0.5, 0))}
     return [(1, a, {}), (5, vuelo, {}), (9, b, {}), (13, vuelo, {}), (17, a, {})]
 
+
+
+def caminar_atras():
+    """Marcha atrás (con un enemigo fijado): zancada más corta, peso atrás y la cabeza baja."""
+    hoja = esp((-0.85, -0.40, -0.04), (0, 1, 0))
+    a = {PR: rot(18), PL: rot(-16), R: rot(-6), L: rot(6), T: rot(-3, 0, -4), C: rot(4, 0, 4),
+         RAIZ: loc(0, 0, -0.014), "ESP": hoja}
+    medio = {T: {"rot": (-3, 0, 0), "loc": (0, 0, 0.008)}, C: rot(4), "ESP": hoja}
+    b = {PR: rot(-16), PL: rot(18), R: rot(6), L: rot(-6), T: rot(-3, 0, 4), C: rot(4, 0, -4),
+         RAIZ: loc(0, 0, -0.014), "ESP": hoja}
+    return [(1, a, {}), (7, medio, {}), (13, b, {}), (19, medio, {}), (25, a, {})]
+
+
+def _paso_lateral(s):
+    """Paso lateral en chassé (con un enemigo fijado): la pierna de delante se abre hacia el lado de la marcha,
+    la otra se junta con un saltito. Dos chassés por ciclo de 24 fotogramas. s = +1: hacia su derecha; -1: izquierda.
+
+    Sin rodillas, un paso lateral normal apenas avanza: el saltito cubre más suelo y patina menos.
+    Piernas: girar +Y lleva el pie hacia su derecha (-X).
+    """
+    lider, sigue = (PR, PL) if s > 0 else (PL, PR)
+    hoja = esp((-0.85, -0.40, -0.04), (0, 1, 0))
+    junto = {lider: rot(0, 3 * s, 0), sigue: rot(0, 2 * s, 0), T: rot(2, -2 * s, 0), C: rot(-2, 3 * s, 0),
+             RAIZ: {"scale": (1.04, 1.04, 0.94)}, "ESP": hoja}
+    abre = {lider: rot(0, 38 * s, 0), sigue: rot(0, -22 * s, 0), T: rot(2, -9 * s, 0), C: rot(-2, 7 * s, 0),
+            RAIZ: {"rot": (0, -4 * s, 0)},
+            R: rot(0, 6 * s, 0), L: rot(0, 6 * s, 0), "ESP": hoja}
+    cierra = {lider: rot(0, 8 * s, 0), sigue: rot(0, 10 * s, 0), T: rot(2, -4 * s, 0), C: rot(-2, 4 * s, 0),
+              RAIZ: {"rot": (0, 3 * s, 0), "scale": (0.97, 0.97, 1.05)}, "ESP": hoja}
+    claves = []
+    for base in (0, 12):
+        claves += [(base + 1, junto, {"suelo": True}), (base + 5, abre, {"suelo": True}),
+                   (base + 9, cierra, {"suelo": True, "elevar": 0.05})]
+    return claves + [(25, junto, {"suelo": True})]
+
+
+def paso_der():
+    return _paso_lateral(+1)
+
+
+def paso_izq():
+    return _paso_lateral(-1)
 
 ESCUDO_FUERA = {"BL": br(0.75, -0.25, -0.45), "ESC": esc((0.85, -0.5, 0.0))}
 
@@ -398,6 +874,12 @@ def atacar_4():  # tajo izquierda → derecha, más fuerte
     return [(1, {}, {}), (5, ini, {}), (8, medio, {}), (10, fin, {}), (13, sigue, {}), (20, {}, {})], 5, 9, 13
 
 
+# Al volver al reposo desde un golpe con la hoja abajo y adelante, la muñeca gira por el camino corto y la punta
+# pasaba por el suelo (hasta −18 cm). Esta clave intermedia endereza la hoja antes de dejarla caer al reposo.
+VUELTA_HOJA_ALTA = {"BR": br(-0.35, -0.7, -0.55), "ESP": esp((-0.45, -0.85, 0.12), (1, 0, 0)), T: rot(10),
+                    C: rot(4), PR: rot(-10), PL: rot(8), RAIZ: loc(0, -0.05, -0.008), **ESCUDO_ATAQUE}
+
+
 def atacar_5():  # golpe final descendente
     lado = (1, 0, 0)  # hoja de canto en el golpe vertical
     claves = [
@@ -413,12 +895,40 @@ def atacar_5():  # golpe final descendente
         (16, {"BR": br(-0.3, -0.85, -0.45), "ESP": esp((-0.1, -0.95, -0.28), lado), T: rot(20),
               C: rot(8), RAIZ: {"loc": (0, -0.12, -0.015), "scale": (1.05, 1.05, 0.94)}, PR: rot(-28),
               PL: rot(22), **ESCUDO_ATAQUE}, {}),
+        (22, VUELTA_HOJA_ALTA, {}),
         (28, {}, {}),
     ]
     return claves, 7, 11, 16
 
 
 ATAQUES = [atacar_1, atacar_2, atacar_3, atacar_4, atacar_5]
+
+# Ataque en caída: fotograma en que la espada queda alzada (el motor congela aquí el clip mientras cae), en que
+# empieza a bajar (al tocar suelo el motor salta aquí) y del impacto. Ver jugador.gd (CAIDA_*).
+CAIDA_ALZADA, CAIDA_BAJA, CAIDA_IMPACTO = 8, 9, 12
+
+
+def ataque_caida():
+    """Ataque en caída tras un salto desde alto: en el aire alza la espada hacia el cielo y, al tocar el suelo,
+    asesta un mandoble vertical hacia abajo con un aterrizaje pesado.
+
+    La cabeza es enorme: la espada sube por el costado derecho (no por delante de la cara ni por encima del yelmo)
+    y baja por delante. Fotogramas: 1–8 alzar (en el aire), 8 alzada (el motor la mantiene hasta el suelo),
+    9–12 mandoble (12 = impacto), 12–18 aguanta agachado, 18–28 se levanta.
+    """
+    lado = (1, 0, 0)  # hoja de canto en el golpe vertical
+    vuelo = {PR: rot(-30), PL: rot(22)}  # piernas recogidas mientras cae
+    alza = {"BR": br(-0.8, 0.05, 0.6), "ESP": esp((-0.08, 0.25, 1.0), lado), T: rot(-14, 0, -6), C: rot(-6),
+            RAIZ: {"scale": (0.96, 0.96, 1.05)}, **vuelo, **ESCUDO_ATAQUE}
+    tope = {**alza, "BR": br(-0.78, 0.1, 0.62), "ESP": esp((-0.06, 0.3, 1.0), lado), T: rot(-16, 0, -6)}
+    baja = {"BR": br(-0.6, -0.5, 0.6), "ESP": esp((-0.05, -0.45, 0.9), lado), T: rot(4), C: rot(2),
+            PR: rot(-14), PL: rot(10), RAIZ: loc(0, -0.03, 0.02), **ESCUDO_ATAQUE}
+    golpe = {"BR": br(-0.3, -0.85, -0.45), "ESP": esp((-0.1, -0.95, -0.28), lado), T: rot(28), C: rot(12),
+             RAIZ: {"loc": (0, -0.12, -0.03), "scale": (1.14, 1.14, 0.84)}, PR: rot(-32), PL: rot(26),
+             **ESCUDO_ATAQUE}
+    aguanta = {**golpe, T: rot(24), C: rot(10), RAIZ: {"loc": (0, -0.12, -0.02), "scale": (1.08, 1.08, 0.9)}}
+    return [(1, {}, {}), (5, alza, {}), (CAIDA_ALZADA, tope, {}), (CAIDA_BAJA + 1, baja, {}),
+            (CAIDA_IMPACTO, golpe, {}), (18, aguanta, {}), (23, VUELTA_HOJA_ALTA, {}), (28, {}, {})]
 
 
 def combo():
@@ -461,6 +971,40 @@ def defender():
     tras = {**guardia, RAIZ: {"rot": (0, 0, -35), "loc": (0.0, 0.07, 0), "scale": (1.05, 1.05, 0.88)}}
     return [(1, {}, {}), (5, guardia, {}), (12, guardia, {}), (14, golpe, {}), (18, tras, {}),
             (24, tras, {}), (30, {}, {})]
+
+
+def _pose_guardia():
+    """Escudo en alto SIN recibir golpe, pensada para mezclarse en el motor con la marcha.
+
+    A diferencia de defender(), la raíz no gira: el giro lateral lo hace el torso. Así el motor puede
+    tomar el torso (brazos, escudo, espada, cabeza) de esta pose y las piernas del ciclo de caminar,
+    y el caballero avanza con el escudo en alto.
+    """
+    M = "mundo"
+    return {
+        RAIZ: {"loc": (0.0, 0.0, -0.012), "scale": (1.03, 1.03, 0.95)},
+        T: rot(6, -6, -40), C: rot(12, -4, 8),
+        PL: rot(-14, -4, 0), PR: rot(16, 6, 0),
+        "BL": br(0.12, -0.85, -0.45, M), "ESC": esc((0.12, -1, 0.05), (0, 0, 1), M),
+        "BR": br(-0.85, 0.3, -0.45, M), "ESP": esp((-0.25, -1, 0.15), (0, 0, 1), M),
+    }
+
+
+def guardia():
+    """Bucle de guardia: escudo en alto con una respiración leve."""
+    g = _pose_guardia()
+    resp = {**g, T: {"rot": (5, -6, -40), "loc": (0, 0, 0.006)}}
+    return [(1, g, {}), (13, resp, {}), (25, g, {})]
+
+
+def bloquear():
+    """Reacción al parar un golpe con el escudo: retrocede un poco, se encoge y vuelve a la guardia."""
+    M = "mundo"
+    g = _pose_guardia()
+    golpe = {**g, RAIZ: {"loc": (0.0, 0.07, -0.02), "scale": (1.07, 1.07, 0.88)},
+             T: rot(0, -10, -44), C: rot(18, -6, 8), "BL": br(0.15, -0.78, -0.5, M)}
+    tras = {**g, RAIZ: {"loc": (0.0, 0.05, -0.015), "scale": (1.04, 1.04, 0.93)}}
+    return [(1, g, {}), (3, golpe, {}), (7, tras, {}), (14, g, {})]
 
 
 def _suave(t):
@@ -525,7 +1069,7 @@ def recibir_dano():
 def caer_bocabajo():
     en_suelo = {"BR": br(-0.95, -0.3, 0, "mundo"), "ESP": esp((-0.75, -0.65, 0), (0, 0, 1), "mundo"),
                 "BL": br(0.75, 0.6, -0.25, "mundo"), "ESC": esc((0.15, 0, -1), (1, 0.6, 0), "mundo"),
-                PR: rot(0, 8), PL: rot(0, -8)}
+                "BAST": bast((-1, -0.3, 0.06), (0, 0, 1), "mundo"), PR: rot(0, 8), PL: rot(0, -8)}
     tendido = {**en_suelo, RAIZ: {"rot": (88, 0, 0), "loc": (0, -0.07, 0)}, T: rot(2), C: rot(-6, 0, -70)}
     return [
         (1, {}, {}),
@@ -545,6 +1089,81 @@ def caer_bocabajo():
     ]
 
 
+
+def disparar():
+    """Arquero: se pone de perfil (hombro izquierdo hacia el blanco), tensa a la altura del pecho y suelta.
+
+    La raíz gira para el perfil y las direcciones van en marco "mundo" (el frente original = el blanco),
+    como en defender(). El motor oculta la flecha de la mano al soltarla (fotograma 15) y lanza una de verdad.
+    """
+    M = "mundo"
+    perfil = {RAIZ: {"rot": (0, 0, -45)}, T: rot(4, 0, -25), C: rot(-4, 0, 60), PR: rot(14, 0, 0), PL: rot(-12, 0, 0),
+              "BL": br(0.1, -1, -0.25, M), "ESC": esc((0, -1, 0), (0.35, 0, 1), M)}
+    flecha = esp((0.1, -1, 0.12), (0, 0, 1), M)
+    cargar = {**perfil, "BR": br(0.2, -0.95, -0.2, M), "ESP": flecha}
+    tensar = {**perfil, "BR": br(0.25, 0.35, -0.9, M), "ESP": flecha, T: rot(2, 0, -28)}
+    soltar = {**perfil, "BR": br(-0.35, 0.6, -0.7, M), "ESP": esp((-0.3, 0.2, -0.9), (0, 1, 0), M),
+              T: rot(-2, 0, -22)}
+    return [(1, {}, {}), (6, cargar, {}), (12, tensar, {}), (14, tensar, {}), (15, soltar, {}),
+            (19, soltar, {}), (24, {}, {})]
+
+
+def lanzar():
+    """Hechicero: lanza una bola de fuego con el bastón. Recoge el bastón junto a la cadera, empuja hacia
+    delante a la altura del pecho (nada por encima del hombro: el ala del sombrero es ancha) y vuelve.
+    El motor suelta la bola de fuego en el fotograma 9, desde el cristal del bastón.
+    """
+    recoge = {T: rot(2, 0, 14), C: rot(4, 0, -8), PR: rot(10), PL: rot(-8), RAIZ: loc(0, 0, -0.01),
+              "BR": br(-0.75, 0.25, -0.62), "BAST": bast((-0.25, 0.35, 1), (0, 1, 0)),
+              "BL": br(0.6, -0.35, -0.72)}
+    lanza = {T: rot(10, 0, -12), C: rot(-6, 0, 8), PR: rot(-16), PL: rot(14), RAIZ: loc(0, 0, -0.02),
+             "BR": br(-0.25, -0.95, -0.28), "BAST": bast((-0.05, -1, 0.42), (0, 0, 1)),
+             "BL": br(0.7, 0.2, -0.68)}
+    sigue = {**lanza, T: rot(8, 0, -10), "BR": br(-0.3, -0.9, -0.35), "BAST": bast((-0.08, -1, 0.3), (0, 0, 1))}
+    return [(1, {}, {}), (6, recoge, {}), (9, lanza, {}), (14, sigue, {}), (24, {}, {})]
+
+def conjurar():
+    """Esqueleto mago: junta las manos ante el pecho y las empuja hacia delante, a la altura del hombro (nunca
+    por encima: la calavera es enorme). El motor suelta la bola de fuego en el fotograma 12, entre las manos."""
+    junta = {T: rot(-6, 0, 0), C: rot(-5), RAIZ: loc(0, 0.02, 0), PR: rot(6), PL: rot(-6),
+             "BR": br(0.3, -0.93, -0.22), "BL": br(-0.3, -0.93, -0.22)}
+    carga = {**junta, T: {"rot": (-8, 0, 0), "loc": (0, 0, 0.01)}, "BR": br(0.33, -0.91, -0.25),
+             "BL": br(-0.33, -0.91, -0.25)}
+    empuja = {T: rot(12, 0, 0), C: rot(6), RAIZ: loc(0, -0.03, 0), PR: rot(-14), PL: rot(12),
+              "BR": br(0.12, -1, -0.08), "BL": br(-0.12, -1, -0.08)}
+    return [(1, {}, {}), (6, junta, {}), (10, carga, {}), (12, empuja, {}), (17, empuja, {}), (24, {}, {})]
+
+
+def reverencia():
+    """Aldeano: saludo de respeto al caballero. Se lleva la mano derecha al corazón, inclina la cabeza (y un poco
+    el torso) y vuelve a su pose. La mano va a la altura del pecho y por delante de la ropa."""
+    mano = {"BR": br(0.3, -0.94, -0.26), R: rot(0, 0, 0), L: rot(-4)}
+    llevar = {**mano, T: rot(2), C: rot(2)}
+    inclina = {**mano, "BR": br(0.3, -0.93, -0.19), T: rot(7), C: rot(14), RAIZ: loc(0, -0.005, -0.005)}
+    sostiene = {**inclina, C: rot(15), T: rot(8)}
+    baja = {"BR": br(-0.05, -0.85, -0.52), L: rot(-2)}  # la mano baja por delante, sin rozar la ropa
+    return [(1, {}, {}), (7, llevar, {}), (14, inclina, {}), (24, sostiene, {}), (31, llevar, {}), (35, baja, {}),
+            (40, {}, {})]
+
+
+def asustarse():
+    """Aldeano: susto ante el hechicero. Da un respingo, alza los antebrazos por delante de la cara, aparta la
+    cabeza hacia un lado y la agacha (el sombrero o el pañuelo la tapan: con estos brazos cortos, las manos solo
+    llegan a la barbilla), se ladea y se recupera."""
+    M = "mundo"
+    respingo = {RAIZ: {"loc": (0, 0.02, 0.03), "scale": (0.95, 0.95, 1.06)}, T: rot(-10), C: rot(-8),
+                "BR": br(-0.6, -0.5, -0.35), "BL": br(0.6, -0.5, -0.35)}
+    cubre = {RAIZ: {"rot": (0, -6, 16), "loc": (0, 0.04, -0.01), "scale": (1.03, 1.03, 0.95)},
+             T: rot(4, 8, 14), C: rot(6, -10, 30), PR: rot(10, 0, 0), PL: rot(-8, 0, 0),
+             "BR": br(0.08, -0.94, 0.36, M), "BL": br(0.18, -0.95, 0.3, M)}
+    tiembla = {**cubre, T: rot(5, 10, 16), C: rot(6, -10, 32)}
+    return [(1, {}, {}), (4, respingo, {}), (8, cubre, {}), (13, tiembla, {}), (17, cubre, {}), (21, tiembla, {}),
+            (26, cubre, {}), (36, {}, {})]
+
+
+CLIPS_ALDEANO = ("reposo", "caminar", "correr", "recibir_dano", "caer_bocabajo", "reverencia", "asustarse")
+
+
 def _solo_claves(fn):
     return lambda: fn()[0]
 
@@ -555,6 +1174,9 @@ ANIMS = {
     "reposo": (48, True, CAM, reposo, True),
     "caminar": (24, True, (272, 14, 2.0, (-0.15, 0, 0.45)), caminar, True),
     "correr": (16, True, (272, 14, 2.0, (-0.15, 0, 0.45)), correr, True),
+    "caminar_atras": (24, True, (272, 14, 2.0, (-0.15, 0, 0.45)), caminar_atras, True),
+    "paso_der": (24, True, (270, 8, 1.5, (0, 0, 0.35)), paso_der, True),
+    "paso_izq": (24, True, (270, 8, 1.5, (0, 0, 0.35)), paso_izq, True),
     "saltar": (36, False, (235, 18, 2.3, (-0.1, 0, 0.65)), saltar, True),
     "atacar_1_estocada": (16, False, CAM, _solo_claves(atacar_1), True),
     "atacar_2_tajo_izq_der": (18, False, CAM, _solo_claves(atacar_2), True),
@@ -563,6 +1185,14 @@ ANIMS = {
     "atacar_5_golpe_final": (28, False, CAM, _solo_claves(atacar_5), True),
     "combo": (None, False, (232, 26, 2.6, (-0.1, -0.15, 0.45)), combo, False),
     "defender": (30, False, (272, 14, 2.0, (-0.1, 0, 0.45)), defender, True),
+    "guardia": (24, True, (272, 14, 2.0, (-0.1, 0, 0.45)), guardia, True),
+    "bloquear": (14, False, (272, 14, 2.0, (-0.1, 0, 0.45)), bloquear, True),
+    "disparar": (24, False, (195, 12, 1.9, (0, -0.15, 0.45)), disparar, PERSONAJE == "arquero"),
+    "conjurar": (24, False, (305, 12, 1.5, (0, -0.15, 0.45)), conjurar, PERSONAJE == "esqueleto_mago"),
+    "reverencia": (40, False, (300, 10, 1.6, (0, -0.1, 0.45)), reverencia, PERSONAJE.startswith("aldeano")),
+    "asustarse": (36, False, (300, 10, 1.6, (0, -0.1, 0.45)), asustarse, PERSONAJE.startswith("aldeano")),
+    "lanzar": (24, False, (185, 10, 2.4, (0, -0.25, 0.5)), lanzar, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
+    "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
     "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),
@@ -570,8 +1200,12 @@ ANIMS = {
 
 
 def grabar(nombre):
+    global CLIP_ACTUAL
+    CLIP_ACTUAL = nombre
+    VIENTO_BASE[:] = VIENTO.get(nombre, (0, 0, 0))
+    VIENTO_ACT[:] = VIENTO_BASE
     ULTIMO_Q.clear()
-    for o in ORDEN + [RIG_PEN, RIG_CAPA]:
+    for o in ORDEN + RIGS_ACT:
         ad = o.animation_data_create()
         ad.action = bpy.data.actions.new(f"{nombre}|{o.name}")
     claves = ANIMS[nombre][3]()
@@ -579,12 +1213,14 @@ def grabar(nombre):
         clave(f, pose, **kw)
     n, bucle = ANIMS[nombre][0], ANIMS[nombre][1]
     n = n or max(f for f, _, _ in claves)
+    if TELA_SI and "flota" in MEDIDAS:
+        flotar(n, max(f for f, _, _ in claves))
     hornear_secundario(n, bucle)
     return n
 
 
 def archivar(nombre, exportar):
-    for o in ORDEN + [RIG_PEN, RIG_CAPA]:
+    for o in ORDEN + RIGS_ACT:
         ad = o.animation_data
         act, slot = ad.action, getattr(ad, "action_slot", None)
         if exportar:
@@ -594,7 +1230,7 @@ def archivar(nombre, exportar):
             if slot is not None and hasattr(tira, "action_slot") and tira.action_slot is None:
                 tira.action_slot = slot
         ad.action = None
-    for o in [RIG_PEN, RIG_CAPA]:
+    for o in RIGS_ACT:
         for pb in o.pose.bones:
             pb.rotation_quaternion = (1, 0, 0, 0)
     aplicar({})
@@ -602,6 +1238,8 @@ def archivar(nombre, exportar):
 
 def renderizar(nombre, n, res):
     _, _, (az, el, escala, objetivo), _, _ = ANIMS[nombre]
+    az = float(os.environ.get("AZIMUT", az))  # para ver un clip desde otro lado (p. ej. AZIMUT=180: de perfil)
+    escala = float(os.environ.get("ESCALA", escala))  # zoom (menos = más cerca; los clips usan 1,5–2,6)
     cam = kit.camera(f"cam_{nombre}", az, el, target=objetivo, ortho=escala)
     carpeta = FRAMES / nombre
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -612,25 +1250,40 @@ def renderizar(nombre, n, res):
 
 
 if __name__ == "__main__":
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    a_renderizar = args[1:] if args and args[0] == "render" else []
+    a_renderizar = ARGS[1:] if ARGS and ARGS[0] == "render" else []
+    if "mago" in a_renderizar:  # vista previa con la vestimenta de hechicero (solo afecta al render)
+        a_renderizar.remove("mago")
+        for o in P[RAIZ].children_recursive:
+            if o.type == "MESH":
+                o.hide_render = not (o.name.startswith(("mago_", "baston_"))
+                                     or (o.name == "capa_tela" and "mago_capa_tela" not in bpy.data.objects))
+    elif PERSONAJE == "caballero":
+        for o in P[RAIZ].children_recursive:
+            if o.type == "MESH" and o.name.startswith(("mago_", "baston_")):
+                o.hide_render = True
     if a_renderizar:
         kit.cylinder("suelo", 1.1, 1.1, 0.04, kit.material("suelo", "#5E6857", rough=0.95),
                      segments=18, face_front=False, loc=(0, -0.2, -0.02))
         kit.setup_preview(res=320, samples=10, sun=3.8, ambient=1.0)
     for nombre, (_, _, _, _, exportar) in ANIMS.items():
+        if PERSONAJE.startswith("aldeano") and nombre not in CLIPS_ALDEANO:
+            continue  # los aldeanos no pelean: solo sus clips
+        if TELA_SI and nombre not in TELA.CLIPS:
+            continue  # la realeza (de momento) solo se pasea
         n = grabar(nombre)
         if nombre in a_renderizar:
             renderizar(nombre, n, 480 if nombre == "combo" else 320)
         archivar(nombre, exportar)
         print("OK", nombre, n)
 
+    if PERSONAJE == "mago_enemigo":
+        HECH.solo_mago(P[RAIZ])
     bpy.context.view_layer.update()
     for ob in sc.objects:
         ob.select_set(False)
     for ob in [P[RAIZ], *P[RAIZ].children_recursive]:
         ob.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT / "caballero_v3_animado.glb"), export_format="GLB",
+    bpy.ops.export_scene.gltf(filepath=str(OUT / ARCHIVO), export_format="GLB",
                               use_selection=True, export_animations=True,
                               export_animation_mode="NLA_TRACKS", export_anim_slide_to_zero=True)
     print("EXPORT OK")

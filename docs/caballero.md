@@ -1,7 +1,7 @@
 # Ficha: el caballero (protagonista)
 
 - Scripts: `arte/personajes/caballero/` (`caballero_v3.py`, `animaciones_v3.py`, `comprobar_choques.py`)
-- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 13 clips)
+- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 20 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
 - Vistas previas: `arte/previews/caballero/`
 - Referencias de Álvaro: `referencias/ref_*.png`
 
@@ -28,7 +28,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `mano_R` | espada (hoja con acanaladura, guarda, pomo) |
 | `mano_L` | escudo (borde, campo, estrella) |
 
-2.958 triángulos.
+4.904 triángulos desde el suavizado de diciembre de 2026 (antes, 2.958; ver `docs/biblia_arte.md`).
 
 ## Clips (24 fps, en el sitio)
 
@@ -42,11 +42,17 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `atacar_2_tajo_izq_der` | 18 | no | combo, golpe 2 |
 | `atacar_3_tajo_der_izq` | 18 | no | combo, golpe 3 |
 | `atacar_4_tajo_izq_der` | 20 | no | combo, golpe 4 (más fuerte) |
-| `atacar_5_golpe_final` | 28 | no | combo, golpe 5 (descendente, hoja rozando el suelo) |
-| `defender` | 30 | no | bloqueo lateral; guardia estable 5–24; acaba en pose de contraataque |
+| `atacar_5_golpe_final` | 28 | no | combo, golpe 5 (descendente, hoja rozando el suelo; desde dic. 2026 la vuelta al reposo endereza la hoja: antes la punta se hundía 18 cm en el suelo) |
+| `defender` | 30 | no | bloqueo lateral completo (v3.1). **Ya no se usa en el juego**: lo sustituyen `guardia` + `bloquear` |
+| `guardia` | 24 | sí | escudo en alto sin golpe; la raíz no gira (gira el torso) para que el motor mezcle el torso con la marcha |
+| `bloquear` | 14 | no | reacción al parar un golpe; empieza y acaba en la pose de `guardia` |
+| `caminar_atras` | 24 | sí | marcha atrás con enemigo fijado: zancada corta, peso atrás |
+| `paso_der` / `paso_izq` | 24 | sí | paso lateral en chassé (dos por ciclo) con enemigo fijado; holgura escudo–yelmo ≥ 4,1 cm |
 | `rodar` | 22 | no | voltereta adelante, rueda sobre el suelo |
 | `recibir_dano` | 18 | no | |
 | `caer_bocabajo` | 40 | no | tendido desde el fotograma 29 |
+| `lanzar` | 24 | no | hechicero: recoge el bastón y lo empuja al frente a la altura del pecho; la bola sale en el 9 |
+| `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
 
 ### Combo de 5 ataques
 
@@ -66,11 +72,18 @@ fin de la ventana, saltar al siguiente clip en su fotograma de preparación, con
 - v1: primer modelo por código (yelmo octogonal, espada recta hacia arriba).
 - v2: yelmo redondo con visera en pico, cabeza mayor, armas exageradas, paleta oscura. 8 animaciones.
 - v3: armas aún mayores, reposo nuevo, capa y penacho flexibles, combo de 5, voltereta.
+- v3.1 (diciembre 2026, «la pluma sigue pareciendo de plástico»): muelles de la pluma y la capa unas dos veces más
+  blandos y con menos amortiguación. Como los clips van en el sitio, cada clip de desplazamiento sopla un **viento
+  relativo** hacia atrás, con dos rachas por ciclo (`VIENTO` en `animaciones_v3.py`: correr 4,5 m/s², andar 2,2): al
+  correr, la capa y la pluma se van hacia atrás. Ni la pluma ni la capa atraviesan el suelo en la voltereta.
+  Vista: `arte/previews/caballero/tela_blanda_hoja.png`.
 - v3.1: defensa lateral; todos los cruces escudo/espada con la cabeza corregidos (holguras ≥ 0).
 
 ## Pendiente
 
 - Rodillas y codos (el paso se lee poco de frente: piernas cortas y tapadas por cabeza y escudo).
-- Capa y penacho repiten lo horneado; si en el juego hace falta que reaccionen al movimiento real, simularlos en el motor.
-- Ampliar `comprobar_choques.py` a otros pares (escudo–cuerpo, hoja–escudo).
+- Capa y penacho repiten lo horneado; si en el juego hace falta que reaccionen al movimiento real (giros, frenazos),
+  simularlos en el motor (Godot 4.7 tiene `SpringBoneSimulator3D`).
+- Ampliar `comprobar_choques.py` a otros pares (escudo–cuerpo, hoja–escudo). Ya mide hoja–suelo: todo ≥ 0 salvo
+  `caer_bocabajo` (−7,9 cm en el fotograma 7, la punta se hunde al desplomarse).
 - Emblema del escudo propio del mundo del juego.

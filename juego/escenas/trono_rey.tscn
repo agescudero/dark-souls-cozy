@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/trono/trono_rey_v1.glb" id="1_mod"]
+
+[sub_resource type="BoxShape3D" id="asiento"]
+size = Vector3(0.86, 0.36, 0.86)
+
+[sub_resource type="BoxShape3D" id="respaldo"]
+size = Vector3(0.92, 1.6, 0.14)
+
+[node name="TronoRey" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Asiento" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.03)
+shape = SubResource("asiento")
+
+[node name="Respaldo" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.42)
+shape = SubResource("respaldo")
+
+[node name="Modelo" parent="." instance=ExtResource("1_mod")]

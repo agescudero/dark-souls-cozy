@@ -1,0 +1,991 @@
+class_name Jugador
+extends Personaje
+## El protagonista: movimiento, salto, voltereta, combo de 5 ataques, guardia, parry, defensa perfecta,
+## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
+## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo) y AparienciaJugador (aspecto).
+##
+## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
+## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
+## aquí y no dependen de lo que esté pintando el AnimationTree (ver animador.gd).
+
+signal vida_cambiada(vida: int, maxima: int)
+signal murio
+signal mana_cambiado(mana: int, maxima: int)  ## maxima = 0: sin túnica (la barra se oculta)
+signal equipo_cambiado
+signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la barra)
+signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
+
+## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
+enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION }
+
+## Combo: clip, preparación, impacto, fin de ventana, duración (fotogramas), avance (m), fuerza del golpe.
+const COMBO := [
+	[&"atacar_1_estocada", 4, 7, 10, 16, 0.30, 1.0],
+	[&"atacar_2_tajo_izq_der", 5, 9, 12, 18, 0.22, 1.0],
+	[&"atacar_3_tajo_der_izq", 4, 8, 11, 18, 0.22, 1.0],
+	[&"atacar_4_tajo_izq_der", 5, 9, 13, 20, 0.30, 1.4],
+	[&"atacar_5_golpe_final", 7, 11, 16, 28, 0.40, 2.0],
+]
+const CLIPS_ACCION: Array[StringName] = [
+	&"saltar", &"rodar", &"atacar_1_estocada", &"atacar_2_tajo_izq_der", &"atacar_3_tajo_der_izq",
+	&"atacar_4_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
+	&"lanzar", &"ataque_caida",
+]
+## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
+const LANZAR_SUELTA := 9.0
+const LANZAR_FIN := 24.0
+## Ataque en caída (clip «ataque_caida», ver animaciones_v3.py): la espada queda alzada en el fotograma 8 (el clip
+## se congela ahí mientras cae), al tocar suelo salta al 9 y el impacto es en el 12; dura 28.
+const CAIDA_ALZADA := 8.0
+const CAIDA_BAJA := 9.0
+const CAIDA_IMPACTO := 12.0
+const CAIDA_FIN := 28.0
+const CAIDA_DANO := 2
+const CAIDA_RADIO := 1.0  ## en personajes (ver Medidas): la onda alcanza a quien esté pegado al caballero
+const ALTURA_PERSONAJE := 0.95  ## m (sin penacho): altura mínima sobre el suelo para el ataque en caída
+const RADIO_ESPADA := 0.6  ## m de la esfera de golpe de la espada, centrada ALCANCE_ESPADA por delante
+const ALCANCE_ESPADA := 0.65
+## Tendido bocabajo: último fotograma de «caer_bocabajo» (el clip dura 40).
+const FOTOGRAMA_TENDIDO := 39.0
+
+@export_group("Movimiento")
+## Velocidades de andar y correr: salen de Equipo.VELOCIDAD_BASE y del equipo puesto (_aplicar_velocidad()).
+var vel_caminar := Equipo.VELOCIDAD_BASE * Equipo.PROPORCION_CAMINAR
+var vel_correr := Equipo.VELOCIDAD_BASE
+@export var factor_guardia := 0.5  ## con el escudo en alto se avanza a la mitad
+@export var acel_suelo := 28.0
+@export var frenada_suelo := 36.0
+@export var acel_aire := 14.0
+@export var giro := 16.0  ## rapidez con que el cuerpo se orienta (suavizado exponencial)
+
+@export_group("Salto")
+@export var altura_salto := 1.0  ## m; las plataformas suben de 0,45 a 0,55 m
+@export var grav_subida := 24.0
+@export var grav_bajada := 40.0  ## caer más rápido que subir quita sensación de globo
+@export var corte_salto := 0.45  ## al soltar el botón pronto, la subida se recorta (salto variable)
+@export var coyote := 0.12  ## s de gracia para saltar justo después de salir de un borde
+@export var buffer_entrada := 0.15  ## s que se recuerda una pulsación hecha un poco antes de tiempo
+@export var vel_caida_max := 22.0
+
+@export_group("Voltereta")
+@export var dist_rodar := 2.5
+@export var t_rodar_mov := 0.6  ## s de desplazamiento; el clip dura 0,92 s pero se puede cancelar antes
+@export var t_rodar_cancelar := 0.66
+
+@export_group("Combate")
+@export var vida_maxima := 3  ## sin coraza; la coraza suma un rombo (ver vida_max())
+@export var t_mana := 3.0  ## s para recuperar un punto de maná (solo con la túnica puesta)
+@export var t_aturdido := 0.45  ## s sin control tras recibir un golpe
+@export var t_invulnerable_herido := 0.9  ## s de gracia tras un golpe (no encadenar daños)
+@export var angulo_bloqueo := 80.0  ## grados a cada lado del frente que cubre el escudo
+@export var ventana_parry := 0.3  ## s que dura el intento de parry (atacar con la guardia alzada)
+@export var enfriamiento_parry := 2.0  ## s sin parry tras atacar fuera de tiempo (que no se pueda machacar el botón)
+@export var ventana_perfecta := 0.2  ## s tras alzar el escudo en que un bloqueo es defensa perfecta
+@export var alcance_fijar := 9.0  ## m a los que se puede fijar un enemigo
+
+@export_group("Cámara y efectos")
+@export var camara: CamaraIso
+
+var estado := Estado.LIBRE
+var guardia_alta := false  ## escudo en alto ahora mismo (lo consulta quien golpea)
+
+var _t_coyote := 0.0
+var _t_buffer_salto := 0.0
+var _t_buffer_ataque := 0.0
+var _t_buffer_rodar := 0.0
+var _saltando := false  ## subiendo por un salto con el botón aún pulsado
+var _t_aire := 0.0
+var _salto_propio := false  ## está en el aire por un salto suyo (no por caer de un borde): habilita el ataque en caída
+var _caida_en_suelo := false  ## el ataque en caída ya ha tocado suelo (mandoble en curso)
+var _onda_hecha := false
+var _aterrizado_en := -1.0  ## t del clip saltar en que se aterrizó (-1 = no)
+var _t_suelo := 0.0
+var _dir_rodar := Vector3.FORWARD
+var _golpe := 0
+var _encadenar := false
+var _golpeados: Array[Node] = []
+var _espadazo_sonado := false
+var _rebotado := false  ## el golpe en curso dio contra un escudo: no se encadena y se retrocede
+var _invulnerable_rodar := false
+var _t_gracia := 0.0  ## invulnerabilidad tras un golpe o al reaparecer
+var _t_parry := 0.0  ## > 0: intento de parry en curso
+var _t_sin_parry := 0.0  ## > 0: parry desactivado por haber atacado fuera de tiempo
+var _contraataque := false  ## el ataque en curso es la respuesta a un parry: un solo tajo, no encadena
+var _t_sin_entrada := 0.0  ## > 0: se ignoran los botones (p. ej. el que cerró el menú de pausa)
+var _t_desde_guardia := 99.0  ## s desde que se alzó el escudo
+## Enemigo fijado (lo leen la cámara, la bola de fuego y el piloto). Lo gestiona el componente Fijador.
+var fijado: Enemigo:
+	get: return fijador.objetivo if fijador else null
+	set(v): fijador.objetivo = v
+var fijador: Fijador
+var interaccion: Interaccion
+var apariencia: AparienciaJugador
+var equipo: Equipo = Equipo.new()
+## Reserva de maná. Empieza llena; solo se ve, se gasta y se recupera con una pieza que dé maná (la túnica).
+## Quitarse la túnica no la vacía ni la rellena: así cambiar de ropa no sirve para recargar.
+var mana := Equipo.MANA_INICIAL
+var _t_recarga := 0.0
+var _lanzado := false
+var _levantando := false
+var _ritmo_levantarse := 0.8
+var _destino_guion := Vector3.INF  ## a dónde anda solo durante un guion (INF = a ninguna parte)
+
+@onready var punto_seguro: Vector3 = global_position
+
+
+func _ready() -> void:
+	add_to_group(&"jugador")
+	collision_layer = Capas.JUGADOR
+	mirada = PI
+	vida = vida_max()
+	modelo.rotation.y = mirada
+	anim = Animador.new(modelo, CLIPS_ACCION, vel_caminar, vel_correr, true, true)
+	_aplicar_velocidad()
+	apariencia = AparienciaJugador.new(self, modelo)
+	apariencia.aplicar(equipo)
+	fijador = Fijador.new(self, alcance_fijar)
+	interaccion = Interaccion.new(self)
+	vida_cambiada.emit.call_deferred(vida, vida_max())
+	mana_cambiado.emit.call_deferred(mana, _mana_max())
+
+
+func _physics_process(delta: float) -> void:
+	var dir := _direccion_entrada()
+	_leer_botones(delta)
+	t_estado += delta
+	_t_gracia -= delta
+	if _t_parry > 0.0 and _t_parry - delta <= 0.0:
+		_t_sin_parry = enfriamiento_parry  # la ventana se cerró sin golpe que parar: parry fallido
+	_t_parry -= delta
+	_t_sin_parry -= delta
+	_t_desde_guardia += delta
+	_recargar_mana(delta)
+	fijador.actualizar(esta_vivo())
+	interaccion.actualizar(estado == Estado.LIBRE and is_on_floor())
+
+	match estado:
+		Estado.LIBRE: _estado_libre(delta, dir)
+		Estado.RODAR: _estado_rodar(delta, dir)
+		Estado.ATAQUE: _estado_ataque(delta, dir)
+		Estado.BLOQUEO: _estado_bloqueo(delta, dir)
+		Estado.HERIDO: _estado_herido(delta)
+		Estado.LANZAR: _estado_lanzar(delta, dir)
+		Estado.CAIDA: _estado_caida(delta, dir)
+		Estado.GUION: _estado_guion(delta)
+		Estado.MUERTO, Estado.BLOQUEADO: _frenar(delta, frenada_suelo)
+
+	_aplicar_gravedad(delta)
+	var estaba_en_suelo := is_on_floor()
+	move_and_slide()
+	_tras_mover(estaba_en_suelo, delta)
+	anim.guardia_obj = 1.0 if guardia_alta else 0.0
+	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
+	_girar_modelo(delta, giro)
+
+
+# --- Entrada --------------------------------------------------------------------
+
+## Convierte el stick (espacio de pantalla) en una dirección sobre el suelo relativa a la cámara.
+func _direccion_entrada() -> Vector3:
+	if Controles.forzado:
+		return Controles.movimiento_forzado
+	var v := Controles.movimiento()
+	if v == Vector2.ZERO:
+		return Vector3.ZERO
+	var base := camara.global_basis if camara else Basis.IDENTITY
+	var derecha := Vector3(base.x.x, 0.0, base.x.z).normalized()
+	var adelante := Vector3(-base.z.x, 0.0, -base.z.z).normalized()
+	return derecha * v.x - adelante * v.y  # conserva la magnitud analógica
+
+
+func _leer_botones(delta: float) -> void:
+	if _t_sin_entrada > 0.0:
+		_t_sin_entrada -= delta
+		_t_buffer_salto = 0.0
+		_t_buffer_ataque = 0.0
+		_t_buffer_rodar = 0.0
+		return
+	_t_buffer_salto = buffer_entrada if Input.is_action_just_pressed(&"saltar") else _t_buffer_salto - delta
+	_t_buffer_ataque = buffer_entrada * 2.0 if Input.is_action_just_pressed(&"atacar") else _t_buffer_ataque - delta
+	_t_buffer_rodar = buffer_entrada if Input.is_action_just_pressed(&"rodar") else _t_buffer_rodar - delta
+	if Input.is_action_just_pressed(&"defender"):
+		_t_desde_guardia = 0.0
+
+
+# --- Estados --------------------------------------------------------------------
+
+func _estado_libre(delta: float, dir: Vector3) -> void:
+	# La guardia no es un estado aparte: es un modificador del movimiento libre. Con el botón
+	# pulsado se levanta el escudo (capa de animación) y se avanza a la mitad de velocidad. Es lo único que
+	# frena: con enemigo fijado, de lado o hacia atrás se va igual de rápido que de frente.
+	# Sin escudo no hay guardia (ni bloqueo, ni parry, ni defensa perfecta).
+	guardia_alta = Input.is_action_pressed(&"defender") and is_on_floor() and equipo.defensa == Equipo.ESCUDO
+	# En el aire, el equipo no frena (decisión de diseño): los saltos miden lo mismo con cualquier equipo.
+	var vel_max := vel_correr if is_on_floor() else Equipo.VELOCIDAD_BASE
+	var vel_obj := dir * vel_max * (factor_guardia if guardia_alta else 1.0)
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	var acel := acel_aire
+	if is_on_floor():
+		acel = acel_suelo if vel_obj.length() >= hv.length() else frenada_suelo
+	hv = hv.move_toward(vel_obj, acel * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if fijado:
+		_mirar_fijado()  # siempre de cara al fijado: el paso lateral y la marcha atrás ponen las piernas
+	elif dir.length() > 0.1:
+		orientar(dir)
+
+	var en_suelo := is_on_floor() or _t_coyote > 0.0
+	if _t_buffer_salto > 0.0 and en_suelo:
+		_saltar()
+	elif not is_on_floor() and _t_buffer_ataque > 0.0 and puede_atacar_en_caida():
+		_empezar_caida()
+	elif is_on_floor() and _t_buffer_rodar > 0.0:
+		_empezar_rodar(dir)
+	elif is_on_floor() and _t_buffer_ataque > 0.0 and guardia_alta:
+		_intentar_parry()
+	elif is_on_floor() and _t_buffer_ataque > 0.0:
+		match equipo.arma:
+			Equipo.ESPADA: _empezar_ataque(0, dir)
+			Equipo.BASTON: _empezar_lanzar(dir)
+			_: _t_buffer_ataque = 0.0  # sin arma, atacar no hace nada
+	elif anim.accion == &"saltar" and _aterrizado_en >= 0.0:
+		# Aterrizaje: si el jugador ya se mueve (o sube el escudo), vuelve enseguida a la locomoción.
+		var tras := anim.t_anim - _aterrizado_en
+		if ((dir.length() > 0.1 or guardia_alta) and tras > 0.08) or anim.t_anim >= 35.0 / FPS:
+			anim.soltar(0.18)
+
+
+## Con el escudo alzado, atacar NUNCA ataca: abre la ventana de parry (ver recibir_golpe). Si se vuelve a
+## pulsar con la ventana abierta o con el parry desactivado (machacar el botón), o si la ventana se cierra sin
+## golpe que parar, el parry queda desactivado «enfriamiento_parry» segundos: el siguiente golpe solo se bloquea.
+func _intentar_parry() -> void:
+	_t_buffer_ataque = 0.0
+	if _t_parry > 0.0 or _t_sin_parry > 0.0:
+		_t_parry = 0.0
+		_t_sin_parry = enfriamiento_parry
+	else:
+		_t_parry = ventana_parry
+
+
+func _cambiar(nuevo: Estado) -> void:
+	estado = nuevo
+	t_estado = 0.0
+	if nuevo != Estado.LIBRE and nuevo != Estado.BLOQUEO:
+		guardia_alta = false
+
+
+func _saltar() -> void:
+	_cambiar(Estado.LIBRE)
+	guardia_alta = false
+	velocity.y = sqrt(2.0 * grav_subida * altura_salto)
+	_salto_propio = true
+	# Al despegar, la velocidad horizontal pasa de la del equipo a la base (en la misma proporción: si iba
+	# a media carrera, salta a media carrera). Así el salto mide lo mismo con coraza que con túnica.
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	hv *= maxf(1.0, Equipo.VELOCIDAD_BASE / vel_correr)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	_saltando = true
+	_t_coyote = 0.0
+	_t_buffer_salto = 0.0
+	_aterrizado_en = -1.0
+	anim.poner(&"saltar", 7.0, 0.06)  # el clip despega en el fotograma 9: se entra justo antes
+
+
+func _empezar_rodar(dir: Vector3) -> void:
+	_cambiar(Estado.RODAR)
+	_t_buffer_rodar = 0.0
+	_dir_rodar = dir.normalized() if dir.length() > 0.2 else _frente()
+	orientar(_dir_rodar)
+	anim.poner(&"rodar", 0.0, 0.06)
+
+
+func _estado_rodar(delta: float, dir: Vector3) -> void:
+	# Perfil de velocidad: arranque fuerte que decae (v = v0·(1 − k²)); el área bajo la curva es dist_rodar.
+	var k := t_estado / t_rodar_mov
+	if dir.length() > 0.2:  # un poco de guiado durante la voltereta
+		_dir_rodar = _dir_rodar.slerp(dir.normalized(), clampf(2.5 * delta, 0.0, 1.0)).normalized()
+		orientar(_dir_rodar)
+	if k < 1.0:
+		var v0 := dist_rodar / (t_rodar_mov * 2.0 / 3.0)
+		var v := _dir_rodar * v0 * (1.0 - k * k)
+		velocity.x = v.x
+		velocity.z = v.z
+	else:
+		var hv := Vector3(velocity.x, 0.0, velocity.z).move_toward(dir * vel_correr, acel_suelo * delta)
+		velocity.x = hv.x
+		velocity.z = hv.z
+	_invulnerable_rodar = t_estado > 0.03 and t_estado < 0.5
+
+	var puede_cancelar := t_estado >= t_rodar_cancelar
+	if puede_cancelar and is_on_floor() and _t_buffer_salto > 0.0:
+		_fin_rodar(); _saltar()
+	elif puede_cancelar and is_on_floor() and _t_buffer_ataque > 0.0:
+		_fin_rodar(); _empezar_ataque(0, dir)
+	elif puede_cancelar and is_on_floor() and _t_buffer_rodar > 0.0:
+		_fin_rodar(); _empezar_rodar(dir)
+	elif (puede_cancelar and (dir.length() > 0.2 or Input.is_action_pressed(&"defender"))) \
+			or t_estado >= 22.0 / FPS:
+		_fin_rodar()
+		anim.soltar(0.2)
+
+
+func _fin_rodar() -> void:
+	_invulnerable_rodar = false
+	_cambiar(Estado.LIBRE)
+
+
+func _empezar_ataque(i: int, dir: Vector3) -> void:
+	_cambiar(Estado.ATAQUE)
+	_golpe = i
+	_rebotado = false
+	_encadenar = false
+	_contraataque = false
+	_t_buffer_ataque = 0.0
+	_golpeados.clear()
+	var desde := 0.0 if i == 0 else float(COMBO[i][1])
+	t_estado = desde / FPS
+	if fijado:
+		_mirar_fijado()
+	elif dir.length() > 0.1:  # apuntar el golpe hacia donde se empuja el stick
+		orientar(dir)
+	anim.poner(COMBO[i][0], desde, 0.08 if i == 0 else 0.1)
+	_espadazo_sonado = false
+
+
+func _estado_ataque(delta: float, dir: Vector3) -> void:
+	var g: Array = COMBO[_golpe]
+	var prep: float = g[1]
+	var impacto: float = g[2]
+	var ventana: float = g[3]
+	var duracion: float = g[4]
+	var f := t_estado * FPS
+
+	# Pequeño paso adelante entre la preparación y el impacto: da peso al golpe.
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if _rebotado:
+		hv = _empuje  # rebote contra un escudo
+		_empuje = _empuje.move_toward(Vector3.ZERO, 9.0 * delta)
+	elif f >= prep and f < impacto:
+		var v: float = g[5] / ((impacto - prep) / FPS)
+		hv = hv.move_toward(_frente() * v, 60.0 * delta)
+	else:
+		hv = hv.move_toward(Vector3.ZERO, frenada_suelo * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if f < prep and fijado:
+		_mirar_fijado()
+	elif f < prep and dir.length() > 0.1:  # corregir la puntería durante la preparación
+		girar_hacia(dir, 10.0, delta)
+
+	if not _espadazo_sonado and f >= impacto - 2.0:
+		_espadazo_sonado = true
+		Sonidos.reproducir(&"espadazo", global_position)
+	if f >= impacto - 1.0 and f <= impacto + 2.0:
+		_golpear(_golpe_espada(g[6]))
+
+	if _t_buffer_ataque > 0.0 and f >= prep and _golpe < COMBO.size() - 1 and not _contraataque:
+		_encadenar = true
+	if _encadenar and not _rebotado and f >= impacto + 1.0 and f <= ventana + 2.0:
+		_empezar_ataque(_golpe + 1, dir)
+	elif f > impacto and is_on_floor() and _t_buffer_rodar > 0.0:
+		_empezar_rodar(dir)
+	elif f > ventana and is_on_floor() and _t_buffer_salto > 0.0:
+		_saltar()
+	elif (f > ventana + 2.0 and (dir.length() > 0.2 or Input.is_action_pressed(&"defender"))) \
+			or f >= duracion:
+		_cambiar(Estado.LIBRE)
+		anim.soltar(0.2)
+
+
+## Golpe de espada: una esfera delante del caballero. Cada objetivo recibe un solo golpe por ataque
+## (_golpeados). alto: altura del centro de la esfera (el mandoble del ataque en caída acaba más abajo).
+func _golpear(golpe: Golpe, alto := 0.4) -> void:
+	var centro := global_position + frente_visual() * ALCANCE_ESPADA + Vector3.UP * alto
+	_aplicar_golpe(golpe, Golpe.golpeables_en(get_world_3d(), centro, RADIO_ESPADA))
+
+
+## Entrega el golpe a cada objetivo aún no golpeado y reacciona: rebote si un escudo lo para, parada de
+## impacto y sacudida si acierta. Devuelve si ha acertado a algo.
+func _aplicar_golpe(golpe: Golpe, objetivos: Array[Node]) -> bool:
+	var acierto := false
+	for c in objetivos:
+		if c in _golpeados:
+			continue
+		_golpeados.append(c)
+		var res: StringName = c.recibir_golpe(golpe)
+		if res == Golpe.HERIDO and not c is Enemigo:
+			Sonidos.reproducir(&"impacto", (c as Node3D).global_position, -6.0)  # vasijas y cajas
+		if res == Golpe.BLOQUEADO:
+			_rebotar(c as Node3D)
+		elif res != Golpe.ESQUIVADO:
+			acierto = true
+	if acierto:
+		Efectos.parada(get_tree(), 0.05 + 0.02 * golpe.fuerza)
+		Efectos.sacudir(get_tree(), 0.06 * golpe.fuerza)
+	return acierto
+
+
+## Golpe de espada del caballero (del combo o del ataque en caída), con su origen en él.
+func _golpe_espada(fuerza: float, dano := 1) -> Golpe:
+	var g := Golpe.new(global_position, fuerza, dano)
+	g.cuerpo_a_cuerpo = true
+	g.atacante = self
+	return g
+
+
+
+# --- Ataque en caída --------------------------------------------------------------
+
+## Solo tras un salto propio (caer por un borde no vale), con un arma cuerpo a cuerpo y desde al menos la altura
+## del personaje sobre el suelo que tiene debajo.
+func puede_atacar_en_caida() -> bool:
+	return _salto_propio and equipo.arma_es_mele() and altura_sobre_suelo() >= ALTURA_PERSONAJE
+
+
+## Metros entre los pies y el suelo (escenario o destructibles) que hay justo debajo; INF sobre el vacío.
+func altura_sobre_suelo() -> float:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.05,
+			global_position + Vector3.DOWN * 30.0, Capas.SUELO)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	return INF if r.is_empty() else global_position.y - (r["position"] as Vector3).y
+
+
+func _empezar_caida() -> void:
+	_cambiar(Estado.CAIDA)
+	_t_buffer_ataque = 0.0
+	_salto_propio = false
+	_caida_en_suelo = false
+	_onda_hecha = false
+	_rebotado = false
+	_espadazo_sonado = false
+	_golpeados.clear()
+	velocity.y = minf(velocity.y, 1.0)  # corta la subida: se lanza hacia abajo
+	if fijado:
+		_mirar_fijado()
+	anim.poner(&"ataque_caida", 0.0, 0.08)
+
+
+## En el aire: alza la espada y la mantiene (clip congelado en CAIDA_ALZADA) sin control horizontal; al tocar
+## suelo, mandoble: CAIDA_DANO a lo que haya delante. Después queda agachado: es su momento vulnerable.
+func _estado_caida(delta: float, dir: Vector3) -> void:
+	var f := anim.fotograma()
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if not _caida_en_suelo:
+		if fijado:
+			_mirar_fijado()
+		elif dir.length() > 0.1:  # se puede corregir hacia dónde mira, no hacia dónde va
+			girar_hacia(dir, 6.0, delta)
+		hv = hv.move_toward(Vector3.ZERO, 2.0 * delta)
+		velocity.x = hv.x
+		velocity.z = hv.z
+		if f >= CAIDA_ALZADA:
+			anim.ritmo_accion = 0.0  # espada alzada hasta tocar suelo
+		if is_on_floor():
+			_caida_en_suelo = true
+			anim.buscar(maxf(f, CAIDA_BAJA))
+		return
+	hv = hv.move_toward(Vector3.ZERO, frenada_suelo * 2.0 * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if not _espadazo_sonado and f >= CAIDA_IMPACTO - 2.0:
+		_espadazo_sonado = true
+		Sonidos.reproducir(&"espadazo", global_position)
+	if f >= CAIDA_IMPACTO - 0.5 and f <= CAIDA_IMPACTO + 2.0:
+		if not _onda_hecha:
+			_onda_hecha = true
+			_onda_caida()
+		_golpear(_golpe_caida(), 0.3)  # el mandoble, delante (llega más lejos que la onda)
+	if f > CAIDA_IMPACTO + 4.0 and _t_buffer_rodar > 0.0:
+		_empezar_rodar(dir)
+	elif f >= CAIDA_FIN or (f > 20.0 and dir.length() > 0.2):
+		_cambiar(Estado.LIBRE)
+		anim.soltar(0.2)
+
+
+## Onda del ataque en caída: CAIDA_DANO, imbloqueable, a todo lo que esté en radio CAIDA_RADIO alrededor del
+## caballero (también detrás). Cada enemigo recibe un solo golpe aunque también le alcance el mandoble.
+func _onda_caida() -> void:
+	var objetivos := Golpe.golpeables_en(get_world_3d(), global_position + Vector3.UP * 0.4, Medidas.radio(CAIDA_RADIO))
+	_aplicar_golpe(_golpe_caida(), objetivos)
+	Efectos.onda(get_parent(), global_position, Medidas.radio(CAIDA_RADIO))
+	Efectos.sacudir(get_tree(), 0.14)
+
+
+func _golpe_caida() -> Golpe:
+	var g := _golpe_espada(Golpe.ROMPE_DE_UNA + 0.5, CAIDA_DANO)
+	g.imbloqueable = true
+	return g
+
+
+## El golpe ha dado contra un escudo: chispas, retroceso de 0,4 m, el brazo se frena y el combo se corta.
+## Es la brecha que espera el esqueleto para contraatacar (ver en_recuperacion()).
+func _rebotar(contra: Node3D) -> void:
+	if _rebotado:
+		return
+	_rebotado = true
+	_encadenar = false
+	var atras := (global_position - contra.global_position) * Vector3(1, 0, 1)
+	_empuje = atras.normalized() * sqrt(2.0 * 9.0 * 0.4)
+	anim.ritmo_accion = 0.6
+	Efectos.parada(get_tree(), 0.07)
+	Efectos.sacudir(get_tree(), 0.05)
+
+
+## La brecha que buscan los enemigos: acaba de atacar (tras el impacto), rebotar, rodar o recibir un golpe.
+func en_recuperacion() -> bool:
+	match estado:
+		Estado.ATAQUE:
+			return _rebotado or t_estado * FPS > float(COMBO[_golpe][2]) + 1.0
+		Estado.RODAR:
+			return t_estado > 0.5
+		Estado.HERIDO:
+			return true
+		Estado.LANZAR:
+			return t_estado * FPS > LANZAR_SUELTA
+		Estado.CAIDA:
+			return _caida_en_suelo and anim.fotograma() > CAIDA_IMPACTO + 1.0
+	return false
+
+
+func esta_vivo() -> bool:
+	return estado != Estado.MUERTO and estado != Estado.BLOQUEADO
+
+# --- Recibir golpes ---------------------------------------------------------------
+
+## Contrato «golpeable» (ver Golpe). Devuelve ESQUIVADO, BLOQUEADO, PARRY o HERIDO.
+## Solo los golpes cuerpo a cuerpo con atacante se pueden devolver con parry o defensa perfecta (las flechas
+## solo se bloquean).
+func recibir_golpe(golpe: Golpe) -> StringName:
+	if not esta_vivo() or _invulnerable_rodar or _t_gracia > 0.0:
+		return Golpe.ESQUIVADO
+	var hacia := direccion_hacia(golpe.origen)
+	var cubierto := guardia_alta and cubre(golpe.origen, angulo_bloqueo) and not golpe.imbloqueable
+	var enemigo := golpe.atacante as Enemigo
+	if cubierto and golpe.cuerpo_a_cuerpo and enemigo:
+		if _t_parry > 0.0:
+			# Sin espada no hay contraataque: el parry se queda en desviar y aturdir.
+			if equipo.arma == Equipo.ESPADA:
+				_parry(enemigo, hacia)
+			else:
+				_defensa_perfecta(enemigo, hacia)
+			return Golpe.PARRY
+		if _t_desde_guardia <= ventana_perfecta:
+			_defensa_perfecta(enemigo, hacia)
+			return Golpe.PARRY
+	if cubierto:
+		_bloquear(hacia, golpe.fuerza)
+		Sonidos.reproducir(&"bloqueo_espada" if golpe.cuerpo_a_cuerpo else &"bloqueo_flecha", global_position)
+		return Golpe.BLOQUEADO
+	vida = maxi(vida - golpe.dano, 0)
+	vida_cambiada.emit(vida, vida_max())
+	Sonidos.reproducir(&"impacto" if golpe.cuerpo_a_cuerpo else &"flecha_impacta", global_position)
+	empujar_a(-hacia * (2.6 + golpe.fuerza))
+	_t_gracia = t_invulnerable_herido
+	_invulnerable_rodar = false
+	Efectos.destello(modelo, Color(1.0, 0.35, 0.3, 0.7))
+	Efectos.parada(get_tree(), 0.08)
+	Efectos.sacudir(get_tree(), 0.12)
+	if vida <= 0:
+		_morir()
+	else:
+		_cambiar(Estado.HERIDO)
+		orientar(hacia)  # se encara con quien le ha dado
+		anim.poner(&"recibir_dano", 0.0, 0.05)
+	return Golpe.HERIDO
+
+
+## El escudo para el golpe: SOLO aquí se reproduce la animación de impacto en el escudo.
+func _bloquear(hacia: Vector3, fuerza: float) -> void:
+	_cambiar(Estado.BLOQUEO)
+	guardia_alta = true
+	empujar_a(-hacia * (1.4 + 0.4 * fuerza))
+	anim.poner(&"bloquear", 0.0, 0.04)
+	Efectos.chispas(get_parent(), global_position + hacia * 0.35 + Vector3.UP * 0.4)
+	Efectos.parada(get_tree(), 0.06)
+	Efectos.sacudir(get_tree(), 0.05)
+
+
+## Parry: el escudo desvía la espada y el caballero contraataca al instante con un tajo
+## (doble daño, el enemigo retrocede 2 m). Se reproduce el golpe 4 del combo desde su preparación.
+func _parry(enemigo: Enemigo, hacia: Vector3) -> void:
+	_t_parry = 0.0
+	orientar(hacia)
+	_empezar_ataque(3, Vector3.ZERO)
+	_contraataque = true  # un solo tajo: machacar atacar no sigue el combo
+	_golpeados.append(enemigo)  # el daño ya va aquí: el tajo no le vuelve a contar
+	Sonidos.reproducir(&"bloqueo_espada", global_position, 2.0)
+	var g := _golpe_espada(2.0, 2)
+	g.imbloqueable = true  # su escudo está abierto: acaba de atacar
+	g.empuje_m = 1.1  # traspié de 1,1 m en 0,7 s, no salir despedido
+	g.duracion_empuje = 0.7
+	enemigo.recibir_golpe(g)
+	_t_gracia = 0.3
+	Efectos.chispas(get_parent(), global_position + hacia * 0.4 + Vector3.UP * 0.45)
+	Efectos.parada(get_tree(), 0.16)
+	Efectos.sacudir(get_tree(), 0.14)
+
+
+## Defensa perfecta: escudo alzado justo antes del golpe. El enemigo rebota 1 m y queda aturdido 2 s,
+## sin daño; el caballero ni se mueve.
+func _defensa_perfecta(enemigo: Enemigo, hacia: Vector3) -> void:
+	_cambiar(Estado.BLOQUEO)
+	guardia_alta = true
+	_empuje = Vector3.ZERO
+	anim.poner(&"bloquear", 0.0, 0.04)
+	Sonidos.reproducir(&"bloqueo_espada", global_position, 2.0)
+	enemigo.aturdir(global_position, 2.0, 0.7, 0.5)
+	Efectos.chispas(get_parent(), global_position + hacia * 0.35 + Vector3.UP * 0.4)
+	Efectos.destello(modelo, Color(0.7, 0.9, 1.0, 0.5))
+	Efectos.parada(get_tree(), 0.12)
+	Efectos.sacudir(get_tree(), 0.08)
+
+
+## Dónde se clava una flecha: en el escudo si se ha parado, en el torso si ha herido.
+func punto_anclaje(en_escudo: bool) -> Node3D:
+	return apariencia.punto_anclaje(en_escudo)
+
+
+# --- Fijar enemigo (el resto está en Fijador) ---------------------------------------
+
+## Pausa: ignora los botones un instante para que el que cerró el menú no ataque ni salte.
+func ignorar_entrada(segundos: float) -> void:
+	_t_sin_entrada = segundos
+
+
+func _mirar_fijado() -> void:
+	orientar(fijado.global_position - global_position)
+
+
+func _estado_bloqueo(delta: float, dir: Vector3) -> void:
+	_aplicar_empuje(delta)
+	if t_estado > 0.3 and is_on_floor() and _t_buffer_rodar > 0.0:
+		_empezar_rodar(dir)
+	elif is_on_floor() and _t_buffer_ataque > 0.0 and Input.is_action_pressed(&"defender"):
+		_intentar_parry()  # sigue con la guardia alzada: atacar no ataca
+	elif t_estado > 0.3 and is_on_floor() and _t_buffer_ataque > 0.0:
+		_empezar_ataque(0, dir)
+	elif t_estado >= 13.0 / FPS or (t_estado > 0.3 and dir.length() > 0.2):
+		_cambiar(Estado.LIBRE)
+		anim.soltar(0.12)  # debajo sigue la capa de guardia si el botón continúa pulsado
+
+
+func _estado_herido(delta: float) -> void:
+	_aplicar_empuje(delta)
+	if t_estado >= t_aturdido:
+		_cambiar(Estado.LIBRE)
+		anim.soltar(0.2)
+
+
+func _morir() -> void:
+	_cambiar(Estado.MUERTO)
+	anim.poner(&"caer_bocabajo", 0.0, 0.05)
+	murio.emit()  # la interfaz enseña «Has caído»
+	await esperar(2.8)
+	_reaparecer(true)
+
+
+func _frenar(delta: float, frenada: float) -> void:
+	_aplicar_empuje(delta)
+	var hv := Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3.ZERO, frenada * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+
+
+# --- Física común ---------------------------------------------------------------
+
+func _aplicar_gravedad(delta: float) -> void:
+	if is_on_floor() and velocity.y <= 0.0:
+		return
+	if _saltando and velocity.y > 0.0 and not Input.is_action_pressed(&"saltar") and not Controles.forzado:
+		velocity.y *= corte_salto
+		_saltando = false
+	var g := grav_subida if velocity.y > 0.0 else grav_bajada
+	if estado == Estado.CAIDA:
+		g *= 1.4  # se lanza contra el suelo: cae más rápido que en un salto normal
+	velocity.y = maxf(velocity.y - g * delta, -vel_caida_max)
+
+
+func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
+	if estado == Estado.MUERTO and anim.fotograma() >= 39.0:
+		anim.ritmo_accion = 0.0  # quedarse tendido
+	if is_on_floor():
+		if not estaba_en_suelo and _t_aire > 0.1:
+			_aterrizar()
+		_t_aire = 0.0
+		_t_coyote = coyote
+		_saltando = false
+		_salto_propio = false
+		_t_suelo += delta
+		if estado == Estado.LIBRE and _t_suelo > 0.25:
+			punto_seguro = global_position
+	else:
+		_t_aire += delta
+		_t_coyote -= delta
+		_t_suelo = 0.0
+		if estado == Estado.LIBRE:
+			if anim.accion != &"saltar" and _t_aire > 0.12 and velocity.y < 0.0:
+				anim.poner(&"saltar", 17.0, 0.15)  # caída sin saltar (salir por un borde)
+				_aterrizado_en = -1.0
+			if anim.accion == &"saltar" and _aterrizado_en < 0.0 and anim.fotograma() >= 19.0:
+				anim.ritmo_accion = 0.0  # congelar la pose de vuelo hasta tocar suelo
+	if global_position.y < -6.0 and estado != Estado.BLOQUEADO:
+		_reaparecer(false)
+
+
+func _aterrizar() -> void:
+	if estado == Estado.LIBRE and anim.accion == &"saltar":
+		anim.buscar(maxf(anim.fotograma(), 24.0))  # el clip aplasta y se recupera de 24 a 36
+		_aterrizado_en = anim.t_anim
+	if camara:
+		camara.aterrizaje(minf(_t_aire, 1.0))
+
+
+func _reaparecer(revivir: bool) -> void:
+	_cambiar(Estado.BLOQUEADO)
+	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	if interfaz:
+		await interfaz.fundido(1.0, 0.35)
+	var destino := punto_seguro
+	var mejor := INF
+	for m: Node3D in get_tree().get_nodes_in_group(&"reaparicion"):
+		var d := m.global_position.distance_to(punto_seguro)
+		if d < mejor:
+			mejor = d
+			destino = m.global_position
+	global_position = destino
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	if camara:
+		camara.saltar_a_objetivo()
+	anim.soltar(0.01)
+	if revivir:
+		vida = vida_max()
+		vida_cambiada.emit(vida, vida_max())
+	_t_gracia = 1.5
+	_cambiar(Estado.LIBRE)
+	if interfaz:
+		await interfaz.fundido(0.0, 0.35)
+
+
+## Dirección de la marcha respecto al frente visual (x = su derecha, y = adelante). Sin fijar: siempre adelante.
+func _direccion_local() -> Vector2:
+	if not fijado or estado != Estado.LIBRE:
+		return Vector2(0, 1)
+	return super()
+
+
+func _frente() -> Vector3:
+	return Vector3(sin(mirada), 0.0, cos(mirada))
+
+
+# --- Guion (escenas del nivel: despertar, recoger las armas...) ----------------------
+# El nivel toma el control, mueve o posa al caballero con estos métodos y se lo devuelve. Mientras tanto no atiende a
+# los mandos ni se abre el menú de equipo (ver Interfaz).
+
+func tomar_control() -> void:
+	_cambiar(Estado.GUION)
+	_invulnerable_rodar = false
+	_levantando = false
+	_t_buffer_salto = 0.0
+	_t_buffer_ataque = 0.0
+	_t_buffer_rodar = 0.0
+
+
+func devolver_control() -> void:
+	if estado != Estado.GUION:
+		return
+	_levantando = false
+	_destino_guion = Vector3.INF
+	guardia_alta = false
+	_cambiar(Estado.LIBRE)
+	if anim.accion != &"":
+		anim.soltar(0.25)
+	ignorar_entrada(0.1)  # que el botón con que se interactuó no ataque ni salte al recuperar el control
+
+
+func con_control() -> bool:
+	return estado != Estado.GUION
+
+
+## Tendido bocabajo, inmóvil (pose final de «caer_bocabajo»), hasta levantarse().
+func tumbar() -> void:
+	tomar_control()
+	anim.poner(&"caer_bocabajo", FOTOGRAMA_TENDIDO, 0.0)
+	anim.ritmo_accion = 0.0
+
+
+func esta_tendido() -> bool:
+	return estado == Estado.GUION and anim.accion == &"caer_bocabajo"
+
+
+## Se levanta: «caer_bocabajo» al revés, del último fotograma al primero, a «ritmo» (0,8 → 2,1 s; aún no hay un clip
+## propio de levantarse). Al terminar devuelve el control y emite «levantado».
+func levantarse(ritmo := 0.8) -> void:
+	if not esta_tendido():
+		return
+	_levantando = true
+	_ritmo_levantarse = ritmo
+	t_estado = 0.0
+
+
+## La dirección que piden los mandos, aunque el caballero no tenga el control (para despertar con el primer movimiento).
+func entrada_movimiento() -> Vector3:
+	return _direccion_entrada()
+
+
+## Anda solo hasta «p» (sin control; el guion se lo devuelve después). Al llegar se queda quieto en reposo.
+func caminar_a(p: Vector3) -> void:
+	if estado != Estado.GUION:
+		tomar_control()
+	_destino_guion = p
+
+
+func en_destino() -> bool:
+	return _destino_guion == Vector3.INF
+
+
+func _estado_guion(delta: float) -> void:
+	if _destino_guion != Vector3.INF:
+		var d := (_destino_guion - global_position) * Vector3(1, 0, 1)
+		if d.length() < 0.08:
+			_destino_guion = Vector3.INF
+		else:
+			orientar(d)
+			var hv := Vector3(velocity.x, 0, velocity.z).move_toward(d.normalized() * minf(vel_caminar, d.length() * 3.0),
+					acel_suelo * delta)
+			velocity.x = hv.x
+			velocity.z = hv.z
+			return
+	_frenar(delta, frenada_suelo)
+	if _levantando:
+		var f := FOTOGRAMA_TENDIDO - t_estado * FPS * _ritmo_levantarse
+		anim.buscar(maxf(f, 0.0))  # cada fotograma se lleva el clip a mano hacia atrás
+		anim.ritmo_accion = 0.0
+		if f <= 0.0:
+			devolver_control()
+			levantado.emit()
+
+
+## Recoge piezas (las obtiene) y se las pone.
+func obtener_y_equipar(piezas: Array[StringName]) -> void:
+	for p in piezas:
+		equipo.obtener(p)
+		equipar(Equipo.datos(p).ranura, p)
+
+
+# --- Equipo ----------------------------------------------------------------------
+
+func vida_max() -> int:
+	return vida_maxima + equipo.vida_extra()
+
+
+func _mana_max() -> int:
+	return equipo.mana_max()
+
+
+## Cambia una pieza del equipo y aplica sus efectos. Devuelve las piezas que se han guardado por incompatibles.
+## Vida: la coraza sube el máximo a 4, pero solo cura si la vida estaba llena (3 → 4); al quitarla, la vida
+## se recorta al nuevo máximo.
+func equipar(ranura: Equipo.Ranura, pieza: StringName) -> Array[StringName]:
+	var max_antes := vida_max()
+	var quitadas: Array[StringName] = equipo.cambiar(ranura, pieza)
+	var max_ahora := vida_max()
+	if max_ahora > max_antes and vida == max_antes:
+		vida = max_ahora
+	vida = mini(vida, max_ahora)
+	if _mana_max() > 0:
+		mana = mini(mana, _mana_max())
+	if equipo.defensa != Equipo.ESCUDO:
+		guardia_alta = false
+		_t_parry = 0.0
+	apariencia.aplicar(equipo)
+	_aplicar_velocidad()
+	vida_cambiada.emit(vida, max_ahora)
+	mana_cambiado.emit(mana, _mana_max())
+	equipo_cambiado.emit()
+	return quitadas
+
+
+## La armadura pesa: velocidad base × factor del equipo. El animador recibe las nuevas velocidades para que
+## «correr» siga siendo la animación de carrera a la velocidad máxima de ahora.
+func _aplicar_velocidad() -> void:
+	vel_correr = Equipo.VELOCIDAD_BASE * equipo.factor_velocidad()
+	vel_caminar = vel_correr * Equipo.PROPORCION_CAMINAR
+	if anim:
+		anim.cambiar_velocidades(vel_caminar, vel_correr)
+
+
+func _recargar_mana(delta: float) -> void:
+	if mana >= _mana_max():
+		_t_recarga = 0.0
+		return
+	_t_recarga += delta
+	if _t_recarga >= t_mana:
+		_t_recarga = 0.0
+		mana += 1
+		mana_cambiado.emit(mana, _mana_max())
+
+
+# --- Bastón: bola de fuego ---------------------------------------------------------
+
+func _empezar_lanzar(dir: Vector3) -> void:
+	_t_buffer_ataque = 0.0
+	if mana <= 0:
+		_chisporroteo()
+		return
+	_cambiar(Estado.LANZAR)
+	_lanzado = false
+	if fijado:
+		_mirar_fijado()
+	elif dir.length() > 0.1:
+		orientar(dir)
+	anim.poner(&"lanzar", 0.0, 0.08)
+
+
+func _estado_lanzar(delta: float, dir: Vector3) -> void:
+	_frenar(delta, frenada_suelo)
+	var f := t_estado * FPS
+	if f < LANZAR_SUELTA:
+		if fijado:
+			_mirar_fijado()
+		elif dir.length() > 0.1:  # corregir la puntería mientras recoge el bastón
+			girar_hacia(dir, 10.0, delta)
+	elif not _lanzado:
+		_lanzado = true
+		_soltar_bola()
+	if f > LANZAR_SUELTA + 3.0 and is_on_floor() and _t_buffer_rodar > 0.0:
+		_empezar_rodar(dir)
+	elif (f > 15.0 and dir.length() > 0.2) or f >= LANZAR_FIN:
+		_cambiar(Estado.LIBRE)
+		anim.soltar(0.2)
+
+
+func _soltar_bola() -> void:
+	if mana <= 0:
+		return
+	mana -= 1
+	mana_cambiado.emit(mana, _mana_max())
+	var desde := global_position + Vector3.UP * 0.6 + _frente() * 0.5
+	if apariencia.cristal:
+		desde = apariencia.cristal.global_position + _frente() * 0.12
+	var dir := _frente()
+	var altura := NAN
+	if fijado and fijado.esta_vivo():
+		dir = fijado.punto_fijado() - desde
+	else:
+		dir.y = 0.0
+		altura = global_position.y + 0.35  # sin fijado, baja a ras de vasijas y cajas y sigue recta
+	var bola := BolaFuego.new()
+	get_parent().add_child(bola)
+	bola.lanzar(desde, dir, fijado, global_position + Vector3.UP * 0.4, altura)
+
+
+## Sin maná: el cristal escupe un poco de humo y nada más.
+func _chisporroteo() -> void:
+	Sonidos.reproducir(&"fuego_fallo", global_position)
+	var cristal := apariencia.cristal
+	Efectos.humo(get_parent(), cristal.global_position if cristal else global_position + Vector3.UP)
+	sin_mana.emit()

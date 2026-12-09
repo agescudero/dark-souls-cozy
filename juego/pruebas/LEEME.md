@@ -1,0 +1,111 @@
+# Batería de pruebas
+
+**Regla: ningún desarrollo se da por terminado sin lanzar la batería y verla en verde** (o explicar cada fallo).
+
+## Cómo se lanza
+
+Desde la raíz del repositorio (doble clic o consola):
+
+```
+pruebas.bat                    todo (≈ 60 s)
+pruebas.bat unitarias          solo las unitarias (1 s)
+pruebas.bat equipo foso        solo esos guiones (las unitarias siempre van)
+pruebas.bat secuencial         guiones de uno en uno en vez de 4 a la vez
+```
+
+Sale con código 0 si todo va bien y 1 si algo falla. El informe completo queda en `juego/pruebas/resultado.txt`.
+
+## Qué hay (en términos de Java)
+
+| Nivel | Dónde | Equivale a | Qué prueba |
+|---|---|---|---|
+| Unitarias | `pruebas/unitarias/prueba_*.gd` | tests de JUnit | lógica pura (catálogo y reglas de equipo, velocidad, vida y maná, radios), mallas del escenario cerradas y con las caras hacia fuera, árboles del decorado en rincones, todos los modelos importados con el acabado (grano, poro y relieve), que todos los scripts compilan **con tipos obligatorios**, que todas las escenas se instancian y no llevan código de pruebas, que cada acción tiene tecla y botón de mando, que cada sonido tiene algo que sonar, iconos de botón en los textos (`prueba_iconos`), claves y textos del tutorial sin texto escrito a mano (`prueba_textos`) |
+| De juego | `pruebas/guiones/<nombre>.gd` (base común: `pruebas/piloto/piloto.gd`) | tests de integración / end-to-end (como Selenium) | arranca la demo de verdad, sin ventana, y la juega un piloto automático: mueve, salta, pelea, abre menús, pulsa botones simulados. Cada guion anota `✓` o `✗` con el valor medido |
+
+Además, en cada guion cuenta como fallo, aunque sus comprobaciones pasen:
+
+- **cualquier `SCRIPT ERROR` o `ERROR:` de Godot**: así se cazan errores como el de reiniciar desde el menú de pausa;
+- **cualquier aviso de fuga de memoria al cerrar** (`leaked`).
+
+Si un guion acaba con una fuga o con un cierre brusco (código distinto de 0 y 1), el informe muestra también sus
+últimas líneas de salida, marcadas con `│`, para poder diagnosticarlo. Esas líneas no cuentan como fallos.
+
+**Cierre brusco del motor al salir.** De vez en cuando, un guion que ya ha terminado bien se cierra con el código
+−1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza, y solo cuando la batería
+lanza los guiones como subprocesos: a mano no se ha reproducido nunca. La batería repite ese guion una vez y lo avisa
+con una línea `⚠`. Si vuelve a pasar, cuenta como fallo. Cualquier otro cierre anómalo falla a la primera.
+
+Investigado en diciembre de 2026 (lanzando cada guion cientos de veces, 4 a la vez):
+- Solo pasa en los guiones que **recargan la escena** (`memoria`, `reinicio`): 2–4 de cada 100. Uno que no recarga
+  (`acoso`) no falló ninguna de 100 veces.
+- **No depende de las texturas:** con las antiguas, `reinicio` falló 4 de 200; con las nuevas, 5 de 200. Además los
+  guiones van con `--headless`, sin tarjeta gráfica.
+- Tampoco del `static var` del guion: cambiado por un metadato del motor, sigue fallando igual.
+- Muere **después de `quit()`**, al liberar lo que queda vivo (autoloads), antes de que el motor apague sus servidores.
+  Con `--verbose`, `Sonidos.salir()` escribe cada paso del cierre («salir: …»); en los que mueren, la última línea
+  es «salir: quit». Vaciar la caché de `Recursos` antes de salir no lo evita. Sin símbolos de depuración del motor
+  no se puede afinar más: es un fallo del apagado de Godot tras recargar una escena, no del juego.
+
+El piloto no está en las escenas del juego. Lo añade el autoload `Arranque` cuando se lanza con `-- --piloto --guion=<nombre>`.
+
+**Qué escena juega cada guion:** los que empiezan por `tutorial_` juegan el nivel tutorial (`tutorial.tscn`); los
+demás, la demo (`demo.tscn`), para la que se escribieron. La batería le pasa a Godot la escena como argumento
+(`Arranque.escena_inicial()`); lanzado a mano sin ella, `Arranque` cambia a la que toca nada más arrancar.
+El tutorial empieza con el despertar (tendido, sin armas, a oscuras): los guiones que no prueban el principio llaman
+antes a `NivelTutorial.inicio.omitir()` (de pie, armado, sin fundido). Un guion que no compila falla al momento (no se
+queda colgado hasta el límite de 240 s).
+
+Fotos del tutorial (con ventana; la carpeta, con ruta absoluta):
+`herramientas\godot\Godot_v4.7.2-stable_win64_console.exe --path juego --resolution 1280x720 res://escenas/tutorial.tscn -- --piloto --guion=tutorial_recorrido --capturas=C:\...\arte\previews\tutorial`
+
+La escena empieza en la zona de inicio, pero el piloto coloca al caballero donde diga el método `inicio()` del guion.
+Por defecto es (0, 0, 3), la entrada de las ruinas, donde estaban escritos los guiones antiguos. Un guion lo cambia
+sobrescribiendo `inicio()`; a mitad de guion se teletransporta con `_colocar(p)`.
+
+El piloto quita las teclas y botones reales de todas las acciones, para que nada pulsado en el PC estropee la
+prueba. Para probar el mapeo de verdad, por ejemplo mandando eventos de mando con `Input.parse_input_event`, se le
+devuelven a una acción con `_restaurar_eventos(accion)`. Después hay que esperar un instante: Godot rehace su caché
+de acciones.
+
+| Guion | Comprueba |
+|---|---|
+| `recorrido` | el combo rompe vasijas, salta el foso, sube los pilares hasta la cima y baja andando |
+| `combate` | fijar y cambiar de fijado (cruceta y stick derecho: un golpe de stick, un cambio), parry (quita 2), defensa perfecta (aturde), remate |
+| `arquero` | la flecha hiere sin escudo, el escudo la para, se puede fijar al arquero |
+| `acoso` | dos esqueletos atacan; con la guardia alzada ningún golpe de frente hiere (los de flanco sí, y es correcto) |
+| `lateral` | con enemigo fijado, de lado y hacia atrás a la velocidad del equipo; la guardia la reduce a la mitad; la animación va en la dirección del movimiento |
+| `estrategia` | el golpe de frente rebota en su escudo, contraataca, la voltereta esquiva, castigos por la espalda y en su recuperación, pausa |
+| `ajustes` | menú de pausa con teclado (atacar y saltar eligen sin actuar), el foco salta al morir el fijado, machacar atacar no abre siempre el parry, al caer se suelta el foco |
+| `equipo` | menú (I abre, círculo cierra), reglas de compatibilidad y de vida, bola de fuego (daño 2, bloqueada 1, radio 1,5 m, fijado, maná y recarga), rompe escenario sin herir, guardia solo con escudo, velocidad por equipo; cada vestimenta enseña su capa y la cara del mago es negra sin luz (mago-v2) |
+| `foso` | el foso se puede saltar con cada combinación de equipo |
+| `reinicio` | «Reiniciar» del menú de pausa y la tecla R recargan la escena sin errores |
+| `memoria` | tras una ráfaga de efectos, bolas y objetos rotos, el número de nodos vuelve al de partida, sin huérfanos, y la caché de `Recursos` no crece; con el juego en pausa, un esqueleto muerto no avanza hacia su rearme; recargar con esperas pendientes no da errores |
+| `zonas` | la escena empieza en la zona de inicio y sin enemigos; los pasillos llevan de zona en zona; ni los esqueletos de las ruinas ni los de la arena entran en un pasillo; los magos solo disparan dentro de la arena |
+| `aldea` | con la coraza, un aldeano hace la reverencia y vuelve a su rutina, una vez por encuentro (también si el caballero se va a mitad de la reverencia); con la túnica, se asusta; un golpe le vuelve hostil, y también a la vecina cercana pero no al lejano; herido huye sin salir de la aldea; al segundo golpe muere y el cuerpo se queda |
+| `arena` | el esqueleto sin escudo no alza guardia y un golpe de frente le entra; el mago tiene 2 de vida; su bola de fuego, parada con el escudo, no hace daño y, si impacta, quita 2; cae con dos golpes |
+| `trono` | del inicio, el pasillo lleva a la sala del trono; están los cuatro de la realeza, el capitán de la guardia (`Guardia/Capitan`, escala 1,08) y la corte (`Corte`: sacerdote 1,10, curandero 1,00 y hechicero oscuro 1,12, en `NEUTRALES` y con `reposo`, `caminar` y `correr`), son de esa zona, pasean (recorren metros en varios tramos) sin salir de la sala ni caerse; los tronos son de madera (no quedan bloques de piedra), su asiento tiene colisión a su altura y el caballero se sube al asiento sin atravesar el respaldo; la luz violeta del hechicero oscuro va pegada a la llama, parpadea y se queda quieta en pausa, y el hueco de su capucha se importa sin luz; fotos de la sala, de cerca, de los tronos, del capitán junto al caballero, de la corte y del hechicero oscuro |
+| `zoom` | con el stick derecho (eventos de eje reales): acercar y alejar dejan la cámara en el tamaño e inclinación de su nivel en < 0,8 s y sin saltos; en los extremos no hace nada; mantener el stick no encadena pasos; Re Pág, la rueda y Av Pág dan un paso cada uno; un golpe en diagonal solo cuenta para su eje dominante (zoom o cambiar de fijado); en «lejos» el radio para refijar es el del normal; en pausa y con el menú de equipo no cambia; el caballero anda en la misma dirección con los tres encuadres; morir conserva el nivel y reiniciar vuelve al normal; fotos de los tres niveles en el inicio y en la sala del trono |
+| `caida` | ataque en caída: sale saltando desde el pilar y quita 2, imbloqueable (atraviesa una guardia de frente), la onda de radio 1 alcanza al pegado y no al que está más lejos; no vale cayendo por un borde, ni por debajo de 0,95 m, ni desde el llano, ni con el bastón |
+| `tutorial_recorrido` | tutorial (fase 1): el piloto anda el recorrido de referencia (`pruebas/datos/ruta_tutorial.gd`) de ① a ⑮ sin atascarse, en menos de 3 min, sin caer al cauce y cruzando por el puente; las copas reciben la posición del caballero. Con `--capturas` (y con ventana) saca una vista cenital y fotos de cada beat con los tres zooms |
+| `tutorial_limites` | tutorial (fase 1): desde 8 bordes del bosque y desde el puente hacia el agua, corriendo, saltando y rodando, no se sale de lo transitable ni baja al arroyo (y comprueba que llega de verdad a cada borde) |
+| `tutorial_inicio` | tutorial (fase 2): empieza tendido y sin armas, se levanta con un movimiento o solo a los 4 s y sale «{mover} Moverse», que se va al andar 2 m; desarmado no ataca ni se cubre; la salida ③ le hace retroceder; Y sin nada delante abre el menú (solo lo obtenido) y delante de las armas las recoge (visibles y obtenidas); el pergamino (E) pausa, enseña el icono de X y no se cierra antes de 0,8 s. Con `--capturas`, fotos de cada momento (`arte/previews/tutorial/f2/`) |
+| `tutorial_combate1` | tutorial (fase 3): corriendo por el sendero, el presagio cruza la arboleda muerta y se ve ≥ 2 s en el tercio superior (encuadre de 16:9), sin fijarse ni chocar, y desaparece; el umbral ⑧ alza al esqueleto en 1,5 s sin que ataque mientras sube y abre el encuadre un 15 %; su tajo suena (`aviso_ataque`), se prepara como en la demo (≈ 0,4 s) y le brillan los ojos ×6; sin pergamino, a los 6 s sin atacar sale «{atacar} Atacar»; fuera de la correa vuelve a su sitio con la vida llena; muerto, suelta una llamita que no vuela hasta pasados 0,8 s, a 2,9 m no se mueve y a 2,2 m se recoge sola; contador «1» simétrico a la vida, mensaje una sola vez; no se rearma; la del desvío suma 2 (total 3). Con `--capturas`, fotos (`arte/previews/tutorial/f3/`) |
+| `tutorial_ruinas` | tutorial (fase 4): una parada de impacto durante la cámara lenta no devuelve el tiempo a 1 (CA15); los choques se oyen desde el puente y no desde el claro, y A golpea el escudo del aliado al ritmo del sonido; cruzar la entrada de las ruinas quita el control, el caballero anda solo, barras de cine y cámara a la pelea; el aliado hace la defensa perfecta (0,3×), A se desmorona, el aliado cae y se queda, se apagan los choques, vuelven la cámara y el control y B pasa a la IA; en su primer ataque, 0,1× desaturado con «{bloquear} Protegerte» hasta alzar la guardia y, tras bloquear, 0,5× con «{atacar} Contraatacar»; el piloto gana a B bloqueando y contraatacando y recoge su llamita; volver a cruzar no repite la escena; el arco del norte saca «Continuará…» y carga la demo con la esperanza (el guion sigue en la demo). Con `--capturas`, fotos (`arte/previews/tutorial/f4/`) |
+
+## Añadir pruebas
+
+- **Unitaria:** en un archivo `pruebas/unitarias/prueba_<tema>.gd` que empiece por `extends "res://pruebas/prueba.gd"`,
+  escribe métodos `func prueba_<algo>() -> void:` y usa `comprobar(condición, "qué")`, `iguales(a, b, "qué")` o
+  `casi(a, b, "qué")`. El ejecutor los encuentra solo.
+- **De juego:** crea `pruebas/guiones/<nombre>.gd` que empiece por `extends "res://pruebas/piloto/piloto.gd"`,
+  implementa `func guion() -> void:`, usa `_comprobar(condición, "<nombre>: qué", "detalle medido")` y termina
+  con `_terminar()`. La batería lo encuentra sola. Las utilidades (`_ir_a`, `_saltar_a`, `_pulsar`, `_apartar`...)
+  están en la base.
+- Cada mecánica nueva llega con su prueba, y cada error encontrado con la prueba que lo habría cazado.
+- **Valida cada prueba nueva rompiendo el código a propósito**: si no falla, no prueba nada.
+
+## Lo que no cubre
+
+- **El arte:** las holguras de las animaciones se miden aparte, con Blender (`comprobar_choques.py`).
+- **Cómo se ve y cómo suena:** eso sigue siendo cosa de capturas, vídeo y oído.
+- **El mando real:** se simulan sus botones, pero no se prueba un mando físico.

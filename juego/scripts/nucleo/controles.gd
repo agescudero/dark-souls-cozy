@@ -1,0 +1,108 @@
+extends Node
+## Autoload «Controles»: registra el mapa de entrada (teclado + mando) por código y lee el movimiento.
+## Es como un @Component singleton: Godot lo crea al arrancar y es accesible desde cualquier script
+## por su nombre (Controles.movimiento()).
+##
+## Mando (nombres Xbox; en PlayStation: A=✕, B=◯, X=▢, LB=L1, LT=L2):
+##   stick izquierdo mover · A saltar · B rodar · X o RB atacar · RT defender · R3 (pulsar stick derecho)
+##   fijar enemigo · cruceta ← → o stick derecho a un lado cambiar de enemigo fijado · stick derecho arriba / abajo
+##   acercar / alejar la cámara · Y interactuar (si hay algo delante) o menú de equipo · A confirmar en los paneles ·
+##   Back reiniciar · Start pausa
+## Teclado: rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara · E interactuar · I o Tab equipo.
+
+## El piloto automático (capturas de vídeo) puede imponer una dirección en coordenadas de mundo.
+var forzado := false
+var movimiento_forzado := Vector3.ZERO
+
+const ZONA_MUERTA := 0.18
+
+
+func _ready() -> void:
+	_accion(&"mover_izq", [_tecla(KEY_A), _eje(JOY_AXIS_LEFT_X, -1.0)])
+	_accion(&"mover_der", [_tecla(KEY_D), _eje(JOY_AXIS_LEFT_X, 1.0)])
+	_accion(&"mover_arriba", [_tecla(KEY_W), _eje(JOY_AXIS_LEFT_Y, -1.0)])
+	_accion(&"mover_abajo", [_tecla(KEY_S), _eje(JOY_AXIS_LEFT_Y, 1.0)])
+	_accion(&"caminar", [_tecla(KEY_CTRL)])
+	_accion(&"saltar", [_tecla(KEY_SPACE), _boton(JOY_BUTTON_A)])
+	_accion(&"rodar", [_tecla(KEY_SHIFT), _boton(JOY_BUTTON_B)])
+	_accion(&"atacar", [_tecla(KEY_J), _raton(MOUSE_BUTTON_LEFT), _boton(JOY_BUTTON_X),
+			_boton(JOY_BUTTON_RIGHT_SHOULDER)])
+	_accion(&"defender", [_tecla(KEY_K), _raton(MOUSE_BUTTON_RIGHT), _eje(JOY_AXIS_TRIGGER_RIGHT, 1.0)], 0.4)
+	_accion(&"fijar", [_tecla(KEY_Q), _raton(MOUSE_BUTTON_MIDDLE), _boton(JOY_BUTTON_RIGHT_STICK)])
+	# Las flechas del teclado dejan de mover: cambian de enemigo fijado, como la cruceta y el stick derecho.
+	# Con el stick, cada golpe a un lado cambia una vez: hay que pasar de media carrera (zona muerta 0,5) y volver
+	# al centro para cambiar otra vez (mantenerlo ladeado no va saltando de enemigo en enemigo).
+	_accion(&"fijar_izq", [_tecla(KEY_LEFT), _boton(JOY_BUTTON_DPAD_LEFT), _eje(JOY_AXIS_RIGHT_X, -1.0)], 0.5)
+	_accion(&"fijar_der", [_tecla(KEY_RIGHT), _boton(JOY_BUTTON_DPAD_RIGHT), _eje(JOY_AXIS_RIGHT_X, 1.0)], 0.5)
+	# Zoom de la cámara (tres niveles, ver CamaraIso): como con el fijado, un golpe de stick = un paso.
+	_accion(&"zoom_cerca", [_tecla(KEY_PAGEUP), _raton(MOUSE_BUTTON_WHEEL_UP), _eje(JOY_AXIS_RIGHT_Y, -1.0)], 0.5)
+	_accion(&"zoom_lejos", [_tecla(KEY_PAGEDOWN), _raton(MOUSE_BUTTON_WHEEL_DOWN), _eje(JOY_AXIS_RIGHT_Y, 1.0)], 0.5)
+	_accion(&"volver", [_tecla(KEY_BACKSPACE), _boton(JOY_BUTTON_B)])  # cerrar menús (círculo / B)
+	_accion(&"reiniciar", [_tecla(KEY_R), _boton(JOY_BUTTON_BACK)])
+	_accion(&"pausa", [_tecla(KEY_ESCAPE), _tecla(KEY_P), _boton(JOY_BUTTON_START)])
+	# Menú de equipo: Triángulo en mando de PlayStation = Y en mando de Xbox (mismo botón físico).
+	_accion(&"equipo", [_tecla(KEY_I), _tecla(KEY_TAB), _boton(JOY_BUTTON_Y)])
+	# Interactuar (recoger, leer): el mismo Y que el equipo. Si hay algo delante con su aviso, Y interactúa y el menú no
+	# se abre (lo resuelve Interfaz). En teclado, E; I y Tab siguen siendo solo el menú.
+	_accion(&"interactuar", [_tecla(KEY_E), _boton(JOY_BUTTON_Y)])
+	# Confirmar: solo en los paneles que pausan el juego (el pergamino). A, Espacio o Intro.
+	_accion(&"confirmar", [_tecla(KEY_SPACE), _tecla(KEY_ENTER), _tecla(KEY_KP_ENTER), _boton(JOY_BUTTON_A)])
+
+
+## Vector del stick o del teclado (x = derecha, y = abajo en pantalla). Longitud 0..1: el stick es analógico.
+func movimiento() -> Vector2:
+	var v := Input.get_vector(&"mover_izq", &"mover_der", &"mover_arriba", &"mover_abajo", ZONA_MUERTA)
+	if Input.is_action_pressed(&"caminar"):
+		v = v.limit_length(0.4)
+	return v
+
+
+## El stick derecho hace dos cosas: a los lados cambia de fijado y arriba / abajo hace zoom. Un golpe en diagonal
+## solo cuenta para su eje dominante: true si ahora mismo pesa más el vertical (zoom) que el horizontal (fijado).
+func derecho_vertical() -> bool:
+	var y := maxf(Input.get_action_raw_strength(&"zoom_cerca"), Input.get_action_raw_strength(&"zoom_lejos"))
+	var x := maxf(Input.get_action_raw_strength(&"fijar_izq"), Input.get_action_raw_strength(&"fijar_der"))
+	return y > x
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento.is_action_pressed(&"reiniciar"):
+		EstadoJuego.reiniciar_partida()  # reiniciar es empezar la partida de cero (esperanza incluida)
+		get_tree().reload_current_scene.call_deferred()
+
+
+# --- Construcción del mapa ---------------------------------------------------
+
+func _accion(nombre: StringName, eventos: Array, zona_muerta := 0.2) -> void:
+	if InputMap.has_action(nombre):
+		InputMap.erase_action(nombre)
+	InputMap.add_action(nombre, zona_muerta)
+	for e: InputEvent in eventos:
+		InputMap.action_add_event(nombre, e)
+
+
+func _tecla(k: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = k  # posición física: funciona igual en teclado español
+	return e
+
+
+func _boton(b: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = b
+	e.device = -1  # cualquier mando
+	return e
+
+
+func _eje(a: JoyAxis, signo: float) -> InputEventJoypadMotion:
+	var e := InputEventJoypadMotion.new()
+	e.axis = a
+	e.axis_value = signo
+	e.device = -1
+	return e
+
+
+func _raton(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	return e

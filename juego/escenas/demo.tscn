@@ -1,0 +1,314 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/escenario/nivel.gd" id="1_niv"]
+[ext_resource type="Script" path="res://scripts/escenario/destructible.gd" id="2_des"]
+[ext_resource type="PackedScene" path="res://escenas/jugador.tscn" id="3_jug"]
+[ext_resource type="Script" path="res://scripts/escenario/camara_iso.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/interfaz/interfaz.gd" id="5_int"]
+[ext_resource type="PackedScene" path="res://escenas/esqueleto.tscn" id="7_esq"]
+[ext_resource type="PackedScene" path="res://escenas/arquero.tscn" id="8_arq"]
+[ext_resource type="PackedScene" path="res://escenas/esqueleto_sin_escudo.tscn" id="9_ses"]
+[ext_resource type="PackedScene" path="res://escenas/esqueleto_mago.tscn" id="10_mag"]
+[ext_resource type="PackedScene" path="res://escenas/aldeano_sombrero.tscn" id="11_als"]
+[ext_resource type="PackedScene" path="res://escenas/aldeano_bufanda.tscn" id="12_alb"]
+[ext_resource type="Shader" path="res://arte/shaders/vineta.gdshader" id="13_vin"]
+[ext_resource type="PackedScene" path="res://escenas/rey.tscn" id="14_rey"]
+[ext_resource type="PackedScene" path="res://escenas/rey_oscuro.tscn" id="15_reo"]
+[ext_resource type="PackedScene" path="res://escenas/reina.tscn" id="16_rei"]
+[ext_resource type="PackedScene" path="res://escenas/reina_oscura.tscn" id="17_rio"]
+[ext_resource type="PackedScene" path="res://escenas/trono_rey.tscn" id="18_trr"]
+[ext_resource type="PackedScene" path="res://escenas/trono_reina.tscn" id="19_tri"]
+[ext_resource type="PackedScene" path="res://escenas/capitan.tscn" id="20_cap"]
+[ext_resource type="PackedScene" path="res://escenas/sacerdote.tscn" id="21_sac"]
+[ext_resource type="PackedScene" path="res://escenas/curandero.tscn" id="22_cur"]
+[ext_resource type="PackedScene" path="res://escenas/hechicero_oscuro.tscn" id="23_osc"]
+
+[sub_resource type="ShaderMaterial" id="mat_vineta"]
+shader = ExtResource("13_vin")
+
+[sub_resource type="Environment" id="entorno"]
+background_mode = 1
+background_color = Color(0.12, 0.13, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.64, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.8
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 2.0
+ssil_intensity = 0.7
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.04
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.09, 0.13, 0.15, 1)
+fog_density = 0.0
+fog_height = -0.8
+fog_height_density = 0.9
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 0.8
+
+[node name="Demo" type="Node3D"]
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("entorno")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, -0.35, 0)
+light_color = Color(1, 0.84, 0.64, 1)
+light_energy = 1.4
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_max_distance = 40.0
+
+[node name="Relleno" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.6, 2.6, 0)
+light_color = Color(0.5, 0.58, 0.72, 1)
+light_energy = 0.22
+light_specular = 0.0
+
+[node name="Nivel" type="Node3D" parent="."]
+script = ExtResource("1_niv")
+
+[node name="Destructibles" type="Node3D" parent="."]
+
+[node name="Vasija1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
+script = ExtResource("2_des")
+
+[node name="Vasija2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 0, 1.7)
+script = ExtResource("2_des")
+
+[node name="Caja1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, -2.4, 0, 1.2)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="Caja2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 2.1)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="Vasija3" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -6)
+script = ExtResource("2_des")
+
+[node name="Vasija4" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -5.4)
+script = ExtResource("2_des")
+
+[node name="Caja3" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(0.97, 0, 0.26, 0, 1, 0, -0.26, 0, 0.97, 2.6, 0, -6.8)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="Vasija5" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.05, -11)
+script = ExtResource("2_des")
+
+[node name="Vasija6" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.05, -10.5)
+script = ExtResource("2_des")
+
+[node name="Caja4" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.05, -11.55)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="VasijaInicio1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 15.5)
+script = ExtResource("2_des")
+
+[node name="VasijaInicio2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 0, 14.9)
+script = ExtResource("2_des")
+
+[node name="CajaInicio1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 11.0)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="CajaInicio2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 11.4)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="VasijaInicio3" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0, 13.7)
+script = ExtResource("2_des")
+
+[node name="VasijaAldea1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -21.0)
+script = ExtResource("2_des")
+
+[node name="VasijaAldea2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 0, -18.3)
+script = ExtResource("2_des")
+
+[node name="CajaAldea1" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, -27.2)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="CajaAldea2" type="StaticBody3D" parent="Destructibles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -27.4)
+script = ExtResource("2_des")
+tipo = 1
+
+[node name="Reaparicion" type="Node3D" parent="."]
+
+[node name="Comienzo" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="EntradaRuinas" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="AntesDelFoso" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -0.8)
+
+[node name="TrasElFoso" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="Cima" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.05, -10.4)
+
+[node name="Aldea" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -17.6)
+
+[node name="AntesDeLaArena" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.2)
+
+[node name="SalaDelTrono" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 14.2)
+
+[node name="Jugador" parent="." node_paths=PackedStringArray("camara") instance=ExtResource("3_jug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+camara = NodePath("../Camara")
+
+[node name="Esqueleto" parent="." instance=ExtResource("7_esq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 1)
+
+[node name="Esqueleto2" parent="." instance=ExtResource("7_esq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 0.2)
+
+[node name="Esqueleto3" parent="." instance=ExtResource("7_esq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -7.6)
+
+[node name="Arquero" parent="." instance=ExtResource("8_arq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.05, -9.85)
+
+[node name="Aldeanos" type="Node3D" parent="."]
+
+[node name="AldeanoSombrero1" parent="Aldeanos" instance=ExtResource("11_als")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -1.8, 0, -18.8)
+color_ropa = Color(0.541, 0.416, 0.267, 1)
+
+[node name="AldeanaBufanda1" parent="Aldeanos" instance=ExtResource("12_alb")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 2.0, 0, -20.6)
+color_ropa = Color(0.369, 0.431, 0.290, 1)
+
+[node name="AldeanoSombrero2" parent="Aldeanos" instance=ExtResource("11_als")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, -1.6, 0, -24.2)
+color_ropa = Color(0.306, 0.416, 0.502, 1)
+
+[node name="AldeanaBufanda2" parent="Aldeanos" instance=ExtResource("12_alb")]
+transform = Transform3D(-0.94, 0, 0.342, 0, 1, 0, -0.342, 0, -0.94, 2.2, 0, -25.8)
+color_ropa = Color(0.604, 0.353, 0.227, 1)
+
+[node name="AldeanoSombrero3" parent="Aldeanos" instance=ExtResource("11_als")]
+transform = Transform3D(1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0, 0.6, 0, -27.0)
+color_ropa = Color(0.478, 0.478, 0.353, 1)
+
+[node name="Arena" type="Node3D" parent="."]
+
+[node name="SinEscudo1" parent="Arena" instance=ExtResource("9_ses")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -35.0)
+
+[node name="SinEscudo2" parent="Arena" instance=ExtResource("9_ses")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -36.5)
+
+[node name="SinEscudo3" parent="Arena" instance=ExtResource("9_ses")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38.0)
+
+[node name="SinEscudo4" parent="Arena" instance=ExtResource("9_ses")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0, -42.0)
+
+[node name="SinEscudo5" parent="Arena" instance=ExtResource("9_ses")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, -42.3)
+
+[node name="MagoIzq" parent="Arena" instance=ExtResource("10_mag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.5, -40.8)
+
+[node name="MagoDer" parent="Arena" instance=ExtResource("10_mag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.5, -40.8)
+desfase = 1.5
+
+[node name="Camara" type="Camera3D" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("4_cam")
+objetivo = NodePath("../Jugador")
+
+[node name="Interfaz" type="CanvasLayer" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("5_int")
+jugador = NodePath("../Jugador")
+
+
+[node name="Vineta" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Sombra" type="ColorRect" parent="Vineta"]
+material = SubResource("mat_vineta")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Realeza" type="Node3D" parent="."]
+
+[node name="Rey" parent="Realeza" instance=ExtResource("14_rey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 1.2)
+
+[node name="Reina" parent="Realeza" instance=ExtResource("16_rei")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 1.2)
+
+[node name="ReyOscuro" parent="Realeza" instance=ExtResource("15_reo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 8.0)
+
+[node name="ReinaOscura" parent="Realeza" instance=ExtResource("17_rio")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 8.0)
+
+[node name="Guardia" type="Node3D" parent="."]
+
+[node name="Capitan" parent="Guardia" instance=ExtResource("20_cap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 11.8)
+radio_paseo = 2.0
+
+[node name="Corte" type="Node3D" parent="."]
+
+[node name="Sacerdote" parent="Corte" instance=ExtResource("21_sac")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 4.6)
+radio_paseo = 1.5
+
+[node name="Curandero" parent="Corte" instance=ExtResource("22_cur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 4.6)
+radio_paseo = 1.5
+
+[node name="HechiceroOscuro" parent="Corte" instance=ExtResource("23_osc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 15)
+radio_paseo = 1.0
+
+[node name="Tronos" type="Node3D" parent="."]
+
+[node name="TronoRey" parent="Tronos" instance=ExtResource("18_trr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0.3, -2.5)
+
+[node name="TronoReina" parent="Tronos" instance=ExtResource("19_tri")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 0.3, -2.5)

@@ -1,0 +1,239 @@
+class_name BolaFuego
+extends Node3D
+## Bola de fuego del bastón. Vuela recta (o persiguiendo con suavidad al enemigo fijado) comprobando con un
+## rayo el tramo de cada paso de física, como la flecha. Al chocar, o al llegar a su alcance, explota:
+##   - DANO (2) a cada enemigo dentro de RADIO (en personajes, ver Medidas);
+##   - un esqueleto en guardia la para con el escudo si le llega de frente, pero el fuego le alcanza igual:
+##     pierde DANO_BLOQUEADA (1) sin tambalearse;
+##   - rompe vasijas y cajas de una vez;
+##   - nunca hiere al caballero (su capa de colisión no está en la máscara).
+##
+## Bola HOSTIL (la lanza el esqueleto mago, ver lanzar_hostil): va más despacio, en línea recta, solo choca con
+## el escenario y con el caballero, y al explotar le quita DANO_HOSTIL (2) si está dentro de RADIO_HOSTIL. Es un
+## golpe a distancia: el escudo la para de frente (sin daño), rodar la esquiva, y no admite parry.
+
+const VEL := 9.0  ## m/s
+const ALCANCE := 14.0  ## m antes de explotar sola
+const RADIO := 2.5  ## en personajes (ver Medidas): 2,5 = 1,5 m
+const GIRO_PERSECUCION := 3.0  ## rapidez con que corrige hacia el fijado (no es un misil: se puede esquivar)
+const MASCARA := Capas.ESCENARIO | Capas.GOLPEABLES  ## con qué choca en vuelo
+const DANO := 2  ## vida que quita a cada enemigo alcanzado
+const DANO_BLOQUEADA := 1  ## vida que quita aunque la pare un escudo
+const VEL_HOSTIL := 6.0  ## m/s: se ve venir y da tiempo a cubrirse o rodar
+const RADIO_HOSTIL := 1.0  ## en personajes: 0,75 m (también hiere si estalla a los pies)
+const DANO_HOSTIL := 2
+const MASCARA_HOSTIL := Capas.ESCENARIO | Capas.JUGADOR
+
+var _dir := Vector3.FORWARD
+var _objetivo: Enemigo
+var _recorrido := 0.0
+var _vivo := true
+var _desde_rayo := Vector3.ZERO  ## el primer rayo sale del cuerpo del lanzador (la bola nace ya a medio metro)
+var _altura := NAN  ## sin fijado: altura de crucero (sobre el suelo del lanzador) a la que baja suavemente
+var _hostil := false
+var _lanzador: Node3D
+
+## Resultados de las últimas explosiones («Esqueleto:bloqueado»...); lo lee el piloto automático. Es estático:
+## se limita a REGISTRO_MAX entradas para que no crezca sin fin en una partida larga.
+static var registro: Array[String] = []
+const REGISTRO_MAX := 32
+var _luz: OmniLight3D
+
+
+
+## origen_rayo: punto dentro del lanzador desde el que se comprueba el primer tramo (si un enemigo está
+## pegado, la bola nacería dentro de él y el rayo no lo vería). altura: ver _altura.
+func lanzar(desde: Vector3, dir: Vector3, objetivo: Enemigo, origen_rayo := desde, altura := NAN) -> void:
+	global_position = desde
+	_desde_rayo = origen_rayo
+	_altura = altura
+	_dir = dir.normalized()
+	_objetivo = objetivo
+	reset_physics_interpolation()
+	Sonidos.reproducir(&"fuego_lanzar", desde)
+
+
+## Bola de un enemigo contra el caballero (ver arriba). lanzador: quien la lanza (el golpe lo lleva de atacante).
+func lanzar_hostil(desde: Vector3, dir: Vector3, lanzador: Node3D) -> void:
+	_hostil = true
+	_lanzador = lanzador
+	lanzar(desde, dir, null)
+
+
+func _velocidad() -> float:
+	return VEL_HOSTIL if _hostil else VEL
+
+
+func _radio_m() -> float:
+	return Medidas.radio(RADIO_HOSTIL if _hostil else RADIO)
+
+
+func _ready() -> void:
+	var nucleo := MeshInstance3D.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.08
+	esfera.height = 0.16
+	esfera.radial_segments = 8
+	esfera.rings = 4
+	nucleo.mesh = esfera
+	nucleo.material_override = Recursos.obtener(&"bola_nucleo", _material.bind(Color(1.0, 0.85, 0.45), 1.0))
+	add_child(nucleo)
+	var halo := MeshInstance3D.new()
+	var e2 := SphereMesh.new()
+	e2.radius = 0.15
+	e2.height = 0.3
+	e2.radial_segments = 8
+	e2.rings = 4
+	halo.mesh = e2
+	halo.material_override = Recursos.obtener(&"bola_halo", _material.bind(Color(1.0, 0.38, 0.1, 0.55), 0.55))
+	add_child(halo)
+	_luz = OmniLight3D.new()
+	_luz.light_color = Color(1.0, 0.55, 0.2)
+	_luz.light_energy = 1.6
+	_luz.omni_range = 2.5
+	add_child(_luz)
+	add_child(_estela())
+
+
+func _physics_process(delta: float) -> void:
+	if not _vivo:
+		return
+	if _objetivo and is_instance_valid(_objetivo) and _objetivo.esta_vivo():
+		var hacia := (_objetivo.punto_fijado() - global_position).normalized()
+		_dir = _dir.slerp(hacia, clampf(GIRO_PERSECUCION * delta, 0.0, 1.0)).normalized()
+	var desde := _desde_rayo
+	var hasta := global_position + _dir * _velocidad() * delta
+	if not is_nan(_altura):  # baja hasta la altura de vasijas y esqueletos sin perder la dirección
+		hasta.y = lerpf(hasta.y, _altura, clampf(8.0 * delta, 0.0, 1.0))
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, MASCARA_HOSTIL if _hostil else MASCARA)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty():
+		global_position = (r["position"] as Vector3) - _dir * 0.05
+		_explotar()
+		return
+	global_position = hasta
+	_desde_rayo = hasta
+	_recorrido += _velocidad() * delta
+	if _recorrido >= ALCANCE:
+		_explotar()
+
+
+func _explotar() -> void:
+	_vivo = false
+	var centro := global_position
+	if _hostil:
+		_explotar_hostil(centro)
+		return
+	# El golpe «viene» del lado por el que llegó la bola: así el escudo de un esqueleto en guardia la para
+	# si le llega de frente, y no si le llega por la espalda.
+	var golpe := Golpe.new(centro - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO)  # rompe vasijas y cajas de una vez
+	golpe.dano_bloqueado = DANO_BLOQUEADA
+	var acierto := false
+	for c in Golpe.golpeables_en(get_world_3d(), centro, Medidas.radio(RADIO)):
+		var r: StringName = c.recibir_golpe(golpe)
+		if c is Enemigo:
+			_anotar("%s:%s" % [c.name, r])
+			acierto = acierto or r == Golpe.HERIDO or r == Golpe.BLOQUEADO
+	Sonidos.reproducir(&"fuego_explota", centro)
+	if acierto:
+		Efectos.parada(get_tree(), 0.06)
+	Efectos.sacudir(get_tree(), 0.08)
+	_destello(centro)
+	queue_free()
+
+
+func _explotar_hostil(centro: Vector3) -> void:
+	var golpe := Golpe.new(centro - _dir * 0.6, 1.0, DANO_HOSTIL)
+	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
+	var acierto := false
+	for c in Golpe.golpeables_en(get_world_3d(), centro, _radio_m(), Capas.JUGADOR):
+		acierto = c.recibir_golpe(golpe) == Golpe.HERIDO or acierto
+	Sonidos.reproducir(&"fuego_explota", centro)
+	Efectos.sacudir(get_tree(), 0.1 if acierto else 0.05)
+	_destello(centro)
+	queue_free()
+
+
+static func _anotar(texto: String) -> void:
+	registro.append(texto)
+	if registro.size() > REGISTRO_MAX:
+		registro.pop_front()
+
+
+## Destello de la explosión: esfera que crece y se apaga, luz breve y ascuas.
+func _destello(centro: Vector3) -> void:
+	var nivel := get_parent()
+	var raiz := Node3D.new()
+	nivel.add_child(raiz)
+	raiz.global_position = centro
+	var bola := MeshInstance3D.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = 1.0
+	esfera.height = 2.0
+	esfera.radial_segments = 12
+	esfera.rings = 6
+	bola.mesh = esfera
+	var mat := _material(Color(1.0, 0.55, 0.15, 0.7), 0.7)
+	bola.material_override = mat
+	bola.scale = Vector3.ONE * 0.2
+	raiz.add_child(bola)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.5, 0.2)
+	luz.light_energy = 4.0
+	luz.omni_range = 4.0
+	raiz.add_child(luz)
+	var ascuas := CPUParticles3D.new()
+	var m := BoxMesh.new()
+	m.size = Vector3.ONE * 0.04
+	m.material = _material(Color(1.0, 0.7, 0.3), 1.0)
+	ascuas.mesh = m
+	ascuas.one_shot = true
+	ascuas.amount = 18
+	ascuas.lifetime = 0.5
+	ascuas.explosiveness = 1.0
+	ascuas.direction = Vector3.UP
+	ascuas.spread = 180.0
+	ascuas.initial_velocity_min = 2.0
+	ascuas.initial_velocity_max = 4.0
+	ascuas.gravity = Vector3(0, -6.0, 0)
+	raiz.add_child(ascuas)
+	ascuas.emitting = true
+	var t := raiz.create_tween().set_parallel()
+	t.tween_property(bola, "scale", Vector3.ONE * _radio_m(), 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.3).set_delay(0.06)
+	t.tween_property(luz, "light_energy", 0.0, 0.35)
+	t.chain().tween_interval(0.3)
+	t.chain().tween_callback(raiz.queue_free)
+
+
+func _estela() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.05
+	m.height = 0.1
+	m.radial_segments = 6
+	m.rings = 3
+	m.material = _material(Color(1.0, 0.45, 0.12, 0.8), 0.8)
+	p.mesh = m
+	p.amount = 24
+	p.lifetime = 0.3
+	p.local_coords = false
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 0.1
+	p.initial_velocity_max = 0.4
+	p.gravity = Vector3(0, 0.8, 0)
+	var curva := Curve.new()
+	curva.add_point(Vector2(0, 1))
+	curva.add_point(Vector2(1, 0))
+	p.scale_amount_curve = curva
+	return p
+
+
+static func _material(color: Color, _brillo: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat

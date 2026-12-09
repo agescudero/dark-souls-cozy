@@ -1,0 +1,133 @@
+extends "res://pruebas/prueba.gd"
+## Geometría del nivel tutorial (MapaTutorial), sin motor: medidas del mapa de Álvaro, que el recorrido de referencia
+## sea transitable y no choque con nada, que el arroyo no se pise salvo por el puente, y las alturas del suelo.
+
+const Ruta := preload("res://pruebas/datos/ruta_tutorial.gd")
+const HOLGURA := 0.3  ## m: radio del caballero (0,25) y un poco más
+
+
+func prueba_medidas_del_mapa() -> void:
+	casi(MapaTutorial.largo_polilinea(MapaTutorial.SENDERO), 37.0, "el sendero mide unos 37 m", 2.0)
+	casi(MapaTutorial.largo_polilinea(MapaTutorial.HONDONADA), 47.0, "la hondonada mide unos 47 m", 2.5)
+	var r1: Array = MapaTutorial.ROCAS[0]
+	var r2: Array = MapaTutorial.ROCAS[1]
+	var paso: float = (r1[0] as Vector2).distance_to(r2[0]) - r1[1] - r2[1]
+	casi(paso, 2.9, "el paso estrecho de ⑦ deja unos 2,8 m", 0.3)
+
+
+func prueba_beats_transitables() -> void:
+	# ④ (el farol junto al caballero sentado) y ⑤ (el carro) están fuera del camino a propósito.
+	for b: StringName in MapaTutorial.BEATS:
+		if b in [&"B04", &"B05"]:
+			continue
+		var s := MapaTutorial.transitable(MapaTutorial.BEATS[b])
+		comprobar(s > 0.0, "%s está en lo transitable" % b, "distancia al borde %.2f" % s)
+
+
+func prueba_recorrido_transitable_y_libre() -> void:
+	var ruta: PackedVector2Array = Ruta.RUTA
+	var peor := INF
+	var donde := Vector2.ZERO
+	var choques: Array[String] = []
+	for i in ruta.size() - 1:
+		var a := ruta[i]
+		var b := ruta[i + 1]
+		var n := ceili(a.distance_to(b) / 0.25)
+		for k in n + 1:
+			var p := a.lerp(b, float(k) / n)
+			var s := MapaTutorial.transitable(p)
+			if s < peor:
+				peor = s
+				donde = p
+			var obs := _obstaculo_en(p)
+			if obs != "" and not obs in choques:
+				choques.append(obs)
+	comprobar(peor > HOLGURA, "todo el recorrido de ① a ⑮ es transitable con holgura",
+			"lo más justo: %.2f m del borde en %s" % [peor, donde])
+	comprobar(choques.is_empty(), "el recorrido no choca con rocas ni objetos", ", ".join(choques))
+
+
+func prueba_arroyo_solo_por_el_puente() -> void:
+	var dentro := 0
+	for i in MapaTutorial.ARROYO.size() - 1:
+		var a := MapaTutorial.ARROYO[i]
+		var b := MapaTutorial.ARROYO[i + 1]
+		for k in 41:
+			var p := a.lerp(b, k / 40.0)
+			if MapaTutorial.en_puente(p) > -0.5:
+				continue
+			if MapaTutorial.transitable(p) > 0.0:
+				dentro += 1
+	iguales(dentro, 0, "ningún punto del cauce es transitable fuera del puente")
+	comprobar(MapaTutorial.transitable(MapaTutorial.PUENTE) > 1.0, "el centro del puente es transitable")
+
+
+func prueba_alturas() -> void:
+	var a := MapaTutorial.ARROYO
+	casi(MapaTutorial.altura(a[2]), MapaTutorial.FONDO_ARROYO, "el cauce está a Y −1")
+	casi(MapaTutorial.altura(Vector2(85, 22)), MapaTutorial.ALTURA_RUINAS, "las ruinas están a Y +0,5")
+	casi(MapaTutorial.altura(Vector2(86, 11.5)), MapaTutorial.ALTURA_RUINAS, "la salida norte, también")
+	casi(MapaTutorial.altura(Vector2(30, 8)), 0.0, "el sendero está a Y 0")
+	# La rampa sube sin escalones: de x = 70 a 77, por el camino, nunca más de 5 cm por cada 25 cm.
+	var antes := MapaTutorial.altura(Vector2(70, 27.2))
+	var peor := 0.0
+	var x := 70.25
+	while x <= 77.0:
+		var p := Vector2(x, lerpf(27.2, 25.9, (x - 70.0) / 7.0))
+		var h := MapaTutorial.altura(p)
+		peor = maxf(peor, absf(h - antes))
+		antes = h
+		x += 0.25
+	comprobar(peor < 0.05, "la rampa a las ruinas no tiene escalones", "salto máximo %.3f m" % peor)
+	# El camino baja hasta el tablero del puente: en sus extremos, el suelo queda a menos de 4 cm del tablero.
+	var u := MapaTutorial.PUENTE_DIR.normalized()
+	for lado: float in [-1.0, 1.0]:
+		var extremo := MapaTutorial.PUENTE + u * lado * (MapaTutorial.PUENTE_TAM.x * 0.5 - 0.05)
+		casi(MapaTutorial.altura(extremo), MapaTutorial.PUENTE_Y, "el suelo enrasa con el puente (%+d)" % lado, 0.04)
+
+
+## Nombre del obstáculo con colisión que pisa el punto (con la holgura del caballero), o "".
+func _obstaculo_en(p: Vector2) -> String:
+	for r: Array in MapaTutorial.ROCAS:
+		if p.distance_to(r[0]) < float(r[1]) + HOLGURA:
+			return "roca en %s" % r[0]
+	for o: Array in MapaTutorial.OBJETOS:
+		if not o[4]:
+			continue
+		var c: Vector2 = o[1]
+		var tam: Vector3 = o[2]
+		var g := deg_to_rad(o[3] as float)
+		var d := p - c
+		# Giro Y de Godot: el eje x local va a (cos g, −sin g) en el plano (x, z), y el z local a (sin g, cos g).
+		var lx := d.dot(Vector2(cos(g), -sin(g)))
+		var lz := d.dot(Vector2(sin(g), cos(g)))
+		if absf(lx) < tam.x * 0.5 + HOLGURA and absf(lz) < tam.z * 0.5 + HOLGURA:
+			return o[0]
+	if p.distance_to(MapaTutorial.ARBOL_HUECO[0]) < float(MapaTutorial.ARBOL_HUECO[1]) + HOLGURA:
+		return "árbol hueco"
+	if p.distance_to(MapaTutorial.ARBOL_SENTADO) < 0.35 + HOLGURA:
+		return "árbol del caballero sentado"
+	return ""
+
+
+## ⑥ El esqueleto del presagio cruza por fuera de lo transitable (tras los límites: no se le puede alcanzar) y, en el
+## tramo que se ve, por la arboleda muerta (sin copas que lo tapen). Empieza y acaba fuera de ella, entre las copas.
+func prueba_ruta_del_presagio() -> void:
+	var ruta: PackedVector2Array = MapaTutorial.RUTA_PRESAGIO
+	var dentro := 0
+	var total := 0
+	var peor := -INF
+	for i in ruta.size() - 1:
+		var n := ceili(ruta[i].distance_to(ruta[i + 1]) / 0.25)
+		for k in n:
+			var p := ruta[i].lerp(ruta[i + 1], float(k) / n)
+			peor = maxf(peor, MapaTutorial.transitable(p))
+			total += 1
+			if Geometry2D.is_point_in_polygon(p, MapaTutorial.ARBOLEDA_MUERTA):
+				dentro += 1
+	comprobar(peor < -1.0, "la ruta del presagio va por fuera de lo transitable (a más de 1 m del borde)",
+			"%.2f m" % peor)
+	comprobar(float(dentro) / total > 0.6, "la mayor parte de la ruta cruza la arboleda muerta", "%d de %d" % [dentro, total])
+	comprobar(not Geometry2D.is_point_in_polygon(ruta[0], MapaTutorial.ARBOLEDA_MUERTA)
+			and not Geometry2D.is_point_in_polygon(ruta[ruta.size() - 1], MapaTutorial.ARBOLEDA_MUERTA),
+			"empieza y acaba entre las copas del bosque vivo (aparece y desaparece sin verse)")

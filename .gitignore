@@ -21,3 +21,11 @@ desktop.ini
 
 # Herramientas portátiles (Godot, etc.): no se versionan
 herramientas/
+
+# Vídeos de prueba (pesados; se regeneran con el piloto automático)
+*.avi
+juego/pruebas/resultado.txt
+
+# Claude Code: ajustes locales y bloqueos de sesión
+.claude/settings.local.json
+.claude/*.lock

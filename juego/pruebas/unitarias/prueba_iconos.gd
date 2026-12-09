@@ -1,0 +1,50 @@
+extends "res://pruebas/prueba.gd"
+## Iconos de botón en los textos (autoload IconosEntrada; tutorial-v1, CA5).
+
+
+func _iconos() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"IconosEntrada")
+
+
+func prueba_formatear() -> void:
+	var ic := _iconos()
+	comprobar(ic != null, "existe el autoload IconosEntrada")
+	if not ic:
+		return
+	iguales(ic.formatear("Pulsa {atacar}"), "Pulsa [img=30x30]res://ui/iconos/xbox/x.svg[/img]",
+			"«{atacar}» es el icono de X de Xbox")
+	iguales(ic.formatear("{bloquear} Protegerte"), "[img=30x30]res://ui/iconos/xbox/rt.svg[/img] Protegerte",
+			"«{bloquear}» es RT (la guardia del juego), no LB")
+	iguales(ic.formatear("Sin marcas"), "Sin marcas", "un texto sin marcas no cambia")
+	iguales(ic.formatear("Pulsa {inventada} ya"), "Pulsa {inventada} ya", "una marca desconocida se deja tal cual (y avisa)")
+	iguales(ic.formatear_para("{interactuar} Leer", ic.Familia.TECLADO), "[b]E[/b] Leer",
+			"sin iconos de teclado, se escribe la tecla")
+
+
+## Cada marca de Xbox tiene su SVG, y las tres familias tienen las mismas marcas.
+func prueba_tablas_completas() -> void:
+	var ic := _iconos()
+	if not ic:
+		return
+	var xbox: Dictionary = ic.TABLAS[ic.Familia.XBOX]
+	for marca: StringName in xbox:
+		comprobar(ic.ruta_icono(xbox[marca], ic.Familia.XBOX) != "", "«{%s}» tiene icono de Xbox" % marca)
+		for f: int in [ic.Familia.PLAYSTATION, ic.Familia.TECLADO]:
+			comprobar((ic.TABLAS[f] as Dictionary).has(marca), "«{%s}» está en la tabla de %s" % [marca, ic.Familia.keys()[f]])
+	for nombre: String in ["a", "b", "x", "y", "lb", "rb", "rt", "stick"]:
+		comprobar(ResourceLoader.exists("res://ui/iconos/xbox/%s.svg" % nombre), "existe el icono %s.svg" % nombre)
+
+
+func prueba_familia_cambiada() -> void:
+	var ic := _iconos()
+	if not ic:
+		return
+	var avisos: Array[int] = []
+	var al_cambiar := func(f: int) -> void: avisos.append(f)
+	ic.familia_cambiada.connect(al_cambiar)
+	ic.familia_actual = ic.Familia.PLAYSTATION
+	iguales(ic.formatear("{atacar}"), "[b]▢[/b]", "con PlayStation, atacar es el cuadrado")
+	ic.familia_actual = ic.Familia.PLAYSTATION
+	ic.familia_actual = ic.Familia.XBOX
+	ic.familia_cambiada.disconnect(al_cambiar)
+	iguales(avisos.size(), 2, "familia_cambiada avisa solo cuando cambia de verdad")

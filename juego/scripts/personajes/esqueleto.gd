@@ -1,0 +1,321 @@
+class_name Esqueleto
+extends Enemigo
+## Esqueleto de espada con algo de estrategia:
+##   PERSEGUIR  lejos: corre hacia el caballero con el escudo bajado.
+##   ACECHO     cerca: escudo alzado, le rodea a ~1,6 m y espera una brecha. Para de frente los golpes
+##              (el combo del caballero rebota) y gira despacio, así que rodar a su espalda funciona.
+##   ATAQUE     cuando hay brecha: acaba de parar un golpe (contraataque), el caballero se recupera de un
+##              ataque o de una voltereta, le da la espalda, o se le acaba la paciencia (y entonces toca parry).
+## Solo ataca un esqueleto a la vez. No salta: se para en los bordes en vez de caerse. No sale de su zona
+## (ver Nivel): si el caballero se mete en un pasillo, vuelve a su puesto.
+## Recibe golpes con el contrato «golpeable» (ver Golpe); su escudo para lo que le llega de frente.
+## Sin escudo (con_escudo = false, escena esqueleto_sin_escudo.tscn) no se cubre nunca: rodea igual, pero
+## cualquier golpe le entra; a cambio es más impaciente (paciencia corta) y gira más rápido.
+
+## Ataque: clip, preparación, impacto, duración (fotogramas). Mismo tajo que el golpe 2 del caballero.
+const ATAQUE := [&"atacar_2_tajo_izq_der", 5, 9, 18]
+
+## El esqueleto que está atacando ahora. Es estático (compartido por todos), así que sobrevive a reiniciar la
+## escena: al salir del árbol cada esqueleto lo suelta si era suyo (_exit_tree), para no apuntar a uno borrado.
+static var _turno: Esqueleto = null
+
+signal ataque_empezado  ## empieza a preparar un tajo (la lección de bloqueo del tutorial lo espera)
+signal golpe_resuelto(resultado: StringName)  ## su tajo alcanzó al caballero: herido, bloqueado o parry (ver Golpe)
+
+@export var ataca := true  ## false = muñeco pasivo que solo recibe golpes
+@export var con_escudo := true  ## false: no se cubre ni para golpes (esqueleto sin escudo)
+@export var vista := 7.0  ## m a los que empieza a perseguir
+@export var correa := 10.0  ## m máximos que se aleja de su puesto
+@export var vel_persecucion := 2.3  ## el caballero corre a 3,8: se le puede dejar atrás
+@export var dist_acecho := 1.4  ## m a los que rodea al caballero con el escudo alzado
+@export var vel_acecho := 0.8
+@export var alcance_ataque := 1.9  ## m desde los que se lanza (se acerca mientras prepara el tajo)
+@export var cadencia := 1.0  ## s mínimos entre el inicio de un ataque y el siguiente
+@export var ritmo_aviso := 0.5  ## velocidad de la preparación del tajo (más bajo = aviso más largo)
+@export var paciencia := Vector2(1.8, 3.2)  ## s (mín, máx) que espera una brecha antes de atacar igualmente
+@export var giro_guardia := 1.2  ## rad/s con el escudo alzado (≈ 70°/s): rodeándole se le puede ganar la espalda
+@export var giro_ataque := 3.0  ## rad/s mientras prepara el tajo; tras descargarlo ya no gira (se compromete)
+@export var t_recuperacion := 0.5  ## s tras atacar sin escudo, quieto y sin girar: la ventana para castigarle
+@export var angulo_escudo := 75.0  ## grados a cada lado del frente que cubre su escudo
+@export var recupera_vida := false  ## true: al volver a su puesto (el caballero se fue) recupera la vida entera
+@export var avisa_con_sonido := false  ## true: al empezar a preparar el tajo suena «aviso_ataque»
+@export var brillo_aviso := 4.0  ## cuánto se encienden los ojos al preparar el tajo (× el brillo normal)
+
+## Centro de la correa: a más de «correa» m de aquí no persigue. Si nadie lo pone antes de entrar en el árbol, es su
+## puesto. (El esqueleto del claro del tutorial se alza a un lado del claro, pero su correa rodea el claro entero.)
+var ancla_correa := Vector3.INF
+
+var _t_desde_ataque := 99.0
+var _ha_golpeado := false
+var _t_paciencia := 2.5
+var _sentido := 1.0  ## hacia dónde rodea (+1 / -1)
+var _t_sentido := 0.0
+var _contraataque := 0.0  ## > 0: acaba de parar un golpe y lo devolverá en cuanto pueda
+var _t_sin_guardia := 0.0  ## > 0: recuperándose de un ataque, con el escudo bajado
+
+
+func _clips_accion() -> Array[StringName]:
+	return [&"atacar_2_tajo_izq_der", &"bloquear", &"recibir_dano", &"caer_bocabajo"]
+
+
+func _usa_guardia() -> bool:
+	return true
+
+
+func _ready() -> void:
+	super()
+	if ancla_correa == Vector3.INF:
+		ancla_correa = _casa
+	_t_paciencia = randf_range(paciencia.x, paciencia.y)
+	_sentido = 1.0 if randf() < 0.5 else -1.0
+
+
+func _exit_tree() -> void:
+	if _turno == self:
+		_turno = null
+
+
+func _physics_process(delta: float) -> void:
+	_t_desde_ataque += delta
+	_contraataque -= delta
+	_t_sin_guardia -= delta
+	super(delta)
+	if estado == Estado.HERIDO or estado == Estado.ATURDIDO or estado == Estado.MUERTO:
+		anim.guardia_obj = 0.0
+		if _turno == self:
+			_turno = null
+
+
+func _comportamiento(delta: float) -> void:
+	match estado:
+		Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO: _moverse(delta)
+		Estado.ATAQUE: _atacando(delta)
+		Estado.BLOQUEO: _bloqueando(delta)
+
+
+func _moverse(delta: float) -> void:
+	var obj := vector_al_objetivo()
+	var dist := obj.length()
+	var a_casa := _casa - global_position
+	a_casa.y = 0.0
+	var mismo_nivel := objetivo != null and absf(objetivo.global_position.y - global_position.y) < 0.8
+	var lejos_de_casa := ((objetivo.global_position - ancla_correa) * Vector3(1, 0, 1)).length() > correa \
+			if objetivo else true
+	var persigue := objetivo_vivo() and mismo_nivel and dist < vista and not lejos_de_casa 			and en_mi_zona(objetivo.global_position)
+
+	var deseada := Vector3.ZERO
+	if _t_sin_guardia > 0.0:
+		# Recuperándose de su ataque: comprometido, ni se mueve ni gira ni alza el escudo.
+		estado = Estado.ACECHO
+		anim.guardia_obj = 0.0
+	elif not persigue:
+		estado = Estado.REPOSO
+		anim.guardia_obj = 0.0
+		if a_casa.length() > 0.3:
+			deseada = a_casa.normalized() * 1.0  # vuelve andando a su puesto
+			girar_hacia(deseada, 8.0, delta)
+		elif recupera_vida and vida < vida_maxima:
+			vida = vida_maxima  # de vuelta en su puesto: la pelea empieza de cero
+			_actualizar_marcador()
+	elif dist > dist_acecho + 0.9:
+		estado = Estado.PERSEGUIR
+		anim.guardia_obj = 0.0
+		girar_hacia(obj, 8.0, delta)
+		deseada = obj.normalized() * vel_persecucion
+	else:
+		if estado != Estado.ACECHO:
+			_t_paciencia = randf_range(paciencia.x, paciencia.y)
+		estado = Estado.ACECHO
+		anim.guardia_obj = 1.0 if con_escudo else 0.0
+		_girar_despacio(obj, delta)
+		# Rodea al caballero (tangente) corrigiendo la distancia (radial); cambia de sentido de vez en cuando.
+		_t_sentido -= delta
+		if _t_sentido <= 0.0:
+			_t_sentido = randf_range(1.2, 2.8)
+			_sentido = -_sentido if randf() < 0.6 else _sentido
+		var tangente := Vector3(-obj.z, 0.0, obj.x).normalized() * _sentido
+		var radial := obj.normalized() * clampf((dist - dist_acecho) * 2.0, -1.0, 1.0)
+		deseada = (tangente * 0.8 + radial).limit_length(1.0) * vel_acecho
+		_t_paciencia -= delta
+
+	deseada += _separacion()
+	if deseada.length() > 0.05 and not _hay_suelo_delante(deseada.normalized()):
+		deseada = Vector3.ZERO  # borde: mejor quedarse quieto que caer
+		_sentido = -_sentido
+	var v := Vector3(velocity.x, 0, velocity.z).move_toward(deseada, 12.0 * delta)
+	v += _empuje
+	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
+	velocity.x = v.x
+	velocity.z = v.z
+
+	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
+		_empezar_ataque()
+
+
+func _puede_atacar(obj: Vector3) -> bool:
+	if _turno and (not is_instance_valid(_turno) or _turno.estado != Estado.ATAQUE):
+		_turno = null
+	return ataca and _turno == null and _t_desde_ataque >= cadencia and obj.length() < alcance_ataque \
+			and obj.normalized().dot(frente_visual()) > 0.7
+
+
+## ¿Está el caballero expuesto?
+func _hay_brecha() -> bool:
+	if _contraataque > 0.0 or _t_paciencia <= 0.0 or objetivo.en_recuperacion():
+		return true
+	var hacia_mi := (global_position - objetivo.global_position) * Vector3(1, 0, 1)
+	return hacia_mi.normalized().dot(objetivo.frente_visual()) < -0.2  # nos da la espalda
+
+
+## Con el escudo alzado gira a velocidad constante y lenta: si el caballero rueda a su espalda, tarda en encararle.
+func _girar_despacio(dir: Vector3, delta: float) -> void:
+	if dir.length() > 0.01:
+		mirada = rotate_toward(mirada, atan2(dir.x, dir.z), giro_guardia * delta)
+
+
+## Los esqueletos se apartan un poco entre sí para no amontonarse.
+func _separacion() -> Vector3:
+	var s := Vector3.ZERO
+	for e: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		if e == self or not (e as Enemigo).esta_vivo():
+			continue
+		var d := global_position - (e as Node3D).global_position
+		d.y = 0.0
+		if d.length() < 0.9 and d.length() > 0.001:
+			s += d.normalized() * (0.9 - d.length()) * 3.0
+	return s
+
+
+func _hay_suelo_delante(dir: Vector3) -> bool:
+	if not en_mi_zona(global_position + dir * 0.45):
+		return false  # la boca de un pasillo cuenta como borde: no sale de su zona
+	var desde := global_position + dir * 0.45 + Vector3.UP * 0.3
+	var q := PhysicsRayQueryParameters3D.create(desde, desde + Vector3.DOWN * 0.9, Capas.ESCENARIO)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _empezar_ataque() -> void:
+	_cambiar(Estado.ATAQUE)
+	_turno = self
+	_t_desde_ataque = 0.0
+	_t_paciencia = randf_range(paciencia.x, paciencia.y)
+	_contraataque = 0.0
+	_ha_golpeado = false
+	anim.guardia_obj = 0.0
+	anim.poner(ATAQUE[0], 0.0, 0.08)
+	anim.ritmo_accion = ritmo_aviso
+	_brillar(brillo_aviso, 0.2)
+	if avisa_con_sonido:
+		Sonidos.reproducir(&"aviso_ataque", global_position)
+	ataque_empezado.emit()
+
+
+## Fotograma del clip de ataque en curso (lo usa el piloto automático para probar el parry).
+func fotograma_ataque() -> float:
+	return anim.fotograma() if estado == Estado.ATAQUE else -1.0
+
+
+func _atacando(delta: float) -> void:
+	var f := anim.fotograma()
+	var prep: float = ATAQUE[1]
+	var impacto: float = ATAQUE[2]
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	if f < prep:
+		# Mientras prepara el tajo se acerca hasta ~0,95 m y sigue al caballero con la mirada.
+		var obj := vector_al_objetivo()
+		if obj.length() > 0.01:
+			mirada = rotate_toward(mirada, atan2(obj.x, obj.z), giro_ataque * delta)
+		var rapidez := clampf((obj.length() - 0.95) * 2.5, 0.0, 2.2)
+		hv = hv.move_toward(obj.normalized() * rapidez, 20.0 * delta)
+	elif f < impacto:
+		anim.ritmo_accion = 1.0
+		hv = hv.move_toward(frente_visual() * 1.0, 30.0 * delta)
+	else:
+		hv = _empuje  # si el golpe fue parado, el empuje lo hace retroceder
+		_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if not _ha_golpeado and f >= impacto - 1.0 and f <= impacto + 1.0:
+		_golpear()
+	if f >= impacto + 1.0 and estado == Estado.ATAQUE:
+		_brillar(1.0, 0.3)
+	if f >= float(ATAQUE[3]) and estado == Estado.ATAQUE:
+		_turno = null
+		_t_sin_guardia = t_recuperacion
+		volver_a_reposo(0.15)
+
+
+func _golpear() -> void:
+	var centro := global_position + frente_visual() * 0.6 + Vector3.UP * 0.4
+	for c in Golpe.golpeables_en(get_world_3d(), centro, 0.55, Capas.JUGADOR):
+		_ha_golpeado = true
+		var g := Golpe.new(global_position)
+		g.cuerpo_a_cuerpo = true
+		g.atacante = self
+		# El caballero decide: herido, bloqueado, parry (nos contraataca) o defensa perfecta (nos aturde).
+		var res: StringName = c.recibir_golpe(g)
+		if res == Golpe.BLOQUEADO:
+			empujar(-frente_visual(), 0.3)
+		golpe_resuelto.emit(res)
+
+
+## Se está recuperando de su tajo (tras el impacto o en los t_recuperacion s siguientes): no se cubre y es el momento
+## de contraatacar.
+func en_recuperacion() -> bool:
+	if estado == Estado.ATAQUE:
+		return anim.fotograma() > float(ATAQUE[2]) + 1.0
+	return _t_sin_guardia > 0.0 and estado != Estado.MUERTO
+
+
+## Tajo de guion (sin IA): el clip del ataque con el impacto a «t_impacto» s (más tiempo = aviso más largo) y los ojos
+## encendidos mientras lo prepara. No golpea a nadie: el guion decide qué pasa en el impacto.
+func guion_atacar(t_impacto: float) -> void:
+	anim.poner(ATAQUE[0], 0.0, 0.08)
+	anim.ritmo_accion = float(ATAQUE[2]) / FPS / maxf(t_impacto, 0.05)
+	_brillar(brillo_aviso, 0.2)
+	await esperar(t_impacto)
+	if estado != Estado.GUION or anim.accion != ATAQUE[0]:
+		return
+	anim.ritmo_accion = 1.0
+	_brillar(1.0, 0.3)
+	await esperar(float(ATAQUE[3] - ATAQUE[2]) / FPS)
+	if estado == Estado.GUION and anim.accion == ATAQUE[0]:
+		anim.soltar(0.2)
+
+
+# --- Defensa ---------------------------------------------------------------------
+
+## Con la guardia alzada para lo que le llega de frente (salvo lo imbloqueable). Si el golpe quema a través
+## del escudo (golpe.dano_bloqueado), pierde esa vida igualmente, sin tambalearse.
+func recibir_golpe(golpe: Golpe) -> StringName:
+	var cubierto := con_escudo and ((estado == Estado.ACECHO and _t_sin_guardia <= 0.0) or estado == Estado.BLOQUEO)
+	if cubierto and cubre(golpe.origen, angulo_escudo) and not golpe.imbloqueable:
+		_parar(golpe.origen)
+		if golpe.dano_bloqueado > 0:
+			danar_a_traves(golpe.dano_bloqueado)
+		return Golpe.BLOQUEADO
+	return super(golpe)
+
+
+## Para el golpe con el escudo y se prepara para devolverlo.
+func _parar(origen: Vector3) -> void:
+	_cambiar(Estado.BLOQUEO)
+	anim.poner(&"bloquear", 0.0, 0.04)
+	var hacia := direccion_hacia(origen)
+	empujar(-hacia, 0.2, 0.25)
+	Efectos.chispas(get_parent(), global_position + hacia * 0.35 + Vector3.UP * 0.4)
+	Sonidos.reproducir(&"bloqueo_espada", global_position)
+	_contraataque = 0.9
+
+
+func _bloqueando(delta: float) -> void:
+	_aplicar_empuje(delta)
+	_girar_despacio(vector_al_objetivo(), delta)
+	if t_estado >= 13.0 / FPS:
+		estado = Estado.ACECHO
+		anim.soltar(0.12)  # debajo sigue la capa de guardia
+
+
+func _al_ser_herido() -> void:
+	_t_desde_ataque = minf(_t_desde_ataque, cadencia - 0.6)  # tras un golpe tarda algo en devolverlo
+	_contraataque = 0.0

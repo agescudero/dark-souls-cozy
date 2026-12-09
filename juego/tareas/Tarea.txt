@@ -1,0 +1,28 @@
+Las vasijas por debajo no me gusta como quedan, parecen transparentes. Mejoralas. Te muestro captura en \juego\tareas\recursos\vasijas.png
+Modela una nueva skin para el protagonista, con el aspecto de un hechicero, inspirandote ligeramente en la imagen que te mando \juego\tareas\recursos\mago.png. QUe la capa sea roja granate en lugar de azul, el sombro será un gris oscuro, y los ojos, en lugar de redondos serán más angulosos y amenazantes. Los pantalones no serán de rayas, sino de un tono azul cobalto.
+Crea también un menu, pulsando el botón triangulo o equivalente, que permita cambiar de equipamiento (solo tendrá esta opción de momento). Los ranuras de equipos disponibles son vestimenra, arma y defensa.
+A partir de ahora, el personaje podrá cambiar su skin en función del equipo que lleve, reflejándose de manera visual. Mofifica los modelos adecuadamente según el siguiente criterio:
+Si el personaje no lleva arma, su acción de atacar no hará nada.
+Siempre hay que llevar al menos una vestimenta.
+La ranura de defensa puede ir libre.
+Para vestimenta tendremos: coraza de caballero (con el skin que ya tenemos) y túnica de mago.
+Para armas tendremos espada y bastón de mago.
+Para defensa, por ahora solo escudo.
+
+Sobre el equipo:
+Espada y escudo solo se podrá equipar con la coraza de caballero.
+El bastón de mago solo se podrá equipar con túnica de mago. Además la túnica de mago otorgará 3 puntos de maná, similar a los de vida, pero bajo estos y en azul. El maná se irá regenerando, un punto cada 5 segundos, siempre que se tenga la túnica equipada.
+El bastón de mago, su ataque lanzará una bola de fuego al enemigo seleccionado, o hacia delante si no hay enemigo fijado.
+La bola de fuego causará una pequeña explosión que hará uno de daño (similar a un golpe de espada), aunque con un pequeño radio de efecto que puede alcanzar a enemigos contiguos. No producirá daño al jugador. También romperá elementos de escenario.
+La bola de fuego consumirá un punto de maná.  
+El escudo es lo que habilita las mecánicas de parry, sin él, no se pueden realizar.
+La armadura, al equiparla, se obtendrá un rombo extra al máximo de vida (un total de 4). Solo aumentará el máximo, pero no curará salvo que se tenga la vida máxima (3 rombos) en cuyo caso al equiparla se fijará en 4.
+Añade sonidos, utilizando la fuente gratuita Sonniss, paquete GDC 2026 para:
+Espadazo
+Impacto en enemigo o personaje
+Bloqueo con escudo de espada
+Bloqueo de flecha
+Flecha impacta
+Esqueleto recibe daño
+Esqueleto muere
+Esqueleto dispara

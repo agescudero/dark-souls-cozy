@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/personajes/aliado.gd" id="1_ali"]
+[ext_resource type="PackedScene" path="res://arte/caballero/caballero_v3_animado.glb" id="2_cab"]
+
+[sub_resource type="CylinderShape3D" id="forma"]
+height = 0.95
+radius = 0.25
+
+[node name="Aliado" type="CharacterBody3D"]
+collision_layer = 0
+collision_mask = 1
+floor_snap_length = 0.25
+script = ExtResource("1_ali")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("forma")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="caballero" parent="Modelo" instance=ExtResource("2_cab")]

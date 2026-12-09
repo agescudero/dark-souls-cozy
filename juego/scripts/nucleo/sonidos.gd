@@ -1,0 +1,300 @@
+extends Node
+## Sonidos del juego por EVENTO (autoload «Sonidos»). Quien quiere sonar llama a:
+##     Sonidos.reproducir(&"espadazo", global_position)
+##
+## De dónde sale cada sonido:
+##   1. Si hay archivos en  res://audio/<evento>/  (.wav, .ogg o .mp3), elige uno al azar en cada disparo
+##      (varias tomas por evento = menos repetitivo) con una pequeña variación de tono.
+##   2. Si la carpeta está vacía, usa un sonido PROVISIONAL sintetizado aquí mismo (ruido y senos), para que
+##      el juego ya tenga respuesta sonora. Son marcadores de posición, no sonido final.
+## Ver juego/audio/LEEME.md: qué archivo poner en cada carpeta y cómo sacarlo del paquete Sonniss GDC 2026.
+##
+## Volumen por distancia: la cámara isométrica está lejos y es ortográfica, así que no se usa audio 3D;
+## se atenúa según la distancia al caballero (quien escucha es él).
+
+const CARPETA := "res://audio"
+const EXTENSIONES := ["wav", "ogg", "mp3"]
+const VOCES := 16  ## sonidos simultáneos como máximo
+
+## Evento → descripción (para la documentación y para buscar en el paquete) y volumen base en dB.
+const EVENTOS := {
+	&"espadazo": ["La espada corta el aire (swish/whoosh corto)", -4.0],
+	&"impacto": ["Golpe que hiere: carne/hueso con armadura (hit, punch, body impact)", -2.0],
+	&"bloqueo_espada": ["Espada contra escudo: metal y madera (sword block, shield hit, clang)", -3.0],
+	&"bloqueo_flecha": ["Flecha que rebota o se clava en un escudo (arrow hit shield, wood knock)", -4.0],
+	&"flecha_impacta": ["Flecha que se clava en cuerpo, suelo o piedra (arrow impact, thud)", -4.0],
+	&"esqueleto_herido": ["Huesos que crujen al recibir un golpe (bone crack, skeleton hit)", -3.0],
+	&"esqueleto_muere": ["Esqueleto que se desmorona (bones collapse, rattle)", -2.0],
+	&"esqueleto_dispara": ["Cuerda de arco que suelta una flecha (bow release, twang)", -5.0],
+	&"fuego_lanzar": ["Bola de fuego que sale del bastón (fireball cast, whoosh fire)", -4.0],
+	&"fuego_explota": ["Explosión pequeña de fuego (fire burst, small explosion)", -3.0],
+	&"fuego_fallo": ["Hechizo sin maná: chisporroteo que se apaga (fizzle, sizzle)", -8.0],
+	&"aldeano_reverencia": ["Aldeano que saluda con respeto: «hum» grave, boca cerrada (male hum, low murmur)", -4.0],
+	&"aldeano_susto": ["Aldeano asustado: «uoooh» grave que cae (male gasp, scared oh, low voice)", -3.0],
+	&"aldeano_herido": ["Aldeano que recibe un golpe: quejido corto (male grunt, pain short)", -3.0],
+	&"aldeano_muere": ["Aldeano que cae: quejido largo que se apaga (male death groan)", -3.0],
+	&"armas_recoger": ["Recoger espada y escudo: metal que se ajusta y roce de cuero (sword equip, armor pickup)", -4.0],
+	&"esperanza": ["Recoger una llamita de esperanza: tintineo suave y cálido (chime, soft bell, magic pickup)", -6.0],
+	&"aviso_ataque": ["Un esqueleto prepara el tajo: crujido seco y silbido grave (bone creak, low whoosh, warning)", -3.0],
+	&"huesos": ["Huesos que se mueven y entrechocan: un esqueleto que se alza o camina (bones rattle, skeleton rise)", -3.0],
+}
+
+var _bancos := {}  ## evento → Array[AudioStream]
+var _voces: Array[AudioStreamPlayer] = []
+var _siguiente := 0
+var _saliendo := false  ## cerrando el juego: ya no se aceptan sonidos nuevos
+
+
+func _ready() -> void:
+	for i in VOCES:
+		var v := AudioStreamPlayer.new()
+		add_child(v)
+		_voces.append(v)
+	for evento: StringName in EVENTOS:
+		var lista: Array[AudioStream] = []
+		var dir := "%s/%s" % [CARPETA, evento]
+		for archivo in ResourceLoader.list_directory(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray():
+			if archivo.get_extension().to_lower() in EXTENSIONES:
+				var s := load(dir.path_join(archivo)) as AudioStream
+				if s:
+					lista.append(s)
+		if lista.is_empty():
+			lista.append(_provisional(evento))
+		_bancos[evento] = lista
+
+
+## Corta todo lo que esté sonando. Hay que llamarlo un fotograma ANTES de cerrar el juego: un sonido a medias al
+## salir deja su reproducción viva más allá del recuento de fugas de Godot (lo cazó la batería:
+## «AudioStreamPlaybackWAV leaked»). Cortarlo en _exit_tree, ya cerrando, hacía caer el proceso.
+func callar() -> void:
+	for v in _voces:
+		v.stop()
+
+
+## Cierra el juego con orden:
+##   1. pausa el juego y deja de aceptar sonidos (antes, en la espera, un esqueleto o un mago lanzaba uno nuevo
+##      que quedaba a medias: fuga intermitente en la batería);
+##   2. corta y suelta lo que suena;
+##   3. descarga la escena con el motor aún entero (si se deja para el apagado, Godot la libera cuando algunos
+##      de sus servidores ya no están: cierre brusco ocasional);
+##   4. da al hilo de audio unas centésimas y cierra.
+func salir(codigo := 0) -> void:
+	_saliendo = true
+	var arbol := get_tree()
+	arbol.paused = true
+	callar()
+	for v in _voces:
+		v.stream = null
+	print_verbose("salir: descargo la escena")
+	arbol.unload_current_scene()
+	print_verbose("salir: escena descargada")
+	await arbol.process_frame
+	await arbol.process_frame
+	print_verbose("salir: dos fotogramas")
+	await arbol.create_timer(0.15, true, false, true).timeout
+	print_verbose("salir: quit")
+	arbol.quit(codigo)
+
+
+## Toca el sonido del evento. pos: dónde ocurre (para atenuar con la distancia); null = a todo volumen.
+func reproducir(evento: StringName, pos: Variant = null, volumen_db := 0.0) -> void:
+	if _saliendo:
+		return
+	var lista: Array = _bancos.get(evento, [])
+	if lista.is_empty():
+		push_warning("Sonidos: evento desconocido %s" % evento)
+		return
+	var v := _voces[_siguiente]
+	_siguiente = (_siguiente + 1) % VOCES
+	v.stream = lista.pick_random()
+	v.pitch_scale = randf_range(0.93, 1.07)
+	var db: float = EVENTOS[evento][1] + volumen_db
+	if pos is Vector3:
+		var oyente := get_tree().get_first_node_in_group(&"jugador") as Node3D
+		if oyente:
+			db -= maxf(0.0, oyente.global_position.distance_to(pos) - 4.0) * 0.8
+	v.volume_db = db
+	v.play()
+
+
+## Cuántos archivos reales (no provisionales) tiene cada evento; lo usa el piloto para el informe.
+func archivos_reales(evento: StringName) -> int:
+	var lista: Array = _bancos.get(evento, [])
+	return 0 if lista.size() == 1 and lista[0] is AudioStreamWAV and (lista[0] as AudioStreamWAV).resource_name == "provisional" else lista.size()
+
+
+# --- Provisionales sintetizados ------------------------------------------------------------------
+# Cada uno es una mezcla de: ruido filtrado (soplidos, golpes sordos), senos que decaen (metal, cuerda) y
+# chasquidos (huesos). Se generan una vez al arrancar: unos pocos KB de memoria.
+
+const MUESTREO := 22050
+
+
+func _provisional(evento: StringName) -> AudioStreamWAV:
+	var m := PackedFloat32Array()
+	match evento:
+		&"espadazo": m = _soplido(0.2, 0.25, 0.35)
+		&"impacto": m = _mezclar(_golpe_sordo(0.16, 95.0), _ruido_corto(0.06, 0.25, 0.6))
+		&"bloqueo_espada": m = _mezclar(_metal(0.45, [520.0, 1230.0, 1870.0, 2650.0]), _ruido_corto(0.03, 0.7, 0.9))
+		&"bloqueo_flecha": m = _mezclar(_metal(0.14, [900.0, 2100.0]), _ruido_corto(0.025, 0.6, 0.6))
+		&"flecha_impacta": m = _mezclar(_golpe_sordo(0.1, 180.0), _ruido_corto(0.05, 0.3, 0.5))
+		&"esqueleto_herido": m = _chasquidos(0.22, 6)
+		&"esqueleto_muere": m = _chasquidos(0.7, 22)
+		&"esqueleto_dispara": m = _mezclar(_cuerda(0.25, 140.0), _soplido(0.12, 0.6, 0.25))
+		&"fuego_lanzar": m = _soplido(0.32, 0.12, 0.5)
+		&"fuego_explota": m = _mezclar(_golpe_sordo(0.45, 60.0), _ruido_corto(0.4, 0.08, 1.0))
+		&"fuego_fallo": m = _ruido_corto(0.25, 0.9, 0.25)
+		# Voces: (duración, tono inicial → final en Hz, formantes inicial → final). Boca cerrada = formantes graves.
+		# Cortas y graves (voz de bajo: 70–130 Hz).
+		&"armas_recoger": m = _mezclar(_metal(0.5, [690.0, 1480.0, 2310.0]), _ruido_corto(0.05, 0.5, 0.5))
+		&"esperanza": m = _mezclar(_metal(0.9, [1318.5, 1975.5]), _metal(0.6, [2637.0, 3951.0]))
+		&"aviso_ataque": m = _mezclar(_chasquidos(0.16, 4), _mezclar(_cuerda(0.32, 98.0), _soplido(0.3, 0.1, 0.35)))
+		&"huesos": m = _chasquidos(1.1, 30)
+		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
+		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
+		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)
+		&"aldeano_muere": m = _voz(0.6, 120.0, 66.0, Vector2(520, 920), Vector2(330, 700), 0.75)
+		_: m = _ruido_corto(0.05, 0.5, 0.5)
+	var datos := PackedByteArray()
+	datos.resize(m.size() * 2)
+	for i in m.size():
+		datos.encode_s16(i * 2, int(clampf(m[i], -1.0, 1.0) * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = MUESTREO
+	w.stereo = false
+	w.data = datos
+	w.resource_name = "provisional"
+	return w
+
+
+## Ruido con filtro paso bajo (corte 0..1: 1 = sin filtrar) y caída exponencial.
+func _ruido_corto(dur: float, corte: float, vol: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var y := 0.0
+	for i in n:
+		y += corte * (randf_range(-1.0, 1.0) - y)
+		out[i] = y * vol * exp(-5.0 * float(i) / n)
+	return out
+
+
+## Soplido: ruido filtrado cuyo volumen sube y baja (campana), como algo que pasa rápido.
+func _soplido(dur: float, corte: float, vol: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var y := 0.0
+	for i in n:
+		var t := float(i) / n
+		var c := corte * (0.5 + t)  # se vuelve más agudo al pasar
+		y += c * (randf_range(-1.0, 1.0) - y)
+		out[i] = y * vol * sin(PI * t) * 2.0
+	return out
+
+
+## Golpe sordo: seno grave que baja de tono y se apaga.
+func _golpe_sordo(dur: float, f0: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var fase := 0.0
+	for i in n:
+		var t := float(i) / n
+		fase += TAU * f0 * (1.0 - 0.5 * t) / MUESTREO
+		out[i] = sin(fase) * 0.9 * exp(-6.0 * t)
+	return out
+
+
+## Metal: senos inarmónicos que decaen (los agudos antes).
+func _metal(dur: float, frecuencias: Array) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var t := float(i) / MUESTREO
+		var s := 0.0
+		for k in frecuencias.size():
+			var f: float = frecuencias[k]
+			s += sin(TAU * f * t) * exp(-t * (6.0 + 3.0 * k) / dur * 0.4) / (k + 1.0)
+		out[i] = s * 0.45
+	return out
+
+
+## Cuerda: diente de sierra suavizado que cae de tono (arco al soltar).
+func _cuerda(dur: float, f0: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var fase := 0.0
+	var y := 0.0
+	for i in n:
+		var t := float(i) / n
+		fase = fmod(fase + f0 * (1.0 - 0.3 * t) / MUESTREO, 1.0)
+		y += 0.3 * ((fase * 2.0 - 1.0) - y)
+		out[i] = y * 0.6 * exp(-7.0 * t)
+	return out
+
+
+## Chasquidos secos repartidos en el tiempo (huesos que entrechocan), cada vez más flojos.
+func _chasquidos(dur: float, cuantos: int) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for c in cuantos:
+		var ini := int(randf_range(0.0, 0.85) * n * (0.3 + 0.7 * float(c) / cuantos))
+		var largo := int(randf_range(0.008, 0.02) * MUESTREO)
+		var f := randf_range(900.0, 2400.0)
+		var vol := randf_range(0.4, 0.8) * (1.0 - 0.6 * float(ini) / n)
+		for i in largo:
+			if ini + i < n:
+				var t := float(i) / largo
+				out[ini + i] += (sin(TAU * f * i / MUESTREO) * 0.6 + randf_range(-0.4, 0.4)) * vol * (1.0 - t) ** 2
+	return out
+
+
+## Voz humana muy simple: un tren de pulsos (la vibración de las cuerdas vocales, aquí un diente de sierra) que
+## pasa por dos resonadores, los «formantes» F1 y F2, que son los que hacen que suene a una vocal u otra.
+## El tono va de f_ini a f_fin con un vibrato leve; los formantes, de fo_ini a fo_fin (p. ej. u → o).
+func _voz(dur: float, f_ini: float, f_fin: float, fo_ini: Vector2, fo_fin: Vector2, vol: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var fase := 0.0
+	var y1 := [0.0, 0.0]
+	var y2 := [0.0, 0.0]
+	var pico := 1e-6
+	for i in n:
+		var t := float(i) / n
+		var f0 := lerpf(f_ini, f_fin, t) * (1.0 + 0.012 * sin(TAU * 5.5 * i / MUESTREO))
+		fase = fmod(fase + f0 / MUESTREO, 1.0)
+		var x := (fase * 2.0 - 1.0) + randf_range(-0.05, 0.05)  # algo de aire
+		var fo := fo_ini.lerp(fo_fin, t)
+		var a := _resonar(x, fo.x, 90.0, y1) + 0.5 * _resonar(x, fo.y, 140.0, y2)
+		var env := minf(t / 0.08, 1.0) * minf((1.0 - t) / 0.25, 1.0)
+		out[i] = a * env
+		pico = maxf(pico, absf(out[i]))
+	for i in n:
+		out[i] *= vol / pico
+	return out
+
+
+## Resonador de dos polos (filtro paso banda estrecho) centrado en f Hz con ancho de banda bw. «y» guarda las
+## dos salidas anteriores entre llamadas.
+func _resonar(x: float, f: float, bw: float, y: Array) -> float:
+	var r := exp(-PI * bw / MUESTREO)
+	var b1 := 2.0 * r * cos(TAU * f / MUESTREO)
+	var b2 := -r * r
+	var s := (1.0 - r) * x + b1 * float(y[0]) + b2 * float(y[1])
+	y[1] = y[0]
+	y[0] = s
+	return s
+
+
+func _mezclar(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Array:
+	var out := a.duplicate() if a.size() >= b.size() else b.duplicate()
+	var otro := b if a.size() >= b.size() else a
+	for i in otro.size():
+		out[i] += otro[i]
+	return out

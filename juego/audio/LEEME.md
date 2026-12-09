@@ -1,0 +1,46 @@
+# Sonidos
+
+El juego busca los sonidos de cada evento en su carpeta: `juego/audio/<evento>/`. Basta con soltar dentro uno o varios
+archivos `.wav`, `.ogg` o `.mp3`. Godot los importa solo al abrir el editor o al lanzar el juego. Si hay varios, se
+elige uno al azar en cada disparo, con una pequeña variación de tono: varias tomas por evento suenan menos repetitivas.
+
+**Mientras una carpeta esté vacía**, suena un **provisional sintetizado** (ruido y senos generados en
+`scripts/nucleo/sonidos.gd`). Sirve para tener respuesta sonora, pero no es sonido final.
+
+| Carpeta (evento) | Cuándo suena | Qué buscar en el paquete (palabras clave en inglés) |
+|---|---|---|
+| `espadazo` | la espada corta el aire (cada golpe del combo) | sword swing, swish, whoosh short |
+| `impacto` | un golpe hiere: al caballero (espada) o a un enemigo; también al golpear vasijas y cajas | sword hit flesh, body impact, punch, armor hit |
+| `bloqueo_espada` | espada contra escudo (el caballero o el esqueleto paran; también parry y defensa perfecta) | sword block, shield hit, metal clang, sword on wood |
+| `bloqueo_flecha` | flecha parada con el escudo | arrow hit shield, arrow impact wood, knock |
+| `flecha_impacta` | flecha que se clava en el caballero o en el escenario | arrow impact, arrow hit body, thud |
+| `esqueleto_herido` | un esqueleto recibe daño | bone crack, bone hit, skeleton hit, crunch |
+| `esqueleto_muere` | un esqueleto se desmorona | bones collapse, skeleton fall, rattle, debris bones |
+| `esqueleto_dispara` | el arquero suelta la flecha | bow release, bow shot, string twang |
+| `fuego_lanzar` | sale la bola de fuego del bastón (extra) | fireball cast, fire whoosh, magic fire |
+| `fuego_explota` | la bola de fuego explota (extra) | fire explosion small, fire burst, fireball impact |
+| `fuego_fallo` | atacar con el bastón sin maná (extra) | fizzle, sizzle, steam short |
+| `aldeano_reverencia` | un aldeano saluda al caballero con coraza: «hum» grave | male hum, low murmur, mm-hmm |
+| `aldeano_susto` | un aldeano se asusta del hechicero: «uoooh» grave | male gasp, scared oh, surprised low voice |
+| `aldeano_herido` | un aldeano recibe un golpe (extra) | male grunt, pain short |
+| `aldeano_muere` | un aldeano cae (extra) | male death groan, dying |
+| `armas_recoger` | el caballero recoge espada y escudo en el tutorial (②) | sword equip, armor pickup, metal gear |
+| `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
+| `aviso_ataque` | el esqueleto del claro prepara su tajo (tutorial ⑨) | bone creak, low whoosh, warning swell |
+| `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
+
+Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
+
+## Cómo sacarlos del paquete Sonniss GDC 2026
+
+1. Descarga gratis el *GDC 2026 Game Audio Bundle* desde sonniss.com (sección *GameAudioGDC*). Son unos **7,5 GB**
+   de WAV en un .zip o por torrent. La licencia de los paquetes GDC de Sonniss permite usarlos en juegos comerciales,
+   sin regalías ni atribución obligatoria. **Lee la licencia que viene dentro** antes de publicar en Steam: no la
+   he podido comprobar para 2026.
+2. Busca con las palabras clave de la tabla (los archivos llevan nombres descriptivos). Elige 2–3 tomas por evento.
+3. Recórtalos cortos (0,1–0,6 s; sin silencio al principio) y, a ser posible, conviértelos a `.ogg`: pesan diez veces
+   menos. Audacity, que es gratis, hace las dos cosas.
+4. Déjalos en su carpeta y lanza el juego. El volumen base de cada evento está en `EVENTOS` de `scripts/nucleo/sonidos.gd`.
+
+No he descargado el paquete en la sesión autónoma: son 7,5 GB y no puedo escuchar audio. Elegir los sonidos es
+trabajo de oído: tiene que hacerlo Álvaro.

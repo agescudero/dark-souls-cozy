@@ -1,0 +1,362 @@
+class_name Enemigo
+extends Personaje
+## Base de los esqueletos (cuerpo a cuerpo y arquero): vida, marcador de vida, ojos que brillan, empujes,
+## aturdimiento, muerte y rearme. Las subclases deciden qué hacen en cada estado (≈ clase abstracta en Java:
+## sobrescriben _clips_accion(), _vel_animacion(), _usa_guardia() y _comportamiento()).
+
+## DORMIDO: enterrado, invisible y sin colisión, hasta que alzarse() lo saca del suelo (tutorial ⑧).
+## GUION: lo mueve un guion del nivel (velocity puesta desde fuera): sin IA, sin física ni colisiones (tutorial ⑥).
+enum Estado { REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION }
+
+signal murio  ## acaba de caer (el nivel decide qué pasa: soltar una llamita...)
+signal alzado  ## terminó de alzarse y ya pelea
+
+@export var objetivo: Jugador
+@export var vida_maxima := 3
+@export var t_rearmarse := 3.5
+@export var rearmarse := true  ## false: al morir se desmorona y no vuelve (el esqueleto del claro del tutorial)
+@export var t_alzarse := 1.5  ## s que tarda en salir del suelo
+@export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
+
+var estado := Estado.REPOSO
+var zona: StringName  ## zona del escenario donde vive (ver Nivel): solo persigue dentro de ella
+
+var _casa: Vector3
+var _t_herido := 0.45
+var _ojos: Array[StandardMaterial3D] = []
+var _brillo_base := 1.0
+var _marcador: Label3D
+var _estrellas: Node3D
+
+
+func _ready() -> void:
+	add_to_group(&"enemigos")
+	collision_layer = Capas.ENEMIGOS
+	vida = vida_maxima
+	_casa = global_position
+	zona = Nivel.zona_en(_casa)
+	mirada = rotation.y
+	rotation.y = 0.0
+	modelo.rotation.y = mirada
+	var vel := _vel_animacion()
+	anim = Animador.new(modelo, _clips_accion(), vel.x, vel.y, _usa_guardia(), _usa_guardia())
+	if not objetivo:
+		objetivo = get_tree().get_first_node_in_group(&"jugador") as Jugador
+	_preparar_ojos()
+	_marcador = Efectos.etiqueta("", 40, Color(0.95, 0.4, 0.32))
+	_marcador.position = Vector3(0, 1.15, 0)
+	add_child(_marcador)
+	_actualizar_marcador()
+	_estrellas = _crear_estrellas()
+
+
+# --- Para sobrescribir ------------------------------------------------------------
+
+func _clips_accion() -> Array[StringName]:
+	return [&"recibir_dano", &"caer_bocabajo"]
+
+
+## Velocidades (caminar, correr) a las que el Animador hace coincidir los ciclos de marcha.
+func _vel_animacion() -> Vector2:
+	return Vector2(1.0, 2.5)
+
+
+## true: el AnimationTree lleva capa de guardia y marcha en todas direcciones (clips guardia, paso_*, caminar_atras).
+func _usa_guardia() -> bool:
+	return false
+
+
+func _comportamiento(_delta: float) -> void:
+	pass
+
+
+func _al_ser_herido() -> void:
+	pass
+
+
+# --- Bucle común --------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	t_estado += delta
+	match estado:
+		Estado.HERIDO:
+			_aplicar_empuje(delta)
+			if t_estado >= _t_herido:
+				volver_a_reposo(0.2)
+		Estado.ATURDIDO:
+			_aplicar_empuje(delta)
+			_estrellas.rotate_y(delta * 4.0)
+		Estado.MUERTO:
+			_aplicar_empuje(delta)
+		Estado.DORMIDO:
+			velocity = Vector3.ZERO
+		Estado.GUION:
+			# Actor de un guion: va exactamente a donde le mandan, atravesando lo que haga falta.
+			global_position += velocity * delta
+			anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), true, _direccion_local())
+			_girar_modelo(delta, 8.0)
+			return
+		_:
+			_comportamiento(delta)
+	if not is_on_floor():
+		velocity.y -= 30.0 * delta
+	move_and_slide()
+	if global_position.y < -6.0:  # empujado al vacío: cae y se rearma en su puesto
+		if estado != Estado.MUERTO:
+			vida = 0
+			_morir()
+		velocity = Vector3.ZERO
+	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
+	_girar_modelo(delta, 10.0)
+
+
+## En pie y en la pelea: se le puede fijar y los demás lo tienen en cuenta. Dormido bajo tierra o actor de un guion,
+## todavía no (no se fija a un esqueleto enterrado ni al que cruza a lo lejos entre los árboles).
+func esta_vivo() -> bool:
+	return estado != Estado.MUERTO and estado != Estado.DORMIDO and estado != Estado.GUION
+
+
+## Punto al que apunta la cámara y el marcador de fijado.
+func punto_fijado() -> Vector3:
+	return global_position + Vector3.UP * 0.6
+
+
+# --- Contrato «golpeable» (ver Golpe) -------------------------------------------------
+
+## Retroceso por defecto (golpe.empuje_m = −1): de 0,3 a 0,6 m según la fuerza del golpe del combo.
+func recibir_golpe(golpe: Golpe) -> StringName:
+	if estado == Estado.MUERTO:
+		return Golpe.ESQUIVADO
+	vida -= golpe.dano
+	_actualizar_marcador()
+	var desde := -direccion_hacia(golpe.origen)
+	empujar(desde, golpe.empuje_m if golpe.empuje_m >= 0.0 else 0.3 * (0.8 + 0.2 * golpe.fuerza), golpe.duracion_empuje)
+	_t_herido = maxf(0.45, golpe.duracion_empuje)
+	Efectos.destello(modelo)
+	Sonidos.reproducir(&"impacto", global_position, -3.0)
+	if vida > 0:
+		Sonidos.reproducir(&"esqueleto_herido", global_position)
+	if vida <= 0:
+		_morir()
+	elif estado != Estado.ATURDIDO:  # aturdido sigue aturdido: es el momento de castigarle
+		orientar(-desde)  # se gira hacia quien le golpea
+		_brillar(1.0, 0.1)
+		_cambiar(Estado.HERIDO)
+		anim.poner(&"recibir_dano", 0.0, 0.05)
+		_al_ser_herido()
+	return Golpe.HERIDO
+
+
+## Daño que atraviesa el escudo (el fuego de una bola parada con el escudo): quita vida sin tambalearle.
+func danar_a_traves(dano: int) -> void:
+	if estado == Estado.MUERTO:
+		return
+	vida -= dano
+	_actualizar_marcador()
+	Efectos.destello(modelo)
+	if vida <= 0:
+		_morir()
+	else:
+		Sonidos.reproducir(&"esqueleto_herido", global_position)
+
+
+## Defensa perfecta del caballero: retrocede y queda aturdido sin recibir daño.
+func aturdir(origen: Vector3, segundos: float, empuje_m: float, duracion := 0.0) -> void:
+	if estado == Estado.MUERTO:
+		return
+	empujar(-direccion_hacia(origen), empuje_m, duracion)
+	_cambiar(Estado.ATURDIDO)
+	anim.poner(&"recibir_dano", 0.0, 0.05)
+	_brillar(0.15, 0.2)  # los ojos casi se apagan
+	_estrellas.visible = true
+	_al_ser_herido()
+	await esperar(0.25)
+	if estado == Estado.ATURDIDO:
+		anim.ritmo_accion = 0.0  # congelado en la pose de tambaleo
+	await esperar(segundos - 0.25)
+	if estado == Estado.ATURDIDO:
+		_estrellas.visible = false
+		_brillar(1.0, 0.3)
+		anim.ritmo_accion = 1.0
+		_cambiar(Estado.HERIDO)  # termina el clip de daño y vuelve a la carga
+		t_estado = 0.2
+
+
+func _cambiar(nuevo: Estado) -> void:
+	estado = nuevo
+	t_estado = 0.0
+
+
+func volver_a_reposo(fundido: float) -> void:
+	_cambiar(Estado.REPOSO)
+	anim.soltar(fundido)
+
+
+# --- Dormido, alzarse y guion (tutorial) -------------------------------------------------------
+
+## Enterrado bajo su puesto: no se ve, no choca y no hace nada hasta alzarse().
+func dormir() -> void:
+	_cambiar(Estado.DORMIDO)
+	collision_layer = 0
+	modelo.visible = false
+	modelo.position.y = -hondo_dormido
+	_marcador.visible = false
+	for m in _ojos:
+		m.emission_energy_multiplier = 0.0
+
+
+func esta_dormido() -> bool:
+	return estado == Estado.DORMIDO
+
+
+## Sale del suelo en t_alzarse s, entre polvo y ruido de huesos; al final se le encienden los ojos y empieza a pelear
+## (mientras sube sigue DORMIDO: ni ataca ni se le puede golpear). Con await, espera a que esté de pie.
+func alzarse() -> void:
+	if estado != Estado.DORMIDO:
+		return
+	modelo.visible = true
+	Efectos.polvo(get_parent(), global_position + Vector3.UP * 0.1)
+	Sonidos.reproducir(&"huesos", global_position)
+	var t := create_tween()
+	t.tween_property(modelo, "position:y", 0.0, t_alzarse).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await t.finished
+	Efectos.polvo(get_parent(), global_position + Vector3.UP * 0.1)
+	_brillar(1.0, 0.25)
+	collision_layer = Capas.ENEMIGOS
+	_marcador.visible = true
+	_cambiar(Estado.REPOSO)
+	alzado.emit()
+
+
+## Actor de un guion: sin IA y sin que nadie choque con él; se mueve con la velocity que le pongan (ver Estado.GUION).
+## atravesar: tampoco choca él con nada (el del presagio cruza entre los árboles). Si no, conserva su máscara para
+## volver a la pelea (desguionizar) o caer muerto sobre el suelo (los esqueletos de la cinemática de las ruinas).
+func guionizar(atravesar := true) -> void:
+	_cambiar(Estado.GUION)
+	collision_layer = 0
+	if atravesar:
+		collision_mask = 0
+	_marcador.visible = false
+	velocity = Vector3.ZERO
+
+
+## Fin del guion: vuelve a pelear desde donde esté.
+func desguionizar() -> void:
+	if estado != Estado.GUION:
+		return
+	collision_layer = Capas.ENEMIGOS
+	_marcador.visible = true
+	velocity = Vector3.ZERO
+	anim.ritmo_accion = 1.0
+	volver_a_reposo(0.2)
+
+
+## Queda aturdido en un guion (sin dejar de ser actor): tambaleo congelado, estrellas, ojos casi apagados y un
+## traspié hacia atrás de «empuje_m» metros.
+func guion_aturdir(empuje_m: float) -> void:
+	anim.poner(&"recibir_dano", 0.0, 0.05)
+	_brillar(0.15, 0.2)
+	_estrellas.visible = true
+	var t := create_tween()
+	t.tween_property(self, "global_position", global_position - frente_visual() * empuje_m, 0.5) \
+			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await esperar(0.25)
+	if estado == Estado.GUION:
+		anim.ritmo_accion = 0.0
+
+
+## Muere en el acto (un guion lo decide): se desmorona como siempre.
+func morir_ya() -> void:
+	if estado == Estado.MUERTO:
+		return
+	vida = 0
+	_actualizar_marcador()
+	anim.ritmo_accion = 1.0
+	_morir()
+
+
+func _morir() -> void:
+	_cambiar(Estado.MUERTO)
+	collision_layer = 0  # ya no estorba ni recibe golpes
+	Sonidos.reproducir(&"esqueleto_muere", global_position)
+	_estrellas.visible = false
+	anim.poner(&"caer_bocabajo", 0.0, 0.05)
+	_marcador.visible = false
+	_brillar(0.0, 0.6)
+	murio.emit()
+	await esperar(1.7)
+	anim.ritmo_accion = 0.0
+	await esperar(t_rearmarse - 1.7)
+	# Se hunde en el suelo y vuelve a levantarse en su puesto (o, si no se rearma, se queda bajo tierra).
+	var t := create_tween()
+	t.tween_property(modelo, "position:y", -1.0, 0.6).set_ease(Tween.EASE_IN)
+	await t.finished
+	if not rearmarse:
+		modelo.visible = false
+		set_physics_process(false)
+		return
+	global_position = _casa
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	anim.soltar(0.01)
+	vida = vida_maxima
+	_actualizar_marcador()
+	t = create_tween()
+	t.tween_property(modelo, "position:y", 0.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	await t.finished
+	collision_layer = Capas.ENEMIGOS
+	_marcador.visible = true
+	_brillar(1.0, 0.2)
+	_cambiar(Estado.REPOSO)
+
+
+func vector_al_objetivo() -> Vector3:
+	if not objetivo:
+		return Vector3(0, 0, 1e6)
+	return (objetivo.global_position - global_position) * Vector3(1, 0, 1)
+
+
+## ¿Está el punto en la zona de este enemigo? Los pasillos no son de nadie: ahí no se le puede seguir.
+func en_mi_zona(p: Vector3) -> bool:
+	return zona == &"" or Nivel.zona_en(p) == zona
+
+
+func objetivo_vivo() -> bool:
+	return objetivo != null and objetivo.esta_vivo()
+
+
+func _actualizar_marcador() -> void:
+	_marcador.text = "◆".repeat(maxi(vida, 0)) + "◇".repeat(maxi(vida_maxima - vida, 0))
+
+
+func _preparar_ojos() -> void:
+	for n: Node in modelo.find_children("pupila*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var mat := mi.get_active_material(0)
+		if mat is StandardMaterial3D:
+			var copia: StandardMaterial3D = mat.duplicate()  # propia: cada esqueleto brilla por su cuenta
+			mi.material_override = copia
+			_ojos.append(copia)
+			_brillo_base = copia.emission_energy_multiplier
+
+
+## Los ojos se encienden para avisar de un ataque (con el glow del entorno parecen brasas frías).
+func _brillar(factor: float, duracion: float) -> void:
+	for m in _ojos:
+		var t := create_tween()
+		t.tween_property(m, "emission_energy_multiplier", _brillo_base * factor, duracion)
+
+
+func _crear_estrellas() -> Node3D:
+	var raiz := Node3D.new()
+	raiz.position = Vector3(0, 1.0, 0)
+	raiz.visible = false
+	add_child(raiz)
+	for i in 3:
+		var e := Efectos.etiqueta("✦", 48, Color(1.0, 0.86, 0.45), 8)
+		e.no_depth_test = false  # las paredes sí tapan las estrellas
+		var a := TAU * i / 3.0
+		e.position = Vector3(cos(a) * 0.28, 0.0, sin(a) * 0.28)
+		raiz.add_child(e)
+	return raiz

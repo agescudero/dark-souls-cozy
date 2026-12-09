@@ -1,0 +1,195 @@
+class_name Efectos
+extends Object
+## Efectos compartidos (funciones estáticas, como una clase de utilidades en Java): parada de impacto,
+## sacudida de cámara, destellos, partículas, onda y etiquetas 3D.
+##
+## Memoria: todo lo que se crea aquí se borra solo (queue_free al acabar) y las mallas y materiales que no
+## cambian se crean una vez y se reutilizan (autoload Recursos). Sin estado estático: ver docs/arquitectura.md.
+
+
+## «Hitstop»: congelar el juego unas centésimas al conectar un golpe. Truco clásico para que se sienta.
+## Si llegan varias a la vez, manda la que acaba más tarde (antes, la primera en acabar descongelaba todo).
+static func parada(arbol: SceneTree, duracion: float) -> void:
+	var fin := Time.get_ticks_msec() + int(duracion * 1000.0)
+	if fin <= Recursos.fin_parada:
+		return  # ya hay una parada que dura más: esta no cambia nada
+	Recursos.fin_parada = fin
+	Recursos.parada_vigente += 1
+	var mia := Recursos.parada_vigente
+	Engine.time_scale = minf(0.05, Recursos.escala_tiempo)
+	await arbol.create_timer(duracion, true, false, true).timeout
+	# Solo descongela la parada vigente (comparar relojes fallaba por redondeos y el juego se quedaba lento).
+	# Vuelve a la escala vigente, no a 1: si había cámara lenta, sigue habiéndola.
+	if mia == Recursos.parada_vigente:
+		Recursos.fin_parada = 0
+		Engine.time_scale = Recursos.escala_tiempo
+
+
+## Escala de tiempo del juego (cámara lenta): 1 = normal, 0,1 = diez veces más lento. Es el único punto que la cambia
+## junto con la parada de impacto, para que una no pise a la otra. «segundos» (reales) > 0: llega poco a poco.
+static func poner_escala(escala: float, segundos := 0.0) -> void:
+	Recursos.escala_vigente += 1
+	if Recursos.tween_escala:
+		Recursos.tween_escala.kill()
+		Recursos.tween_escala = null
+	if segundos <= 0.0:
+		_aplicar_escala(escala)
+		return
+	var t := Recursos.create_tween()
+	t.set_ignore_time_scale(true)  # la rampa dura segundos de reloj, no de juego
+	t.tween_method(_aplicar_escala, Recursos.escala_tiempo, escala, segundos)
+	Recursos.tween_escala = t
+
+
+## Fogonazo de cámara lenta: «escala» durante «segundos» reales y vuelta a la que había (si nadie la cambió entretanto).
+static func camara_lenta(arbol: SceneTree, escala: float, segundos: float) -> void:
+	var antes := Recursos.escala_tiempo
+	poner_escala(escala)
+	var mia := Recursos.escala_vigente
+	await arbol.create_timer(segundos, false, false, true).timeout
+	if mia == Recursos.escala_vigente:
+		poner_escala(antes)
+
+
+static func _aplicar_escala(escala: float) -> void:
+	Recursos.escala_tiempo = escala
+	if Time.get_ticks_msec() >= Recursos.fin_parada:  # durante una parada manda ella; al acabar, vuelve a esta
+		Engine.time_scale = escala
+
+
+## Sacude la cámara del juego (la que está en el grupo «camara»), si la hay.
+static func sacudir(arbol: SceneTree, intensidad: float) -> void:
+	var cam := arbol.get_first_node_in_group(&"camara") as CamaraIso
+	if cam:
+		cam.sacudir(intensidad)
+
+
+## Destello de color sobre todas las mallas de un modelo (se superpone y se apaga en ~0,15 s).
+static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
+	var mat := _material(color)  # propio: su transparencia se anima
+	var mallas := modelo.find_children("*", "MeshInstance3D", true, false)
+	for m: Node in mallas:
+		(m as MeshInstance3D).material_overlay = mat
+	var t := modelo.create_tween()
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.16).set_delay(0.04)
+	t.tween_callback(func() -> void:
+		for m: Node in mallas:
+			if is_instance_valid(m) and (m as MeshInstance3D).material_overlay == mat:
+				(m as MeshInstance3D).material_overlay = null)
+
+
+## Chispas al parar un golpe con el escudo.
+static func chispas(padre: Node, pos: Vector3) -> void:
+	var p := _particulas(_caja(&"efecto_chispa", 0.03, Color(1.0, 0.85, 0.45)), 12, 0.35, 70.0, Vector2(1.5, 3.0), -9.0)
+	_soltar(padre, p, pos)
+
+
+## Polvo al romperse una vasija o una caja.
+static func polvo(padre: Node, pos: Vector3) -> void:
+	var p := _particulas(_bola(&"efecto_polvo", 0.07, Color(0.82, 0.78, 0.7, 0.8)), 14, 0.6, 80.0, Vector2(0.8, 1.8), -1.0)
+	p.damping_min = 2.0
+	p.damping_max = 3.0
+	_soltar(padre, p, pos)
+
+
+## Bocanada de humo gris (el bastón sin maná).
+static func humo(padre: Node, pos: Vector3) -> void:
+	var p := _particulas(_bola(&"efecto_humo", 0.04, Color(0.45, 0.42, 0.4)), 8, 0.5, 35.0, Vector2(0.3, 0.7), 0.5)
+	p.explosiveness = 0.8
+	p.scale_amount_curve = null
+	_soltar(padre, p, pos)
+
+
+## Onda en el suelo (ataque en caída): un anillo plano que crece hasta «radio_m» metros y se desvanece.
+static func onda(padre: Node, pos: Vector3, radio_m: float) -> void:
+	var anillo := MeshInstance3D.new()
+	anillo.mesh = Recursos.obtener(&"efecto_onda", func() -> Mesh:
+		var m := TorusMesh.new()
+		m.inner_radius = 0.8
+		m.outer_radius = 1.0
+		m.rings = 24
+		m.ring_segments = 4
+		return m)
+	var mat := _material(Color(0.95, 0.9, 0.75, 0.7))  # propio: se desvanece
+	anillo.material_override = mat
+	padre.add_child(anillo)
+	anillo.global_position = pos + Vector3.UP * 0.03
+	anillo.scale = Vector3(0.2, 0.05, 0.2)
+	var t := anillo.create_tween().set_parallel()
+	t.tween_property(anillo, "scale", Vector3(radio_m, 0.05, radio_m), 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.3).set_delay(0.08)
+	t.chain().tween_callback(anillo.queue_free)
+
+
+## Texto 3D que siempre mira a la cámara y se ve a través de las paredes (marcadores de vida, fijado...).
+static func etiqueta(texto: String, tamano: int, color: Color, borde := 10) -> Label3D:
+	var l := Label3D.new()
+	l.text = texto
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = tamano
+	l.pixel_size = 0.004
+	l.outline_size = borde
+	l.modulate = color
+	return l
+
+
+# --- Piezas internas ------------------------------------------------------------------
+
+## Material plano sin luces (los efectos no se sombrean); transparente si el color lo es.
+static func _material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat
+
+
+static func _caja(clave: StringName, lado: float, color: Color) -> Mesh:
+	return Recursos.obtener(clave, func() -> Mesh:
+		var m := BoxMesh.new()
+		m.size = Vector3.ONE * lado
+		m.material = _material(color)
+		return m)
+
+
+static func _bola(clave: StringName, radio: float, color: Color) -> Mesh:
+	return Recursos.obtener(clave, func() -> Mesh:
+		var m := SphereMesh.new()
+		m.radius = radio
+		m.height = radio * 2.0
+		m.radial_segments = 6
+		m.rings = 3
+		m.material = _material(color)
+		return m)
+
+
+## Estallido de partículas de un solo disparo que encogen hasta desaparecer.
+static func _particulas(malla: Mesh, cantidad: int, vida: float, dispersion: float, velocidad: Vector2,
+		gravedad: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.mesh = malla
+	p.emitting = false  # por defecto emite al entrar en el árbol: primero hay que colocarlo
+	p.one_shot = true
+	p.amount = cantidad
+	p.lifetime = vida
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = dispersion
+	p.initial_velocity_min = velocidad.x
+	p.initial_velocity_max = velocidad.y
+	p.gravity = Vector3(0, gravedad, 0)
+	var curva := Curve.new()
+	curva.add_point(Vector2(0, 1))
+	curva.add_point(Vector2(1, 0))
+	p.scale_amount_curve = curva
+	return p
+
+
+## Lo coloca, lo dispara y lo borra al terminar.
+static func _soltar(padre: Node, p: CPUParticles3D, pos: Vector3) -> void:
+	padre.add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	p.finished.connect(p.queue_free)

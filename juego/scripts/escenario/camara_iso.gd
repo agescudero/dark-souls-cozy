@@ -1,0 +1,233 @@
+class_name CamaraIso
+extends Camera3D
+## Cámara isométrica ortográfica que sigue al jugador con suavizado.
+##
+## Ortográfica = sin perspectiva: las paralelas no convergen, como en Tunic o en un diorama.
+## Se coloca girada 45° en Y y bajada unos 35° (el ángulo isométrico clásico) y a una distancia fija;
+## con proyección ortográfica la distancia no cambia el tamaño, solo evita que corte el escenario.
+##
+## Zoom (tarea «zoom»): tres encuadres, cerca · normal · lejos. Acercar baja la cámara unos grados (la escena se ve
+## más a nivel); alejar la sube (más cenital). Un golpe de stick derecho arriba / abajo (o rueda, Re Pág / Av Pág)
+## = un paso, con una transición suave. Es solo vista: no cambia el combate (ver Fijador.radio_refijar).
+
+enum Zoom { CERCA, NORMAL, LEJOS }
+## Por nivel: alto visible (m) e inclinación (grados). NORMAL se rellena con «tamano» e «inclinacion».
+const ZOOM_CERCA := Vector2(6.5, 28.0)
+const ZOOM_LEJOS := Vector2(11.0, 40.0)
+const RAPIDEZ_ZOOM := 7.5  ## 1/s; con 7,5 la transición está al 95 % en 0,4 s
+
+@export var objetivo: CharacterBody3D
+@export var tamano := 8.5  ## alto visible en metros
+@export var inclinacion := 35.264  ## grados; atan(1/√2) es la isometría «verdadera»
+@export var azimut := 45.0
+@export var distancia := 30.0
+@export var suavizado := 6.0  ## seguimiento horizontal (mayor = más pegada)
+@export var suavizado_vertical := 3.0
+@export var adelanto := 0.3  ## s de velocidad que la cámara se adelanta en la dirección de la marcha
+@export var peso_fijado := 0.4  ## con un enemigo fijado, el encuadre se desplaza hacia él (0 = nada, 0.5 = punto medio)
+
+var nivel := Zoom.NORMAL  ## nivel de zoom pedido (la cámara va hacia él)
+var manual := false  ## las pruebas que fijan size a mano para sus fotos lo activan: el zoom deja de aplicarse
+var inclinacion_actual := 0.0  ## grados, en transición hacia la del nivel
+var foco_transparencias := Vector3.ZERO  ## lo último que se dijo a los sombreadores como posición del caballero
+## Multiplica el alto visible del nivel de zoom (1 = el encuadre del nivel; 1,15 = un 15 % más abierto). Lo cambia
+## ajustar_zoom() (el combate del claro del tutorial abre el encuadre). Se combina con los tres niveles.
+var factor_zoom := 1.0
+var _t_factor: Tween
+## Enfoque de una cinemática (enfocar / volver_al_jugador): el encuadre va del caballero a «_enfoque» según
+## «peso_enfoque» (0 = el caballero, 1 = el punto). Mismo ángulo: es un desplazamiento, no una cámara libre.
+var peso_enfoque := 0.0
+var _enfoque := Vector3.ZERO
+var _t_enfoque: Tween
+
+var _foco := Vector3.ZERO
+var _adelanto := Vector3.ZERO
+var _altura := 0.0
+var _sacudida := 0.0
+var _t := 0.0
+var _toma_desde := Vector3.ZERO  ## toma de entrada (ver toma_desde): foco de partida
+var _toma_encuadre := Vector2.ZERO  ## alto visible e inclinación de partida
+var _toma_dur := 0.0
+var _toma_t := 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"camara")  # así la encuentra Efectos.sacudir() sin que nadie tenga que pasarla
+	projection = PROJECTION_ORTHOGONAL
+	size = tamano
+	near = 0.1
+	far = 100.0
+	inclinacion_actual = inclinacion
+	rotation_degrees = Vector3(-inclinacion, azimut, 0.0)
+	# La cámara se mueve en _process (cada fotograma de pantalla) leyendo la posición interpolada del
+	# jugador; si también la interpolase la física, iría con un fotograma de retraso.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	saltar_a_objetivo()
+
+
+func _process(delta: float) -> void:
+	if not objetivo:
+		return
+	_zoom(delta)
+	var p := objetivo.get_global_transform_interpolated().origin
+	# Altura: solo sigue el suelo sobre el que está el jugador, no cada salto (así no cabecea).
+	if objetivo.is_on_floor() or p.y < _altura - 1.2 or p.y > _altura + 1.6:
+		_altura = clampf(p.y, -1.5, 100.0)
+	var v := objetivo.velocity
+	_adelanto = _adelanto.lerp(Vector3(v.x, 0.0, v.z) * adelanto, 1.0 - exp(-2.5 * delta))
+	var meta := Vector3(p.x, 0.0, p.z) + _adelanto
+	var fijado: Node3D = objetivo.get(&"fijado")
+	if fijado:  # encuadra al caballero y al enemigo fijado a la vez
+		var e := fijado.global_position
+		meta = meta.lerp(Vector3(e.x, 0.0, e.z), peso_fijado)
+	_foco.x = lerpf(_foco.x, meta.x, 1.0 - exp(-suavizado * delta))
+	_foco.z = lerpf(_foco.z, meta.z, 1.0 - exp(-suavizado * delta))
+	_foco.y = lerpf(_foco.y, _altura + 0.45, 1.0 - exp(-suavizado_vertical * delta))
+	global_position = _vista(delta).lerp(_enfoque, peso_enfoque) + global_basis.z * distancia
+	_avisar_transparencias(p)
+
+	# Sacudida: desplazamiento del encuadre con ruido que se apaga rápido.
+	_t += delta * 60.0
+	_sacudida = move_toward(_sacudida, 0.0, delta * 0.6)
+	h_offset = _sacudida * sin(_t * 1.7)
+	v_offset = _sacudida * cos(_t * 2.3)
+
+
+## Toma de entrada: la cámara empieza encuadrando «punto» con otro encuadre (alto visible en m e inclinación en grados)
+## y llega al encuadre normal de juego en «duracion» s, con aceleración y frenada suaves. El despertar del tutorial (①).
+func toma_desde(punto: Vector3, alto: float, inclinacion_grados: float, duracion: float) -> void:
+	_toma_desde = punto
+	_toma_encuadre = Vector2(alto, inclinacion_grados)
+	_toma_dur = duracion
+	_toma_t = 0.0
+
+
+func cortar_toma() -> void:
+	_toma_dur = 0.0
+
+
+func en_toma() -> bool:
+	return _toma_t < _toma_dur
+
+
+## Dónde mira la cámara: el foco que sigue al caballero o, durante una toma, la mezcla con su punto de partida.
+func _vista(delta: float) -> Vector3:
+	if not en_toma():
+		return _foco
+	_toma_t += delta
+	var k := smoothstep(0.0, 1.0, _toma_t / _toma_dur)
+	var meta := encuadre(nivel)
+	size = lerpf(_toma_encuadre.x, meta.x * factor_zoom, k)
+	rotation_degrees = Vector3(-lerpf(_toma_encuadre.y, meta.y, k), azimut, 0.0)
+	return _toma_desde.lerp(_foco, k)
+
+
+## Lo que tapa al caballero se vuelve casi transparente (arte/shaders/no_tapar.gdshaderinc). Los sombreadores lo
+## calculan solos con dos «uniforms globales» (variables que leen todos a la vez; declarados en project.godot):
+## dónde está el caballero y hacia dónde mira la cámara.
+func _avisar_transparencias(p: Vector3) -> void:
+	foco_transparencias = p
+	RenderingServer.global_shader_parameter_set(&"jugador_pos", p)
+	RenderingServer.global_shader_parameter_set(&"camara_dir", -global_basis.z)
+
+
+## Alto visible e inclinación (x, y) de un nivel de zoom.
+func encuadre(n: Zoom) -> Vector2:
+	match n:
+		Zoom.CERCA:
+			return ZOOM_CERCA
+		Zoom.LEJOS:
+			return ZOOM_LEJOS
+	return Vector2(tamano, inclinacion)
+
+
+## Abre (factor > 1) o cierra el encuadre respecto al de su nivel de zoom, en «duracion» s con aceleración y frenada
+## suaves. El factor es absoluto: ajustar_zoom(1.15, …) y después ajustar_zoom(1.0, …) vuelve al encuadre normal.
+func ajustar_zoom(factor: float, duracion: float) -> void:
+	if _t_factor:
+		_t_factor.kill()
+	_t_factor = create_tween()
+	_t_factor.tween_property(self, "factor_zoom", factor, duracion).set_trans(Tween.TRANS_SINE) \
+			.set_ease(Tween.EASE_IN_OUT)
+
+
+## Lleva el encuadre a «punto» en «duracion» s, con aceleración y frenada suaves (cinemática de las ruinas, ⑫).
+func enfocar(punto: Vector3, duracion: float) -> void:
+	_enfoque = punto + Vector3.UP * 0.45  # a la misma altura relativa que el foco del caballero
+	_mover_enfoque(1.0, duracion)
+
+
+## Devuelve el encuadre al caballero en «duracion» s.
+func volver_al_jugador(duracion: float) -> void:
+	_mover_enfoque(0.0, duracion)
+
+
+func enfocando() -> bool:
+	return peso_enfoque > 0.001
+
+
+func _mover_enfoque(meta: float, duracion: float) -> void:
+	if _t_enfoque:
+		_t_enfoque.kill()
+	_t_enfoque = create_tween()
+	_t_enfoque.tween_property(self, "peso_enfoque", meta, maxf(duracion, 0.01)).set_trans(Tween.TRANS_SINE) \
+			.set_ease(Tween.EASE_IN_OUT)
+
+
+func acercar() -> void:
+	_paso(-1)
+
+
+func alejar() -> void:
+	_paso(1)
+
+
+func _paso(sentido: int) -> void:
+	nivel = clampi(nivel + sentido, Zoom.CERCA, Zoom.LEJOS) as Zoom  # en los extremos no hace nada
+
+
+func _zoom(delta: float) -> void:
+	# Teclas y stick: un paso por pulsación (mantener no encadena). Del stick derecho solo cuenta el golpe
+	# vertical: si pesa más el horizontal, es un cambio de fijado (Controles.derecho_vertical). La rueda no pasa
+	# por aquí (no queda «recién pulsada»): va por _unhandled_input.
+	if Input.is_action_just_pressed(&"zoom_cerca") and Controles.derecho_vertical():
+		acercar()
+	elif Input.is_action_just_pressed(&"zoom_lejos") and Controles.derecho_vertical():
+		alejar()
+	if manual:
+		return
+	var meta := encuadre(nivel)
+	var k := 1.0 - exp(-RAPIDEZ_ZOOM * delta)
+	size = lerpf(size, meta.x * factor_zoom, k)
+	inclinacion_actual = lerpf(inclinacion_actual, meta.y, k)
+	rotation_degrees = Vector3(-inclinacion_actual, azimut, 0.0)
+
+
+## La rueda del ratón manda pulsar y soltar en el mismo instante: se lee como evento, no como estado.
+func _unhandled_input(evento: InputEvent) -> void:
+	var rueda := evento as InputEventMouseButton
+	if not rueda or not rueda.pressed:
+		return
+	if evento.is_action_pressed(&"zoom_cerca"):
+		acercar()
+	elif evento.is_action_pressed(&"zoom_lejos"):
+		alejar()
+
+
+func saltar_a_objetivo() -> void:
+	if not objetivo:
+		return
+	var p := objetivo.global_position
+	_altura = p.y
+	_adelanto = Vector3.ZERO
+	_foco = Vector3(p.x, p.y + 0.45, p.z)
+	global_position = _foco + global_basis.z * distancia
+
+
+func sacudir(intensidad: float) -> void:
+	_sacudida = maxf(_sacudida, intensidad)
+
+
+func aterrizaje(tiempo_en_el_aire: float) -> void:
+	if tiempo_en_el_aire > 0.6:
+		sacudir(0.05 * tiempo_en_el_aire)
