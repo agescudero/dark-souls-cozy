@@ -88,3 +88,12 @@ nodo `Tronos` de `demo.tscn`.
 
 - (Resuelto en la v1.2) Al correr, el manto del rey se arrugaba por delante y los zapatos atravesaban la falda.
 - Se quitó la espada al cinto del rey: el guantelete rozaba la empuñadura al andar.
+
+## En el juego: muñeco de madera (tarea `juguetes`)
+
+- La piel que se ve (cara, cuello, hombros, pecho y manos) es madera barnizada, y las pinceladas de sombra son la misma
+  madera oscurecida. La reina es de **arce** y el rey de **roble**.
+- La corrupción la cuentan ahora las maderas: la reina oscura es de **madera blanqueada** y el rey oscuro de **madera
+  gris envejecida** (con más contraste), las dos con la sombra a ×0,45.
+- El color de piel de los scripts de Blender ya solo cuenta para las vistas.
+- Colores: `docs/biblia_arte.md`, «Maderas».

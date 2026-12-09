@@ -57,3 +57,10 @@
 - Sonidos: `aldeano_reverencia`, `aldeano_susto`, `aldeano_herido` y `aldeano_muere`. De momento son voces sintetizadas
   provisionales: un pulso glotal pasado por dos formantes. Son cortas (0,2–0,6 s) y graves, de bajo (70–140 Hz).
   Para oírlas sin abrir el juego hay copias en `arte/previews/sonidos/`. Se sustituyen poniendo WAV en `juego/audio/<evento>/`.
+
+## En el juego: muñeco de madera (tarea `juguetes`)
+
+- La piel que asoma (el cráneo bajo el sombrero, la franja de cara de la bufanda y las manos) es de **nogal**
+  barnizado; la banda de sombra y los ojos, el mismo nogal ×0,3.
+- La ropa lleva la trama de tejido y la conserva cuando cada vecino la tiñe de su color.
+- Colores: `docs/biblia_arte.md`, «Maderas».

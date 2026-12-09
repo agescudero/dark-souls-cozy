@@ -121,6 +121,13 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   1,5 m solo delante y, contra un escudo alzado, rompe la guardia (`Golpe.rompe_guardia`: aturde 1 s sin daño). No
   encadena ni se cancela antes del fotograma 16. Guion `carrera`.
 
+- Hecho: **muñecos de madera** (tarea `juguetes`). La piel que se ve (realeza, corte, aldeanos) y las sombras de la cara
+  son madera tallada y barnizada, cada personaje de su especie (arce, roble, cedro, haya, nogal; los corrompidos, madera
+  blanqueada y gris envejecida). Los huesos de los esqueletos son boj y las telas llevan una trama de tejido. Todo se
+  hace en Godot al importar (`arte/importar_personaje.gd`, `arte/shaders/madera.gdshader`, tabla `Maderas` en
+  `arte/maderas.gd`), sin tocar Blender. Cambiar la tabla no reimporta los `.glb` por sí solo. Ver
+  `docs/biblia_arte.md`, «Maderas».
+
 - En curso: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; ver su `PROGRESO.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
   la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
@@ -236,7 +243,8 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
    y anota aquí la ruta real.
 3. Para un personaje nuevo: crea `arte/personajes/<nombre>/` y reutiliza `arte/kit/kit.py`.
    Si una pieza nueva sirve para más de un personaje, va al kit.
-4. Texturas de ruido: `godot --headless --path juego --script utilidades/generar_texturas.gd`. Los `.glb` de
+4. Texturas de ruido: `godot --headless --path juego --script utilidades/generar_texturas.gd` (o solo algunas:
+   `... -- tejido`). Los `.glb` de
    personajes se importan con `arte/importar_personaje.gd` (en su `.import`: `import_script/path`); un `.glb` nuevo
    también tiene que llevarlo. Para ver un clip desde otro lado: `AZIMUT=190 blender ... -- render mago correr`.
 5. Los GIFs necesitan Pillow (`python -m pip install pillow`): `python arte/kit/gif.py --help`. Sin Python ni Pillow,
