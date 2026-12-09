@@ -37,7 +37,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `reposo` | 48 | sí | respiración |
 | `caminar` | 24 | sí | |
 | `correr` | 16 | sí | espada arrastrada atrás, capa al viento |
-| `esprintar` | 12 | sí | carrera (botón de esquivar mantenido; tarea `correr`): más inclinado (22°), zancada larga, espada baja atrás, escudo al costado; viento 6,5. Tercer punto de la mezcla de marcha. Solo el caballero (lo usa también la túnica). Escudo–yelmo 2,3 cm; con la túnica, tela–piernas −3,4 cm como en `correr` (pendiente de aceptar) |
+| `esprintar` | 12 | sí | carrera (botón de esquivar mantenido; tarea `correr`): más inclinado (22°), zancada larga, espada baja atrás, escudo al costado; viento 6,5. Tercer punto de la mezcla de marcha. Solo el caballero (lo usa también la túnica). Escudo–yelmo 2,3 cm; con la túnica, tela–piernas −3,4 cm como en `correr` (excepción aceptada por Álvaro, 2026-12-09) |
 | `saltar` | 36 | no | estirar y aplastar en el despegue y el aterrizaje |
 | `atacar_1_estocada` | 16 | no | combo, golpe 1 |
 | `atacar_2_tajo_izq_der` | 18 | no | combo, golpe 2 |

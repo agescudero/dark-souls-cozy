@@ -43,10 +43,7 @@
   (la del piloto, o un toque muy rápido) no se perdía antes y no debe perderse ahora.
 
 ## Problemas abiertos
-- `esprintar` con la túnica: tela–piernas −3,4 cm (fotograma 1) y caída–bota −0,4 cm (fotograma 7). Es la misma causa que
-  la excepción aceptada en `correr` (−3,2): la túnica va fija al cinturón y la punta de la bota sube hasta la cintura.
-  Acortar la zancada (55° → 42°) no lo arregla (−3,3). Se pide a Álvaro que la acepte como la de `correr`.
+- Ninguno. (La excepción de la túnica en `esprintar` la aceptó Álvaro el 2026-12-09.)
 
 ## Última sesión
-2026-12-09 — implementada. Pendiente de Álvaro: CA11 (se lee bien jugando), CA12 (la voltereta se siente igual) y
-aceptar la excepción de la túnica en `esprintar`.
+2026-12-09 — implementada y validada por Álvaro (CA11, CA12 y la excepción de la túnica). Cerrada.
