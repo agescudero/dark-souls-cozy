@@ -33,12 +33,13 @@ func prueba_tipado_obligatorio() -> void:
 
 
 func prueba_controles() -> void:
-	# Acción → [necesita tecla, necesita botón o eje de mando]
+	# Acción → necesita botón o eje de mando (todas necesitan tecla). Reiniciar no va en el mando: se hace desde la
+	# pausa (curar-tutorial-esperanza-menus; el mapa de los menús lo prueba prueba_controles).
 	var acciones := {
 		&"mover_izq": true, &"mover_der": true, &"mover_arriba": true, &"mover_abajo": true,
 		&"saltar": true, &"rodar": true, &"atacar": true, &"defender": true, &"fijar": true,
-		&"fijar_izq": true, &"fijar_der": true, &"zoom_cerca": true, &"zoom_lejos": true, &"volver": true, &"reiniciar": true, &"pausa": true, &"equipo": true,
-		&"interactuar": true, &"confirmar": true,
+		&"fijar_izq": true, &"fijar_der": true, &"zoom_cerca": true, &"zoom_lejos": true, &"volver": true, &"reiniciar": false, &"pausa": true, &"equipo": true,
+		&"interactuar": true, &"confirmar": true, &"curar": true,
 	}
 	for a: StringName in acciones:
 		comprobar(InputMap.has_action(a), "existe la acción «%s»" % a)
@@ -50,11 +51,9 @@ func prueba_controles() -> void:
 			tecla = tecla or ev is InputEventKey
 			mando = mando or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
 		comprobar(tecla, "«%s» tiene tecla" % a)
-		comprobar(mando, "«%s» tiene botón de mando" % a)
+		if acciones[a]:
+			comprobar(mando, "«%s» tiene botón de mando" % a)
 	comprobar(_tiene_boton(&"volver", JOY_BUTTON_B), "círculo / B cierra menús («volver»)")
-	comprobar(_tiene_boton(&"equipo", JOY_BUTTON_Y), "triángulo / Y abre el equipo")
-	comprobar(_tiene_boton(&"pausa", JOY_BUTTON_START), "Start pausa")
-	comprobar(_tiene_boton(&"interactuar", JOY_BUTTON_Y), "Y interactúa (el mismo botón que el equipo; lo resuelve Interfaz)")
 	comprobar(_tiene_boton(&"confirmar", JOY_BUTTON_A), "A confirma en los paneles")
 
 

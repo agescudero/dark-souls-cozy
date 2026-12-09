@@ -8,7 +8,7 @@ extends CanvasLayer
 @export var jugador: Jugador
 ## La chuleta de controles de abajo a la izquierda. En el tutorial se oculta: allí se enseña paso a paso.
 @export var mostrar_chuleta := true
-## Una escena del nivel impide abrir el menú de equipo (la cinemática y la lección de bloqueo del tutorial).
+## Una escena del nivel impide abrir el menú de equipo y curarse (la cinemática y el final del tutorial).
 var menu_bloqueado := false
 
 var _negro: ColorRect
@@ -37,8 +37,8 @@ const MAX_ROMBOS := 4  ## 3 de base + 1 de la coraza
 func _ready() -> void:
 	add_to_group(&"interfaz")
 	var ayuda := Label.new()
-	ayuda.text = ("Mando: stick mover · A saltar · B rodar (mantener: correr) · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · cruceta o stick der. ← → cambiar · stick der. ↑ ↓ zoom · Y / △ equipo · Back reiniciar · Start pausa\n"
-			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar (mantener: correr) · J atacar · K defender · Q fijar · ← → cambiar · rueda / RePág AvPág zoom · I / Tab equipo · R reiniciar · Esc pausa")
+	ayuda.text = ("Mando: stick mover · A saltar · B rodar (mantener: correr) · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · cruceta o stick der. ← → cambiar · stick der. ↑ ↓ zoom · Y / △ curar (gasta esperanza) · Start equipo · Back / Select pausa\n"
+			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar (mantener: correr) · J atacar · K defender · Q fijar · ← → cambiar · rueda / RePág AvPág zoom · F curar · I / Tab equipo · R reiniciar · Esc pausa")
 	ayuda.add_theme_font_size_override(&"font_size", 15)
 	ayuda.add_theme_color_override(&"font_color", Color(0.95, 0.92, 0.85, 0.75))
 	ayuda.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))
@@ -112,6 +112,7 @@ func _ready() -> void:
 		jugador.mana_cambiado.connect(_on_mana)
 		jugador.murio.connect(mensaje.bind("Has caído", 2.6))
 		jugador.sin_mana.connect(_temblar_mana)
+		jugador.curar_sin_esperanza.connect(_contador.parpadear)
 
 	# La interfaz sigue funcionando con el árbol en pausa (get_tree().paused congela todo lo demás).
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -231,9 +232,12 @@ func _input(evento: InputEvent) -> void:
 			_mensajes.entrada_panel(evento)
 			_consumir()
 		return
-	# Y es a la vez «interactuar» y «equipo»: si hay algo delante con su aviso, interactúa y el menú no se abre.
+	# Y es a la vez «interactuar» y «curar»: si hay algo delante con su aviso, interactúa y no cura.
 	if evento.is_action_pressed(&"interactuar") and not get_tree().paused and jugador and jugador.con_control() \
 			and jugador.interaccion.interactuar():
+		_consumir()
+	elif evento.is_action_pressed(&"curar") and not get_tree().paused and _menu_permitido():
+		jugador.curarse.intentar()
 		_consumir()
 	elif evento.is_action_pressed(&"equipo") and not _pausa.visible and (_equipo.visible or _menu_permitido()):
 		abrir_equipo(not _equipo.visible)

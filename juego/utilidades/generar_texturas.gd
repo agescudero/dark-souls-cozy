@@ -7,21 +7,34 @@ extends SceneTree
 ##   poro.png        grano muy fino casi blanco: segunda capa («detalle») de los personajes, a escala pequeña;
 ##                   da textura de cerca sin manchar de lejos
 ##   relieve_n.png   mapa de normales de bultos pequeños: piel martillada en el metal, trama en la tela
+##   tejido.png      trama de tafetán (hilos que se cruzan por encima y por debajo), casi blanca: capa de detalle de
+##                   las telas (tarea juguetes); tejido_n.png es su mapa de normales. HILOS_TEJIDO hilos por lado
 ##   ruido.png       cuatro ruidos en RGBA para el escenario: R manchas grandes, G medianas, B grano fino,
 ##                   A celdas (piedras, losas)
 ## Las frecuencias van en «por píxel»: al doblar el lado se dividen por dos para que el dibujo mida lo mismo y lo
 ## que se gana es detalle (una octava más).
+## Con argumento, solo esas:  ... --script utilidades/generar_texturas.gd -- tejido
 
 const CARPETA := "res://arte/texturas/"
 const LADO := 1024
+const HILOS_TEJIDO := 32  ## hilos por lado de tejido.png (par: el cruce casa al repetirse)
+const LADO_TEJIDO := 512
 
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CARPETA))
-	_grano()
-	_poro()
-	_relieve()
-	_ruido_escenario()
+	var solo := OS.get_cmdline_user_args()
+	var todas := solo.is_empty()
+	if todas or "grano" in solo:
+		_grano()
+	if todas or "poro" in solo:
+		_poro()
+	if todas or "relieve" in solo:
+		_relieve()
+	if todas or "tejido" in solo:
+		_tejido()
+	if todas or "ruido" in solo:
+		_ruido_escenario()
 	print("TEXTURAS OK")
 	quit()
 
@@ -79,6 +92,33 @@ func _relieve() -> void:
 			alto.set_pixel(x, y, Color(v, v, v))
 	alto.bump_map_to_normal_map(6.0)
 	alto.save_png(CARPETA + "relieve_n.png")
+
+
+## Tafetán: en cada celda de la cuadrícula de hilos va por encima el hilo horizontal o el vertical, alternando como
+## un tablero. El de encima es un bulto redondeado a lo ancho y algo arqueado a lo largo; entre hilos, un surco.
+func _tejido() -> void:
+	var lado := LADO_TEJIDO
+	var celda := lado / HILOS_TEJIDO
+	var fibras := _imagen(_ruido(FastNoiseLite.TYPE_VALUE, 0.35, 2, 51), lado)
+	var alto := Image.create(lado, lado, false, Image.FORMAT_RGB8)
+	var color := Image.create(lado, lado, false, Image.FORMAT_RGB8)
+	for y in lado:
+		for x in lado:
+			var i := x / celda
+			var j := y / celda
+			var u := (float(x % celda) + 0.5) / celda
+			var v := (float(y % celda) + 0.5) / celda
+			var encima_h := (i + j) % 2 == 0
+			var ancho := v if encima_h else u  # a lo ancho del hilo de encima
+			var largo := u if encima_h else v
+			var h := sin(PI * ancho) * (0.65 + 0.35 * sin(PI * largo))
+			h = clampf(h + 0.08 * (fibras.get_pixel(x, y).r - 0.5), 0.0, 1.0)
+			alto.set_pixel(x, y, Color(h, h, h))
+			var c := 0.8 + 0.2 * h
+			color.set_pixel(x, y, Color(c, c, c))
+	color.save_png(CARPETA + "tejido.png")
+	alto.bump_map_to_normal_map(4.0)
+	alto.save_png(CARPETA + "tejido_n.png")
 
 
 func _ruido_escenario() -> void:

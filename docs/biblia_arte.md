@@ -10,6 +10,10 @@ Reglas para que todo lo que se modele por código sea coherente y barato de prod
   `kit.ARISTA_VIVA`, `kit.lados()`); las piezas diminutas, como los remaches, no ganan lados porque ahí no se nota.
 - Fantasía oscura "cozy": tono de *Dark Souls* (ruinas, armaduras, criaturas inquietantes) con personajes
   cabezones y entrañables.
+- **Los personajes son muñecos de madera** (tarea `juguetes`, diciembre de 2026): el metal es metal y la tela es tela
+  (con trama de tejido), pero la piel que se ve es **madera tallada y barnizada**, cada personaje de su especie, y los
+  huesos de los esqueletos son **boj**. La ilusión es la de muñecos tallados, no la de modelos 3D de pocos polígonos.
+  Ver «Maderas», abajo.
 - **Sin texturas pintadas a mano:** colores de una paleta fija, con un **acabado** por código (ver abajo).
 - La coherencia importa más que el número de polígonos.
 
@@ -26,6 +30,19 @@ referencia del acabado (no de sus diseños). Todo se genera por código; nada se
   bultos en la luz a las dos escalas (más en el metal) y un poco de luz de contorno. Vasijas, cajas y árboles usan
   la misma receta (`Geometria.con_grano`). Proyectado desde los ejes de cada pieza (triplanar). Los materiales
   que brillan se quedan lisos.
+- **Madera** (piel, sombras de la cara y huesos; tarea `juguetes`): al importar, esos materiales se sustituyen por
+  `juego/arte/shaders/madera.gdshader`, una madera procedural en 3D calculada en el espacio de cada pieza (la veta va
+  pegada a la pieza y no resbala al animar; sin UV). «La pieza se talló de un tronco»: anillos alrededor de un eje
+  vertical que queda a un lado de la pieza y algo por detrás («cuarto aserrado»), así que en la cara las vetas salen casi
+  verticales y algo arqueadas. Fibras finas que solo se ven de cerca. Cada capa se funde con su color medio cuando
+  ocupa menos de unos 3 px: de lejos, un tono liso sin parpadeo. **Barniz satinado** (rugosidad 0,45 y capa de brillo
+  0,3). Especies y colores, en `juego/arte/maderas.gd` (`Maderas`, por archivo `.glb` y material). Con la cámara
+  normal la veta es una impresión; luce de cerca, en las cinemáticas y en la sala del trono.
+- **Tejido** (tarea `juguetes`): las telas (`Maderas.TELAS`) llevan de capa de detalle una trama de tafetán
+  (`tejido.png`, hilos cada ≈ 6 mm, con mipmaps) en vez del poro. De cerca se ve tejida; de lejos, igual que antes.
+  Fuera, a propósito: terciopelo, encaje, armiño, pieles, plumas, cuero y cuerdas. Punto de cruz y pespuntes,
+  descartados: miden menos de un píxel con esta cámara.
+- Las vistas de Blender siguen con la piel lisa de antes: la madera solo existe en Godot.
 - **Escenario** (`juego/arte/shaders/escenario.gdshader`): sillares con juntas y cantos con luz cenital, musgo que
   cuelga del borde de arriba, churretes de humedad, hierba con losas que asoman y calvas de tierra, adobe con
   ladrillos al descubierto, tablas con veta, tejas con verdín. Hacia abajo la piedra se apaga y azulea (profundidad).
@@ -65,7 +82,8 @@ Las caras van tapadas por defecto. Cuando un personaje necesite enseñar el rost
     es la piel que queda entre las dos);
   - una más baja, **casi recta**, que marca la barbilla (curvada parece una sonrisa).
 - **Color de la sombra:** la piel oscurecida, ≈ ×0,7 en personajes sanos y ≈ ×0,4 en corrompidos o criaturas.
-  Nunca negro: tiene que ser sutil.
+  Nunca negro: tiene que ser sutil. En el juego, la cara es de madera y la sombra es **la misma madera oscurecida**
+  (×0,7 sanos, ×0,45 corrompidos; tabla `Maderas`): se lee como tinte pintado sobre la madera, con la veta debajo.
 - **Ojos que brillan** (rendijas dentro de la sombra, parámetro `ojo`): solo corrompidos o criaturas.
 - El pelo que enmarque la cara, en tiras (ver «Pelo en tiras», arriba).
 
@@ -86,6 +104,26 @@ Las caras van tapadas por defecto. Cuando un personaje necesite enseñar el rost
 - Presupuesto orientativo: protagonista < 6.000 triángulos por vestimenta visible; enemigos comunes y aldeanos
   < 4.000. Se dobló con el suavizado: para Godot sigue siendo muy poco (una escena llena de personajes no llega
   a 100.000).
+
+## Maderas (tarea `juguetes`; fuente: `juego/arte/maderas.gd`)
+
+Colores sRGB de la madera temprana (clara) y de la tardía (veta). Espaciado entre anillos 4 cm y contraste 0,45,
+salvo donde se indica. Las sombras de la cara: la misma especie ×0,7 (sanos), ×0,45 (corrompidos) y ×0,3 (aldeanos).
+
+| Personaje | Especie | Claro | Veta |
+|---|---|---|---|
+| reina | arce | `#E6C9A1` | `#B98E62` |
+| rey | roble | `#C9A273` | `#8A6239` |
+| reina oscura | madera blanqueada | `#CFCBC6` | `#8F8A86` |
+| rey oscuro | madera gris envejecida (contraste 0,6) | `#8C8780` | `#4F4A45` |
+| sacerdote | cedro | `#C98E68` | `#8E5538` |
+| curandero | haya | `#D9AE8A` | `#A97A58` |
+| aldeanos | nogal | `#8A5E3E` | `#4E3220` |
+| esqueletos (`hueso`) | boj (espaciado 2,2 cm, contraste 0,32) | `#E2CD98` | `#BFA56E` |
+| esqueletos (`hueso_oscuro`) | boj sombreado | `#A88E5E` | `#7A6440` |
+
+Cambiar la tabla o `importar_personaje.gd` **no reimporta** los `.glb` por sí solo: hay que forzarlo (borrar sus
+entradas de `juego/.godot/imported/` o tocar sus `.import`) y lanzar `--import`.
 
 ## Paleta actual (caballero)
 

@@ -49,7 +49,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 ## Estado actual (diciembre 2026)
 
-- Hecho: el caballero (modelo v3) con 22 animaciones exportadas (20 + `esprintar` y `ataque_carrera`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
+- Hecho: el caballero (modelo v3) con 23 animaciones exportadas (20 + `esprintar`, `ataque_carrera` y `curar`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
   Ver `docs/caballero.md`. El mismo .glb lleva las piezas del hechicero v2 (túnica negra, capa y sombrero granates,
   cara negra, bastón; `docs/hechicero.md`). La v1 es el mago enemigo, exportado aparte y aún fuera del juego
   (`docs/mago_enemigo.md`).
@@ -60,7 +60,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   animaciones: tres de espada que persiguen y atacan cada segundo, y un arquero con clip propio `disparar`.
   3 golpes de vida; daño, muerte bocabajo y reaparición; guardia andando al 50 %, parry (atacar con la guardia
   alzada justo antes del golpe), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
-- Hecho: equipo (menú con Y/△, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
+- Hecho: equipo (menú con Start / Options, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
   cambia mostrando u ocultando piezas. Coraza +1 rombo; túnica 3 de maná; bastón lanza bolas de fuego (explosión de
   1,5 m, 2 de daño). Cada pieza frena según su `Pieza.mod_velocidad` sobre `Equipo.VELOCIDAD_BASE` (coraza −0,2,
   escudo −0,1). Sonidos por evento (autoload `Sonidos`): provisionales sintetizados hasta que se pongan los WAV del paquete
@@ -121,6 +121,19 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   1,5 m solo delante y, contra un escudo alzado, rompe la guardia (`Golpe.rompe_guardia`: aturde 1 s sin daño). No
   encadena ni se cancela antes del fotograma 16. Guion `carrera`.
 
+- Hecho: **curarse con esperanza** (tarea `curar-tutorial-esperanza-menus`): Y (F en teclado; si hay algo delante, Y
+  interactúa) gasta 1 esperanza y cura 4 rombos (`Curacion`, pura; hoy llena la vida). Gesto `curar` de 17 fotogramas
+  (componente `Curarse`): anda al 30 %, no ataca ni rueda, cura en el fotograma 8 con luz blanca; un golpe antes lo corta
+  sin gastar. Con la vida llena o sin esperanza, un «toc» (y sin esperanza el contador parpadea). Menús del mando:
+  **Start equipo, Back / Select pausa**; reiniciar ya no está en el mando (pausa o R). Guion `curar`.
+
+- Hecho: **muñecos de madera** (tarea `juguetes`). La piel que se ve (realeza, corte, aldeanos) y las sombras de la cara
+  son madera tallada y barnizada, cada personaje de su especie (arce, roble, cedro, haya, nogal; los corrompidos, madera
+  blanqueada y gris envejecida). Los huesos de los esqueletos son boj y las telas llevan una trama de tejido. Todo se
+  hace en Godot al importar (`arte/importar_personaje.gd`, `arte/shaders/madera.gdshader`, tabla `Maderas` en
+  `arte/maderas.gd`), sin tocar Blender. Cambiar la tabla no reimporta los `.glb` por sí solo. Ver
+  `docs/biblia_arte.md`, «Maderas».
+
 - En curso: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; ver su `PROGRESO.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
   la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
@@ -131,8 +144,9 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   Datos y geometría del nivel en `MapaTutorial` (pura, con pruebas); lo construye `NivelTutorial`. Los guiones del
   piloto que empiezan por `tutorial_` juegan el tutorial; los demás, la demo.
   Hecha la fase 4 (`SecuenciaRuinas`): en las ruinas, cinemática del aliado azul (`Aliado`), entre dos esqueletos, que hace un parry de ataque a uno y
-  cae por la espalda a manos de otro (barras de cine, desaturado, cámara `enfocar`); lección de bloqueo a cámara lenta
-  (0,1× hasta alzar la guardia, 0,5× para contraatacar) y salida norte con «Continuará…» que carga la demo. La escala
+  cae por la espalda a manos de otro (barras de cine, desaturado, cámara `enfocar`, fogonazo de 0,3× durante 0,5 s en el parry);
+  después, B pelea como un esqueleto normal (la lección de bloqueo a cámara lenta se quitó: el parry se aprende mirando),
+  y salida norte con «Continuará…» que carga la demo. La escala
   de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`.
   Hecha la fase 5: checkpoints CP1 y CP2 (`Checkpoint`, en `EstadoJuego`, solo para su escena) donde se reaparece al
   morir (señal `Jugador.reaparecio`); los enemigos vivos de la zona donde se cayó vuelven a su puesto con la vida
@@ -244,7 +258,8 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
    y anota aquí la ruta real.
 3. Para un personaje nuevo: crea `arte/personajes/<nombre>/` y reutiliza `arte/kit/kit.py`.
    Si una pieza nueva sirve para más de un personaje, va al kit.
-4. Texturas de ruido: `godot --headless --path juego --script utilidades/generar_texturas.gd`. Los `.glb` de
+4. Texturas de ruido: `godot --headless --path juego --script utilidades/generar_texturas.gd` (o solo algunas:
+   `... -- tejido`). Los `.glb` de
    personajes se importan con `arte/importar_personaje.gd` (en su `.import`: `import_script/path`); un `.glb` nuevo
    también tiene que llevarlo. Para ver un clip desde otro lado: `AZIMUT=190 blender ... -- render mago correr`.
 5. Los GIFs necesitan Pillow (`python -m pip install pillow`): `python arte/kit/gif.py --help`. Sin Python ni Pillow,

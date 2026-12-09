@@ -4,11 +4,11 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - ⑪ Los choques de la pelea se oyen desde el puente y no desde el claro; antes de la escena, A golpea el escudo
 ##     del aliado una y otra vez.
 ##   - ⑫ ⑬ Cruzar la entrada de las ruinas: sin control, el caballero anda solo, barras de cine y cámara a la pelea; el
-##     aliado, en medio de los dos esqueletos, hace un parry de ataque (un tajo; cámara lenta 0,3×) que manda a A hacia
-##     atrás, y acto seguido B lo mata por la espalda; A se desmorona, el cuerpo del aliado se queda, se acaban los
-##     choques, la cámara vuelve, salen las barras y B pasa a la IA. Volver a cruzar no la repite.
-##   - ⑭ En el primer ataque de B: 0,1× con el mundo desaturado y «{bloquear} Protegerte» hasta alzar la guardia; tras
-##     bloquear, 0,5× y «{atacar} Contraatacar»; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
+##     aliado, en medio de los dos esqueletos, hace un parry de ataque (un tajo; cámara lenta 0,3× durante 0,5 s reales)
+##     que manda a A hacia atrás, y acto seguido B lo mata por la espalda; A se desmorona, el cuerpo del aliado se queda,
+##     se acaban los choques, la cámara vuelve, salen las barras y B pasa a la IA. Volver a cruzar no la repite.
+##   - ⑭ Combate con B, normal (tarea curar-tutorial-esperanza-menus): desde que vuelve el control, ni cámara lenta, ni
+##     desaturado, ni avisos; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
 ##   - ⑮ Cruzar el arco del norte: «Continuará…», y se carga la demo con la esperanza conservada (la escena cambia y
 ##     el guion sigue en la demo: _fase es estática, como en «reinicio»).
 ## Con --capturas=<carpeta> guarda fotos de cada momento.
@@ -97,6 +97,14 @@ func _llamada() -> void:
 
 # --- ⑫ ⑬ La escena -----------------------------------------------------------------------------------
 
+var _t_lento_real := 0.0  ## s reales con la escala base a ≈ 0,3× (el fogonazo; incluye la parada de impacto que cae dentro)
+
+
+func _medir_fogonazo() -> void:
+	if Recursos.escala_tiempo > 0.1 and Recursos.escala_tiempo < 0.5 and Engine.time_scale > 0.0:
+		_t_lento_real += get_process_delta_time() / Engine.time_scale
+
+
 func _cinematica() -> void:
 	var cam := jugador.camara
 	# Hacia dentro hasta que salta la escena (desde ahí el caballero anda solo: no se espera a llegar a ningún punto).
@@ -140,6 +148,8 @@ func _cinematica() -> void:
 	await _foto("barras_y_pelea")
 	var min_escala := 1.0
 
+	_t_lento_real = 0.0
+	get_tree().process_frame.connect(_medir_fogonazo)  # aparte del bucle: las fotos no se saltan fotogramas de la medida
 	var a_murio := false
 	var foto_parry := false
 	var foto_caido := false
@@ -172,9 +182,15 @@ func _cinematica() -> void:
 		if not foto_caido and ruinas.aliado.muerto and ruinas.aliado.anim.ritmo_accion == 0.0:
 			foto_caido = true
 			await _foto("aliado_caido")
+	get_tree().process_frame.disconnect(_medir_fogonazo)
 	_comprobar(not ruinas.en_cinematica, "tutorial_ruinas: la escena termina", "%.1f s" % t)
 	_comprobar(absf(min_escala - 0.3) < 0.05, "tutorial_ruinas: el parry del aliado pone cámara lenta (0,3×)",
 			"%.2f" % min_escala)
+	if _capturas == "":
+		_comprobar(absf(_t_lento_real - 0.5) < 0.06, "tutorial_ruinas: el fogonazo del parry dura 0,5 s reales",
+				"%.2f s" % _t_lento_real)
+	else:  # guardar la foto del parry para el juego en mitad del fogonazo (su temporizador es de tiempo real)
+		print("tutorial_ruinas: con --capturas no se mide el fogonazo (%.2f s medidos)" % _t_lento_real)
 	_comprobar(tajo_antes_de_morir, "tutorial_ruinas: el parry del aliado es un tajo (parry de ataque), no un bloqueo")
 	_comprobar(retroceso_a > 0.9, "tutorial_ruinas: el parry manda a A hacia atrás", "%.2f m" % retroceso_a)
 	_comprobar(t_parry >= 0.0 and t_muere_aliado > t_parry and t_muere_aliado - t_parry < 1.0,
@@ -190,51 +206,28 @@ func _cinematica() -> void:
 			"tutorial_ruinas: vuelve el control y B pasa a la IA")
 
 
-# --- ⑭ Lección y combate 2 -----------------------------------------------------------------------------
+# --- ⑭ Combate con B, sin ayudas ------------------------------------------------------------------------
+
+var _escala_alterada := 0.0  ## la escala base más lejos de 1 vista durante el combate
+var _desaturado_max := 0.0
+var _avisos := ""  ## avisos que han salido durante el combate
+
+
+func _vigilar_combate() -> void:
+	_escala_alterada = maxf(_escala_alterada, absf(Recursos.escala_tiempo - 1.0))
+	_desaturado_max = maxf(_desaturado_max, interfaz.cine().desaturado())
+	var aviso := m.aviso_visible()
+	if aviso != "" and not aviso in _avisos:
+		_avisos += "«%s» " % aviso
+
 
 func _leccion_y_combate() -> void:
 	var b := ruinas.b
+	get_tree().process_frame.connect(_vigilar_combate)
 	await _pulsar(&"fijar")
 	_comprobar(jugador.fijado == b, "tutorial_ruinas: se puede fijar a B")
+	# Guardia alzada; cuando le para el tajo, contraataca.
 	var t := 0.0
-	while ruinas.fase != SecuenciaRuinas.Fase.PROTEGER and t < 12.0:
-		await get_tree().physics_frame
-		t += get_physics_process_delta_time()
-	await _esperar(0.03)  # 0,3 s reales a 0,1×
-	_comprobar(ruinas.fase == SecuenciaRuinas.Fase.PROTEGER and is_equal_approx(Engine.time_scale, 0.1),
-			"tutorial_ruinas: en el primer ataque de B, cámara lenta a 0,1×", "%.2f" % Engine.time_scale)
-	_comprobar("Protegerte" in m.aviso_visible() and "xbox/rt.svg" in m.aviso_visible(),
-			"tutorial_ruinas: aviso «{bloquear} Protegerte» con el icono de RT", m.aviso_visible())
-	_comprobar(m._aviso.modulate.a > 0.95, "tutorial_ruinas: el aviso se ve entero aunque el juego vaya a 0,1× (fundido en tiempo real)",
-			"opacidad %.2f" % m._aviso.modulate.a)
-	_comprobar(absf(interfaz.cine().desaturado() - 0.5) < 0.05, "tutorial_ruinas: el mundo se desatura un 50 %",
-			"%.2f" % interfaz.cine().desaturado())
-	_comprobar(b.estado == Enemigo.Estado.ATAQUE and b.fotograma_ataque() < float(Esqueleto.ATAQUE[1]),
-			"tutorial_ruinas: la cámara lenta espera en su preparación", "fotograma %.1f" % b.fotograma_ataque())
-	await _foto("leccion_proteger")
-	Input.action_press(&"defender")
-	await _esperar(0.25)
-	_comprobar(ruinas.fase != SecuenciaRuinas.Fase.PROTEGER and Engine.time_scale > 0.9 or ruinas.fase == SecuenciaRuinas.Fase.CONTRAATACAR,
-			"tutorial_ruinas: al alzar la guardia vuelve el tiempo normal", "escala %.2f" % Engine.time_scale)
-	t = 0.0
-	while ruinas.fase != SecuenciaRuinas.Fase.CONTRAATACAR and t < 3.0:
-		await get_tree().physics_frame
-		t += get_physics_process_delta_time()
-	_comprobar(ruinas.fase == SecuenciaRuinas.Fase.CONTRAATACAR and is_equal_approx(Recursos.escala_tiempo, 0.5)
-			and "Contraatacar" in m.aviso_visible(),
-			"tutorial_ruinas: tras bloquear, 0,5× y «{atacar} Contraatacar»",
-			"fase %s, escala %.2f, aviso «%s»" % [SecuenciaRuinas.Fase.keys()[ruinas.fase], Recursos.escala_tiempo, m.aviso_visible()])
-	await _foto("leccion_contraatacar")
-	Input.action_release(&"defender")
-	var vida_b := b.vida
-	await _atacar_hacia(b.global_position, 2)
-	_comprobar(b.vida < vida_b, "tutorial_ruinas: el contraataque en su recuperación le hiere",
-			"vida %d (antes %d)" % [b.vida, vida_b])
-	await _esperar(0.3)  # el tiempo vuelve a 1 en 0,15 s
-	_comprobar(EstadoJuego.leccion_bloqueo and ruinas.fase == SecuenciaRuinas.Fase.SUPERADA and is_equal_approx(Engine.time_scale, 1.0),
-			"tutorial_ruinas: lección superada y el tiempo, normal")
-	# El resto del combate: guardia alzada; cuando le para el tajo, contraataca.
-	t = 0.0
 	while b.estado != Enemigo.Estado.MUERTO and t < 40.0:
 		Input.action_press(&"defender")
 		var bloqueado := false
@@ -250,8 +243,13 @@ func _leccion_y_combate() -> void:
 			if d > 1.3:
 				await _ir_a(b.global_position + (jugador.global_position - b.global_position).normalized() * 1.0, 0.15, 0.3)
 			await _atacar_hacia(b.global_position, 2)
+	get_tree().process_frame.disconnect(_vigilar_combate)
 	_comprobar(b.estado == Enemigo.Estado.MUERTO, "tutorial_ruinas: el piloto gana a B bloqueando y contraatacando",
 			"vida de B %d, del caballero %d, %.0f s" % [b.vida, jugador.vida, t])
+	_comprobar(_escala_alterada < 0.001, "tutorial_ruinas: en el combate con B el tiempo nunca se ralentiza",
+			"escala hasta %.2f" % (1.0 - _escala_alterada))
+	_comprobar(_desaturado_max < 0.01, "tutorial_ruinas: en el combate con B el mundo no se desatura", "%.2f" % _desaturado_max)
+	_comprobar(_avisos == "", "tutorial_ruinas: en el combate con B no sale ningún aviso", _avisos)
 	_comprobar(jugador.esta_vivo(), "tutorial_ruinas: el caballero sigue vivo", "vida %d" % jugador.vida)
 	await _esperar(0.5)
 	var llama := ruinas.combate.get_node_or_null(^"LlamitaRuinas") as LlamaEsperanza

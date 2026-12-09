@@ -40,7 +40,7 @@ func guion() -> void:
 	_comprobar(esq.esta_dormido() and not esq.modelo.visible and esq.collision_layer == 0 and not esq.esta_vivo(),
 			"tutorial_combate1: el esqueleto del claro espera enterrado (invisible, sin colisión, no se le puede fijar)")
 	var desvio := combate.get_node_or_null(^"LlamitaDesvio") as LlamaEsperanza
-	_comprobar(desvio != null and desvio.valor == 2, "tutorial_combate1: junto al árbol hueco hay una llamita que vale 2")
+	_comprobar(desvio != null and desvio.valor == 1, "tutorial_combate1: junto al árbol hueco hay una llamita que vale 1")
 
 	await _presagio()
 	await _alzarse(esq)
@@ -284,8 +284,8 @@ func _desvio(desvio: LlamaEsperanza, cont: ContadorEsperanza) -> void:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		repite = repite or m.narrativo_visible() != ""
-	_comprobar(not is_instance_valid(desvio) and EstadoJuego.esperanza == 3,
-			"tutorial_combate1: la llamita del desvío suma 2 (total 3)", "esperanza %d" % EstadoJuego.esperanza)
+	_comprobar(not is_instance_valid(desvio) and EstadoJuego.esperanza == 2,
+			"tutorial_combate1: la llamita del desvío suma 1 (total 2)", "esperanza %d" % EstadoJuego.esperanza)
 	_comprobar(not repite, "tutorial_combate1: la segunda llamita no repite el mensaje")
 	await _esperar(0.3)
-	_comprobar(cont.texto() == "3", "tutorial_combate1: el contador marca 3", "«%s»" % cont.texto())
+	_comprobar(cont.texto() == "2", "tutorial_combate1: el contador marca 2", "«%s»" % cont.texto())

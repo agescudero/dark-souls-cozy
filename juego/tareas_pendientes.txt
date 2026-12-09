@@ -1,0 +1,9 @@
+-Revisar la congelación del parry si se falla.
+-Revisar el diseño del pontífice
+-Guardar espada y escudo (botón abajo).
+-Definir mecánica de poblados
+--Los aldeanos se asustan/muestran respeto
+--Los guardias saludan o atacan
+--Puedes dar esperanza a un aldeano desesperanzado
+--Ofrecer esperanza en el templo para iluminar el pueblo.
+--Ver qué hacer con los aldeanos muertos: Aparece una comitiva y los entierra? Se convierten en esqueletos pasado un tiempo?

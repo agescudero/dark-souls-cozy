@@ -37,6 +37,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 
 Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
 también (se le activa el bucle al cargarlo).
+| `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
+| `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

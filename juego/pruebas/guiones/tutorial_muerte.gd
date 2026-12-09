@@ -3,9 +3,9 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - Pasar por CP1 lo guarda. Morir en el claro reaparece en CP1, mirando al claro, con la vida llena; el esqueleto,
 ##     que seguía en pie, vuelve a su puesto con la vida llena. La esperanza se conserva.
 ##   - Muerto el esqueleto, morir otra vez: sigue muerto y su llamita sin recoger sigue donde cayó.
-##   - En las ruinas: pasar por CP2 lo guarda. Morir en plena lección de bloqueo devuelve el tiempo a 1 antes del
-##     fundido. Reaparece en CP2 sin cinemática; B, en su puesto (RONDA_B) con la vida llena, espera mientras el
-##     caballero está a más de 6 m y va a por él al acercarse. La lección se rearma (no estaba superada).
+##   - En las ruinas: pasar por CP2 lo guarda. Morir tras la cinemática deja el tiempo a 1 (sin lección de bloqueo:
+##     la quitó curar-tutorial-esperanza-menus). Reaparece en CP2 sin cinemática; B, en su puesto (RONDA_B) con la vida
+##     llena, espera mientras el caballero está a más de 6 m y va a por él al acercarse.
 ## El caballero muere con Jugador._morir() (lo que pasa al quedarse sin vida): lo que se prueba es lo que viene después.
 
 var nivel: NivelTutorial
@@ -116,20 +116,14 @@ func _ruinas() -> void:
 	await ruinas.cinematica_terminada
 	var b := ruinas.b
 	_comprobar(b.zona == &"ruinas", "tutorial_muerte: B vive en la zona de las ruinas", String(b.zona))
-	# En su primer ataque, la lección (0,1×). El caballero cae en ese momento.
-	jugador._t_gracia = 999.0
-	t = 0.0
-	while ruinas.fase != SecuenciaRuinas.Fase.PROTEGER and t < 12.0:
-		await get_tree().physics_frame
-		t += get_physics_process_delta_time()
-	_comprobar(ruinas.fase == SecuenciaRuinas.Fase.PROTEGER and Engine.time_scale < 0.2,
-			"tutorial_muerte: en el primer ataque de B, la lección a cámara lenta")
+	# Tras la cinemática, B pelea (ya no hay lección de bloqueo: curar-tutorial-esperanza-menus). El caballero cae.
+	await _esperar(0.5)
 	b.vida = 1
 	var antes := _reapariciones
 	jugador._morir()
 	await get_tree().physics_frame
-	_comprobar(is_equal_approx(Engine.time_scale, 1.0) and ruinas.fase == SecuenciaRuinas.Fase.ESPERA,
-			"tutorial_muerte: al morir en la lección, el tiempo vuelve a 1 antes del fundido", "%.2f" % Engine.time_scale)
+	_comprobar(is_equal_approx(Engine.time_scale, 1.0),
+			"tutorial_muerte: al morir en las ruinas, el tiempo va a 1", "%.2f" % Engine.time_scale)
 	t = 0.0
 	while _reapariciones == antes and t < 8.0:
 		await get_tree().physics_frame
@@ -141,7 +135,6 @@ func _ruinas() -> void:
 			str(jugador.global_position))
 	_comprobar(_plano(b.global_position, ronda) < 0.3 and b.vida == b.vida_maxima and ruinas.b_esperando,
 			"tutorial_muerte: B espera en su puesto con la vida llena (CA20)", "%s, vida %d" % [b.global_position, b.vida])
-	_comprobar(ruinas.intentos == 1 + ruinas.repeticiones, "tutorial_muerte: la lección de bloqueo se rearma")
 	_comprobar(EstadoJuego.esperanza == 2, "tutorial_muerte: la esperanza se conserva", str(EstadoJuego.esperanza))
 	await _esperar(2.5)
 	_comprobar(_plano(b.global_position, ronda) < 0.5 and ruinas.b_esperando,

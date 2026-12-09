@@ -3,10 +3,11 @@ extends Node
 ## Spring con estado de sesión). Un autoload es un nodo que Godot crea al arrancar y no borra al cambiar de escena:
 ## por eso puede guardar estado sin usar «static var» (ver docs/arquitectura.md).
 ##
-##   - esperanza: las llamitas recogidas. Se conserva al morir (decisión provisional) y al pasar a la demo.
+##   - esperanza: las llamitas recogidas; curarse gasta una. Se conserva al morir (decisión provisional) y al pasar a
+##     la demo.
 ##   - checkpoint: dónde reaparecer al morir (Checkpoint lo guarda; Jugador._reaparecer lo usa), solo en su escena.
-##   - indicadores de lo que ya se ha visto: el mensaje de la primera llamita, la cinemática de las ruinas y la
-##     lección de bloqueo, para no repetirlos.
+##   - indicadores de lo que ya se ha visto: el mensaje de la primera llamita y la cinemática de las ruinas, para no
+##     repetirlos.
 ## reiniciar_partida() lo pone todo a cero (lo llama «Reiniciar», desde la pausa o con R).
 
 signal esperanza_cambiada(total: int)
@@ -18,7 +19,6 @@ var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno an
 var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var cinematica_ruinas_vista := false
-var leccion_bloqueo := false  ## lección de bloqueo de las ruinas superada
 
 
 func sumar_esperanza(n: int) -> void:
@@ -26,6 +26,15 @@ func sumar_esperanza(n: int) -> void:
 		return
 	esperanza += n
 	esperanza_cambiada.emit(esperanza)
+
+
+## Gasta «n» de esperanza (curarse). Devuelve false y no cambia nada si no hay bastante: nunca baja de 0.
+func gastar_esperanza(n: int) -> bool:
+	if n <= 0 or esperanza < n:
+		return false
+	esperanza -= n
+	esperanza_cambiada.emit(esperanza)
+	return true
 
 
 ## Guarda dónde reaparecer, si «orden» no es anterior al último guardado. «escena», la ruta de la escena activa.
@@ -52,6 +61,5 @@ func reiniciar_partida() -> void:
 	checkpoint_escena = ""
 	esperanza_vista = false
 	cinematica_ruinas_vista = false
-	leccion_bloqueo = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)

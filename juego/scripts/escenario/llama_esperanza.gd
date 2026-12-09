@@ -9,7 +9,7 @@ extends Node3D
 
 signal recogida(valor: int)
 
-@export var valor := 1  ## esperanza que suma (la del desvío del árbol hueco, 2)
+@export var valor := 1  ## esperanza que suma
 @export var altura := 0.8  ## m sobre el suelo
 @export var radio_iman := Medidas.radio(4.5)  ## 2,5 m: a esta distancia vuela hacia el caballero
 @export var radio_recoger := Medidas.radio(0.7)  ## 0,6 m
@@ -109,24 +109,10 @@ func _recoger() -> void:
 	_recogida = true
 	EstadoJuego.sumar_esperanza(valor)
 	Sonidos.reproducir(&"esperanza")
-	_destello_en(_jugador)
+	Efectos.luz_esperanza(_jugador)
 	Input.start_joy_vibration(0, 0.25, 0.45, 0.2)  # vibración ligera (si hay mando)
 	recogida.emit(valor)
 	queue_free()
-
-
-## Una luz blanca breve sobre el caballero (0,5 s). Es hija del caballero y se borra sola.
-static func _destello_en(j: Node3D) -> void:
-	var luz := OmniLight3D.new()
-	luz.name = "DestelloEsperanza"
-	luz.light_color = COLOR
-	luz.light_energy = 3.0
-	luz.omni_range = 3.5
-	luz.position = Vector3.UP * 0.9
-	j.add_child(luz)
-	var t := luz.create_tween()
-	t.tween_property(luz, "light_energy", 0.0, 0.5).set_ease(Tween.EASE_IN)
-	t.tween_callback(luz.queue_free)
 
 
 func _chispas() -> CPUParticles3D:
