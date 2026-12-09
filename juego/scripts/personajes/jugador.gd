@@ -16,6 +16,7 @@ signal mana_cambiado(mana: int, maxima: int)  ## maxima = 0: sin túnica (la bar
 signal equipo_cambiado
 signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la barra)
 signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
+signal reaparecio(revivido: bool)  ## ya está en su sitio, con la pantalla aún en negro (revivido: tras morir)
 signal curar_sin_esperanza  ## quiso curarse sin esperanza (la interfaz hace parpadear el contador)
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
@@ -48,8 +49,6 @@ const CAIDA_RADIO := 1.0  ## en personajes (ver Medidas): la onda alcanza a quie
 const ALTURA_PERSONAJE := 0.95  ## m (sin penacho): altura mínima sobre el suelo para el ataque en caída
 const RADIO_ESPADA := 0.6  ## m de la esfera de golpe de la espada, centrada ALCANCE_ESPADA por delante
 const ALCANCE_ESPADA := 0.65
-## Tendido bocabajo: último fotograma de «caer_bocabajo» (el clip dura 40).
-const FOTOGRAMA_TENDIDO := 39.0
 
 @export_group("Movimiento")
 ## Velocidades de andar y correr: salen de Equipo.VELOCIDAD_BASE y del equipo puesto (_aplicar_velocidad()).
@@ -127,6 +126,7 @@ var carrera: Carrera
 var curarse: Curarse
 var interaccion: Interaccion
 var funda: Funda
+var guion: GuionJugador  ## tenderse, levantarse y andar solo mientras un guion del nivel tiene el control
 var apariencia: AparienciaJugador
 var equipo: Equipo = Equipo.new()
 ## Reserva de maná. Empieza llena; solo se ve, se gasta y se recupera con una pieza que dé maná (la túnica).
@@ -134,9 +134,6 @@ var equipo: Equipo = Equipo.new()
 var mana := Equipo.MANA_INICIAL
 var _t_recarga := 0.0
 var _lanzado := false
-var _levantando := false
-var _ritmo_levantarse := 0.8
-var _destino_guion := Vector3.INF  ## a dónde anda solo durante un guion (INF = a ninguna parte)
 
 @onready var punto_seguro: Vector3 = global_position
 
@@ -156,6 +153,7 @@ func _ready() -> void:
 	curarse = Curarse.new(self)
 	interaccion = Interaccion.new(self)
 	funda = Funda.new(self)
+	guion = GuionJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
 
@@ -816,12 +814,20 @@ func _reaparecer(revivir: bool) -> void:
 	if interfaz:
 		await interfaz.fundido(1.0, 0.35)
 	var destino := punto_seguro
-	var mejor := INF
-	for m: Node3D in get_tree().get_nodes_in_group(&"reaparicion"):
-		var d := m.global_position.distance_to(punto_seguro)
-		if d < mejor:
-			mejor = d
-			destino = m.global_position
+	var escena := get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
+	if revivir and EstadoJuego.checkpoint_en(escena):
+		# Tras morir, al último checkpoint (tutorial), mirando hacia donde mira el checkpoint.
+		destino = EstadoJuego.checkpoint.origin
+		orientar(EstadoJuego.checkpoint.basis.z)
+		modelo.rotation.y = mirada
+		punto_seguro = destino
+	else:
+		var mejor := INF
+		for m: Node3D in get_tree().get_nodes_in_group(&"reaparicion"):
+			var d := m.global_position.distance_to(punto_seguro)
+			if d < mejor:
+				mejor = d
+				destino = m.global_position
 	global_position = destino
 	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
 	velocity = Vector3.ZERO
@@ -835,6 +841,7 @@ func _reaparecer(revivir: bool) -> void:
 		vida_cambiada.emit(vida, vida_max())
 	_t_gracia = 1.5
 	_cambiar(Estado.LIBRE)
+	reaparecio.emit(revivir)  # aún en negro: el nivel recoloca a los enemigos sin que se vea
 	if interfaz:
 		await interfaz.fundido(0.0, 0.35)
 
@@ -851,13 +858,13 @@ func _frente() -> Vector3:
 
 
 # --- Guion (escenas del nivel: despertar, recoger las armas...) ----------------------
-# El nivel toma el control, mueve o posa al caballero con estos métodos y se lo devuelve. Mientras tanto no atiende a
-# los mandos ni se abre el menú de equipo (ver Interfaz).
+# El nivel toma el control, mueve o posa al caballero (componente GuionJugador: tenderse, levantarse, andar solo) y se
+# lo devuelve. Mientras tanto no atiende a los mandos ni se abre el menú de equipo (ver Interfaz).
 
 func tomar_control() -> void:
 	_cambiar(Estado.GUION)
 	_invulnerable_rodar = false
-	_levantando = false
+	guion.soltar()
 	_t_buffer_salto = 0.0
 	_t_buffer_ataque = 0.0
 	_t_buffer_rodar = 0.0
@@ -866,8 +873,7 @@ func tomar_control() -> void:
 func devolver_control() -> void:
 	if estado != Estado.GUION:
 		return
-	_levantando = false
-	_destino_guion = Vector3.INF
+	guion.soltar()
 	guardia_alta = false
 	_cambiar(Estado.LIBRE)
 	if anim.accion != &"":
@@ -879,63 +885,18 @@ func con_control() -> bool:
 	return estado != Estado.GUION
 
 
-## Tendido bocabajo, inmóvil (pose final de «caer_bocabajo»), hasta levantarse().
-func tumbar() -> void:
-	tomar_control()
-	anim.poner(&"caer_bocabajo", FOTOGRAMA_TENDIDO, 0.0)
-	anim.ritmo_accion = 0.0
-
-
-func esta_tendido() -> bool:
-	return estado == Estado.GUION and anim.accion == &"caer_bocabajo"
-
-
-## Se levanta: «caer_bocabajo» al revés, del último fotograma al primero, a «ritmo» (0,8 → 2,1 s; aún no hay un clip
-## propio de levantarse). Al terminar devuelve el control y emite «levantado».
-func levantarse(ritmo := 0.8) -> void:
-	if not esta_tendido():
-		return
-	_levantando = true
-	_ritmo_levantarse = ritmo
-	t_estado = 0.0
-
-
 ## La dirección que piden los mandos, aunque el caballero no tenga el control (para despertar con el primer movimiento).
 func entrada_movimiento() -> Vector3:
 	return _direccion_entrada()
 
 
-## Anda solo hasta «p» (sin control; el guion se lo devuelve después). Al llegar se queda quieto en reposo.
-func caminar_a(p: Vector3) -> void:
-	if estado != Estado.GUION:
-		tomar_control()
-	_destino_guion = p
-
-
-func en_destino() -> bool:
-	return _destino_guion == Vector3.INF
-
-
 func _estado_guion(delta: float) -> void:
-	if _destino_guion != Vector3.INF:
-		var d := (_destino_guion - global_position) * Vector3(1, 0, 1)
-		if d.length() < 0.08:
-			_destino_guion = Vector3.INF
-		else:
-			orientar(d)
-			var hv := Vector3(velocity.x, 0, velocity.z).move_toward(d.normalized() * minf(vel_caminar, d.length() * 3.0),
-					acel_suelo * delta)
-			velocity.x = hv.x
-			velocity.z = hv.z
-			return
+	if guion.actualizar(delta):
+		return  # anda solo
 	_frenar(delta, frenada_suelo)
-	if _levantando:
-		var f := FOTOGRAMA_TENDIDO - t_estado * FPS * _ritmo_levantarse
-		anim.buscar(maxf(f, 0.0))  # cada fotograma se lleva el clip a mano hacia atrás
-		anim.ritmo_accion = 0.0
-		if f <= 0.0:
-			devolver_control()
-			levantado.emit()
+	if guion.avanzar_levantarse():
+		devolver_control()
+		levantado.emit()
 
 
 ## Recoge piezas (las obtiene) y se las pone.

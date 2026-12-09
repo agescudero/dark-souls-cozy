@@ -1,8 +1,8 @@
 # Nivel tutorial 01, «El campamento caído» (primeras cinco secciones)
 
 - **Tarea:** `tutorial-v1`
-- **Estado:** en curso <!-- borrador | aprobada | en curso | implementada -->
-- **Creada:** 2026-12-08 · **Última revisión:** 2026-12-08
+- **Estado:** implementada <!-- borrador | aprobada | en curso | implementada -->
+- **Creada:** 2026-12-08 · **Última revisión:** 2026-12-09
 
 ## Petición original
 
@@ -309,7 +309,8 @@ Lo que no se menciona aquí se hace tal como lo describe el prompt.
   - las llamitas recogidas se conservan y las que no se recogieron siguen donde cayeron.
 - **Muerte en Z4 tras la cinemática:**
   - reaparece en CP2 sin cinemática;
-  - B espera en (82,3, 22,2) y se activa cuando el jugador está a menos de 6 m;
+  - B espera en su puesto tras la espalda del aliado (`SecuenciaRuinas.RONDA_B` ≈ (82,1, 22,4)) y se activa cuando
+    el jugador está a menos de 6 m;
   - la lección de ⑭ solo vuelve a salir si no estaba superada.
 - **Zonas de enemigos en el tutorial:** `Enemigo.en_mi_zona()` hoy usa `Nivel.ZONAS`. Se generaliza para que el nivel
   activo responda `zona_en(p)` (por ejemplo, un nodo del grupo `mapa` que implementan `Nivel` y `NivelTutorial`).
@@ -527,15 +528,15 @@ demo no se toca.
 - [ ] **CA19** — La cinemática se entiende sin texto. · *Cómo se comprueba:* Álvaro jugando.
 
 **F5**
-- [ ] **CA20** — Morir en Z2 tras CP1 reaparece en CP1 con el esqueleto de Z2 reiniciado si seguía vivo. Morir en Z4 reaparece en CP2 sin cinemática, y B espera en (83,5, 20,4) hasta que el jugador está a 6 m. La esperanza se conserva. · *Cómo se comprueba:* guion `tutorial_muerte`.
-- [ ] **CA21** — Reiniciar pone `EstadoJuego` a cero y vuelve a ①. · *Cómo se comprueba:* guion `reinicio` (ampliado).
+- [x] **CA20** — Morir en Z2 tras CP1 reaparece en CP1 con el esqueleto de Z2 reiniciado si seguía vivo. Morir en Z4 reaparece en CP2 sin cinemática, y B espera en su puesto tras la espalda del aliado (`RONDA_B` ≈ (82,1, 22,4); antes decía (83,5, 20,4), de la composición anterior a la F4) hasta que el jugador está a 6 m. La esperanza se conserva. · *Cómo se comprueba:* guion `tutorial_muerte`. · ✔ `tutorial_muerte` (25 comprobaciones: CP1 y CP2 se guardan; reaparece en el checkpoint con la vida llena y mirando hacia delante; el esqueleto vivo vuelve sano a su puesto y el muerto sigue muerto; la llamita sin recoger sigue en su sitio; esperanza conservada; morir en la lección devuelve el tiempo a 1; B espera y a 6 m ataca). Validada rompiendo: sin checkpoint, sin reiniciar enemigos, reiniciando también a los muertos, esperanza a 0 al morir, B sin vista reducida, zonas vacías (F5)
+- [x] **CA21** — Reiniciar pone `EstadoJuego` a cero y vuelve a ①. · *Cómo se comprueba:* guion `tutorial_reinicio` (nuevo; `reinicio` se queda en la demo). · ✔ `tutorial_reinicio` (R con CP2, esperanza 3 y todo visto → `EstadoJuego` a cero, tendido en ① y desarmado); validada quitando `reiniciar_partida()` de R. Unitaria `prueba_estado_juego · reiniciar_partida` (checkpoint incluido) (F5)
 
 **F6**
-- [ ] **CA22** — El nivel se lee de noche sin forzar la vista; las luces cálidas y blancas guían a cada objetivo; la única luz blanca pura es la de las llamitas. · *Cómo se comprueba:* capturas por beat + Álvaro.
-- [ ] **CA23** — Rendimiento: ≥ 60 fps a 1080p en el PC de Álvaro en los puntos más cargados (campamento y Z4). · *Cómo se comprueba:* contador de fps + Álvaro.
+- [ ] **CA22** — El nivel se lee de noche sin forzar la vista; las luces cálidas y blancas guían a cada objetivo; la única luz blanca pura es la de las llamitas. · *Cómo se comprueba:* capturas por beat + Álvaro. · `tutorial_atmosfera` (ninguna luz blanca salvo las llamitas; luces cálidas que parpadean; rastro de luciérnagas a la salida) y `tutorial_decorado` (solo brillan las brasas, en naranja; los cuerpos, apagados) + capturas `arte/previews/tutorial/f6a/` y `f6b/` (15 beats × 3 zooms), revisadas por Claude; **falta que lo vea Álvaro jugando**
+- [ ] **CA23** — Rendimiento: ≥ 60 fps a 1080p en el PC de Álvaro en los puntos más cargados (campamento y Z4). · *Cómo se comprueba:* contador de fps + Álvaro. · `tutorial_rendimiento` con ventana a 1920×1080 en el PC de desarrollo (RTX 4060): 179 fps en el campamento y 180 en Z4, con el decorado completo (F6b); **falta medirlo en el PC de Álvaro**
 
 **Siempre**
-- [ ] **CA24** — `pruebas.bat` en verde al cerrar cada fase, sin `ERROR` de Godot ni fugas al cerrar. · *Cómo se comprueba:* `pruebas.bat`.
+- [x] **CA24** — `pruebas.bat` en verde al cerrar cada fase, sin `ERROR` de Godot ni fugas al cerrar. · *Cómo se comprueba:* `pruebas.bat`. · ✔ en verde al cerrar cada fase; la última, tras la F6b: 0 fallos en 169 s, sin `ERROR` ni fugas
 
 ## Pruebas
 
@@ -574,6 +575,28 @@ demo no se toca.
 - Ninguna que cambie lo que se construye. La línea `perg_01_ambiente` es PROVISIONAL: la reescribirá Álvaro.
 
 ## Historial
+
+- 2026-12-09 — F6b implementada y tarea **implementada**: decorado low-poly por código (`DecoradoTutorial`: tiendas
+  rasgadas, troncos, armero roto, estandarte con la estrella, hoguera, carro, cajas, faroles, antorcha, brasero, huesos,
+  arbustos, árbol hueco, pilares y arco); las cajas de *greybox* quedan solo como colisión. Cuerpos (`CuerpoCaido`):
+  8 tendidos en el fotograma 39 de `caer_bocabajo`, más el sentado de ④, con materiales apagados por *override* y armas
+  rotas al lado de los 7 de decorado. Decisiones técnicas: no hay clip de sentarse, así que el de ④ es la pose de reposo
+  con las piernas giradas al frente, la cabeza gacha y la espalda contra un tronco **muerto** (una copa lo tapaba); el
+  bosque deja una «vista libre» sin copas hacia la cámara en el sentado y el estandarte (`MapaTutorial.VISTAS`); las
+  copas varían también de matiz (hacia oliva). Guion nuevo `tutorial_decorado`. Quedan para Álvaro CA4, CA19, CA22 y
+  CA23.
+- 2026-12-09 — F6 partida en dos tandas con parada (F6a atmósfera, F6b decorado), aprobado en el plan. F6a
+  implementada: noche (ACES, niebla volumétrica, luna del noroeste), 4 haces, 5 luces cálidas con parpadeo, brasas,
+  humo, luciérnagas, niebla del arroyo, ambientes en bucle, búho, pasos por suelo y silencio de 2,5 s al morir B.
+  Guiones `tutorial_atmosfera` y `tutorial_rendimiento` (≈ 180 fps a 1080p en el PC de desarrollo).
+  Tras la primera revisión de Álvaro: foco pálido de luna que sigue al caballero, rastro de luciérnagas que marca la
+  salida del campamento (`RASTRO_SALIDA`) y hoguera con llamas de verdad y luz rojiza fuerte con sombras.
+- 2026-12-09 — F5 implementada (checkpoints, reaparición, reinicio de los enemigos vivos de la zona, regla de Z4,
+  zonas del nivel activo). CA20 y CA21 cumplidos. Decisiones técnicas: los checkpoints miden por distancia (Node3D,
+  como `Interactuable`), van en orden y solo valen en su escena (si no, pasarían a la demo); B espera en `RONDA_B`, no
+  en (82,3, 22,2) ni (83,5, 20,4); zonas del tutorial: el claro (círculo de la correa, 9 m) y la meseta de las ruinas;
+  guion nuevo `tutorial_reinicio` en vez de ampliar `reinicio` (que juega la demo). Además, `GuionJugador` saca de
+  `Jugador` lo de tenderse, levantarse y andar solo.
 
 - 2026-12-09 — Tarea `curar-tutorial-esperanza-menus` (Álvaro): **se quita la lección ⑭** (sin cámara lenta, desaturado
   ni avisos; B pelea como un esqueleto normal tras la cinemática: el parry se aprende mirando), el fogonazo del parry

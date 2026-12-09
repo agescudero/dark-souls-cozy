@@ -35,7 +35,7 @@ func _ready() -> void:
 	collision_mask = Capas.ESCENARIO | Capas.JUGADOR | Capas.NEUTRALES
 	_casa = global_position
 	_destino = _casa
-	zona = Nivel.zona_en(_casa)
+	zona = zona_en(_casa)
 	mirada = rotation.y
 	rotation.y = 0.0
 	modelo.rotation.y = mirada

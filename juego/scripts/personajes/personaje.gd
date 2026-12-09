@@ -24,8 +24,19 @@ var vida := 3
 
 var _empuje := Vector3.ZERO
 var _frenada := FRENADA_EMPUJE
+var _mapa: Node  ## el nivel activo (grupo «mapa»): sabe en qué zona cae cada punto
 
 @onready var modelo: Node3D = $Modelo
+
+
+## La zona del nivel activo a la que pertenece un punto (&"" en un pasillo, fuera del escenario o sin nivel).
+## El nivel (Nivel en la demo, NivelTutorial en el tutorial) se apunta al grupo «mapa» y responde zona_en(p).
+func zona_en(p: Vector3) -> StringName:
+	if not is_instance_valid(_mapa):
+		_mapa = get_tree().get_first_node_in_group(&"mapa")
+		if not _mapa:
+			return &""
+	return _mapa.call(&"zona_en", p) as StringName
 
 
 ## Gira el modelo hacia «mirada» con suavizado exponencial (rapidez: mayor = más brusco).
@@ -110,7 +121,7 @@ func esperar(segundos: float) -> Signal:
 ## sin pared. Para los que pasean (Aldeano, Deambulante).
 func paso_libre(dir: Vector3, zona: StringName) -> bool:
 	var delante := global_position + dir * 0.5
-	if zona != &"" and Nivel.zona_en(delante) != zona:
+	if zona != &"" and zona_en(delante) != zona:
 		return false
 	var espacio := get_world_3d().direct_space_state
 	var alto := global_position + Vector3.UP * 0.4
@@ -127,7 +138,7 @@ func punto_de_paseo(centro: Vector3, radio: float, zona: StringName) -> Vector3:
 	for _i in 6:
 		var a := randf() * TAU
 		var p := centro + Vector3(cos(a), 0, sin(a)) * randf_range(0.4, radio)
-		if zona == &"" or Nivel.zona_en(p) == zona:
+		if zona == &"" or zona_en(p) == zona:
 			return p
 	return centro
 

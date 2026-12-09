@@ -40,7 +40,9 @@ La arquitectura que sí encaja es la propia de Godot. Equivalencias con Spring:
 - **Entre hermanos:** señales, o un *contrato* común. Ejemplo: cualquier golpeable implementa
   `recibir_golpe(golpe)`.
 - **Servicios globales:** autoloads (`Sonidos.reproducir(...)`) o grupos (`get_first_node_in_group(&"camara")`)
-  con tipo y con comprobación de nulo.
+  con tipo y con comprobación de nulo. El nivel activo está en el grupo `mapa` (se apunta en `_enter_tree`, antes de
+  cualquier `_ready`) y responde `zona_en(p)`: así los personajes saben su zona en la demo (`Nivel`) y en el tutorial
+  (`NivelTutorial`) sin conocer el nivel (`Personaje.zona_en`).
 - **Excepción aceptada:** el Jugador espera el fundido a negro de la Interfaz para reaparecer
   (`Interfaz.fundido`). Es la única llamada «hacia un lado» y está documentada en el código.
 
@@ -156,7 +158,11 @@ vasija?».
     ir a ritmo real usa tweens con `set_ignore_time_scale(true)`;
   - empujes y orientación: `Personaje`;
   - capas de colisión: `Capas`;
-  - radios: `Medidas`.
+  - radios: `Medidas`;
+  - variantes de un modelo (el aliado azul, los cuerpos apagados del tutorial): *override* de material en Godot, con
+    copias del material (los cuerpos las comparten vía `Recursos`); el `.glb` no se toca (`Aliado`, `CuerpoCaido`);
+  - decorado por código: clases sin estado con una función por pieza que devuelve un `Node3D` (`DecoradoTutorial`,
+    `Geometria`); la colisión la pone el nivel con sus datos, no la pieza.
 - **Nada de números mágicos de capas:** `Capas.ENEMIGOS`, no `16`. Los nombres también están en `project.godot`.
 - **Constantes de diseño en un solo sitio**, con nombre y comentario: `Equipo.VELOCIDAD_BASE`,
   `Jugador.CAIDA_DANO`, tablas como `Jugador.COMBO`.

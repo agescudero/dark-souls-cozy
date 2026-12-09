@@ -183,6 +183,13 @@ func zona_poblada_en(p: Vector3) -> bool:
 	return es_poblada(zona_en(p))
 
 
+## Grupo «mapa»: los personajes preguntan al nivel activo en qué zona cae un punto (Personaje.zona_en). Se apunta en
+## _enter_tree, que Godot llama a todos los nodos de la escena antes de cualquier _ready: así, cuando un personaje mira
+## su zona en su _ready, el nivel ya está en el grupo.
+func _enter_tree() -> void:
+	add_to_group(&"mapa")
+
+
 func _ready() -> void:
 	add_to_group(&"nivel")
 	for h in get_children():
