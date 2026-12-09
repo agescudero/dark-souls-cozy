@@ -242,12 +242,12 @@ correr a 1,4 × la velocidad del equipo. Corriendo con espada, atacar lanza una 
   → esprintar: escudo–yelmo 2,3, hoja–cuerpo 5,7, hoja–suelo 19,0, escudo–capa 9,9; túnica: bastón–suelo 4,1,
   mangas/bastón–rostro 5,0, sombrero–suelo 49,5. ataque_carrera: 4,6 / 3,1 / 8,7 / 3,1 y todo ≥ 0 con la túnica. Nota:
   esprintar con la túnica da tela–piernas −3,4 y caída–bota −0,4 (no exigidos aquí; misma causa que la excepción de
-  `correr`, −3,2): pendiente de que Álvaro lo acepte.
-- [ ] **CA11** — La carrera y la estocada se ven bien y se leen desde la cámara del juego. · *hoja de fotogramas + GIF
+  `correr`, −3,2): aceptado por Álvaro (2026-12-09).
+- [x] **CA11** — La carrera y la estocada se ven bien y se leen desde la cámara del juego. · *hoja de fotogramas + GIF
   del piloto + Álvaro jugando*.
   → hojas `arte/previews/caballero/esprintar_hoja.png`, `ataque_carrera_hoja.png`, `correr_perfil.png`; capturas del
-  juego en `arte/previews/caballero/correr_juego/` (corriendo, estocada, guardia rota). Falta Álvaro jugando.
-- [ ] **CA12** — La voltereta se siente igual de rápida en combate. · *Álvaro jugando*.
+  juego en `arte/previews/caballero/correr_juego/` (corriendo, estocada, guardia rota). Validado por Álvaro (2026-12-09).
+- [x] **CA12** — La voltereta se siente igual de rápida en combate. · *Álvaro jugando*. → validado por Álvaro (2026-12-09).
 - [x] **CA13** — `pruebas.bat` en verde, sin `ERROR` de Godot ni fugas. · *`pruebas.bat`*. → 0 fallos (2026-12-09).
 
 ## Pruebas
@@ -281,3 +281,4 @@ correr a 1,4 × la velocidad del equipo. Corriendo con espada, atacar lanza una 
 - 2026-12-09 — creada y aprobada por Álvaro.
 - 2026-12-09 — implementada (`/game-implement correr`): CA1–CA10 y CA13 con el guion `carrera` (26 comprobaciones) y las
   holguras; CA11 y CA12, a validar por Álvaro jugando. Con la túnica no hay estocada (la espada pide la coraza).
+- 2026-12-09 — Álvaro da el visto bueno a CA11, CA12 y a la excepción de la túnica en `esprintar`.

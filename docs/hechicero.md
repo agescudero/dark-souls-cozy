@@ -66,6 +66,8 @@ Además: capa–piernas ≥ 3,2 y ala–cuello alto ≥ 8,2 en todos.
 **Excepción aceptada por Álvaro (2026-12-08):** en `correr` (fotograma 1) y `rodar` (fotograma 4) los clips del caballero
 suben la punta de la bota hasta la cintura, en el marco del torso; ahí la túnica va fija al cinturón y la bota asoma
 3–4 cm (y 0,5 cm por la caída del cinturón). Desde la cámara del juego no se ve.
+Ampliada el 2026-12-09 a `esprintar` (tarea `correr`): tela–piernas −3,4 cm (fotograma 1) y caída–bota −0,4 cm
+(fotograma 7), por la misma causa.
 
 Los otros 9 clips (combo, defensa, ataque en caída) imprimen las holguras pero no se exigen: con la túnica no se juegan.
 No se miden las mangas contra la túnica.
