@@ -1,9 +1,20 @@
--Revisar la congelación del parry si se falla.
--Revisar el diseño del pontífice
--Guardar espada y escudo (botón abajo).
 -Definir mecánica de poblados
 --Los aldeanos se asustan/muestran respeto
 --Los guardias saludan o atacan
 --Puedes dar esperanza a un aldeano desesperanzado
 --Ofrecer esperanza en el templo para iluminar el pueblo.
 --Ver qué hacer con los aldeanos muertos: Aparece una comitiva y los entierra? Se convierten en esqueletos pasado un tiempo?
+
+
+-Revisar parry de bloqueo, opciones al machacado.
+-Revisar el diseño del pontífice
+-Mecánica de bloquear bola de fuego (proyectil mágico rebotable), se redirige al enemigo más cercano frente al personaje. SI no hubiese ninguno, rebota en un ángulo de 45 grados (arkanoid) y donde caiga. 
+-Mejorar esqueletos con escudo, capacidad de hacer parry si el personaje ataca mientras se protegen y pasan al ataque. La idea es forzar a no atacarlos de frente machacando atacar, sino tratar de hacerles un parry o sortearlos y atacarlos por la espalda.
+-Mecánica de sigilo. Ciertos enemigos, si están de espaldas y no han visto al personaje, si nos acercamos caminando despacio a ellos, no nos detectarán y podremos atacarles por la espalda, lo que causará doble de daño. Si hay varios enemigos, bastará con que uno nos vea para que todos nos detecten.
+
+-Segunda parte del tutorial (Batallas, esquivar, línea de arqueros, bloquear bola fuego)
+-Tercer aparte del tutorial: Batalla con el mago negro. Obtiene túnica de mago. 
+-Cuarta parte del tutorial. Cambiar de equipo + Fijar blanco + disparo bola de fuego.
+
+Aldea del bosque
+
