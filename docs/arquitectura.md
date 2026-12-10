@@ -114,6 +114,11 @@ Una clase grande se parte en **componentes**: objetos ayudantes (RefCounted) que
 - delega qué objeto tiene delante para interactuar (recoger, leer) en `Interaccion`;
 - se queda con movimiento, estados y combate.
 
+`Enemigo` delega el sigilo (desprevenido, vista, oído, alerta de grupo y calma) en `Vigilancia`; sus reglas sin
+motor son clases puras con pruebas: `Percepcion` (cono, oído, ruido del caballero; funciones estáticas sin estado) y
+`ConductaVistazos` (el reloj del vigía). La alerta de grupo recorre el grupo `enemigos` filtrando por `zona`: no hay
+estado de alerta por zona en un `static var`.
+
 **Criterio:** si un script pasa de ~600 líneas o mezcla dos temas que se pueden explicar por separado, se saca
 un componente.
 

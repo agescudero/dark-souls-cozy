@@ -81,6 +81,11 @@ func _usa_guardia() -> bool:
 	return true
 
 
+## Sin alcance_vista en la escena, ve hasta donde empieza a perseguir.
+func _alcance_vista_defecto() -> float:
+	return vista
+
+
 func _ready() -> void:
 	super()
 	if ancla_correa == Vector3.INF:
@@ -138,7 +143,9 @@ func _moverse(delta: float) -> void:
 	var mismo_nivel := objetivo != null and absf(objetivo.global_position.y - global_position.y) < 0.8
 	var lejos_de_casa := ((objetivo.global_position - ancla_correa) * Vector3(1, 0, 1)).length() > correa \
 			if objetivo else true
-	var persigue := objetivo_vivo() and mismo_nivel and dist < vista and not lejos_de_casa 			and en_mi_zona(objetivo.global_position)
+	var en_zona := objetivo_vivo() and en_mi_zona(objetivo.global_position)
+	# Desprevenido (tarea sigilo) no persigue: primero tiene que verle u oírle (ver Vigilancia).
+	var persigue := en_zona and mismo_nivel and dist < vista and not lejos_de_casa and not esta_desprevenido()
 
 	var deseada := Vector3.ZERO
 	if _t_sin_guardia > 0.0:
@@ -151,9 +158,12 @@ func _moverse(delta: float) -> void:
 		if a_casa.length() > 0.3:
 			deseada = a_casa.normalized() * 1.0  # vuelve andando a su puesto
 			girar_hacia(deseada, 8.0, delta)
-		elif recupera_vida and vida < vida_maxima:
-			vida = vida_maxima  # de vuelta en su puesto: la pelea empieza de cero
-			_actualizar_marcador()
+		else:
+			if recupera_vida and vida < vida_maxima:
+				vida = vida_maxima  # de vuelta en su puesto: la pelea empieza de cero
+				_actualizar_marcador()
+			if not en_zona:
+				vigilancia.calmar()  # en su puesto y sin el caballero en su zona: vuelve a vigilar
 	elif dist > dist_acecho + 0.9:
 		estado = Estado.PERSEGUIR
 		anim.guardia_obj = 0.0

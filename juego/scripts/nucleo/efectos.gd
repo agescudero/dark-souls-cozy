@@ -169,6 +169,60 @@ static func onda(padre: Node, pos: Vector3, radio_m: float) -> void:
 	t.chain().tween_callback(anillo.queue_free)
 
 
+## Halo de «golpe crítico» (golpe furtivo, tarea sigilo): de cara a la cámara, un anillo dorado que se abre y una
+## estrella de rayos que salen disparados, con chispas y un fogonazo de luz. Se ve a través de las paredes (como el «!»).
+## Todo se borra solo en ~0,4 s.
+static func halo_critico(padre: Node, pos: Vector3) -> void:
+	var raiz := Node3D.new()
+	raiz.name = "HaloCritico"
+	padre.add_child(raiz)
+	raiz.global_position = pos
+	var cam := padre.get_viewport().get_camera_3d()
+	if cam:  # su plano XY, de cara a la cámara (-Z hacia ella)
+		raiz.global_basis = Basis.looking_at(cam.global_basis.z)
+	var mat := _material(Color(1.0, 0.9, 0.55, 0.99))  # propio: se desvanece
+	mat.no_depth_test = true
+	mat.render_priority = 10
+	var anillo := MeshInstance3D.new()
+	anillo.mesh = Recursos.obtener(&"efecto_halo", func() -> Mesh:
+		var m := TorusMesh.new()
+		m.inner_radius = 0.78
+		m.outer_radius = 1.0
+		m.rings = 32
+		m.ring_segments = 4
+		return m)
+	anillo.material_override = mat
+	anillo.rotation.x = PI / 2.0  # el toro es plano en XZ: de pie, en el plano de la raíz
+	anillo.scale = Vector3.ONE * 0.15
+	raiz.add_child(anillo)
+	var rayo: Mesh = Recursos.obtener(&"efecto_rayo", func() -> Mesh:
+		var m := BoxMesh.new()
+		m.size = Vector3(0.07, 0.45, 0.07)
+		return m)
+	# En tiempo real: se abre durante la parada de impacto, mientras todo lo demás está congelado.
+	var t := raiz.create_tween().set_parallel().set_ignore_time_scale(true)
+	t.tween_property(anillo, "scale", Vector3.ONE * 0.95, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	for i in 8:
+		var a := TAU * i / 8.0 + PI / 8.0
+		var dir := Vector3(cos(a), sin(a), 0.0)
+		var r := MeshInstance3D.new()
+		r.mesh = rayo
+		r.material_override = mat
+		r.position = dir * 0.3
+		r.rotation.z = a - PI / 2.0  # a lo largo de su dirección
+		raiz.add_child(r)
+		t.tween_property(r, "position", dir * 1.05, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.85, 0.55)
+	luz.light_energy = 5.0
+	luz.omni_range = 3.0
+	raiz.add_child(luz)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.25).set_delay(0.18)
+	t.tween_property(luz, "light_energy", 0.0, 0.3)
+	t.chain().tween_callback(raiz.queue_free)
+	chispas(padre, pos)
+
+
 ## Texto 3D que siempre mira a la cámara y se ve a través de las paredes (marcadores de vida, fijado...).
 static func etiqueta(texto: String, tamano: int, color: Color, borde := 10) -> Label3D:
 	var l := Label3D.new()

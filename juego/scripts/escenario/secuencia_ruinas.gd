@@ -121,6 +121,7 @@ func _crear_esqueleto(nombre: String, p: Vector2, giro: float) -> Esqueleto:
 	e.position = TutorialCombate.en(p)
 	e.rotation.y = giro
 	e.rearmarse = false
+	e.sigilo = false  # tarea sigilo: el tutorial no lo usa (entran en escena ya peleando)
 	add_child(e)
 	e.guionizar(false)  # conserva el suelo: luego cae muerto o vuelve a pelear
 	e.anim.guardia_obj = 1.0

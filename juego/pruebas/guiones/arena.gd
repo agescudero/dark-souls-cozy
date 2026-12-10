@@ -26,6 +26,7 @@ func _esperar_bola(limite := 6.0) -> bool:
 
 func guion() -> void:
 	Controles.forzado = true
+	_quitar_sigilo()  # coloca enemigos a mano y no prueba la detección (ver guion sigilo)
 	var arena := get_parent().get_node(^"Arena")
 	var mago := arena.get_node(^"MagoIzq") as EsqueletoMago
 	_apartar(arena.get_node(^"MagoDer") as Enemigo)

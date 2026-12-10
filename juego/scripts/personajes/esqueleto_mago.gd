@@ -36,12 +36,14 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+## Alerta (tarea sigilo: desprevenido no dispara hasta verle u oírle) y con el caballero a tiro.
 func a_tiro() -> bool:
-	return objetivo_vivo() and en_mi_zona(objetivo.global_position)
+	return objetivo_vivo() and en_mi_zona(objetivo.global_position) and not esta_desprevenido()
 
 
 func _comportamiento(delta: float) -> void:
 	_aplicar_empuje(delta)
+	vigilancia.calma_fijo(delta)  # sigilo: sin el caballero en su zona, vuelve a estar desprevenido
 	if estado == Estado.ATAQUE:
 		_conjurando(delta)
 		return

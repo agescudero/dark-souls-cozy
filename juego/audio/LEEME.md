@@ -44,6 +44,9 @@ también (se le activa el bucle al cargarlo).
 | `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
 | `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |
 | `parry_fallido` | la ventana de parry se agota sin golpe (atacó con la guardia alzada demasiado pronto) | shield tap, dull wood knock, muted |
+| `esqueleto_alerta` | un esqueleto desprevenido descubre al caballero (uno por grupo; tarea `sigilo`) | bone snap, alert sting, rattle |
+| `esqueleto_vigia` | el vigía de la cripta va a girarse hacia la entrada | bone creak soft, neck crack |
+| `golpe_furtivo` | golpe crítico del caballero a un esqueleto desprevenido (doble de daño) | critical hit, heavy impact, bone crunch, sword ring, backstab |
 | `aviso_parry` | un esqueleto con escudo empieza a atacar: brilla el canto del escudo (no pegarle de frente ahora) | shield glint, metal ting, short bell |
 | `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
 | `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |
