@@ -27,6 +27,7 @@ const EVENTOS := {
 	&"esqueleto_muere": ["Esqueleto que se desmorona (bones collapse, rattle)", -2.0],
 	&"esqueleto_dispara": ["Cuerda de arco que suelta una flecha (bow release, twang)", -5.0],
 	&"fuego_lanzar": ["Bola de fuego que sale del bastón (fireball cast, whoosh fire)", -4.0],
+	&"fuego_devuelto": ["Bola de fuego devuelta con el escudo: golpe de escudo y rugido de fuego que se aleja (fire whoosh, shield deflect)", 0.0],
 	&"fuego_explota": ["Explosión pequeña de fuego (fire burst, small explosion)", -3.0],
 	&"fuego_fallo": ["Hechizo sin maná: chisporroteo que se apaga (fizzle, sizzle)", -8.0],
 	&"aldeano_reverencia": ["Aldeano que saluda con respeto: «hum» grave, boca cerrada (male hum, low murmur)", -4.0],
@@ -203,6 +204,7 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"esqueleto_muere": m = _chasquidos(0.7, 22)
 		&"esqueleto_dispara": m = _mezclar(_cuerda(0.25, 140.0), _soplido(0.12, 0.6, 0.25))
 		&"fuego_lanzar": m = _soplido(0.32, 0.12, 0.5)
+		&"fuego_devuelto": m = _mezclar(_metal(0.2, [700.0, 1650.0]), _soplido(0.45, 0.2, 0.6))
 		&"fuego_explota": m = _mezclar(_golpe_sordo(0.45, 60.0), _ruido_corto(0.4, 0.08, 1.0))
 		&"fuego_fallo": m = _ruido_corto(0.25, 0.9, 0.25)
 		# Voces: (duración, tono inicial → final en Hz, formantes inicial → final). Boca cerrada = formantes graves.

@@ -127,6 +127,11 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   sin gastar. Con la vida llena o sin esperanza, un «toc» (y sin esperanza el contador parpadea). Menús del mando:
   **Start equipo, Back / Select pausa**; reiniciar ya no está en el mando (pausa o R). Guion `curar`.
 
+- Hecho: **devolver bolas de fuego** (tarea `bloqueo-fuego`): la bola del mago (`Golpe.rebotable`) parada con parry o
+  defensa perfecta sale devuelta: al fijado si está en el cono, si no al enemigo más cercano en ±60° y ≤ 12 m, y si no
+  rebota a 45° en horizontal (`Devolucion`, pura; componente `DevolverProyectil`). Ya es del caballero: 9 m/s, blanco
+  dorada, 2 de daño (mata a su mago). Señales `Jugador.proyectil_devuelto` y `golpe_recibido`. Guion `bloqueo_fuego`.
+
 - Hecho: **muñecos de madera** (tarea `juguetes`). La piel que se ve (realeza, corte, aldeanos) y las sombras de la cara
   son madera tallada y barnizada, cada personaje de su especie (arce, roble, cedro, haya, nogal; los corrompidos, madera
   blanqueada y gris envejecida). Los huesos de los esqueletos son boj y las telas llevan una trama de tejido. Todo se

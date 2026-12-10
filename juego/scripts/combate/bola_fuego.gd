@@ -10,7 +10,13 @@ extends Node3D
 ##
 ## Bola HOSTIL (la lanza el esqueleto mago, ver lanzar_hostil): va más despacio, en línea recta, solo choca con
 ## el escenario y con el caballero, y al explotar le quita DANO_HOSTIL (2) si está dentro de RADIO_HOSTIL. Es un
-## golpe a distancia: el escudo la para de frente (sin daño), rodar la esquiva, y no admite parry.
+## golpe a distancia: el escudo la para de frente (sin daño) y rodar la esquiva.
+##
+## Es REBOTABLE (tarea bloqueo-fuego): al tocar al caballero le entrega el golpe antes de estallar. Si el escudo la
+## para con tiempo perfecto (parry o defensa perfecta) responde PARRY y la bola no estalla: sale DEVUELTA (devolver)
+## hacia donde diga el caballero (Devolucion) y desde ese momento es una bola del caballero, como la del bastón
+## (velocidad, máscara, daño), pero blanco dorada. Con cualquier otro resultado estalla como siempre, sin volver a
+## golpear al caballero (ya recibió el golpe por contacto).
 
 const VEL := 9.0  ## m/s
 const ALCANCE := 14.0  ## m antes de explotar sola
@@ -32,6 +38,13 @@ var _desde_rayo := Vector3.ZERO  ## el primer rayo sale del cuerpo del lanzador 
 var _altura := NAN  ## sin fijado: altura de crucero (sobre el suelo del lanzador) a la que baja suavemente
 var _hostil := false
 var _lanzador: Node3D
+## Proyectil mágico que el escudo puede devolver (lo pone lanzar_hostil; una bola devuelta ya no lo es).
+var rebotable := false
+## Ha salido devuelta por el escudo del caballero (lo lee el piloto automático).
+var devuelta := false
+var _nucleo: MeshInstance3D
+var _halo: MeshInstance3D
+var _estela_p: CPUParticles3D
 
 ## Resultados de las últimas explosiones («Esqueleto:bloqueado»...); lo lee el piloto automático. Es estático:
 ## se limita a REGISTRO_MAX entradas para que no crezca sin fin en una partida larga.
@@ -56,8 +69,24 @@ func lanzar(desde: Vector3, dir: Vector3, objetivo: Enemigo, origen_rayo := desd
 ## Bola de un enemigo contra el caballero (ver arriba). lanzador: quien la lanza (el golpe lo lleva de atacante).
 func lanzar_hostil(desde: Vector3, dir: Vector3, lanzador: Node3D) -> void:
 	_hostil = true
+	rebotable = true
 	_lanzador = lanzador
 	lanzar(desde, dir, null)
+
+
+## Sale de vuelta desde donde está (ver arriba). dir: hacia dónde; altura: de crucero (NAN = recta en 3D).
+func devolver(dir: Vector3, altura: float) -> void:
+	_hostil = false
+	rebotable = false
+	devuelta = true
+	_objetivo = null
+	_dir = dir.normalized()
+	_altura = altura
+	_recorrido = 0.0
+	global_position += _dir * 0.05
+	_desde_rayo = global_position
+	_vivo = true
+	_aspecto_devuelta()
 
 
 func _velocidad() -> float:
@@ -69,30 +98,45 @@ func _radio_m() -> float:
 
 
 func _ready() -> void:
-	var nucleo := MeshInstance3D.new()
+	_nucleo = MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.08
 	esfera.height = 0.16
 	esfera.radial_segments = 8
 	esfera.rings = 4
-	nucleo.mesh = esfera
-	nucleo.material_override = Recursos.obtener(&"bola_nucleo", _material.bind(Color(1.0, 0.85, 0.45), 1.0))
-	add_child(nucleo)
-	var halo := MeshInstance3D.new()
+	_nucleo.mesh = esfera
+	_nucleo.material_override = Recursos.obtener(&"bola_nucleo", _material.bind(Color(1.0, 0.85, 0.45), 1.0))
+	add_child(_nucleo)
+	_halo = MeshInstance3D.new()
 	var e2 := SphereMesh.new()
 	e2.radius = 0.15
 	e2.height = 0.3
 	e2.radial_segments = 8
 	e2.rings = 4
-	halo.mesh = e2
-	halo.material_override = Recursos.obtener(&"bola_halo", _material.bind(Color(1.0, 0.38, 0.1, 0.55), 0.55))
-	add_child(halo)
+	_halo.mesh = e2
+	_halo.material_override = Recursos.obtener(&"bola_halo", _material.bind(Color(1.0, 0.38, 0.1, 0.55), 0.55))
+	add_child(_halo)
 	_luz = OmniLight3D.new()
 	_luz.light_color = Color(1.0, 0.55, 0.2)
 	_luz.light_energy = 1.6
 	_luz.omni_range = 2.5
 	add_child(_luz)
-	add_child(_estela())
+	_estela_p = _estela(Color(1.0, 0.45, 0.12, 0.8))
+	add_child(_estela_p)
+
+
+## Bola devuelta: blanco dorada, para que se lea que ya es del caballero.
+func _aspecto_devuelta() -> void:
+	if not is_node_ready():
+		return
+	_nucleo.material_override = Recursos.obtener(&"bola_devuelta_nucleo", _material.bind(Color(1.0, 0.97, 0.85), 1.0))
+	_halo.material_override = Recursos.obtener(&"bola_devuelta_halo", _material.bind(Color(1.0, 0.85, 0.5, 0.6), 0.6))
+	_luz.light_color = Color(1.0, 0.9, 0.65)
+	_luz.light_energy = 2.0
+	# La estela vieja se queda donde está y se apaga sola; la nueva sale ya del color nuevo.
+	_estela_p.emitting = false
+	_estela_p = _estela(Color(1.0, 0.9, 0.6, 0.8))
+	add_child(_estela_p)
 
 
 func _physics_process(delta: float) -> void:
@@ -109,7 +153,11 @@ func _physics_process(delta: float) -> void:
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty():
 		global_position = (r["position"] as Vector3) - _dir * 0.05
-		_explotar()
+		var j := r["collider"] as Jugador
+		if _hostil and j:
+			_tocar_jugador(j)
+		else:
+			_explotar()
 		return
 	global_position = hasta
 	_desde_rayo = hasta
@@ -142,12 +190,32 @@ func _explotar() -> void:
 	queue_free()
 
 
-func _explotar_hostil(centro: Vector3) -> void:
+## La bola hostil ha tocado al caballero: le entrega el golpe por contacto. Si lo devuelve (PARRY), sale de vuelta;
+## si no, estalla sin volver a golpearle.
+func _tocar_jugador(j: Jugador) -> void:
+	var golpe := _golpe_hostil(global_position)
+	golpe.rebotable = rebotable
+	var res := j.recibir_golpe(golpe)
+	if res == Golpe.PARRY and rebotable:
+		var salida := j.devolver_proyectil(global_position, _dir)
+		devolver(salida[&"dir"] as Vector3, salida[&"altura"] as float)
+		return
+	_vivo = false
+	_explotar_hostil(global_position, j, res == Golpe.HERIDO)
+
+
+func _golpe_hostil(centro: Vector3) -> Golpe:
 	var golpe := Golpe.new(centro - _dir * 0.6, 1.0, DANO_HOSTIL)
 	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
-	var acierto := false
+	return golpe
+
+
+## excluido: quien ya recibió el golpe por contacto (no se le golpea dos veces); acierto: si ese golpe hirió.
+func _explotar_hostil(centro: Vector3, excluido: Node = null, acierto := false) -> void:
+	var golpe := _golpe_hostil(centro)
 	for c in Golpe.golpeables_en(get_world_3d(), centro, _radio_m(), Capas.JUGADOR):
-		acierto = c.recibir_golpe(golpe) == Golpe.HERIDO or acierto
+		if c != excluido:
+			acierto = c.recibir_golpe(golpe) == Golpe.HERIDO or acierto
 	Sonidos.reproducir(&"fuego_explota", centro)
 	Efectos.sacudir(get_tree(), 0.1 if acierto else 0.05)
 	_destello(centro)
@@ -206,14 +274,14 @@ func _destello(centro: Vector3) -> void:
 	t.chain().tween_callback(raiz.queue_free)
 
 
-func _estela() -> CPUParticles3D:
+func _estela(color: Color) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var m := SphereMesh.new()
 	m.radius = 0.05
 	m.height = 0.1
 	m.radial_segments = 6
 	m.rings = 3
-	m.material = _material(Color(1.0, 0.45, 0.12, 0.8), 0.8)
+	m.material = _material(color, color.a)
 	p.mesh = m
 	p.amount = 24
 	p.lifetime = 0.3

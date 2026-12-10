@@ -18,6 +18,7 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `esqueleto_muere` | un esqueleto se desmorona | bones collapse, skeleton fall, rattle, debris bones |
 | `esqueleto_dispara` | el arquero suelta la flecha | bow release, bow shot, string twang |
 | `fuego_lanzar` | sale la bola de fuego del bastón (extra) | fireball cast, fire whoosh, magic fire |
+| `fuego_devuelto` | el escudo devuelve la bola de fuego de un mago con tiempo perfecto | fire whoosh, shield deflect, magic reflect |
 | `fuego_explota` | la bola de fuego explota (extra) | fire explosion small, fire burst, fireball impact |
 | `fuego_fallo` | atacar con el bastón sin maná (extra) | fizzle, sizzle, steam short |
 | `aldeano_reverencia` | un aldeano saluda al caballero con coraza: «hum» grave | male hum, low murmur, mm-hmm |

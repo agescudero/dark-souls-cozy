@@ -17,7 +17,7 @@ extends RefCounted
 
 const ESQUIVADO := &"esquivado"  ## no le afecta (rodando, invulnerable, ya muerto)
 const BLOQUEADO := &"bloqueado"  ## lo ha parado un escudo
-const PARRY := &"parry"  ## el caballero lo ha devuelto (parry o defensa perfecta)
+const PARRY := &"parry"  ## el caballero lo ha devuelto (parry o defensa perfecta; un proyectil rebotable, de vuelta)
 const HERIDO := &"herido"  ## ha recibido el daño (o, si es un objeto, se ha tambaleado o roto)
 const GUARDIA_ROTA := &"guardia_rota"  ## lo ha parado un escudo, pero le ha roto la guardia (sin daño; ver rompe_guardia)
 
@@ -33,8 +33,11 @@ var dano_bloqueado := 0
 var rompe_guardia := false
 ## Ningún escudo lo para (ataque en caída).
 var imbloqueable := false
-## Golpe de arma, no proyectil: solo estos se pueden devolver con parry o defensa perfecta.
+## Golpe de arma, no proyectil: solo estos (y los rebotables) se pueden devolver con parry o defensa perfecta.
 var cuerpo_a_cuerpo := false
+## Proyectil mágico (la bola de fuego de un mago) que el escudo devuelve con parry o defensa perfecta (tarea
+## bloqueo-fuego): Jugador responde PARRY y el proyectil sale de vuelta (ver BolaFuego.devolver y Devolucion).
+var rebotable := false
 ## Metros de retroceso del que lo recibe; −1 = según la fuerza.
 var empuje_m := -1.0
 ## Segundos en recorrer ese retroceso; 0 = frenada estándar (más largo = traspié en vez de salir despedido).
