@@ -264,7 +264,7 @@ del punto de fijado de cada enemigo vivo y si se le ve) y cuál es el fijado.
   `recibir_golpe` del caballero por bola (o la vida y los resultados de cada caso).
 - [x] **CA9** — El evento `fuego_devuelto` existe con su provisional; la batería no da `ERROR` ni fugas ·
   *Cómo se comprueba:* `prueba_proyecto` y `pruebas.bat` en verde.
-- [ ] **CA10** — Jugando en la arena, devolver bolas se siente justo y legible: se entiende cuándo se ha hecho bien y
+- [x] **CA10** — Jugando en la arena, devolver bolas se siente justo y legible: se entiende cuándo se ha hecho bien y
   adónde va la bola · *Cómo se comprueba:* Álvaro jugando.
 
 ## Pruebas
@@ -326,3 +326,4 @@ en la línea de 45° para CA6), CA5 (fijado), CA7 y CA8.
     comprobación de rodar e invulnerable, así que rodando no se devuelve. El guion no lo prueba aparte.
   - en el guion, los enemigos quietos llevan `disable_mode = KEEP_ACTIVE`: desactivados, Godot les quita la colisión
     y la bola los atravesaba.
+- 2026-12-10 — CA10 validado: Álvaro lo ha probado jugando y funciona. Todos los criterios cumplidos.

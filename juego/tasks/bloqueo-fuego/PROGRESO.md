@@ -28,4 +28,4 @@
   tiene desactivado. Es cosa de la prueba; en el juego el mago procesa y el destello se apaga.
 
 ## Última sesión
-2026-12-10 — Implementada. Falta CA10: Álvaro jugando en la arena.
+2026-12-10 — Implementada y validada: Álvaro probó CA10 jugando y funciona.
