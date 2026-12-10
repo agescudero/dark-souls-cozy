@@ -69,16 +69,14 @@ static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
 	var mat := _material(color)  # propio: su transparencia se anima
 	# Solo las que se ven: el caballero lleva piezas ocultas (las armas de la espalda, la otra vestimenta). Con ellas, si
 	# la escena se descargaba en mitad del destello, el renderizado de --headless daba «Parameter "material" is null».
-	var mallas := modelo.find_children("*", "MeshInstance3D", true, false).filter(
-			func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree())
-	for m: Node in mallas:
-		(m as MeshInstance3D).material_overlay = mat
+	var mallas: Array[MeshInstance3D] = []
+	for m: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		if (m as MeshInstance3D).is_visible_in_tree():
+			mallas.append(m as MeshInstance3D)
+	var quitar := _superponer(mallas, mat)
 	var t := modelo.create_tween()
 	t.tween_property(mat, "albedo_color:a", 0.0, 0.16).set_delay(0.04)
-	t.tween_callback(func() -> void:
-		for m: Node in mallas:
-			if is_instance_valid(m) and (m as MeshInstance3D).material_overlay == mat:
-				(m as MeshInstance3D).material_overlay = null)
+	t.tween_callback(quitar)
 
 
 ## Brillo breve sobre unas mallas concretas (el canto del escudo de un esqueleto que va a atacar: tarea
@@ -89,15 +87,11 @@ static func brillo(mallas: Array[MeshInstance3D], color: Color, duracion := 0.22
 		return
 	var mat := _material(Color(color, 0.0))  # propio: su transparencia se anima
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for m in mallas:
-		m.material_overlay = mat
+	var quitar := _superponer(mallas, mat)
 	var t := mallas[0].create_tween()
 	t.tween_property(mat, "albedo_color:a", color.a, duracion * 0.3)
 	t.tween_property(mat, "albedo_color:a", 0.0, duracion * 0.7)
-	t.tween_callback(func() -> void:
-		for m in mallas:
-			if is_instance_valid(m) and m.material_overlay == mat:
-				m.material_overlay = null)
+	t.tween_callback(quitar)
 
 
 ## Estrellas de aturdido: tres «✦» doradas en corro a «altura» m sobre «padre», ocultas. Quien las crea las enseña,
@@ -189,6 +183,27 @@ static func etiqueta(texto: String, tamano: int, color: Color, borde := 10) -> L
 
 
 # --- Piezas internas ------------------------------------------------------------------
+
+## Pone «mat» como material superpuesto de «mallas» y devuelve la función que lo quita (la llama el tween al acabar).
+## Si una malla sale del árbol antes (se recarga o se cierra la escena en mitad del efecto), se le quita en ese momento:
+## si no, el material moría antes que la instancia de la malla en el servidor de render y el de --headless daba
+## «Parameter "material" is null» (tarea fallo-memoria-materiales: 8 de 8 tiradas recargando en mitad de un destello).
+static func _superponer(mallas: Array[MeshInstance3D], mat: Material) -> Callable:
+	var al_salir: Array[Callable] = []
+	for m in mallas:
+		var quitar_de := func() -> void:
+			if m.material_overlay == mat:
+				m.material_overlay = null
+		al_salir.append(quitar_de)
+		m.material_overlay = mat
+		m.tree_exiting.connect(quitar_de, CONNECT_ONE_SHOT)
+	return func() -> void:
+		for i in mallas.size():
+			var m := mallas[i]
+			if is_instance_valid(m):
+				if m.tree_exiting.is_connected(al_salir[i]):
+					m.tree_exiting.disconnect(al_salir[i])
+				al_salir[i].call()
 
 ## Material plano sin luces (los efectos no se sombrean); transparente si el color lo es.
 static func _material(color: Color) -> StandardMaterial3D:
