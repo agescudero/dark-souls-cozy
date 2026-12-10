@@ -576,6 +576,10 @@ demo no se toca.
 
 ## Historial
 
+- 2026-12-10 — Tarea `mejora-tutorial` (`juego/tasks/mejora-tutorial/SPEC.md`): se quita el pergamino de ⑦, así que **CA10** deja de
+  aplicarse y **CA13** queda sustituido (el aviso «{atacar} Atacar» sale en cuanto el esqueleto de ⑧ está de pie y se va
+  al primer ataque, sin la espera de 6 s); `PostePergamino` y `FarolPergamino` pasan a `PosteSendero` y `FarolSendero`.
+  Además, el acabado del decorado (madera, tiendas, armas rotas, suelo, árboles, puente y ruinas).
 - 2026-12-09 — F6b implementada y tarea **implementada**: decorado low-poly por código (`DecoradoTutorial`: tiendas
   rasgadas, troncos, armero roto, estandarte con la estrella, hoguera, carro, cajas, faroles, antorcha, brasero, huesos,
   arbustos, árbol hueco, pilares y arco); las cajas de *greybox* quedan solo como colisión. Cuerpos (`CuerpoCaido`):

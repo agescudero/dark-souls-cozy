@@ -1,15 +1,15 @@
 class_name TutorialInicio
 extends Node3D
-## Tutorial, del despertar al pergamino (beats ① ② ③ ⑦; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea NivelTutorial.
+## Tutorial, del despertar a la salida del campamento (beats ① ② ③; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea
+## NivelTutorial. (El pergamino de ⑦ se quitó en la tarea mejora-tutorial: el aviso de atacar sale al alzarse el
+## esqueleto del claro, en TutorialCombate.)
 ##   ① Despertar: fundido desde negro, toma de cámara desde la hoguera, el caballero tendido sin arma ni escudo; se
 ##      levanta con el primer movimiento o a los 4 s y sale «{mover} Moverse».
 ##   ② Recoger: espada y escudo en el suelo junto a un cuerpo (copias de las mallas del caballero), con haz de luna y
 ##      destello; al interactuar se equipan.
 ##   ③ Salida: cruzar desarmado la salida del campamento le para, le hace retroceder 1 m y avisa.
-##   ⑦ Pergamino: «{interactuar} Leer» abre el panel de pergamino, que pausa el juego.
 ## Los textos salen de datos/textos.csv con tr(): aquí no se escribe ningún texto visible.
 
-signal leyo_pergamino
 
 @export_group("① Despertar")
 @export var t_fundido := 2.0  ## s del fundido desde negro
@@ -35,10 +35,7 @@ const HOGUERA := Vector2(12, 37)
 const ARMAS := Vector2(14.65, 38.3)  ## donde flota el aviso de recoger, entre la espada y el escudo
 const ESPADA_SUELO := [Vector2(13.95, 38.55), -98.0]  ## empuñadura y giro (la hoja, hacia el este)
 const ESCUDO_SUELO := [Vector2(15.3, 37.95), 25.0]
-const PERGAMINO := Vector2(32.2, 9.4)
-const ALTO_PIEDRA_PERGAMINO := 0.35
 
-var pergamino_leido := false  ## lo leyó alguna vez (la red de seguridad de ⑧ lo mira)
 var recogido := false  ## ya recogió las armas: la salida ③ queda libre para siempre
 
 var _jugador: Jugador
@@ -56,7 +53,6 @@ var _retrocediendo := false
 
 func _ready() -> void:
 	_armas = _armas_en_el_suelo()
-	_pergamino()
 	_empezar.call_deferred()  # el jugador, la cámara y la interfaz aún no están listos
 
 
@@ -221,47 +217,6 @@ func _no_puedo_seguir() -> void:
 	await esperar(t_retroceso + 0.1)
 	_jugador.devolver_control()
 	_retrocediendo = false
-
-
-# --- ⑦ Pergamino --------------------------------------------------------------------------------
-
-func _pergamino() -> void:
-	var base := Vector3(PERGAMINO.x, MapaTutorial.altura_pisable(PERGAMINO) + ALTO_PIEDRA_PERGAMINO, PERGAMINO.y)
-	var rollo := MeshInstance3D.new()
-	rollo.name = "Pergamino"
-	var malla := CylinderMesh.new()
-	malla.top_radius = 0.06
-	malla.bottom_radius = 0.06
-	malla.height = 0.42
-	malla.radial_segments = 10
-	rollo.mesh = malla
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("d6c296")
-	mat.roughness = 0.9
-	rollo.material_override = mat
-	rollo.position = base + Vector3.UP * 0.06
-	rollo.rotation = Vector3(0, deg_to_rad(15.0), PI / 2.0)
-	add_child(rollo)
-	rollo.add_child(BrilloUsable.new())
-	var i := Interactuable.new()
-	i.name = "Leer"
-	i.texto_clave = &"tut_leer"
-	i.altura_aviso = 0.7
-	i.position = base
-	i.interactuado.connect(func(_quien: Node3D) -> void: _leer())
-	add_child(i)
-
-
-func _leer() -> void:
-	await _interfaz.mostrar_panel(texto_pergamino(), &"pergamino")
-	if not pergamino_leido:
-		pergamino_leido = true
-		leyo_pergamino.emit()
-
-
-## Línea de ambiente en cursiva y la instrucción.
-static func texto_pergamino() -> String:
-	return "[i]%s[/i]\n\n%s" % [TranslationServer.translate(&"perg_01_ambiente"), TranslationServer.translate(&"perg_01")]
 
 
 ## Espera ligada a este nodo (se congela con la pausa y desaparece con él al reiniciar).

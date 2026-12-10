@@ -141,7 +141,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 - Hecho: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; resumen en `docs/niveles/tutorial_01.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
-  la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
+  la fase 2 (despertar sin armas, recoger espada y escudo; `Interactuable`, Y contextual, `Equipo.obtenidas`,
   textos en `datos/textos.csv` con iconos de botón del autoload `IconosEntrada`).
   Hecha la fase 3 (`TutorialCombate`): presagio por una arboleda muerta, esqueleto del claro que se alza (`Enemigo`:
   estados `DORMIDO` y `GUION`) con correa y aviso sonoro, llamitas de esperanza (`LlamaEsperanza`), autoload
@@ -163,6 +163,14 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
   greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
   sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
+
+- Hecho: **acabado del tutorial** (tarea `mejora-tutorial`): sin pergamino (el aviso de atacar sale al alzarse el
+  esqueleto de ⑧ y se va al primer ataque); madera con veta y troncos cortados (`madera_decorado.gdshader`); 7 tiendas
+  (2 en pie); armas rotas que son trozos de la espada y el escudo del caballero (`arte/escenario/armas_rotas/`,
+  cortadas en Blender); suelo con grano, tonos y relieve, piedrecitas, hojas y matas esparcidas (`EsparcidoTutorial`)
+  y surcos de derrape ante el carro; copas sin brillo de plástico; puente de tablones y cuerdas; ruinas de piedra vieja
+  con losas que tienen musgo, grietas, hundidas y huecos (misma cuenta en `MapaTutorial.azar_losa` y en
+  `suelo_tutorial.gdshader`). `Sonidos.salir` espera a que se suelten los bucles de ambiente (fuga intermitente).
 
 ## Convención: radios en «personajes»
 

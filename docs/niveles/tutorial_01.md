@@ -23,7 +23,7 @@ Coordenadas del mapa en metros (X = este, Z = sur, origen arriba a la izquierda)
 | ④ | sendero | caballero sentado contra un árbol muerto, con su farol | decorado (`CuerpoCaido`) |
 | ⑤ | sendero | carro volcado que cierra medio camino | decorado |
 | ⑥ | arboleda muerta | presagio: algo se mueve entre los troncos | `TutorialCombate` |
-| ⑦ | piedra con farol | pergamino con los controles de ataque (pausa) | `TutorialInicio` |
+| ⑦ | piedra con farol | ~~pergamino con los controles de ataque~~ quitado en la tarea `mejora-tutorial`: el aviso «{atacar} Atacar» sale al alzarse el esqueleto de ⑧ y se va al primer ataque | — |
 | ⑧ ⑨ | el claro (42, 8) | el esqueleto se alza del montón de huesos; primer combate; suelta una llamita | `TutorialCombate`, `Enemigo` |
 | ⑩ | desvío al árbol hueco | segunda llamita, opcional | `TutorialCombate`, `LlamaEsperanza` |
 | ⑪ | hondonada y puente | choques de espadas a lo lejos que guían hacia las ruinas | `SecuenciaRuinas`, `EmisorChoques` |
@@ -46,6 +46,21 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
   está en las llamitas de esperanza.**
 - **Decorado:** mallas low-poly por código (`DecoradoTutorial`); las cajas de *greybox* quedan solo como colisión.
   Cuerpos con el modelo del caballero y materiales apagados (`CuerpoCaido`), con armas rotas al lado. Nada de sangre.
+- **Acabado (tarea `mejora-tutorial`):**
+  - toda la madera con veta (`madera_decorado.gdshader`: tablas, o tronco cortado con corteza y anillos; los de la
+    hoguera, quemados); el carro, con herrajes de hierro;
+  - 7 tiendas en corro (2 en pie, con su hueco oscuro, palos y vientos);
+  - armas rotas: fragmentos de la espada y el escudo reales del caballero, cortados en Blender
+    (`arte/escenario/armas_rotas/armas_rotas_v1.py`); el juego de ② sigue entero y es lo único que brilla;
+  - suelo con grano, piedrecitas pintadas, tonos, zonas húmedas y relieve (`suelo_tutorial.gdshader`); piedrecitas,
+    hojas y matas esparcidas con MultiMesh (`EsparcidoTutorial`); dos surcos de derrape ante el carro
+    (`MapaTutorial.surcos()`) y rodadas a lo largo del sendero;
+  - copas con matas de hojas, degradado y sin brillo, y troncos con corteza (`copa.gdshader`);
+  - puente de tablones con rendijas sobre vigas, postes con nudos, barandilla de cuerda combada y ataduras (la
+    colisión es la de antes);
+  - ruinas de piedra vieja: pilares y arco con `escenario.gdshader` (musgo arriba de cada tambor) y losas con musgo en
+    las juntas, grietas y losas hundidas o que faltan (con hierba en el hueco), con la misma cuenta en GDScript
+    (`MapaTutorial.losa_en`, `azar_losa`) y en el sombreador.
 - **Sonido:** ambientes en bucle, búho y pasos según el suelo. Todo provisional sintetizado; lo que hace falta grabar
   está en [tutorial_01_audio.md](tutorial_01_audio.md).
 - **Textos:** en `juego/datos/textos.csv`, con iconos de botón (`IconosEntrada`).
@@ -55,11 +70,12 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
 Los guiones del piloto que empiezan por `tutorial_` juegan este nivel: `tutorial_recorrido`, `tutorial_limites`,
 `tutorial_inicio`, `tutorial_combate1`, `tutorial_ruinas`, `tutorial_muerte`, `tutorial_reinicio`,
 `tutorial_atmosfera`, `tutorial_decorado` y `tutorial_rendimiento` (ver `juego/pruebas/LEEME.md`). Fotos por beat en
-`arte/previews/tutorial/` (`f6b/` es la última).
+`arte/previews/tutorial/` (`mejora/` es la última: el acabado de la tarea `mejora-tutorial`).
 
 ## Pendiente
 
 - Validar jugando (Álvaro): fotos de los beats (CA4), la cinemática se entiende sin texto (CA19), la noche se lee y
-  las luces guían (CA22), y ≥ 60 fps en su PC (CA23).
+  las luces guían (CA22), y ≥ 60 fps en su PC (CA23; medido aquí tras `mejora-tutorial`: 168 fps en el campamento y
+  180 en las ruinas a 1080p).
 - Sustituir los sonidos provisionales por grabaciones CC0.
 - Las secciones del prompt más allá de la quinta (el tutorial sigue en la demo).
