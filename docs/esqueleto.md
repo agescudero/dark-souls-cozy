@@ -42,6 +42,14 @@
   espalda; o se le acaba la paciencia (1,8–3,2 s), y entonces toca bloquear, rodar o hacer parry.
   Se acerca mientras prepara el tajo (×0,5, ≈ 0,4 s de aviso con los ojos encendidos, girando a 3 rad/s como máximo);
   al descargarlo ya no gira.
+- **Parry al atacar** (tarea `mejora-esqueletos`; solo con escudo, `parry_al_atacar`): al empezar el tajo brilla el canto
+  del escudo (`escudo_borde`, blanco azulado) y suena un «tin» (`aviso_parry`). Desde ahí hasta su fotograma de impacto
+  (el 9, ≈ 0,58 s), un espadazo del caballero que le llegue de frente (±75°) **no le hiere**: lo desvía
+  (`parry_esqueleto`, chispas, parada de 0,12 s), el caballero queda **aturdido 1 s** (estrellas, sin control; ver
+  `docs/caballero.md`) y el esqueleto, tras un gesto de 0,25 s (`bloquear` a ritmo 2), repite el tajo a ritmo normal
+  (impacto ≈ 0,63 s después del parry): le quita 1. Por la espalda le hiere y le corta el ataque como siempre; la
+  estocada en carrera le rompe la guardia; el ataque en caída (imbloqueable) le entra; una bola de fuego de frente la
+  para sin dejar de atacar. Machacar atacar de frente ya no sirve: hay que parar, hacer parry, rodar o rodearle.
 - **Recuperación:** tras el tajo pasa 0,5 s quieto, sin girar y sin escudo. Es la ventana para castigarle: de frente si
   se ha parado el golpe, o por la espalda si se ha esquivado rodando en diagonal justo antes del impacto.
 - 3 golpes de vida. Cada golpe que entra lo interrumpe (`recibir_dano`) y lo empuja.

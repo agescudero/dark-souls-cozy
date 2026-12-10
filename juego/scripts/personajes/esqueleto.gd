@@ -11,11 +11,23 @@ extends Enemigo
 ## Recibe golpes con el contrato «golpeable» (ver Golpe); su escudo para lo que le llega de frente.
 ## Sin escudo (con_escudo = false, escena esqueleto_sin_escudo.tscn) no se cubre nunca: rodea igual, pero
 ## cualquier golpe le entra; a cambio es más impaciente (paciencia corta) y gira más rápido.
+## PARRY AL ATACAR (tarea mejora-esqueletos; con escudo y parry_al_atacar): mientras prepara el tajo (hasta su
+## fotograma de impacto) un espadazo del caballero que le llegue de frente no le hiere: lo desvía, el caballero queda
+## aturdido T_ATURDIDO_PARRY s (Jugador.aturdir) y el esqueleto, tras un gesto breve (T_GESTO_PARRY), repite el tajo a
+## ritmo normal. Al abrirse esa ventana brilla el canto del escudo y suena un «tin». Por la espalda le entra todo; la
+## estocada en carrera le rompe la guardia y el ataque en caída (imbloqueable) le hiere.
 
 ## Ataque: clip, preparación, impacto, duración (fotogramas). Mismo tajo que el golpe 2 del caballero.
 const ATAQUE := [&"atacar_2_tajo_izq_der", 5, 9, 18]
 ## Segundos que queda aturdido cuando una estocada en carrera le rompe la guardia.
 const T_GUARDIA_ROTA := 1.0
+## Segundos que queda aturdido el caballero cuando le hace parry al empezar a atacar (tarea mejora-esqueletos).
+const T_ATURDIDO_PARRY := 1.0
+## Segundos del gesto de parry (clip «bloquear» a RITMO_GESTO_PARRY) antes de repetir el tajo a ritmo normal.
+const T_GESTO_PARRY := 0.25
+const RITMO_GESTO_PARRY := 2.0
+## Color del brillo del canto del escudo al abrirse la ventana de parry (frío: se distingue de los ojos y del fuego).
+const COLOR_AVISO_PARRY := Color(0.8, 0.92, 1.0, 0.85)
 
 ## El esqueleto que está atacando ahora. Es estático (compartido por todos), así que sobrevive a reiniciar la
 ## escena: al salir del árbol cada esqueleto lo suelta si era suyo (_exit_tree), para no apuntar a uno borrado.
@@ -23,9 +35,12 @@ static var _turno: Esqueleto = null
 
 signal ataque_empezado  ## empieza a preparar un tajo (la lección de bloqueo del tutorial lo espera)
 signal golpe_resuelto(resultado: StringName)  ## su tajo alcanzó al caballero: herido, bloqueado o parry (ver Golpe)
+signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballero queda aturdido
 
 @export var ataca := true  ## false = muñeco pasivo que solo recibe golpes
 @export var con_escudo := true  ## false: no se cubre ni para golpes (esqueleto sin escudo)
+## Con escudo: hace parry a los golpes de frente mientras prepara su tajo (ver arriba). Sin escudo no tiene efecto.
+@export var parry_al_atacar := true
 @export var vista := 7.0  ## m a los que empieza a perseguir
 @export var correa := 10.0  ## m máximos que se aleja de su puesto
 @export var vel_persecucion := 2.3  ## el caballero corre a 3,8: se le puede dejar atrás
@@ -54,6 +69,8 @@ var _sentido := 1.0  ## hacia dónde rodea (+1 / -1)
 var _t_sentido := 0.0
 var _contraataque := 0.0  ## > 0: acaba de parar un golpe y lo devolverá en cuanto pueda
 var _t_sin_guardia := 0.0  ## > 0: recuperándose de un ataque, con el escudo bajado
+var _gesto_parry := false  ## en ATAQUE: haciendo el gesto de parry (después repite el tajo)
+var _canto_escudo: Array[MeshInstance3D] = []  ## mallas que brillan al abrirse la ventana de parry
 
 
 func _clips_accion() -> Array[StringName]:
@@ -70,6 +87,9 @@ func _ready() -> void:
 		ancla_correa = _casa
 	_t_paciencia = randf_range(paciencia.x, paciencia.y)
 	_sentido = 1.0 if randf() < 0.5 else -1.0
+	if con_escudo:
+		for n: Node in modelo.find_children("escudo_borde*", "MeshInstance3D", true, false):
+			_canto_escudo.append(n as MeshInstance3D)
 
 
 func _exit_tree() -> void:
@@ -85,6 +105,7 @@ func reiniciar() -> void:
 	_contraataque = 0.0
 	_t_sin_guardia = 0.0
 	_ha_golpeado = false
+	_gesto_parry = false
 	if _turno == self:
 		_turno = null
 
@@ -94,6 +115,8 @@ func _physics_process(delta: float) -> void:
 	_contraataque -= delta
 	_t_sin_guardia -= delta
 	super(delta)
+	if estado != Estado.ATAQUE:
+		_gesto_parry = false  # un golpe por la espalda, una muerte... cortan el parry a medias
 	if estado == Estado.HERIDO or estado == Estado.ATURDIDO or estado == Estado.MUERTO:
 		anim.guardia_obj = 0.0
 		if _turno == self:
@@ -215,21 +238,44 @@ func _empezar_ataque() -> void:
 	_t_paciencia = randf_range(paciencia.x, paciencia.y)
 	_contraataque = 0.0
 	_ha_golpeado = false
+	_gesto_parry = false
 	anim.guardia_obj = 0.0
 	anim.poner(ATAQUE[0], 0.0, 0.08)
 	anim.ritmo_accion = ritmo_aviso
 	_brillar(brillo_aviso, 0.2)
 	if avisa_con_sonido:
 		Sonidos.reproducir(&"aviso_ataque", global_position)
+	_avisar_parry()
 	ataque_empezado.emit()
 
 
-## Fotograma del clip de ataque en curso (lo usa el piloto automático para probar el parry).
+## Fotograma del clip de ataque en curso (lo usa el piloto automático para probar el parry). Durante el gesto de
+## parry, 0: el tajo va a empezar de nuevo.
 func fotograma_ataque() -> float:
-	return anim.fotograma() if estado == Estado.ATAQUE else -1.0
+	if estado != Estado.ATAQUE:
+		return -1.0
+	return 0.0 if _gesto_parry else anim.fotograma()
+
+
+## ¿Hace parry ahora a un espadazo de frente? Con escudo, mientras prepara el tajo (antes de su impacto) o hace el
+## gesto de parry.
+func en_ventana_parry() -> bool:
+	return con_escudo and parry_al_atacar and estado == Estado.ATAQUE \
+			and (_gesto_parry or anim.fotograma() < float(ATAQUE[2]))
+
+
+## Brillo del canto del escudo y «tin»: se abre la ventana de parry (no le pegues de frente ahora).
+func _avisar_parry() -> void:
+	if not (con_escudo and parry_al_atacar):
+		return
+	Efectos.brillo(_canto_escudo, COLOR_AVISO_PARRY)
+	Sonidos.reproducir(&"aviso_parry", global_position)
 
 
 func _atacando(delta: float) -> void:
+	if _gesto_parry:
+		_gesto(delta)
+		return
 	var f := anim.fotograma()
 	var prep: float = ATAQUE[1]
 	var impacto: float = ATAQUE[2]
@@ -277,7 +323,7 @@ func _golpear() -> void:
 ## de contraatacar.
 func en_recuperacion() -> bool:
 	if estado == Estado.ATAQUE:
-		return anim.fotograma() > float(ATAQUE[2]) + 1.0
+		return not _gesto_parry and anim.fotograma() > float(ATAQUE[2]) + 1.0
 	return _t_sin_guardia > 0.0 and estado != Estado.MUERTO
 
 
@@ -302,7 +348,9 @@ func guion_atacar(t_impacto: float) -> void:
 ## Con la guardia alzada para lo que le llega de frente (salvo lo imbloqueable). Si el golpe quema a través
 ## del escudo (golpe.dano_bloqueado), pierde esa vida igualmente, sin tambalearse.
 func recibir_golpe(golpe: Golpe) -> StringName:
-	var cubierto := con_escudo and ((estado == Estado.ACECHO and _t_sin_guardia <= 0.0) or estado == Estado.BLOQUEO)
+	if en_ventana_parry() and cubre(golpe.origen, angulo_escudo) and not golpe.imbloqueable:
+		return _parar_atacando(golpe)
+	var cubierto :=con_escudo and ((estado == Estado.ACECHO and _t_sin_guardia <= 0.0) or estado == Estado.BLOQUEO)
 	if cubierto and cubre(golpe.origen, angulo_escudo) and not golpe.imbloqueable:
 		if golpe.rompe_guardia:
 			_romper_guardia(golpe)
@@ -312,6 +360,60 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 			danar_a_traves(golpe.dano_bloqueado)
 		return Golpe.BLOQUEADO
 	return super(golpe)
+
+
+## Golpe de frente mientras prepara el tajo (en_ventana_parry): la estocada en carrera le rompe la guardia; un espadazo
+## del caballero se lo desvía (parry: el caballero queda aturdido); lo demás (una bola de fuego) lo para con el escudo
+## sin dejar de atacar.
+func _parar_atacando(golpe: Golpe) -> StringName:
+	if golpe.rompe_guardia:
+		_romper_guardia(golpe)
+		return Golpe.GUARDIA_ROTA
+	var j := golpe.atacante as Jugador
+	if golpe.cuerpo_a_cuerpo and j:
+		_hacer_parry(j)
+		return Golpe.PARRY
+	var hacia := direccion_hacia(golpe.origen)
+	Efectos.chispas(get_parent(), global_position + hacia * 0.35 + Vector3.UP * 0.4)
+	Sonidos.reproducir(&"bloqueo_espada", global_position)
+	if golpe.dano_bloqueado > 0:
+		danar_a_traves(golpe.dano_bloqueado)
+	return Golpe.BLOQUEADO
+
+
+## Parry: desvía el espadazo, aturde al caballero y, tras un gesto breve con el escudo, repite el tajo (_gesto).
+func _hacer_parry(j: Jugador) -> void:
+	var hacia := direccion_hacia(j.global_position)
+	orientar(hacia)
+	j.aturdir(global_position, T_ATURDIDO_PARRY)
+	_gesto_parry = true
+	_ha_golpeado = false
+	t_estado = 0.0
+	velocity.x = 0.0
+	velocity.z = 0.0
+	anim.poner(&"bloquear", 0.0, 0.04)
+	anim.ritmo_accion = RITMO_GESTO_PARRY
+	Efectos.chispas(get_parent(), global_position + hacia * 0.4 + Vector3.UP * 0.45)
+	Sonidos.reproducir(&"parry_esqueleto", global_position)
+	Efectos.parada(get_tree(), 0.12)
+	Efectos.sacudir(get_tree(), 0.08)
+	parry_hecho.emit()
+
+
+## Gesto de parry: quieto, encarando al caballero; al acabar, el tajo desde el principio a ritmo normal (ya no avisa
+## despacio: está comprometido). El brillo del escudo y el «tin» se repiten: la ventana sigue abierta.
+func _gesto(delta: float) -> void:
+	_aplicar_empuje(delta)
+	var obj := vector_al_objetivo()
+	if obj.length() > 0.01:
+		mirada = rotate_toward(mirada, atan2(obj.x, obj.z), giro_ataque * delta)
+	if t_estado < T_GESTO_PARRY:
+		return
+	_gesto_parry = false
+	anim.poner(ATAQUE[0], 0.0, 0.06)
+	anim.ritmo_accion = 1.0
+	_brillar(brillo_aviso, 0.1)
+	_avisar_parry()
 
 
 ## La estocada en carrera le rompe la guardia: chispas y choque de metal, sin daño; retrocede aturdido 1 s.
