@@ -3,11 +3,11 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - ⑥ Corriendo por el sendero, el esqueleto del presagio cruza a lo lejos: se ve en el tercio superior de la
 ##     pantalla (medido con un encuadre de 16:9), no se le puede fijar ni choca, y desaparece al final.
 ##   - ⑧ Cruzar el umbral alza al esqueleto del claro en 1,5 s; mientras sube no ataca. El encuadre se abre un 15 %.
-##   - ⑨ Su tajo se anuncia: preparación como en la demo (≈ 0,4 s), ojos más brillantes y el sonido «aviso_ataque». Sin haber leído el
-##     pergamino, 6 s sin atacar hacen salir «{atacar} Atacar». Si el caballero se va del claro, vuelve a su sitio con
+##   - ⑨ Su tajo se anuncia: preparación como en la demo (≈ 0,4 s), ojos más brillantes y el sonido «aviso_ataque». En cuanto se
+##     alza (no antes) sale «{atacar} Atacar», que se va al primer ataque y no vuelve. Si el caballero se va del claro, vuelve a su sitio con
 ##     la vida llena. Al matarlo suelta una llamita: con el caballero a menos de 2,5 m vuela hacia él; recogerla suma 1,
 ##     enseña el contador arriba a la derecha (simétrico a la vida) y el mensaje de la primera vez. No se rearma.
-##   - ⑩ La llamita del desvío suma 2 (total 3) y no repite el mensaje.
+##   - ⑩ La llamita del desvío suma 1 y no repite el mensaje.
 ## Con --capturas=<carpeta> guarda fotos de cada momento.
 
 const ASPECTO := 16.0 / 9.0  ## encuadre de referencia para medir si algo sale en pantalla (sin ventana mide 64 × 64)
@@ -44,7 +44,7 @@ func guion() -> void:
 
 	await _presagio()
 	await _alzarse(esq)
-	await _aviso_y_red_de_seguridad(esq)
+	await _aviso_y_telegrafiado(esq)
 	await _correa(esq)
 	await _matar_y_recoger(esq, cont)
 	await _desvio(desvio, cont)
@@ -117,10 +117,12 @@ func _alzarse(esq: Esqueleto) -> void:
 	_comprobar(combate.umbral_cruzado and not esq.esta_vivo(), "tutorial_combate1: cruzar el umbral ⑧ empieza a alzarlo")
 	var vida0 := jugador.vida
 	var ataco := false
+	var aviso_pronto := false  # el aviso de atacar, antes de que esté de pie
 	var t := 0.0
 	var foto := false
 	while esq.esta_dormido() and t < 3.0:
 		ataco = ataco or esq.estado == Enemigo.Estado.ATAQUE
+		aviso_pronto = aviso_pronto or _aviso_atacar()
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		if not foto and t > 0.8:
@@ -132,12 +134,16 @@ func _alzarse(esq: Esqueleto) -> void:
 			"tutorial_combate1: ya de pie, se ve, se le puede golpear y pelea")
 	_comprobar(combate.combate_activo and is_equal_approx(jugador.camara.factor_zoom, combate.zoom_combate),
 			"tutorial_combate1: durante el combate el encuadre se abre un 15 %", "factor %.3f" % jugador.camara.factor_zoom)
+	await get_tree().physics_frame
+	_comprobar(not aviso_pronto and _aviso_atacar(),
+			"tutorial_combate1: en cuanto está de pie (no antes) sale «{atacar} Atacar»", m.aviso_visible())
+	await _foto("aviso_atacar")
 
 
-# --- ⑨ Telegrafiado y red de seguridad ---------------------------------------------------------------
+# --- ⑨ Telegrafiado y aviso de atacar ---------------------------------------------------------------
 
-func _aviso_y_red_de_seguridad(esq: Esqueleto) -> void:
-	jugador._t_gracia = 12.0  # que sus tajos no le hieran: aquí se prueban el aviso y la red de seguridad
+func _aviso_y_telegrafiado(esq: Esqueleto) -> void:
+	jugador._t_gracia = 12.0  # que sus tajos no le hieran: aquí se prueban el telegrafiado y el aviso
 	var t := 0.0  # desde que está de pie
 	while esq.estado != Enemigo.Estado.ATAQUE and t < 5.0:
 		await get_tree().physics_frame
@@ -156,15 +162,12 @@ func _aviso_y_red_de_seguridad(esq: Esqueleto) -> void:
 			"%.2f s" % t_prep)
 	_comprobar(brillo > 5.0, "tutorial_combate1: los ojos se encienden más que en los demás esqueletos (×6)",
 			"×%.1f" % brillo)
-	# Sin atacar ni haber leído el pergamino: a los 6 s de estar de pie sale «{atacar} Atacar».
-	_comprobar(not nivel.inicio.pergamino_leido, "tutorial_combate1: el pergamino no se ha leído")
-	await _esperar(maxf(5.5 - t, 0.0))
-	_comprobar(not ("xbox/x.svg" in m.aviso_visible()), "tutorial_combate1: a los 5,5 s sin atacar aún no hay aviso",
-			m.aviso_visible())
-	await _esperar(1.0)
-	_comprobar("xbox/x.svg" in m.aviso_visible() and tr(&"tut_atacar_recordatorio").get_slice(" ", 1) in m.aviso_visible(),
-			"tutorial_combate1: a los 6 s sin atacar sale «{atacar} Atacar»", m.aviso_visible())
-	await _foto("aviso_atacar")
+	_comprobar(_aviso_atacar(), "tutorial_combate1: sin haber atacado, el aviso sigue a la vista", m.aviso_visible())
+
+
+## El aviso «{atacar} Atacar» a la vista (con el icono de X de Xbox).
+func _aviso_atacar() -> bool:
+	return "xbox/x.svg" in m.aviso_visible() and tr(&"tut_atacar").get_slice(" ", 1) in m.aviso_visible()
 
 
 func _sonando(evento: StringName) -> bool:
@@ -183,6 +186,9 @@ func _correa(esq: Esqueleto) -> void:
 		await _acosar(esq)
 		t += 0.3
 	_comprobar(esq.vida == esq.vida_maxima - 1, "tutorial_combate1: un golpe le quita una vida", "vida %d" % esq.vida)
+	await _esperar(0.5)  # lo que tarda en desvanecerse
+	_comprobar(combate.ha_atacado and not _aviso_atacar(), "tutorial_combate1: al primer ataque el aviso se va",
+			m.aviso_visible())
 	# Huye del claro: más allá de la correa (9 m del centro) deja de perseguirle.
 	await _ir_a(_en(Vector2(31.0, 8.0)), 0.3, 8.0)
 	await _esperar(0.3)
@@ -218,6 +224,9 @@ func _acosar(esq: Esqueleto) -> void:
 func _matar_y_recoger(esq: Esqueleto, cont: ContadorEsperanza) -> void:
 	jugador._t_gracia = 30.0
 	await _ir_a(_en(Vector2(39.5, 8.0)), 0.3, 6.0)
+	await _esperar(0.2)
+	_comprobar(combate.combate_activo and not _aviso_atacar(),
+			"tutorial_combate1: al volver al claro, el aviso no vuelve (ya sabe atacar)", m.aviso_visible())
 	var t := 0.0
 	while esq.estado != Enemigo.Estado.MUERTO and t < 25.0:
 		await _acosar(esq)

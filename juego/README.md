@@ -29,7 +29,7 @@
 | Interactuar con lo que se tiene delante y tiene su aviso (recoger, leer) | Y / △ | E |
 | Curarse: gasta 1 esperanza y cura 4 rombos (gesto de ≈ 0,7 s: anda despacio, sin atacar ni rodar; un golpe antes del fotograma 8 lo corta sin gastar). Con la vida llena o sin esperanza no hace nada. Con algo delante que interactuar, Y interactúa y no cura | Y / △ | F |
 | Menú de equipo (pausa; solo ofrece las piezas obtenidas; ↑ ↓ ranura, ← → o atacar cambia, Start, ◯ / B, Esc o Retroceso cierran) | Start / Options | I o Tab |
-| Cerrar un panel (el pergamino; no antes de 0,8 s) | A / ✕ | Espacio o Intro |
+| Cerrar un panel (no antes de 0,8 s) | A / ✕ | Espacio o Intro |
 | Pausa (Continuar · Reiniciar · Salir; se elige con atacar o saltar, y pausa siempre reanuda) | Back / Select (Create) | Esc o P |
 | Reiniciar (en el mando, desde la pausa) | — | R |
 
@@ -70,7 +70,7 @@ demo.tscn (escena principal)
 
 Diseño completo: `tasks/tutorial-v1/SPEC.md`; resumen de lo construido y mapa: `docs/niveles/tutorial_01.md`. Fases:
 **fase 1, greybox**, **fase 2, interacción y textos** (beats ① despertar, ② recoger las armas, ③ no salir desarmado y
-⑦ pergamino), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
+⑦ pergamino, quitado después en `mejora-tutorial`), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
 cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo), **fase 5, checkpoints** y
 **fase 6, noche y decorado** (6a atmósfera y sonido de ambiente; 6b decorado y cuerpos). El nivel usa las
 coordenadas del mapa tal cual (metros; X = este, Z = sur, origen en la esquina de arriba a la izquierda del mapa).
@@ -87,7 +87,7 @@ tutorial.tscn
 │  │                que deja solo la colisión
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
 │  ├─ Marcadores    Marker3D B01…B15 (los beats del mapa) e Inicio; CP1 y CP2 son Checkpoint
-│  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ ⑦ (despertar, armas del suelo, salida, pergamino)
+│  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ (despertar, armas del suelo, salida)
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
 │  ├─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, fin)
 │  └─ Atmosfera     escenario/atmosfera_tutorial.gd: haces de luna, luces cálidas (LuzParpadeo), fuego, luciérnagas,

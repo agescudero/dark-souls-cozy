@@ -71,9 +71,13 @@ const ROCAS := [
 const OBJETOS := [
 	# Z0 campamento
 	["Hoguera", Vector2(12, 37), Vector3(1.0, 0.3, 1.0), 0.0, true, "brasa"],
-	["Tienda1", Vector2(6, 31), Vector3(2.4, 1.6, 2.0), 20.0, true, "tela"],
+	["Tienda1", Vector2(5.85, 30.9), Vector3(2.4, 1.6, 2.0), 20.0, true, "tela"],
 	["Tienda2", Vector2(5.5, 44), Vector3(2.4, 1.6, 2.0), -15.0, true, "tela"],
-	["Tienda3", Vector2(18.5, 44.5), Vector3(2.4, 1.6, 2.0), 35.0, true, "tela"],
+	["Tienda3", Vector2(18.4, 44.4), Vector3(2.4, 1.6, 2.0), 35.0, true, "tela"],
+	["Tienda4", Vector2(3.8, 34.2), Vector3(2.4, 1.6, 2.0), 71.0, true, "tela"],
+	["Tienda5", Vector2(9.5, 45.2), Vector3(2.4, 1.6, 2.0), 163.0, true, "tela"],
+	["Tienda6", Vector2(12.5, 29.5), Vector3(2.4, 1.6, 2.0), -4.0, true, "tela"],
+	["Tienda7", Vector2(20.5, 34.3), Vector3(2.4, 1.6, 2.0), -77.0, true, "tela"],
 	["Asiento1", Vector2(13.9, 37.2), Vector3(0.4, 0.35, 1.4), 10.0, true, "madera"],
 	["Asiento2", Vector2(11.0, 35.3), Vector3(1.4, 0.35, 0.4), 25.0, true, "madera"],
 	["Asiento3", Vector2(10.3, 38.4), Vector3(1.4, 0.35, 0.4), -40.0, true, "madera"],
@@ -93,8 +97,7 @@ const OBJETOS := [
 	["Carro", Vector2(19.4, 13.8), Vector3(3.0, 1.3, 1.6), 30.0, true, "madera"],
 	["CajaCaida1", Vector2(18.2, 15.2), Vector3(0.5, 0.5, 0.5), 15.0, true, "madera"],
 	["CajaCaida2", Vector2(17.9, 12.6), Vector3(0.5, 0.5, 0.5), 50.0, true, "madera"],
-	["PiedraPergamino", Vector2(32.2, 9.4), Vector3(0.7, 0.35, 0.5), 10.0, true, "piedra"],
-	["PostePergamino", Vector2(31.3, 10.5), Vector3(0.15, 1.8, 0.15), 0.0, true, "luz"],
+	["PosteSendero", Vector2(31.3, 10.5), Vector3(0.15, 1.8, 0.15), 0.0, true, "luz"],
 	# Z2 claro
 	["MontonHuesos", Vector2(45, 8.5), Vector3(1.0, 0.3, 1.0), 0.0, false, "hueso"],
 	# Z3 hondonada
@@ -129,6 +132,8 @@ const RUTA_PRESAGIO: PackedVector2Array = [Vector2(15.0, 8.0), Vector2(19.5, 5.6
 const ARBOL_HUECO := [Vector2(44, 26.3), 1.8]
 ## Árbol contra el que está sentado el caballero muerto (④).
 const ARBOL_SENTADO := Vector2(24.95, 20.5)
+## Tiendas que siguen en pie (las demás están caídas): tarea mejora-tutorial.
+const TIENDAS_EN_PIE: Array[String] = ["Tienda4", "Tienda6"]
 ## Lo que tiene que verse desde la cámara aunque esté al borde del bosque: el caballero sentado (④) y el estandarte.
 const VISTAS: Array[Vector2] = [Vector2(24.3, 20.6), Vector2(18.4, 30.0)]
 
@@ -146,7 +151,7 @@ const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 
 const LUCES_CALIDAS := [
 	[&"Hoguera", Vector2(12, 37), 1.2, 4.0, 12.0],  # alumbra todo el campamento (Álvaro: «apenas alumbra»)
 	[&"FarolSentado", Vector2(23.4, 21.9), 0.35, 0.9, 3.5],
-	[&"FarolPergamino", Vector2(31.3, 10.5), 1.75, 1.1, 4.5],
+	[&"FarolSendero", Vector2(31.3, 10.5), 1.75, 1.1, 4.5],
 	[&"Antorcha", Vector2(74.2, 23.4), 1.45, 1.5, 6.0],
 	[&"Brasero", Vector2(88.2, 26.6), 0.9, 4.5, 11.0],
 ]
@@ -282,3 +287,98 @@ static func largo_polilinea(linea: PackedVector2Array) -> float:
 	for i in linea.size() - 1:
 		l += linea[i].distance_to(linea[i + 1])
 	return l
+
+
+# --- Surcos de derrape ante el carro (tarea mejora-tutorial) -------------------------------------
+
+const SURCO_ANCHO_CARRO := 1.3  ## separación entre las dos ruedas
+const SURCO_LARGO := 5.0
+const SURCO_HUECO := 0.25  ## m entre el final de los surcos y la caja del carro
+const SURCO_GIRO := 20.0  ## grados que se tuerce la huella al final (el derrape)
+
+
+## Las dos huellas de rueda, del punto más lejano (hacia el campamento) al carro. Llegan por el costado del carro
+## que da al sendero: el carro venía de lado, derrapando, y volcó.
+static func surcos() -> Array[PackedVector2Array]:
+	var carro: Array = []
+	for o: Array in OBJETOS:
+		if o[0] == "Carro":
+			carro = o
+	var c: Vector2 = carro[1]
+	var tam: Vector3 = carro[2]
+	var th := deg_to_rad(carro[3] as float)
+	var eje_z := Vector2(sin(th), cos(th))  # ancho: este lado da al sendero
+	var fin := c + eje_z * (tam.z * 0.5 + SURCO_HUECO)
+	var ang_fin := eje_z.angle()  # hacia atrás desde el carro
+	var centro := PackedVector2Array([fin])
+	var dirs := PackedVector2Array([eje_z])
+	var p := fin
+	var tramos := 5
+	for i in tramos:
+		var ang := ang_fin + deg_to_rad(SURCO_GIRO) * float(i + 1) / tramos
+		p += Vector2.from_angle(ang) * (SURCO_LARGO / tramos)
+		centro.append(p)
+		dirs.append(Vector2.from_angle(ang))
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	for i in range(centro.size() - 1, -1, -1):
+		var lado := dirs[i].orthogonal() * SURCO_ANCHO_CARRO * 0.5
+		a.append(centro[i] + lado)
+		b.append(centro[i] - lado)
+	return [a, b]
+
+
+# --- Losas de las ruinas (tarea mejora-tutorial) -------------------------------------------------
+# Las dibuja suelo_tutorial.gdshader con la MISMA cuenta (hiladas desplazadas media losa, azar entero por id): así el
+# esparcido sabe dónde falta una losa y pone hierba en el hueco. Si se cambia algo aquí, cámbiese también allí.
+
+const LOSA := Vector2(0.9, 0.6)  ## m: largo y ancho de una losa
+const LOSAS_AUSENTES := 0.06
+const LOSAS_HUNDIDAS := 0.08
+const LOSAS_AGRIETADAS := 0.25
+
+
+## Losa (id) a la que pertenece un punto: hiladas a lo largo de x, cada una desplazada media losa.
+static func losa_en(p: Vector2) -> Vector2i:
+	var q := p / LOSA
+	q.x += floorf(q.y) * 0.5
+	return Vector2i(floori(q.x), floori(q.y))
+
+
+## Dónde cae un punto dentro de su losa: (0..1, 0..1).
+static func dentro_de_losa(p: Vector2) -> Vector2:
+	var q := p / LOSA
+	q.x += floorf(q.y) * 0.5
+	return Vector2(q.x - floorf(q.x), q.y - floorf(q.y))
+
+
+## Azar en [0, 1) fijo por losa y «sal» (un número por propiedad). Cuenta entera de 32 bits, idéntica en el sombreador
+## (con sin() no: la GPU calcula en 32 bits y GDScript en 64, y saldrían otras losas).
+static func azar_losa(id: Vector2i, sal: int) -> float:
+	var x := id.x + 1000 + sal * 7919
+	var y := id.y + 1000
+	var h := ((x * 73856093) ^ (y * 19349663)) & 0xFFFFFFFF
+	h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+	h = h ^ (h >> 16)
+	return float(h & 0xFFFFFF) / 16777216.0
+
+
+static func estado_losa(id: Vector2i) -> StringName:
+	var r := azar_losa(id, 0)
+	if r < LOSAS_AUSENTES:
+		return &"ausente"
+	if r < LOSAS_AUSENTES + LOSAS_HUNDIDAS:
+		return &"hundida"
+	return &"entera"
+
+
+static func losa_agrietada(id: Vector2i) -> bool:
+	return azar_losa(id, 1) < LOSAS_AGRIETADAS
+
+
+## En el hueco de una losa que falta, a más de «margen» (fracción) de su borde.
+static func en_hueco_de_losa(p: Vector2, margen := 0.15) -> bool:
+	if estado_losa(losa_en(p)) != &"ausente":
+		return false
+	var f := dentro_de_losa(p)
+	return f.x > margen and f.x < 1.0 - margen and f.y > margen and f.y < 1.0 - margen

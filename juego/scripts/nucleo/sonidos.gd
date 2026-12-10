@@ -57,6 +57,9 @@ var _voces: Array[AudioStreamPlayer] = []
 var _siguiente := 0
 var _saliendo := false  ## cerrando el juego: ya no se aceptan sonidos nuevos
 var _bucles: Array[AudioStreamPlayer3D] = []  ## emisores en bucle vivos (para cortarlos al cerrar)
+## Copias en bucle de los sonidos (solo las tiene su emisor y, mientras suena, el servidor de audio). Al cerrar se
+## espera a que se liberen: si se cierra antes de que el hilo de audio suelte la reproducción, Godot avisa de fuga.
+var _copias_bucle: Array[WeakRef] = []
 
 
 func _ready() -> void:
@@ -96,7 +99,8 @@ func callar() -> void:
 ##   2. corta y suelta lo que suena;
 ##   3. descarga la escena con el motor aún entero (si se deja para el apagado, Godot la libera cuando algunos
 ##      de sus servidores ya no están: cierre brusco ocasional);
-##   4. da al hilo de audio unas centésimas y cierra.
+##   4. espera a que el hilo de audio suelte las copias en bucle (unos fotogramas; como mucho 2 s: con una espera
+##      fija, a veces cerraba antes y Godot avisaba de 20 objetos fugados), da unas centésimas más y cierra.
 func salir(codigo := 0) -> void:
 	_saliendo = true
 	var arbol := get_tree()
@@ -110,6 +114,10 @@ func salir(codigo := 0) -> void:
 	await arbol.process_frame
 	await arbol.process_frame
 	print_verbose("salir: dos fotogramas")
+	var limite := Time.get_ticks_msec() + 2000
+	while _copias_bucle.any(func(w: WeakRef) -> bool: return w.get_ref() != null) and Time.get_ticks_msec() < limite:
+		await arbol.process_frame
+	print_verbose("salir: bucles soltados (quedaban %d ms de margen)" % (limite - Time.get_ticks_msec()))
 	await arbol.create_timer(0.15, true, false, true).timeout
 	print_verbose("salir: quit")
 	arbol.quit(codigo)
@@ -158,6 +166,7 @@ func reproducir_bucle(evento: StringName, padre: Node3D, volumen_db := 0.0, dist
 		if not is_instance_valid(_bucles[i]):
 			_bucles.remove_at(i)
 	_bucles.append(e)
+	_copias_bucle.append(weakref(e.stream))
 	return e
 
 

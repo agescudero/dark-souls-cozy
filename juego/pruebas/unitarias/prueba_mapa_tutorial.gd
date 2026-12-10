@@ -158,7 +158,7 @@ func prueba_atmosfera() -> void:
 	var objetos := {}
 	for o: Array in MapaTutorial.OBJETOS:
 		objetos[o[0]] = o[1]
-	var objeto_de := {&"Hoguera": "Hoguera", &"FarolSentado": "Farol1", &"FarolPergamino": "PostePergamino",
+	var objeto_de := {&"Hoguera": "Hoguera", &"FarolSentado": "Farol1", &"FarolSendero": "PosteSendero",
 			&"Antorcha": "Antorcha", &"Brasero": "Brasero"}
 	var mas_fuerte: StringName
 	var energia := 0.0
@@ -192,3 +192,114 @@ func prueba_atmosfera() -> void:
 	iguales(MapaTutorial.suelo_en(Vector2(83, 21.5)), &"piedra", "en las ruinas se pisa piedra")
 	iguales(MapaTutorial.suelo_en(Vector2(12, 40)), &"tierra", "en el campamento se pisa tierra")
 	iguales(MapaTutorial.suelo_en(Vector2(73, 26.5)), &"tierra", "en la rampa, aún tierra")
+
+
+## Tarea mejora-tutorial: 7 tiendas en corro, cada una a ≥ 1 m de cualquier otro objeto, con el centro como mucho a 0,6 m
+## fuera de lo transitable (las del borde se meten a medias en el bosque, a propósito) y la huella entera a
+## ≥ 1,5 m del rastro de la salida (no cierran el paso).
+func prueba_tiendas() -> void:
+	var tiendas: Array = MapaTutorial.OBJETOS.filter(func(o: Array) -> bool: return String(o[0]).begins_with("Tienda"))
+	comprobar(tiendas.size() == 7, "hay 7 tiendas", "%d" % tiendas.size())
+	var cerca: Array[String] = []
+	var fuera: Array[String] = []
+	var rastro: Array[String] = []
+	for t: Array in tiendas:
+		var puntos := _puntos_de(t)
+		for o: Array in MapaTutorial.OBJETOS:
+			if o == t:
+				continue
+			var d := INF
+			for p in puntos:
+				d = minf(d, _dist_a_objeto(p, o))
+			if d < 1.0:
+				cerca.append("%s–%s %.2f m" % [t[0], o[0], d])
+		for p in puntos:
+			if MapaTutorial.transitable(t[1]) <= -0.6 and not str(fuera).contains(String(t[0]) + " "):
+				fuera.append("%s %.2f m" % [t[0], MapaTutorial.transitable(t[1])])
+			if MapaTutorial.distancia_polilinea(p, MapaTutorial.RASTRO_SALIDA) < 1.5 and not t[0] in rastro:
+				rastro.append(t[0])
+	comprobar(cerca.is_empty(), "cada tienda a ≥ 1 m de los demás objetos", ", ".join(cerca))
+	comprobar(fuera.is_empty(), "las tiendas, con el centro en el campamento (≤ 0,6 m fuera del borde)", ", ".join(fuera))
+	comprobar(rastro.is_empty(), "las tiendas, a ≥ 1,5 m del rastro de la salida", ", ".join(rastro))
+
+
+## Puntos de la huella de un objeto de OBJETOS (rejilla de 9 × 9 en su rectángulo girado).
+func _puntos_de(o: Array) -> PackedVector2Array:
+	var tam: Vector3 = o[2]
+	var giro := -deg_to_rad(o[3] as float)  # el giro Y de Godot, visto en el plano x-z del mapa
+	var r := PackedVector2Array()
+	for i in 9:
+		for j in 9:
+			var l := Vector2((i / 8.0 - 0.5) * tam.x, (j / 8.0 - 0.5) * tam.z)
+			r.append((o[1] as Vector2) + l.rotated(giro))
+	return r
+
+
+## Distancia de p al rectángulo girado de un objeto (0 si está dentro).
+func _dist_a_objeto(p: Vector2, o: Array) -> float:
+	var tam: Vector3 = o[2]
+	var l := (p - (o[1] as Vector2)).rotated(deg_to_rad(o[3] as float))
+	var q := Vector2(maxf(absf(l.x) - tam.x * 0.5, 0.0), maxf(absf(l.y) - tam.z * 0.5, 0.0))
+	return q.length()
+
+
+## Tarea mejora-tutorial: dos surcos de derrape paralelos (1,3 m), que empiezan ~5 m antes del carro viniendo del
+## campamento y acaban a < 0,5 m de su caja, sin pasar por encima de ninguna caja con colisión.
+func prueba_surcos() -> void:
+	var surcos := MapaTutorial.surcos()
+	iguales(surcos.size(), 2, "dos surcos")
+	if surcos.size() != 2:
+		return
+	var carro: Array = []
+	for o: Array in MapaTutorial.OBJETOS:
+		if o[0] == "Carro":
+			carro = o
+	var a: PackedVector2Array = surcos[0]
+	var b: PackedVector2Array = surcos[1]
+	comprobar(absf(a[-1].distance_to(b[-1]) - 1.3) < 0.1 and absf(a[0].distance_to(b[0]) - 1.3) < 0.1,
+			"separados 1,3 m (el ancho del carro)")
+	var largo := MapaTutorial.largo_polilinea(a)
+	comprobar(largo > 4.5 and largo < 6.0, "unos 5 m de largo", "%.2f m" % largo)
+	var fin := maxf(_dist_a_objeto(a[-1], carro), _dist_a_objeto(b[-1], carro))
+	comprobar(fin < 0.5, "acaban a < 0,5 m de la caja del carro", "%.2f m" % fin)
+	comprobar(a[0].distance_to(MapaTutorial.CAMPAMENTO[0]) < a[-1].distance_to(MapaTutorial.CAMPAMENTO[0]),
+			"vienen del campamento")
+	var pisan: Array[String] = []
+	for s: PackedVector2Array in surcos:
+		for i in s.size() - 1:
+			for k in 11:
+				var p := s[i].lerp(s[i + 1], k / 10.0)
+				for o: Array in MapaTutorial.OBJETOS:
+					if o[4] and _dist_a_objeto(p, o) < 0.1 and not String(o[0]) in pisan:
+						pisan.append(o[0])
+	comprobar(pisan.is_empty(), "no pasan por encima de ninguna caja con colisión", str(pisan))
+
+
+## Tarea mejora-tutorial: losas de las ruinas — ~6 % ausentes, ~8 % hundidas, ~25 % agrietadas (por su id, igual
+## que en suelo_tutorial.gdshader); el azar es estable (los mismos valores siempre) y está en [0, 1).
+func prueba_losas() -> void:
+	var cuenta := {&"ausente": 0, &"hundida": 0, &"entera": 0}
+	var grietas := 0
+	var total := 0
+	var vistos := {}
+	for y in range(90, 300):
+		for x in range(750, 900):
+			var p := Vector2(x, y) * 0.1
+			if MapaTutorial.distancia_poligono(p, MapaTutorial.RUINAS) < 0.0:
+				continue
+			var id := MapaTutorial.losa_en(p)
+			if vistos.has(id):
+				continue
+			vistos[id] = true
+			total += 1
+			cuenta[MapaTutorial.estado_losa(id)] += 1
+			if MapaTutorial.losa_agrietada(id):
+				grietas += 1
+	var parte := func(n: int) -> float: return float(n) / maxf(total, 1)
+	comprobar(total > 300, "hay cientos de losas en las ruinas", str(total))
+	comprobar(absf(parte.call(cuenta[&"ausente"]) - 0.06) < 0.025, "~6 % ausentes", "%.3f" % parte.call(cuenta[&"ausente"]))
+	comprobar(absf(parte.call(cuenta[&"hundida"]) - 0.08) < 0.03, "~8 % hundidas", "%.3f" % parte.call(cuenta[&"hundida"]))
+	comprobar(absf(parte.call(grietas) - 0.25) < 0.05, "~25 % agrietadas", "%.3f" % parte.call(grietas))
+	var a := MapaTutorial.azar_losa(Vector2i(812, 37), 0)
+	comprobar(a >= 0.0 and a < 1.0 and a == MapaTutorial.azar_losa(Vector2i(812, 37), 0)
+			and a != MapaTutorial.azar_losa(Vector2i(812, 37), 1), "azar por losa estable, en [0, 1) y distinto por sal")

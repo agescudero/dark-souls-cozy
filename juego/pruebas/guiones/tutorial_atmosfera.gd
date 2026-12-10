@@ -106,7 +106,7 @@ func guion() -> void:
 	var tablas := carro.get_node_or_null(^"Carro/Tablas") as MeshInstance3D if carro else null
 	_comprobar(tablas != null and tablas.is_visible_in_tree() and not (carro.get_node(^"Caja") as Node3D).visible
 			and carro.get_node_or_null(^"CajaColision") != null
-			and Color((tablas.material_override as ShaderMaterial).get_shader_parameter(&"color")).get_luminance() > 0.3,
+			and Color((tablas.material_override as ShaderMaterial).get_shader_parameter(&"claro")).get_luminance() > 0.3,  # madera_decorado
 			"tutorial_atmosfera: el carro se ve (malla clara) y conserva su colisión")
 	var tramos := get_tree().get_nodes_in_group(&"niebla_arroyo")
 	var sobre_el_agua := 0
