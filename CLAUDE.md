@@ -179,6 +179,16 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   con losas que tienen musgo, grietas, hundidas y huecos (misma cuenta en `MapaTutorial.azar_losa` y en
   `suelo_tutorial.gdshader`). `Sonidos.salir` espera a que se suelten los bucles de ambiente (fuga intermitente).
 
+- Hecho: **sigilo** (tarea `sigilo`): los esqueletos de la demo empiezan **desprevenidos** (ojos al 25 %) y se alertan
+  si ven al caballero (cono de ±60°, columnas y muros tapan), si le oyen (`Jugador.ruido_radio()`: andar no suena;
+  trotar, rodar y aterrizar, radio 8; correr, 12; la explosión de su bola, 8) o si les golpea; al alertarse uno, «!» y
+  chasquido, y su zona entera 0,3 s después. El primer golpe a un desprevenido hace **el doble** (`golpe_furtivo`) y
+  siempre alerta al grupo. Vuelven a la calma (y a su orientación) sin el caballero en su zona. Conducta de
+  desprevenido por enemigo: `ESTATICO` o `VISTAZOS` (deambular, más adelante). Componente `Vigilancia` de `Enemigo`;
+  reglas puras en `Percepcion` y `ConductaVistazos`. Anexo de prueba: la **cripta**, al oeste de las ruinas (entrada
+  por el pasillo inicio → ruinas): `Cripta/Quieto` y `Cripta/Vigia`. El tutorial no lo usa (`sigilo = false`).
+  Guion `sigilo`; ver `docs/esqueleto.md`, «Sigilo».
+
 ## Convención: radios en «personajes»
 
 Cualquier radio de efecto se da en personajes alrededor del nuestro, no en metros: radio 0 = nuestro cuerpo,

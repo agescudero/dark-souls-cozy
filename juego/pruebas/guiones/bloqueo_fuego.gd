@@ -101,6 +101,7 @@ func _preparar() -> void:
 
 func guion() -> void:
 	Controles.forzado = true
+	_quitar_sigilo()  # coloca enemigos a mano y no prueba la detección (ver guion sigilo)
 	_arena = get_parent().get_node(^"Arena")
 	_mago = _arena.get_node(^"MagoIzq") as EsqueletoMago
 	_apartar(_arena.get_node(^"MagoDer") as Enemigo)

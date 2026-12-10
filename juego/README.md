@@ -14,7 +14,7 @@
 
 | Acción | Mando (Xbox / PlayStation) | Teclado y ratón |
 |---|---|---|
-| Mover (analógico: poco = andar) | stick izquierdo | WASD (Ctrl = andar) |
+| Mover (analógico: poco = andar; andar no hace ruido: sigilo) | stick izquierdo | WASD (Ctrl = andar) |
 | Saltar (mantener = más alto) | A / ✕ | Espacio |
 | Rodar (pulsar y soltar en menos de 0,25 s) · correr (mantener; 1,4 × la velocidad del equipo; la guardia lo corta) | B / ◯ | Shift (gana a Ctrl) |
 | Estocada en carrera (atacar tras correr ≥ 0,3 s, solo con espada): embestida que empuja 1,5 m y rompe la guardia | B / ◯ mantenido + X / ▢ | Shift mantenido + J |
@@ -51,6 +51,7 @@ demo.tscn (escena principal)
 ├─ Reaparicion       Marker3D: puntos donde reaparecer tras caer al vacío o morir (uno por zona)
 ├─ Esqueleto, 2, 3   instancias de esqueleto.tscn: esqueletos de espada de las ruinas (personajes/esqueleto.gd)
 ├─ Arquero           instancia de arquero.tscn, en lo alto del pilar del fondo (personajes/arquero.gd; dispara flecha.tscn)
+├─ Cripta            Quieto y Vigia (esqueleto.tscn; el vigía con conducta VISTAZOS): el anexo de sigilo, al oeste de las ruinas
 ├─ Aldeanos          cinco instancias de aldeano_sombrero/aldeano_bufanda.tscn (personajes/aldeano.gd)
 ├─ Arena             SinEscudo1..5 (esqueleto_sin_escudo.tscn) y MagoIzq/MagoDer (esqueleto_mago.tscn) en sus pilares
 ├─ Realeza           Rey, Reina, ReyOscuro, ReinaOscura (rey.tscn...; personajes/deambulante.gd): pasean por la sala del trono
@@ -143,6 +144,13 @@ De la entrada al fondo (−Z), el nivel tiene cuatro zonas:
 2. **ruinas**: la zona original, con el foso, los pilares, tres esqueletos y el arquero.
 3. **aldea**: cuatro casas, un pozo, vallas y cinco aldeanos.
 4. **arena**: dos esqueletos magos sobre pilares y cinco esqueletos sin escudo abajo.
+
+Al oeste de las ruinas está la **cripta** (zona `cripta`, tarea `sigilo`): el anexo para probar el sigilo. Se entra
+por una abertura en el muro oeste del pasillo inicio → ruinas, que lleva a un pasillo lateral corto. Dentro, tres
+columnas (tapan la vista), el esqueleto `Quieto`, de espaldas a la entrada, y el `Vigia`, que alterna la mirada
+entre el rincón y la entrada (avisa con un crujido antes de girarse). Ver «Sigilo» en `docs/esqueleto.md`: los
+esqueletos de toda la demo empiezan desprevenidos; andando despacio (stick poco inclinado o Ctrl) no te oyen, y el
+primer golpe a un desprevenido hace el doble.
 
 Aparte, junto a la zona de inicio y con un pasillo en su muro derecho (+X), está la **sala del trono** (zona `trono`):
 larga, con columnas, alfombra, estandartes, braseros y un estrado con dos tronos al fondo. Es el «probador» de

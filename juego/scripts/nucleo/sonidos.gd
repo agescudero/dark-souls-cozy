@@ -52,6 +52,9 @@ const EVENTOS := {
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
 	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
 	&"parry_fallido": ["Parry fallido (toque antes de tiempo): tac seco y apagado del escudo, madera y metal amortiguados (shield tap, dull wood knock, muted)", -8.0],
+	&"esqueleto_alerta": ["Un esqueleto te descubre: chasquido seco de huesos y silbido corto que sube (bone snap, alert sting, rattle)", -3.0],
+	&"esqueleto_vigia": ["El vigía va a girarse: crujido suave de huesos (bone creak soft, neck crack)", -8.0],
+	&"golpe_furtivo": ["Golpe crítico por sorpresa: impacto muy grave y contundente, crujido de huesos y un «shing» metálico brillante (critical hit, heavy impact, bone crunch, sword ring, backstab)", 3.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
@@ -244,6 +247,12 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
 		&"parry_fallido": m = _mezclar(_golpe_sordo(0.08, 230.0), _mezclar(_ruido_corto(0.02, 0.5, 0.3),
 				_metal(0.06, [880.0, 1760.0])))
+		# Sigilo: el chasquido de la alerta sube (cuerda que se tensa); el del vigía es un crujido suelto y bajo.
+		&"esqueleto_alerta": m = _mezclar(_chasquidos(0.18, 7), _cuerda(0.22, 196.0))
+		&"esqueleto_vigia": m = _chasquidos(0.25, 3)
+		# Crítico: golpe grave y largo, crujido abundante, chasquido de choque y un «shing» metálico que se queda sonando.
+		&"golpe_furtivo": m = _mezclar(_mezclar(_golpe_sordo(0.5, 52.0), _golpe_sordo(0.18, 110.0)),
+				_mezclar(_mezclar(_chasquidos(0.32, 16), _ruido_corto(0.09, 0.25, 1.0)), _metal(0.6, [1180.0, 1770.0, 2650.0])))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)

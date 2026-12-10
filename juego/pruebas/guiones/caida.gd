@@ -50,6 +50,7 @@ func _probar_caida(desde: Vector3, dir: Vector3, saltar: bool, cuando: Callable,
 
 func guion() -> void:
 	Controles.forzado = true
+	_quitar_sigilo()  # coloca enemigos a mano y no prueba la detección (ver guion sigilo)
 	_apartar(get_parent().get_node(^"Arquero") as Enemigo)
 	var e := get_parent().get_node(^"Esqueleto") as Esqueleto
 	var lado := get_parent().get_node(^"Esqueleto2") as Esqueleto

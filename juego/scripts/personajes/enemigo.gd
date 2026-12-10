@@ -7,9 +7,13 @@ extends Personaje
 ## DORMIDO: enterrado, invisible y sin colisión, hasta que alzarse() lo saca del suelo (tutorial ⑧).
 ## GUION: lo mueve un guion del nivel (velocity puesta desde fuera): sin IA, sin física ni colisiones (tutorial ⑥).
 enum Estado { REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION }
+## Qué hace mientras está desprevenido (tarea sigilo; ver Vigilancia). DEAMBULAR se añadirá cuando una zona lo use.
+enum Conducta { ESTATICO, VISTAZOS }
 
 signal murio  ## acaba de caer (el nivel decide qué pasa: soltar una llamita...)
 signal alzado  ## terminó de alzarse y ya pelea
+signal alertado(motivo: StringName)  ## deja de estar desprevenido: Vigilancia.VISTA, RUIDO, GOLPE o GRUPO
+signal golpe_furtivo  ## le acaba de entrar un golpe del caballero estando desprevenido (doble de daño)
 
 @export var objetivo: Jugador
 @export var vida_maxima := 3
@@ -18,8 +22,27 @@ signal alzado  ## terminó de alzarse y ya pelea
 @export var t_alzarse := 1.5  ## s que tarda en salir del suelo
 @export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
 
+@export_group("Sigilo")
+@export var sigilo := true  ## false: nunca está desprevenido (siempre alerta, como antes de la tarea sigilo)
+@export var conducta := Conducta.ESTATICO
+@export var semiangulo_vista := Percepcion.SEMIANGULO  ## grados a cada lado del frente que abarca su vista
+@export var alcance_vista := -1.0  ## m que alcanza su vista; < 0: el de su clase (_alcance_vista_defecto())
+## VISTAZOS: alterna entre la orientación de la escena (base) y esta (rotación Y absoluta, en grados).
+@export var mirada_alterna_grados := 0.0
+@export var t_vistazo_base := 4.0  ## s mirando a la base
+@export var t_vistazo_aviso := 0.6  ## s de aviso (giro corto y crujido) antes de girar hacia la alterna
+@export var t_vistazo_alterno := 2.5  ## s mirando a la alterna
+@export var giro_vistazo := 6.0  ## rad/s al girar desprevenido (vistazos y vuelta a su orientación)
+
+const PARADA_FURTIVA := 0.14  ## s de parada de impacto del golpe furtivo
+const SACUDIDA_FURTIVA := 0.2
+## Retroceso del golpe furtivo: una posición (un personaje, ver Medidas) en la dirección del golpe, en T_EMPUJE_FURTIVO s.
+const EMPUJE_FURTIVO := Medidas.ANCHO_PERSONAJE
+const T_EMPUJE_FURTIVO := 0.22
+
 var estado := Estado.REPOSO
 var zona: StringName  ## zona del escenario donde vive (ver Nivel): solo persigue dentro de ella
+var vigilancia: Vigilancia  ## sigilo: desprevenido, detección, alerta de grupo y calma
 
 var _casa: Vector3
 var _t_herido := 0.45
@@ -48,6 +71,7 @@ func _ready() -> void:
 	add_child(_marcador)
 	_actualizar_marcador()
 	_estrellas = _crear_estrellas()
+	vigilancia = Vigilancia.new(self)
 
 
 # --- Para sobrescribir ------------------------------------------------------------
@@ -74,6 +98,43 @@ func _al_ser_herido() -> void:
 	pass
 
 
+## Metros que alcanza su vista si no se fija en la escena (alcance_vista < 0).
+func _alcance_vista_defecto() -> float:
+	return 12.0
+
+
+# --- Sigilo (ver Vigilancia) ---------------------------------------------------------
+
+func alcance_de_vista() -> float:
+	return alcance_vista if alcance_vista >= 0.0 else _alcance_vista_defecto()
+
+
+func esta_desprevenido() -> bool:
+	return vigilancia != null and vigilancia.desprevenido
+
+
+func alertar(motivo: StringName) -> void:
+	vigilancia.alertar(motivo)
+
+
+## Se alerta (por su grupo) dentro de «segundos», si para entonces sigue desprevenido y en pie.
+func alertar_en(segundos: float) -> void:
+	await esperar(segundos)
+	if esta_desprevenido() and esta_vivo():
+		vigilancia.alertar(Vigilancia.GRUPO)
+
+
+## Ruido en un punto (la explosión de la bola de fuego del caballero): alerta a los desprevenidos de la zona de ese punto
+## que lo oigan (radio en personajes, ver Percepcion).
+static func ruido_en(arbol: SceneTree, punto: Vector3, radio: int) -> void:
+	for n: Node in arbol.get_nodes_in_group(&"enemigos"):
+		var e := n as Enemigo
+		if not e.esta_desprevenido() or not e.esta_vivo() or not e.en_mi_zona(punto):
+			continue
+		if Percepcion.oye(((punto - e.global_position) * Vector3(1, 0, 1)).length(), radio):
+			e.alertar(Vigilancia.RUIDO)
+
+
 # --- Bucle común --------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -97,6 +158,8 @@ func _physics_process(delta: float) -> void:
 			_girar_modelo(delta, 8.0)
 			return
 		_:
+			if estado == Estado.REPOSO and esta_desprevenido():
+				vigilancia.vigilar(delta)
 			_comportamiento(delta)
 	if not is_on_floor():
 		velocity.y -= 30.0 * delta
@@ -127,13 +190,25 @@ func punto_fijado() -> Vector3:
 func recibir_golpe(golpe: Golpe) -> StringName:
 	if estado == Estado.MUERTO:
 		return Golpe.ESQUIVADO
-	vida -= golpe.dano
+	# Golpe furtivo (tarea sigilo): del caballero a un desprevenido, doble de daño. El golpe no se toca (la onda del
+	# ataque en caída usa el mismo para varios): el daño se calcula aquí.
+	var furtivo := esta_desprevenido() and golpe.atacante is Jugador
+	vida -= golpe.dano * (Percepcion.MULT_FURTIVO if furtivo else 1)
 	_actualizar_marcador()
 	var desde := -direccion_hacia(golpe.origen)
-	empujar(desde, golpe.empuje_m if golpe.empuje_m >= 0.0 else 0.3 * (0.8 + 0.2 * golpe.fuerza), golpe.duracion_empuje)
-	_t_herido = maxf(0.45, golpe.duracion_empuje)
+	var metros := golpe.empuje_m if golpe.empuje_m >= 0.0 else 0.3 * (0.8 + 0.2 * golpe.fuerza)
+	var duracion := golpe.duracion_empuje
+	if furtivo and metros < EMPUJE_FURTIVO:  # el golpe furtivo le hace retroceder una posición
+		metros = EMPUJE_FURTIVO
+		duracion = T_EMPUJE_FURTIVO
+	empujar(desde, metros, duracion)
+	_t_herido = maxf(0.45, duracion)
 	Efectos.destello(modelo)
 	Sonidos.reproducir(&"impacto", global_position, -3.0)
+	if esta_desprevenido():
+		vigilancia.alertar(Vigilancia.GOLPE)  # siempre alerta a su grupo, muera o no (decisión de Álvaro)
+	if furtivo:
+		_sentir_golpe_furtivo(-desde)
 	if vida > 0:
 		Sonidos.reproducir(&"esqueleto_herido", global_position)
 	if vida <= 0:
@@ -145,6 +220,17 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 		anim.poner(&"recibir_dano", 0.0, 0.05)
 		_al_ser_herido()
 	return Golpe.HERIDO
+
+
+## El golpe furtivo se nota: parada de impacto más larga, sacudida fuerte, destello cálido, halo de crítico y su sonido.
+## hacia: dirección hacia quien golpea (el halo sale por ese lado del cuerpo).
+func _sentir_golpe_furtivo(hacia: Vector3) -> void:
+	Efectos.parada(get_tree(), PARADA_FURTIVA)
+	Efectos.sacudir(get_tree(), SACUDIDA_FURTIVA)
+	Efectos.destello(modelo, Color(1.0, 0.85, 0.55, 0.95))
+	Efectos.halo_critico(get_parent(), global_position + Vector3.UP * 0.65 + hacia * 0.1)
+	Sonidos.reproducir(&"golpe_furtivo", global_position)
+	golpe_furtivo.emit()
 
 
 ## Daño que atraviesa el escudo (el fuego de una bola parada con el escudo): quita vida sin tambalearle.
@@ -276,6 +362,9 @@ func reiniciar() -> void:
 	_estrellas.visible = false
 	anim.ritmo_accion = 1.0
 	volver_a_reposo(0.01)
+	if sigilo:  # como al empezar: desprevenido y mirando hacia donde miraba
+		_volver_a_mirada_inicial()
+		vigilancia.calmar(true)
 
 
 ## Su puesto (a donde vuelve al reiniciarse o al dejar de perseguir) pasa a ser «p».
@@ -325,8 +414,31 @@ func _morir() -> void:
 	await t.finished
 	collision_layer = Capas.ENEMIGOS
 	_marcador.visible = true
-	_brillar(1.0, 0.2)
 	_cambiar(Estado.REPOSO)
+	# Sigilo: vuelve alerta si su zona sigue en pelea; si no, desprevenido y mirando hacia donde miraba.
+	if sigilo and not vigilancia.zona_alerta():
+		_volver_a_mirada_inicial()
+		if esta_desprevenido():
+			brillar(Vigilancia.BRILLO_DESPREVENIDO, 0.2)
+		else:
+			vigilancia.calmar()
+	else:
+		_brillar(1.0, 0.2)
+
+
+func _volver_a_mirada_inicial() -> void:
+	mirada = vigilancia.mirada_inicial()
+	modelo.rotation.y = mirada
+
+
+## Brillo actual de los ojos respecto al normal (1 = normal; −1 si el modelo no tiene ojos). Lo lee el piloto.
+func brillo_ojos() -> float:
+	return _ojos[0].emission_energy_multiplier / _brillo_base if not _ojos.is_empty() and _brillo_base > 0.0 else -1.0
+
+
+## Los ojos al «factor» del brillo normal en «duracion» s (público para Vigilancia).
+func brillar(factor: float, duracion: float) -> void:
+	_brillar(factor, duracion)
 
 
 func vector_al_objetivo() -> Vector3:
