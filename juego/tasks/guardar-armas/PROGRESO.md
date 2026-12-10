@@ -66,3 +66,21 @@ desviación de CA8.
   atraviesan el suelo unos fotogramas (hasta 8,5 cm con la coraza y 12,9 cm con la túnica al rodar; 4,5 / 7,7 cm al
   recibir el golpe). Rodar con un escudo a la espalda es imposible sin tocar el suelo. El SPEC solo aceptaba el cruce
   con la capa en esas acciones rápidas.
+
+## Problema abierto: cierre brusco intermitente tras fusionar main (2026-12-10)
+- Tras traer de `main` las fases 5 y 6 del tutorial, el guion `zonas` acaba a veces con «Segmentation fault» (código
+  -1073741819) **después** de `quit`: las 13 comprobaciones pasan y `Sonidos.salir` completa todos sus pasos; muere en
+  el apagado del motor, sin traza.
+- Tiradas de 20 de `zonas` (`--headless`):
+  | Variante | Fallos |
+  |---|---|
+  | `main` sin esta tarea | 0 / 20 |
+  | rama fusionada | 6 / 20 (y 2 / 15 antes) |
+  | sin el sonido de la funda | 6 / 20 |
+  | sin zonas pobladas (no se guardan) | 1 / 20 |
+  | guardado, pero `libre_obj` siempre 0 | 1 / 20 |
+  | `Blend2 libre` con `sync = false` | 2 / 20 |
+  | apagar los `AnimationMixer` antes de descargar | 3 / 20 |
+- Conclusión provisional: lo dispara terminar la partida con la marcha libre activa (armas guardadas), pero no es una
+  propiedad concreta de la mezcla. Parece un fallo del motor en el apagado. No afecta al jugar: ocurre tras `quit`.
+  No se ha fusionado en `main` por esto: la batería quedaría intermitente.
