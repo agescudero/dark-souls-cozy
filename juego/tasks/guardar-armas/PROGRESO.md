@@ -84,3 +84,11 @@ desviación de CA8.
 - Conclusión provisional: lo dispara terminar la partida con la marcha libre activa (armas guardadas), pero no es una
   propiedad concreta de la mezcla. Parece un fallo del motor en el apagado. No afecta al jugar: ocurre tras `quit`.
   No se ha fusionado en `main` por esto: la batería quedaría intermitente.
+- **Resuelto (2026-12-10, segunda sesión).** Con un guion mínimo (≈ 3 s por tirada) se vio que **no era de esta
+  tarea**: `main` también caía (5 de 40; y 4 de 40 antes del tutorial). Es un fallo del renderizado ficticio de
+  Godot 4.7.2 al apagarse (`--headless`; con ventana 0 de 40, con `--rendering-driver dummy` 3 de 40), que se ve en
+  el visor de eventos de Windows en el ejecutable principal, casi siempre en el desplazamiento `0x547f2c`. Lo
+  disparan pasar la escena como argumento (≈ 8 %) y tener una segunda copia de la escena: `zonas` instanciaba otra
+  demo para leer el punto de inicio (30 %). Arreglos: la batería entra por el menú (0 de 60) y `zonas` lee el inicio
+  del `SceneState` (0 de 40). Las variantes de la tabla anterior solo movían la suerte. Detalle en
+  `juego/pruebas/LEEME.md`.

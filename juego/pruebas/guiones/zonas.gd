@@ -13,9 +13,9 @@ func guion() -> void:
 	var nivel := get_parent()
 	await _esperar(0.8)
 	# 1. Inicio: aquí empieza la escena de verdad (no solo este guion) y no hay enemigos
-	var en_escena := (load("res://escenas/demo.tscn") as PackedScene).instantiate()
-	var inicio_escena := (en_escena.get_node(^"Jugador") as Node3D).position
-	en_escena.free()
+	# (se lee del SceneState, sin instanciar: instanciar otra demo entera y tirarla favorecía el cierre brusco del
+	# motor al apagarse en --headless; ver juego/pruebas/LEEME.md)
+	var inicio_escena := _posicion_en_escena("res://escenas/demo.tscn", ^"Jugador")
 	_comprobar(Nivel.zona_en(inicio_escena) == &"inicio", "zonas: la escena empieza en la zona de inicio",
 			"empieza en %s (%s)" % [inicio_escena, Nivel.zona_en(inicio_escena)])
 	var enemigos_inicio := 0
@@ -88,3 +88,14 @@ func guion() -> void:
 		await get_tree().physics_frame
 	_comprobar(z_arena < -32.0, "zonas: los esqueletos de la arena no entran en el pasillo", "llegaron a z %.2f" % z_arena)
 	_terminar()
+
+
+## Posición con que un nodo hijo directo de la raíz empieza en una escena, leída sin instanciarla.
+static func _posicion_en_escena(ruta: String, nodo: NodePath) -> Vector3:
+	var estado := (load(ruta) as PackedScene).get_state()
+	for i in estado.get_node_count():
+		if estado.get_node_path(i) == NodePath("./" + str(nodo)):
+			for p in estado.get_node_property_count(i):
+				if estado.get_node_property_name(i, p) == &"transform":
+					return (estado.get_node_property_value(i, p) as Transform3D).origin
+	return Vector3.INF

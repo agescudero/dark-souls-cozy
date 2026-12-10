@@ -31,11 +31,21 @@ Si un guion acaba con una fuga o con un cierre brusco (código distinto de 0 y 1
 últimas líneas de salida, marcadas con `│`, para poder diagnosticarlo. Esas líneas no cuentan como fallos.
 
 **Cierre brusco del motor al salir.** De vez en cuando, un guion que ya ha terminado bien se cierra con el código
-−1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza, y solo cuando la batería
-lanza los guiones como subprocesos: a mano no se ha reproducido nunca. La batería repite ese guion una vez y lo avisa
-con una línea `⚠`. Si vuelve a pasar, cuenta como fallo. Cualquier otro cierre anómalo falla a la primera.
+−1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza. Investigado el 2026-12-10
+(tarea `guardar-armas`, con un guion mínimo y tiradas de 40 a 80):
+- es un fallo del **renderizado ficticio** de Godot 4.7.2 (el de `--headless`): con ventana, 0 de 40; con ventana y
+  `--rendering-driver dummy`, 3 de 40; con ventana y audio ficticio, 0 de 40. **Al jugar no ocurre**;
+- lo favorece pasar la escena como argumento (≈ 1 de cada 10): por eso la batería ya no la pasa y entra por el menú,
+  como el juego (0 de 60);
+- y, sobre todo, **instanciar una segunda copia de la escena** en un guion y tirarla: `zonas` lo hacía para leer dónde
+  empieza el caballero y caía 3 de cada 10 veces; ahora lo lee del `SceneState` (`_posicion_en_escena`) y 0 de 40.
+  No instancies escenas enteras en un guion solo para leer un dato.
 
-Investigado en diciembre de 2026 (lanzando cada guion cientos de veces, 4 a la vez):
+La batería sigue repitiendo una vez el guion que cae así y lo avisa con una línea `⚠`. Si vuelve a pasar, cuenta como
+fallo. Cualquier otro cierre anómalo falla a la primera.
+
+Primera investigación, anterior (lanzando cada guion cientos de veces, 4 a la vez); coincide: lo dispara tener una
+segunda copia de la escena, al recargarla o al instanciarla:
 - Solo pasa en los guiones que **recargan la escena** (`memoria`, `reinicio`): 2–4 de cada 100. Uno que no recarga
   (`acoso`) no falló ninguna de 100 veces.
 - **No depende de las texturas:** con las antiguas, `reinicio` falló 4 de 200; con las nuevas, 5 de 200. Además los
@@ -49,8 +59,8 @@ Investigado en diciembre de 2026 (lanzando cada guion cientos de veces, 4 a la v
 El piloto no está en las escenas del juego. Lo añade el autoload `Arranque` cuando se lanza con `-- --piloto --guion=<nombre>`.
 
 **Qué escena juega cada guion:** los que empiezan por `tutorial_` juegan el nivel tutorial (`tutorial.tscn`); los
-demás, la demo (`demo.tscn`), para la que se escribieron. La batería le pasa a Godot la escena como argumento
-(`Arranque.escena_inicial()`); lanzado a mano sin ella, `Arranque` cambia a la que toca nada más arrancar.
+demás, la demo (`demo.tscn`), para la que se escribieron. La batería no le pasa la escena a Godot: arranca en el menú
+y `Arranque` cambia a la que toca (`Arranque.escena_inicial()`) nada más arrancar, igual que lanzado a mano.
 El tutorial empieza con el despertar (tendido, sin armas, a oscuras): los guiones que no prueban el principio llaman
 antes a `NivelTutorial.inicio.omitir()` (de pie, armado, sin fundido). Un guion que no compila falla al momento (no se
 queda colgado hasta el límite de 240 s).

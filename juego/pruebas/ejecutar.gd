@@ -13,7 +13,6 @@ extends SceneTree
 ## Al final escribe el informe completo en pruebas/resultado.txt y sale con código 1 si algo falló.
 
 const CARPETA_GUIONES := "res://pruebas/guiones"
-const ArranqueScript := preload("res://scripts/nucleo/arranque.gd")
 ## Los más largos primero, para repartir mejor el trabajo entre los procesos en paralelo; el resto, detrás.
 const PRIMEROS: Array[String] = ["equipo", "recorrido", "estrategia", "arquero"]
 const EN_PARALELO := 4  ## procesos de Godot a la vez (los guiones van en tiempo real)
@@ -127,15 +126,16 @@ func _trabajador(pendientes: Array) -> void:
 		if g == "":
 			return
 		var salida := []
-		# La escena va como argumento: así Godot carga directamente la del guion (los «tutorial_*», el tutorial; los
-		# demás, la demo) y no construye antes la escena principal para tirarla (ver Arranque.escena_inicial).
-		var escena := ArranqueScript.escena_inicial(PackedStringArray(["--piloto", "--guion=" + g]))
-		var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), escena,
+		# Sin escena en los argumentos: arranca en el menú y Arranque cambia a la del guion (los «tutorial_*», el
+		# tutorial; los demás, la demo), como en el juego. Pasar la escena como argumento hacía que el motor se
+		# cerrara de golpe al apagarse en --headless en ≈ 1 de cada 10 guiones (medido el 2026-12-10; solo con el
+		# renderizado ficticio: con ventana, 0 de 40).
+		var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"),
 				"--", "--piloto", "--guion=" + g])
 		var t0 := Time.get_ticks_msec()
 		var codigo := OS.execute(OS.get_executable_path(), args, salida, true)
 		# Cierre brusco del motor DESPUÉS de terminar el guion (acceso a memoria inválido al apagarse, sin traza):
-		# ocurre de vez en cuando solo cuando la batería lanza los guiones como subprocesos. Se repite el guion
+		# fallo del renderizado ficticio de Godot 4.7.2 al apagarse (ver arriba y pruebas/LEEME.md). Se repite el guion
 		# una vez y el informe lo avisa siempre con «⚠»; si se repite, cuenta como fallo.
 		var reintento := false
 		if codigo == CIERRE_BRUSCO and "RESULTADO" in "".join(salida):
