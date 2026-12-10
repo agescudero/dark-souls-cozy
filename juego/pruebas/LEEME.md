@@ -44,6 +44,12 @@ Si un guion acaba con una fuga o con un cierre brusco (código distinto de 0 y 1
 La batería sigue repitiendo una vez el guion que cae así y lo avisa con una línea `⚠`. Si vuelve a pasar, cuenta como
 fallo. Cualquier otro cierre anómalo falla a la primera.
 
+**«ERROR: Parameter "material" is null»** (`material_get_instance_shader_parameters`, renderizado ficticio). Es otro
+fallo, con traza y no un cierre: salía cuando la escena se descargaba (al recargar o en `Sonidos.salir`) con un
+`material_overlay` temporal puesto, sobre todo el destello del caballero al recibir un golpe. Hacía fallar `memoria` en
+1 de cada 5 tiradas. Arreglado el 2026-12-10 (tarea `fallo-memoria-materiales`): el material se quita al salir la
+malla del árbol (`Efectos._superponer`). Lo reproduce el guion `recarga_efectos` (sin el arreglo, 8 de 8 tiradas).
+
 Primera investigación, anterior (lanzando cada guion cientos de veces, 4 a la vez); coincide: lo dispara tener una
 segunda copia de la escena, al recargarla o al instanciarla:
 - Solo pasa en los guiones que **recargan la escena** (`memoria`, `reinicio`): 2–4 de cada 100. Uno que no recarga
@@ -95,6 +101,7 @@ de acciones.
 | `foso` | el foso se puede saltar con cada combinación de equipo |
 | `reinicio` | Back / Select abre y cierra la pausa y no reinicia; «Reiniciar» del menú de pausa y la tecla R recargan la escena sin errores |
 | `memoria` | tras una ráfaga de efectos, bolas y objetos rotos, el número de nodos vuelve al de partida, sin huérfanos, y la caché de `Recursos` no crece; con el juego en pausa, un esqueleto muerto no avanza hacia su rearme; recargar con esperas pendientes no da errores |
+| `recarga_efectos` | recargar (3 veces) y cerrar la escena en mitad del brillo del canto, un destello y las estrellas del caballero no da `ERROR` (antes, «material is null»); un destello que acaba quita su material y no deja conexiones colgadas. `--caso=brillo / destello / estrellas` enciende solo ese efecto |
 | `zonas` | la escena empieza en la zona de inicio y sin enemigos; los pasillos llevan de zona en zona; ni los esqueletos de las ruinas ni los de la arena entran en un pasillo; los magos solo disparan dentro de la arena |
 | `aldea` | con la coraza, un aldeano hace la reverencia y vuelve a su rutina, una vez por encuentro (también si el caballero se va a mitad de la reverencia); con la túnica, se asusta; un golpe le vuelve hostil, y también a la vecina cercana pero no al lejano; herido huye sin salir de la aldea; al segundo golpe muere y el cuerpo se queda |
 | `arena` | el esqueleto sin escudo no alza guardia y un golpe de frente le entra; el mago tiene 2 de vida; su bola de fuego, parada con el escudo, no hace daño y, si impacta, quita 2; cae con dos golpes |

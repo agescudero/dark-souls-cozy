@@ -221,6 +221,11 @@ Reglas:
      liberan al cerrar. Lo común va a un tercero que no nombra a ninguno (`Geometria`), o se pasa como argumento.
    - **Recursos en constantes con `preload`** en scripts con `class_name` (sombreadores, texturas): Godot cuenta las
      fugas antes de soltar el script. Se cargan en variables del nodo (`var _ruido: Texture2D = load(...)`).
+9. **Materiales superpuestos temporales (`material_overlay`), siempre con `Efectos._superponer()`.** Pone el
+   material, devuelve la función que lo quita al acabar el efecto y, si la malla sale del árbol antes (se recarga o
+   se cierra la escena), se lo quita en ese momento. Si se descarga la escena en mitad del efecto, el material moría
+   antes que la instancia de la malla en el servidor de render y el de `--headless` daba
+   `ERROR: Parameter "material" is null` (tarea `fallo-memoria-materiales`; lo caza el guion `recarga_efectos`).
 
 ## 5. Tipado
 
