@@ -91,7 +91,7 @@ tutorial.tscn
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
 │  ├─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, fin)
 │  └─ Atmosfera     escenario/atmosfera_tutorial.gd: haces de luna, luces cálidas (LuzParpadeo), fuego, luciérnagas,
-│                   niebla del arroyo, ambientes en bucle, búho y pasos según el suelo (PasosTutorial)
+│                   niebla del arroyo, ambientes en bucle y búho (los pasos, en el Jugador: PasosJugador)
 ├─ Jugador, Camara, Interfaz, Vineta   los mismos de la demo
 ```
 
@@ -123,7 +123,8 @@ tutorial.tscn
 - **Noche (fase 6a):** el entorno y la luna están en la escena; lo demás lo crea `AtmosferaTutorial` con los datos de
   `MapaTutorial` (`HACES`, `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`). Regla de color del nivel: **lo
   blanco es la esperanza** (las llamitas); las demás luces son cálidas o frías y apagadas. Los ambientes suenan con
-  `Sonidos.reproducir_bucle()` (emisores 3D) y los pasos dependen del suelo (`MapaTutorial.suelo_en`). Al morir B, el
+  `Sonidos.reproducir_bucle()` (emisores 3D) y los pasos dependen del suelo (`NivelTutorial.suelo_en` →
+  `MapaTutorial.suelo_en`; ver «Pasos» más abajo). Al morir B, el
   ambiente calla 2,5 s. Sonidos pendientes de CC0: `docs/niveles/tutorial_01_audio.md`.
 - **Decorado (fase 6b):** cada objeto de `MapaTutorial.OBJETOS` tiene su malla low-poly hecha por código en
   `DecoradoTutorial` (todas con el sombreador `liso`, que deja ver al caballero); la caja de *greybox* se queda,
@@ -277,6 +278,13 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   (`Medidas.radio(1)`) a radio 1 por delante: 1 de daño y empuje de 1,5 m en 0,5 s. Contra un escudo alzado
   (`Golpe.rompe_guardia`): sin daño, el esqueleto queda aturdido 1 s y retrocede 1,5 m, y el caballero no rebota.
   No encadena con el combo ni se cancela antes del fotograma 16.
+- **Pasos** (componente `PasosJugador`, tarea `pasos`): suenan con los pies, no por distancia. El `Animador` lee la
+  fase real del ciclo de marcha del `AnimationTree` (`parameters/marcha/current_position`; todos los clips de marcha
+  duran 1 s estirados y van sincronizados) y emite `pisada(fuerte)` al cruzar un apoyo (`Animador.APOYOS_FRENTE`: 0 y
+  0,5; de lado, `APOYOS_LADO`, con la junta del chassé suave a −4 dB), en el suelo, con la marcha visible y sin una
+  acción encima. Lo que se pisa lo dice el nivel activo (grupo `mapa`, `suelo_en(p)`): en la demo tierra en la aldea y
+  piedra en lo demás. Tras ≥ 0,2 s en el aire suena `aterrizaje_<suelo>`, más fuerte cuanto más larga la caída;
+  reaparecer no cuenta. Solo el caballero emite pisadas (`Animador.con_pisadas`).
 - **Voltereta:** impulso con velocidad decreciente (2,5 m), invulnerable entre 0,03 y 0,5 s, se puede guiar un
   poco y cancelar al final moviéndose, saltando o atacando.
 - **Golpes:** consulta de esfera delante del caballero en los fotogramas de impacto; al acertar, *hitstop*

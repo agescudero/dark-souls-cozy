@@ -24,9 +24,9 @@ Al morir B (⑭) los cuatro bajan 40 dB 2,5 s y vuelven en 1,5 s.
 | Carpeta | Cuándo | Palabras clave |
 |---|---|---|
 | `buho` | cada 15–30 s, desde (59,6, 21,2) | owl hoot, tawny owl |
-| `pasos_tierra` | cada zancada (0,62 m) por tierra y hojas | footstep dirt, footstep forest leaves |
-| `pasos_madera` | cada zancada por el puente | footstep wood plank, wooden bridge step |
-| `pasos_piedra` | cada zancada por las losas de las ruinas | footstep stone, footstep cobblestone |
+| `pasos_tierra` | cada pisada (cuando apoya un pie en la animación; tarea `pasos`) por tierra y hojas | footstep dirt, footstep forest leaves |
+| `pasos_madera` | cada pisada por el puente | footstep wood plank, wooden bridge step |
+| `pasos_piedra` | cada pisada por las losas de las ruinas | footstep stone, footstep cobblestone |
 
 Pasos: 6–10 tomas por suelo (se elige una al azar con algo de variación de tono); el caballero lleva armadura: mejor
 pasos con algo de metal o cuero.

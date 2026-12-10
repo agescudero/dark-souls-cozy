@@ -179,6 +179,12 @@ static func es_poblada(zona: StringName) -> bool:
 
 ## Contrato de los niveles (grupo «nivel»): si un punto cae en una zona poblada. Se pregunta al nivel activo, no a
 ## zona_en() directamente, porque zona_en() mira los rectángulos de la demo aunque se juegue otro nivel.
+## Qué se pisa en un punto (sonido de los pasos, PasosJugador): tierra en la aldea (su suelo está cubierto de tierra),
+## piedra en todo lo demás.
+static func suelo_en(p: Vector3) -> StringName:
+	return &"tierra" if zona_en(p) == &"aldea" else &"piedra"
+
+
 func zona_poblada_en(p: Vector3) -> bool:
 	return es_poblada(zona_en(p))
 
