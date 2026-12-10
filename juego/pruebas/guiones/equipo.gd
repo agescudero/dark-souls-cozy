@@ -4,6 +4,7 @@ extends "res://pruebas/piloto/piloto.gd"
 
 func guion() -> void:
 	Controles.forzado = true
+	_quitar_sigilo()  # coloca enemigos a mano y no prueba la detección (ver guion sigilo)
 	for par: Array in [[&"equipo", KEY_I], [&"atacar", KEY_J]]:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = par[1]
@@ -14,6 +15,8 @@ func guion() -> void:
 		InputMap.action_add_event(par[0], ev)
 	_apartar(get_parent().get_node(^"Esqueleto3") as Enemigo)
 	_apartar(get_parent().get_node(^"Arquero") as Enemigo)
+	for n: String in ["Cripta/Quieto", "Cripta/Vigia"]:  # a menos de 9 m de aquí, tras el muro: el fijado los cogería
+		_apartar(get_parent().get_node(NodePath(n)) as Enemigo)
 	var e1 := get_parent().get_node(^"Esqueleto") as Esqueleto
 	var e2 := get_parent().get_node(^"Esqueleto2") as Esqueleto
 	for e: Esqueleto in [e1, e2]:

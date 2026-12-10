@@ -93,6 +93,7 @@ func _crear_esqueleto() -> Esqueleto:
 	e.brillo_aviso = brillo_aviso
 	e.avisa_con_sonido = true
 	e.recupera_vida = true
+	e.sigilo = false  # tarea sigilo: el tutorial no lo usa (se alza ya en pelea)
 	e.rearmarse = false
 	e.ancla_correa = en(CENTRO_CLARO)
 	add_child(e)
@@ -134,6 +135,7 @@ func _empezar_presagio() -> void:
 	presagio.name = "Presagio"
 	presagio.position = en(MapaTutorial.RUTA_PRESAGIO[0])
 	presagio.ataca = false
+	presagio.sigilo = false
 	add_child(presagio)
 	presagio.guionizar()
 	_tramo = 1
