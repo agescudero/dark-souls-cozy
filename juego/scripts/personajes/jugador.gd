@@ -3,8 +3,9 @@ extends Personaje
 ## El protagonista: movimiento, salto, voltereta, combo de 5 ataques, guardia, parry, defensa perfecta,
 ## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
 ## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo), AparienciaJugador (aspecto), Carrera
-## (correr y estocada en carrera), Curarse (curarse con esperanza), Interaccion, Funda (guardar las armas a la
-## espalda) y DevolverProyectil (adónde sale una bola de fuego devuelta con el escudo).
+## (correr y estocada en carrera), Curarse (curarse con esperanza), Aturdimiento (aturdido por un parry enemigo),
+## Interaccion, Funda (guardar las armas a la espalda), DevolverProyectil (adónde sale una bola de fuego devuelta con
+## el escudo) y PasosJugador (pasos y aterrizajes).
 ##
 ## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
 ## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
@@ -23,7 +24,8 @@ signal proyectil_devuelto  ## el escudo devolvió una bola de fuego con tiempo p
 signal golpe_recibido(resultado: StringName)  ## cada golpe que le llega, con su resultado (lo cuenta el piloto)
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
-enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR }
+## ATURDIDO: un esqueleto con escudo le ha hecho parry (ver Aturdimiento); sin control un segundo.
+enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR, ATURDIDO }
 
 ## Combo: clip, preparación, impacto, fin de ventana, duración (fotogramas), avance (m), fuerza del golpe.
 const COMBO := [
@@ -133,8 +135,10 @@ var fijado: Enemigo:
 var fijador: Fijador
 var carrera: Carrera
 var curarse: Curarse
+var aturdimiento: Aturdimiento  ## aturdido por el parry de un esqueleto (tarea mejora-esqueletos)
 var interaccion: Interaccion
 var funda: Funda
+var pasos: PasosJugador  ## sonido de los pasos (con los pies de la animación) y de los aterrizajes
 var guion: GuionJugador  ## tenderse, levantarse y andar solo mientras un guion del nivel tiene el control
 var _devolvedor: DevolverProyectil
 var apariencia: AparienciaJugador
@@ -161,10 +165,12 @@ func _ready() -> void:
 	fijador = Fijador.new(self, alcance_fijar)
 	carrera = Carrera.new(self)
 	curarse = Curarse.new(self)
+	aturdimiento = Aturdimiento.new(self)
 	interaccion = Interaccion.new(self)
 	funda = Funda.new(self)
 	_devolvedor = DevolverProyectil.new(self)
 	guion = GuionJugador.new(self)
+	pasos = PasosJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
 
@@ -181,6 +187,7 @@ func _physics_process(delta: float) -> void:
 	_t_desde_guardia += delta
 	_t_ruido_aterrizaje -= delta
 	_recargar_mana(delta)
+	pasos.actualizar(delta)
 	if estado != Estado.LIBRE:
 		carrera.parar()
 	var fijado_antes := fijado
@@ -204,8 +211,12 @@ func _physics_process(delta: float) -> void:
 		Estado.CURAR:
 			if curarse.estado_curar(delta, dir):
 				_cambiar(Estado.LIBRE)
+		Estado.ATURDIDO:
+			if aturdimiento.estado_aturdido(delta):
+				_cambiar(Estado.LIBRE)
 		Estado.GUION: _estado_guion(delta)
 		Estado.MUERTO, Estado.BLOQUEADO: _frenar(delta, frenada_suelo)
+	aturdimiento.actualizar(delta)
 
 	_aplicar_gravedad(delta)
 	var estaba_en_suelo := is_on_floor()
@@ -466,6 +477,8 @@ func _estado_ataque(delta: float, dir: Vector3) -> void:
 		Sonidos.reproducir(&"espadazo", global_position)
 	if f >= impacto - 1.0 and f <= impacto + 2.0:
 		_golpear(_golpe_espada(g[6]))
+		if estado != Estado.ATAQUE:
+			return  # un esqueleto nos ha hecho parry: aturdidos, el combo se acaba aquí
 
 	if _t_buffer_ataque > 0.0 and f >= prep and _golpe < COMBO.size() - 1 and not _contraataque:
 		_encadenar = true
@@ -501,6 +514,8 @@ func _aplicar_golpe(golpe: Golpe, objetivos: Array[Node]) -> bool:
 			Sonidos.reproducir(&"impacto", (c as Node3D).global_position, -6.0)  # vasijas y cajas
 		if res == Golpe.BLOQUEADO:
 			_rebotar(c as Node3D)
+		elif res == Golpe.PARRY:
+			pass  # un esqueleto nos ha hecho parry: ya estamos aturdidos (ver aturdir), sin parada de acierto
 		elif res != Golpe.ESQUIVADO:
 			acierto = true
 	if acierto:
@@ -626,7 +641,7 @@ func en_recuperacion() -> bool:
 			return _rebotado or t_estado * FPS > float(COMBO[_golpe][2]) + 1.0
 		Estado.RODAR:
 			return t_estado > 0.5
-		Estado.HERIDO:
+		Estado.HERIDO, Estado.ATURDIDO:
 			return true
 		Estado.LANZAR:
 			return t_estado * FPS > LANZAR_SUELTA
@@ -652,6 +667,11 @@ func ruido_radio() -> int:
 	var corriendo := (carrera.corriendo and estado == Estado.LIBRE) or estado == Estado.ESTOCADA
 	return Percepcion.ruido_jugador(vel_h, vel_caminar, is_on_floor(), estado == Estado.RODAR, corriendo,
 			_t_ruido_aterrizaje > 0.0)
+
+
+## Aturdido «segundos» s por quien está en «origen» (el parry de un esqueleto con escudo): ver Aturdimiento.
+func aturdir(origen: Vector3, segundos: float) -> void:
+	aturdimiento.empezar(origen, segundos)
 
 # --- Recibir golpes ---------------------------------------------------------------
 
@@ -875,6 +895,7 @@ func _aterrizar() -> void:
 		_aterrizado_en = anim.t_anim
 	if camara:
 		camara.aterrizaje(minf(_t_aire, 1.0))
+	pasos.aterrizar(_t_aire)
 
 
 func _reaparecer(revivir: bool) -> void:
@@ -898,6 +919,7 @@ func _reaparecer(revivir: bool) -> void:
 				mejor = d
 				destino = m.global_position
 	global_position = destino
+	_t_aire = 0.0  # aparecer no es caer: ni aterrizaje (sonido, sacudida) al tocar suelo
 	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
 	velocity = Vector3.ZERO
 	_empuje = Vector3.ZERO

@@ -34,7 +34,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `brasas` | ambiente en bucle del tutorial: hoguera y brasero | campfire crackle loop, embers |
 | `arroyo` | ambiente en bucle del tutorial: bajo el puente | small stream loop, creek |
 | `buho` | el búho del tutorial, cada 15–30 s | owl hoot |
-| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero en el tutorial según lo que pisa (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero (tutorial y demo) según lo que pisa, cada vez que apoya un pie en la animación (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `aterrizaje_tierra`, `aterrizaje_madera`, `aterrizaje_piedra` | el caballero cae al suelo tras un salto o una caída (≥ 0,2 s en el aire), según lo que pisa (3–5 tomas cada uno) | body fall / landing dirt, wood, stone; armor thud |
 
 Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
 también (se le activa el bucle al cargarlo).
@@ -46,6 +47,9 @@ también (se le activa el bucle al cargarlo).
 | `esqueleto_alerta` | un esqueleto desprevenido descubre al caballero (uno por grupo; tarea `sigilo`) | bone snap, alert sting, rattle |
 | `esqueleto_vigia` | el vigía de la cripta va a girarse hacia la entrada | bone creak soft, neck crack |
 | `golpe_furtivo` | golpe crítico del caballero a un esqueleto desprevenido (doble de daño) | critical hit, heavy impact, bone crunch, sword ring, backstab |
+| `aviso_parry` | un esqueleto con escudo empieza a atacar: brilla el canto del escudo (no pegarle de frente ahora) | shield glint, metal ting, short bell |
+| `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
+| `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

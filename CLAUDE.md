@@ -60,6 +60,9 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   animaciones: tres de espada que persiguen y atacan cada segundo, y un arquero con clip propio `disparar`.
   3 golpes de vida; daño, muerte bocabajo y reaparición; guardia andando al 50 %, parry (atacar con la guardia
   alzada justo antes del golpe; si se falla, 0,75 s sin parry y un «tac»: tarea `revisa-parry`), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
+  Al empezar a atacar, los de escudo hacen **parry** a los espadazos de frente hasta su impacto (brilla el canto del
+  escudo con un «tin»): el caballero queda **aturdido 1 s** (estado `ATURDIDO`, componente `Aturdimiento`) y le entra el
+  tajo. Por la espalda, la estocada en carrera y el ataque en caída sí entran (tarea `mejora-esqueletos`; guion `contraparry`).
 - Hecho: equipo (menú con Start / Options, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
   cambia mostrando u ocultando piezas. Coraza +1 rombo; túnica 3 de maná; bastón lanza bolas de fuego (explosión de
   1,5 m, 2 de daño). Cada pieza frena según su `Pieza.mod_velocidad` sobre `Equipo.VELOCIDAD_BASE` (coraza −0,2,
@@ -167,7 +170,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   solo) está en el componente `GuionJugador`.
   Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
   parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
-  según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
+  según el suelo (hoy `PasosJugador`: ver la tarea `pasos`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
   greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
   sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
 
@@ -188,6 +191,12 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   reglas puras en `Percepcion` y `ConductaVistazos`. Anexo de prueba: la **cripta**, al oeste de las ruinas (entrada
   por el pasillo inicio → ruinas): `Cripta/Quieto` y `Cripta/Vigia`. El tutorial no lo usa (`sigilo = false`).
   Guion `sigilo`; ver `docs/esqueleto.md`, «Sigilo».
+
+- Hecho: **pasos con los pies** (tarea `pasos`): los pasos del caballero suenan cuando apoya un pie en la animación, no
+  cada 0,62 m (antes, al correr y esprintar sonaban casi el doble). El `Animador` lee la fase real de la marcha del
+  `AnimationTree` y emite `pisada(fuerte)` en los apoyos (0 y 0,5; de lado, 4 por ciclo); componente `PasosJugador`
+  (sustituye a `PasosTutorial`), también en la demo (tierra en la aldea, piedra en lo demás; `suelo_en()` de cada
+  nivel). Nada durante las acciones ni en el aire; aterrizaje `aterrizaje_<suelo>` tras ≥ 0,2 s en el aire. Guion `pasos`.
 
 ## Convención: radios en «personajes»
 

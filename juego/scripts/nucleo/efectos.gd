@@ -81,6 +81,42 @@ static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
 				(m as MeshInstance3D).material_overlay = null)
 
 
+## Brillo breve sobre unas mallas concretas (el canto del escudo de un esqueleto que va a atacar: tarea
+## mejora-esqueletos). Como destello(), pero solo en esas piezas y sube antes de apagarse, para que se lea como un
+## reflejo y no como un golpe.
+static func brillo(mallas: Array[MeshInstance3D], color: Color, duracion := 0.22) -> void:
+	if mallas.is_empty():
+		return
+	var mat := _material(Color(color, 0.0))  # propio: su transparencia se anima
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for m in mallas:
+		m.material_overlay = mat
+	var t := mallas[0].create_tween()
+	t.tween_property(mat, "albedo_color:a", color.a, duracion * 0.3)
+	t.tween_property(mat, "albedo_color:a", 0.0, duracion * 0.7)
+	t.tween_callback(func() -> void:
+		for m in mallas:
+			if is_instance_valid(m) and m.material_overlay == mat:
+				m.material_overlay = null)
+
+
+## Estrellas de aturdido: tres «✦» doradas en corro a «altura» m sobre «padre», ocultas. Quien las crea las enseña,
+## las hace girar (rotate_y) y las oculta; viven y mueren con su padre.
+static func estrellas(padre: Node3D, altura := 1.0) -> Node3D:
+	var raiz := Node3D.new()
+	raiz.name = "Estrellas"
+	raiz.position = Vector3(0, altura, 0)
+	raiz.visible = false
+	padre.add_child(raiz)
+	for i in 3:
+		var e := etiqueta("✦", 48, Color(1.0, 0.86, 0.45), 8)
+		e.no_depth_test = false  # las paredes sí tapan las estrellas
+		var a := TAU * i / 3.0
+		e.position = Vector3(cos(a) * 0.28, 0.0, sin(a) * 0.28)
+		raiz.add_child(e)
+	return raiz
+
+
 ## La esperanza ilumina al caballero: una luz blanca breve sobre él (0,5 s), al recoger una llamita y al curarse.
 ## Es hija del caballero y se borra sola.
 static func luz_esperanza(j: Node3D) -> void:
