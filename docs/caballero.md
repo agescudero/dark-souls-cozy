@@ -50,7 +50,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `caminar_atras` | 24 | sí | marcha atrás con enemigo fijado: zancada corta, peso atrás |
 | `paso_der` / `paso_izq` | 24 | sí | paso lateral en chassé (dos por ciclo) con enemigo fijado; holgura escudo–yelmo ≥ 4,1 cm |
 | `rodar` | 22 | no | voltereta adelante, rueda sobre el suelo |
-| `recibir_dano` | 18 | no | |
+| `recibir_dano` | 18 | no | también el **aturdido** (tarea `mejora-esqueletos`): el motor lo congela a los 0,25 s (≈ fotograma 6, el tambaleo más hondo) |
 | `caer_bocabajo` | 40 | no | tendido desde el fotograma 29 |
 | `lanzar` | 24 | no | hechicero: recoge el bastón y lo empuja al frente a la altura del pecho; la bola sale en el 9 |
 | `ataque_carrera` | 20 | no | estocada en carrera: recoge la espada a la altura del pecho (1–3), la lanza al frente con el escudo hacia atrás (impacto en el 6, golpe del 5 al 8), se desliza hasta el 10 y vuelve al reposo; no se cancela antes del 16. Holguras todas ≥ 0 (escudo–capa 3,1 cm). Hojas: `arte/previews/caballero/ataque_carrera_hoja.png` y `correr_perfil.png` |
@@ -59,6 +59,13 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `guardar` | 10 | no | guardar las armas: salen por fuera hacia atrás (1–5), en el **6** pasan a la espalda y los brazos caen sueltos (10) |
 | `reposo_libre`, `caminar_libre`, `correr_libre`, `esprintar_libre` | 48, 24, 16, 12 | sí | marcha con las armas guardadas: las piernas, el torso y la cabeza de su par armado (misma duración y misma pierna delante) y los brazos sueltos que se balancean; la capa va **contenida** (no pasa por detrás de las armas: `TOPE_CAPA` 0,205 y `TOPE_CAPA_MAGO` 0,315 m en el marco del torso). Las armas de la mano siguen en el modelo, «aparcadas» con la hoja hacia atrás, pero no se ven |
 | `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
+
+### Aturdido (tarea `mejora-esqueletos`)
+
+Si golpea de frente a un esqueleto con escudo mientras este prepara su tajo, el esqueleto le hace parry y el caballero
+queda aturdido 1 s (estado `ATURDIDO` de `Jugador`, componente `Aturdimiento`): sin control (lo pulsado se descarta y no
+sale al acabar), guardia baja, retrocede 0,3 m, `recibir_dano` congelado y estrellas doradas sobre el yelmo (las de los
+enemigos, `Efectos.estrellas`). Un golpe lo termina (`HERIDO`). Sonido `aturdido`.
 
 ### Combo de 5 ataques
 
