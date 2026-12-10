@@ -167,7 +167,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   solo) está en el componente `GuionJugador`.
   Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
   parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
-  según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
+  según el suelo (hoy `PasosJugador`: ver la tarea `pasos`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
   greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
   sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
 
@@ -178,6 +178,12 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   y surcos de derrape ante el carro; copas sin brillo de plástico; puente de tablones y cuerdas; ruinas de piedra vieja
   con losas que tienen musgo, grietas, hundidas y huecos (misma cuenta en `MapaTutorial.azar_losa` y en
   `suelo_tutorial.gdshader`). `Sonidos.salir` espera a que se suelten los bucles de ambiente (fuga intermitente).
+
+- Hecho: **pasos con los pies** (tarea `pasos`): los pasos del caballero suenan cuando apoya un pie en la animación, no
+  cada 0,62 m (antes, al correr y esprintar sonaban casi el doble). El `Animador` lee la fase real de la marcha del
+  `AnimationTree` y emite `pisada(fuerte)` en los apoyos (0 y 0,5; de lado, 4 por ciclo); componente `PasosJugador`
+  (sustituye a `PasosTutorial`), también en la demo (tierra en la aldea, piedra en lo demás; `suelo_en()` de cada
+  nivel). Nada durante las acciones ni en el aire; aterrizaje `aterrizaje_<suelo>` tras ≥ 0,2 s en el aire. Guion `pasos`.
 
 ## Convención: radios en «personajes»
 

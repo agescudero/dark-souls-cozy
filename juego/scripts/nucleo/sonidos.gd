@@ -47,6 +47,9 @@ const EVENTOS := {
 	&"pasos_tierra": ["Paso sobre tierra y hojas (footstep dirt, forest floor)", -14.0],
 	&"pasos_madera": ["Paso sobre tablas de madera (footstep wood plank)", -12.0],
 	&"pasos_piedra": ["Paso sobre losas de piedra (footstep stone)", -13.0],
+	&"aterrizaje_tierra": ["Caída sobre tierra: golpe sordo y polvo (body fall dirt, landing thud)", -8.0],
+	&"aterrizaje_madera": ["Caída sobre tablas: golpe hueco de madera (landing wood plank, thump)", -7.0],
+	&"aterrizaje_piedra": ["Caída sobre piedra: golpe seco con roce de armadura (landing stone, armor thud)", -7.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
@@ -237,6 +240,11 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"pasos_tierra": m = _mezclar(_golpe_sordo(0.08, 110.0), _ruido_corto(0.09, 0.15, 0.5))
 		&"pasos_madera": m = _mezclar(_golpe_sordo(0.12, 210.0), _metal(0.1, [420.0, 980.0]))
 		&"pasos_piedra": m = _mezclar(_golpe_sordo(0.06, 160.0), _ruido_corto(0.05, 0.6, 0.45))
+		# Aterrizajes: como los pasos, pero más graves, largos y fuertes (el peso del caballero).
+		&"aterrizaje_tierra": m = _mezclar(_golpe_sordo(0.18, 70.0), _ruido_corto(0.2, 0.12, 0.7))
+		&"aterrizaje_madera": m = _mezclar(_golpe_sordo(0.22, 130.0), _metal(0.18, [260.0, 610.0]))
+		&"aterrizaje_piedra": m = _mezclar(_golpe_sordo(0.14, 95.0), _mezclar(_ruido_corto(0.1, 0.5, 0.6),
+				_metal(0.12, [1100.0, 2300.0])))
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
 		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))

@@ -4,7 +4,8 @@ extends Personaje
 ## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
 ## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo), AparienciaJugador (aspecto), Carrera
 ## (correr y estocada en carrera), Curarse (curarse con esperanza), Interaccion, Funda (guardar las armas a la
-## espalda) y DevolverProyectil (adónde sale una bola de fuego devuelta con el escudo).
+## espalda), DevolverProyectil (adónde sale una bola de fuego devuelta con el escudo) y PasosJugador (pasos y
+## aterrizajes).
 ##
 ## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
 ## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
@@ -131,6 +132,7 @@ var carrera: Carrera
 var curarse: Curarse
 var interaccion: Interaccion
 var funda: Funda
+var pasos: PasosJugador  ## sonido de los pasos (con los pies de la animación) y de los aterrizajes
 var guion: GuionJugador  ## tenderse, levantarse y andar solo mientras un guion del nivel tiene el control
 var _devolvedor: DevolverProyectil
 var apariencia: AparienciaJugador
@@ -161,6 +163,7 @@ func _ready() -> void:
 	funda = Funda.new(self)
 	_devolvedor = DevolverProyectil.new(self)
 	guion = GuionJugador.new(self)
+	pasos = PasosJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
 
@@ -176,6 +179,7 @@ func _physics_process(delta: float) -> void:
 	_t_sin_parry -= delta
 	_t_desde_guardia += delta
 	_recargar_mana(delta)
+	pasos.actualizar(delta)
 	if estado != Estado.LIBRE:
 		carrera.parar()
 	var fijado_antes := fijado
@@ -855,6 +859,7 @@ func _aterrizar() -> void:
 		_aterrizado_en = anim.t_anim
 	if camara:
 		camara.aterrizaje(minf(_t_aire, 1.0))
+	pasos.aterrizar(_t_aire)
 
 
 func _reaparecer(revivir: bool) -> void:
@@ -878,6 +883,7 @@ func _reaparecer(revivir: bool) -> void:
 				mejor = d
 				destino = m.global_position
 	global_position = destino
+	_t_aire = 0.0  # aparecer no es caer: ni aterrizaje (sonido, sacudida) al tocar suelo
 	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
 	velocity = Vector3.ZERO
 	_empuje = Vector3.ZERO

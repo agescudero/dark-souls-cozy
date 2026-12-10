@@ -34,7 +34,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `brasas` | ambiente en bucle del tutorial: hoguera y brasero | campfire crackle loop, embers |
 | `arroyo` | ambiente en bucle del tutorial: bajo el puente | small stream loop, creek |
 | `buho` | el búho del tutorial, cada 15–30 s | owl hoot |
-| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero en el tutorial según lo que pisa (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero (tutorial y demo) según lo que pisa, cada vez que apoya un pie en la animación (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `aterrizaje_tierra`, `aterrizaje_madera`, `aterrizaje_piedra` | el caballero cae al suelo tras un salto o una caída (≥ 0,2 s en el aire), según lo que pisa (3–5 tomas cada uno) | body fall / landing dirt, wood, stone; armor thud |
 
 Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
 también (se le activa el bucle al cargarlo).

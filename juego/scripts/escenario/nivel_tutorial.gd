@@ -101,6 +101,12 @@ static func zona_en(p: Vector3) -> StringName:
 	return MapaTutorial.zona_en(Vector2(p.x, p.z))
 
 
+## Qué se pisa en un punto (sonido de los pasos, PasosJugador): madera en el puente, piedra en las ruinas, tierra en
+## el resto.
+static func suelo_en(p: Vector3) -> StringName:
+	return MapaTutorial.suelo_en(Vector2(p.x, p.z))
+
+
 # --- Muerte y reaparición (F5) -----------------------------------------------------------------------
 # Al morir, el caballero reaparece en el último checkpoint (Jugador._reaparecer). Mientras la pantalla sigue en negro,
 # los enemigos que siguen en pie en la zona donde cayó vuelven a su puesto con la vida llena; los muertos siguen

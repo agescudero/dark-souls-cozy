@@ -60,6 +60,12 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `reposo_libre`, `caminar_libre`, `correr_libre`, `esprintar_libre` | 48, 24, 16, 12 | sí | marcha con las armas guardadas: las piernas, el torso y la cabeza de su par armado (misma duración y misma pierna delante) y los brazos sueltos que se balancean; la capa va **contenida** (no pasa por detrás de las armas: `TOPE_CAPA` 0,205 y `TOPE_CAPA_MAGO` 0,315 m en el marco del torso). Las armas de la mano siguen en el modelo, «aparcadas» con la hoja hacia atrás, pero no se ven |
 | `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
 
+**Apoyos de la marcha (sonido de los pasos, tarea `pasos`).** En el juego, todos los clips de marcha se estiran a 1 s y
+van sincronizados. Un pie apoya en la fase **0** (pose `a`, fotograma 1) y en la **0,5** (pose `b`) de `caminar`,
+`correr`, `esprintar`, sus `*_libre` y `caminar_atras`. En el chassé (`paso_der` / `paso_izq`), la pierna de delante se
+planta en 1/6 y 2/3 (`abre`) y la otra se junta en 0 y 0,5 (`junto`). Si se retoca un clip de marcha, hay que conservar
+esas fases o cambiar `Animador.APOYOS_*`: el guion `pasos` comprueba que cada pisada cae con la pierna abierta.
+
 ### Combo de 5 ataques
 
 Cada ataque empieza y acaba en reposo (sirve suelto). Para encadenar: si se pulsa ataque entre el impacto y el
