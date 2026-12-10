@@ -47,7 +47,7 @@ func _ready() -> void:
 	_marcador.position = Vector3(0, 1.15, 0)
 	add_child(_marcador)
 	_actualizar_marcador()
-	_estrellas = _crear_estrellas()
+	_estrellas = Efectos.estrellas(self)
 
 
 # --- Para sobrescribir ------------------------------------------------------------
@@ -364,17 +364,3 @@ func _brillar(factor: float, duracion: float) -> void:
 	for m in _ojos:
 		var t := create_tween()
 		t.tween_property(m, "emission_energy_multiplier", _brillo_base * factor, duracion)
-
-
-func _crear_estrellas() -> Node3D:
-	var raiz := Node3D.new()
-	raiz.position = Vector3(0, 1.0, 0)
-	raiz.visible = false
-	add_child(raiz)
-	for i in 3:
-		var e := Efectos.etiqueta("✦", 48, Color(1.0, 0.86, 0.45), 8)
-		e.no_depth_test = false  # las paredes sí tapan las estrellas
-		var a := TAU * i / 3.0
-		e.position = Vector3(cos(a) * 0.28, 0.0, sin(a) * 0.28)
-		raiz.add_child(e)
-	return raiz

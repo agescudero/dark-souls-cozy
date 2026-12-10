@@ -238,6 +238,10 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   para cualquier efecto de área; la bola de fuego es radio 2,5 (los mismos 1,5 m de antes).
 - **Golpear un escudo:** si el enemigo para el golpe, el combo rebota: el caballero retrocede 0,4 m, el brazo se frena y
   no se puede encadenar. Es la brecha que espera el esqueleto (`Jugador.en_recuperacion()`).
+- **Parry del esqueleto al atacar** (tarea `mejora-esqueletos`): mientras un esqueleto con escudo prepara su tajo
+  (`Esqueleto.en_ventana_parry()`, hasta su impacto; brilla el canto del escudo y suena `aviso_parry`), un espadazo de
+  frente devuelve `Golpe.PARRY`: el caballero queda aturdido 1 s (`Jugador.aturdir`, estado `ATURDIDO`, componente
+  `Aturdimiento`) y el esqueleto repite el tajo. Por la espalda, la estocada en carrera y el ataque en caída le entran.
 - **Pausa:** `get_tree().paused` congela el árbol; la interfaz tiene `process_mode = ALWAYS` para seguir respondiendo.
 - **Fijar enemigo:** el más cercano (prefiere el que está delante), hasta 9 m. Si el fijado muere, el foco salta al enemigo
   vivo más cercano dentro de la mitad del campo visual (la mitad del alto que abarca la cámara: 4,25 m); si no hay

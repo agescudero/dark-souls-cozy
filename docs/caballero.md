@@ -50,7 +50,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `caminar_atras` | 24 | sí | marcha atrás con enemigo fijado: zancada corta, peso atrás |
 | `paso_der` / `paso_izq` | 24 | sí | paso lateral en chassé (dos por ciclo) con enemigo fijado; holgura escudo–yelmo ≥ 4,1 cm |
 | `rodar` | 22 | no | voltereta adelante, rueda sobre el suelo |
-| `recibir_dano` | 18 | no | |
+| `recibir_dano` | 18 | no | también el **aturdido** (tarea `mejora-esqueletos`): el motor lo congela a los 0,25 s (≈ fotograma 6, el tambaleo más hondo) |
 | `caer_bocabajo` | 40 | no | tendido desde el fotograma 29 |
 | `lanzar` | 24 | no | hechicero: recoge el bastón y lo empuja al frente a la altura del pecho; la bola sale en el 9 |
 | `ataque_carrera` | 20 | no | estocada en carrera: recoge la espada a la altura del pecho (1–3), la lanza al frente con el escudo hacia atrás (impacto en el 6, golpe del 5 al 8), se desliza hasta el 10 y vuelve al reposo; no se cancela antes del 16. Holguras todas ≥ 0 (escudo–capa 3,1 cm). Hojas: `arte/previews/caballero/ataque_carrera_hoja.png` y `correr_perfil.png` |
@@ -65,6 +65,13 @@ van sincronizados. Un pie apoya en la fase **0** (pose `a`, fotograma 1) y en la
 `correr`, `esprintar`, sus `*_libre` y `caminar_atras`. En el chassé (`paso_der` / `paso_izq`), la pierna de delante se
 planta en 1/6 y 2/3 (`abre`) y la otra se junta en 0 y 0,5 (`junto`). Si se retoca un clip de marcha, hay que conservar
 esas fases o cambiar `Animador.APOYOS_*`: el guion `pasos` comprueba que cada pisada cae con la pierna abierta.
+
+### Aturdido (tarea `mejora-esqueletos`)
+
+Si golpea de frente a un esqueleto con escudo mientras este prepara su tajo, el esqueleto le hace parry y el caballero
+queda aturdido 1 s (estado `ATURDIDO` de `Jugador`, componente `Aturdimiento`): sin control (lo pulsado se descarta y no
+sale al acabar), guardia baja, retrocede 0,3 m, `recibir_dano` congelado y estrellas doradas sobre el yelmo (las de los
+enemigos, `Efectos.estrellas`). Un golpe lo termina (`HERIDO`). Sonido `aturdido`.
 
 ### Combo de 5 ataques
 

@@ -37,6 +37,9 @@ const EVENTOS := {
 	&"armas_recoger": ["Recoger espada y escudo: metal que se ajusta y roce de cuero (sword equip, armor pickup)", -4.0],
 	&"esperanza": ["Recoger una llamita de esperanza: tintineo suave y cálido (chime, soft bell, magic pickup)", -6.0],
 	&"aviso_ataque": ["Un esqueleto prepara el tajo: crujido seco y silbido grave (bone creak, low whoosh, warning)", -3.0],
+	&"aviso_parry": ["Un esqueleto con escudo empieza a atacar: el canto del escudo brilla con un «tin» corto y agudo (shield glint, metal ting, short)", -9.0],
+	&"parry_esqueleto": ["Un esqueleto desvía la espada del caballero con el escudo: choque metálico seco y agudo (parry, sword deflect, sharp metal clash)", -1.0],
+	&"aturdido": ["El caballero queda aturdido: zumbido breve y tintineo que da vueltas (stun, dizzy, short ringing)", -6.0],
 	&"huesos": ["Huesos que se mueven y entrechocan: un esqueleto que se alza o camina (bones rattle, skeleton rise)", -3.0],
 	# Ambiente del tutorial (F6). Los cuatro primeros suenan en bucle desde un emisor 3D (reproducir_bucle).
 	&"grillos": ["Grillos de noche, continuo (crickets night ambience loop)", -14.0],
@@ -229,6 +232,11 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"armas_recoger": m = _mezclar(_metal(0.5, [690.0, 1480.0, 2310.0]), _ruido_corto(0.05, 0.5, 0.5))
 		&"esperanza": m = _mezclar(_metal(0.9, [1318.5, 1975.5]), _metal(0.6, [2637.0, 3951.0]))
 		&"aviso_ataque": m = _mezclar(_chasquidos(0.16, 4), _mezclar(_cuerda(0.32, 98.0), _soplido(0.3, 0.1, 0.35)))
+		# Parry del esqueleto (tarea mejora-esqueletos): el «tin» es un metal agudo y breve, sin golpe; el desvío, más
+		# seco y agudo que bloqueo_espada; el aturdido, un tintineo que sube y baja (dos metales desfasados).
+		&"aviso_parry": m = _metal(0.22, [3135.0, 4700.0])
+		&"parry_esqueleto": m = _mezclar(_metal(0.3, [880.0, 1975.0, 3010.0]), _ruido_corto(0.025, 0.85, 1.0))
+		&"aturdido": m = _mezclar(_metal(0.55, [1568.0, 2349.0]), _retrasar(_metal(0.45, [1760.0, 2637.0]), 0.18))
 		&"huesos": m = _chasquidos(1.1, 30)
 		# Ambientes en bucle (2–4 s; sin chasquido al volver al principio: empiezan y acaban en silencio o en ruido).
 		&"grillos": m = _grillos(3.0)
