@@ -372,21 +372,21 @@ Pase de acabado visual del nivel tutorial (tarea `tutorial-v1`, ya en `main`) y 
   usa el sombreador de escenario en madera o tronco, y ninguna pieza de madera usa `liso`. · *Cómo se comprueba:*
   `tutorial_decorado`. · ✔ `tutorial_decorado · _madera` (≥ 20 piezas, ninguna lisa); con el sombreador de madera propio
   (`madera_decorado.gdshader`), no `escenario.gdshader`: ver «Historial»
-- [ ] **CA4** — Los asientos tienen corteza en el costado y anillos en las testas. · *Cómo se comprueba:* captura de
-  cerca + Álvaro. · Lo automático ✔ (`tutorial_decorado · _madera`: modo tronco); captura `arte/previews/tutorial/mejora/03_hoguera_troncos.png`; falta Álvaro
+- [x] **CA4** — Los asientos tienen corteza en el costado y anillos en las testas. · *Cómo se comprueba:* captura de
+  cerca + Álvaro. · Lo automático ✔ (`tutorial_decorado · _madera`: modo tronco); captura `arte/previews/tutorial/mejora/03_hoguera_troncos.png`; ✔ validado por Álvaro (2026-12-10)
 - [x] **CA5** — Hay 7 tiendas, todas a ≥ 1 m de otros objetos y dentro de lo transitable, y el recorrido sigue
   pasando. · *Cómo se comprueba:* `prueba_mapa_tutorial` + `tutorial_recorrido`. · ✔ `prueba_mapa_tutorial · tiendas`
   (centro a ≤ 0,6 m fuera del borde: ver «Historial») + `tutorial_recorrido` + `tutorial_decorado` (2 en pie)
-- [ ] **CA6** — Las armas rotas son fragmentos de la espada y el escudo del caballero (del `.glb` nuevo), 7 grupos
+- [x] **CA6** — Las armas rotas son fragmentos de la espada y el escudo del caballero (del `.glb` nuevo), 7 grupos
   apagados. El juego de ② está entero y brilla. · *Cómo se comprueba:* `tutorial_decorado` + hoja de vistas
   `arte/previews/armas_rotas/` + Álvaro. · Lo automático ✔ (`tutorial_decorado · _fragmentos`, `tutorial_inicio`); vistas
-  `arte/previews/armas_rotas/armas_rotas_arriba.png` y captura `mejora/04_armas_rotas.png`; falta Álvaro
-- [ ] **CA7** — El suelo tiene grano, tonos y relieve, y hay piedrecitas, hojas y matas esparcidas; ninguna sobre
+  `arte/previews/armas_rotas/armas_rotas_arriba.png` y captura `mejora/04_armas_rotas.png`; ✔ validado por Álvaro (2026-12-10)
+- [x] **CA7** — El suelo tiene grano, tonos y relieve, y hay piedrecitas, hojas y matas esparcidas; ninguna sobre
   losas, agua o puente, ni a < 0,3 m de un objeto con colisión. · *Cómo se comprueba:* `tutorial_decorado` (posiciones
   del esparcido, que `NivelTutorial` guarda aparte como hace con `copas`: sin ventana, el MultiMesh no se lee) +
-  capturas + Álvaro. · Lo automático ✔ (`tutorial_decorado · _esparcido`); capturas `mejora/01`, `06`, `07`; falta Álvaro
-- [ ] **CA8** — Los árboles dejan de verse como plástico: relieve de follaje, degradado y sin brillo. · *Cómo se
-  comprueba:* capturas + Álvaro. · Captura `mejora/07_bosque.png` (+ `tutorial_decorado · _arboles`); falta Álvaro
+  capturas + Álvaro. · Lo automático ✔ (`tutorial_decorado · _esparcido`); capturas `mejora/01`, `06`, `07`; ✔ validado por Álvaro (2026-12-10)
+- [x] **CA8** — Los árboles dejan de verse como plástico: relieve de follaje, degradado y sin brillo. · *Cómo se
+  comprueba:* capturas + Álvaro. · Captura `mejora/07_bosque.png` (+ `tutorial_decorado · _arboles`); ✔ validado por Álvaro (2026-12-10)
 - [x] **CA9** — Ante el carro hay dos surcos de derrape que acaban en él. · *Cómo se comprueba:* `tutorial_decorado`
   (existen y acaban a < 0,5 m de la caja del carro) + captura. · ✔ `prueba_mapa_tutorial · surcos` + `tutorial_decorado`
   + `arte/previews/tutorial/mejora/05_carro_surcos.png`
@@ -394,13 +394,13 @@ Pase de acabado visual del nivel tutorial (tarea `tutorial-v1`, ya en `main`) y 
   antes. · *Cómo se comprueba:* `tutorial_limites` + `tutorial_recorrido` + `tutorial_atmosfera` (pasos de madera) +
   captura. · ✔ `tutorial_limites`, `tutorial_recorrido`, `tutorial_atmosfera` + `tutorial_decorado · _puente` (cara de
   arriba a ±1 cm) + `arte/previews/tutorial/mejora/08_puente.png`
-- [ ] **CA11** — Pilares y arco con piedra vieja y musgo; losas con musgo en las juntas, grietas y huecos. · *Cómo se
+- [x] **CA11** — Pilares y arco con piedra vieja y musgo; losas con musgo en las juntas, grietas y huecos. · *Cómo se
   comprueba:* captura + Álvaro. · Capturas `mejora/09_ruinas_suelo.png` y `10_ruinas_pilares.png` (+ `prueba_mapa_tutorial ·
-  losas`, `tutorial_decorado · _ruinas`); falta Álvaro
+  losas`, `tutorial_decorado · _ruinas`); ✔ validado por Álvaro (2026-12-10)
 - [x] **CA12** — Nada nuevo llega al blanco ni brilla: albedo ≤ 0,75 por canal y sin emisión en lo nuevo. · *Cómo se
   comprueba:* `tutorial_decorado`. · ✔ `tutorial_decorado · _sin_blanco` + `_materiales` (solo brillan las brasas)
-- [ ] **CA13** — ≥ 60 fps a 1080p en el campamento y en Z4. · *Cómo se comprueba:* `tutorial_rendimiento` con ventana
-  (en este PC) + Álvaro en el suyo. · Medido aquí: 168 fps en el campamento y 180 en las ruinas a 1920×1080 (falta su PC)
+- [x] **CA13** — ≥ 60 fps a 1080p en el campamento y en Z4. · *Cómo se comprueba:* `tutorial_rendimiento` con ventana
+  (en este PC) + Álvaro en el suyo. · Medido aquí: 168 fps en el campamento y 180 en las ruinas a 1920×1080; ✔ Álvaro en su PC (2026-12-10)
 - [x] **CA14** — `pruebas.bat` en verde, sin `ERROR` ni fugas. · *Cómo se comprueba:* `pruebas.bat`. · ✔ 0 fallos (163 s)
 
 ## Pruebas
@@ -454,7 +454,7 @@ Pase de acabado visual del nivel tutorial (tarea `tutorial-v1`, ya en `main`) y 
   - el carro gana herrajes de hierro (bujes y cantoneras), que pedía el punto 7;
   - de paso: `Sonidos.salir` espera a que el hilo de audio suelte los bucles de ambiente (fuga intermitente de 20
     objetos al cerrar) y `tutorial_atmosfera` lee el color nuevo del carro.
-  Quedan para Álvaro: CA4, CA6, CA7, CA8, CA11 (a ojo) y CA13 en su PC.
+  Álvaro validó CA4, CA6, CA7, CA8, CA11 y CA13 (en su PC) el 2026-12-10: todos los criterios cumplidos.
 - 2026-12-10 — aprobada por Álvaro.
 
 - 2026-12-10 — creada a partir de la revisión de Álvaro del tutorial terminado (`tutorial-v1`). Decisiones de Álvaro:

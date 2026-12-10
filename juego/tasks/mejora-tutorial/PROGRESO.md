@@ -34,4 +34,4 @@
   el hilo de audio suelte las copias en bucle (0 de 8 tras el cambio; antes 5 de 8).
 
 ## Última sesión
-2026-12-10 — implementación terminada; falta que Álvaro valide a ojo CA4, CA6, CA7, CA8, CA11 y CA13 en su PC, y /game-commit mejora-tutorial.
+2026-12-10 — implementación terminada; fusionada en main; Álvaro validó CA4, CA6, CA7, CA8, CA11 y CA13. Tarea cerrada.
