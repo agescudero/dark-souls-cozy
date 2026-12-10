@@ -45,6 +45,9 @@ const ZONAS := {
 	&"arena": Rect2(-5, -44, 10, 12),
 	&"trono": Rect2(5.6, -3.4, 6, 19.8),
 }
+## Zonas pobladas (tarea guardar-armas): las que tienen NPC no hostiles. En ellas rigen reglas de convivencia (de
+## momento, el caballero guarda las armas al entrar). Cada nivel declara las suyas con zona_poblada_en().
+const POBLADAS: Array[StringName] = [&"aldea", &"trono"]
 
 ## [nombre, mínimo (x, y, z), máximo (x, y, z), material, lo que cubre la cara de arriba ("" = piedra con musgo)]
 const BLOQUES := [
@@ -170,6 +173,16 @@ static func zona_en(p: Vector3) -> StringName:
 	return &""
 
 
+static func es_poblada(zona: StringName) -> bool:
+	return zona in POBLADAS
+
+
+## Contrato de los niveles (grupo «nivel»): si un punto cae en una zona poblada. Se pregunta al nivel activo, no a
+## zona_en() directamente, porque zona_en() mira los rectángulos de la demo aunque se juegue otro nivel.
+func zona_poblada_en(p: Vector3) -> bool:
+	return es_poblada(zona_en(p))
+
+
 ## Grupo «mapa»: los personajes preguntan al nivel activo en qué zona cae un punto (Personaje.zona_en). Se apunta en
 ## _enter_tree, que Godot llama a todos los nodos de la escena antes de cualquier _ready: así, cuando un personaje mira
 ## su zona en su _ready, el nivel ya está en el grupo.
@@ -178,6 +191,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"nivel")
 	for h in get_children():
 		h.queue_free()
 	var mats := {}

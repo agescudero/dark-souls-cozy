@@ -110,3 +110,21 @@ func prueba_elegir_interactuable() -> void:
 			PackedFloat32Array([r])), -1, "fuera del radio, nada")
 	iguales(Interactuable.indice_elegido(Vector3.ZERO, frente, PackedVector3Array([Vector3(0, 1.2, 1.0)]),
 			PackedFloat32Array([r])), 0, "la altura no cuenta: se mide en el suelo")
+
+
+## Zonas pobladas (tarea guardar-armas): donde hay NPC no hostiles. En la demo, la aldea y la sala del trono; el resto
+## de zonas y los pasillos, no. El tutorial no tiene ninguna (lo declara cada nivel, no los rectángulos de la demo).
+func prueba_zonas_pobladas() -> void:
+	comprobar(Nivel.es_poblada(&"aldea") and Nivel.es_poblada(&"trono"), "la aldea y la sala del trono son pobladas")
+	for z: StringName in [&"inicio", &"ruinas", &"arena", &""]:
+		comprobar(not Nivel.es_poblada(z), "«%s» no es poblada" % z)
+	var demo := Nivel.new()
+	var centro_aldea := (Nivel.ZONAS[&"aldea"] as Rect2).get_center()
+	var centro_ruinas := (Nivel.ZONAS[&"ruinas"] as Rect2).get_center()
+	comprobar(demo.zona_poblada_en(Vector3(centro_aldea.x, 0, centro_aldea.y)), "el centro de la aldea es poblado")
+	comprobar(not demo.zona_poblada_en(Vector3(centro_ruinas.x, 0, centro_ruinas.y)), "las ruinas no son pobladas")
+	demo.free()
+	var tutorial := NivelTutorial.new()
+	comprobar(not tutorial.zona_poblada_en(Vector3(centro_aldea.x, 0, centro_aldea.y)),
+			"en el tutorial nada es poblado, aunque caiga en el rectángulo de la aldea de la demo")
+	tutorial.free()

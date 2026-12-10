@@ -49,10 +49,14 @@ const EVENTOS := {
 	&"pasos_piedra": ["Paso sobre losas de piedra (footstep stone)", -13.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
+	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
+	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
 	&"parry_fallido": ["Parry fallido (toque antes de tiempo): tac seco y apagado del escudo, madera y metal amortiguados (shield tap, dull wood knock, muted)", -8.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
+
+signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
 var _bancos := {}  ## evento → Array[AudioStream]
 var _voces: Array[AudioStreamPlayer] = []
@@ -133,6 +137,7 @@ func reproducir(evento: StringName, pos: Variant = null, volumen_db := 0.0) -> v
 	if lista.is_empty():
 		push_warning("Sonidos: evento desconocido %s" % evento)
 		return
+	reproducido.emit(evento)
 	var v := _voces[_siguiente]
 	_siguiente = (_siguiente + 1) % VOCES
 	v.stream = lista.pick_random()
@@ -234,6 +239,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"pasos_piedra": m = _mezclar(_golpe_sordo(0.06, 160.0), _ruido_corto(0.05, 0.6, 0.45))
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
+		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))
+		&"sacar_armas": m = _mezclar(_soplido(0.22, 0.5, 0.3), _metal(0.25, [1650.0, 2480.0, 3300.0]))
 		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
 		&"parry_fallido": m = _mezclar(_golpe_sordo(0.08, 230.0), _mezclar(_ruido_corto(0.02, 0.5, 0.3),
 				_metal(0.06, [880.0, 1760.0])))

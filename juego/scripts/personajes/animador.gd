@@ -6,8 +6,11 @@ extends RefCounted
 ## Capas, de abajo arriba:
 ##   1. locomoción: reposo ↔ caminar ↔ correr, mezcla continua según la velocidad real. Con «lateral»
 ##      (enemigo fijado), además, según la dirección relativa al frente: adelante, atrás o de lado (chassé)
+##   1b. marcha libre (opcional, armas guardadas): la misma locomoción con los brazos sueltos, mezclada con la
+##      armada en FUNDIDO_LIBRE s según libre_obj
 ##   2. guardia (opcional): el torso (brazos, escudo, espada, cabeza) toma la pose «guardia» y las piernas
 ##      siguen caminando; parado, la pose entera. Así se puede andar con el escudo en alto.
+##   2b. brazos (opcional): sacar o guardar las armas, solo hombros y manos (se anda mientras)
 ##   3. acción: un clip suelto (salto, voltereta, golpes, daño...) que tapa todo con un fundido corto
 
 const FPS := 24.0
@@ -35,6 +38,16 @@ var _marcha := 0.0
 var _guardia := 0.0
 var _con_lateral: bool
 var _dir := Vector2(0, 1)  ## dirección de la marcha relativa al frente (x = su derecha, y = adelante)
+const CLIPS_BRAZOS: Array[StringName] = [&"sacar", &"guardar"]
+var brazos := &""  ## clip de la capa de brazos activo ("" = ninguno; ver poner_brazos)
+const FUNDIDO_LIBRE := 0.2  ## s del fundido entre la marcha armada y la libre
+var libre_obj := 0.0  ## 0..1: cuánto se quiere la marcha libre (brazos sueltos: armas guardadas)
+var _libre := 0.0
+var _con_libre := false
+var _con_brazos := false
+var _nodo_brazos: AnimationNodeTransition
+var _brazos := 0.0
+var _brazos_obj := 0.0
 
 
 func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, vel_correr: float,
@@ -78,6 +91,33 @@ func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, 
 	bt.connect_node(&"andar", 1, &"ritmo_marcha")
 	var base := &"andar"
 
+	# Marcha libre (tarea guardar-armas): con las armas guardadas, los brazos sueltos. Misma mezcla que la armada (sin
+	# rombo lateral: fijar saca las armas), mismas duraciones y la misma pierna delante; las dos siguen sonando a la vez
+	# (sync) para que el fundido entre ellas no cruce los pies. Solo si el modelo trae los clips «_libre».
+	_con_libre = _con_esprintar and ap.has_animation(&"reposo_libre") and ap.has_animation(&"caminar_libre") \
+			and ap.has_animation(&"correr_libre") and ap.has_animation(&"esprintar_libre")
+	if _con_libre:
+		bt.add_node(&"reposo_libre", _clip(&"reposo_libre", 2.0, true))
+		var marcha_l := AnimationNodeBlendSpace1D.new()
+		marcha_l.min_space = 0.0
+		marcha_l.max_space = 2.0
+		marcha_l.sync = true
+		marcha_l.add_blend_point(_clip(&"caminar_libre", 1.0, true), 0.0, -1, &"caminar")
+		marcha_l.add_blend_point(_clip(&"correr_libre", 1.0, true), 1.0, -1, &"correr")
+		marcha_l.add_blend_point(_clip(&"esprintar_libre", 1.0, true), 2.0, -1, &"esprintar")
+		bt.add_node(&"marcha_libre", marcha_l)
+		bt.add_node(&"ritmo_libre", AnimationNodeTimeScale.new())
+		bt.add_node(&"andar_libre", AnimationNodeBlend2.new())
+		bt.connect_node(&"ritmo_libre", 0, &"marcha_libre")
+		bt.connect_node(&"andar_libre", 0, &"reposo_libre")
+		bt.connect_node(&"andar_libre", 1, &"ritmo_libre")
+		var libre := AnimationNodeBlend2.new()
+		libre.sync = true
+		bt.add_node(&"libre", libre)
+		bt.connect_node(&"libre", 0, &"andar")
+		bt.connect_node(&"libre", 1, &"andar_libre")
+		base = &"libre"
+
 	if con_guardia:
 		# Mezcla filtrada: solo las pistas del torso y lo que cuelga de él (menos la capa, que sigue
 		# ondeando con la marcha) vienen de la guardia; piernas y raíz siguen en la locomoción.
@@ -92,11 +132,38 @@ func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, 
 		bt.add_node(&"clip_guardia_alta", _clip(&"guardia", 1.0, true))
 		bt.add_node(&"guardia_total", AnimationNodeBlend2.new())
 		bt.add_node(&"clip_guardia_total", _clip(&"guardia", 1.0, true))
-		bt.connect_node(&"guardia_alta", 0, &"andar")
+		bt.connect_node(&"guardia_alta", 0, base)
 		bt.connect_node(&"guardia_alta", 1, &"clip_guardia_alta")
 		bt.connect_node(&"guardia_total", 0, &"guardia_alta")
 		bt.connect_node(&"guardia_total", 1, &"clip_guardia_total")
 		base = &"guardia_total"
+
+	# Brazos (tarea guardar-armas): sacar y guardar las armas solo con los brazos (hombros, manos y lo que cuelga de
+	# ellas): piernas, torso y capa siguen con la marcha, así se puede andar mientras. Solo si el modelo trae los clips.
+	_con_brazos = ap.has_animation(&"sacar") and ap.has_animation(&"guardar")
+	if _con_brazos:
+		var capa_brazos := AnimationNodeBlend2.new()
+		capa_brazos.filter_enabled = true
+		_nodo_brazos = AnimationNodeTransition.new()
+		_nodo_brazos.allow_transition_to_self = true
+		bt.add_node(&"brazos_clip", _nodo_brazos)
+		for i in CLIPS_BRAZOS.size():
+			var nombre := CLIPS_BRAZOS[i]
+			var anim_b := ap.get_animation(nombre)
+			for t in anim_b.get_track_count():
+				if String(anim_b.track_get_path(t)).contains("hombro_"):
+					capa_brazos.set_filter_path(anim_b.track_get_path(t), true)
+			_nodo_brazos.add_input(nombre)
+			var clip := AnimationNodeAnimation.new()
+			clip.animation = nombre
+			bt.add_node(&"clip_" + nombre, clip)
+			bt.add_node(&"seek_" + nombre, AnimationNodeTimeSeek.new())
+			bt.connect_node(&"seek_" + nombre, 0, &"clip_" + nombre)
+			bt.connect_node(&"brazos_clip", i, &"seek_" + nombre)
+		bt.add_node(&"brazos", capa_brazos)
+		bt.connect_node(&"brazos", 0, base)
+		bt.connect_node(&"brazos", 1, &"brazos_clip")
+		base = &"brazos"
 
 	# Acciones: selector con fundido entre clips; cada clip pasa por un TimeSeek para poder entrar a
 	# mitad (p. ej. el golpe 2 del combo empieza en su fotograma de preparación).
@@ -165,6 +232,27 @@ func fotograma() -> float:
 	return t_anim * FPS
 
 
+## Capa de brazos (sacar o guardar las armas) desde el principio, encima de la marcha y debajo de las acciones.
+func poner_brazos(clip: StringName) -> void:
+	if not _con_brazos:
+		return
+	_arbol.set(&"parameters/brazos_clip/transition_request", String(clip))
+	_arbol.set(&"parameters/seek_" + clip + &"/seek_request", 0.0)
+	brazos = clip
+	_brazos_obj = 1.0
+
+
+## Quita la capa de brazos con un fundido corto (al acabar el clip o si otra acción lo corta).
+func soltar_brazos() -> void:
+	brazos = &""
+	_brazos_obj = 0.0
+
+
+## Peso de la capa de brazos ahora mismo (0..1; para las pruebas).
+func peso_brazos() -> float:
+	return _brazos
+
+
 ## Si el personaje cambia de velocidad máxima (p. ej. por el equipo), la mezcla andar ↔ correr se reescala.
 ## vel_esprintar: velocidad de la carrera, a la que se ve «esprintar» del todo (0 = sin carrera).
 func cambiar_velocidades(vel_caminar: float, vel_correr: float, vel_esprintar := 0.0) -> void:
@@ -205,11 +293,26 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 	else:
 		_arbol.set(&"parameters/marcha/blend_position", _marcha)
 	_arbol.set(&"parameters/ritmo_marcha/scale", ritmo)
+	if _con_libre:
+		# Con fijado no hay marcha libre (fijar saca las armas): la libre siempre va hacia delante.
+		_libre = move_toward(_libre, libre_obj, delta / FUNDIDO_LIBRE)
+		_arbol.set(&"parameters/libre/blend_amount", smoothstep(0.0, 1.0, _libre))
+		_arbol.set(&"parameters/andar_libre/blend_amount", smoothstep(0.0, 1.0, _andar))
+		_arbol.set(&"parameters/marcha_libre/blend_position", _marcha)
+		_arbol.set(&"parameters/ritmo_libre/scale", ritmo)
 	_arbol.set(&"parameters/ritmo_accion/scale", ritmo_accion)
 	_arbol.set(&"parameters/mezcla/blend_amount", smoothstep(0.0, 1.0, _mezcla))
+	if _con_brazos:
+		_brazos = move_toward(_brazos, _brazos_obj, delta / (0.05 if _brazos_obj > _brazos else 0.12))
+		_arbol.set(&"parameters/brazos/blend_amount", smoothstep(0.0, 1.0, _brazos))
 	if _con_guardia:
 		_guardia = move_toward(_guardia, guardia_obj, delta / 0.1)
 		var g := smoothstep(0.0, 1.0, _guardia)
 		_arbol.set(&"parameters/guardia_alta/blend_amount", g)
 		# Parado, también las piernas adoptan la postura de guardia.
 		_arbol.set(&"parameters/guardia_total/blend_amount", g * (1.0 - smoothstep(0.0, 1.0, _andar)))
+
+
+## Peso de la marcha libre ahora mismo (0..1; para las pruebas).
+func peso_libre() -> float:
+	return _libre

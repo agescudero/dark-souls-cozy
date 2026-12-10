@@ -73,6 +73,8 @@ func guion() -> void:
 	jugador.equipar(Equipo.Ranura.VESTIMENTA, Equipo.CORAZA)
 	jugador.equipar(Equipo.Ranura.ARMA, Equipo.ESPADA)
 	await _esperar(0.3)
+	# La aldea es zona poblada: si las armas van guardadas, hay que sacarlas antes de pegar (ver guion «funda»).
+	await _sacar_armas()
 	var antes := a.global_position.distance_to(jugador.global_position)
 	await _atacar_hacia(a.global_position, 1)
 	await _esperar(0.2)

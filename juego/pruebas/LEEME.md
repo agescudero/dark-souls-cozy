@@ -31,11 +31,21 @@ Si un guion acaba con una fuga o con un cierre brusco (código distinto de 0 y 1
 últimas líneas de salida, marcadas con `│`, para poder diagnosticarlo. Esas líneas no cuentan como fallos.
 
 **Cierre brusco del motor al salir.** De vez en cuando, un guion que ya ha terminado bien se cierra con el código
-−1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza, y solo cuando la batería
-lanza los guiones como subprocesos: a mano no se ha reproducido nunca. La batería repite ese guion una vez y lo avisa
-con una línea `⚠`. Si vuelve a pasar, cuenta como fallo. Cualquier otro cierre anómalo falla a la primera.
+−1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza. Investigado el 2026-12-10
+(tarea `guardar-armas`, con un guion mínimo y tiradas de 40 a 80):
+- es un fallo del **renderizado ficticio** de Godot 4.7.2 (el de `--headless`): con ventana, 0 de 40; con ventana y
+  `--rendering-driver dummy`, 3 de 40; con ventana y audio ficticio, 0 de 40. **Al jugar no ocurre**;
+- lo favorece pasar la escena como argumento (≈ 1 de cada 10): por eso la batería ya no la pasa y entra por el menú,
+  como el juego (0 de 60);
+- y, sobre todo, **instanciar una segunda copia de la escena** en un guion y tirarla: `zonas` lo hacía para leer dónde
+  empieza el caballero y caía 3 de cada 10 veces; ahora lo lee del `SceneState` (`_posicion_en_escena`) y 0 de 40.
+  No instancies escenas enteras en un guion solo para leer un dato.
 
-Investigado en diciembre de 2026 (lanzando cada guion cientos de veces, 4 a la vez):
+La batería sigue repitiendo una vez el guion que cae así y lo avisa con una línea `⚠`. Si vuelve a pasar, cuenta como
+fallo. Cualquier otro cierre anómalo falla a la primera.
+
+Primera investigación, anterior (lanzando cada guion cientos de veces, 4 a la vez); coincide: lo dispara tener una
+segunda copia de la escena, al recargarla o al instanciarla:
 - Solo pasa en los guiones que **recargan la escena** (`memoria`, `reinicio`): 2–4 de cada 100. Uno que no recarga
   (`acoso`) no falló ninguna de 100 veces.
 - **No depende de las texturas:** con las antiguas, `reinicio` falló 4 de 200; con las nuevas, 5 de 200. Además los
@@ -49,8 +59,8 @@ Investigado en diciembre de 2026 (lanzando cada guion cientos de veces, 4 a la v
 El piloto no está en las escenas del juego. Lo añade el autoload `Arranque` cuando se lanza con `-- --piloto --guion=<nombre>`.
 
 **Qué escena juega cada guion:** los que empiezan por `tutorial_` juegan el nivel tutorial (`tutorial.tscn`); los
-demás, la demo (`demo.tscn`), para la que se escribieron. La batería le pasa a Godot la escena como argumento
-(`Arranque.escena_inicial()`); lanzado a mano sin ella, `Arranque` cambia a la que toca nada más arrancar.
+demás, la demo (`demo.tscn`), para la que se escribieron. La batería no le pasa la escena a Godot: arranca en el menú
+y `Arranque` cambia a la que toca (`Arranque.escena_inicial()`) nada más arrancar, igual que lanzado a mano.
 El tutorial empieza con el despertar (tendido, sin armas, a oscuras): los guiones que no prueban el principio llaman
 antes a `NivelTutorial.inicio.omitir()` (de pie, armado, sin fundido). Un guion que no compila falla al momento (no se
 queda colgado hasta el límite de 240 s).
@@ -77,6 +87,7 @@ de acciones.
 | `estrategia` | el golpe de frente rebota en su escudo, contraataca, la voltereta esquiva, castigos por la espalda y en su recuperación, pausa |
 | `carrera` | correr (tarea `correr`), en el pasillo de la sala del trono: pulsación corta = voltereta al soltar; mantener sin moverse no hace nada; corre a 3,72 m/s con coraza y escudo y 5,32 con túnica, también con el stick a 0,4 (o Ctrl), y se ve `esprintar`; la guardia lo corta y al soltarla vuelve; el salto en carrera mide y despega igual que trotando; con fijado corre mirando adonde va; la estocada en carrera sale tras ≥ 0,3 s con espada (antes, el golpe 1; con bastón, la bola), quita 1 y empuja 1,5 m al de delante y nada al de detrás; contra la guardia alzada no daña, aturde 1 s con estrellas y empuja 1,5 m sin rebote; no encadena ni se cancela antes del fotograma 16 |
 | `curar` | curarse (tarea `curar-tutorial-esperanza-menus`), en el pasillo de la sala del trono: Y empieza el gesto `curar`; durante él no ataca ni rueda y anda al 30 %; en el fotograma 8 la vida se llena y gasta 1 esperanza, con luz blanca; un golpe antes del 8 lo corta sin curar ni gastar, uno después no deshace la cura; con la vida llena o sin esperanza no hace nada (sin esperanza, el contador parpadea con el 0 y se vuelve a ocultar); F cura igual; con la pausa abierta, Y no cura |
+| `funda` | guardar las armas a la espalda (tarea `guardar-armas`), en la aldea: al entrar andando se guardan solas (con el clip de brazos, sin dejar de andar, y la marcha pasa a la de brazos sueltos en ≈ 0,2 s); guardadas, solo se ven las copias de la espalda; atacar junto a un aldeano solo las saca, sin dañarle; cruceta abajo y ↓ (eventos reales) guardan y sacan; defender saca y alza la guardia si sigue pulsado; con la guardia alzada no se guardan; fijar fija y saca; en el aire ni se guardan ni se sacan; la voltereta corta la transición; un golpe no las saca; lo que se pone con ellas guardadas va a la espalda; la túnica las quita (fuera) y el bastón guardado va más atrás y al sacarlo no lanza ni gasta maná; al salir no se sacan solas; aparecer en la sala del trono las guarda al instante; reaparecer fuera las deja en la mano y en la aldea las guarda; sin nada equipado abajo no hace nada; suenan `guardar_armas` y `sacar_armas` |
 | `ajustes` | menú de pausa con teclado (atacar y saltar eligen sin actuar), el foco salta al morir el fijado, machacar atacar no abre siempre el parry, parry fallido (tarea `revisa-parry`: un «tac» y una señal por fallo, desactivado 0,75 s, pulsar en ese tiempo reinicia la cuenta, después vuelve), al caer se suelta el foco |
 | `equipo` | menú (I abre, círculo cierra; Start lo abre y cierra, Y ya no), reglas de compatibilidad y de vida, bola de fuego (daño 2, bloqueada 1, radio 1,5 m, fijado, maná y recarga), rompe escenario sin herir, guardia solo con escudo, velocidad por equipo; cada vestimenta enseña su capa y la cara del mago es negra sin luz (mago-v2) |
 | `foso` | el foso se puede saltar con cada combinación de equipo |

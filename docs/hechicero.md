@@ -22,6 +22,8 @@
   **zurrón** a su izquierda y **colgante** con borla a su derecha; guantes y **botas negras**.
 - **Bastón**: el de siempre (`baston()` sale de `hechicero_v1.py`), en reposo más abierto (`BAST_REPOSO` = (-0,62, -0,12, 1)
   en el marco del torso) para que la vara pase por fuera del ala.
+  Guardado (tarea `guardar-armas`): a la espalda, casi horizontal en los riñones y por fuera de la capa granate, con
+  el cristal a la izquierda (`fundas.py`, ver `docs/caballero.md`). Holgura con el ala ≥ 6 cm.
 - Mangas sin ribete en el puño (no compensa: tendría que seguir a la tela).
 
 Triángulos visibles con la túnica (piezas `mago_*` + bastón): **5.312** (< 6.000).

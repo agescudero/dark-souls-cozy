@@ -5,10 +5,12 @@ extends Node
 ##
 ## Mando (nombres Xbox; en PlayStation: A=✕, B=◯, X=▢, LB=L1, LT=L2):
 ##   stick izquierdo mover · A saltar · B rodar · X o RB atacar · RT defender · R3 (pulsar stick derecho)
-##   fijar enemigo · cruceta ← → o stick derecho a un lado cambiar de enemigo fijado · stick derecho arriba / abajo
+##   fijar enemigo · cruceta ← → o stick derecho a un lado cambiar de enemigo fijado · cruceta ↓ guardar o sacar las
+##   armas · stick derecho arriba / abajo
 ##   acercar / alejar la cámara · Y interactuar (si hay algo delante) o curarse · A confirmar en los paneles ·
 ##   Start menú de equipo · Back / Select pausa (reiniciar no está en el mando: se hace desde la pausa)
-## Teclado: rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara · E interactuar · F curarse · I o Tab equipo ·
+## Teclado: ↓ guardar o sacar las armas · rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara ·
+##   E interactuar · F curarse · I o Tab equipo ·
 ##   Esc o P pausa · R reiniciar.
 
 ## El piloto automático (capturas de vídeo) puede imponer una dirección en coordenadas de mundo.
@@ -35,6 +37,8 @@ func _ready() -> void:
 	# al centro para cambiar otra vez (mantenerlo ladeado no va saltando de enemigo en enemigo).
 	_accion(&"fijar_izq", [_tecla(KEY_LEFT), _boton(JOY_BUTTON_DPAD_LEFT), _eje(JOY_AXIS_RIGHT_X, -1.0)], 0.5)
 	_accion(&"fijar_der", [_tecla(KEY_RIGHT), _boton(JOY_BUTTON_DPAD_RIGHT), _eje(JOY_AXIS_RIGHT_X, 1.0)], 0.5)
+	# Guardar o sacar las armas (a la espalda): cruceta abajo y flecha ↓, la pareja de las de cambiar de fijado.
+	_accion(&"guardar_armas", [_tecla(KEY_DOWN), _boton(JOY_BUTTON_DPAD_DOWN)])
 	# Zoom de la cámara (tres niveles, ver CamaraIso): como con el fijado, un golpe de stick = un paso.
 	_accion(&"zoom_cerca", [_tecla(KEY_PAGEUP), _raton(MOUSE_BUTTON_WHEEL_UP), _eje(JOY_AXIS_RIGHT_Y, -1.0)], 0.5)
 	_accion(&"zoom_lejos", [_tecla(KEY_PAGEDOWN), _raton(MOUSE_BUTTON_WHEEL_DOWN), _eje(JOY_AXIS_RIGHT_Y, 1.0)], 0.5)

@@ -40,6 +40,8 @@ Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.m
 también (se le activa el bucle al cargarlo).
 | `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
 | `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
+| `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
+| `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |
 | `parry_fallido` | la ventana de parry se agota sin golpe (atacó con la guardia alzada demasiado pronto) | shield tap, dull wood knock, muted |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.

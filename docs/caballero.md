@@ -1,7 +1,7 @@
 # Ficha: el caballero (protagonista)
 
 - Scripts: `arte/personajes/caballero/` (`caballero_v3.py`, `animaciones_v3.py`, `comprobar_choques.py`)
-- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 23 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
+- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 29 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
 - Vistas previas: `arte/previews/caballero/`
 - Referencias de Álvaro: `referencias/ref_*.png`
 
@@ -55,6 +55,9 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `lanzar` | 24 | no | hechicero: recoge el bastón y lo empuja al frente a la altura del pecho; la bola sale en el 9 |
 | `ataque_carrera` | 20 | no | estocada en carrera: recoge la espada a la altura del pecho (1–3), la lanza al frente con el escudo hacia atrás (impacto en el 6, golpe del 5 al 8), se desliza hasta el 10 y vuelve al reposo; no se cancela antes del 16. Holguras todas ≥ 0 (escudo–capa 3,1 cm). Hojas: `arte/previews/caballero/ataque_carrera_hoja.png` y `correr_perfil.png` |
 | `curar` | 17 | no | curarse con esperanza (tarea `curar-tutorial-esperanza-menus`): recogimiento con la cabeza gacha y los brazos que bajan y se abren (1–6), el pecho se abre y sube unos cm en el 8 (el motor cura ahí), aguanta (10) y vuelve al reposo (17). Espada baja hacia fuera, casi horizontal (hacia atrás atravesaba el suelo al salir del reposo); escudo al costado. Holguras ≥ 0: escudo–yelmo 2,6 cm, hoja–suelo 8,7 cm (la del reposo); con la túnica, bastón–rostro 6,3 cm, capa–mangas 1,7 cm. Hojas: `arte/previews/caballero/curar_hoja.png` y `curar_mago_hoja.png` |
+| `sacar` | 8 | no | sacar las armas (tarea `guardar-armas`; el juego solo toma los brazos): las manos van a la espalda (1–3), en el **4** las armas pasan de la espalda a la mano y salen por fuera hasta el reposo armado (8). Nada por encima del hombro |
+| `guardar` | 10 | no | guardar las armas: salen por fuera hacia atrás (1–5), en el **6** pasan a la espalda y los brazos caen sueltos (10) |
+| `reposo_libre`, `caminar_libre`, `correr_libre`, `esprintar_libre` | 48, 24, 16, 12 | sí | marcha con las armas guardadas: las piernas, el torso y la cabeza de su par armado (misma duración y misma pierna delante) y los brazos sueltos que se balancean; la capa va **contenida** (no pasa por detrás de las armas: `TOPE_CAPA` 0,205 y `TOPE_CAPA_MAGO` 0,315 m en el marco del torso). Las armas de la mano siguen en el modelo, «aparcadas» con la hoja hacia atrás, pero no se ven |
 | `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
 
 ### Combo de 5 ataques
@@ -81,6 +84,26 @@ fin de la ventana, saltar al siguiente clip en su fotograma de preparación, con
   correr, la capa y la pluma se van hacia atrás. Ni la pluma ni la capa atraviesan el suelo en la voltereta.
   Vista: `arte/previews/caballero/tela_blanda_hoja.png`.
 - v3.1: defensa lateral; todos los cruces escudo/espada con la cabeza corregidos (holguras ≥ 0).
+
+## Armas guardadas a la espalda (tarea `guardar-armas`)
+
+- **Colocación («cruz baja»)**, en `arte/personajes/caballero/fundas.py`: la espada casi horizontal en los riñones
+  (22°, la punta a la izquierda y más alta), con la empuñadura en la cadera derecha; el escudo encima, centrado, con
+  la estrella hacia atrás y por debajo del ala del yelmo; con la túnica, el bastón igual que la espada. Vistas:
+  `arte/previews/caballero/fundas/hoja.png`.
+- Son **copias** de las armas (`funda_<pieza>`) en pivotes vacíos bajo `torso` (`fundas` → `funda_espada`,
+  `funda_escudo`, `funda_baston`). Solo las lleva el protagonista (`animaciones_v3.construir`), no el capitán. Godot
+  las importa ocultas (`importar_personaje.gd`) y `AparienciaJugador` enseña unas u otras: nunca se ven a la vez que
+  las de la mano, así que no cuentan en el presupuesto (720 triángulos).
+- Con la túnica, la capa granate es más ancha: todo el grupo `fundas` va 11,5 cm más atrás (`FUNDAS_TUNICA`).
+- Los brazos no llegan a la espalda: en `sacar` y `guardar` la mano va a la cadera y el arma cambia de sitio en el
+  fotograma de cambio (4 y 6).
+- Holguras (`comprobar_choques.py`, `medir_fundas`): copias contra la capa deformada, la cabeza o el sombrero, el
+  cuerpo, las piernas y el suelo, con la coraza y con la túnica, en los fotogramas en que se ven. Peores: copias–capa
+  1,1 cm (`sacar`), 1,2 cm (`esprintar_libre`). En la voltereta y al recibir un golpe con las armas guardadas, las
+  copias atraviesan la capa (hasta 0,7 cm, aceptado: acciones rápidas) y el suelo (hasta 12,9 cm; pendiente de
+  confirmar con Álvaro).
+  Las armas de la mano solo se miden cuando se ven.
 
 ## Pendiente
 

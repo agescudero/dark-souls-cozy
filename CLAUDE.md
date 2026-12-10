@@ -49,7 +49,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 ## Estado actual (diciembre 2026)
 
-- Hecho: el caballero (modelo v3) con 23 animaciones exportadas (20 + `esprintar`, `ataque_carrera` y `curar`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
+- Hecho: el caballero (modelo v3) con 29 animaciones exportadas (20 + `esprintar`, `ataque_carrera`, `curar`, `sacar`, `guardar` y los cuatro `*_libre`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
   Ver `docs/caballero.md`. El mismo .glb lleva las piezas del hechicero v2 (túnica negra, capa y sombrero granates,
   cara negra, bastón; `docs/hechicero.md`). La v1 es el mago enemigo, exportado aparte y aún fuera del juego
   (`docs/mago_enemigo.md`).
@@ -138,6 +138,13 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   hace en Godot al importar (`arte/importar_personaje.gd`, `arte/shaders/madera.gdshader`, tabla `Maderas` en
   `arte/maderas.gd`), sin tocar Blender. Cambiar la tabla no reimporta los `.glb` por sí solo. Ver
   `docs/biblia_arte.md`, «Maderas».
+
+- Hecho: **guardar las armas** (tarea `guardar-armas`): cruceta abajo / ↓ guarda a la espalda espada y escudo (o el
+  bastón) en «cruz baja» y las saca; guardadas, atacar, defender o fijar las sacan sin atacar. Clips `sacar` y
+  `guardar` (solo brazos: se anda mientras) y marcha con los brazos sueltos (`*_libre`, capa contenida). Copias
+  `funda_*` en el modelo (`arte/personajes/caballero/fundas.py`), componente `Funda` + `EstadoFunda` (pura). Nuevo
+  tipo de zona **poblada** (NPC no hostiles; la demo: aldea y sala del trono; `zona_poblada_en()` de cada nivel, grupo
+  `nivel`): al entrar se guardan solas. Guion `funda`.
 
 - Hecho: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; resumen en `docs/niveles/tutorial_01.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
@@ -240,9 +247,10 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 2. Los scripts se ejecutan con Blender en modo consola:
    ```bash
    blender --background --python arte/personajes/caballero/caballero_v3.py          # modelo + 2 vistas
-   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 22 clips (caballero + hechicero)
+   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 29 clips (caballero + hechicero)
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago lanzar   # fotogramas con la túnica
    blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)
+   blender --background --python arte/personajes/caballero/fundas.py              # vistas con las armas a la espalda
    blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemigo   # vistas del mago enemigo (v1)
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje mago_enemigo   # .glb (20 clips)
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- render combo defender
@@ -325,7 +333,7 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 
 ## Motor
 
-- **Godot:** importar el `.glb` en `juego/`; las animaciones (22 en el caballero) llegan como clips con nombre. GDScript con tipos.
+- **Godot:** importar el `.glb` en `juego/`; las animaciones (29 en el caballero) llegan como clips con nombre. GDScript con tipos.
   El combo se encadena con la tabla de `docs/caballero.md` (preparación, impacto, ventana de encadenado).
 - Tras regenerar un `.glb`, copiarlo a `juego/arte/<personaje>/` (`caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`,
   `esqueleto_mago`, `aldeano`, `realeza`, `trono`, `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`) y lanzar `--import`: Godot solo importa lo que hay dentro del proyecto.

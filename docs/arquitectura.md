@@ -82,6 +82,12 @@ la propiedad `con_escudo` y otra escena, igual que el equipo son datos.
 `Enemigo.zona` se fija en `_ready` y `en_mi_zona(p)` filtra perseguir, disparar y dar pasos. El aldeano hace lo mismo.
 Es una regla de datos, sin nodos de límite ni áreas que mantener.
 
+**Zonas pobladas** (tarea `guardar-armas`). Una zona **poblada** es la que tiene NPC no hostiles; en ellas rigen reglas
+de convivencia (de momento, el caballero guarda las armas al entrar; vendrán más). Cada nivel declara las suyas con
+`zona_poblada_en(p) -> bool` y entra en el grupo `nivel`: la demo, `Nivel.POBLADAS` (aldea y sala del trono); el tutorial,
+ninguna. Quien necesite saberlo pregunta al nivel activo, no a `Nivel.zona_en()`, que mira los rectángulos de la
+demo aunque se juegue otro nivel.
+
 **Pasear por la zona.** `Personaje.punto_de_paseo()`, `paso_libre()` y `andar()` los comparten el aldeano y el
 deambulante: elegir un destino al azar dentro de la zona, no salirse de ella ni caer por un borde, y acelerar o frenar
 con suavidad. Estaban en `Aldeano`; al llegar el segundo que los necesitaba subieron a la base.

@@ -3,8 +3,8 @@ extends Personaje
 ## El protagonista: movimiento, salto, voltereta, combo de 5 ataques, guardia, parry, defensa perfecta,
 ## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
 ## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo), AparienciaJugador (aspecto), Carrera
-## (correr y estocada en carrera), Curarse (curarse con esperanza), Interaccion y DevolverProyectil (adónde sale
-## una bola de fuego devuelta con el escudo).
+## (correr y estocada en carrera), Curarse (curarse con esperanza), Interaccion, Funda (guardar las armas a la
+## espalda) y DevolverProyectil (adónde sale una bola de fuego devuelta con el escudo).
 ##
 ## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
 ## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
@@ -130,6 +130,7 @@ var fijador: Fijador
 var carrera: Carrera
 var curarse: Curarse
 var interaccion: Interaccion
+var funda: Funda
 var guion: GuionJugador  ## tenderse, levantarse y andar solo mientras un guion del nivel tiene el control
 var _devolvedor: DevolverProyectil
 var apariencia: AparienciaJugador
@@ -157,6 +158,7 @@ func _ready() -> void:
 	carrera = Carrera.new(self)
 	curarse = Curarse.new(self)
 	interaccion = Interaccion.new(self)
+	funda = Funda.new(self)
 	_devolvedor = DevolverProyectil.new(self)
 	guion = GuionJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
@@ -176,7 +178,11 @@ func _physics_process(delta: float) -> void:
 	_recargar_mana(delta)
 	if estado != Estado.LIBRE:
 		carrera.parar()
+	var fijado_antes := fijado
 	fijador.actualizar(esta_vivo())
+	if fijado and not fijado_antes:
+		funda.pedir(EstadoFunda.Entrada.FIJAR, _puede_funda())  # fijar es intención de combate: saca las armas
+	funda.actualizar(delta, _puede_funda(), _t_sin_entrada <= 0.0)
 	interaccion.actualizar(estado == Estado.LIBRE and is_on_floor())
 
 	match estado:
@@ -201,6 +207,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_tras_mover(estaba_en_suelo, delta)
 	anim.guardia_obj = 1.0 if guardia_alta else 0.0
+	anim.libre_obj = 1.0 if funda.estado.marcha_libre() else 0.0  # brazos sueltos con las armas guardadas
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
 	_girar_modelo(delta, giro)
 
@@ -237,6 +244,13 @@ func _leer_botones(delta: float) -> void:
 	_t_buffer_rodar = buffer_entrada if voltereta else _t_buffer_rodar - delta
 	if Input.is_action_just_pressed(&"defender"):
 		_t_desde_guardia = 0.0
+		if funda:
+			funda.pedir(EstadoFunda.Entrada.DEFENDER, _puede_funda())  # con las armas guardadas, las saca
+
+
+## Puede guardar o sacar las armas: libre, en el suelo, con control y sin la guardia alzada.
+func _puede_funda() -> bool:
+	return estado == Estado.LIBRE and is_on_floor() and con_control() and not guardia_alta
 
 
 # --- Estados --------------------------------------------------------------------
@@ -246,7 +260,10 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	# pulsado se levanta el escudo (capa de animación) y se avanza a la mitad de velocidad. Es lo único que
 	# frena: con enemigo fijado, de lado o hacia atrás se va igual de rápido que de frente.
 	# Sin escudo no hay guardia (ni bloqueo, ni parry, ni defensa perfecta).
-	guardia_alta = Input.is_action_pressed(&"defender") and is_on_floor() and equipo.defensa == Equipo.ESCUDO
+	# Con las armas guardadas (o guardándose o sacándose) no hay guardia: defender las saca (ver Funda) y, si el
+	# botón sigue pulsado al terminar, el escudo se alza aquí.
+	guardia_alta = Input.is_action_pressed(&"defender") and is_on_floor() and equipo.defensa == Equipo.ESCUDO \
+			and funda.estado.permite_guardia()
 	# En el aire, el equipo no frena (decisión de diseño): los saltos miden lo mismo con cualquier equipo.
 	# Corriendo (botón de esquivar mantenido), 1,4 × la velocidad del equipo: ver Carrera.
 	carrera.actualizar(delta, dir)
@@ -269,10 +286,17 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	var en_suelo := is_on_floor() or _t_coyote > 0.0
 	if _t_buffer_salto > 0.0 and en_suelo:
 		_saltar()
+	elif not is_on_floor() and _t_buffer_ataque > 0.0 and funda.guardadas():
+		_t_buffer_ataque = 0.0  # con las armas guardadas, atacar en el aire no hace nada (ni las saca)
 	elif not is_on_floor() and _t_buffer_ataque > 0.0 and puede_atacar_en_caida():
 		_empezar_caida()
 	elif is_on_floor() and _t_buffer_rodar > 0.0:
 		_empezar_rodar(dir)
+	elif is_on_floor() and _t_buffer_ataque > 0.0 and funda.guardadas():
+		# Con las armas guardadas, la pulsación de atacar solo las saca (sin atacar ni gastar maná); durante la
+		# transición se ignora, sin búfer.
+		_t_buffer_ataque = 0.0
+		funda.pedir(EstadoFunda.Entrada.ATACAR, _puede_funda())
 	elif is_on_floor() and _t_buffer_ataque > 0.0 and guardia_alta:
 		_intentar_parry()
 	elif is_on_floor() and _t_buffer_ataque > 0.0:
@@ -317,6 +341,8 @@ func _fallar_parry() -> void:
 func _cambiar(nuevo: Estado) -> void:
 	estado = nuevo
 	t_estado = 0.0
+	if nuevo != Estado.LIBRE and funda:
+		funda.cancelar()  # otra acción corta el guardar o sacar las armas (lo resuelve el fotograma de cambio)
 	if nuevo != Estado.LIBRE and nuevo != Estado.BLOQUEO:
 		guardia_alta = false
 
@@ -324,6 +350,7 @@ func _cambiar(nuevo: Estado) -> void:
 func _saltar() -> void:
 	_cambiar(Estado.LIBRE)
 	guardia_alta = false
+	funda.cancelar()  # el salto corta el guardar o sacar las armas
 	velocity.y = sqrt(2.0 * grav_subida * altura_salto)
 	_salto_propio = true
 	# Al despegar, la velocidad horizontal pasa de la del equipo a la base (en la misma proporción: si iba
@@ -491,7 +518,8 @@ func _golpe_espada(fuerza: float, dano := 1) -> Golpe:
 ## Solo tras un salto propio (caer por un borde no vale), con un arma cuerpo a cuerpo y desde al menos la altura
 ## del personaje sobre el suelo que tiene debajo.
 func puede_atacar_en_caida() -> bool:
-	return _salto_propio and equipo.arma_es_mele() and altura_sobre_suelo() >= ALTURA_PERSONAJE
+	return _salto_propio and equipo.arma_es_mele() and altura_sobre_suelo() >= ALTURA_PERSONAJE \
+			and not funda.guardadas()
 
 
 ## Metros entre los pies y el suelo (escenario o destructibles) que hay justo debajo; INF sobre el vacío.
@@ -850,6 +878,7 @@ func _reaparecer(revivir: bool) -> void:
 				mejor = d
 				destino = m.global_position
 	global_position = destino
+	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
 	velocity = Vector3.ZERO
 	_empuje = Vector3.ZERO
 	reset_physics_interpolation()
@@ -952,6 +981,8 @@ func equipar(ranura: Equipo.Ranura, pieza: StringName) -> Array[StringName]:
 		guardia_alta = false
 		_t_parry = 0.0
 	apariencia.aplicar(equipo)
+	if funda:
+		funda.equipo_cambiado()  # lo nuevo va adonde estén las armas (en la mano o a la espalda)
 	_aplicar_velocidad()
 	vida_cambiada.emit(vida, max_ahora)
 	mana_cambiado.emit(mana, _mana_max())
