@@ -59,7 +59,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 - Hecho: esqueletos (`arte/personajes/esqueleto/`, `docs/esqueleto.md`) que usan el mismo muñeco y las mismas
   animaciones: tres de espada que persiguen y atacan cada segundo, y un arquero con clip propio `disparar`.
   3 golpes de vida; daño, muerte bocabajo y reaparición; guardia andando al 50 %, parry (atacar con la guardia
-  alzada justo antes del golpe), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
+  alzada justo antes del golpe; si se falla, 0,75 s sin parry y un «tac»: tarea `revisa-parry`), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
 - Hecho: equipo (menú con Start / Options, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
   cambia mostrando u ocultando piezas. Coraza +1 rombo; túnica 3 de maná; bastón lanza bolas de fuego (explosión de
   1,5 m, 2 de daño). Cada pieza frena según su `Pieza.mod_velocidad` sobre `Equipo.VELOCIDAD_BASE` (coraza −0,2,
@@ -127,6 +127,11 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   sin gastar. Con la vida llena o sin esperanza, un «toc» (y sin esperanza el contador parpadea). Menús del mando:
   **Start equipo, Back / Select pausa**; reiniciar ya no está en el mando (pausa o R). Guion `curar`.
 
+- Hecho: **devolver bolas de fuego** (tarea `bloqueo-fuego`): la bola del mago (`Golpe.rebotable`) parada con parry o
+  defensa perfecta sale devuelta: al fijado si está en el cono, si no al enemigo más cercano en ±60° y ≤ 12 m, y si no
+  rebota a 45° en horizontal (`Devolucion`, pura; componente `DevolverProyectil`). Ya es del caballero: 9 m/s, blanco
+  dorada, 2 de daño (mata a su mago). Señales `Jugador.proyectil_devuelto` y `golpe_recibido`. Guion `bloqueo_fuego`.
+
 - Hecho: **muñecos de madera** (tarea `juguetes`). La piel que se ve (realeza, corte, aldeanos) y las sombras de la cara
   son madera tallada y barnizada, cada personaje de su especie (arce, roble, cedro, haya, nogal; los corrompidos, madera
   blanqueada y gris envejecida). Los huesos de los esqueletos son boj y las telas llevan una trama de tejido. Todo se
@@ -143,7 +148,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 - Hecho: **nivel tutorial «El campamento caído»** (`juego/tasks/tutorial-v1/`, por fases; resumen en `docs/niveles/tutorial_01.md`).
   Hechas la fase 1 (greybox: `escenas/tutorial.tscn`). Al arrancar, un menú (`escenas/menu_inicio.tscn`, escena principal) deja elegir tutorial o demo; `-- --tutorial` / `-- --demo` se lo saltan y
-  la fase 2 (despertar sin armas, recoger espada y escudo, pergamino; `Interactuable`, Y contextual, `Equipo.obtenidas`,
+  la fase 2 (despertar sin armas, recoger espada y escudo; `Interactuable`, Y contextual, `Equipo.obtenidas`,
   textos en `datos/textos.csv` con iconos de botón del autoload `IconosEntrada`).
   Hecha la fase 3 (`TutorialCombate`): presagio por una arboleda muerta, esqueleto del claro que se alza (`Enemigo`:
   estados `DORMIDO` y `GUION`) con correa y aviso sonoro, llamitas de esperanza (`LlamaEsperanza`), autoload
@@ -165,6 +170,14 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
   greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
   sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
+
+- Hecho: **acabado del tutorial** (tarea `mejora-tutorial`): sin pergamino (el aviso de atacar sale al alzarse el
+  esqueleto de ⑧ y se va al primer ataque); madera con veta y troncos cortados (`madera_decorado.gdshader`); 7 tiendas
+  (2 en pie); armas rotas que son trozos de la espada y el escudo del caballero (`arte/escenario/armas_rotas/`,
+  cortadas en Blender); suelo con grano, tonos y relieve, piedrecitas, hojas y matas esparcidas (`EsparcidoTutorial`)
+  y surcos de derrape ante el carro; copas sin brillo de plástico; puente de tablones y cuerdas; ruinas de piedra vieja
+  con losas que tienen musgo, grietas, hundidas y huecos (misma cuenta en `MapaTutorial.azar_losa` y en
+  `suelo_tutorial.gdshader`). `Sonidos.salir` espera a que se suelten los bucles de ambiente (fuga intermitente).
 
 ## Convención: radios en «personajes»
 

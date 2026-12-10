@@ -57,10 +57,12 @@ func guion() -> void:
 	_comprobar(jugador.fijado == otro, "ajustes: al morir el fijado, el foco salta al otro cercano")
 	await _foto("refijado")
 	# 5. Machacar atacar con la guardia alzada: nunca ataca, y el tajo enemigo que llega en medio solo se
-	#    bloquea (el segundo toque desactiva el parry 2 s). Antes la ventana se reabría cada 0,8 s y el golpe
-	#    acababa cayendo en una: parry y combo entero.
+	#    bloquea (el segundo toque desactiva el parry 0,75 s, y cada toque más reinicia la cuenta). Antes la ventana
+	#    se reabría cada 0,8 s y el golpe acababa cayendo en una: parry y combo entero.
 	Input.action_press(&"defender")
 	await _esperar(0.3)
+	var fallos: Array[int] = [0]  # avisos de parry_fallido (un Array: la lambda no puede reasignar locales)
+	jugador.parry_fallido.connect(func() -> void: fallos[0] += 1)
 	var abierta := 0.0
 	var total := 0.0
 	var ataco := false
@@ -85,14 +87,36 @@ func guion() -> void:
 	_comprobar(abierta / total < 0.15, "ajustes: machacar atacar desactiva el parry",
 			"ventana abierta el %.0f %%" % (100.0 * abierta / total))
 	_comprobar(res == Golpe.BLOQUEADO, "ajustes: machacando, el tajo enemigo solo se bloquea (sin parry)", str(res))
-	# Tras 2 s sin tocar atacar, el parry vuelve: un toque justo antes del tajo lo desvía.
-	await _esperar(2.2)
+	_comprobar(fallos[0] <= 1, "ajustes: machacando, el aviso de parry fallido no suena en cada pulsación",
+			"%d avisos" % fallos[0])
+	# Parry fallido (tarea revisa-parry): un toque solo y la ventana (0,3 s) se agota en vacío: un aviso, y el parry
+	# queda desactivado 0,75 s. A los 0,6 s del cierre aún solo se bloquea; pasados los 0,75 s, un toque a tiempo
+	# vuelve a hacer parry (antes eran 2 s y se perdía también el tajo siguiente).
+	await _esperar(1.0)  # que pase la desactivación del machaque
+	fallos[0] = 0
 	Input.action_press(&"atacar")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	Input.action_release(&"atacar")
-	var res2 := jugador.recibir_golpe(tajo)
-	_comprobar(res2 == Golpe.PARRY, "ajustes: 2 s después, un solo toque a tiempo vuelve a hacer parry", str(res2))
+	var abrio := jugador._t_parry > 0.0
+	await _esperar(0.35)  # la ventana se cierra a los 0,3 s del toque
+	_comprobar(abrio and fallos[0] == 1, "ajustes: un toque fuera de tiempo avisa una vez del parry fallido",
+			"ventana abierta %s, %d avisos" % [abrio, fallos[0]])
+	# Sin pulsar, un tajo cubierto se bloquea siempre: lo que se mide es que un toque «a tiempo» no haga parry.
+	await _esperar(0.55)  # ≈ 0,6 s desde que se cerró la ventana
+	var res_pronto := await _toque_y_tajo(tajo)
+	_comprobar(res_pronto == Golpe.BLOQUEADO, "ajustes: 0,6 s después del fallo el parry sigue desactivado",
+			str(res_pronto))
+	# Ese toque, con el parry desactivado, reinicia la cuenta: 0,6 s después (1,2 s desde el fallo) aún no hay parry.
+	await _esperar(0.6)
+	var res_reinicio := await _toque_y_tajo(tajo)
+	_comprobar(res_reinicio == Golpe.BLOQUEADO, "ajustes: pulsar con el parry desactivado reinicia la cuenta",
+			str(res_reinicio))
+	await _esperar(0.9)  # 0,9 s sin pulsar: la desactivación (0,75 s) ya pasó
+	var res2 := await _toque_y_tajo(tajo)
+	_comprobar(res2 == Golpe.PARRY, "ajustes: 0,9 s sin pulsar tras el fallo, un solo toque a tiempo vuelve a hacer parry",
+			str(res2))
+	_comprobar(fallos[0] == 1, "ajustes: el parry con éxito no avisa de fallo", "%d avisos" % fallos[0])
 	# El contraataque del parry es un solo tajo: seguir machacando no encadena el combo.
 	var max_golpe := 0
 	for i in 60:
@@ -122,3 +146,12 @@ func guion() -> void:
 	await _esperar(3.5)
 	Controles.forzado = false
 	_terminar()
+
+
+## Un toque de atacar (dos fotogramas de física, con la guardia alzada) y, justo después, el tajo cubierto.
+func _toque_y_tajo(tajo: Golpe) -> StringName:
+	Input.action_press(&"atacar")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(&"atacar")
+	return jugador.recibir_golpe(tajo)

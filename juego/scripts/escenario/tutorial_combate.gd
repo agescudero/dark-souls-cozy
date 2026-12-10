@@ -6,8 +6,8 @@ extends Node3D
 ##   ⑧ Umbral: al cruzar la entrada del claro, el esqueleto se alza de su montón de huesos (1,5 s) y la cámara abre el
 ##      encuadre un 15 % mientras dura el combate.
 ##   ⑨ Combate 1: un esqueleto sin escudo, lento y de aviso largo, con correa (si el caballero se va del claro, vuelve
-##      a su sitio y recupera la vida). Al morir suelta una llamita de esperanza. Si no se leyó el pergamino y pasan
-##      6 s sin atacar, sale «{atacar} Atacar».
+##      a su sitio y recupera la vida). Al morir suelta una llamita de esperanza. En cuanto se alza sale «{atacar}
+##      Atacar», que se quita al primer ataque (y no vuelve: ya sabe atacar) o si el combate se corta.
 ##   ⑩ Desvío: una llamita oculta (vale 1, como las demás) junto al árbol hueco; su luz se ve desde el camino.
 ## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez.
 
@@ -27,8 +27,6 @@ const LLAMA := "res://escenas/llama_esperanza.tscn"
 @export var brillo_aviso := 6.0  ## ojos al preparar el tajo (× el brillo normal; los demás esqueletos, 4)
 @export var zoom_combate := 1.15  ## encuadre durante el combate (× el normal)
 @export var t_zoom := 0.6
-@export var t_sin_atacar := 6.0  ## red de seguridad: s sin atacar (sin haber leído el pergamino) hasta el aviso
-@export var t_aviso_atacar := 4.0
 
 ## Trigger de un solo uso del presagio: de (17,6, 15) a (22,4, 17).
 const TRIGGER_PRESAGIO := Rect2(17.6, 15.0, 4.8, 2.0)
@@ -41,20 +39,23 @@ const CENTRO_CLARO := Vector2(42, 8)
 ## Llamita extra del desvío, junto al árbol hueco.
 const LLAMITA_DESVIO := Vector2(46, 25.4)
 const VALOR_DESVIO := 1
+const AVISO_SIN_FIN := 3600.0  ## s: el aviso de atacar se queda hasta que se quita
 const LUZ_DESVIO := Vector2(6.0, 2.2)  ## alcance (m) y energía: su brillo tiene que verse desde el camino
 
-var inicio: TutorialInicio  ## para saber si se leyó el pergamino (lo pone NivelTutorial)
+
 var esqueleto: Esqueleto
 var presagio: Esqueleto  ## el del presagio, mientras cruza (null antes y después)
 var presagio_visto := false
 var umbral_cruzado := false
 var combate_activo := false
-var aviso_atacar_dado := false
+var ha_atacado := false  ## atacó alguna vez en el combate del claro: el aviso no vuelve
+var aviso_atacar_visible := false
+var _alzado := false
 
 var _jugador: Jugador
 var _interfaz: Interfaz
 var _camara: CamaraIso
-var _t_sin_atacar := 0.0
+
 var _tramo := 0
 
 
@@ -97,6 +98,7 @@ func _crear_esqueleto() -> Esqueleto:
 	add_child(e)
 	e.dormir()
 	e.murio.connect(_al_morir_esqueleto)
+	e.alzado.connect(_al_alzarse_esqueleto)
 	return e
 
 
@@ -121,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	if not umbral_cruzado and p.x >= UMBRAL_X and p.y >= UMBRAL_Z.x and p.y <= UMBRAL_Z.y:
 		umbral_cruzado = true
 		esqueleto.alzarse()
-	_vigilar_combate(p, delta)
+	_vigilar_combate(p)
 
 
 # --- ⑥ Presagio ---------------------------------------------------------------------------------
@@ -160,22 +162,27 @@ func _mover_presagio(delta: float) -> void:
 # --- ⑧ ⑨ Combate 1 ------------------------------------------------------------------------------
 
 ## El combate está activo desde que cruza el umbral mientras el esqueleto siga en pie y el caballero dentro de la
-## correa. Mientras tanto, encuadre más abierto y red de seguridad del pergamino.
-func _vigilar_combate(p: Vector2, delta: float) -> void:
+## correa. Mientras tanto, encuadre más abierto y, mientras no haya atacado nunca, el aviso de atacar (desde que el
+## esqueleto termina de alzarse hasta el primer ataque o hasta que el combate se corta).
+func _vigilar_combate(p: Vector2) -> void:
 	var activo := umbral_cruzado and esqueleto.estado != Enemigo.Estado.MUERTO \
 			and p.distance_to(CENTRO_CLARO) <= correa
 	if activo != combate_activo:
 		combate_activo = activo
 		_camara.ajustar_zoom(zoom_combate if activo else 1.0, t_zoom)
-	if not activo or esqueleto.esta_dormido() or aviso_atacar_dado or inicio.pergamino_leido:
-		return
-	if _jugador.estado == Jugador.Estado.ATAQUE:
-		_t_sin_atacar = 0.0
-		return
-	_t_sin_atacar += delta
-	if _t_sin_atacar >= t_sin_atacar:
-		aviso_atacar_dado = true
-		_interfaz.mostrar_aviso(tr(&"tut_atacar_recordatorio"), t_aviso_atacar)
+	if activo and _jugador.estado in [Jugador.Estado.ATAQUE, Jugador.Estado.ESTOCADA, Jugador.Estado.CAIDA]:
+		ha_atacado = true
+	var quiere := activo and _alzado and not ha_atacado
+	if quiere != aviso_atacar_visible:
+		aviso_atacar_visible = quiere
+		if quiere:
+			_interfaz.mostrar_aviso(tr(&"tut_atacar"), AVISO_SIN_FIN)
+		else:
+			_interfaz.ocultar_aviso()
+
+
+func _al_alzarse_esqueleto() -> void:
+	_alzado = true
 
 
 func _al_morir_esqueleto() -> void:

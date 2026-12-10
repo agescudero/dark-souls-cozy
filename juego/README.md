@@ -29,7 +29,7 @@
 | Interactuar con lo que se tiene delante y tiene su aviso (recoger, leer) | Y / △ | E |
 | Curarse: gasta 1 esperanza y cura 4 rombos (gesto de ≈ 0,7 s: anda despacio, sin atacar ni rodar; un golpe antes del fotograma 8 lo corta sin gastar). Con la vida llena o sin esperanza no hace nada. Con algo delante que interactuar, Y interactúa y no cura | Y / △ | F |
 | Menú de equipo (pausa; solo ofrece las piezas obtenidas; ↑ ↓ ranura, ← → o atacar cambia, Start, ◯ / B, Esc o Retroceso cierran) | Start / Options | I o Tab |
-| Cerrar un panel (el pergamino; no antes de 0,8 s) | A / ✕ | Espacio o Intro |
+| Cerrar un panel (no antes de 0,8 s) | A / ✕ | Espacio o Intro |
 | Pausa (Continuar · Reiniciar · Salir; se elige con atacar o saltar, y pausa siempre reanuda) | Back / Select (Create) | Esc o P |
 | Reiniciar (en el mando, desde la pausa) | — | R |
 
@@ -70,7 +70,7 @@ demo.tscn (escena principal)
 
 Diseño completo: `tasks/tutorial-v1/SPEC.md`; resumen de lo construido y mapa: `docs/niveles/tutorial_01.md`. Fases:
 **fase 1, greybox**, **fase 2, interacción y textos** (beats ① despertar, ② recoger las armas, ③ no salir desarmado y
-⑦ pergamino), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
+⑦ pergamino, quitado después en `mejora-tutorial`), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
 cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo), **fase 5, checkpoints** y
 **fase 6, noche y decorado** (6a atmósfera y sonido de ambiente; 6b decorado y cuerpos). El nivel usa las
 coordenadas del mapa tal cual (metros; X = este, Z = sur, origen en la esquina de arriba a la izquierda del mapa).
@@ -87,7 +87,7 @@ tutorial.tscn
 │  │                que deja solo la colisión
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
 │  ├─ Marcadores    Marker3D B01…B15 (los beats del mapa) e Inicio; CP1 y CP2 son Checkpoint
-│  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ ⑦ (despertar, armas del suelo, salida, pergamino)
+│  ├─ TutorialInicio escenario/tutorial_inicio.gd: beats ① ② ③ (despertar, armas del suelo, salida)
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
 │  ├─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, fin)
 │  └─ Atmosfera     escenario/atmosfera_tutorial.gd: haces de luna, luces cálidas (LuzParpadeo), fuego, luciérnagas,
@@ -213,9 +213,19 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   El clip `bloquear` solo suena al parar un golpe de frente (±80°). Rodando o recién golpeado no se recibe daño.
 - **Parry y defensa perfecta** (solo contra espadas; las flechas solo se bloquean): con la guardia alzada, *atacar* no
   ataca, abre 0,3 s de parry; si el tajo llega en ese margen, el caballero contraataca (golpe 4 del combo, 2 de daño,
-  el enemigo da un traspié de 1,1 m). Si la ventana se cierra sin golpe que parar, el parry queda desactivado 0,5 s
-  (`enfriamiento_parry`): machacar el botón con la guardia alzada ya no funciona. Si el escudo se alzó menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
+  el enemigo da un traspié de 1,1 m). Si la ventana se cierra sin golpe que parar, el parry queda desactivado 0,75 s
+  (`enfriamiento_parry`; adelantarse pierde ese tajo, no el siguiente) y, con la guardia aún alzada, suena un «tac»
+  seco del escudo (evento `parry_fallido`, señal `Jugador.parry_fallido`). Pulsar atacar con la ventana abierta o con
+  el parry desactivado reinicia esos 0,75 s, sin sonido: machacar el botón con la guardia alzada no funciona. Si el escudo se alzó menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
   da un traspié de 0,7 m y queda aturdido 2 s sin daño. Ambas ventanas son `@export` en `jugador.gd` para ajustarlas.
+- **Devolver bolas de fuego** (tarea `bloqueo-fuego`; excepción a «solo contra espadas»): la bola de un mago
+  (`Golpe.rebotable`) parada de frente con cualquiera de los dos tiempos (ventana de parry o defensa perfecta) no
+  estalla: sale devuelta. Va recta al enemigo fijado si está en el cono; si no, al más cercano en ±60° del frente, a
+  ≤ 12 m y a la vista; sin nadie, rebota a 45° del frente en horizontal, hacia el lado contrario al que llegó (al azar
+  si llega de frente), y estalla donde choque (`Devolucion`, pura; la usa el componente `DevolverProyectil`). Desde
+  ese momento es una bola del caballero (`BolaFuego.devolver`): 9 m/s, blanco dorada, quita 2, rompe objetos y hiere
+  a aldeanos, nunca al caballero. El caballero reacciona como en la defensa perfecta, sin contraataque; suena
+  `fuego_devuelto` y se emite `Jugador.proyectil_devuelto`. Fuera de las ventanas, la bola se bloquea como siempre.
 - **Ataque en caída** (armas cuerpo a cuerpo, `Equipo.MELE`; hoy la espada): en el aire, atacar solo vale si se saltó
   (caer por un borde no cuenta) y los pies están a ≥ 0,95 m (`ALTURA_PERSONAJE`) del suelo que hay debajo. Un salto en
   llano sube 0,94 m: solo se puede desde pilares y plataformas. Corta la subida, cae un 40 % más rápido con la espada
@@ -289,7 +299,7 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   cámara), `--guion=estrategia` (escudo del esqueleto, rebote, contraataque, castigo por la espalda y pausa),
   `--guion=ajustes` (menú de pausa con teclas, salto de foco, foco al caer, machacar parry), `--guion=equipo` (menú de
   equipo con teclas, reglas de vida y escudo, maná, bolas de fuego: daño, radio, fijado, guardia, escenario), `--guion=foso` (saltar el foso con cada equipo),
-  `--guion=reinicio` (reiniciar desde la pausa y con R). El recorrido aparta a los enemigos. Cada guion anota
+  `--guion=reinicio` (reiniciar desde la pausa y con R), `--guion=bloqueo_fuego` (devolver bolas de fuego). El recorrido aparta a los enemigos. Cada guion anota
   `✓/✗` y sale con código 1 si algo falla: juntos forman la **batería de pruebas** (`pruebas.bat`,
   `pruebas/LEEME.md`). En modo piloto se ignoran
   teclado y mando reales.

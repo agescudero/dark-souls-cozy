@@ -78,7 +78,9 @@
   su puesto (cada uno en lo alto de un pilar de 1,5 m, con un escalón de 0,75 m para subir). Si el caballero entra en
   la arena se encara con él y conjura cada 3 s (el segundo mago, con 1,5 s de desfase para que no coincidan).
 - **Bola de fuego hostil** (`BolaFuego.lanzar_hostil()`): 6 m/s, explota en radio 1 (0,75 m, alcanza los pies) y
-  quita **2**. El escudo de frente la para sin daño; rodar la esquiva; no admite parry ni defensa perfecta.
+  quita **2**. El escudo de frente la para sin daño y rodar la esquiva. Es **rebotable** (tarea `bloqueo-fuego`): si
+  el escudo la para con parry o defensa perfecta, sale devuelta (fijado → el enemigo más cercano en ±60° y a ≤ 12 m →
+  rebote a 45°) y es ya una bola del caballero: 9 m/s, blanco dorada, quita 2. Devuelta a su mago, lo mata.
 - 2 golpes de vida. Rearma como los demás (`Enemigo`).
 
 ## Zonas: los enemigos no salen de la suya

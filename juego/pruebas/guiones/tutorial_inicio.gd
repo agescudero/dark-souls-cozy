@@ -1,15 +1,19 @@
 extends "res://pruebas/piloto/piloto.gd"
-## Tutorial, fase 2: del despertar al pergamino (beats ① ② ③ ⑦).
+## Tutorial, fase 2: del despertar a la salida del campamento (beats ① ② ③).
 ##   - Empieza tendido y sin armas; se levanta con un movimiento, o solo a los 4 s; sale «{mover} Moverse» y se va al
 ##     andar 2 m. Desarmado, atacar y defender no hacen nada.
 ##   - Cruzar la salida ③ desarmado le hace retroceder y avisa. Y sin nada delante abre el menú, que solo ofrece lo
 ##     obtenido; Y delante de las armas las recoge (y no abre el menú): espada y escudo visibles y obtenidos; ③ libre.
-##   - El pergamino (con E) pausa, enseña el icono de X y no se cierra antes de 0,8 s.
+##   - Ya no hay pergamino en ⑦ (tarea mejora-tutorial).
 ## Con --capturas=<carpeta> guarda fotos de cada momento.
 
 var nivel: NivelTutorial
 var inicio_t: TutorialInicio
 var interfaz: Interfaz
+
+
+## Nombres de los fragmentos de armas_rotas_v1.glb: el juego de ② no lleva ninguno.
+const FRAGMENTOS: Array[String] = ["espada_empunadura", "espada_trozo", "espada_punta", "escudo_mitad", "escudo_trozo"]
 
 
 func inicio() -> Vector3:
@@ -116,6 +120,15 @@ func guion() -> void:
 	_colocar(_en(armas + Vector2(-1.1, 0.6)))
 	await _mirar_a(_en(armas))
 	await _esperar(0.2)
+	var enteras := nivel.find_child("ArmasDelCuerpo", true, false)
+	var juego_entero := enteras != null and enteras.get_node_or_null(^"Espada") != null \
+			and enteras.get_node_or_null(^"Escudo") != null \
+			and enteras.get_children().any(func(h: Node) -> bool: return h is BrilloUsable)
+	if juego_entero:
+		for mi: Node in enteras.find_children("*", "MeshInstance3D", true, false):
+			juego_entero = juego_entero and not String(mi.name) in FRAGMENTOS
+	_comprobar(juego_entero, "tutorial_inicio: el juego de ② está entero (espada y escudo del caballero, sin fragmentos) y brilla",
+			str(enteras.get_children()) if enteras else "sin ArmasDelCuerpo")
 	var elegido := jugador.interaccion.elegido
 	_comprobar(elegido != null and elegido.texto_clave == &"tut_recoger", "tutorial_inicio: delante de las armas, se elige «Recoger»")
 	_comprobar("xbox/y.svg" in m.flotante_visible(), "tutorial_inicio: el aviso flotante enseña el icono de Y",
@@ -150,29 +163,13 @@ func guion() -> void:
 	avance = (Vector2(jugador.global_position.x, jugador.global_position.z) - b03).dot(dir)
 	_comprobar(avance > 2.0, "tutorial_inicio: armado, sale del campamento", "%.2f m pasada la línea" % avance)
 
-	# 8. Pergamino: E lo abre, pausa, enseña el icono de X; no se cierra antes de 0,8 s
-	var perg := TutorialInicio.PERGAMINO
-	_colocar(_en(perg + Vector2(-1.2, -0.3)))
-	await _mirar_a(_en(perg))
-	await _esperar(0.2)
-	await _tecla(KEY_E)
-	_comprobar(interfaz.panel_abierto() and get_tree().paused, "tutorial_inicio: E delante del pergamino abre el panel y pausa")
-	_comprobar("xbox/x.svg" in m.texto_panel() and "xbox/a.svg" in m._pie_panel.text,
-			"tutorial_inicio: el pergamino enseña el icono de X (y A para cerrar)", m.texto_panel())
-	var r_fondo := m._panel_fondo.get_global_rect()
-	_comprobar(r_fondo.size.is_equal_approx(pantalla.size) and r_fondo.position.is_zero_approx(),
-			"tutorial_inicio: el panel tiene detrás un fondo que cubre la pantalla (y lo centra)", str(r_fondo))
-	await _foto("09_pergamino")
-	_restaurar_eventos(&"confirmar")
-	await _esperar(0.3)
-	await _tecla(KEY_SPACE)
-	_comprobar(interfaz.panel_abierto(), "tutorial_inicio: el panel no se cierra antes de 0,8 s")
-	await _esperar(0.7)
-	await _tecla(KEY_SPACE)
-	_comprobar(not interfaz.panel_abierto() and not get_tree().paused and inicio_t.pergamino_leido,
-			"tutorial_inicio: después sí se cierra con confirmar y el juego sigue")
-	await _esperar(0.3)
-	_comprobar(jugador.is_on_floor() and jugador.velocity.y <= 0.01, "tutorial_inicio: cerrar con Espacio no hace saltar")
+	# 8. Ya no hay pergamino (tarea mejora-tutorial): ni el rollo ni su «Leer».
+	var leer := false
+	for n: Node in nivel.find_children("*", "Interactuable", true, false):
+		if (n as Interactuable).texto_clave == &"tut_leer":
+			leer = true
+	_comprobar(nivel.find_child("Pergamino", true, false) == null and not leer,
+			"tutorial_inicio: no hay pergamino que leer")
 	_terminar()
 
 

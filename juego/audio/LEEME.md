@@ -18,6 +18,7 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `esqueleto_muere` | un esqueleto se desmorona | bones collapse, skeleton fall, rattle, debris bones |
 | `esqueleto_dispara` | el arquero suelta la flecha | bow release, bow shot, string twang |
 | `fuego_lanzar` | sale la bola de fuego del bastón (extra) | fireball cast, fire whoosh, magic fire |
+| `fuego_devuelto` | el escudo devuelve la bola de fuego de un mago con tiempo perfecto | fire whoosh, shield deflect, magic reflect |
 | `fuego_explota` | la bola de fuego explota (extra) | fire explosion small, fire burst, fireball impact |
 | `fuego_fallo` | atacar con el bastón sin maná (extra) | fizzle, sizzle, steam short |
 | `aldeano_reverencia` | un aldeano saluda al caballero con coraza: «hum» grave | male hum, low murmur, mm-hmm |
@@ -41,6 +42,7 @@ también (se le activa el bucle al cargarlo).
 | `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
 | `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
 | `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |
+| `parry_fallido` | la ventana de parry se agota sin golpe (atacó con la guardia alzada demasiado pronto) | shield tap, dull wood knock, muted |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

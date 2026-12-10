@@ -354,7 +354,7 @@ demo no se toca.
 | Parámetro | Valor | Dónde |
 |---|---|---|
 | Radio de interacción | `Medidas.radio(3)` = 1,75 m | `Interactuable` |
-| Ventanas de parry y defensa perfecta | las actuales (0,3 s y 0,2 s; enfriamiento 0,5 s) | `Jugador` (sin cambios) |
+| Ventanas de parry y defensa perfecta | las actuales (0,3 s y 0,2 s; enfriamiento 0,75 s desde la tarea `revisa-parry`) | `Jugador` (sin cambios) |
 | Recuperación tras un tajo del esqueleto | 0,5 s (la de la demo; la brecha de 0,8 s se descartó) | `Esqueleto.t_recuperacion` |
 | Aturdimiento tras la defensa perfecta | el actual (2 s) | sin cambios |
 | *Hitstop* | el actual (`Efectos.parada`) | sin cambios |
@@ -576,6 +576,10 @@ demo no se toca.
 
 ## Historial
 
+- 2026-12-10 — Tarea `mejora-tutorial` (`juego/tasks/mejora-tutorial/SPEC.md`): se quita el pergamino de ⑦, así que **CA10** deja de
+  aplicarse y **CA13** queda sustituido (el aviso «{atacar} Atacar» sale en cuanto el esqueleto de ⑧ está de pie y se va
+  al primer ataque, sin la espera de 6 s); `PostePergamino` y `FarolPergamino` pasan a `PosteSendero` y `FarolSendero`.
+  Además, el acabado del decorado (madera, tiendas, armas rotas, suelo, árboles, puente y ruinas).
 - 2026-12-09 — F6b implementada y tarea **implementada**: decorado low-poly por código (`DecoradoTutorial`: tiendas
   rasgadas, troncos, armero roto, estandarte con la estrella, hoguera, carro, cajas, faroles, antorcha, brasero, huesos,
   arbustos, árbol hueco, pilares y arco); las cajas de *greybox* quedan solo como colisión. Cuerpos (`CuerpoCaido`):

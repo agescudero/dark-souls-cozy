@@ -67,7 +67,10 @@ static func sacudir(arbol: SceneTree, intensidad: float) -> void:
 ## Destello de color sobre todas las mallas de un modelo (se superpone y se apaga en ~0,15 s).
 static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
 	var mat := _material(color)  # propio: su transparencia se anima
-	var mallas := modelo.find_children("*", "MeshInstance3D", true, false)
+	# Solo las que se ven: el caballero lleva piezas ocultas (las armas de la espalda, la otra vestimenta). Con ellas, si
+	# la escena se descargaba en mitad del destello, el renderizado de --headless daba «Parameter "material" is null».
+	var mallas := modelo.find_children("*", "MeshInstance3D", true, false).filter(
+			func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree())
 	for m: Node in mallas:
 		(m as MeshInstance3D).material_overlay = mat
 	var t := modelo.create_tween()

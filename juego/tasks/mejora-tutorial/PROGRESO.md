@@ -1,0 +1,37 @@
+# Progreso — mejora-tutorial
+
+## Pasos
+- [x] 1. Pergamino fuera y aviso de atacar al alzarse — archivos: `tutorial_combate.gd` (aviso al alzarse, sin red de 6 s, sin `inicio`), `tutorial_inicio.gd` (sin pergamino), `nivel_tutorial.gd`, `mapa_tutorial.gd` (sin `PiedraPergamino`; `PostePergamino`→`PosteSendero`, `FarolPergamino`→`FarolSendero`), `decorado_tutorial.gd` (sin piedra plana), `datos/textos.csv` (`tut_atacar_recordatorio`→`tut_atacar`; fuera `tut_leer`, `perg_01*`) — pruebas: `tutorial_combate1` (aviso al alzarse, no antes; se va al primer ataque; no vuelve al regresar), `tutorial_inicio` (no hay pergamino), `prueba_textos`, `prueba_mapa_tutorial`; validadas rompiendo (aviso siempre, nunca, y un nodo Pergamino)
+- [x] 2. Madera con veta y troncos cortados — archivos: `arte/shaders/madera_decorado.gdshader` (nuevo: modo 0 tablas con la veta por color de vértice, modo 1 tronco con corteza y anillos, `quemado`), `decorado_tutorial.gd` (`_pieza` usa madera para MADERA y MADERA_OSCURA con `_con_veta`; `_tronco`; asientos, troncos de la hoguera y árbol hueco con corteza) — pruebas: `tutorial_decorado · _madera` (ninguna madera lisa; asientos y hoguera en modo tronco, la hoguera quemada)
+- [x] 3. Tiendas (7) — archivos: `mapa_tutorial.gd` (Tienda4–7; Tienda1 y Tienda3 corridas 10–15 cm; `TIENDAS_EN_PIE`), `decorado_tutorial.gd` (`tienda_en_pie`: cumbrera, punta abierta con hueco oscuro, palos, vientos y estacas; `CUERDA`) — pruebas: `prueba_mapa_tutorial · tiendas` (7; ≥ 1 m de todo con rectángulos girados; centro a ≤ 0,6 m fuera del borde; ≥ 1,5 m del rastro), `tutorial_decorado` (2 en pie); `tutorial_recorrido` en verde; validadas rompiendo
+- [x] 4. Armas rotas (Blender) — archivos: `arte/escenario/armas_rotas/armas_rotas_v1.py` (funde lo que cuelga de mano_R / mano_L del caballero v3 y lo parte con `bisect_plane` + `holes_fill`; 5 fragmentos tumbados, 596 triángulos), `.glb` en `arte/exportados/armas_rotas/` y `juego/arte/armas_rotas/` (con `importar_personaje.gd`), vistas en `arte/previews/armas_rotas/`; `DecoradoTutorial.armas_rotas` (empuñadura + medio escudo siempre, 1–2 trozos de hoja y a veces el pico del escudo; materiales `CuerpoCaido.apagado`) — pruebas: `tutorial_decorado · _fragmentos`, `tutorial_inicio` (el juego de ② entero, sin fragmentos y con brillo); validadas rompiendo
+- [x] 5. Suelo y surcos — archivos: `arte/shaders/suelo_tutorial.gdshader` (grano de 2–5 cm en color y luz, piedrecitas pintadas en celdas de 9 cm, tonos pardo/ocre/gris, hojarasca rojiza, zonas húmedas, normal torcida en el mundo, rodadas del sendero y surcos), `arte/shaders/esparcido.gdshader` y `scripts/escenario/esparcido_tutorial.gd` (nuevos: MultiMesh de piedras, hojas y matas, ~7 500 / 19 400 / 4 900, 122 ms), `nivel_tutorial.gd` (`esparcido`, `_h_en`, `_esparcir`, parámetros `surcos` y `sendero` del suelo), `mapa_tutorial.gd` (`surcos()`) — pruebas: `prueba_mapa_tutorial · surcos`, `tutorial_decorado · _esparcido`; validadas rompiendo (sobre el puente, matas en el centro, surcos sin dibujar, surcos lejos del carro)
+- [x] 6. Árboles — archivos: `arte/shaders/copa.gdshader` (parte 1 copa: matas de ~20 cm que tuercen la luz y cambian el brillo, degradado por altura, cara de abajo en sombra, SPECULAR 0,1 y ROUGHNESS 1, silueta rota desplazando vértices por posición; parte 0 tronco: corteza con surcos verticales), `nivel_tutorial.gd` (`_mat_copa` pasa `parte` y `ruido`) — pruebas: `tutorial_decorado · _arboles`; validada rompiendo (troncos en modo copa). CA8: capturas y Álvaro
+- [x] 7. Puente — archivos: `decorado_tutorial.gd` (`puente`: vigas, ≥ 15 tablones con rendijas, girados, desnivelados y de largo distinto, dos con la punta rota; postes torcidos con nudos; barandilla de cuerda combada, 7 tramos por vano y dos alturas; ataduras cada 3 tablones; herrajes de hierro del carro), `nivel_tutorial.gd` (tabla lisa oculta, sin barandas de madera; la colisión igual) — pruebas: `tutorial_decorado · _puente`; `tutorial_limites`, `tutorial_recorrido` y `tutorial_atmosfera` en verde; validada rompiendo (desnivel de 3 cm, tabla visible). Arreglos de paso: `tutorial_atmosfera` leía `color` del carro (ahora `claro`, por el paso 2); `Sonidos.salir` espera a que se suelten los bucles (fuga intermitente)
+- [x] 8. Ruinas — archivos: `decorado_tutorial.gd` (`pilar`: zócalo, tambores, dintel y caído, cada uno su malla de `escenario.gdshader` tipo 0 con meta «piedra»; `_piedra`), `nivel_tutorial.gd` (`_marcar_piedra`: tope y base en el mundo, cubierta 0), `mapa_tutorial.gd` (`LOSA`, `losa_en`, `dentro_de_losa`, `azar_losa` entero de 32 bits, `estado_losa`, `losa_agrietada`, `en_hueco_de_losa`), `suelo_tutorial.gdshader` (losas con la misma cuenta: 6 % ausentes con tierra y hierba, 8 % hundidas con borde en sombra, 25 % agrietadas, musgo en ~60 % de las juntas que se come algún borde, mugre, paso central gastado, cantos con relieve), `esparcido_tutorial.gd` (matas en los huecos) — pruebas: `prueba_mapa_tutorial · losas`, `tutorial_decorado · _ruinas` y huecos con hierba; validadas rompiendo (cubierta 1, sin hierba en huecos, 20 % ausentes)
+- [x] 9. Verificación final — `pruebas.bat` en verde (163 s); 168 / 180 fps a 1080p; capturas en `arte/previews/tutorial/mejora/`; documentación (`docs/niveles/tutorial_01.md`, `juego/README.md`, `pruebas/LEEME.md`, `CLAUDE.md`, historial de `tutorial-v1`); `tutorial_decorado · _sin_blanco` (CA12); guion temporal de fotos borrado; SPEC `implementada`
+
+## Decisiones técnicas tomadas al implementar
+- **Madera con un sombreador propio** (`madera_decorado.gdshader`) en vez del tipo 2 / tipo 5 de `escenario.gdshader`
+  que decía el SPEC: la veta del tipo 2 va en horizontal del mundo (tablas por altura) y se rompe en piezas tumbadas o
+  inclinadas; el propio lleva la veta por pieza (color de vértice) y deja intacto el sombreador de la demo. CA3 se
+  lee «sombreador de madera».
+- **Tiendas «dentro de lo transitable»**: se pide el centro a ≤ 0,6 m fuera del borde, no dentro, porque las tiendas
+  del borde del campamento se meten a medias en el bosque a propósito (ya lo hacían Tienda1–3).
+- **Armas rotas**: la espada se parte con un plano inclinado por corte (con dos, el pico parecía una daga entera);
+  el medio escudo, con dos planos (con tres se perdía la estrella).
+- **Surcos en el sombreador del suelo** (no `Decal`): 10 tramos como uniform y la distancia a ellos por píxel; llegan
+  por el costado del carro que da al sendero (venía derrapando de lado) y aparecen poco a poco desde lejos.
+- **Rodadas del sendero**: distancia a `SENDERO` en el sombreador, solo en el tramo interior (en los extremos
+  hacían un lazo).
+- **Relieve del suelo** torciendo la normal en el mundo, no con `NORMAL_MAP`: la malla del terreno no trae tangentes.
+- **Esparcido**: zona por la distancia interpolada de la rejilla del terreno; el centro del camino empieza a 0,9 m
+  (no 1,0) para absorber el error de interpolación en las puntas de los caminos. Objetos con colisión: rejilla de
+  celdas de 0,25 m marcadas con holgura de media diagonal.
+
+## Problemas abiertos
+- ~~Fuga intermitente al cerrar (20 AudioStreamWAV de los bucles de ambiente)~~: resuelta, `Sonidos.salir` espera a que
+  el hilo de audio suelte las copias en bucle (0 de 8 tras el cambio; antes 5 de 8).
+
+## Última sesión
+2026-12-10 — implementación terminada; falta que Álvaro valide a ojo CA4, CA6, CA7, CA8, CA11 y CA13 en su PC, y /game-commit mejora-tutorial.

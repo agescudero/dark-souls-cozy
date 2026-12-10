@@ -27,6 +27,7 @@ const EVENTOS := {
 	&"esqueleto_muere": ["Esqueleto que se desmorona (bones collapse, rattle)", -2.0],
 	&"esqueleto_dispara": ["Cuerda de arco que suelta una flecha (bow release, twang)", -5.0],
 	&"fuego_lanzar": ["Bola de fuego que sale del bastón (fireball cast, whoosh fire)", -4.0],
+	&"fuego_devuelto": ["Bola de fuego devuelta con el escudo: golpe de escudo y rugido de fuego que se aleja (fire whoosh, shield deflect)", 0.0],
 	&"fuego_explota": ["Explosión pequeña de fuego (fire burst, small explosion)", -3.0],
 	&"fuego_fallo": ["Hechizo sin maná: chisporroteo que se apaga (fizzle, sizzle)", -8.0],
 	&"aldeano_reverencia": ["Aldeano que saluda con respeto: «hum» grave, boca cerrada (male hum, low murmur)", -4.0],
@@ -50,6 +51,7 @@ const EVENTOS := {
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
 	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
+	&"parry_fallido": ["Parry fallido (toque antes de tiempo): tac seco y apagado del escudo, madera y metal amortiguados (shield tap, dull wood knock, muted)", -8.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
@@ -61,6 +63,9 @@ var _voces: Array[AudioStreamPlayer] = []
 var _siguiente := 0
 var _saliendo := false  ## cerrando el juego: ya no se aceptan sonidos nuevos
 var _bucles: Array[AudioStreamPlayer3D] = []  ## emisores en bucle vivos (para cortarlos al cerrar)
+## Copias en bucle de los sonidos (solo las tiene su emisor y, mientras suena, el servidor de audio). Al cerrar se
+## espera a que se liberen: si se cierra antes de que el hilo de audio suelte la reproducción, Godot avisa de fuga.
+var _copias_bucle: Array[WeakRef] = []
 
 
 func _ready() -> void:
@@ -100,7 +105,8 @@ func callar() -> void:
 ##   2. corta y suelta lo que suena;
 ##   3. descarga la escena con el motor aún entero (si se deja para el apagado, Godot la libera cuando algunos
 ##      de sus servidores ya no están: cierre brusco ocasional);
-##   4. da al hilo de audio unas centésimas y cierra.
+##   4. espera a que el hilo de audio suelte las copias en bucle (unos fotogramas; como mucho 2 s: con una espera
+##      fija, a veces cerraba antes y Godot avisaba de 20 objetos fugados), da unas centésimas más y cierra.
 func salir(codigo := 0) -> void:
 	_saliendo = true
 	var arbol := get_tree()
@@ -114,6 +120,10 @@ func salir(codigo := 0) -> void:
 	await arbol.process_frame
 	await arbol.process_frame
 	print_verbose("salir: dos fotogramas")
+	var limite := Time.get_ticks_msec() + 2000
+	while _copias_bucle.any(func(w: WeakRef) -> bool: return w.get_ref() != null) and Time.get_ticks_msec() < limite:
+		await arbol.process_frame
+	print_verbose("salir: bucles soltados (quedaban %d ms de margen)" % (limite - Time.get_ticks_msec()))
 	await arbol.create_timer(0.15, true, false, true).timeout
 	print_verbose("salir: quit")
 	arbol.quit(codigo)
@@ -163,6 +173,7 @@ func reproducir_bucle(evento: StringName, padre: Node3D, volumen_db := 0.0, dist
 		if not is_instance_valid(_bucles[i]):
 			_bucles.remove_at(i)
 	_bucles.append(e)
+	_copias_bucle.append(weakref(e.stream))
 	return e
 
 
@@ -207,6 +218,7 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"esqueleto_muere": m = _chasquidos(0.7, 22)
 		&"esqueleto_dispara": m = _mezclar(_cuerda(0.25, 140.0), _soplido(0.12, 0.6, 0.25))
 		&"fuego_lanzar": m = _soplido(0.32, 0.12, 0.5)
+		&"fuego_devuelto": m = _mezclar(_metal(0.2, [700.0, 1650.0]), _soplido(0.45, 0.2, 0.6))
 		&"fuego_explota": m = _mezclar(_golpe_sordo(0.45, 60.0), _ruido_corto(0.4, 0.08, 1.0))
 		&"fuego_fallo": m = _ruido_corto(0.25, 0.9, 0.25)
 		# Voces: (duración, tono inicial → final en Hz, formantes inicial → final). Boca cerrada = formantes graves.
@@ -229,6 +241,9 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
 		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))
 		&"sacar_armas": m = _mezclar(_soplido(0.22, 0.5, 0.3), _metal(0.25, [1650.0, 2480.0, 3300.0]))
+		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
+		&"parry_fallido": m = _mezclar(_golpe_sordo(0.08, 230.0), _mezclar(_ruido_corto(0.02, 0.5, 0.3),
+				_metal(0.06, [880.0, 1760.0])))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)

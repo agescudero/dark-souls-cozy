@@ -34,7 +34,7 @@ var _sombreador_piedra: Shader = load("res://arte/shaders/escenario.gdshader")
 var _sombreador_agua: Shader = load("res://arte/shaders/agua.gdshader")
 var _ruido: Texture2D = load("res://arte/texturas/ruido.png")
 
-## Los beats del despertar al pergamino (① ② ③ ⑦).
+## Los beats del despertar a la salida del campamento (① ② ③).
 var inicio: TutorialInicio
 ## Del presagio al desvío (⑥ ⑧ ⑨ ⑩).
 var combate: TutorialCombate
@@ -42,6 +42,7 @@ var combate: TutorialCombate
 var ruinas: SecuenciaRuinas
 var atmosfera: AtmosferaTutorial
 var copas := PackedVector2Array()  ## dónde hay un árbol con copa (para las pruebas: el MultiMesh no se lee sin ventana)
+var esparcido := {}  ## piedras, hojas y matas: dónde quedó cada pieza, por tipo (EsparcidoTutorial.posiciones)
 var _rng := RandomNumberGenerator.new()
 var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
@@ -70,13 +71,13 @@ func _ready() -> void:
 	_bosque()
 	_rocas()
 	_objetos()
+	_esparcir()
 	_marcadores()
 	inicio = TutorialInicio.new()
 	inicio.name = "TutorialInicio"
 	add_child(inicio)
 	combate = TutorialCombate.new()
 	combate.name = "TutorialCombate"
-	combate.inicio = inicio
 	add_child(combate)
 	ruinas = SecuenciaRuinas.new()
 	ruinas.name = "SecuenciaRuinas"
@@ -166,6 +167,36 @@ func _s_en(p: Vector2) -> float:
 	return lerpf(a, b, f.y)
 
 
+## Piedra del escenario ya colocada (tarea mejora-tutorial): el sombreador quiere el borde de arriba y la base de cada
+## pieza en alturas del mundo, que solo se saben aquí. Cada pieza de piedra trae la meta «piedra» (su semilla).
+func _marcar_piedra(raiz: Node, nombre: String) -> void:
+	for n: Node in raiz.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.has_meta(&"piedra"):
+			var caja := mi.global_transform * mi.mesh.get_aabb()
+			Geometria.marcar(mi, caja.end.y, caja.position.y, 0.0, nombre + String(mi.name))
+
+
+## Altura del suelo dibujado en cualquier punto, interpolada de la rejilla (la misma que se ve).
+func _h_en(p: Vector2) -> float:
+	var q := (p - _origen) / CELDA
+	var i := clampi(floori(q.x), 0, _nx - 1)
+	var j := clampi(floori(q.y), 0, _nz - 1)
+	var f := q - Vector2(i, j)
+	var a := lerpf(_h[j * (_nx + 1) + i], _h[j * (_nx + 1) + i + 1], f.x)
+	var b := lerpf(_h[(j + 1) * (_nx + 1) + i], _h[(j + 1) * (_nx + 1) + i + 1], f.x)
+	return lerpf(a, b, f.y)
+
+
+## Piedrecitas, hojas y matas por el suelo (tarea mejora-tutorial).
+func _esparcir() -> void:
+	var t0 := Time.get_ticks_msec()
+	var e := EsparcidoTutorial.new(_s_en, _h_en)
+	add_child(e)
+	esparcido = e.posiciones
+	print_verbose("NivelTutorial: esparcido en %d ms (%s)" % [Time.get_ticks_msec() - t0, esparcido.values().map(func(v: PackedVector2Array) -> int: return v.size())])
+
+
 # --- Terreno --------------------------------------------------------------------------------------
 
 func _terreno() -> void:
@@ -213,6 +244,15 @@ func _terreno() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = _sombreador_suelo
 	mat.set_shader_parameter(&"ruido", _ruido)
+	# Surcos de derrape ante el carro y rodadas del sendero (tarea mejora-tutorial): tramos para el sombreador.
+	var segs := PackedVector4Array()
+	for s: PackedVector2Array in MapaTutorial.surcos():
+		for i in s.size() - 1:
+			segs.append(Vector4(s[i].x, s[i].y, s[i + 1].x, s[i + 1].y))
+	mat.set_shader_parameter(&"surcos", segs)
+	mat.set_shader_parameter(&"n_surcos", segs.size())
+	mat.set_shader_parameter(&"sendero", MapaTutorial.SENDERO)
+	mat.set_shader_parameter(&"n_sendero", MapaTutorial.SENDERO.size())
 	var mi := MeshInstance3D.new()
 	mi.name = "Terreno"
 	mi.mesh = malla
@@ -313,12 +353,10 @@ func _puente() -> void:
 	# de las orillas (que está justo a la altura del tablero). A ras, el cilindro del caballero rozaba la arista como
 	# si fuera una pared y se quedaba resbalando al bajar del puente (según dónde pisara, al milímetro).
 	(nodo.get_node(^"TableroColision") as Node3D).position.y -= 0.01
-	for lado: float in [-1.0, 1.0]:
-		_caja_con_colision(nodo, "Baranda", Vector3(tam.x, 0.12, 0.12), Vector3(0, 0.6, lado * (tam.y * 0.5 - 0.06)),
-				madera, false)
-		for x: float in [-tam.x * 0.5 + 0.1, 0.0, tam.x * 0.5 - 0.1]:
-			_caja_con_colision(nodo, "Poste", Vector3(0.14, 0.7, 0.14), Vector3(x, 0.3, lado * (tam.y * 0.5 - 0.06)),
-					madera, false)
+	# Lo que se ve (tarea mejora-tutorial): tablones sobre vigas, postes y barandilla de cuerda. La tabla lisa queda
+	# oculta (solo su colisión cuenta); la barandilla nunca tuvo colisión (los límites son muros invisibles).
+	(nodo.get_node(^"Tablero") as Node3D).visible = false
+	nodo.add_child(DecoradoTutorial.puente(Vector3(tam.x, 0.3, tam.y)))
 
 
 func _agua() -> void:
@@ -541,6 +579,8 @@ func _mat_copa(color: Color, aclara: float) -> ShaderMaterial:
 	m.shader = _sombreador_copa
 	m.set_shader_parameter(&"color", color)
 	m.set_shader_parameter(&"variacion", 0.18 * aclara)
+	m.set_shader_parameter(&"parte", 0 if aclara == 0.0 else 1)  # aclara 0: el tronco
+	m.set_shader_parameter(&"ruido", _ruido)
 	return m
 
 
@@ -602,6 +642,7 @@ func _objetos() -> void:
 		if visto:
 			(pie.get_node(^"Caja") as Node3D).visible = false
 			pie.add_child(visto)
+			_marcar_piedra(visto, String(o[0]))
 	# Árbol hueco del desvío (⑩): un tronco enorme.
 	var hueco := Node3D.new()
 	hueco.name = "ArbolHueco"
