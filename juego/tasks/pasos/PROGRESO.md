@@ -33,7 +33,7 @@
   fallo intermitente.
 
 ## Problemas abiertos
-- Falta que Álvaro valide CA7 jugando (a oído).
+- (CA7 validado por Álvaro jugando el 2026-12-10.)
 - Ajeno a esta tarea: tras fusionar `main` (con `mejora-esqueletos`), el guion `memoria` falla de vez en cuando con
   `ERROR: Parameter "material" is null` (`material_get_instance_shader_parameters`, renderizado ficticio). Se reproduce
   igual con `origin/main` solo: 4 de 16 tiradas (con esta tarea, 1 de 16). Sospecha: los destellos con

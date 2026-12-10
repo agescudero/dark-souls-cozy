@@ -245,8 +245,9 @@ difieren de la tabla (p. ej., el contacto visual cae un fotograma después), se 
   *Evidencia:* guion `pasos`, en la zona de inicio: salto en llano (1 aterrizaje), caída de 1,2 m (suena), caída de
   0,4 m ≈ 0,14 s (no suena), caer al vacío y reaparecer (no suena) y ninguna pisada en los 0,15 s siguientes.
   El salto al foso y desde un pilar se sustituyen por un salto en llano y por una caída colocada (misma lógica).
-- [ ] **CA7** — A oído, los pasos caen con los pies al andar, correr y esprintar, con guardia y con fijado, y
+- [x] **CA7** — A oído, los pasos caen con los pies al andar, correr y esprintar, con guardia y con fijado, y
   callan mientras se cura; el aterrizaje da peso sin molestar. · *Cómo se comprueba:* lo valida Álvaro jugando.
+  *Evidencia:* validado por Álvaro jugando (2026-12-10).
 - [x] **CA8** — `pruebas.bat` en verde, sin `ERROR` ni fugas. · *Cómo se comprueba:* batería.
   *Evidencia:* «TODO BIEN: 0 fallos», 33 guiones más las unitarias, el 2026-12-10. Hubo 2 ⚠ por el cierre brusco
   conocido del motor sin ventana (ver `juego/pruebas/LEEME.md`); se repitieron y pasaron.
@@ -300,3 +301,4 @@ difieren de la tabla (p. ej., el contacto visual cae un fotograma después), se 
   aterrizaje, solo el caballero).
 - 2026-12-10 — aprobada por Álvaro.
 - 2026-12-10 — implementada (CA1–CA6 y CA8 con pruebas; falta que Álvaro valide CA7 jugando).
+- 2026-12-10 — CA7 validado por Álvaro jugando: todos los criterios cumplidos.
