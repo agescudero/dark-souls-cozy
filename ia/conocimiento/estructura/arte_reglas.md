@@ -1,0 +1,51 @@
+# Reglas de arte: arte como código, convenciones, control de calidad y lecciones
+
+> **Lectura obligatoria antes de modelar, animar o regenerar un `.glb`.** **Palabras clave:** holguras, choques,
+> yelmo, escudo, espada, suelo, 24 fps, muelles, ANIMS, triángulos, versión, cápsula.
+
+## Arte como código
+1. **La fuente de verdad son los scripts de Python**, no los `.glb`. Nunca edites un `.glb` a mano ni en la interfaz
+   de Blender: cambia el script y regenera. Los comandos están en [arte](arte.md).
+2. Personaje nuevo: crea `arte/personajes/<nombre>/` y reutiliza `arte/kit/kit.py`. Si una pieza sirve para más de un
+   personaje, va al kit. Cada personaje de tela declara sus muelles en `MUELLES` y sus medidas en `medidas()`
+   (`animaciones_v3.py`).
+3. Versiona: si un cambio es grande, crea `_v4` (o la versión que toque) y deja la anterior hasta que Álvaro la apruebe.
+4. Un `.glb` nuevo de personaje debe importarse con `juego/arte/importar_personaje.gd` (en su `.import`).
+5. Cuando una refactorización no debe cambiar un modelo, compruébalo con `arte/kit/huella.py`.
+
+## Convenciones técnicas
+- Escala 1 unidad = 1 m. Caballero ≈ 0,95 m sin penacho. Origen en los pies.
+- En Blender: frente del personaje = −Y, su derecha = −X, arriba = +Z (el glTF lo convierte a +Y arriba).
+- Cuerpo: **muñeco articulado** de piezas rígidas colgadas de pivotes vacíos (`Caballero` raíz, `torso`, `cabeza`,
+  `pierna_R/L`, `hombro_R/L`, `mano_R/L`, `capa`). Sin rodillas ni codos aún.
+- Capa y penacho: mallas con esqueleto (`rig_capa`, `rig_penacho`), pesos calculados por código. Su movimiento
+  **no se anima a mano**: se simula con muelles y se hornea en cada clip.
+- Animaciones a 24 fps y **en el sitio**: el motor desplaza al personaje.
+- Poses por dirección: brazos, hoja y escudo se colocan con vectores (`br`, `esp`, `esc` en `animaciones_v3.py`), en
+  marco del personaje o del mundo.
+- Estilo y paleta: `docs/biblia_arte.md` (low-poly suavizado: lo hace `kit.py`). Presupuesto: protagonista < 6.000 triángulos.
+- Caras: tapadas salvo que haga falta enseñarlas, y entonces el **rostro estándar** (`kit.rostro`; `docs/biblia_arte.md`, «Rostros»).
+
+## Control de calidad (obligatorio antes de enseñar animaciones)
+- Ejecuta `comprobar_choques.py` sobre los clips tocados: **todas las holguras deben ser ≥ 0**. Mide escudo–yelmo y
+  hoja–cabeza/coraza; con el hechicero, bastón/mangas–rostro/sombrero, bastón–suelo y sombrero–suelo; en personajes sin
+  armas (aldeanos, esqueleto mago), manos frente a las mallas reales de cabeza y tronco. Las mallas con esqueleto (ala,
+  capa) se miden ya deformadas. No cubre aún otros pares.
+- Revisa fotogramas clave renderizados, no solo el GIF a tamaño pequeño.
+- Enseña a Álvaro el resultado visual (render, hoja de vistas o GIF) antes de darlo por bueno.
+
+## Lecciones aprendidas (no repetir)
+- La cabeza es enorme (≈ 50 % de la altura): **nada de preparaciones por encima del hombro ni molinetes por detrás**;
+  los brazos levantados rectos acaban dentro del yelmo. Los tajos van a la altura del pecho y por delante.
+- **El escudo nunca va hacia la cara.** La defensa es lateral (cuerpo ladeado, escudo en el flanco).
+- Durante los ataques, el escudo se abre al costado y paralelo al cuerpo.
+- Revisar solo a ojo dejó pasar cruces de escudo y espada con la cabeza: mide siempre.
+- La espada mide casi lo que el caballero: vigila que la punta no atraviese el suelo (al correr, saltar, golpear).
+- El caballero ya tiene cruces ocultos (pomo ~2 cm en la coraza, hombreras 3,5–5,7 cm en la gola y el cráneo, cuerpo
+  ~7 cm bajo el suelo en `caer_bocabajo`). Al añadir piezas sobre su muñeco, mide lo que **añaden** (exceso sobre el
+  cruce que ya existía), no «≥ 0» a secas: ver `docs/capitan.md`, «Holguras».
+- **El orden de `ANIMS` importa.** La pose en que queda la escena tras el último clip horneado es el reposo del `.glb`,
+  y Godot rellena con él las pistas que un clip no anima (la mano derecha en `lanzar`). Añadir clips al final sacaba la
+  bola de fuego del suelo: los clips nuevos van **antes** de `rodar`, `recibir_dano` y `caer_bocabajo`.
+- Con piernas rígidas, interpolar de pie a de rodillas mete los pies bajo el suelo: claves cada 3–4 fotogramas, todas
+  pegadas al suelo (`arrodillarse`, `incorporarse`).

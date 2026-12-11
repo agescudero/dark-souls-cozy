@@ -1,0 +1,92 @@
+# Estructura: escenario — niveles (`juego/scripts/escenario/`, parte de niveles)
+
+> Construcción por código de los niveles (demo y tutorial), sus datos, decorado, atmósfera, cámara y las secuencias
+> del tutorial. **Palabras clave:** nivel, zona, pasillo, poblada, suelo, mapa, terreno, decorado, atmósfera, niebla,
+> luz, cámara, zoom, toma, cinemática, beat, geometría, malla por código.
+
+Los objetos sueltos (rompibles, monedas, memorial…) están en [escenario_objetos](escenario_objetos.md).
+Contrato del nivel activo, usado por personajes y componentes: grupo `mapa` → `zona_en(p)` y `suelo_en(p)`;
+grupo `nivel` → `zona_poblada_en(p)`. Lo cumplen `Nivel` y `NivelTutorial`.
+
+## Demo
+
+### `nivel.gd` — `Nivel` (Node3D, @tool; 486 l.; en `escenas/demo.tscn`)
+Escenario de la demo construido desde listas de datos (se ve en el editor). La cabecera del archivo describe las zonas
+con sus coordenadas: INICIO, RUINAS (foso y pilares), ALDEA, ARENA, CRIPTA (anexo de sigilo) y TRONO (anexo de
+inicio). Los pasillos no son de ninguna zona: nadie sigue al caballero por ellos.
+- **Entrada:** `zona_en(p)`, `es_poblada(zona)`, `suelo_en(p)`, `zona_poblada_en(p)`; constante `ZONAS`;
+  «# --- Memorial» (`_caido_de_inicio()`, `_al_reaparecer()`); construcción: `_bloque()`, `_casa()`, `_pozo()`,
+  `_sala_trono()`.
+- **Pruebas:** guiones `zonas`, `recorrido`, `foso`, `trono`, `aldea`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+
+### `decorado.gd` — `Decorado` (Node3D, @tool)
+Agua alrededor de las ruinas, islotes con árboles, hierba que se mece, flores y piedras; semilla fija. No puede nombrar
+a `Nivel` (fuga por referencia cruzada): lo común va a `Geometria`.
+- **Entrada:** `construir(piedra, ruido, zonas)`. **Pruebas:** unitaria `prueba_escenario`.
+- **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `geometria.gd` — `Geometria` (Object; funciones estáticas puras)
+Mallas por código compartidas: caja biselada, roca, mata, flor; marcas para el sombreador del escenario.
+- **Entrada:** `marcar()`, `caja_biselada()`, `roca()`, `mata()`, `flor()`, `con_grano()`. **Pruebas:** unitaria `prueba_escenario`.
+
+### `camara_iso.gd` — `CamaraIso` (Camera3D)
+Cámara isométrica ortográfica (45° en Y, ~35° hacia abajo) que sigue al jugador; zoom en tres encuadres; tomas y
+enfoques para cinemáticas; sacudida.
+- **Entrada:** `acercar()`, `alejar()`, `encuadre(n)`, `ajustar_zoom()`, `toma_desde()`, `cortar_toma()`, `en_toma()`,
+  `enfocar(punto, duracion)`, `volver_al_jugador()`, `saltar_a_objetivo()`, `sacudir()`, `aterrizaje()`.
+- **Pruebas:** guion `zoom`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
+
+## Tutorial «El campamento caído» (escena `escenas/tutorial.tscn`)
+
+### `mapa_tutorial.gd` — `MapaTutorial` (RefCounted; datos y reglas puras)
+Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y objetos, en las coordenadas del mapa de
+Álvaro (X = este, Z = sur). La pieza central es `transitable(p)`, una distancia con signo.
+- **Entrada:** `suelo_en()`, `zona_en()`, `objeto(nombre)`, `sentado()`, `vistas()`, `copa_tapa_vista()`,
+  `en_arboleda_muerta()`, `transitable()`, `en_puente()`, `altura()`, `altura_pisable()`, `surcos()`, losas
+  (`losa_en()`, `azar_losa()`, `estado_losa()`, `en_hueco_de_losa()`; misma cuenta que `suelo_tutorial.gdshader`).
+- **Constantes de datos:** `OBJETOS`, `SENTADOS`, `VISTAS`, zonas y beats.
+- **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
+
+### `nivel_tutorial.gd` — `NivelTutorial` (Node3D; 759 l.)
+Construye el tutorial desde `MapaTutorial`: terreno en rejilla de 0,5 m, límites invisibles, puente, bosque, rocas,
+objetos y un `Marker3D` por beat. Crea `TutorialInicio`, `TutorialCombate`, `SecuenciaRuinas`, `AtmosferaTutorial`.
+- **Entrada:** `zona_en()`, `suelo_en()`, `zona_poblada_en()` (siempre false).
+- **Secciones:** «Muerte y reaparición», «Rejilla», «Terreno», «Límites invisibles», «Puente y agua», «Bosque»,
+  «Rocas, objetos y marcadores», «Utilidades».
+- **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+
+### `tutorial_inicio.gd` — `TutorialInicio` (Node3D)
+Beats ① despertar, ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()`, `direccion_salida()`.
+**Pruebas:** guion `tutorial_inicio`.
+
+### `tutorial_combate.gd` — `TutorialCombate` (Node3D)
+Beats ⑥ presagio, ⑧ umbral (el esqueleto se alza), ⑨ combate 1 y ⑩ llamita de esperanza. **Entrada:** `en(p)`,
+`soltar_llamita()`. **Pruebas:** guion `tutorial_combate1`.
+
+### `secuencia_ruinas.gd` — `SecuenciaRuinas` (Node3D)
+Beats ⑪ pelea en bucle, ⑫ ⑬ cinemática del aliado (parry con cámara lenta y su caída), ⑭ B, ⑭b memorial sobre el
+aliado y ⑮ fin («Continuará…» y carga de la demo).
+- **Señales:** `cinematica_terminada`, `b_murio`, `memorial_listo`, `salida_cerrada`.
+- **Pruebas:** guiones `tutorial_ruinas`, `tutorial_memorial`.
+
+### `emisor_choques.gd` — `EmisorChoques` (Node3D)
+Choques metálicos de la pelea de ⑪ que guían hacia las ruinas; avisa antes de cada choque para sincronizar el golpe.
+- **Entrada:** `audible_desde()`, `pausar()`, `apagar()`. **Señales:** `va_a_chocar`, `choque`.
+
+### `atmosfera_tutorial.gd` — `AtmosferaTutorial` (Node3D; 435 l.)
+Noche: haces de luna, luces cálidas con parpadeo, partículas, niebla del arroyo y ambientes en bucle.
+- **Entrada:** `callar_ambiente()`. **Secciones:** «Luz», «Partículas y niebla», «Sonido».
+- **Pruebas:** guiones `tutorial_atmosfera`, `tutorial_rendimiento`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `decorado_tutorial.gd` — `DecoradoTutorial` (RefCounted; funciones estáticas; 703 l.)
+Mallas low-poly por código de cada objeto de `MapaTutorial.OBJETOS` (la colisión la pone `NivelTutorial`).
+- **Entrada:** `pieza(nombre, tam)`; **Secciones:** «Campamento» (`hoguera()`, `tienda()`, `puente()`…),
+  «Sendero» (`carro()`, `caja()`, faroles), «Claro y hondonada» (`huesos()`, `arbol_hueco()`…), «Ruinas» (`pilar()`,
+  `brasero()`), «Armas rotas» (`armas_rotas()`).
+- **Pruebas:** guion `tutorial_decorado`.
+
+### `esparcido_tutorial.gd` — `EsparcidoTutorial` (Node3D)
+Piedrecitas, hojas y matas esparcidas con `MultiMeshInstance3D`, según la distancia a lo transitable; semilla fija.
+
+### `luz_parpadeo.gd` — `LuzParpadeo` (OmniLight3D)
+Luz cálida de fuego que oscila con ruido; sin sombras salvo la hoguera.

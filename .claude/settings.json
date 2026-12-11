@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./herramientas/**)",
+      "Read(./juego/.godot/**)",
+      "Read(./arte/personajes/caballero/historico/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/lectura.ps1\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+# Estructura: núcleo (`juego/scripts/nucleo/`)
+
+> Autoloads (servicios que Godot crea al arrancar y no borra al cambiar de escena) y utilidades comunes.
+> **Palabras clave:** autoload, capas, colisión, medidas, radio, efectos, parada, escala de tiempo, recursos, caché,
+> sonidos, controles, botones, estado de la partida, arranque, piloto.
+
+Autoloads, en este orden (`project.godot`, sección `[autoload]`): `Controles`, `Sonidos`, `Recursos`, `Arranque`,
+`IconosEntrada`, `EstadoJuego`.
+
+## Archivos
+
+### `controles.gd` — autoload `Controles` (Node)
+Registra por código el mapa de entrada (teclado y mando) y lee el movimiento. La cabecera del archivo es la tabla de
+botones de referencia (ver [interfaz_y_controles](../mecanicas/interfaz_y_controles.md)).
+- **Entrada:** `movimiento()`, `derecho_vertical()`; construcción del mapa a partir de «# --- Construcción del mapa».
+- **Pruebas:** unitaria `prueba_controles`.
+
+### `sonidos.gd` — autoload `Sonidos` (Node; 477 l.)
+Sonidos por evento: usa los archivos de `juego/audio/<evento>/` si hay y, si no, un provisional sintetizado.
+- **Entrada:** `reproducir(evento, pos, volumen_db)`, `reproducir_bucle(evento, padre, …)`, `callar()`,
+  `salir(codigo)` (cierre ordenado: espera a soltar los bucles), `archivos_reales(evento)`.
+- **Señales:** `reproducido(evento)` — cada sonido que suena (lo escuchan las pruebas).
+- **Secciones:** a partir de «# --- Provisionales sintetizados», una función por sonido provisional.
+- **Mecánicas:** [sonido](../mecanicas/sonido.md).
+
+### `recursos.gd` — autoload `Recursos` (Node)
+Caché de mallas, materiales y formas repetidas. Existe para no tener estado en `static var` (ver CLAUDE.md, «Memoria»).
+- **Entrada:** `obtener(clave, crear: Callable)`, `cuantos()`.
+- **Pruebas:** guion `memoria`.
+
+### `arranque.gd` — autoload `Arranque` (Node)
+Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
+añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
+- **Entrada:** `escena_inicial(args)`.
+- **Lo usan:** la batería de pruebas ([pruebas](pruebas.md)).
+
+### `iconos_entrada.gd` — autoload `IconosEntrada` (Node)
+Convierte las marcas de botón de los textos (`{atacar}`, `{bloquear}`…) en iconos BBCode. Hoy fuerza la familia XBOX.
+- **Entrada:** `formatear(texto)`, `formatear_para(texto, familia)`, `ruta_icono(nombre, familia)`.
+- **Señales:** `familia_cambiada(familia)`.
+- **Pruebas:** unitaria `prueba_iconos`.
+
+### `estado_juego.gd` — autoload `EstadoJuego` (Node)
+Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro, checkpoint de cada escena,
+indicadores de lo ya visto y memoriales formados. `reiniciar_partida()` lo pone todo a cero.
+- **Entrada:** `sumar_esperanza()`, `gastar_esperanza()`, `sumar_oro()`, `gastar_oro()`, `guardar_checkpoint()`,
+  `checkpoint_en()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.
+- **Señales:** `esperanza_cambiada(total)`, `oro_cambiado(total, cambio)`.
+- **Pruebas:** unitaria `prueba_estado_juego`.
+- **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md), [objetos_y_oro](../mecanicas/objetos_y_oro.md),
+  [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md), [memorial](../mecanicas/memorial.md).
+
+### `capas.gd` — `Capas` (constantes)
+Capas de colisión con nombre: `ESCENARIO` (1), `JUGADOR` (2), `DESTRUCTIBLES` (4), `ESCOMBROS` (8), `ENEMIGOS` (16),
+`NEUTRALES` (32); combinadas, `GOLPEABLES` y `SUELO`. Los mismos nombres están en `project.godot`. Nunca números sueltos.
+
+### `medidas.gd` — `Medidas` (constantes y función estática)
+Radios en «personajes»: `Medidas.radio(n)` = 0,25 + 0,5·n m.
+
+### `efectos.gd` — `Efectos` (Object; funciones estáticas)
+Efectos compartidos. **Único sitio que toca la escala de tiempo.** Todo lo que crea se borra solo.
+- **Entrada:** `parada()` (congelación de impacto), `poner_escala()`, `camara_lenta()`, `sacudir()`, `destello()`,
+  `brillo()`, `estrellas()`, `luz_esperanza()`, `chispas()`, `polvo()`, `humo()`, `onda()`, `halo_critico()`,
+  `etiqueta()`.
+- **Pruebas:** guiones `memoria` y `recarga_efectos`.

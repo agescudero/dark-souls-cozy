@@ -1,0 +1,39 @@
+# Objetos y oro — mecánica
+
+> Objetos rompibles, monedas de oro, interactuables y el contador de oro. **Palabras clave:** vasija, caja, romper,
+> trozos, oro, moneda, recoger, pisar, contador de oro, interactuar, Y, E, aviso flotante, brillo.
+
+## Qué hace (para el jugador)
+- **Vasijas y cajas:** se rompen a golpes (la vasija de uno, la caja de dos; un golpe fuerte o la bola de fuego,
+  de una vez) y salen trozos con física que se encogen.
+- **Oro:** algunas cajas sueltan monedas (en el tutorial, 4 cajas del campamento con 2 cada una; en la demo, ninguna).
+  Las monedas saltan, rebotan y quedan tumbadas con un destello; se recogen **pisándolas** (sin imán) y no caducan.
+  El oro se conserva al morir y al pasar a la demo; `gastar_oro()` está listo para comerciantes futuros.
+- **Contador de oro** (abajo a la derecha): sale 3 s al cambiar, en zonas pobladas si hay oro, con el menú de equipo
+  y cuando alguien lo pide (comerciantes).
+- **Interactuables:** cerca y delante, sale su aviso flotante; Y / E lo activa (recoger, leer, el memorial). Si hay
+  algo delante, Y interactúa en vez de curar. «Lo que brilla se puede usar.»
+
+## Reglas y números
+| Regla | Valor | Dónde |
+|---|---|---|
+| Golpes para romper | vasija 1, caja 2; fuerza ≥ 1,5 cuenta doble | `Destructible`, `Golpe.ROMPE_DE_UNA` |
+| Monedas por caja | campo `oro` (0 en la demo) | `Destructible.oro` |
+| Recoger moneda | 0,5 m en horizontal, 0,8 m en vertical; no en los primeros 0,4 s | `MonedaOro.radio_recoger`, `alto_recoger`, `t_sin_recoger` |
+| Contador visible tras un cambio | 3 s | `ContadorOro.T_VISIBLE` |
+
+## Cómo está hecho
+- `Destructible` (contrato golpeable; `MonedaOro.soltar()` al romperse), `MonedaOro`, `EstadoJuego.sumar_oro()` (señal
+  `oro_cambiado`), `ContadorOro.debe_verse()` / `pedir_visible()`.
+- `Interactuable` (señal `interactuado`; el nivel decide qué pasa) y el componente `Interaccion` del jugador elige el
+  más cercano delante; `BrilloUsable` marca lo usable.
+- Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [interfaz](../estructura/interfaz.md), [jugador](../estructura/jugador.md), [nucleo](../estructura/nucleo.md).
+
+## Pruebas
+- Guiones `recorrido` (vasijas), `tutorial_oro`, `tutorial_inicio` (recoger las armas), `memoria`.
+
+## Relacionadas
+- [combate_ataque](combate_ataque.md), [curacion_y_esperanza](curacion_y_esperanza.md) (llamitas), [memorial](memorial.md).
+
+## Historia
+- Tarea `mas-mejoras-tutorial`: oro, monedas y contador.

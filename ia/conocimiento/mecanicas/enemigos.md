@@ -1,0 +1,57 @@
+# Enemigos — mecánica
+
+> Los esqueletos: de espada (con y sin escudo), arquero y mago. Cómo persiguen, acechan, atacan, mueren y vuelven.
+> **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
+> correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe.
+
+## Qué hace (para el jugador)
+- **Esqueleto de espada:** lejos, persigue con el escudo bajado (más lento que el caballero corriendo); cerca, **acecha**
+  con el escudo alzado rodeándole y espera una brecha: acaba de parar un golpe, el caballero se recupera de un ataque o
+  una voltereta, le da la espalda o se le acaba la paciencia. Solo ataca uno a la vez. Gira despacio en guardia: rodar
+  a su espalda funciona. No salta (se para en los bordes). Con escudo, hace parry al empezar a atacar ([defensa](defensa.md)).
+- **Sin escudo:** igual, pero nunca se cubre; tras atacar queda quieto un momento (la ventana para castigarle).
+- **Arquero:** no se mueve; dispara con aviso si el caballero entra en su mitad del escenario ([proyectiles](proyectiles.md)).
+- **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
+- **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
+- **Vida y muerte:** 3 golpes (el mago, 2). Al morir caen bocabajo, se desmoronan y quedan bajo tierra; **no se rearman
+  solos**: vuelven al descansar en un memorial o al morir el caballero (salvo jefes y los marcados para no reiniciarse).
+- Empiezan **desprevenidos** en la demo ([sigilo](sigilo.md)). En el tutorial pueden estar **dormidos** (enterrados
+  hasta alzarse) o bajo **guion**.
+- Ojos que brillan más al preparar un ataque; marcador de vida.
+
+## Reglas y números
+| Regla | Valor | Dónde |
+|---|---|---|
+| Vida | 3 (mago 2) | `Enemigo.vida_maxima` |
+| Vista para perseguir / correa desde su puesto | 7 m / 10 m | `Esqueleto.vista`, `correa` |
+| Velocidad de persecución | 2,3 m/s (el caballero corre a 3,8) | `Esqueleto.vel_persecucion` |
+| Acecho: distancia, velocidad, giro en guardia | 1,4 m, 0,8 m/s, 1,2 rad/s (≈ 70°/s) | `Esqueleto.dist_acecho`, `vel_acecho`, `giro_guardia` |
+| Alcance y cadencia de ataque | 1,9 m, ≥ 1 s entre ataques | `Esqueleto.alcance_ataque`, `cadencia` |
+| Paciencia antes de atacar igualmente | 1,8–3,2 s | `Esqueleto.paciencia` |
+| Recuperación tras atacar (sin escudo) | 0,5 s | `Esqueleto.t_recuperacion` |
+| Arco del escudo | ±75° | `Esqueleto.angulo_escudo` |
+| Rearmarse solo | no (por defecto) | `Enemigo.rearmarse` |
+| Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
+
+## Cómo está hecho
+- `Enemigo` (base, estados `REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`) y
+  subclases que sobrescriben `_comportamiento()` y compañía. `Vigilancia` es su componente de sigilo.
+- Zona: `Enemigo.en_mi_zona()` con `Personaje.zona_en()` (nivel activo, grupo `mapa`).
+- Reinicio: `Enemigo.reiniciar()` (vivos a su puesto con vida llena) y `revivir()` (los muertos vuelven); lo llaman el
+  nivel al reaparecer y `Memorial.reiniciar_enemigos()`.
+- Escenas: `esqueleto.tscn`, `esqueleto_sin_escudo.tscn` (`con_escudo = false`), `arquero.tscn`, `esqueleto_mago.tscn`.
+- Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
+
+## Pruebas
+- Guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `memorial`.
+
+## Relacionadas
+- [defensa](defensa.md), [sigilo](sigilo.md), [proyectiles](proyectiles.md), [niveles_demo](niveles_demo.md) (dónde está cada uno),
+  [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md).
+
+## Historia
+- Tarea `mejora-esqueletos`: parry al atacar y entradas por la espalda. Tarea `sigilo`: desprevenidos.
+  Tarea `mecanica-memorial`: no se rearman solos.
+
+## Más detalle
+- `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».

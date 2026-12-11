@@ -1,0 +1,85 @@
+# Estructura: pruebas (`juego/pruebas/`)
+
+> La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
+> batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
+
+**Cómo se lanza:** `pruebas.bat` (todo, ≈ 60 s) · `pruebas.bat unitarias` (1 s) · `pruebas.bat <guion> <guion>…` ·
+`pruebas.bat secuencial`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
+de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
+
+## Infraestructura
+- `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (4 a la vez); lee las líneas
+  «✓ / ✗ / RESULTADO»; cuenta como fallo cualquier `ERROR` de Godot y cualquier fuga al cerrar.
+- `prueba.gd`: base de las unitarias (como una clase de JUnit): cada método `prueba_*` es un caso.
+- `piloto/piloto.gd`: base de los guiones. Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
+  pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
+  Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
+- `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
+- Los guiones que empiezan por `tutorial_` juegan el tutorial; los demás, la demo.
+
+## Unitarias (`unitarias/`)
+| Prueba | Qué cubre |
+|---|---|
+| `prueba_acabado_personajes` | Tabla `Maderas` y lo que hace `importar_personaje.gd` |
+| `prueba_conocimiento` | Que cada archivo del juego y del arte aparece en su ficha de `ia/conocimiento/estructura/` |
+| `prueba_controles` | Mapa de botones (`Controles`) |
+| `prueba_curacion` | `Curacion` |
+| `prueba_devolucion` | `Devolucion` |
+| `prueba_equipo` | `Equipo` y `Pieza` |
+| `prueba_escenario` | `Geometria` y `Decorado` |
+| `prueba_estado_juego` | `EstadoJuego` |
+| `prueba_funda` | `EstadoFunda` |
+| `prueba_iconos` | `IconosEntrada` |
+| `prueba_mapa_tutorial` | `MapaTutorial` |
+| `prueba_memorial` | `ReglasMemorial` |
+| `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
+| `prueba_percepcion` | `Percepcion` y `ConductaVistazos` |
+| `prueba_proyecto` | Todos los scripts compilan con tipos obligatorios |
+| `prueba_pulsacion_esquivar` | `PulsacionEsquivar` |
+| `prueba_textos` | `datos/textos.csv`: claves, traducciones y marcas de botón |
+
+## Guiones (`guiones/`)
+| Guion | Qué cubre |
+|---|---|
+| `acoso` | Quieto con el escudo alzado mientras le acosan dos esqueletos |
+| `ajustes` | Menú de pausa con teclado, foco al morir el fijado, machacar parry |
+| `aldea` | Reverencia y susto de los aldeanos |
+| `arena` | Esqueleto sin escudo y esqueleto mago |
+| `arquero` | Flecha clavada y flechas paradas con el escudo |
+| `bloqueo_fuego` | Devolver bolas de fuego |
+| `caida` | Ataque en caída |
+| `carrera` | Voltereta frente a correr; estocada |
+| `combate` | Fijar, cambiar de fijado, parry, defensa perfecta y remate |
+| `contraparry` | Parry de los esqueletos al atacar |
+| `curar` | Curarse con esperanza |
+| `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
+| `estrategia` | Golpe de frente que rebota, rodar a la espalda; pausa |
+| `foso` | Saltar el foso con cada equipo |
+| `funda` | Guardar y sacar las armas |
+| `guardia_bajada` | El escudo baja despacio; machacar defender no da perfectas |
+| `juguetes` | Piel de madera de los personajes |
+| `lateral` | Rodear de lado a un fijado |
+| `memoria` | Todo lo creado en juego se borra; esperas |
+| `memorial` | Memorial en la demo |
+| `pasos` | Pasos con los pies |
+| `recarga_efectos` | Recargar en mitad de efectos no da errores |
+| `recorrido` | Vasijas, voltereta, foso, pilares, defensa |
+| `reinicio` | «Reiniciar» y la tecla R |
+| `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |
+| `trono` | Sala del trono y los que pasean |
+| `zonas` | Zonas y pasillos; nadie sigue por un pasillo |
+| `zoom` | Tres niveles de zoom |
+| `tutorial_atmosfera` | Atmósfera (F6a) |
+| `tutorial_combate1` | Presagio, umbral, combate 1, llamita |
+| `tutorial_cuerpos_solidos` | Cadáveres sólidos |
+| `tutorial_decorado` | Sin cajas de greybox a la vista |
+| `tutorial_inicio` | Despertar, recoger armas, salida |
+| `tutorial_limites` | No se sale de lo transitable |
+| `tutorial_memorial` | Memorial sobre el aliado |
+| `tutorial_muerte` | Checkpoints y muerte |
+| `tutorial_oro` | Cajas con oro y contador |
+| `tutorial_puente` | Sin atascos al bajar del puente ni en la rampa |
+| `tutorial_recorrido` | Recorrido de referencia de ① a ⑮ |
+| `tutorial_reinicio` | Reiniciar con la partida avanzada |
+| `tutorial_rendimiento` | ≥ 60 fps a 1080p (con ventana) |
+| `tutorial_ruinas` | De las ruinas al final |

@@ -1,0 +1,82 @@
+# Estructura: personajes (`juego/scripts/personajes/`, salvo el jugador)
+
+> La base `Personaje`, los enemigos, los NPC y el `Animador` común. El jugador y sus componentes están en
+> [jugador](jugador.md). **Palabras clave:** personaje, enemigo, esqueleto, arquero, mago, vigilancia, sigilo, aldeano,
+> deambulante, aliado, animador, AnimationTree, pisada, luz.
+
+Jerarquía (máx. 3 niveles): `Personaje` → `Jugador` | `Enemigo` → `Esqueleto` | `Arquero` | `EsqueletoMago`;
+`Personaje` → `Aldeano` | `Deambulante` | `Aliado`.
+
+## Archivos
+
+### `personaje.gd` — `Personaje` (CharacterBody3D)
+Base de todo lo que anda con el muñeco articulado: modelo y `Animador`, orientación suave (`mirada`), empujes,
+utilidades de dirección y esperas seguras al recargar la escena. Choca con **cápsula** (nunca cilindro).
+- **Entrada:** `zona_en(p)` (pregunta al nivel activo, grupo `mapa`), `orientar()`, `girar_hacia()`, `direccion_hacia()`,
+  `cubre(p, grados)`, `empujar()`, `empujar_a()`, `esperar(segundos)`, `paso_libre()`, `punto_de_paseo()`, `andar()`.
+
+### `enemigo.gd` — `Enemigo` (extends `Personaje`; 531 l.)
+Base de los esqueletos: vida, marcador, ojos que brillan, aturdimiento, muerte, rearme y revivir. Estados `REPOSO,
+PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; conducta desprevenida `ESTATICO` o
+`VISTAZOS`. Las subclases sobrescriben `_clips_accion()`, `_vel_animacion()`, `_usa_guardia()`, `_comportamiento()`.
+- **Exports clave:** `vida_maxima`, `rearmarse` (false desde el memorial), `jefe`, `reinicio_memorial`, `sigilo`,
+  `conducta`, `semiangulo_vista`, `alcance_vista`, tiempos de vistazos.
+- **Señales:** `murio`, `alzado`, `alertado(motivo)`, `golpe_furtivo`.
+- **Secciones:** «Para sobrescribir», «Sigilo» (`alertar()`, `ruido_en()`), «Bucle común», «Contrato golpeable»
+  (`recibir_golpe()`, `aturdir()`), «Dormido, alzarse y guion» (`dormir()`, `alzarse()`, `guionizar()`,
+  `reiniciar()`, `morir_ya()`, `revivir()`, `en_mi_zona()`).
+- **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [sigilo](../mecanicas/sigilo.md).
+
+### `esqueleto.gd` — `Esqueleto` (extends `Enemigo`; escenas `esqueleto.tscn`, `esqueleto_sin_escudo.tscn`)
+Esqueleto de espada: persigue, acecha con el escudo alzado rodeando al caballero y ataca cuando hay brecha (solo uno a
+la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni sale de su zona.
+- **Exports clave:** `con_escudo`, `parry_al_atacar`, `vista`, `correa`, `vel_persecucion`, `dist_acecho`,
+  `alcance_ataque`, `cadencia`, `paciencia`, `angulo_escudo`, `avisa_con_sonido`.
+- **Entrada:** `fotograma_ataque()`, `en_ventana_parry()`, `en_recuperacion()`, `guion_atacar()`, `reiniciar()`;
+  «# --- Defensa»: `recibir_golpe()`.
+- **Señales:** `ataque_empezado`, `golpe_resuelto(resultado)`, `parry_hecho`.
+- **Pruebas:** guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`.
+- **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
+
+### `arquero.gd` — `Arquero` (extends `Enemigo`; escena `arquero.tscn`)
+No se mueve; si el caballero entra en su mitad, se encara y dispara (`Flecha`) con aviso (de perfil, ojos encendidos,
+suelta en el fotograma 15 de `disparar`). **Entrada:** `a_tiro()`. **Pruebas:** guion `arquero`.
+
+### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
+Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de
+`conjurar`). 2 de vida. **Entrada:** `a_tiro()`, `punto_conjuro()`. **Pruebas:** guiones `arena`, `bloqueo_fuego`.
+
+### `vigilancia.gd` — `Vigilancia` (RefCounted; componente de `Enemigo`)
+Sigilo de un enemigo: qué ve y oye estando desprevenido, cuándo se alerta (y alerta a su zona) y cuándo se calma.
+- **Entrada:** `vigilar(delta)`, `alertar(motivo)`, `zona_alerta()`, `calmar()`, `desactivar()`.
+- **Pruebas:** guion `sigilo`. **Mecánicas:** [sigilo](../mecanicas/sigilo.md).
+
+### `conducta_vistazos.gd` — `ConductaVistazos` (RefCounted; pura)
+Reloj del vigía: BASE → AVISO → IDA → ALTERNA → VUELTA. **Entrada:** `avanzar()`, `mirada()`, `reiniciar()`.
+**Pruebas:** unitaria `prueba_percepcion`.
+
+### `aldeano.gd` — `Aldeano` (extends `Personaje`; escenas `aldeano_sombrero.tscn`, `aldeano_bufanda.tscn`)
+Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO`. Reverencia con coraza y susto con túnica (radio 3), huye al
+primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
+- **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
+- **Pruebas:** guion `aldea`. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### `deambulante.gd` — `Deambulante` (extends `Personaje`)
+Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`); no recibe golpes ni se puede fijar.
+Lo usan la realeza, la corte y el capitán en la sala del trono. **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### `aliado.gd` — `Aliado` (extends `Personaje`; escena `aliado.tscn`)
+El caballero aliado del tutorial (capa y penacho azul noche por override). Actor sin IA que mueve `SecuenciaRuinas`.
+- **Entrada:** `guardia()`, `bloquear()`, `contraatacar()`, `morir()`, `enterrar()`, `centro_tendido()`.
+- **Señales:** `tendido`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
+
+### `animador.gd` — `Animador` (RefCounted)
+Monta y conduce el `AnimationTree` de cualquier personaje del muñeco: locomoción con mezcla continua (y lateral con
+fijado), marcha libre, capa de guardia, capa de brazos y clips de acción. Lee la fase de la marcha para los pasos.
+- **Entrada:** `poner(clip, desde, fundido)`, `buscar()`, `soltar()`, `fotograma()`, `poner_brazos()`,
+  `soltar_brazos()`, `cambiar_velocidades()`, `actualizar()`, `fase_marcha()`, `de_lado()`, `apoyos_cruzados()`.
+- **Señales:** `pisada(fuerte)`.
+- **Pruebas:** unitaria `prueba_pasos`. **Mecánicas:** [movimiento](../mecanicas/movimiento.md), [sonido](../mecanicas/sonido.md).
+
+### `luz_llama.gd` — `LuzLlama` (OmniLight3D)
+Luz violeta que sigue al nodo `llama` del bastón del hechicero oscuro y oscila. **Mecánicas:** [npc](../mecanicas/npc.md).

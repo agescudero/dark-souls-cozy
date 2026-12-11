@@ -1,0 +1,50 @@
+# Estructura: combate (`juego/scripts/combate/`)
+
+> Lo que viaja entre quien golpea y quien recibe: el objeto `Golpe`, los proyectiles y las reglas puras de devolución
+> y percepción. **Palabras clave:** golpe, golpeable, daño, proyectil, flecha, bola de fuego, devolver, percepción, ruido.
+
+## Archivos
+
+### `golpe.gd` — `Golpe` (RefCounted; datos puros, como un DTO)
+Un golpe: origen, fuerza, daño y propiedades. Define el **contrato golpeable** (`recibir_golpe(golpe) -> StringName`)
+y sus resultados: `ESQUIVADO`, `BLOQUEADO`, `PARRY`, `HERIDO`, `GUARDIA_ROTA`.
+- **Campos:** `dano`, `dano_bloqueado`, `fuerza`, `rompe_guardia`, `imbloqueable`, `cuerpo_a_cuerpo`, `rebotable`,
+  `empuje_m`, `duracion_empuje`, `atacante`.
+- **Entrada:** `Golpe.new(origen, fuerza, dano)`, `Golpe.golpeables_en(mundo, centro, radio_m, mascara)`.
+- **Lo usan:** todo lo que golpea o recibe golpes (`Jugador`, `Enemigo` y subclases, `Aldeano`, `Destructible`,
+  `BolaFuego`, `Flecha`, `Carrera`).
+- **Mecánicas:** [combate_ataque](../mecanicas/combate_ataque.md), [defensa](../mecanicas/defensa.md).
+
+### `bola_fuego.gd` — `BolaFuego` (Node3D)
+Bola de fuego del bastón y del esqueleto mago. Vuela recta (o persigue con suavidad al fijado), comprueba cada paso
+con un rayo y explota al chocar o al llegar a su alcance: 2 de daño en su radio, rompe vasijas y cajas, y hace ruido
+para el sigilo. Si la del mago se para con parry o defensa perfecta, sale devuelta y pasa a ser del caballero.
+- **Entrada:** `lanzar()` (del caballero), `lanzar_hostil()` (del mago), `devolver(dir, altura)`, `_explotar()`,
+  `_explotar_hostil()`.
+- **Usa:** `Golpe`, `Percepcion`, `Medidas`, `Efectos` · **Lo usan:** `Jugador`, `EsqueletoMago`.
+- **Pruebas:** guiones `equipo`, `arena`, `bloqueo_fuego`, `memoria`.
+- **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md).
+
+### `flecha.gd` — `Flecha` (Node3D; escena `escenas/flecha.tscn`)
+Flecha del arquero en parábola, con un rayo en cada paso de física. Herido: se clava en el torso 10 s. Bloqueada:
+la mitad de las veces se clava en el escudo y si no cae partida. En el escenario, se clava donde dé.
+- **Entrada:** `lanzar(inicio, vel, gravedad, tirador)`, `_clavar()`, `_romper()`.
+- **Lo usan:** `Arquero`.
+- **Pruebas:** guion `arquero`.
+- **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md).
+
+### `devolucion.gd` — `Devolucion` (RefCounted; pura)
+Adónde sale una bola devuelta: al fijado si es válido; si no, al enemigo válido más cercano (cono de ±60°, ≤ 12 m, a la
+vista); si no, rebote a 45°. Quién se ve lo decide `DevolverProyectil` con un rayo y se lo pasa como dato.
+- **Entrada:** `valido()`, `elegir()`, `rebote()`.
+- **Lo usan:** `DevolverProyectil` (componente de `Jugador`).
+- **Pruebas:** unitaria `prueba_devolucion`.
+- **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md), [defensa](../mecanicas/defensa.md).
+
+### `percepcion.gd` — `Percepcion` (RefCounted; pura, sin estado)
+Reglas del sigilo: qué ve y qué oye un enemigo, cuánto ruido hace el caballero y cuánto daña un golpe furtivo. El
+ruido va en «personajes» (`Medidas`); `RUIDO_NADA` es silencio, no radio 0.
+- **Entrada:** `en_cono()`, `oye()`, `ruido_jugador()`.
+- **Lo usan:** `Vigilancia` y `Enemigo` (detección), `Jugador.ruido_radio()`, `BolaFuego` (ruido de la explosión).
+- **Pruebas:** unitaria `prueba_percepcion`.
+- **Mecánicas:** [sigilo](../mecanicas/sigilo.md).

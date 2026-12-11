@@ -32,3 +32,6 @@ juego/pruebas/resultado.txt
 
 # Worktrees de las tareas (flujo /game-*): ramas tarea/<nombre>
 .claude/worktrees/
+
+# Registro de lecturas bloqueadas por el hook de Claude Code
+.claude/hooks/bloqueos.log

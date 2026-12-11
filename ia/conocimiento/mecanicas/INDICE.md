@@ -1,0 +1,30 @@
+# Mecánicas implementadas — índice
+
+**Cómo usarlo.** Busca en «Palabras clave» los términos de la petición y abre **solo** las fichas que encajen
+(normalmente de 1 a 3). Cada ficha enlaza a su estructura en `../estructura/` para llegar al código. Si ninguna
+encaja, busca lo que haga falta y, al terminar, añade la ficha o la palabra clave que faltaba.
+
+Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `juego/tareas_pendientes.txt` y los SPEC de
+`juego/tasks/` que no estén en estado `implementada`.
+
+| Ficha | Qué cubre | Palabras clave |
+|---|---|---|
+| [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, paleta, agua, hierba, atardecer |
+| [armas_guardadas](armas_guardadas.md) | Guardar y sacar espada y escudo a la espalda; zonas pobladas | funda, guardar, sacar, cruz baja, zona poblada, brazos sueltos, `*_libre` |
+| [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo, cinemáticas | cámara, zoom, fijar, objetivo, stick derecho, cine, enfocar, sacudir |
+| [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |
+| [curacion_y_esperanza](curacion_y_esperanza.md) | Curarse gastando esperanza; llamitas y contador | curar, esperanza, llamita, rombos, Y, F, contador |
+| [defensa](defensa.md) | Guardia, bloqueo, parry, defensa perfecta y parry de los esqueletos | escudo, guardia, bloquear, parry, defensa perfecta, aturdido, contraparry, rompe guardia |
+| [enemigos](enemigos.md) | Esqueletos de espada, sin escudo, arquero y mago: conducta, zonas, muerte y rearme | esqueleto, arquero, mago, IA, acecho, perseguir, correa, revivir, dormido |
+| [equipo](equipo.md) | Piezas, menú de equipo, velocidad por equipo, vida extra y maná | equipo, coraza, túnica, espada, bastón, escudo, maná, velocidad, menú |
+| [interfaz_y_controles](interfaz_y_controles.md) | Mapa de botones, HUD, menús de inicio, pausa y equipo, mensajes y textos | botón, mando, teclado, HUD, menú, pausa, mensaje, panel, texto, icono |
+| [memorial](memorial.md) | La «hoguera»: ritual sobre un caído, túmulo, descanso y reinicio de enemigos | memorial, hoguera, túmulo, respetos, descansar, punto de reaparición |
+| [movimiento](movimiento.md) | Andar, correr, salto variable, voltereta | andar, correr, esprintar, saltar, coyote, voltereta, rodar, esquivar |
+| [niveles_demo](niveles_demo.md) | Las zonas de la demo, pasillos, cripta y sala del trono | zona, pasillo, inicio, ruinas, aldea, arena, cripta, trono, foso, pilares |
+| [npc](npc.md) | Aldeanos, personajes que pasean (realeza, corte, capitán) y el aliado | aldeano, reverencia, susto, huir, rey, reina, capitán, corte, aliado, pasear |
+| [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger |
+| [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote |
+| [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |
+| [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, bucle, pasos, pisada, aterrizaje |
+| [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2 |
+| [vida_muerte_reaparicion](vida_muerte_reaparicion.md) | Vida en rombos, herido, muerte, reaparición y reinicio | vida, rombo, herido, morir, reaparecer, checkpoint, reiniciar |

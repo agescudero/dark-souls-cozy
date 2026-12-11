@@ -1,0 +1,54 @@
+# Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
+
+> Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
+> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver.
+
+Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
+
+## Archivos
+
+### `destructible.gd` — `Destructible` (StaticBody3D)
+Vasija o caja modelada por código en `_ready`; con golpes suficientes se sustituye por trozos con física. Campo `oro`:
+monedas que suelta (0 en la demo).
+- **Entrada:** `recibir_golpe()`, `vestir(malla)`. **Pruebas:** guiones `recorrido`, `tutorial_oro`, `memoria`.
+- **Mecánicas:** [objetos_y_oro](../mecanicas/objetos_y_oro.md).
+
+### `moneda_oro.gd` — `MonedaOro` (Node3D)
+Salta en arco, rebota y queda tumbada con un destello; se recoge **pisándola** (sin imán) y suma a `EstadoJuego`.
+- **Entrada:** `soltar(padre, pos, empuje, n)` (estática), `lanzar()`, `esta_en_suelo()`, `esta_recogida()`.
+- **Señales:** `recogida(valor)`. **Pruebas:** guion `tutorial_oro`.
+
+### `llama_esperanza.gd` — `LlamaEsperanza` (Node3D; escena `escenas/llama_esperanza.tscn`)
+Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (suma esperanza, tintineo, luz, vibración).
+Lo único blanco puro del juego.
+- **Entrada:** `punto_llama()`, `esta_recogida()`. **Señales:** `recogida(valor)`.
+- **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+
+### `interactuable.gd` — `Interactuable` (Node3D)
+Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flotante. Qué pasa lo decide quien escucha.
+- **Entrada:** `activar(quien)`, `elegir()` y `indice_elegido()` (estáticas). **Señales:** `interactuado(quien)`.
+- **Mecánicas:** [objetos_y_oro](../mecanicas/objetos_y_oro.md).
+
+### `brillo_usable.gd` — `BrilloUsable` (Node)
+«Lo que brilla se puede usar»: destello periódico sobre las mallas del padre. **Entrada:** `brillo()`.
+
+### `checkpoint.gd` — `Checkpoint` (Node3D)
+Punto de reaparición invisible que se guarda al pasar cerca; en orden (uno anterior no sustituye al último).
+- **Entrada:** `activo()`. **Pruebas:** guion `tutorial_muerte`.
+- **Mecánicas:** [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md).
+
+### `memorial.gd` — `Memorial` (Node3D) y `reglas_memorial.gd` — `ReglasMemorial` (RefCounted; pura)
+`Memorial`: el ritual sobre un caído y el túmulo (formar, descansar, reaparecer, reiniciar enemigos).
+`ReglasMemorial`: cuándo se puede usar, a quién reinicia, dónde se arrodilla y reaparece, hacia dónde mira el túmulo.
+- **Entrada:** `Memorial.transform_sobre()`, `esta_formado()`, `vivos_en_zona()`, `punto_reaparicion()`, `usar()`
+  (sección «Ritual»), `reiniciar_enemigos(arbol)` (estática); `ReglasMemorial.puede_usarse()`, `se_reinicia()`,
+  `reinicia_al_descansar()`, `reinicia_al_morir()`, `puesto()`, `puesto_formar()`, `frente_tumulo()`, `punto_reaparicion()`.
+- **Señales:** `formado`, `descansado`, `ritual_terminado`.
+- **Pruebas:** unitaria `prueba_memorial`; guiones `memorial`, `tutorial_memorial`.
+- **Mecánicas:** [memorial](../mecanicas/memorial.md).
+
+### `cuerpo_caido.gd` — `CuerpoCaido` (Node3D)
+Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) o sentado (`pose`), con materiales
+apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
+- **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
+- **Pruebas:** guiones `tutorial_cuerpos_solidos`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).

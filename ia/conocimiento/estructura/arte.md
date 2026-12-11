@@ -1,0 +1,94 @@
+# Estructura: arte (`arte/` y `juego/arte/`)
+
+> Modelos y animaciones como código (Python sobre Blender), lo exportado y cómo entra en Godot. **Palabras clave:**
+> Blender, modelo, animación, clip, kit, glb, exportar, importar, render, vistas, GIF, holguras, sombreador, textura,
+> madera, muelles, tela.
+
+**Antes de tocar un modelo o una animación, lee [arte_reglas](arte_reglas.md).** Blender:
+`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (abajo, `blender`).
+
+## Fuente: `arte/` (Python; la fuente de verdad, nunca los `.glb`)
+
+### `arte/kit/`
+- `kit.py` (774 l.): biblioteca de modelado por código: primitivas (`box`, `cylinder`, `sphere`, `prism`, `tube`,
+  `anillo`, `band`), materiales y paleta (`material`, `srgb`), suavizado (`suavizar`), piezas comunes (`armadura`,
+  `piel`, `rostro`, `pincelada`, `placa_cabeza`), tela y pelo con muelles (`faldon`, `manga`, `capa_larga`,
+  `cabellera`, `tiras_pelo`, `pesos_banda`), cámaras y render (`setup_preview`, `camera`, `render`), `tri_count`.
+  Una pieza que sirve para más de un personaje va aquí.
+- `huella.py`: hash de un modelo para comprobar que una refactorización no lo cambia.
+- `gif.py`: GIF de vista previa (necesita Pillow, que no está instalado; alternativa: `utilidades/hoja_fotogramas.gd`).
+
+### `arte/personajes/caballero/` (el muñeco base que comparten casi todos)
+- `caballero_v3.py`: el caballero (modelo, penacho `penacho()`, capa con esqueleto).
+- `animaciones_v3.py` (1533 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
+  (el orden importa: ver lecciones), muelles por personaje (`MUELLES`), medidas (`medidas()`), modos `render` y
+  `personaje <nombre>`.
+- `comprobar_choques.py` (609 l.): holguras fotograma a fotograma (control de calidad obligatorio).
+- `fundas.py`: copias de las armas a la espalda («cruz baja»).
+- `hechicero_v2.py`: túnica de mago del protagonista (la que usa el juego). `hechicero_v1.py`: el mago enemigo (fuera del juego).
+- `historico/`: versiones antiguas (no se usan; no leer).
+
+### Otros personajes (`arte/personajes/<nombre>/<nombre>_v1.py`)
+Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `animaciones_v3.py -- personaje <nombre>`.
+- `esqueleto/esqueleto_v1.py` (variantes: espada, `arquero`, sin escudo, mago), `aldeano/aldeano_v1.py` (`sombrero`,
+  `bufanda`), `realeza/realeza_v1.py` (`rey`, `rey_oscuro`, `reina`, `reina_oscura`), `capitan/capitan_v1.py`,
+  `sacerdote/sacerdote_v1.py`, `curandero/curandero_v1.py`, `hechicero_oscuro/hechicero_oscuro_v1.py`.
+- Su ficha de diseño está en `docs/<nombre>.md` (ver [documentacion](documentacion.md)).
+
+### Escenario (`arte/escenario/`)
+- `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
+  (trozos de la espada y el escudo del caballero).
+
+### Resultados
+- `arte/exportados/<nombre>/`: `.glb` generados (resultado, no fuente). `anterior/`: versión previa pendiente de aprobar.
+- `arte/previews/<nombre>/`: hojas de vistas, GIFs e informes (`fotogramas/` no se versiona).
+
+## En el juego: `juego/arte/`
+- `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
+  `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `memorial`, `armas_rotas`.
+- `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
+  `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
+- `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura). Cambiarla no reimporta
+  los `.glb` por sí solo. Pruebas: unitaria `prueba_acabado_personajes`.
+- `texturas/`: `grano`, `poro`, `ruido`, `relieve_n`, `tejido` (las genera `utilidades/generar_texturas.gd`).
+- `shaders/`:
+  | Sombreador | Para qué |
+  |---|---|
+  | `escenario.gdshader` | Acabado del escenario de la demo, pintado desde la posición en el mundo |
+  | `no_tapar.gdshaderinc` | Común: lo que tapa al caballero se vuelve transparente |
+  | `suelo_tutorial.gdshader` | Suelo del tutorial: musgo, tierra, losas (misma cuenta que `MapaTutorial.azar_losa`) y barro |
+  | `agua.gdshader` | Agua alrededor de las ruinas |
+  | `hierba.gdshader` | Matas y flores que se mecen |
+  | `copa.gdshader` | Troncos y copas del bosque del tutorial (MultiMesh) |
+  | `esparcido.gdshader` | Piedrecitas, hojas y matas esparcidas |
+  | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
+  | `madera_decorado.gdshader` | Madera del decorado del tutorial |
+  | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
+  | `cinta.gdshader` | Cinta del túmulo que ondea |
+  | `desaturar.gdshader` | Desaturado de pantalla (cine) |
+  | `vineta.gdshader` | Viñeta de los bordes |
+- **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+## Comandos (desde la raíz del repo)
+```bash
+blender --background --python arte/personajes/caballero/caballero_v3.py          # modelo + 2 vistas
+blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con todos los clips (caballero + hechicero)
+blender --background --python arte/personajes/caballero/animaciones_v3.py -- render combo defender   # fotogramas
+blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago lanzar      # con la túnica
+AZIMUT=190 blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago correr   # desde otro lado
+blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje <nombre>      # .glb de otro personaje
+#   <nombre>: esqueleto, arquero, esqueleto_sin_escudo, esqueleto_mago (+ conjurar), mago_enemigo, aldeano_sombrero,
+#   aldeano_bufanda, rey, rey_oscuro, reina, reina_oscura, capitan, sacerdote, curandero, hechicero_oscuro
+blender --background --python arte/personajes/caballero/comprobar_choques.py -- defender rodar            # holguras del caballero
+blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje <nombre> <clips>  # holguras de otro
+blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)
+blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemigo   # vistas del mago enemigo (v1)
+blender --background --python arte/personajes/caballero/fundas.py                # vistas con las armas a la espalda
+blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v1.py -- bufanda,
+                                                                                      # realeza_v1.py rey reina, capitan_v1.py…)
+blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py)
+blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?
+```
+Tras regenerar un `.glb`: copiarlo a `juego/arte/<personaje>/` y lanzar Godot con `--import`
+(ver [herramientas](herramientas.md)).

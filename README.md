@@ -4,6 +4,7 @@ Acción isométrica low-poly con personajes cabezones (estilo *Tunic*) en un mun
 El arte se genera por código (Python sobre Blender) y el juego se desarrolla con Claude Code.
 
 - Contexto y reglas para Claude Code: [`CLAUDE.md`](CLAUDE.md)
+- Conocimiento del juego para la IA (mecánicas, estructura, procedimientos de los comandos `/game-*`): [`ia/`](ia/)
 - Herramientas y decisión de motor: [`docs/stack.md`](docs/stack.md)
 - Estilo: [`docs/biblia_arte.md`](docs/biblia_arte.md)
 - Protagonista: [`docs/caballero.md`](docs/caballero.md)

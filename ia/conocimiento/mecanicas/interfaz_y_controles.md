@@ -1,0 +1,59 @@
+# Interfaz y controles — mecánica
+
+> El mapa de botones, el HUD, los menús (inicio, pausa, equipo) y los textos en pantalla. **Palabras clave:** botón,
+> mando, teclado, ratón, Xbox, PlayStation, HUD, rombos, maná, menú, pausa, equipo, inicio, mensaje, aviso, panel,
+> texto, traducción, icono de botón, chuleta.
+
+## Mapa de botones (fuente: cabecera de `Controles`)
+| Acción | Mando (Xbox) | Teclado / ratón |
+|---|---|---|
+| Mover | stick izquierdo | W A S D (Ctrl: andar) |
+| Saltar | A | Espacio |
+| Esquivar (corta: voltereta; mantenida: correr) | B | Mayús |
+| Atacar | X o RB | J o clic izquierdo |
+| Defender | RT | K o clic derecho |
+| Fijar enemigo | R3 | Q o clic central |
+| Cambiar de fijado | cruceta ← → o stick derecho a un lado | ← → |
+| Guardar / sacar armas | cruceta ↓ | ↓ |
+| Zoom | stick derecho arriba / abajo | Re Pág / Av Pág o rueda |
+| Interactuar | Y (si hay algo delante) | E |
+| Curarse | Y | F |
+| Confirmar (paneles) | A | Espacio o Intro |
+| Volver (cerrar menús) | B | Retroceso |
+| Menú de equipo | Start | I o Tab |
+| Pausa | Back / Select | Esc o P |
+| Reiniciar | (desde la pausa) | R |
+
+## Qué hace (para el jugador)
+- **HUD:** rombos de vida (arriba a la izquierda), barra de maná con la túnica, esperanza (arriba a la derecha), oro
+  (abajo a la derecha, solo cuando hay motivo) y una chuleta de controles abajo a la izquierda (oculta en el tutorial).
+- **Menú de inicio:** elegir tutorial o demo (`-- --tutorial` / `-- --demo` se lo saltan).
+- **Pausa:** continuar, reiniciar…; al cerrarla se ignoran los botones un instante para no atacar ni saltar sin querer.
+- **Menú de equipo:** las tres ranuras ([equipo](equipo.md)); muestra también el oro.
+- **Textos:** aviso abajo (no bloquea, p. ej. «{mover} Moverse»), mensaje narrativo arriba, aviso flotante sobre lo que
+  se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón.
+- **Cine:** barras negras y desaturado para cinemáticas.
+
+## Reglas y números
+| Regla | Valor | Dónde |
+|---|---|---|
+| Zona muerta de los sticks | 0,18 (cambiar de fijado y zoom: 0,5, un paso por golpe) | `Controles` |
+| Iconos | familia Xbox forzada | `IconosEntrada` |
+| Barras de cine | entran y salen en 0,4 s | `Cine` |
+
+## Cómo está hecho
+- `Controles` registra las acciones por código (teclas por posición física: valen en teclado español).
+- `Interfaz` escucha señales del jugador y de `EstadoJuego`; sus componentes: `Mensajes`, `ContadorEsperanza`,
+  `ContadorOro`, `Cine`. Con Y, `Interfaz` decide entre interactuar y curarse.
+- Textos en `juego/datos/textos.csv`; iconos generados por `utilidades/generar_iconos.gd`.
+- Archivos: [nucleo](../estructura/nucleo.md) (`Controles`, `IconosEntrada`), [interfaz](../estructura/interfaz.md),
+  [herramientas](../estructura/herramientas.md) (textos).
+
+## Pruebas
+- Unitarias `prueba_controles`, `prueba_iconos`, `prueba_textos`; guiones `ajustes`, `reinicio`, `equipo`.
+
+## Relacionadas
+- [camara_y_fijado](camara_y_fijado.md), [curacion_y_esperanza](curacion_y_esperanza.md), [objetos_y_oro](objetos_y_oro.md).
+
+## Historia
+- Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.

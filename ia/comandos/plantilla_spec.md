@@ -41,7 +41,21 @@ Reglas y comportamiento detallados.
 
 ## Impacto en lo existente
 
-Archivos, escenas, docs y pruebas que cambian. Contradicciones detectadas y cómo se resuelven.
+Contradicciones detectadas con lo existente y cómo se resuelven.
+
+### Archivos que se tocarán
+
+| Archivo | Qué cambia (función o sección, si se sabe) |
+|---|---|
+| `juego/scripts/...` | ... |
+
+## Conocimiento
+
+Para que `/game-implement` lea solo lo necesario (ver `ia/comandos/mantener_conocimiento.md`).
+
+- **Leer para implementar:** `ia/conocimiento/mecanicas/<ficha>.md`, `ia/conocimiento/estructura/<ficha>.md`, …
+- **Actualizar o crear al terminar:** `<ficha>` (qué cambia), `<ficha nueva>` (añadirla al índice), palabras clave nuevas.
+- **Corregido durante el refinado:** (fichas que estaban incompletas o mal y se arreglaron; o «nada»).
 
 ## Arte y sonido
 
@@ -52,6 +66,7 @@ Modelos, piezas, animaciones (clip, duración, fotogramas clave), holguras que h
 
 1. Paso que deja el juego funcionando.
 2. ...
+N. Actualizar el conocimiento (fichas de la sección «Conocimiento» e índices).
 
 ## Criterios de aceptación
 

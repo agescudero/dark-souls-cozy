@@ -1,0 +1,46 @@
+# Estructura: escenas (`juego/escenas/`)
+
+> Las `.tscn` del juego y los nodos que se nombran desde el código o las pruebas. **Palabras clave:** escena, tscn,
+> nodo, instancia, demo, tutorial, menú de inicio, escena principal.
+
+Escena principal (`project.godot`, `run/main_scene`): `menu_inicio.tscn`. Los niveles se construyen casi enteros por
+código (`Nivel`, `NivelTutorial`); en la `.tscn` solo van los nodos que se colocan a mano.
+
+## Niveles
+
+### `demo.tscn` — la demo con todo lo hecho
+Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `Nivel` (`nivel.gd`), `Destructibles`
+(vasijas y cajas por zona: `Vasija1…`, `VasijaInicio1…`, `VasijaAldea1…`), `Reaparicion` (Marker3D: `Comienzo`,
+`EntradaRuinas`, `AntesDelFoso`, `TrasElFoso`, `Cima`, `Aldea`, `AntesDeLaArena`, `SalaDelTrono`, `Cripta`),
+`Jugador`, `Esqueleto`, `Esqueleto2`, `Esqueleto3`, `Arquero`, `Cripta/Quieto`, `Cripta/Vigia`, `Aldeanos/…`,
+`Arena/SinEscudo1…5`, `Arena/MagoIzq`, `Arena/MagoDer`, `Camara` (`camara_iso.gd`), `Interfaz` (`interfaz.gd`),
+`Vineta/Sombra` (`vineta.gdshader`), `Realeza/Rey|Reina|ReyOscuro|ReinaOscura`, `Guardia/Capitan`,
+`Corte/Sacerdote|Curandero|HechiceroOscuro`, `Tronos/TronoRey|TronoReina`.
+- Los marcadores de `Reaparicion` son los puntos de salida que usan el piloto y los guiones.
+- **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+
+### `tutorial.tscn` — «El campamento caído»
+Raíz `Tutorial`: `Entorno`, `Luna`, `Nivel` (`nivel_tutorial.gd`, que construye el resto), `Jugador`, `Camara`,
+`Interfaz`, `Vineta/Sombra`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+
+### `menu_inicio.tscn` — menú de inicio (`menu_inicio.gd`)
+Botones con metadato `escena` (tutorial o demo).
+
+## Personajes (una escena por personaje, instanciada en los niveles)
+| Escena | Script | Modelo (`juego/arte/…`) |
+|---|---|---|
+| `jugador.tscn` | `jugador.gd` | `caballero/` |
+| `esqueleto.tscn` | `esqueleto.gd` | `esqueleto/` |
+| `esqueleto_sin_escudo.tscn` | `esqueleto.gd` (`con_escudo = false`) | `esqueleto_sin_escudo/` |
+| `arquero.tscn` | `arquero.gd` | `arquero/` |
+| `esqueleto_mago.tscn` | `esqueleto_mago.gd` | `esqueleto_mago/` |
+| `aldeano_sombrero.tscn`, `aldeano_bufanda.tscn` | `aldeano.gd` | `aldeano/` |
+| `rey.tscn`, `reina.tscn`, `rey_oscuro.tscn`, `reina_oscura.tscn` | `deambulante.gd` | `realeza/` |
+| `capitan.tscn` | `deambulante.gd` | `capitan/` |
+| `sacerdote.tscn`, `curandero.tscn`, `hechicero_oscuro.tscn` | `deambulante.gd` (el hechicero, con `LuzLlama`) | `sacerdote/`, `curandero/`, `hechicero_oscuro/` |
+| `aliado.tscn` | `aliado.gd` | `caballero/` |
+
+## Objetos
+- `flecha.tscn` (`flecha.gd`), `llama_esperanza.tscn` (`llama_esperanza.gd`).
+- `trono_rey.tscn`, `trono_reina.tscn`: solo el modelo (`juego/arte/trono/`), sin script.
+- `node_3d.tscn`: escena vacía que nadie usa (sobrante; se puede borrar).

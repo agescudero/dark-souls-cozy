@@ -1,0 +1,36 @@
+# Cámara y fijado — mecánica
+
+> La cámara isométrica, el zoom, fijar enemigo y los recursos de cine. **Palabras clave:** cámara, isométrica,
+> ortográfica, zoom, encuadre, fijar, lock-on, objetivo, marca, cambiar de fijado, enfocar, toma, sacudida, cinemática.
+
+## Qué hace (para el jugador)
+- Cámara **isométrica ortográfica** (sin perspectiva, como un diorama): girada 45° y bajada ~35°, sigue al caballero
+  con suavizado y se adelanta un poco hacia donde va. Con un enemigo fijado, el encuadre se desplaza hacia él.
+- **Zoom** en tres niveles: cerca (más a nivel), normal y lejos (más cenital). Solo cambia la vista.
+- **Fijar enemigo:** fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
+  se anda de lado mirándole y los ataques apuntan a él. Se cambia con la cruceta o el stick derecho a un lado; se
+  suelta al morir el fijado o alejarse.
+- Sacudidas al golpear, recibir o aterrizar fuerte.
+- **Cinemáticas:** tomas desde un punto, enfocar un punto y volver, barras negras y desaturado ([interfaz_y_controles](interfaz_y_controles.md)).
+
+## Reglas y números
+| Regla | Valor | Dónde |
+|---|---|---|
+| Alto visible normal | 8,5 m | `CamaraIso.tamano` |
+| Inclinación / giro | 35,264° / 45° | `CamaraIso.inclinacion`, `azimut` |
+| Zoom cerca / lejos (alto visible, inclinación) | (6,5 m, 28°) / (11 m, 40°) | `CamaraIso.ZOOM_CERCA`, `ZOOM_LEJOS` |
+| Peso del fijado en el encuadre | 0,4 | `CamaraIso.peso_fijado` |
+| Alcance para fijar | 9 m | `Jugador.alcance_fijar` |
+| Penalización por estar a la espalda | × 1,6 | `Fijador.PENALIZA_ESPALDA` |
+
+## Cómo está hecho
+- `CamaraIso` (encuadre, zoom, tomas: `toma_desde()`, `enfocar()`, `volver_al_jugador()`); `Fijador` (componente del
+  jugador); `Efectos.sacudir()`; `Cine` (barras y desaturado).
+- Archivos: [escenario_niveles](../estructura/escenario_niveles.md) (`CamaraIso`), [jugador](../estructura/jugador.md)
+  (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
+
+## Pruebas
+- Guiones `zoom`, `combate`, `lateral`, `ajustes`.
+
+## Historia
+- Tarea `zoom`: tres niveles con el stick derecho.

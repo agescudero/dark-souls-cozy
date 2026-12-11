@@ -1,0 +1,45 @@
+# Estructura: interfaz (`juego/scripts/interfaz/`)
+
+> La capa 2D: vida, maná, contadores, mensajes, cine y menús. Escucha señales; nadie del juego la llama para avisar.
+> **Palabras clave:** interfaz, HUD, rombos, maná, contador, esperanza, oro, mensaje, aviso, panel, cine, barras,
+> desaturado, pausa, menú de equipo, menú de inicio.
+
+## Archivos
+
+### `interfaz.gd` — `Interfaz` (CanvasLayer; 463 l.)
+Vida y maná, chuleta de controles (oculta en el tutorial), fundido a negro, menú de pausa y menú de equipo. Crea los
+componentes `ContadorEsperanza`, `ContadorOro`, `Mensajes` y `Cine`, y delega en ellos. Escucha las señales del
+jugador (vida, maná, muerte, sin maná).
+- **Entrada:** `mensaje()`, `poner_negro()`, `fundido()`, `mostrar_aviso()`, `mostrar_mensaje_narrativo()`,
+  `mostrar_panel()`, `pausar(si)`, `abrir_equipo(si)`; accesos `mensajes()`, `contador_oro()`, `contador_esperanza()`, `cine()`.
+- **Secciones:** «# --- Textos del tutorial», «# --- Pausa», «# --- Equipo».
+- **Pruebas:** guiones `ajustes`, `equipo`, `reinicio`.
+- **Mecánicas:** [interfaz_y_controles](../mecanicas/interfaz_y_controles.md).
+
+### `mensajes.gd` — `Mensajes` (Control; componente de `Interfaz`)
+Los textos: aviso abajo (no bloquea), mensaje narrativo arriba (no bloquea), aviso flotante sobre un interactuable y
+panel modal que pausa y espera *confirmar*. Todo pasa por `IconosEntrada.formatear()`.
+- **Entrada:** `mostrar_aviso()`, `ocultar_aviso()`, `mostrar_mensaje_narrativo()`, `mostrar_flotante(objetivo)`,
+  `mostrar_panel(texto, estilo)`, `panel_abierto()`, `entrada_panel()`; consultas para pruebas `aviso_visible()`,
+  `narrativo_visible()`, `flotante_visible()`, `texto_panel()`.
+- **Señales:** `panel_cerrado`.
+
+### `contador_esperanza.gd` — `ContadorEsperanza` (Control; componente de `Interfaz`)
+Arriba a la derecha: llama blanca y número. Oculto hasta la primera llamita; late al subir y parpadea sin esperanza.
+Escucha `EstadoJuego.esperanza_cambiada`.
+- **Entrada:** `parpadear()`, `texto()`.
+- **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+
+### `contador_oro.gd` — `ContadorOro` (Control; componente de `Interfaz`)
+Abajo a la derecha. Visible si hay motivo: el oro cambió (3 s), zona poblada con oro, menú de equipo abierto o
+`pedir_visible()` (para comerciantes).
+- **Entrada:** `debe_verse()`, `menu_equipo(abierto)`, `pedir_visible(motivo, si)`, `texto()`.
+- **Mecánicas:** [objetos_y_oro](../mecanicas/objetos_y_oro.md).
+
+### `cine.gd` — `Cine` (Control; componente de `Interfaz`)
+Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador de pantalla (`desaturar.gdshader`).
+- **Entrada:** `barras(si)`, `barras_puestas()`, `desaturar(cantidad, segundos)`, `desaturado()`.
+- **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md), [tutorial](../mecanicas/tutorial.md).
+
+### `menu_inicio.gd` — `MenuInicio` (Control; escena `escenas/menu_inicio.tscn`, escena principal)
+Elige tutorial o demo; cada botón lleva en su metadato `escena` adónde va.
