@@ -9,7 +9,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA5: la estocada en carrera en la ventana le rompe la guardia y no aturde al caballero.
 ##   - CA6: el ataque en caída (imbloqueable) en la ventana le quita 2.
 ##   - CA8: sin escudo no hay parry.
-##   - CA9: suenan aviso_parry (al empezar a atacar, con el canto del escudo brillando), parry_esqueleto y aturdido.
+##   - CA9: al empezar a atacar brilla el canto del escudo sin sonido (el «tin» se quitó: tarea parry-esqueleto);
+##     suenan parry_esqueleto y aturdido.
 ##   - CA10: la pausa congela el aturdimiento; morir aturdido y reaparecer no deja estrellas ni el estado colgado.
 
 var _sonidos: Array[StringName] = []
@@ -105,8 +106,8 @@ func _machacar(e: Esqueleto) -> void:
 	_comprobar(not jugador.aturdimiento._estrellas.visible, "contraparry: herido, se le van las estrellas")
 	e.parry_hecho.disconnect(al_parry)
 	# CA9: los sonidos y el brillo.
-	_comprobar(&"aviso_parry" in _sonidos and _brillo_visto,
-			"contraparry: al empezar a atacar suena «aviso_parry» y brilla el canto del escudo", "brillo %s" % _brillo_visto)
+	_comprobar(not (&"aviso_parry" in _sonidos) and not Sonidos.EVENTOS.has(&"aviso_parry") and _brillo_visto,
+			"contraparry: al empezar a atacar brilla el canto del escudo, sin «tin»", "brillo %s" % _brillo_visto)
 	_comprobar(&"parry_esqueleto" in _sonidos and &"aturdido" in _sonidos,
 			"contraparry: suenan «parry_esqueleto» y «aturdido»")
 	await _esperar(1.5)

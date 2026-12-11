@@ -93,7 +93,12 @@ var vel_correr := Equipo.VELOCIDAD_BASE
 ## s sin parry tras fallarlo; cada pulsación durante ese tiempo lo reinicia (que no se pueda machacar el botón).
 ## Más corto que la cadencia de los esqueletos (1 s): adelantarse pierde ese tajo, no el siguiente.
 @export var enfriamiento_parry := 0.75
-@export var ventana_perfecta := 0.2  ## s tras alzar el escudo en que un bloqueo es defensa perfecta
+## s tras alzar el escudo en que un bloqueo es defensa perfecta. Solo se abre al alzarlo desde abajo del todo:
+## volver a pulsar mientras baja (bajada_guardia) o en alto no la renueva (tarea parry-esqueleto).
+@export var ventana_perfecta := 0.2
+## s que tarda el escudo en bajar al soltar defender (sigue cubriendo mientras baja). Machacando defender no llega a
+## bajar: todo se bloquea normal, sin defensas perfectas. Atacar, rodar o correr cortan la bajada al instante.
+@export var bajada_guardia := 0.25
 @export var alcance_fijar := 9.0  ## m a los que se puede fijar un enemigo
 
 @export_group("Cámara y efectos")
@@ -130,7 +135,11 @@ var _t_parry := 0.0  ## > 0: intento de parry en curso
 var _t_sin_parry := 0.0  ## > 0: parry desactivado por haber atacado fuera de tiempo
 var _contraataque := false  ## el ataque en curso es la respuesta a un parry: un solo tajo, no encadena
 var _t_sin_entrada := 0.0  ## > 0: se ignoran los botones (p. ej. el que cerró el menú de pausa)
-var _t_desde_guardia := 99.0  ## s desde que se alzó el escudo
+var _t_desde_guardia := 99.0  ## s desde que se alzó el escudo (desde abajo del todo)
+## s que le quedan al escudo alzado si se suelta defender: lleno (bajada_guardia) mientras se mantiene o se para un
+## golpe; al soltar, cuenta atrás (la bajada). 0: el escudo baja ya.
+var _t_bajada := 0.0
+var _defendia := false  ## defender estaba pulsado en el fotograma anterior (flanco de la defensa perfecta)
 ## Enemigo fijado (lo leen la cámara, la bola de fuego y el piloto). Lo gestiona el componente Fijador.
 var fijado: Enemigo:
 	get: return fijador.objetivo if fijador else null
@@ -225,7 +234,10 @@ func _physics_process(delta: float) -> void:
 	var estaba_en_suelo := is_on_floor()
 	move_and_slide()
 	_tras_mover(estaba_en_suelo, delta)
-	anim.guardia_obj = 1.0 if guardia_alta else 0.0
+	# El escudo bajando (defender suelto en LIBRE) se ve bajar en bajada_guardia; cortado o en alto, como siempre.
+	var bajando := guardia_alta and estado == Estado.LIBRE and _t_bajada < bajada_guardia
+	anim.guardia_obj = 1.0 if guardia_alta and not bajando else 0.0
+	anim.t_bajar_guardia = bajada_guardia if bajando else Animador.T_SUBIR_GUARDIA
 	anim.libre_obj = 1.0 if funda.estado.marcha_libre() else 0.0  # brazos sueltos con las armas guardadas
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
 	_girar_modelo(delta, giro)
@@ -253,6 +265,7 @@ func _leer_botones(delta: float) -> void:
 		_t_buffer_ataque = 0.0
 		_t_buffer_rodar = 0.0
 		esquivar.descartar()
+		_defendia = Input.is_action_pressed(&"defender")  # lo pulsado ahora no abrirá la defensa perfecta después
 		return
 	_t_buffer_salto = buffer_entrada if Input.is_action_just_pressed(&"saltar") else _t_buffer_salto - delta
 	_t_buffer_ataque = buffer_entrada * 2.0 if Input.is_action_just_pressed(&"atacar") else _t_buffer_ataque - delta
@@ -261,8 +274,15 @@ func _leer_botones(delta: float) -> void:
 	var pulsado := Input.is_action_pressed(&"rodar") or Input.is_action_just_pressed(&"rodar")
 	var voltereta := esquivar.actualizar(pulsado, delta)
 	_t_buffer_rodar = buffer_entrada if voltereta else _t_buffer_rodar - delta
-	if Input.is_action_just_pressed(&"defender"):
+	# Defensa perfecta: su reloj arranca al pulsar defender, pero solo con el escudo abajo del todo (guardia_alta es aún
+	# la del fotograma anterior): con el escudo bajando o en alto no se renueva, así que machacar no sirve (tarea
+	# parry-esqueleto). El flanco se mira contra el fotograma anterior y no con «recién pulsado», que con pulsaciones
+	# simuladas puede llegar un fotograma después de «pulsado», con el escudo ya alzado.
+	var defiende := Input.is_action_pressed(&"defender")
+	if defiende and not _defendia and not guardia_alta:
 		_t_desde_guardia = 0.0
+	_defendia = defiende
+	if Input.is_action_just_pressed(&"defender"):
 		if funda:
 			funda.pedir(EstadoFunda.Entrada.DEFENDER, _puede_funda())  # con las armas guardadas, las saca
 
@@ -281,8 +301,17 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	# Sin escudo no hay guardia (ni bloqueo, ni parry, ni defensa perfecta).
 	# Con las armas guardadas (o guardándose o sacándose) no hay guardia: defender las saca (ver Funda) y, si el
 	# botón sigue pulsado al terminar, el escudo se alza aquí.
-	guardia_alta = Input.is_action_pressed(&"defender") and is_on_floor() and equipo.defensa == Equipo.ESCUDO \
-			and funda.estado.permite_guardia()
+	# Al soltar, el escudo tarda bajada_guardia en bajar y cubre mientras tanto (tarea parry-esqueleto); pedir
+	# correr con defender ya suelto corta la bajada (atacar y rodar la cortan al cambiar de estado).
+	var puede_guardia := is_on_floor() and equipo.defensa == Equipo.ESCUDO and funda.estado.permite_guardia()
+	var defiende := Input.is_action_pressed(&"defender") and puede_guardia
+	if defiende:
+		_t_bajada = bajada_guardia
+	elif not puede_guardia or carrera.pedida(dir):
+		_t_bajada = 0.0
+	else:
+		_t_bajada -= delta
+	guardia_alta = defiende or _t_bajada > 0.0
 	# En el aire, el equipo no frena (decisión de diseño): los saltos miden lo mismo con cualquier equipo.
 	# Corriendo (botón de esquivar mantenido), 1,4 × la velocidad del equipo: ver Carrera.
 	carrera.actualizar(delta, dir)
@@ -316,7 +345,7 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 		# transición se ignora, sin búfer.
 		_t_buffer_ataque = 0.0
 		funda.pedir(EstadoFunda.Entrada.ATACAR, _puede_funda())
-	elif is_on_floor() and _t_buffer_ataque > 0.0 and guardia_alta:
+	elif is_on_floor() and _t_buffer_ataque > 0.0 and guardia_alta and Input.is_action_pressed(&"defender"):
 		_intentar_parry()
 	elif is_on_floor() and _t_buffer_ataque > 0.0:
 		match equipo.arma:
@@ -335,9 +364,10 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 			anim.soltar(0.18)
 
 
-## Con el escudo alzado, atacar NUNCA ataca: abre la ventana de parry (ver recibir_golpe). Si se vuelve a
-## pulsar con la ventana abierta o con el parry desactivado (machacar el botón), o si la ventana se cierra sin
-## golpe que parar, el parry queda desactivado «enfriamiento_parry» segundos: el siguiente golpe solo se bloquea.
+## Con el escudo alzado y defender pulsado, atacar NUNCA ataca: abre la ventana de parry (ver recibir_golpe). Con
+## el escudo bajando (defender suelto), atacar ataca. Si se vuelve a pulsar con la ventana abierta o con el parry
+## desactivado (machacar el botón), o si la ventana se cierra sin golpe que parar, el parry queda desactivado
+## «enfriamiento_parry» segundos: el siguiente golpe solo se bloquea.
 ## Machacar no avisa (nada de una ráfaga de «tacs»): el aviso es solo para la ventana que se agota en vacío.
 func _intentar_parry() -> void:
 	_t_buffer_ataque = 0.0
@@ -362,13 +392,17 @@ func _cambiar(nuevo: Estado) -> void:
 	t_estado = 0.0
 	if nuevo != Estado.LIBRE and funda:
 		funda.cancelar()  # otra acción corta el guardar o sacar las armas (lo resuelve el fotograma de cambio)
-	if nuevo != Estado.LIBRE and nuevo != Estado.BLOQUEO:
+	if nuevo == Estado.BLOQUEO:
+		_t_bajada = bajada_guardia  # el escudo está en alto: al volver a LIBRE sin defender, bajará despacio
+	elif nuevo != Estado.LIBRE:
 		guardia_alta = false
+		_t_bajada = 0.0  # atacar, rodar, herido...: la bajada se corta
 
 
 func _saltar() -> void:
 	_cambiar(Estado.LIBRE)
 	guardia_alta = false
+	_t_bajada = 0.0
 	funda.cancelar()  # el salto corta el guardar o sacar las armas
 	velocity.y = sqrt(2.0 * grav_subida * altura_salto)
 	_salto_propio = true
@@ -969,6 +1003,7 @@ func devolver_control() -> void:
 		return
 	guion.soltar()
 	guardia_alta = false
+	_t_bajada = 0.0
 	_cambiar(Estado.LIBRE)
 	if anim.accion != &"":
 		anim.soltar(0.25)
@@ -1024,6 +1059,7 @@ func equipar(ranura: Equipo.Ranura, pieza: StringName) -> Array[StringName]:
 		mana = mini(mana, _mana_max())
 	if equipo.defensa != Equipo.ESCUDO:
 		guardia_alta = false
+		_t_bajada = 0.0
 		_t_parry = 0.0
 	apariencia.aplicar(equipo)
 	if funda:

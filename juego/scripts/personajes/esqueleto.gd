@@ -14,7 +14,8 @@ extends Enemigo
 ## PARRY AL ATACAR (tarea mejora-esqueletos; con escudo y parry_al_atacar): mientras prepara el tajo (hasta su
 ## fotograma de impacto) un espadazo del caballero que le llegue de frente no le hiere: lo desvía, el caballero queda
 ## aturdido T_ATURDIDO_PARRY s (Jugador.aturdir) y el esqueleto, tras un gesto breve (T_GESTO_PARRY), repite el tajo a
-## ritmo normal. Al abrirse esa ventana brilla el canto del escudo y suena un «tin». Por la espalda le entra todo; la
+## ritmo normal. Al abrirse esa ventana brilla el canto del escudo (sin sonido: el «tin» se quitó en la tarea
+## parry-esqueleto, porque marcaba el momento exacto de su ataque). Por la espalda le entra todo; la
 ## estocada en carrera le rompe la guardia y el ataque en caída (imbloqueable) le hiere.
 
 ## Ataque: clip, preparación, impacto, duración (fotogramas). Mismo tajo que el golpe 2 del caballero.
@@ -282,12 +283,11 @@ func en_ventana_parry() -> bool:
 			and (_gesto_parry or anim.fotograma() < float(ATAQUE[2]))
 
 
-## Brillo del canto del escudo y «tin»: se abre la ventana de parry (no le pegues de frente ahora).
+## Brillo del canto del escudo: se abre la ventana de parry (no le pegues de frente ahora). Sin sonido.
 func _avisar_parry() -> void:
 	if not (con_escudo and parry_al_atacar):
 		return
 	Efectos.brillo(_canto_escudo, COLOR_AVISO_PARRY)
-	Sonidos.reproducir(&"aviso_parry", global_position)
 
 
 func _atacando(delta: float) -> void:
@@ -419,7 +419,7 @@ func _hacer_parry(j: Jugador) -> void:
 
 
 ## Gesto de parry: quieto, encarando al caballero; al acabar, el tajo desde el principio a ritmo normal (ya no avisa
-## despacio: está comprometido). El brillo del escudo y el «tin» se repiten: la ventana sigue abierta.
+## despacio: está comprometido). El brillo del escudo se repite: la ventana sigue abierta.
 func _gesto(delta: float) -> void:
 	_aplicar_empuje(delta)
 	var obj := vector_al_objetivo()
