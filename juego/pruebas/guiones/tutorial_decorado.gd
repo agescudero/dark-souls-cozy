@@ -210,7 +210,8 @@ func _arboles(nivel: NivelTutorial) -> void:
 
 
 ## Tarea mejora-tutorial: el puente se ve de tablones con rendijas sobre dos vigas, con postes, nudos y barandilla de
-## cuerda y ataduras; la tabla lisa y las barandas de madera ya no se ven; la colisión sigue igual y la cara de arriba
+## cuerda y ataduras; la tabla lisa y las barandas de madera ya no se ven; la colisión sigue igual (a ras desde la tarea
+## error-puente: antes iba 1 cm más baja por el cilindro de los personajes) y la cara de arriba
 ## de los tablones queda a ±1 cm de lo que se pisaba.
 func _puente(nivel: NivelTutorial) -> void:
 	var p := nivel.get_node(^"Puente")
@@ -218,7 +219,7 @@ func _puente(nivel: NivelTutorial) -> void:
 	var col := p.get_node_or_null(^"TableroColision") as StaticBody3D
 	var forma := (col.get_child(0) as CollisionShape3D).shape as BoxShape3D if col else null
 	_comprobar(tabla != null and not tabla.visible and forma != null and is_equal_approx(forma.size.y, 0.3)
-			and is_equal_approx(col.position.y, -0.16) and p.find_children("Baranda*", "", false, false).is_empty(),
+			and is_equal_approx(col.position.y, -0.15) and p.find_children("Baranda*", "", false, false).is_empty(),
 			"del puente se queda la colisión de antes; la tabla lisa y las barandas de madera ya no se ven")
 	var d := p.get_node_or_null(^"Decorado")
 	var faltan: Array[String] = []

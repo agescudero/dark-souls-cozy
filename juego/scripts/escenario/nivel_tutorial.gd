@@ -355,10 +355,9 @@ func _puente() -> void:
 	add_child(nodo)
 	var madera := _mat_liso(COLORES["madera"])
 	_caja_con_colision(nodo, "Tablero", Vector3(tam.x, 0.3, tam.y), Vector3(0, -0.15, 0), madera, true)
-	# Su colisión, 1 cm por debajo de lo que se ve: así sus aristas de los extremos quedan enterradas bajo el terreno
-	# de las orillas (que está justo a la altura del tablero). A ras, el cilindro del caballero rozaba la arista como
-	# si fuera una pared y se quedaba resbalando al bajar del puente (según dónde pisara, al milímetro).
-	(nodo.get_node(^"TableroColision") as Node3D).position.y -= 0.01
+	# Su colisión va a ras de lo que se ve. En los extremos, la cresta del talud del arroyo asoma justo a la altura del
+	# tablero: el cilindro con que chocaban antes los personajes se enganchaba ahí (o en la arista del tablero) y se
+	# quedaba sin avanzar. Desde la tarea error-puente chocan con cápsula, que pasa por encima (guion tutorial_puente).
 	# Lo que se ve (tarea mejora-tutorial): tablones sobre vigas, postes y barandilla de cuerda. La tabla lisa queda
 	# oculta (solo su colisión cuenta); la barandilla nunca tuvo colisión (los límites son muros invisibles).
 	(nodo.get_node(^"Tablero") as Node3D).visible = false

@@ -168,6 +168,11 @@ vasija?».
     copias del material (los cuerpos las comparten vía `Recursos`); el `.glb` no se toca (`Aliado`, `CuerpoCaido`);
   - decorado por código: clases sin estado con una función por pieza que devuelve un `Node3D` (`DecoradoTutorial`,
     `Geometria`); la colisión la pone el nivel con sus datos, no la pieza.
+- **Los personajes chocan con una cápsula** (`CapsuleShape3D` en su `.tscn`), nunca con un cilindro: el motor es Godot
+  Physics (`physics/3d/physics_engine` sin fijar, es decir, «DEFAULT»), y su `CylinderShape3D` tiene fallos conocidos (el
+  canto de la base se engancha en las aristas de las mallas de triángulos y el personaje gira pero no avanza, o «flota»
+  apoyado en una arista que la física da por pared). Visto al bajar del puente del tutorial (tarea `error-puente`, guion
+  `tutorial_puente`). El escenario estático sí puede usar cilindros (troncos, columnas).
 - **Nada de números mágicos de capas:** `Capas.ENEMIGOS`, no `16`. Los nombres también están en `project.godot`.
 - **Constantes de diseño en un solo sitio**, con nombre y comentario: `Equipo.VELOCIDAD_BASE`,
   `Jugador.CAIDA_DANO`, tablas como `Jugador.COMBO`.
