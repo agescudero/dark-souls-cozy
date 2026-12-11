@@ -79,3 +79,32 @@ func prueba_gastar_esperanza() -> void:
 	comprobar(not e.gastar_esperanza(1), "sin esperanza no se gasta")
 	iguales(avisos, [2, 1, 0] as Array[int], "solo avisa cuando cambia, con el total")
 	e.free()
+
+
+## Oro (tarea mas-mejoras-tutorial, CA6): suma y avisa con el total y el cambio; gastar nunca baja de 0; reiniciar lo
+## pone a 0 y avisa si había.
+func prueba_oro() -> void:
+	var e: Node = SCRIPT.new()
+	var avisos: Array[Vector2i] = []
+	e.oro_cambiado.connect(func(total: int, cambio: int) -> void: avisos.append(Vector2i(total, cambio)))
+	iguales(e.oro, 0, "la partida empieza sin oro")
+	e.sumar_oro(1)
+	e.sumar_oro(2)
+	iguales(e.oro, 3, "sumar 1 y luego 2 da 3")
+	e.sumar_oro(0)
+	e.sumar_oro(-4)
+	iguales(e.oro, 3, "sumar 0 o un negativo no hace nada")
+	comprobar(e.gastar_oro(2), "con 3, gastar 2 se puede")
+	comprobar(not e.gastar_oro(2), "con 1, gastar 2 no se puede")
+	iguales(e.oro, 1, "y no cambia (nunca baja de 0)")
+	comprobar(not e.gastar_oro(0), "gastar 0 no hace nada")
+	iguales(avisos, [Vector2i(1, 1), Vector2i(3, 2), Vector2i(1, -2)] as Array[Vector2i],
+			"solo avisa cuando cambia, con el total y el cambio")
+	avisos.clear()
+	e.reiniciar_partida()
+	iguales(e.oro, 0, "reiniciar_partida pone el oro a 0")
+	iguales(avisos, [Vector2i(0, -1)] as Array[Vector2i], "y avisa de que vuelve a 0")
+	avisos.clear()
+	e.reiniciar_partida()
+	comprobar(avisos.is_empty(), "sin oro, reiniciar no avisa")
+	e.free()

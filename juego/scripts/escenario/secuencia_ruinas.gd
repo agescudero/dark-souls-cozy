@@ -6,8 +6,8 @@ extends Node3D
 ##   ⑫ Al cruzar la entrada de las ruinas (una sola vez): el caballero anda solo hasta pararse, entran las barras de cine
 ##      y la cámara se desplaza a la pelea.
 ##   ⑬ Secuencia: el aliado para un golpe y responde al siguiente con un parry de ataque (fogonazo de cámara lenta,
-##      0,3× durante 0,5 s reales) que manda a A atrás; aún con el brazo extendido, B le mata por la espalda. B se gira
-##      hacia el caballero, la cámara vuelve y B va a por él. Lección sin texto: el parry se aprende mirando, y después
+##      0,3× durante 0,5 s reales) que manda a A atrás; A se desmorona y, aún con el brazo extendido, B le mata por la
+##      espalda (A cae antes que el aliado, no a la vez: tarea mas-mejoras-tutorial). B se gira hacia el caballero, la cámara vuelve y B va a por él. Lección sin texto: el parry se aprende mirando, y después
 ##      de atacar quedas vendido.
 ##   ⑭ Combate con B: un esqueleto de espada normal, sin cámara lenta, avisos ni ayudas (la lección de bloqueo guiada
 ##      se quitó en la tarea curar-tutorial-esperanza-menus). Solo arranca despacio unos segundos, para dar margen.
@@ -54,11 +54,11 @@ const VISTA_B := 14.0  ## m: en la plaza, B ve al caballero desde cualquier punt
 @export var t_parry := 2.2  ## impacto: el tajo del aliado desvía el de A (parry de ataque) y lo manda atrás
 @export var t_golpe_b := 2.35  ## acto seguido, B, ya a su espalda, levanta la espada
 @export var t_aliado_cae := 2.85  ## el tajo de B le alcanza (≈ 0,5 s de preparación: el ritmo de la demo)
-@export var t_a_cae := 3.2  ## A, malherido por el contraataque, se desmorona al acabar el traspié
+@export var t_a_cae := 2.5  ## A, malherido por el contraataque, cae tras un traspié corto (antes que el aliado)
 @export var t_b_mira := 4.4  ## B se gira hacia el caballero y la cámara vuelve
 @export var t_b_anda := 5.6  ## B va a por el caballero (⑭)
 @export var t_b_acecha := 2.3  ## s que tarda B en acercarse, paso a paso, a la espalda del aliado
-@export var traspie_a := Vector2(1.1, 0.7)  ## m y s del traspié de A (los del parry del protagonista)
+@export var traspie_a := Vector2(0.8, 0.35)  ## m y s del traspié de A: corto, para que caiga antes que el aliado
 @export var t_mirada_b := 0.6
 @export var camara_lenta_parry := Vector2(0.3, 0.5)  ## escala de tiempo y s reales del fogonazo del parry
 
@@ -237,15 +237,15 @@ func _cinematica() -> void:
 	t = t_golpe_b
 	b.orientar(aliado.global_position - b.global_position)
 	b.guion_atacar(t_aliado_cae - t_golpe_b)
-	# 2,85: el aliado cae y ya no se levanta. Se acaban los choques.
+	# 2,5: A, malherido por el contraataque, se desmorona tras el traspié: el aliado ha ganado su duelo...
+	await _esperar(t_a_cae - t)
+	t = t_a_cae
+	a.morir_ya()
+	# 2,85: ...y en ese instante cae a manos de B y ya no se levanta. Se acaban los choques.
 	await _esperar(t_aliado_cae - t)
 	t = t_aliado_cae
 	aliado.morir()
 	emisor.apagar()
-	# 3,2: A, malherido por el contraataque, se desmorona.
-	await _esperar(t_a_cae - t)
-	t = t_a_cae
-	a.morir_ya()
 	# 4,4: B se gira despacio hacia el caballero; la cámara vuelve y salen las barras.
 	await _esperar(t_b_mira - t)
 	t = t_b_mira

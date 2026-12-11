@@ -33,7 +33,8 @@ pasos con algo de metal o cuero.
 
 ## Ya existentes que se usan en el tutorial
 
-`armas_recoger` (②), `huesos` (⑥ ⑧), `aviso_ataque` (⑨), `esperanza` (⑨ ⑩ ⑭), `bloqueo_espada` (choques de ⑪ y
+`armas_recoger` (②), `huesos` (⑥ ⑧), `aviso_ataque` (⑨), `esperanza` (⑨ ⑩ ⑭), `moneda` (oro de las cajas del
+campamento; provisional sintetizado), `bloqueo_espada` (choques de ⑪ y
 lecciones), y los de combate de la demo. Su lista y sus palabras clave, en `juego/audio/LEEME.md`.
 
 ## Pendiente (no hay nodo todavía)

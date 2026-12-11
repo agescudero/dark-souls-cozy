@@ -1,7 +1,7 @@
 class_name CuerpoCaido
 extends Node3D
 ## Un caballero de la compañía caída (tutorial, F6): el mismo modelo que el protagonista, quieto en el fotograma 39 de
-## «caer_bocabajo» (tendido bocabajo) o sentado contra un árbol (④), con los materiales oscurecidos y desaturados
+## «caer_bocabajo» (tendido bocabajo) o sentado contra un árbol (④ y otros, con su «pose»), con los materiales oscurecidos y desaturados
 ## (copias: el .glb no se toca) y sin espada ni escudo. Los de decorado llevan al lado sus armas rotas
 ## (DecoradoTutorial.armas_rotas). Es decorado: sin colisión ni IA, y la animación se queda parada (sin coste por
 ## fotograma). Nada de sangre.
@@ -15,6 +15,10 @@ const DESATURADO := 0.6  ## cuánto se acercan al gris
 
 @export var sentado := false  ## ④: sentado contra el árbol, con la cabeza gacha
 @export var armas_rotas := true  ## los de decorado; el de ② no (sus armas de verdad están al lado)
+## Retoque de la postura de los sentados (tarea mas-mejoras-tutorial), para que no parezcan clones: &"" la de ④,
+## &"ladeado_der" / &"ladeado_izq" (cabeza ladeada a su derecha o a su izquierda y algo atrás, contra el tronco) o
+## &"gacho" (cabeza muy gacha y el brazo derecho caído al suelo).
+@export var pose: StringName = &""
 
 var modelo: Node3D
 
@@ -38,14 +42,30 @@ func _ready() -> void:
 		anim.seek(FOTOGRAMA / FPS, true)
 		anim.pause()  # parado en ese fotograma: no se procesa más
 	if armas_rotas:
-		var a := DecoradoTutorial.armas_rotas(hash(name))
-		a.position = Vector3(0.55, 0, 0.1) if not sentado else Vector3(-0.1, 0, 0.6)
+		# En los sentados, semilla por el nombre de su objeto del nivel (todos los cuerpos se llaman «Cuerpo»).
+		var a := DecoradoTutorial.armas_rotas(hash(name) if not sentado else hash(String(get_parent().name)))
+		a.position = Vector3(0.55, 0, 0.1) if not sentado else ARMAS_SENTADO.get(pose, Vector3(-0.1, 0, 0.6)) as Vector3
 		add_child(a)
 
 
+## Dónde van las armas rotas de un sentado, por pose (su +X es su izquierda; +Z, hacia delante).
+const ARMAS_SENTADO := {
+	&"ladeado_der": Vector3(0.5, 0, 0.2),  # a su lado, junto a la cadera izquierda
+	&"ladeado_izq": Vector3(0.05, 0, 0.75),  # delante, a los pies
+}
+## Retoques de cada pose sobre la de ④ (ajustables a ojo, en la foto): [cabeza x, cabeza z, hombro_R x, hombro_R z].
+const POSES := {
+	&"": [0.45, 0.0, -0.25, 0.0],
+	&"ladeado_der": [0.45, 0.35, -0.25, 0.0],
+	&"ladeado_izq": [0.15, -0.35, -0.25, 0.0],  # algo atrás: la nuca contra el tronco
+	&"gacho": [0.7, 0.0, -0.35, -0.25],  # el brazo derecho cuelga y se abre hasta el suelo
+}
+
+
 ## Sentado con las piernas estiradas (el muñeco no tiene rodillas): piernas al frente, cuerpo bajado hasta la cadera,
-## espalda algo echada hacia atrás (contra el tronco) y cabeza gacha.
+## espalda algo echada hacia atrás (contra el tronco) y cabeza gacha; «pose» retoca la cabeza y el brazo derecho.
 func _sentar() -> void:
+	var p_pose: Array = POSES.get(pose, POSES[&""])
 	var cadera := 0.0
 	for lado: String in ["pierna_R", "pierna_L"]:
 		var p := modelo.find_child(lado, true, false) as Node3D
@@ -54,11 +74,14 @@ func _sentar() -> void:
 			p.rotation.x -= PI / 2.0 - 0.08
 	var cabeza := modelo.find_child("cabeza", true, false) as Node3D
 	if cabeza:
-		cabeza.rotation.x += 0.45
+		cabeza.rotation.x += float(p_pose[0])
+		cabeza.rotation.z += float(p_pose[1])  # + ladea hacia su derecha (−X)
 	for lado: String in ["hombro_R", "hombro_L"]:
 		var h := modelo.find_child(lado, true, false) as Node3D
 		if h:
-			h.rotation.x -= 0.25  # brazos caídos hacia delante, sobre las piernas
+			h.rotation.x += float(p_pose[2]) if lado == "hombro_R" else -0.25  # brazos caídos hacia delante
+			if lado == "hombro_R":
+				h.rotation.z += float(p_pose[3])  # − abre el brazo derecho hacia fuera
 	modelo.position.y = -cadera + 0.06
 	modelo.rotation.x = -0.18
 
