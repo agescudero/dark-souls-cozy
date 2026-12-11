@@ -7,7 +7,8 @@ extends Node3D
 ##   · luces cálidas con parpadeo (LuzParpadeo): los señuelos de un objetivo al siguiente; el brasero, la más fuerte;
 ##   · partículas: brasas y humo en la hoguera, luciérnagas;
 ##   · niebla baja sobre el arroyo (FogVolume);
-##   · ambientes en bucle (grillos, viento, brasas, arroyo), un búho de vez en cuando y los pasos (PasosTutorial).
+##   · ambientes en bucle (grillos, viento, brasas, arroyo) y un búho de vez en cuando (los pasos
+##     los hace sonar el propio caballero: PasosJugador).
 ## Al morir B (⑭) el ambiente calla 2,5 s y vuelve: el silencio marca el momento.
 
 const ALTURA_HAZ := 10.0  ## m sobre el suelo desde donde caen los haces
@@ -24,7 +25,6 @@ const GRILLOS := [Vector2(10, 36), Vector2(24, 22), Vector2(34, 10), Vector2(47,
 var ruinas: SecuenciaRuinas  ## para callar el ambiente al morir B
 var silenciado := false  ## el ambiente está callado (al morir B)
 var emisores: Array[AudioStreamPlayer3D] = []
-var pasos: PasosTutorial
 var buhos := 0  ## cuántas veces ha ululado (para las pruebas)
 var _t_buho := 0.0
 var _viento: Node3D
@@ -43,9 +43,6 @@ func _ready() -> void:
 	_rastro_salida()
 	_niebla_arroyo()
 	_ambientes()
-	pasos = PasosTutorial.new()
-	pasos.name = "Pasos"
-	add_child(pasos)
 	_t_buho = randf_range(INTERVALO_BUHO.x * 0.4, INTERVALO_BUHO.y * 0.4)
 	if ruinas:
 		ruinas.b_murio.connect(callar_ambiente)

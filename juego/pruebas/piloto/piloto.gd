@@ -217,6 +217,13 @@ func _tecla(k: Key) -> void:
 	await get_tree().process_frame
 
 
+## Quita el sigilo a todos los enemigos (tarea sigilo): alerta para siempre, como antes de la tarea. Para los guiones
+## que colocan enemigos a mano y no prueban la detección (si no, sus golpes serían furtivos, de doble daño).
+func _quitar_sigilo() -> void:
+	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		(n as Enemigo).vigilancia.desactivar()
+
+
 ## Saca a un enemigo de la prueba: lo desactiva y lo esconde.
 func _apartar(e: Enemigo) -> void:
 	e.process_mode = Node.PROCESS_MODE_DISABLED

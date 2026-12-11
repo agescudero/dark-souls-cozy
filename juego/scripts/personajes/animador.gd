@@ -15,6 +15,22 @@ extends RefCounted
 
 const FPS := 24.0
 
+## Un pie apoya en la marcha (tarea pasos). fuerte: false en la junta del chassé (la pierna que se arrima). Solo si
+## con_pisadas; no suena durante las acciones, en el aire ni con la marcha casi parada.
+signal pisada(fuerte: bool)
+
+## Fases de apoyo del ciclo de marcha (0..1; todos los clips de marcha se estiran a 1 s y van sincronizados), medidas
+## en animaciones_v3.py: de frente y hacia atrás, la pose «a» (fotograma 1) y la «b» (a mitad de ciclo).
+const APOYOS_FRENTE: Array[float] = [0.0, 0.5]
+## Chassé (paso_der / paso_izq, 24 fotogramas): la pierna de delante se planta en la pose «abre» (5 y 17: fuertes) y la
+## otra se junta en «junto» (1 y 13: suaves).
+const APOYOS_LADO: Array[float] = [0.0, 1.0 / 6.0, 0.5, 2.0 / 3.0]
+const APOYOS_LADO_FUERTES: Array[float] = [1.0 / 6.0, 2.0 / 3.0]
+const DESFASE_PISADA := 0.0  ## fase que se suma a los apoyos si el contacto visual cae algo después de la clave
+const UMBRAL_PISADA := 0.5  ## peso visible de la marcha a partir del cual suenan las pisadas
+var con_pisadas := false  ## emite «pisada» (solo el caballero; los demás no pagan la consulta)
+var _fase := -1.0  ## fase de la marcha en el paso anterior (-1: sin lectura)
+
 var accion := &""  ## clip de acción activo ("" = ninguno)
 var t_anim := 0.0  ## posición del clip de acción, en segundos
 var ritmo_accion := 1.0  ## 0 congela el clip (pose de vuelo, tendido en el suelo...)
@@ -311,6 +327,48 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 		_arbol.set(&"parameters/guardia_alta/blend_amount", g)
 		# Parado, también las piernas adoptan la postura de guardia.
 		_arbol.set(&"parameters/guardia_total/blend_amount", g * (1.0 - smoothstep(0.0, 1.0, _andar)))
+	if con_pisadas:
+		_pisadas(en_suelo)
+
+
+## Fase 0..1 del ciclo de marcha que se está viendo (la libre, si pesa más que la armada). La da el propio árbol.
+func fase_marcha() -> float:
+	var ruta := &"parameters/marcha_libre/current_position" if _con_libre and _libre > 0.5 \
+			else &"parameters/marcha/current_position"
+	return fposmod(float(_arbol.get(ruta)), 1.0)
+
+
+## ¿Va de lado (chassé)? Solo con fijado y cuando el lado domina sobre delante / atrás.
+func de_lado() -> bool:
+	return _con_lateral and absf(_dir.x) > absf(_dir.y)
+
+
+## Emite «pisada» por cada apoyo que la fase haya cruzado desde el paso anterior, si se ve la marcha.
+func _pisadas(en_suelo: bool) -> void:
+	var ahora := fase_marcha()
+	var antes := _fase
+	_fase = ahora
+	if antes < 0.0 or not en_suelo or smoothstep(0.0, 1.0, _andar) < UMBRAL_PISADA \
+			or smoothstep(0.0, 1.0, _mezcla) >= 0.5:
+		return
+	var lado := de_lado()
+	for a in apoyos_cruzados(antes, ahora, APOYOS_LADO if lado else APOYOS_FRENTE, DESFASE_PISADA):
+		pisada.emit(not lado or a in APOYOS_LADO_FUERTES)
+
+
+## Apoyos (fases 0..1) cruzados al pasar la fase de «antes» a «ahora», con la vuelta de 1 a 0. Un apoyo justo en
+## «antes» ya contó en el paso anterior. Un salto de más de medio ciclo no es avance (el árbol se ha reiniciado o ha
+## ido hacia atrás): no cuenta nada.
+static func apoyos_cruzados(antes: float, ahora: float, apoyos: Array[float], desfase := 0.0) -> Array[float]:
+	var cruzados: Array[float] = []
+	var avance := fposmod(ahora - antes, 1.0)
+	if avance <= 0.0 or avance > 0.5:
+		return cruzados
+	for a in apoyos:
+		var x := fposmod(a + desfase - antes, 1.0)
+		if x > 0.0 and x <= avance:
+			cruzados.append(a)
+	return cruzados
 
 
 ## Peso de la marcha libre ahora mismo (0..1; para las pruebas).

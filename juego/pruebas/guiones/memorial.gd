@@ -139,8 +139,14 @@ func guion() -> void:
 	# --- CA10: descansar reinicia a todos, menos al jefe, y borra los proyectiles -------------------------------
 	var jefe := esq[1]
 	jefe.jefe = true
+	# Sigilo: alerta a los vivos y gira a uno; revividos tienen que volver desprevenidos y a su mirada inicial.
+	for e: Enemigo in esq:
+		if e.esta_vivo() and e.sigilo:
+			e.alertar(Vigilancia.GOLPE)
 	jefe.morir_ya()
 	var a_medias := esq[2]
+	a_medias.mirada += 1.5
+	a_medias.modelo.rotation.y = a_medias.mirada
 	a_medias.morir_ya()
 	var lejos := esq[3] if esq.size() > 3 else null
 	var casa_lejos := Vector3.ZERO
@@ -167,6 +173,12 @@ func guion() -> void:
 				and e.collision_layer == Capas.ENEMIGOS and _plano(e.global_position, e._casa) < 0.3,
 				"memorial: descansar devuelve a %s a su puesto con la vida llena" % e.name,
 				"%s vida %d y %.2f" % [Enemigo.Estado.keys()[e.estado], e.vida, e.modelo.position.y])
+		if e.sigilo:
+			_comprobar(e.esta_desprevenido() and e.brillo_ojos() < 0.5
+					and absf(angle_difference(e.modelo.rotation.y, e.vigilancia.mirada_inicial())) < 0.05,
+					"memorial: %s revive desprevenido, con los ojos bajos y mirando como al empezar" % e.name,
+					"desprevenido %s, ojos %.2f, giro %.2f" % [e.esta_desprevenido(), e.brillo_ojos(),
+						angle_difference(e.modelo.rotation.y, e.vigilancia.mirada_inicial())])
 	if lejos:
 		_comprobar(lejos.vida == lejos.vida_maxima and _plano(lejos.global_position, casa_lejos) < 0.3,
 				"memorial: al vivo lejos de casa lo devuelve a su puesto con la vida llena")

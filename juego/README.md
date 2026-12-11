@@ -14,7 +14,7 @@
 
 | Acción | Mando (Xbox / PlayStation) | Teclado y ratón |
 |---|---|---|
-| Mover (analógico: poco = andar) | stick izquierdo | WASD (Ctrl = andar) |
+| Mover (analógico: poco = andar; andar no hace ruido: sigilo) | stick izquierdo | WASD (Ctrl = andar) |
 | Saltar (mantener = más alto) | A / ✕ | Espacio |
 | Rodar (pulsar y soltar en menos de 0,25 s) · correr (mantener; 1,4 × la velocidad del equipo; la guardia lo corta) | B / ◯ | Shift (gana a Ctrl) |
 | Estocada en carrera (atacar tras correr ≥ 0,3 s, solo con espada): embestida que empuja 1,5 m y rompe la guardia | B / ◯ mantenido + X / ▢ | Shift mantenido + J |
@@ -51,6 +51,7 @@ demo.tscn (escena principal)
 ├─ Reaparicion       Marker3D: puntos donde reaparecer tras caer al vacío o morir (uno por zona)
 ├─ Esqueleto, 2, 3   instancias de esqueleto.tscn: esqueletos de espada de las ruinas (personajes/esqueleto.gd)
 ├─ Arquero           instancia de arquero.tscn, en lo alto del pilar del fondo (personajes/arquero.gd; dispara flecha.tscn)
+├─ Cripta            Quieto y Vigia (esqueleto.tscn; el vigía con conducta VISTAZOS): el anexo de sigilo, al oeste de las ruinas
 ├─ Aldeanos          cinco instancias de aldeano_sombrero/aldeano_bufanda.tscn (personajes/aldeano.gd)
 ├─ Arena             SinEscudo1..5 (esqueleto_sin_escudo.tscn) y MagoIzq/MagoDer (esqueleto_mago.tscn) en sus pilares
 ├─ Realeza           Rey, Reina, ReyOscuro, ReinaOscura (rey.tscn...; personajes/deambulante.gd): pasean por la sala del trono
@@ -83,6 +84,7 @@ tutorial.tscn
 │  │                el color de cada vértice dice al sombreador (suelo_tutorial.gdshader) dónde hay camino, losas o barro
 │  ├─ Limites       paredes invisibles justo en el borde de lo transitable («marching squares»; paran por las dos caras)
 │  ├─ Puente, Arroyo, Rocas, ArbolHueco
+│  ├─ CajasOro      4 Destructible del campamento con 2 monedas de oro cada uno (MonedaOro; tarea mas-mejoras-tutorial)
 │  ├─ Objetos       uno por objeto del mapa: su malla (DecoradoTutorial o un CuerpoCaido) y la caja de greybox, oculta,
 │  │                que deja solo la colisión
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
@@ -91,7 +93,7 @@ tutorial.tscn
 │  ├─ TutorialCombate escenario/tutorial_combate.gd: ⑥ ⑧ ⑨ ⑩ (presagio, esqueleto del claro, llamitas)
 │  ├─ SecuenciaRuinas escenario/secuencia_ruinas.gd: ⑪–⑮ (EmisorChoques, Aliado, esqueletos A y B, fin)
 │  └─ Atmosfera     escenario/atmosfera_tutorial.gd: haces de luna, luces cálidas (LuzParpadeo), fuego, luciérnagas,
-│                   niebla del arroyo, ambientes en bucle, búho y pasos según el suelo (PasosTutorial)
+│                   niebla del arroyo, ambientes en bucle y búho (los pasos, en el Jugador: PasosJugador)
 ├─ Jugador, Camara, Interfaz, Vineta   los mismos de la demo
 ```
 
@@ -123,14 +125,20 @@ tutorial.tscn
 - **Noche (fase 6a):** el entorno y la luna están en la escena; lo demás lo crea `AtmosferaTutorial` con los datos de
   `MapaTutorial` (`HACES`, `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`). Regla de color del nivel: **lo
   blanco es la esperanza** (las llamitas); las demás luces son cálidas o frías y apagadas. Los ambientes suenan con
-  `Sonidos.reproducir_bucle()` (emisores 3D) y los pasos dependen del suelo (`MapaTutorial.suelo_en`). Al morir B, el
+  `Sonidos.reproducir_bucle()` (emisores 3D) y los pasos dependen del suelo (`NivelTutorial.suelo_en` →
+  `MapaTutorial.suelo_en`; ver «Pasos» más abajo). Al morir B, el
   ambiente calla 2,5 s. Sonidos pendientes de CC0: `docs/niveles/tutorial_01_audio.md`.
 - **Decorado (fase 6b):** cada objeto de `MapaTutorial.OBJETOS` tiene su malla low-poly hecha por código en
   `DecoradoTutorial` (todas con el sombreador `liso`, que deja ver al caballero); la caja de *greybox* se queda,
   oculta, como colisión. Los cuerpos de la compañía son `CuerpoCaido`: el modelo del caballero parado en el fotograma 39
-  de `caer_bocabajo` (o sentado, el de ④), sin espada ni escudo y con los materiales oscurecidos por *override* (el
+  de `caer_bocabajo` (o sentado contra un árbol: ④ y tres más por el sendero, `MapaTutorial.SENTADOS`, cada uno con su
+  `pose`), sin espada ni escudo y con los materiales oscurecidos por *override* (el
   `.glb` no se toca); a su lado, armas rotas. El bosque deja una vista libre hacia la cámara en lo que tiene que verse
-  de lejos (`MapaTutorial.VISTAS`).
+  de lejos (`MapaTutorial.VISTAS`: el estandarte, los sentados y el carro, este con más radio).
+- **Oro (tarea `mas-mejoras-tutorial`):** las cajas del campamento sueltan monedas (`MonedaOro`) que se recogen
+  pisándolas; el total va en `EstadoJuego.oro` (se conserva al morir y al pasar a la demo; «Reiniciar» lo borra) y lo
+  enseña `ContadorOro`, abajo a la derecha, solo al cambiar (3 s), en zonas pobladas, con el menú de equipo abierto o
+  si alguien lo pide (`pedir_visible`). Fotos en `arte/previews/tutorial/mas_mejoras/`.
 - Fotos: fase 2 en `arte/previews/tutorial/f2/` (`tutorial_inicio`), fase 3 en `f3/` (`tutorial_combate1`), fase 4 en
   `f4/` (`tutorial_ruinas`), fase 6 en `f6a/` y `f6b/` (`tutorial_recorrido`), siempre con `--capturas`.
 - Fotos de cada beat con los tres zooms y una vista cenital: `arte/previews/tutorial/` (las saca el guion
@@ -143,6 +151,13 @@ De la entrada al fondo (−Z), el nivel tiene cuatro zonas:
 2. **ruinas**: la zona original, con el foso, los pilares, tres esqueletos y el arquero.
 3. **aldea**: cuatro casas, un pozo, vallas y cinco aldeanos.
 4. **arena**: dos esqueletos magos sobre pilares y cinco esqueletos sin escudo abajo.
+
+Al oeste de las ruinas está la **cripta** (zona `cripta`, tarea `sigilo`): el anexo para probar el sigilo. Se entra
+por una abertura en el muro oeste del pasillo inicio → ruinas, que lleva a un pasillo lateral corto. Dentro, tres
+columnas (tapan la vista), el esqueleto `Quieto`, de espaldas a la entrada, y el `Vigia`, que alterna la mirada
+entre el rincón y la entrada (avisa con un crujido antes de girarse). Ver «Sigilo» en `docs/esqueleto.md`: los
+esqueletos de toda la demo empiezan desprevenidos; andando despacio (stick poco inclinado o Ctrl) no te oyen, y el
+primer golpe a un desprevenido hace el doble.
 
 Aparte, junto a la zona de inicio y con un pasillo en su muro derecho (+X), está la **sala del trono** (zona `trono`):
 larga, con columnas, alfombra, estandartes, braseros y un estrado con dos tronos al fondo. Es el «probador» de
@@ -290,6 +305,13 @@ al morir el caballero. Las reglas sin motor (puesto ante el cuerpo, quién se re
   (`Medidas.radio(1)`) a radio 1 por delante: 1 de daño y empuje de 1,5 m en 0,5 s. Contra un escudo alzado
   (`Golpe.rompe_guardia`): sin daño, el esqueleto queda aturdido 1 s y retrocede 1,5 m, y el caballero no rebota.
   No encadena con el combo ni se cancela antes del fotograma 16.
+- **Pasos** (componente `PasosJugador`, tarea `pasos`): suenan con los pies, no por distancia. El `Animador` lee la
+  fase real del ciclo de marcha del `AnimationTree` (`parameters/marcha/current_position`; todos los clips de marcha
+  duran 1 s estirados y van sincronizados) y emite `pisada(fuerte)` al cruzar un apoyo (`Animador.APOYOS_FRENTE`: 0 y
+  0,5; de lado, `APOYOS_LADO`, con la junta del chassé suave a −4 dB), en el suelo, con la marcha visible y sin una
+  acción encima. Lo que se pisa lo dice el nivel activo (grupo `mapa`, `suelo_en(p)`): en la demo tierra en la aldea y
+  piedra en lo demás. Tras ≥ 0,2 s en el aire suena `aterrizaje_<suelo>`, más fuerte cuanto más larga la caída;
+  reaparecer no cuenta. Solo el caballero emite pisadas (`Animador.con_pisadas`).
 - **Voltereta:** impulso con velocidad decreciente (2,5 m), invulnerable entre 0,03 y 0,5 s, se puede guiar un
   poco y cancelar al final moviéndose, saltando o atacando.
 - **Golpes:** consulta de esfera delante del caballero en los fotogramas de impacto; al acertar, *hitstop*

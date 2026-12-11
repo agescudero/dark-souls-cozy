@@ -93,6 +93,10 @@ const OBJETOS := [
 	["Cuerpo7", Vector2(4.5, 37.5), Vector3(0.5, 0.25, 1.0), 10.0, false, "cuerpo"],
 	# Z1 sendero
 	["CaballeroSentado", Vector2(24.3, 20.6), Vector3(0.5, 0.7, 0.5), -80.0, true, "cuerpo"],
+	# Más caballeros sentados (tarea mas-mejoras-tutorial; su árbol y su pose, en SENTADOS).
+	["SentadoSalida", Vector2(17.81, 27.69), Vector3(0.5, 0.7, 0.5), 60.6, true, "cuerpo"],
+	["SentadoCurva", Vector2(18.3, 19.35), Vector3(0.5, 0.7, 0.5), 105.9, true, "cuerpo"],
+	["SentadoArboleda", Vector2(25.3, 7.6), Vector3(0.5, 0.7, 0.5), 21.8, true, "cuerpo"],
 	["Farol1", Vector2(23.4, 21.9), Vector3(0.2, 0.4, 0.2), 0.0, true, "luz"],
 	["Carro", Vector2(19.4, 13.8), Vector3(3.0, 1.3, 1.6), 30.0, true, "madera"],
 	["CajaCaida1", Vector2(18.2, 15.2), Vector3(0.5, 0.5, 0.5), 15.0, true, "madera"],
@@ -130,12 +134,34 @@ const RUTA_PRESAGIO: PackedVector2Array = [Vector2(15.0, 8.0), Vector2(19.5, 5.6
 		Vector2(30.5, 1.0)]
 ## Árbol hueco gigante del desvío (⑩): centro y radio del tronco.
 const ARBOL_HUECO := [Vector2(44, 26.3), 1.8]
-## Árbol contra el que está sentado el caballero muerto (④).
-const ARBOL_SENTADO := Vector2(24.95, 20.5)
+## Caballeros muertos sentados contra un árbol: [objeto de OBJETOS (su sitio y su giro), árbol, pose de CuerpoCaido,
+## armas rotas]. ④ es el primero (con su farol); los otros tres (tarea mas-mejoras-tutorial), en el borde noroeste del
+## sendero: con la cámara al sureste, quedan delante de los árboles y no detrás. Cada árbol se planta siempre, sin
+## copa, y el cuerpo mira al camino, de espaldas a él.
+const SENTADOS := [
+	["CaballeroSentado", Vector2(24.95, 20.5), &"", false],
+	["SentadoSalida", Vector2(16.77, 27.1), &"ladeado_der", true],
+	["SentadoCurva", Vector2(17.25, 19.65), &"gacho", false],
+	["SentadoArboleda", Vector2(24.9, 6.6), &"ladeado_izq", true],
+]
 ## Tiendas que siguen en pie (las demás están caídas): tarea mejora-tutorial.
 const TIENDAS_EN_PIE: Array[String] = ["Tienda4", "Tienda6"]
-## Lo que tiene que verse desde la cámara aunque esté al borde del bosque: el caballero sentado (④) y el estandarte.
-const VISTAS: Array[Vector2] = [Vector2(24.3, 20.6), Vector2(18.4, 30.0)]
+## Lo que tiene que verse desde la cámara aunque esté al borde del bosque: [objeto de OBJETOS, m sin copas alrededor,
+## m sin copas hacia la cámara, coseno mínimo con la dirección de la cámara (cuanto menor, más ancho el abanico)].
+## Los sentados de SENTADOS entran solos con VISTA_NORMAL. El carro (tarea mas-mejoras-tutorial) es grande y lo tapaba
+## una copa ancha: más radio y un abanico más abierto.
+const VISTAS := [["Estandarte", 2.0, 6.0, 0.35], ["Carro", 4.0, 9.0, 0.2]]
+const VISTA_NORMAL := [2.0, 6.0, 0.35]
+## Hacia dónde está la cámara (sureste), en el plano.
+const HACIA_CAMARA := Vector2(0.7071, 0.7071)
+
+## Cajas rompibles del campamento con oro (tarea mas-mejoras-tutorial): [centro, giro Y en grados]. Cada una suelta
+## ORO_POR_CAJA monedas. Fuera del paso del despertar (B01) y de las armas (B02): solo se rompen ya armado. En la
+## mitad noroeste del campamento: con la cámara al sureste, las del borde sureste las tapaban los árboles.
+const CAJAS_ORO := [[Vector2(11.25, 33.25), 12.0], [Vector2(7.25, 33.0), -25.0], [Vector2(15.25, 29.75), 40.0],
+		[Vector2(4.25, 40.5), 5.0]]
+const ORO_POR_CAJA := 2
+const LADO_CAJA := 0.6  ## m (Destructible, tipo CAJA)
 
 ## Checkpoints (F5), en orden: [nombre, hacia dónde mira el caballero al reaparecer]. Su sitio está en BEATS.
 ## CP1, a la entrada del claro, mirando al este (al claro); CP2, al pie de la rampa, mirando a la plaza de las ruinas.
@@ -144,8 +170,10 @@ const CHECKPOINTS := [[&"CP1", Vector2(1, 0)], [&"CP2", Vector2(8, -4)]]
 const RADIO_CHECKPOINT := 3.0
 
 ## Atmósfera (F6). Haces de luna: [centro, radio del círculo de luz en el suelo]. Iluminan lo que importa: las armas
-## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario y dos respiros de la hondonada.
-const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 18.5), 2.5], [Vector2(63.5, 32.5), 2.5]]
+## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario, dos respiros de la hondonada y
+## (tarea mas-mejoras-tutorial) dos caballeros sentados que quedaban en sombra.
+const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 18.5), 2.5], [Vector2(63.5, 32.5), 2.5],
+		[Vector2(18.1, 27.85), 1.5], [Vector2(18.6, 19.3), 1.5]]  # los dos últimos, sobre sentados en sombra
 ## Luces cálidas (naranja apagado, con parpadeo): [nombre, posición, altura de la llama, energía, alcance]. Son los
 ## señuelos que llevan de un objetivo al siguiente; el brasero de las ruinas, la más fuerte.
 const LUCES_CALIDAS := [
@@ -189,6 +217,52 @@ static func zona_en(p: Vector2) -> StringName:
 	if Geometry2D.is_point_in_polygon(p, RUINAS):
 		return &"ruinas"
 	return &""
+
+
+## Una entrada de OBJETOS por su nombre ([] si no está).
+static func objeto(nombre: String) -> Array:
+	for o: Array in OBJETOS:
+		if o[0] == nombre:
+			return o
+	return []
+
+
+## La entrada de SENTADOS de un objeto ([] si no es un caballero sentado).
+static func sentado(nombre: String) -> Array:
+	for s: Array in SENTADOS:
+		if s[0] == nombre:
+			return s
+	return []
+
+
+## Los árboles de los caballeros sentados (se plantan siempre, sin copa).
+static func arboles_sentados() -> PackedVector2Array:
+	var l := PackedVector2Array()
+	for s: Array in SENTADOS:
+		l.append(s[1] as Vector2)
+	return l
+
+
+## Las vistas libres resueltas: [punto, m alrededor, m hacia la cámara, coseno mínimo]. Ver VISTAS.
+static func vistas() -> Array:
+	var l: Array = []
+	for v: Array in VISTAS:
+		l.append([objeto(v[0])[1], v[1], v[2], v[3]])
+	for s: Array in SENTADOS:
+		l.append([objeto(s[0])[1], VISTA_NORMAL[0], VISTA_NORMAL[1], VISTA_NORMAL[2]])
+	return l
+
+
+## ¿Tapa una copa en «p» alguna de las vistas libres de «lista» (las de vistas())? Cerca de ella, o en su abanico
+## hacia la cámara.
+static func copa_tapa_vista(p: Vector2, lista: Array) -> bool:
+	for v: Array in lista:
+		var d: Vector2 = p - (v[0] as Vector2)
+		if d.length() < float(v[1]):
+			return true
+		if d.length() < float(v[2]) and d.normalized().dot(HACIA_CAMARA) > float(v[3]):
+			return true
+	return false
 
 
 ## ¿Va aquí un árbol muerto (sin copa)? Ver ARBOLEDA_MUERTA y ARBOLEDA_HUECO.

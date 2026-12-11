@@ -69,16 +69,14 @@ static func destello(modelo: Node3D, color := Color(1, 1, 1, 0.75)) -> void:
 	var mat := _material(color)  # propio: su transparencia se anima
 	# Solo las que se ven: el caballero lleva piezas ocultas (las armas de la espalda, la otra vestimenta). Con ellas, si
 	# la escena se descargaba en mitad del destello, el renderizado de --headless daba «Parameter "material" is null».
-	var mallas := modelo.find_children("*", "MeshInstance3D", true, false).filter(
-			func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree())
-	for m: Node in mallas:
-		(m as MeshInstance3D).material_overlay = mat
+	var mallas: Array[MeshInstance3D] = []
+	for m: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		if (m as MeshInstance3D).is_visible_in_tree():
+			mallas.append(m as MeshInstance3D)
+	var quitar := _superponer(mallas, mat)
 	var t := modelo.create_tween()
 	t.tween_property(mat, "albedo_color:a", 0.0, 0.16).set_delay(0.04)
-	t.tween_callback(func() -> void:
-		for m: Node in mallas:
-			if is_instance_valid(m) and (m as MeshInstance3D).material_overlay == mat:
-				(m as MeshInstance3D).material_overlay = null)
+	t.tween_callback(quitar)
 
 
 ## Brillo breve sobre unas mallas concretas (el canto del escudo de un esqueleto que va a atacar: tarea
@@ -89,15 +87,11 @@ static func brillo(mallas: Array[MeshInstance3D], color: Color, duracion := 0.22
 		return
 	var mat := _material(Color(color, 0.0))  # propio: su transparencia se anima
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for m in mallas:
-		m.material_overlay = mat
+	var quitar := _superponer(mallas, mat)
 	var t := mallas[0].create_tween()
 	t.tween_property(mat, "albedo_color:a", color.a, duracion * 0.3)
 	t.tween_property(mat, "albedo_color:a", 0.0, duracion * 0.7)
-	t.tween_callback(func() -> void:
-		for m in mallas:
-			if is_instance_valid(m) and m.material_overlay == mat:
-				m.material_overlay = null)
+	t.tween_callback(quitar)
 
 
 ## Estrellas de aturdido: tres «✦» doradas en corro a «altura» m sobre «padre», ocultas. Quien las crea las enseña,
@@ -175,6 +169,60 @@ static func onda(padre: Node, pos: Vector3, radio_m: float) -> void:
 	t.chain().tween_callback(anillo.queue_free)
 
 
+## Halo de «golpe crítico» (golpe furtivo, tarea sigilo): de cara a la cámara, un anillo dorado que se abre y una
+## estrella de rayos que salen disparados, con chispas y un fogonazo de luz. Se ve a través de las paredes (como el «!»).
+## Todo se borra solo en ~0,4 s.
+static func halo_critico(padre: Node, pos: Vector3) -> void:
+	var raiz := Node3D.new()
+	raiz.name = "HaloCritico"
+	padre.add_child(raiz)
+	raiz.global_position = pos
+	var cam := padre.get_viewport().get_camera_3d()
+	if cam:  # su plano XY, de cara a la cámara (-Z hacia ella)
+		raiz.global_basis = Basis.looking_at(cam.global_basis.z)
+	var mat := _material(Color(1.0, 0.9, 0.55, 0.99))  # propio: se desvanece
+	mat.no_depth_test = true
+	mat.render_priority = 10
+	var anillo := MeshInstance3D.new()
+	anillo.mesh = Recursos.obtener(&"efecto_halo", func() -> Mesh:
+		var m := TorusMesh.new()
+		m.inner_radius = 0.78
+		m.outer_radius = 1.0
+		m.rings = 32
+		m.ring_segments = 4
+		return m)
+	anillo.material_override = mat
+	anillo.rotation.x = PI / 2.0  # el toro es plano en XZ: de pie, en el plano de la raíz
+	anillo.scale = Vector3.ONE * 0.15
+	raiz.add_child(anillo)
+	var rayo: Mesh = Recursos.obtener(&"efecto_rayo", func() -> Mesh:
+		var m := BoxMesh.new()
+		m.size = Vector3(0.07, 0.45, 0.07)
+		return m)
+	# En tiempo real: se abre durante la parada de impacto, mientras todo lo demás está congelado.
+	var t := raiz.create_tween().set_parallel().set_ignore_time_scale(true)
+	t.tween_property(anillo, "scale", Vector3.ONE * 0.95, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	for i in 8:
+		var a := TAU * i / 8.0 + PI / 8.0
+		var dir := Vector3(cos(a), sin(a), 0.0)
+		var r := MeshInstance3D.new()
+		r.mesh = rayo
+		r.material_override = mat
+		r.position = dir * 0.3
+		r.rotation.z = a - PI / 2.0  # a lo largo de su dirección
+		raiz.add_child(r)
+		t.tween_property(r, "position", dir * 1.05, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.85, 0.55)
+	luz.light_energy = 5.0
+	luz.omni_range = 3.0
+	raiz.add_child(luz)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.25).set_delay(0.18)
+	t.tween_property(luz, "light_energy", 0.0, 0.3)
+	t.chain().tween_callback(raiz.queue_free)
+	chispas(padre, pos)
+
+
 ## Texto 3D que siempre mira a la cámara y se ve a través de las paredes (marcadores de vida, fijado...).
 static func etiqueta(texto: String, tamano: int, color: Color, borde := 10) -> Label3D:
 	var l := Label3D.new()
@@ -189,6 +237,27 @@ static func etiqueta(texto: String, tamano: int, color: Color, borde := 10) -> L
 
 
 # --- Piezas internas ------------------------------------------------------------------
+
+## Pone «mat» como material superpuesto de «mallas» y devuelve la función que lo quita (la llama el tween al acabar).
+## Si una malla sale del árbol antes (se recarga o se cierra la escena en mitad del efecto), se le quita en ese momento:
+## si no, el material moría antes que la instancia de la malla en el servidor de render y el de --headless daba
+## «Parameter "material" is null» (tarea fallo-memoria-materiales: 8 de 8 tiradas recargando en mitad de un destello).
+static func _superponer(mallas: Array[MeshInstance3D], mat: Material) -> Callable:
+	var al_salir: Array[Callable] = []
+	for m in mallas:
+		var quitar_de := func() -> void:
+			if m.material_overlay == mat:
+				m.material_overlay = null
+		al_salir.append(quitar_de)
+		m.material_overlay = mat
+		m.tree_exiting.connect(quitar_de, CONNECT_ONE_SHOT)
+	return func() -> void:
+		for i in mallas.size():
+			var m := mallas[i]
+			if is_instance_valid(m):
+				if m.tree_exiting.is_connected(al_salir[i]):
+					m.tree_exiting.disconnect(al_salir[i])
+				al_salir[i].call()
 
 ## Material plano sin luces (los efectos no se sombrean); transparente si el color lo es.
 static func _material(color: Color) -> StandardMaterial3D:

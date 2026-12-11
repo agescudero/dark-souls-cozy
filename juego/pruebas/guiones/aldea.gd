@@ -100,4 +100,24 @@ func guion() -> void:
 			"aldea: con 2 golpes muere y el cuerpo se queda en el suelo")
 	_comprobar(a.collision_layer == 0 and a.recibir_golpe(Golpe.new(jugador.global_position)) == Golpe.ESQUIVADO,
 			"aldea: el cuerpo ya no estorba ni recibe golpes")
+	await _oro_en_la_aldea()
 	_terminar()
+
+
+## Contador de oro en zona poblada (tarea mas-mejoras-tutorial, CA9): con 0, oculto; con oro, visible mientras se
+## está en la aldea (aunque hayan pasado los 3 s del cambio); fuera, se esconde.
+func _oro_en_la_aldea() -> void:
+	var oro := (get_tree().get_first_node_in_group(&"interfaz") as Interfaz).contador_oro()
+	var nivel := get_tree().get_first_node_in_group(&"nivel") as Nivel
+	_comprobar(nivel.zona_poblada_en(jugador.global_position), "aldea: (preparación) el caballero está en la aldea")
+	EstadoJuego.oro = 0
+	await _esperar(0.6)
+	_comprobar(not oro.visible, "aldea: con 0 de oro, el contador no sale en la aldea")
+	EstadoJuego.sumar_oro(3)
+	await _esperar(4.0)
+	_comprobar(oro.texto() == "3" and oro.bajada() < 1.0, "aldea: con oro, el contador se ve en la aldea", oro.texto())
+	_colocar(inicio())
+	await _esperar(1.0)
+	_comprobar(not nivel.zona_poblada_en(jugador.global_position) and not oro.visible,
+			"aldea: al salir de la aldea, el contador se esconde")
+	EstadoJuego.oro = 0

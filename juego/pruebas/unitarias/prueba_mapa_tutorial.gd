@@ -105,8 +105,9 @@ func _obstaculo_en(p: Vector2) -> String:
 			return o[0]
 	if p.distance_to(MapaTutorial.ARBOL_HUECO[0]) < float(MapaTutorial.ARBOL_HUECO[1]) + HOLGURA:
 		return "árbol hueco"
-	if p.distance_to(MapaTutorial.ARBOL_SENTADO) < 0.35 + HOLGURA:
-		return "árbol del caballero sentado"
+	for arbol in MapaTutorial.arboles_sentados():
+		if p.distance_to(arbol) < 0.35 + HOLGURA:
+			return "árbol de un caballero sentado"
 	return ""
 
 
@@ -152,7 +153,7 @@ func prueba_zonas_y_checkpoints() -> void:
 ## Atmósfera (F6): los haces caen en lo transitable; cada luz cálida está sobre su objeto (hoguera, faroles, antorcha,
 ## brasero) y la del brasero es la más fuerte; las luciérnagas, cerca del camino; los pasos suenan según lo que se pisa.
 func prueba_atmosfera() -> void:
-	iguales(MapaTutorial.HACES.size(), 4, "cuatro haces de luna")
+	iguales(MapaTutorial.HACES.size(), 6, "seis haces de luna (dos sobre caballeros sentados: mas-mejoras-tutorial)")
 	for h: Array in MapaTutorial.HACES:
 		comprobar(MapaTutorial.transitable(h[0]) > 0.0, "el haz de %s cae en lo transitable" % h[0])
 	var objetos := {}
@@ -303,3 +304,95 @@ func prueba_losas() -> void:
 	var a := MapaTutorial.azar_losa(Vector2i(812, 37), 0)
 	comprobar(a >= 0.0 and a < 1.0 and a == MapaTutorial.azar_losa(Vector2i(812, 37), 0)
 			and a != MapaTutorial.azar_losa(Vector2i(812, 37), 1), "azar por losa estable, en [0, 1) y distinto por sal")
+
+
+## Distancia de un punto al rectángulo (girado) de un objeto de OBJETOS: 0 dentro.
+func _distancia_a_objeto(p: Vector2, o: Array) -> float:
+	var tam: Vector3 = o[2]
+	var g := deg_to_rad(o[3] as float)
+	var d := p - (o[1] as Vector2)
+	var lx := absf(d.dot(Vector2(cos(g), -sin(g)))) - tam.x * 0.5
+	var lz := absf(d.dot(Vector2(sin(g), cos(g)))) - tam.z * 0.5
+	return Vector2(maxf(lx, 0.0), maxf(lz, 0.0)).length()
+
+
+## Cajas con oro del campamento (tarea mas-mejoras-tutorial, CA7): dentro del campamento con holgura, a ≥ 1,2 m de
+## cualquier objeto (de su centro al borde del objeto), lejos del despertar y de las armas y fuera del recorrido.
+func prueba_cajas_oro() -> void:
+	iguales(MapaTutorial.CAJAS_ORO.size(), 4, "hay 4 cajas con oro en el campamento")
+	iguales(MapaTutorial.ORO_POR_CAJA, 2, "cada una suelta 2 monedas")
+	var ruta: PackedVector2Array = Ruta.RUTA
+	for i in MapaTutorial.CAJAS_ORO.size():
+		var c: Vector2 = MapaTutorial.CAJAS_ORO[i][0]
+		var nombre := "caja %d %s" % [i + 1, c]
+		var s := MapaTutorial._campamento(c)
+		comprobar(s >= 1.0, "%s está dentro del campamento con ≥ 1 m de holgura" % nombre, "%.2f m" % s)
+		var cerca := INF
+		var quien := ""
+		for o: Array in MapaTutorial.OBJETOS:
+			var d := _distancia_a_objeto(c, o)
+			if d < cerca:
+				cerca = d
+				quien = o[0]
+		comprobar(cerca >= 1.2, "%s a ≥ 1,2 m de cualquier objeto" % nombre, "%.2f m de %s" % [cerca, quien])
+		for b: StringName in [&"B01", &"B02"]:
+			var db: float = c.distance_to(MapaTutorial.BEATS[b])
+			comprobar(db >= 2.0, "%s a ≥ 2 m de %s" % [nombre, b], "%.2f m" % db)
+		for j in range(i + 1, MapaTutorial.CAJAS_ORO.size()):
+			var otra: Vector2 = MapaTutorial.CAJAS_ORO[j][0]
+			comprobar(c.distance_to(otra) >= 2.0, "%s separada de la caja %d" % [nombre, j + 1])
+		var dr := MapaTutorial.distancia_polilinea(c, ruta)
+		comprobar(dr >= 1.0, "%s fuera del recorrido de referencia" % nombre, "%.2f m" % dr)
+		# Que se vea: con la cámara al sureste, ≥ 5 m de campamento entre la caja y los árboles de ese lado.
+		var claro := 0.0
+		while MapaTutorial.transitable(c + MapaTutorial.HACIA_CAMARA * claro) > 0.0 and claro < 15.0:
+			claro += 0.25
+		comprobar(claro >= 5.0, "%s se ve desde la cámara (≥ 5 m de claro hacia ella)" % nombre, "%.2f m" % claro)
+
+
+## Caballeros sentados (tarea mas-mejoras-tutorial, CA3): 4 (④ y tres más), cada uno dentro del camino junto al borde,
+## con su árbol fuera, mirando al camino (de espaldas al árbol), separados entre sí, del carro y del poste, lejos de la
+## ruta del presagio y sin estrechar el paso (≥ 3 m libres al lado).
+func prueba_sentados() -> void:
+	iguales(MapaTutorial.SENTADOS.size(), 4, "hay 4 caballeros sentados")
+	var otros: Array[Vector2] = [MapaTutorial.objeto("Carro")[1], MapaTutorial.objeto("PosteSendero")[1]]
+	var cuerpos: Array[Vector2] = []
+	for s: Array in MapaTutorial.SENTADOS:
+		var o := MapaTutorial.objeto(s[0])
+		comprobar(not o.is_empty(), "%s está en OBJETOS" % s[0])
+		if o.is_empty():
+			continue
+		var c: Vector2 = o[1]
+		var arbol: Vector2 = s[1]
+		var sc := MapaTutorial.transitable(c)
+		var sa := MapaTutorial.transitable(arbol)
+		var nuevo: bool = s[0] != "CaballeroSentado"  # ④ está fuera del camino a propósito (como B04), desde tutorial-v1
+		if nuevo:
+			comprobar(sc >= 0.3 and sc <= 1.0, "%s dentro del camino, junto al borde" % s[0], "%.2f m" % sc)
+		comprobar(sa <= -0.4, "%s: su árbol, fuera del camino" % s[0], "%.2f m" % sa)
+		var d := c - arbol
+		var giro := rad_to_deg(atan2(d.x, d.y))
+		comprobar(absf(wrapf(giro - float(o[3]), -180.0, 180.0)) < 5.0, "%s mira al camino, de espaldas a su árbol" % s[0],
+				"giro %.1f, del árbol %.1f" % [o[3], giro])
+		comprobar(d.length() > 0.5 and d.length() < 1.3, "%s apoyado en su árbol" % s[0], "%.2f m" % d.length())
+		for q in otros:
+			comprobar(c.distance_to(q) >= 4.0, "%s a ≥ 4 m del carro y del poste" % s[0], "%.2f m" % c.distance_to(q))
+		for q in cuerpos:
+			comprobar(c.distance_to(q) >= 4.0, "%s a ≥ 4 m de los otros sentados" % s[0], "%.2f m" % c.distance_to(q))
+		cuerpos.append(c)
+		var dp := MapaTutorial.distancia_polilinea(c, MapaTutorial.RUTA_PRESAGIO)
+		comprobar(dp >= 2.0, "%s a ≥ 2 m de la ruta del presagio" % s[0], "%.2f m" % dp)
+		# Paso libre: desde el cuerpo, hacia el camino (alejándose del árbol), hasta el borde.
+		var paso := 0.0
+		var dir := d.normalized()
+		while MapaTutorial.transitable(c + dir * (paso + 0.05)) > 0.0 and paso < 10.0:
+			paso += 0.05
+		if nuevo:
+			comprobar(paso - 0.25 >= 3.0, "%s deja ≥ 3 m de paso libre" % s[0], "%.2f m" % (paso - 0.25))
+	comprobar(MapaTutorial.sentado("CaballeroSentado")[2] == &"" and not MapaTutorial.sentado("CaballeroSentado")[3],
+			"④ conserva su pose y no tiene armas rotas (tiene su farol)")
+	var poses: Array = []
+	for s: Array in MapaTutorial.SENTADOS:
+		poses.append(s[2])
+	comprobar(poses.size() == 4 and poses.count(poses[0]) == 1 and poses.count(poses[1]) == 1
+			and poses.count(poses[2]) == 1, "cada sentado tiene su pose", str(poses))

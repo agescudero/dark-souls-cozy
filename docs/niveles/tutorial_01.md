@@ -19,15 +19,16 @@ Coordenadas del mapa en metros (X = este, Z = sur, origen arriba a la izquierda)
 |---|---|---|---|
 | ① | campamento (12, 37) | despierta tendido; se levanta al moverse o a los 4 s | `TutorialInicio`, `GuionJugador` |
 | ② | junto a la hoguera | recoge espada y escudo del suelo, junto a un cuerpo (Y) | `TutorialInicio`, `Interactuable` |
+| ②b | campamento | ya armado, 4 cajas que sueltan 2 monedas de oro cada una (se recogen pisándolas; contador abajo a la derecha) | `Destructible`, `MonedaOro`, `ContadorOro` |
 | ③ | salida del campamento | desarmado, no le deja salir; un rastro de luciérnagas marca la salida | `TutorialInicio`, `AtmosferaTutorial` |
-| ④ | sendero | caballero sentado contra un árbol muerto, con su farol | decorado (`CuerpoCaido`) |
-| ⑤ | sendero | carro volcado que cierra medio camino | decorado |
+| ④ | sendero | caballero sentado contra un árbol muerto, con su farol; tres más por el camino (salida del campamento, curva y arboleda muerta), cada uno con su postura | decorado (`CuerpoCaido`, `MapaTutorial.SENTADOS`) |
+| ⑤ | sendero | carro volcado que cierra medio camino; sin copas que lo tapen desde el camino | decorado (`MapaTutorial.VISTAS`) |
 | ⑥ | arboleda muerta | presagio: algo se mueve entre los troncos | `TutorialCombate` |
 | ⑦ | piedra con farol | ~~pergamino con los controles de ataque~~ quitado en la tarea `mejora-tutorial`: el aviso «{atacar} Atacar» sale al alzarse el esqueleto de ⑧ y se va al primer ataque | — |
 | ⑧ ⑨ | el claro (42, 8) | el esqueleto se alza del montón de huesos; primer combate; suelta una llamita | `TutorialCombate`, `Enemigo` |
 | ⑩ | desvío al árbol hueco | segunda llamita, opcional | `TutorialCombate`, `LlamaEsperanza` |
 | ⑪ | hondonada y puente | choques de espadas a lo lejos que guían hacia las ruinas | `SecuenciaRuinas`, `EmisorChoques` |
-| ⑫ ⑬ | ruinas | cinemática: el aliado azul hace un parry de ataque a un esqueleto y otro lo mata por la espalda | `SecuenciaRuinas`, `Aliado` |
+| ⑫ ⑬ | ruinas | cinemática: el aliado azul hace un parry de ataque a A, que recula y cae, y en ese instante B lo mata por la espalda | `SecuenciaRuinas`, `Aliado` |
 | ⑭ | ruinas | combate con B, sin ayudas; muerto B, el cuerpo del aliado se vuelve memorial (Y: respetos, rodillas, hurgar, negro y túmulo con cinta azul noche y candil; cura y es punto de reaparición, no reinicia enemigos) | `SecuenciaRuinas`, `Memorial` |
 | ⑮ | salida norte | sin el memorial formado, no se sale: el caballero se para y se gira, la cámara va al caído y vuelve, «Presenta tus respetos a los caídos» y retrocede 1,5 m. Formado: «Continuará…» y paso a la demo con la esperanza conservada | `SecuenciaRuinas` |
 
@@ -61,6 +62,10 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
   - ruinas de piedra vieja: pilares y arco con `escenario.gdshader` (musgo arriba de cada tambor) y losas con musgo en
     las juntas, grietas y losas hundidas o que faltan (con hierba en el hueco), con la misma cuenta en GDScript
     (`MapaTutorial.losa_en`, `azar_losa`) y en el sombreador.
+- **Más mejoras (tarea `mas-mejoras-tutorial`):** tres caballeros sentados más (con dos haces de luna pequeños sobre
+  los que quedaban en sombra), el carro despejado de copas, cajas con oro en el campamento (`EstadoJuego.oro`, que se
+  conserva al morir y al pasar a la demo) y A cae tras un traspié corto, antes que el aliado. Fotos en
+  `arte/previews/tutorial/mas_mejoras/`.
 - **Sonido:** ambientes en bucle, búho y pasos según el suelo. Todo provisional sintetizado; lo que hace falta grabar
   está en [tutorial_01_audio.md](tutorial_01_audio.md).
 - **Textos:** en `juego/datos/textos.csv`, con iconos de botón (`IconosEntrada`).
@@ -69,7 +74,7 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
 
 Los guiones del piloto que empiezan por `tutorial_` juegan este nivel: `tutorial_recorrido`, `tutorial_limites`,
 `tutorial_inicio`, `tutorial_combate1`, `tutorial_ruinas`, `tutorial_muerte`, `tutorial_reinicio`,
-`tutorial_atmosfera`, `tutorial_decorado` y `tutorial_rendimiento` (ver `juego/pruebas/LEEME.md`). Fotos por beat en
+`tutorial_atmosfera`, `tutorial_decorado`, `tutorial_oro` y `tutorial_rendimiento` (ver `juego/pruebas/LEEME.md`). Fotos por beat en
 `arte/previews/tutorial/` (`mejora/` es la última: el acabado de la tarea `mejora-tutorial`).
 
 ## Pendiente

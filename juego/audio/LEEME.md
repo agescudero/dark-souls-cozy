@@ -27,6 +27,7 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `aldeano_muere` | un aldeano cae (extra) | male death groan, dying |
 | `armas_recoger` | el caballero recoge espada y escudo en el tutorial (②) | sword equip, armor pickup, metal gear |
 | `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
+| `moneda` | el caballero recoge una moneda de oro pisándola (cajas del campamento del tutorial) | coin pickup, small metal clink, coins |
 | `aviso_ataque` | el esqueleto del claro prepara su tajo (tutorial ⑨) | bone creak, low whoosh, warning swell |
 | `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
 | `grillos` | ambiente en bucle del tutorial: grillos por el camino (emisor 3D) | crickets night loop, insects night |
@@ -34,7 +35,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `brasas` | ambiente en bucle del tutorial: hoguera y brasero | campfire crackle loop, embers |
 | `arroyo` | ambiente en bucle del tutorial: bajo el puente | small stream loop, creek |
 | `buho` | el búho del tutorial, cada 15–30 s | owl hoot |
-| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero en el tutorial según lo que pisa (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `pasos_tierra`, `pasos_madera`, `pasos_piedra` | pasos del caballero (tutorial y demo) según lo que pisa, cada vez que apoya un pie en la animación (6–10 tomas cada uno) | footstep dirt / wood plank / stone |
+| `aterrizaje_tierra`, `aterrizaje_madera`, `aterrizaje_piedra` | el caballero cae al suelo tras un salto o una caída (≥ 0,2 s en el aire), según lo que pisa (3–5 tomas cada uno) | body fall / landing dirt, wood, stone; armor thud |
 
 Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
 también (se le activa el bucle al cargarlo).
@@ -43,6 +45,9 @@ también (se le activa el bucle al cargarlo).
 | `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
 | `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |
 | `parry_fallido` | la ventana de parry se agota sin golpe (atacó con la guardia alzada demasiado pronto) | shield tap, dull wood knock, muted |
+| `esqueleto_alerta` | un esqueleto desprevenido descubre al caballero (uno por grupo; tarea `sigilo`) | bone snap, alert sting, rattle |
+| `esqueleto_vigia` | el vigía de la cripta va a girarse hacia la entrada | bone creak soft, neck crack |
+| `golpe_furtivo` | golpe crítico del caballero a un esqueleto desprevenido (doble de daño) | critical hit, heavy impact, bone crunch, sword ring, backstab |
 | `aviso_parry` | un esqueleto con escudo empieza a atacar: brilla el canto del escudo (no pegarle de frente ahora) | shield glint, metal ting, short bell |
 | `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
 | `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |

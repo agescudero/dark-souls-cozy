@@ -97,6 +97,33 @@ Cada enemigo pertenece a la zona del nivel donde empieza (`Nivel.zona_en()`, ver
 dispara o conjura si el caballero está en esa misma zona, y no da un paso que le saque de ella: los pasillos no son
 de ninguna zona, así que **nadie le sigue por un pasillo**.
 
+## Sigilo: desprevenidos y golpe furtivo (tarea `sigilo`)
+
+Todos los esqueletos de la demo (espada, sin escudo, arquero y mago) empiezan **desprevenidos**: en su puesto, sin
+perseguir ni atacar, con los ojos casi apagados (25 %). Lo lleva el componente `Vigilancia` de `Enemigo`; las reglas
+puras, `Percepcion` y `ConductaVistazos` (prueba `prueba_percepcion.gd`, guion `sigilo`).
+
+- **Se alertan** si **ven** al caballero (cono de ±60°, 7 m los de espada —su `vista`— y 12 m el arquero y el mago,
+  con línea de visión: columnas y muros tapan), si lo **oyen** (`Jugador.ruido_radio()`: andar despacio, con la guardia
+  alzada o curándose no suena; trotar, rodar y aterrizar se oyen a radio 8 —4,25 m—, correr a radio 12 —6,25 m— y la
+  explosión de su bola de fuego, a radio 8 de donde estalla), si reciben un golpe o si se alerta otro de su zona.
+  Solo con el caballero dentro de su zona: en los pasillos no se le detecta. La detección es instantánea.
+- **Al alertarse:** ojos encendidos, «!» ámbar sobre la cabeza, chasquido (`esqueleto_alerta`, uno por grupo) y, 0,3 s
+  después, el resto de su zona se alerta también. Alertados, pelean como siempre.
+- **Golpe furtivo:** el primer golpe del caballero a un desprevenido (espada, ataque en caída, estocada o bola, también
+  la devuelta) hace **el doble**, con parada de impacto, sacudida fuerte, destello cálido, **halo de crítico** (anillo
+  dorado con rayos, chispas y fogonazo; `Efectos.halo_critico`), **retroceso de una posición** (0,5 m) en la dirección
+  del golpe y un sonido propio contundente (`golpe_furtivo`).
+  Siempre alerta a la víctima y a su grupo, muera o no (decisión de Álvaro).
+- **Calma:** el de espada, de vuelta en su puesto sin el caballero en su zona; el arquero y el mago, tras 1 s sin él.
+  Vuelven a su orientación de la escena y a su conducta. Al rearmarse vuelven alerta si su zona sigue en pelea.
+- **Conducta** de desprevenido, por enemigo (grupo «Sigilo» del inspector): `ESTATICO` (mira siempre igual) o
+  `VISTAZOS` (alterna su orientación con `mirada_alterna_grados`: 4 s · aviso de 0,6 s con un giro corto y un crujido,
+  `esqueleto_vigia` · giro · 2,5 s · vuelta). Deambular, más adelante.
+- `sigilo = false`: siempre alerta (el tutorial; y los guiones de pruebas que colocan enemigos a mano, con
+  `_quitar_sigilo()` del piloto).
+- Para probarlo, la **cripta** de la demo (ver `juego/README.md`): el `Quieto`, de espaldas a la entrada, y el `Vigia`.
+
 ## En el tutorial (tarea `tutorial-v1`)
 
 - Estados de guion de `Enemigo`: `DORMIDO` (enterrado hasta `alzarse()`, esqueleto del claro) y `GUION` (actor sin IA:

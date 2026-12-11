@@ -188,6 +188,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.2)
 [node name="SalaDelTrono" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 14.2)
 
+[node name="Cripta" type="Marker3D" parent="Reaparicion" groups=["reaparicion"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 7.9)
+
 [node name="Jugador" parent="." node_paths=PackedStringArray("camara") instance=ExtResource("3_jug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
 camara = NodePath("../Camara")
@@ -203,6 +206,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, -7.6)
 
 [node name="Arquero" parent="." instance=ExtResource("8_arq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2.05, -9.85)
+
+[node name="Cripta" type="Node3D" parent="."]
+
+[node name="Quieto" parent="Cripta" instance=ExtResource("7_esq")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.4, 0, 7.9)
+
+[node name="Vigia" parent="Cripta" instance=ExtResource("7_esq")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -9.4, 0, 3.0)
+conducta = 1
+mirada_alterna_grados = 45.0
 
 [node name="Aldeanos" type="Node3D" parent="."]
 

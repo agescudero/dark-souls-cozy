@@ -8,11 +8,15 @@ extends Node
 ##   - checkpoint: dónde reaparecer al morir (Checkpoint lo guarda; Jugador._reaparecer lo usa), solo en su escena.
 ##   - indicadores de lo que ya se ha visto: el mensaje de la primera llamita y la cinemática de las ruinas, para no
 ##     repetirlos.
+##   - oro: las monedas recogidas (tarea mas-mejoras-tutorial). Se conserva siempre, también al morir y al pasar a la
+##     demo; gastar_oro() es para los comerciantes futuros.
 ## reiniciar_partida() lo pone todo a cero (lo llama «Reiniciar», desde la pausa o con R).
 
 signal esperanza_cambiada(total: int)
+signal oro_cambiado(total: int, cambio: int)
 
 var esperanza := 0
+var oro := 0
 var hay_checkpoint := false
 var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
 var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
@@ -20,6 +24,22 @@ var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la de
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var cinematica_ruinas_vista := false
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
+
+
+func sumar_oro(n: int) -> void:
+	if n <= 0:
+		return
+	oro += n
+	oro_cambiado.emit(oro, n)
+
+
+## Gasta «n» de oro. Devuelve false y no cambia nada si no hay bastante: nunca baja de 0.
+func gastar_oro(n: int) -> bool:
+	if n <= 0 or oro < n:
+		return false
+	oro -= n
+	oro_cambiado.emit(oro, -n)
+	return true
 
 
 func sumar_esperanza(n: int) -> void:
@@ -79,3 +99,7 @@ func reiniciar_partida() -> void:
 	cinematica_ruinas_vista = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)
+	var oro_habia := oro
+	oro = 0
+	if oro_habia != 0:
+		oro_cambiado.emit(oro, -oro_habia)

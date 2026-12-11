@@ -34,7 +34,7 @@ func guion() -> void:
 			"tutorial_atmosfera: luna con sombras desde el noroeste", str(hacia))
 	# Haces.
 	var haces := get_tree().get_nodes_in_group(&"haces_luna")
-	_comprobar(haces.size() == 4, "tutorial_atmosfera: cuatro haces de luna", str(haces.size()))
+	_comprobar(haces.size() == 6, "tutorial_atmosfera: seis haces de luna", str(haces.size()))
 	for n: Node in haces:
 		var h := n as SpotLight3D
 		var r_suelo := tan(deg_to_rad(h.spot_angle)) * AtmosferaTutorial.ALTURA_HAZ
@@ -124,7 +124,10 @@ func guion() -> void:
 	_comprobar(atm.emisores.size() >= 9 and suenan == atm.emisores.size(),
 			"tutorial_atmosfera: los ambientes suenan en bucle", "%d/%d" % [suenan, atm.emisores.size()])
 	# Pasos: tierra antes del puente, madera encima.
-	var pasos := atm.pasos
+	var pasos := jugador.pasos  # (tarea pasos: los hace sonar el caballero, con los pies de la animación)
+	# Trotando suena un paso por metro (tarea pasos: con los pies, no cada 0,62 m): primero se aleja del puente para
+	# tener unos 6 m de camino.
+	await _ir_a(_en(MapaTutorial.PUENTE - _u * 6.5), 0.3, 4.0)
 	await _ir_a(_en(MapaTutorial.PUENTE - _u * 2.8), 0.3, 4.0)
 	var tierra := int(pasos.cuantos[&"tierra"])
 	_comprobar(tierra >= 2, "tutorial_atmosfera: pasos de tierra al andar por el camino", "%s en %s, suelo %s" % [pasos.cuantos, jugador.global_position, jugador.is_on_floor()])

@@ -14,9 +14,9 @@ const GROSOR_MURO := 0.4
 ## Los árboles, solo en los que quedan detrás del escenario según la cámara (-X o -Z): delante taparían.
 const ISLOTES := [
 	[Vector2(-7.2, 14.0), Vector2(2.2, 2.6), -0.35, 1],
-	[Vector2(-8.6, 9.5), Vector2(1.4, 1.6), -0.9, 0],
+	[Vector2(-13.0, 11.6), Vector2(1.4, 1.6), -0.9, 0],  # (movido al oeste: ahí está la cripta)
 	[Vector2(13.8, 9.0), Vector2(1.6, 2.0), -1.1, 0],
-	[Vector2(-7.4, 1.5), Vector2(2.6, 2.2), -0.5, 1],
+	[Vector2(-13.6, 3.0), Vector2(2.6, 2.2), -0.5, 1],  # (movido al oeste: ahí está la cripta)
 	[Vector2(-6.4, -7.0), Vector2(1.6, 1.8), -0.8, 0],
 	[Vector2(8.8, -6.6), Vector2(1.8, 1.6), -1.0, 0],
 	[Vector2(-9.0, -14.5), Vector2(2.4, 2.8), -0.4, 1],

@@ -24,9 +24,9 @@ Al morir B (⑭) los cuatro bajan 40 dB 2,5 s y vuelven en 1,5 s.
 | Carpeta | Cuándo | Palabras clave |
 |---|---|---|
 | `buho` | cada 15–30 s, desde (59,6, 21,2) | owl hoot, tawny owl |
-| `pasos_tierra` | cada zancada (0,62 m) por tierra y hojas | footstep dirt, footstep forest leaves |
-| `pasos_madera` | cada zancada por el puente | footstep wood plank, wooden bridge step |
-| `pasos_piedra` | cada zancada por las losas de las ruinas | footstep stone, footstep cobblestone |
+| `pasos_tierra` | cada pisada (cuando apoya un pie en la animación; tarea `pasos`) por tierra y hojas | footstep dirt, footstep forest leaves |
+| `pasos_madera` | cada pisada por el puente | footstep wood plank, wooden bridge step |
+| `pasos_piedra` | cada pisada por las losas de las ruinas | footstep stone, footstep cobblestone |
 | `memorial_piedras` | en el negro, al formar el memorial (tarea `mecanica-memorial`) | stones stacking, rock pile, gravel |
 | `memorial_acorde` | al volver la imagen tras formarlo | soft bell chord, solemn chime |
 | `memorial_descanso` | en el negro, al descansar en un memorial formado | soft bell, gentle chime |
@@ -37,7 +37,8 @@ pasos con algo de metal o cuero.
 
 ## Ya existentes que se usan en el tutorial
 
-`armas_recoger` (②), `huesos` (⑥ ⑧), `aviso_ataque` (⑨), `esperanza` (⑨ ⑩ ⑭), `bloqueo_espada` (choques de ⑪ y
+`armas_recoger` (②), `huesos` (⑥ ⑧), `aviso_ataque` (⑨), `esperanza` (⑨ ⑩ ⑭), `moneda` (oro de las cajas del
+campamento; provisional sintetizado), `bloqueo_espada` (choques de ⑪ y
 lecciones), y los de combate de la demo. Su lista y sus palabras clave, en `juego/audio/LEEME.md`.
 
 ## Pendiente (no hay nodo todavía)

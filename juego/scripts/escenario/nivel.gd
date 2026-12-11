@@ -15,6 +15,9 @@ extends Node3D
 ##   pasillo (z -28,5 → -32)
 ##   ARENA   (z -32 → -44)   dos pilares con un esqueleto mago encima (y escalón para subir); abajo, cinco
 ##                           esqueletos sin escudo
+##   CRIPTA  (x -11 → -4,4; z 1 → 10) anexo de sigilo (tarea sigilo), al oeste de las ruinas: se entra por un pasillo
+##           lateral desde el pasillo inicio → ruinas. Columnas para cubrirse, un esqueleto quieto de espaldas a la
+##           entrada y un vigía que alterna la mirada (conducta VISTAZOS).
 ##   TRONO   (x 5,6 → 11,6; z 16,4 → -3,4) sala del trono, anexa a la de inicio por un pasillo en su muro derecho:
 ##           columnas, estrado y dos tronos. Ahí pasean los personajes nuevos (Deambulante) para verlos moverse.
 ##
@@ -44,6 +47,7 @@ const ZONAS := {
 	&"aldea": Rect2(-6, -28.5, 12, 12),
 	&"arena": Rect2(-5, -44, 10, 12),
 	&"trono": Rect2(5.6, -3.4, 6, 19.8),
+	&"cripta": Rect2(-11, 1, 6.6, 9),
 }
 ## Zonas pobladas (tarea guardar-armas): las que tienen NPC no hostiles. En ellas rigen reglas de convivencia (de
 ## momento, el caballero guarda las armas al entrar). Cada nivel declara las suyas con zona_poblada_en().
@@ -66,8 +70,26 @@ const BLOQUES := [
 	["columna_inicio_2", Vector3(2.6, 0, 12.2), Vector3(3.2, 0.6, 12.8), "piedra_clara", ""],
 	# Pasillo inicio → ruinas
 	["suelo_pasillo_1", Vector3(-1.3, -4, 5.6), Vector3(1.3, 0, 9.9), "piedra", "musgo"],
-	["muro_pasillo_1_izq", Vector3(-1.3, 0, 6), Vector3(-0.9, 0.5, 9.5), "piedra_clara", ""],
+	# (el muro oeste del pasillo tiene una abertura en z 7,2 → 8,6: la entrada a la cripta)
+	["muro_pasillo_1_izq_a", Vector3(-1.3, 0, 6), Vector3(-0.9, 0.5, 7.2), "piedra_clara", ""],
+	["muro_pasillo_1_izq_b", Vector3(-1.3, 0, 8.6), Vector3(-0.9, 0.5, 9.5), "piedra_clara", ""],
 	["muro_pasillo_1_der", Vector3(0.9, 0, 6), Vector3(1.3, 0.5, 9.5), "piedra_clara", ""],
+	# --- CRIPTA (anexo de sigilo, tarea sigilo; se entra por el pasillo inicio → ruinas) -----------------------------
+	# Pasillo lateral hacia el oeste (no es de ninguna zona: ni los de las ruinas ni los de la cripta ven ahí)
+	["suelo_pasillo_cripta", Vector3(-4.4, -4, 6.8), Vector3(-1.3, 0, 9.0), "piedra", "musgo"],
+	["muro_pasillo_cripta_n", Vector3(-4.4, 0, 6.8), Vector3(-1.3, 0.5, 7.2), "piedra_clara", ""],
+	["muro_pasillo_cripta_s", Vector3(-4.4, 0, 8.6), Vector3(-1.3, 0.5, 9.0), "piedra_clara", ""],
+	# La sala: muros oeste y norte altos (lejos de la cámara); sur y este bajos, con la entrada en el este
+	["suelo_cripta", Vector3(-11, -4, 1), Vector3(-4.4, 0, 10), "piedra", "musgo"],
+	["muro_cripta_oeste", Vector3(-11, 0, 1), Vector3(-10.6, 2.0, 10), "piedra_clara", ""],
+	["muro_cripta_norte", Vector3(-10.6, 0, 1), Vector3(-4.4, 2.0, 1.4), "piedra_clara", ""],
+	["muro_cripta_sur", Vector3(-10.6, 0, 9.6), Vector3(-4.4, 0.5, 10), "piedra_clara", ""],
+	["muro_cripta_este_1", Vector3(-4.8, 0, 1.4), Vector3(-4.4, 0.5, 7.2), "piedra_clara", ""],
+	["muro_cripta_este_2", Vector3(-4.8, 0, 8.6), Vector3(-4.4, 0.5, 9.6), "piedra_clara", ""],
+	# Columnas de cobertura (1,4 m: más altas que el caballero, tapan la vista del vigía)
+	["columna_cripta_1", Vector3(-7.9, 0, 5.3), Vector3(-7.3, 1.4, 5.9), "piedra_clara", ""],
+	["columna_cripta_2", Vector3(-9.2, 0, 6.6), Vector3(-8.6, 1.4, 7.2), "piedra_clara", ""],
+	["columna_cripta_3", Vector3(-6.9, 0, 3.3), Vector3(-6.3, 1.4, 3.9), "piedra_clara", ""],
 	# --- SALA DEL TRONO (anexa a la de inicio; «probador» de personajes nuevos) ------------------------------
 	# Pasillo desde el muro derecho de la sala de inicio
 	["suelo_pasillo_trono", Vector3(4, -4, 13.0), Vector3(5.6, 0, 15.4), "piedra", "musgo"],
@@ -182,6 +204,12 @@ static func es_poblada(zona: StringName) -> bool:
 
 ## Contrato de los niveles (grupo «nivel»): si un punto cae en una zona poblada. Se pregunta al nivel activo, no a
 ## zona_en() directamente, porque zona_en() mira los rectángulos de la demo aunque se juegue otro nivel.
+## Qué se pisa en un punto (sonido de los pasos, PasosJugador): tierra en la aldea (su suelo está cubierto de tierra),
+## piedra en todo lo demás.
+static func suelo_en(p: Vector3) -> StringName:
+	return &"tierra" if zona_en(p) == &"aldea" else &"piedra"
+
+
 func zona_poblada_en(p: Vector3) -> bool:
 	return es_poblada(zona_en(p))
 

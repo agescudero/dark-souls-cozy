@@ -4,7 +4,8 @@ extends Personaje
 ## daño y muerte; equipo (coraza o túnica, espada o bastón, escudo), maná y bola de fuego.
 ## Componentes (objetos ayudantes que crea en _ready): Fijador (fijar enemigo), AparienciaJugador (aspecto), Carrera
 ## (correr y estocada en carrera), Curarse (curarse con esperanza), Aturdimiento (aturdido por un parry enemigo),
-## Interaccion, Funda (guardar las armas a la espalda) y DevolverProyectil (adónde sale una bola de fuego devuelta con el escudo).
+## Interaccion, Funda (guardar las armas a la espalda), DevolverProyectil (adónde sale una bola de fuego devuelta con
+## el escudo) y PasosJugador (pasos y aterrizajes).
 ##
 ## Principio: la LÓGICA manda y la animación obedece. Cada estado lleva su propio reloj (t_estado) medido
 ## en fotogramas de animación (24 fps), así que las ventanas del combo de docs/caballero.md se comprueban
@@ -54,6 +55,9 @@ const CAIDA_RADIO := 1.0  ## en personajes (ver Medidas): la onda alcanza a quie
 const ALTURA_PERSONAJE := 0.95  ## m (sin penacho): altura mínima sobre el suelo para el ataque en caída
 const RADIO_ESPADA := 0.6  ## m de la esfera de golpe de la espada, centrada ALCANCE_ESPADA por delante
 const ALCANCE_ESPADA := 0.65
+## Sigilo: al tocar suelo tras T_AIRE_RUIDOSO s en el aire, se le oye durante T_RUIDO_ATERRIZAJE s (ver ruido_radio()).
+const T_AIRE_RUIDOSO := 0.2
+const T_RUIDO_ATERRIZAJE := 0.2
 
 @export_group("Movimiento")
 ## Velocidades de andar y correr: salen de Equipo.VELOCIDAD_BASE y del equipo puesto (_aplicar_velocidad()).
@@ -106,6 +110,7 @@ var _t_buffer_rodar := 0.0
 var esquivar := PulsacionEsquivar.new()
 var _saltando := false  ## subiendo por un salto con el botón aún pulsado
 var _t_aire := 0.0
+var _t_ruido_aterrizaje := 0.0  ## > 0: acaba de aterrizar y se le oye (tarea sigilo)
 var _salto_propio := false  ## está en el aire por un salto suyo (no por caer de un borde): habilita el ataque en caída
 var _caida_en_suelo := false  ## el ataque en caída ya ha tocado suelo (mandoble en curso)
 var _onda_hecha := false
@@ -136,6 +141,7 @@ var curarse: Curarse
 var aturdimiento: Aturdimiento  ## aturdido por el parry de un esqueleto (tarea mejora-esqueletos)
 var interaccion: Interaccion
 var funda: Funda
+var pasos: PasosJugador  ## sonido de los pasos (con los pies de la animación) y de los aterrizajes
 var guion: GuionJugador  ## tenderse, levantarse y andar solo mientras un guion del nivel tiene el control
 var _devolvedor: DevolverProyectil
 var apariencia: AparienciaJugador
@@ -167,6 +173,7 @@ func _ready() -> void:
 	funda = Funda.new(self)
 	_devolvedor = DevolverProyectil.new(self)
 	guion = GuionJugador.new(self)
+	pasos = PasosJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
 
@@ -181,7 +188,9 @@ func _physics_process(delta: float) -> void:
 	_t_parry -= delta
 	_t_sin_parry -= delta
 	_t_desde_guardia += delta
+	_t_ruido_aterrizaje -= delta
 	_recargar_mana(delta)
+	pasos.actualizar(delta)
 	if estado != Estado.LIBRE:
 		carrera.parar()
 	var fijado_antes := fijado
@@ -650,6 +659,19 @@ func esta_vivo() -> bool:
 	return estado != Estado.MUERTO and estado != Estado.BLOQUEADO
 
 
+## Ruido que hace ahora, en personajes (0 = silencio): lo oyen los enemigos desprevenidos (tarea sigilo; reglas en
+## Percepcion). Andar despacio, con la guardia alzada o con el gesto de curarse no suena; trotar, rodar, aterrizar y
+## correr, sí. Los tajos no hacen ruido por sí mismos (el impacto ya alerta a la víctima).
+func ruido_radio() -> int:
+	if not esta_vivo() or estado == Estado.GUION:
+		return Percepcion.RUIDO_NADA
+	var por_su_cuenta := estado == Estado.LIBRE or estado == Estado.CURAR
+	var vel_h := Vector2(velocity.x, velocity.z).length() if por_su_cuenta else 0.0
+	var corriendo := (carrera.corriendo and estado == Estado.LIBRE) or estado == Estado.ESTOCADA
+	return Percepcion.ruido_jugador(vel_h, vel_caminar, is_on_floor(), estado == Estado.RODAR, corriendo,
+			_t_ruido_aterrizaje > 0.0)
+
+
 ## Aturdido «segundos» s por quien está en «origen» (el parry de un esqueleto con escudo): ver Aturdimiento.
 func aturdir(origen: Vector3, segundos: float) -> void:
 	aturdimiento.empezar(origen, segundos)
@@ -847,6 +869,8 @@ func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
 	if is_on_floor():
 		if not estaba_en_suelo and _t_aire > 0.1:
 			_aterrizar()
+		if not estaba_en_suelo and _t_aire >= T_AIRE_RUIDOSO:
+			_t_ruido_aterrizaje = T_RUIDO_ATERRIZAJE
 		_t_aire = 0.0
 		_t_coyote = coyote
 		_saltando = false
@@ -874,6 +898,7 @@ func _aterrizar() -> void:
 		_aterrizado_en = anim.t_anim
 	if camara:
 		camara.aterrizaje(minf(_t_aire, 1.0))
+	pasos.aterrizar(_t_aire)
 
 
 func _reaparecer(revivir: bool) -> void:
@@ -897,6 +922,7 @@ func _reaparecer(revivir: bool) -> void:
 				mejor = d
 				destino = m.global_position
 	global_position = destino
+	_t_aire = 0.0  # aparecer no es caer: ni aterrizaje (sonido, sacudida) al tocar suelo
 	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
 	velocity = Vector3.ZERO
 	_empuje = Vector3.ZERO
@@ -1080,7 +1106,7 @@ func _soltar_bola() -> void:
 		altura = global_position.y + 0.35  # sin fijado, baja a ras de vasijas y cajas y sigue recta
 	var bola := BolaFuego.new()
 	get_parent().add_child(bola)
-	bola.lanzar(desde, dir, fijado, global_position + Vector3.UP * 0.4, altura)
+	bola.lanzar(desde, dir, fijado, global_position + Vector3.UP * 0.4, altura, self)
 
 
 ## Sin maná: el cristal escupe un poco de humo y nada más.

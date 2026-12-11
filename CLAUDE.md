@@ -170,7 +170,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   solo) está en el componente `GuionJugador`.
   Hecha la F6a (atmósfera, `AtmosferaTutorial`): noche con niebla volumétrica, haces de luna, luces cálidas con
   parpadeo (`LuzParpadeo`), partículas, niebla del arroyo, ambientes en bucle (`Sonidos.reproducir_bucle`) y pasos
-  según el suelo (`PasosTutorial`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
+  según el suelo (hoy `PasosJugador`: ver la tarea `pasos`). Hecha la F6b (decorado): mallas low-poly por código (`DecoradoTutorial`; las cajas de
   greybox quedan como colisión) y cuerpos de la compañía (`CuerpoCaido`: el caballero parado en `caer_bocabajo` o
   sentado, con materiales apagados por override y armas rotas al lado). Falta que Álvaro valide CA4, CA19, CA22 y CA23.
 
@@ -196,6 +196,33 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   y la salida queda cerrada hasta formarlo (escena «Presenta tus respetos a los caídos»); en la demo, un caído en la
   zona de inicio. Todos los cadáveres de caballero son sólidos (`CuerpoCaido.caja_silueta`). Guiones `memorial`,
   `tutorial_memorial` y `tutorial_cuerpos_solidos`.
+
+- Hecho: **sigilo** (tarea `sigilo`): los esqueletos de la demo empiezan **desprevenidos** (ojos al 25 %) y se alertan
+  si ven al caballero (cono de ±60°, columnas y muros tapan), si le oyen (`Jugador.ruido_radio()`: andar no suena;
+  trotar, rodar y aterrizar, radio 8; correr, 12; la explosión de su bola, 8) o si les golpea; al alertarse uno, «!» y
+  chasquido, y su zona entera 0,3 s después. El primer golpe a un desprevenido hace **el doble** (`golpe_furtivo`) y
+  siempre alerta al grupo. Vuelven a la calma (y a su orientación) sin el caballero en su zona. Conducta de
+  desprevenido por enemigo: `ESTATICO` o `VISTAZOS` (deambular, más adelante). Componente `Vigilancia` de `Enemigo`;
+  reglas puras en `Percepcion` y `ConductaVistazos`. Anexo de prueba: la **cripta**, al oeste de las ruinas (entrada
+  por el pasillo inicio → ruinas): `Cripta/Quieto` y `Cripta/Vigia`. El tutorial no lo usa (`sigilo = false`).
+  Guion `sigilo`; ver `docs/esqueleto.md`, «Sigilo».
+
+- Hecho: **pasos con los pies** (tarea `pasos`): los pasos del caballero suenan cuando apoya un pie en la animación, no
+  cada 0,62 m (antes, al correr y esprintar sonaban casi el doble). El `Animador` lee la fase real de la marcha del
+  `AnimationTree` y emite `pisada(fuerte)` en los apoyos (0 y 0,5; de lado, 4 por ciclo); componente `PasosJugador`
+  (sustituye a `PasosTutorial`), también en la demo (tierra en la aldea, piedra en lo demás; `suelo_en()` de cada
+  nivel). Nada durante las acciones ni en el aire; aterrizaje `aterrizaje_<suelo>` tras ≥ 0,2 s en el aire. Guion `pasos`.
+
+- Hecho: **más mejoras del tutorial** (tarea `mas-mejoras-tutorial`): tres caballeros sentados más contra un árbol por el
+  sendero (`MapaTutorial.SENTADOS`, `CuerpoCaido.pose`), el carro sin copas que lo tapen (`MapaTutorial.VISTAS` con
+  radios) y A cae en la cinemática tras un traspié corto, antes que el aliado. **Oro:** 4 cajas del campamento
+  (`Destructible.oro`) sueltan 2 monedas (`MonedaOro`) que se recogen pisándolas; `EstadoJuego.oro` se conserva al morir
+  y al pasar a la demo. `ContadorOro`, abajo a la derecha, sale al cambiar (3 s), en zonas pobladas, con el menú de
+  equipo y por `pedir_visible()` (para los comerciantes). Guion `tutorial_oro`.
+
+- Hecho: **atasco tras el puente** (tarea `error-puente`): los 16 personajes chocan con `CapsuleShape3D` (mismo radio y
+  alto) en vez de cilindro, que en Godot Physics se enganchaba en las aristas del terreno (la cresta del talud asoma a
+  ras del tablero); fuera el parche de 1 cm del tablero. Guion `tutorial_puente` (barrido de las dos orillas y la rampa).
 
 ## Convención: radios en «personajes»
 
@@ -354,6 +381,10 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
   sacaba la bola de fuego del suelo: los clips nuevos van **antes** de `rodar`, `recibir_dano` y `caer_bocabajo`.
 - Con piernas rígidas, interpolar de pie a de rodillas mete los pies bajo el suelo: claves cada 3–4 fotogramas, todas
   pegadas al suelo (`arrodillarse`, `incorporarse`).
+- **Los personajes chocan con cápsula, nunca con cilindro**: en Godot Physics (el motor del proyecto) el cilindro se
+  engancha en las aristas de las mallas de triángulos; el caballero se quedaba clavado al bajar del puente del tutorial
+  y un parche de 1 cm lo había tapado solo a medias. Un atasco «al milímetro» se caza con un barrido del piloto
+  (`tutorial_puente`), no a ojo.
 
 ## Motor
 

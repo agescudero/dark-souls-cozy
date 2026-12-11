@@ -1,6 +1,7 @@
 extends "res://pruebas/piloto/piloto.gd"
-## Cadáveres sólidos (tarea mecanica-memorial, CA1): los cuerpos de la compañía (tendidos, el de ② y el sentado de ④) y
-## el aliado tendido de las ruinas no se atraviesan andando ni rodando; los esqueletos chocan con ellos (su máscara
+## Cadáveres sólidos (tarea mecanica-memorial, CA1): los cuerpos de la compañía (tendidos, el de ② y los sentados: ④ y
+## los de mas-mejoras-tutorial) y el aliado tendido de las ruinas no se atraviesan andando ni rodando; los esqueletos
+## chocan con ellos (su máscara
 ## incluye el escenario). Para cada cuerpo, el caballero sale a 1,4 m por un lado y empuja hacia el otro: no pasa del
 ## centro. Las armas de ② se siguen recogiendo (lo prueba tutorial_inicio).
 
@@ -18,7 +19,8 @@ func guion() -> void:
 	jugador._t_gracia = 999.0
 	await _esperar(0.3)
 	var cuerpos := get_tree().get_nodes_in_group(&"cuerpos")
-	_comprobar(cuerpos.size() == 9, "tutorial_cuerpos_solidos: 9 cuerpos en el tutorial", "%d" % cuerpos.size())
+	var esperados := 8 + MapaTutorial.SENTADOS.size()  # tendidos (con el de ②) y sentados
+	_comprobar(cuerpos.size() == esperados, "tutorial_cuerpos_solidos: %d cuerpos en el tutorial" % esperados, "%d" % cuerpos.size())
 	var sin_colision: Array[String] = []
 	for c: Node in cuerpos:
 		var cc := c as CuerpoCaido
@@ -27,9 +29,9 @@ func guion() -> void:
 			sin_colision.append(String(cc.get_parent().name))
 	_comprobar(sin_colision.is_empty(), "tutorial_cuerpos_solidos: cada cuerpo tiene su colisión de escenario",
 			"sin ella: %s" % [sin_colision])
-	# Andando y rodando contra varios cuerpos (tendidos de lado y de punta, y el sentado).
+	# Andando y rodando contra varios cuerpos (tendidos de lado y de punta, y dos sentados).
 	# (De punta, el de ② no: a 0,6 m tiene el asiento 1, que desvía al caballero y le hace rodearlo.)
-	for nombre: String in ["Cuerpo1", "Cuerpo3", "Cuerpo2", "CuerpoArmas", "CaballeroSentado"]:
+	for nombre: String in ["Cuerpo1", "Cuerpo3", "Cuerpo2", "CuerpoArmas", "CaballeroSentado", "SentadoCurva"]:
 		var cc := nivel.get_node(NodePath("Objetos/%s/Cuerpo" % nombre)) as CuerpoCaido
 		await _empujar(cc.colision, cc.global_basis.x, nombre + " de lado, andando", false)
 		if nombre != "CuerpoArmas":

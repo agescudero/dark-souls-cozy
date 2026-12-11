@@ -114,6 +114,11 @@ Una clase grande se parte en **componentes**: objetos ayudantes (RefCounted) que
 - delega qué objeto tiene delante para interactuar (recoger, leer) en `Interaccion`;
 - se queda con movimiento, estados y combate.
 
+`Enemigo` delega el sigilo (desprevenido, vista, oído, alerta de grupo y calma) en `Vigilancia`; sus reglas sin
+motor son clases puras con pruebas: `Percepcion` (cono, oído, ruido del caballero; funciones estáticas sin estado) y
+`ConductaVistazos` (el reloj del vigía). La alerta de grupo recorre el grupo `enemigos` filtrando por `zona`: no hay
+estado de alerta por zona en un `static var`.
+
 **Criterio:** si un script pasa de ~600 líneas o mezcla dos temas que se pueden explicar por separado, se saca
 un componente.
 
@@ -163,6 +168,11 @@ vasija?».
     copias del material (los cuerpos las comparten vía `Recursos`); el `.glb` no se toca (`Aliado`, `CuerpoCaido`);
   - decorado por código: clases sin estado con una función por pieza que devuelve un `Node3D` (`DecoradoTutorial`,
     `Geometria`); la colisión la pone el nivel con sus datos, no la pieza.
+- **Los personajes chocan con una cápsula** (`CapsuleShape3D` en su `.tscn`), nunca con un cilindro: el motor es Godot
+  Physics (`physics/3d/physics_engine` sin fijar, es decir, «DEFAULT»), y su `CylinderShape3D` tiene fallos conocidos (el
+  canto de la base se engancha en las aristas de las mallas de triángulos y el personaje gira pero no avanza, o «flota»
+  apoyado en una arista que la física da por pared). Visto al bajar del puente del tutorial (tarea `error-puente`, guion
+  `tutorial_puente`). El escenario estático sí puede usar cilindros (troncos, columnas).
 - **Nada de números mágicos de capas:** `Capas.ENEMIGOS`, no `16`. Los nombres también están en `project.godot`.
 - **Constantes de diseño en un solo sitio**, con nombre y comentario: `Equipo.VELOCIDAD_BASE`,
   `Jugador.CAIDA_DANO`, tablas como `Jugador.COMBO`.
@@ -216,6 +226,11 @@ Reglas:
      liberan al cerrar. Lo común va a un tercero que no nombra a ninguno (`Geometria`), o se pasa como argumento.
    - **Recursos en constantes con `preload`** en scripts con `class_name` (sombreadores, texturas): Godot cuenta las
      fugas antes de soltar el script. Se cargan en variables del nodo (`var _ruido: Texture2D = load(...)`).
+9. **Materiales superpuestos temporales (`material_overlay`), siempre con `Efectos._superponer()`.** Pone el
+   material, devuelve la función que lo quita al acabar el efecto y, si la malla sale del árbol antes (se recarga o
+   se cierra la escena), se lo quita en ese momento. Si se descarga la escena en mitad del efecto, el material moría
+   antes que la instancia de la malla en el servidor de render y el de `--headless` daba
+   `ERROR: Parameter "material" is null` (tarea `fallo-memoria-materiales`; lo caza el guion `recarga_efectos`).
 
 ## 5. Tipado
 

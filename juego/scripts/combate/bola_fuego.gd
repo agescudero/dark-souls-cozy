@@ -56,7 +56,11 @@ var _luz: OmniLight3D
 
 ## origen_rayo: punto dentro del lanzador desde el que se comprueba el primer tramo (si un enemigo está
 ## pegado, la bola nacería dentro de él y el rayo no lo vería). altura: ver _altura.
-func lanzar(desde: Vector3, dir: Vector3, objetivo: Enemigo, origen_rayo := desde, altura := NAN) -> void:
+## lanzador: quien la lanza (el caballero, para que el golpe lo lleve de atacante: golpe furtivo de la tarea sigilo).
+func lanzar(desde: Vector3, dir: Vector3, objetivo: Enemigo, origen_rayo := desde, altura := NAN,
+		lanzador: Node3D = null) -> void:
+	if lanzador:
+		_lanzador = lanzador
 	global_position = desde
 	_desde_rayo = origen_rayo
 	_altura = altura
@@ -177,12 +181,15 @@ func _explotar() -> void:
 	# si le llega de frente, y no si le llega por la espalda.
 	var golpe := Golpe.new(centro - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO)  # rompe vasijas y cajas de una vez
 	golpe.dano_bloqueado = DANO_BLOQUEADA
+	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
 	var acierto := false
 	for c in Golpe.golpeables_en(get_world_3d(), centro, Medidas.radio(RADIO)):
 		var r: StringName = c.recibir_golpe(golpe)
 		if c is Enemigo:
 			_anotar("%s:%s" % [c.name, r])
 			acierto = acierto or r == Golpe.HERIDO or r == Golpe.BLOQUEADO
+	# Sigilo: la explosión se oye (después de los golpes, para que el de un desprevenido aún sea furtivo).
+	Enemigo.ruido_en(get_tree(), centro, Percepcion.RUIDO_EXPLOSION)
 	Sonidos.reproducir(&"fuego_explota", centro)
 	if acierto:
 		Efectos.parada(get_tree(), 0.06)
@@ -198,6 +205,7 @@ func _tocar_jugador(j: Jugador) -> void:
 	golpe.rebotable = rebotable
 	var res := j.recibir_golpe(golpe)
 	if res == Golpe.PARRY and rebotable:
+		_lanzador = j  # desde ahora es una bola del caballero
 		var salida := j.devolver_proyectil(global_position, _dir)
 		devolver(salida[&"dir"] as Vector3, salida[&"altura"] as float)
 		return

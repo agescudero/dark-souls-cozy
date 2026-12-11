@@ -12,6 +12,9 @@ enum Tipo { VASIJA, CAJA }
 		if is_inside_tree():
 			_construir()
 
+## Monedas de oro que suelta al romperse (MonedaOro; tarea mas-mejoras-tutorial). En la demo, 0.
+@export var oro := 0
+
 const COLOR_BARRO := Color("9A5A3C")
 const COLOR_BARRO_OSCURO := Color("6B3A26")
 const COLOR_MADERA := Color("7A5532")
@@ -200,4 +203,17 @@ func _romper(empuje: Vector3, fuerza: float) -> void:
 		t.tween_property(mi, "scale", Vector3.ONE * 0.01, 0.35)
 		t.tween_callback(trozo.queue_free)
 	Efectos.polvo(mundo, base + Vector3.UP * _alto * 0.4)
+	if oro > 0:
+		MonedaOro.soltar(mundo, base, empuje, oro)
 	queue_free()
+
+
+## Cambia su malla por otra (un decorado con el mismo tamaño: en el tutorial, la caja de madera con veta de
+## DecoradoTutorial). La colisión, la vida y los trozos no cambian.
+func vestir(malla: Node3D) -> void:
+	var vieja := get_node_or_null(^"Malla")
+	if vieja:
+		remove_child(vieja)
+		vieja.queue_free()
+	malla.name = "Malla"
+	add_child(malla)

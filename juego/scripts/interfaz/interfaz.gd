@@ -1,7 +1,8 @@
 class_name Interfaz
 extends CanvasLayer
 ## Capa 2D por encima del juego: vida y maná, chuleta de controles, mensajes, fundido a negro, menú de pausa
-## y menú de equipo. La esperanza (arriba a la derecha) la lleva su componente ContadorEsperanza; los textos del
+## y menú de equipo. La esperanza (arriba a la derecha) la lleva su componente ContadorEsperanza y el oro (abajo a la
+## derecha), ContadorOro; los textos del
 ## tutorial (aviso, mensaje narrativo, aviso flotante de interacción y panel), su componente Mensajes. Escucha las señales del jugador (vida, maná, muerte, sin maná): el jugador no sabe que
 ## existe una interfaz, solo avisa de lo que le pasa («señales hacia arriba», ver docs/arquitectura.md).
 
@@ -25,6 +26,7 @@ var _aviso_equipo: Label
 var _reglas_equipo: Label
 var _mensajes: Mensajes
 var _contador: ContadorEsperanza
+var _oro: ContadorOro
 var _cine: Cine
 var _t_negro: Tween
 
@@ -118,6 +120,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_crear_pausa()
 	_crear_equipo()
+	# Oro (tarea mas-mejoras-tutorial): abajo a la derecha, justo encima del menú de equipo (ahí se ve siempre).
+	_oro = ContadorOro.new()
+	_oro.name = "ContadorOro"
+	add_child(_oro)
+	move_child(_oro, _equipo.get_index() + 1)
 
 
 func _rombo(r: float) -> PackedVector2Array:
@@ -202,6 +209,10 @@ func panel_abierto() -> bool:
 
 func mensajes() -> Mensajes:
 	return _mensajes
+
+
+func contador_oro() -> ContadorOro:
+	return _oro
 
 
 func contador_esperanza() -> ContadorEsperanza:
@@ -348,6 +359,7 @@ func abrir_equipo(si: bool) -> void:
 		return
 	get_tree().paused = si
 	_equipo.visible = si
+	_oro.menu_equipo(si)
 	if si:
 		_aviso_equipo.text = ""
 		_refrescar_equipo()

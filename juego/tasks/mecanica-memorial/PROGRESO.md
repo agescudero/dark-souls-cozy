@@ -52,6 +52,8 @@
 - **Orden de `ANIMS`:** los 4 clips nuevos van antes de `rodar`, `recibir_dano` y `caer_bocabajo`. Al final de la lista cambiaban la pose de reposo del `.glb`, la mano derecha de `lanzar` (pista sin animar) quedaba en otro sitio y la bola de fuego nacía en el suelo y estallaba al salir (fallo del guion `equipo`). Anotado en las lecciones de `CLAUDE.md`.
 - `ReglasMemorial.puesto` comparaba longitudes de vectores normalizados (siempre 1): elegía mal el lado. Corregido con distancia en el suelo y prueba unitaria.
 
+- **Al traer `main` (2026-12-11; sigilo, pasos, oro y sentados, error-puente, fallo-memoria-materiales):** choques solo de listas (sonidos, documentación, `sigilo = false` junto a `reinicio_memorial = false`), resueltos con ambos lados. `Enemigo.revivir()` no restablecía el sigilo: un muerto volvía con los ojos encendidos; ahora, como `reiniciar()`, vuelve desprevenido y a su mirada inicial (comprobación nueva en `memorial`). El guion `sigilo` activa `rearmarse` en el esqueleto cuyo rearme prueba; `tutorial_cuerpos_solidos` cuenta 8 tendidos más `MapaTutorial.SENTADOS` y empuja también a `SentadoCurva`.
+
 ## Problemas abiertos
 - (ninguno)
 

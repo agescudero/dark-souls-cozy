@@ -68,6 +68,12 @@ Los cuatro del memorial van en `ANIMS` **antes** de `rodar`, `recibir_dano` y `c
 fija la pose de reposo del `.glb`, con la que Godot rellena las pistas que un clip no anima (añadidos al final, la mano
 derecha de `lanzar` cambiaba y la bola de fuego salía del suelo).
 
+**Apoyos de la marcha (sonido de los pasos, tarea `pasos`).** En el juego, todos los clips de marcha se estiran a 1 s y
+van sincronizados. Un pie apoya en la fase **0** (pose `a`, fotograma 1) y en la **0,5** (pose `b`) de `caminar`,
+`correr`, `esprintar`, sus `*_libre` y `caminar_atras`. En el chassé (`paso_der` / `paso_izq`), la pierna de delante se
+planta en 1/6 y 2/3 (`abre`) y la otra se junta en 0 y 0,5 (`junto`). Si se retoca un clip de marcha, hay que conservar
+esas fases o cambiar `Animador.APOYOS_*`: el guion `pasos` comprueba que cada pisada cae con la pierna abierta.
+
 ### Aturdido (tarea `mejora-esqueletos`)
 
 Si golpea de frente a un esqueleto con escudo mientras este prepara su tajo, el esqueleto le hace parry y el caballero
