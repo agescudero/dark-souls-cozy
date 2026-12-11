@@ -29,8 +29,8 @@ Coordenadas del mapa en metros (X = este, Z = sur, origen arriba a la izquierda)
 | ⑩ | desvío al árbol hueco | segunda llamita, opcional | `TutorialCombate`, `LlamaEsperanza` |
 | ⑪ | hondonada y puente | choques de espadas a lo lejos que guían hacia las ruinas | `SecuenciaRuinas`, `EmisorChoques` |
 | ⑫ ⑬ | ruinas | cinemática: el aliado azul hace un parry de ataque a A, que recula y cae, y en ese instante B lo mata por la espalda | `SecuenciaRuinas`, `Aliado` |
-| ⑭ | ruinas | combate con B, sin ayudas | `SecuenciaRuinas` |
-| ⑮ | salida norte | «Continuará…» y paso a la demo con la esperanza conservada | `SecuenciaRuinas` |
+| ⑭ | ruinas | combate con B, sin ayudas; muerto B, el cuerpo del aliado se vuelve memorial (Y: respetos, rodillas, hurgar, negro y túmulo con cinta azul noche y candil; cura y es punto de reaparición, no reinicia enemigos) | `SecuenciaRuinas`, `Memorial` |
+| ⑮ | salida norte | sin el memorial formado, no se sale: el caballero se para y se gira, la cámara va al caído y vuelve, «Presenta tus respetos a los caídos» y retrocede 1,5 m. Formado: «Continuará…» y paso a la demo con la esperanza conservada | `SecuenciaRuinas` |
 
 Checkpoints: **CP1** a la entrada del claro y **CP2** al pie de la rampa de las ruinas (`Checkpoint`, en `EstadoJuego`).
 Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su puesto con la vida llena.

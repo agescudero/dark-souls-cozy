@@ -281,6 +281,20 @@ func _no_se_repite() -> void:
 # --- ⑮ Fin ---------------------------------------------------------------------------------------------
 
 func _fin() -> void:
+	# Sin el memorial del aliado formado no se sale (tarea mecanica-memorial; lo prueba tutorial_memorial): se forma.
+	var mem := ruinas.memorial
+	_comprobar(mem != null and mem.interactuable.activo, "tutorial_ruinas: con B muerto, el memorial del aliado se puede formar")
+	if mem:
+		mem.usar()
+		var t := 0.0
+		while not interfaz.panel_abierto() and t < 16.0:
+			await _esperar(0.1)
+			t += 0.1
+		_restaurar_eventos(&"confirmar")
+		await _esperar(0.9)
+		await _boton_mando(JOY_BUTTON_A)
+		await _esperar(0.3)
+		_comprobar(mem.esta_formado() and jugador.con_control(), "tutorial_ruinas: el memorial queda formado")
 	await _ir_a(_en(Vector2(86.0, 14.0)), 0.25, 8.0)
 	_esperanza = EstadoJuego.esperanza
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)

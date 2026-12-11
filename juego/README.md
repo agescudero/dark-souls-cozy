@@ -72,7 +72,7 @@ demo.tscn (escena principal)
 Diseño completo: `tasks/tutorial-v1/SPEC.md`; resumen de lo construido y mapa: `docs/niveles/tutorial_01.md`. Fases:
 **fase 1, greybox**, **fase 2, interacción y textos** (beats ① despertar, ② recoger las armas, ③ no salir desarmado y
 ⑦ pergamino, quitado después en `mejora-tutorial`), **fase 3, combate 1 y esperanza** (⑥ ⑧ ⑨ ⑩) y **fase 4, las ruinas** (⑪ choques que guían, ⑫ ⑬
-cinemática del aliado, ⑭ combate con B sin ayudas, ⑮ «Continuará…» y paso a la demo), **fase 5, checkpoints** y
+cinemática del aliado, ⑭ combate con B sin ayudas y memorial del aliado, ⑮ salida cerrada hasta formarlo, «Continuará…» y paso a la demo), **fase 5, checkpoints** y
 **fase 6, noche y decorado** (6a atmósfera y sonido de ambiente; 6b decorado y cuerpos). El nivel usa las
 coordenadas del mapa tal cual (metros; X = este, Z = sur, origen en la esquina de arriba a la izquierda del mapa).
 
@@ -215,6 +215,19 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   (persiguiéndolo con suavidad) o recta a ras de suelo; explota con radio 2,5 (1,5 m): 2 de daño por enemigo, rompe
   vasijas y cajas, nunca hiere al jugador; el escudo de un esqueleto en guardia la para si le llega de frente, pero
   aun así le quita 1. La del esqueleto mago es la misma clase en modo hostil (`lanzar_hostil()`): ver `docs/esqueleto.md`.
+
+### El memorial (`scripts/escenario/memorial.gd`, tarea `mecanica-memorial`)
+
+La «hoguera» del juego: un caído en la zona de inicio de la demo (a la derecha, ante la salida a las ruinas) y el
+aliado en las ruinas del tutorial. Con la zona sin enemigos vivos, Y / E sobre el cuerpo lanza el ritual (`respetos`,
+`arrodillarse`, `hurgar`, fundido a negro) y queda el túmulo (`arte/memorial/memorial_v1.glb`) con la espada, el
+escudo, una cinta del color de la capa del caído que ondea (`arte/shaders/cinta.gdshader`) y un candil. El escudo mira
+hacia el lado desde el que se presentaron respetos, pero siempre hacia la mitad de abajo de la pantalla (desde arriba a
+la izquierda, abajo a la izquierda: `ReglasMemorial.frente_tumulo`); el giro se guarda en `EstadoJuego.memoriales`. Formarlo o descansar después (Y otra vez: rodilla, negro
+breve y el panel «Un recuerdo a los caídos.», que se cierra con A) llena la vida, guarda el punto de reaparición y, en
+la demo, reinicia a todos los enemigos (`Enemigo.revivir()`, salvo `jefe` o `reinicio_memorial = false`) y borra los
+proyectiles. **Los enemigos ya no se rearman solos** (`rearmarse = false`): solo vuelven al descansar o, en la demo,
+al morir el caballero. Las reglas sin motor (puesto ante el cuerpo, quién se reinicia) están en `ReglasMemorial`.
 
 ## Cómo está hecho el movimiento suave (`scripts/personajes/jugador.gd`)
 

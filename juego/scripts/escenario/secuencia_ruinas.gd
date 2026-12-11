@@ -18,6 +18,10 @@ extends Node3D
 
 signal cinematica_terminada
 signal b_murio
+signal memorial_listo  ## el memorial ya está sobre el aliado tendido (tarea mecanica-memorial)
+signal salida_cerrada  ## acabó la escena de «Presenta tus respetos a los caídos»
+
+const ID_MEMORIAL := &"ruinas"
 
 const ALIADO := "res://escenas/aliado.tscn"
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -75,6 +79,14 @@ const VISTA_B := 14.0  ## m: en la plaza, B ve al caballero desde cualquier punt
 @export var t_fundido_fin := 1.0
 @export var escena_siguiente := "res://escenas/demo.tscn"
 
+@export_group("⑮ Salida sin memorial (tarea mecanica-memorial)")
+@export var t_giro_salida := 0.4  ## se da la vuelta hacia el caído
+@export var t_camara_al_caido := 1.0
+@export var t_mirar_caido := 1.2
+@export var t_camara_vuelve := 0.8
+@export var t_aviso_respetos := 3.0
+@export var retroceso_salida := 1.5  ## m que anda hacia atrás, fuera del paso, antes de recuperar el control
+
 var combate: TutorialCombate  ## para soltar llamitas (lo pone NivelTutorial)
 var aliado: Aliado
 var a: Esqueleto
@@ -83,6 +95,8 @@ var emisor: EmisorChoques
 var en_cinematica := false
 var fin_cruzado := false
 var b_esperando := false  ## B espera en su puesto a tener al caballero cerca (escena ya vista, o tras morir)
+var memorial: Memorial  ## sobre el aliado, en cuanto queda tendido (tarea mecanica-memorial)
+var en_salida_cerrada := false  ## pasando la escena de «Presenta tus respetos a los caídos»
 
 var _jugador: Jugador
 var _interfaz: Interfaz
@@ -112,6 +126,7 @@ func _ready() -> void:
 	b.murio.connect(_al_morir_b)
 	emisor.va_a_chocar.connect(_a_golpea_en_bucle)
 	emisor.choque.connect(_aliado_para_en_bucle)
+	aliado.tendido.connect(_montar_memorial)
 	_buscar.call_deferred()
 
 
@@ -121,6 +136,7 @@ func _crear_esqueleto(nombre: String, p: Vector2, giro: float) -> Esqueleto:
 	e.position = TutorialCombate.en(p)
 	e.rotation.y = giro
 	e.rearmarse = false
+	e.reinicio_memorial = false  # el memorial no reinicia a los del tutorial
 	e.sigilo = false  # tarea sigilo: el tutorial no lo usa (entran en escena ya peleando)
 	add_child(e)
 	e.guionizar(false)  # conserva el suelo: luego cae muerto o vuelve a pelear
@@ -137,6 +153,8 @@ func _buscar() -> void:
 	_jugador.reaparecio.connect(_al_reaparecer_jugador)
 	if EstadoJuego.cinematica_ruinas_vista:
 		_ya_vista()
+		if EstadoJuego.memorial_formado(_escena(), ID_MEMORIAL):
+			aliado.visible = false  # ya hay túmulo: el cuerpo no llega a verse mientras se tiende (lo entierra el memorial)
 
 
 ## La escena ya se vio (se volvió a cargar el nivel sin reiniciar la partida): el aliado yace, A no está y B espera.
@@ -183,8 +201,12 @@ func _physics_process(_delta: float) -> void:
 	if not EstadoJuego.cinematica_ruinas_vista and _jugador.con_control() and p.x >= TRIGGER_X \
 			and p.y >= TRIGGER_Z.x and p.y <= TRIGGER_Z.y:
 		_cinematica()
-	if not fin_cruzado and _jugador.con_control() and p.y <= FIN_Z and p.x >= FIN_X.x and p.x <= FIN_X.y:
-		_fin()
+	if not fin_cruzado and not en_salida_cerrada and _jugador.con_control() and p.y <= FIN_Z and p.x >= FIN_X.x \
+			and p.x <= FIN_X.y:
+		if memorial and memorial.esta_formado():
+			_fin()
+		else:
+			_salida_cerrada()
 
 
 # --- ⑪ La pelea en bucle (antes de la escena) --------------------------------------------------------
@@ -318,6 +340,74 @@ func _fin() -> void:
 	await _esperar(t_continuara)
 	await _interfaz.fundido(1.0, t_fundido_fin)
 	get_tree().change_scene_to_file(escena_siguiente)
+
+
+# --- ⑭b Memorial sobre el aliado (tarea mecanica-memorial) ----------------------------------------------------
+
+## El aliado acaba de quedar tendido y sólido: encima, su memorial (cinta azul noche; en el tutorial no reinicia a
+## nadie). Su aviso no sale hasta que B muere (zona en calma). Si ya estaba formado, entierra al aliado al instante.
+func _montar_memorial() -> void:
+	if memorial or not is_instance_valid(aliado.cuerpo_solido):
+		return
+	var marco := aliado.cuerpo_solido.get_parent() as Node3D
+	var forma := aliado.cuerpo_solido.get_child(0) as CollisionShape3D
+	var tam := (forma.shape as BoxShape3D).size
+	memorial = Memorial.new()
+	memorial.name = "MemorialAliado"
+	memorial.id = ID_MEMORIAL
+	memorial.color_cinta = Aliado.AZUL_NOCHE
+	memorial.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(true)
+	memorial.cuerpos = [aliado, marco]
+	# Colocado antes de entrar en el árbol: si ya estaba formado, su _ready entierra al aliado (y quita su caja) y pone
+	# el túmulo, que tiene que nacer ya en su sitio.
+	var t := Memorial.transform_sobre(marco, AABB(aliado.cuerpo_solido.position - tam * 0.5, tam),
+			TutorialCombate.en(PARADA))
+	memorial.transform = global_transform.affine_inverse() * t
+	add_child(memorial)
+	memorial_listo.emit()
+
+
+## Cruza la salida sin haber formado el memorial: se para, se vuelve hacia el caído, la cámara va a él y vuelve,
+## «Presenta tus respetos a los caídos» y retrocede fuera del paso. Si B vive, los de la zona se congelan mientras.
+func _salida_cerrada() -> void:
+	en_salida_cerrada = true
+	_jugador.tomar_control()
+	_jugador.invulnerable_guion = true
+	_jugador.fijado = null
+	_jugador.anim.soltar(0.1)
+	_interfaz.menu_bloqueado = true
+	var congelados: Array[Node] = []
+	for e: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var en := e as Enemigo
+		if en and en.esta_vivo() and en.process_mode != Node.PROCESS_MODE_DISABLED:
+			en.process_mode = Node.PROCESS_MODE_DISABLED
+			congelados.append(en)
+	var caido := memorial.global_position if memorial else aliado.global_position
+	_jugador.orientar(caido - _jugador.global_position)
+	await _esperar(t_giro_salida)
+	_camara.enfocar(caido, t_camara_al_caido)
+	await _esperar(t_camara_al_caido + t_mirar_caido)
+	_camara.volver_al_jugador(t_camara_vuelve)
+	await _esperar(t_camara_vuelve)
+	_interfaz.mostrar_aviso(tr(&"memorial_aviso"), t_aviso_respetos)
+	_jugador.guion.caminar_a(_jugador.global_position + Vector3(0, 0, retroceso_salida))  # al sur: lejos del paso
+	var t := 0.0
+	while not _jugador.guion.en_destino() and t < 2.5:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	for e: Node in congelados:
+		if is_instance_valid(e):
+			e.process_mode = Node.PROCESS_MODE_INHERIT
+	_jugador.invulnerable_guion = false
+	_interfaz.menu_bloqueado = false
+	_jugador.devolver_control()
+	en_salida_cerrada = false
+	salida_cerrada.emit()
+
+
+func _escena() -> String:
+	var actual := get_tree().current_scene
+	return actual.scene_file_path if actual else ""
 
 
 ## Giro Y de Godot para que un actor en «desde» mire hacia «hacia» (su frente es +Z local).

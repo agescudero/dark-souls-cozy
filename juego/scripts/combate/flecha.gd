@@ -21,6 +21,7 @@ var _tirador: Node3D
 
 
 func _ready() -> void:
+	add_to_group(&"proyectiles")  # el memorial las borra al reiniciar a los enemigos
 	_construir(self, 0.55)
 
 

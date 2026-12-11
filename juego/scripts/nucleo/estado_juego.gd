@@ -23,6 +23,7 @@ var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno an
 var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var cinematica_ruinas_vista := false
+var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
 
 
 func sumar_oro(n: int) -> void:
@@ -72,7 +73,22 @@ func checkpoint_en(escena: String) -> bool:
 	return hay_checkpoint and checkpoint_escena == escena
 
 
+## Marca como formado el memorial «id» de la escena «escena» (ruta del .tscn), con su túmulo girado «giro» rad (en Y).
+func formar_memorial(escena: String, id: StringName, giro := 0.0) -> void:
+	memoriales["%s#%s" % [escena, id]] = giro
+
+
+## Giro (en Y, rad) con que se formó el túmulo; 0 si no está formado.
+func giro_memorial(escena: String, id: StringName) -> float:
+	return float(memoriales.get("%s#%s" % [escena, id], 0.0))
+
+
+func memorial_formado(escena: String, id: StringName) -> bool:
+	return memoriales.has("%s#%s" % [escena, id])
+
+
 func reiniciar_partida() -> void:
+	memoriales.clear()
 	var habia := esperanza
 	esperanza = 0
 	hay_checkpoint = false

@@ -49,7 +49,7 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 
 ## Estado actual (diciembre 2026)
 
-- Hecho: el caballero (modelo v3) con 29 animaciones exportadas (20 + `esprintar`, `ataque_carrera`, `curar`, `sacar`, `guardar` y los cuatro `*_libre`, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
+- Hecho: el caballero (modelo v3) con 33 animaciones exportadas (20 + `esprintar`, `ataque_carrera`, `curar`, `sacar`, `guardar`, los cuatro `*_libre` y los cuatro del memorial, solo suyas) en `arte/exportados/caballero/caballero_v3_animado.glb`.
   Ver `docs/caballero.md`. El mismo .glb lleva las piezas del hechicero v2 (túnica negra, capa y sombrero granates,
   cara negra, bastón; `docs/hechicero.md`). La v1 es el mago enemigo, exportado aparte y aún fuera del juego
   (`docs/mago_enemigo.md`).
@@ -182,6 +182,21 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   con losas que tienen musgo, grietas, hundidas y huecos (misma cuenta en `MapaTutorial.azar_losa` y en
   `suelo_tutorial.gdshader`). `Sonidos.salir` espera a que se suelten los bucles de ambiente (fuga intermitente).
 
+- Hecho: **memorial**, la «hoguera» del juego (tarea `mecanica-memorial`). Sobre el cadáver de un caballero, Y / E
+  (solo con su zona sin enemigos vivos) lanza el ritual: guarda las armas, anda al puesto, `respetos`, `arrodillarse`,
+  `hurgar`, fundido a negro y queda un **túmulo** (piedras, la espada clavada, el escudo, una cinta del color de su capa que
+  ondea (`cinta.gdshader`) y un candil con luz cálida; `arte/escenario/memorial/memorial_v1.py`), con el escudo hacia
+  el lado desde el que se presentaron respetos pero siempre hacia la mitad de abajo de la pantalla
+  (`ReglasMemorial.frente_tumulo`; el giro se guarda en `EstadoJuego`); `incorporarse` y panel «Un recuerdo a los
+  caídos.». Formarlo o descansar después llena la vida (no toca la esperanza), es el punto de reaparición (checkpoint de
+  orden 100) y, fuera del tutorial, reinicia a los enemigos (`Memorial.reiniciar_enemigos`: `Enemigo.revivir()`, salvo
+  `jefe` y `reinicio_memorial = false`) y borra los proyectiles. Componente `Memorial`, reglas puras `ReglasMemorial`,
+  `EstadoJuego.memoriales`. **Los esqueletos ya no se rearman solos** (`rearmarse = false` por defecto); en la demo,
+  morir los reinicia siempre. En el tutorial va sobre el aliado (cinta azul noche; cura y guarda el punto, no reinicia)
+  y la salida queda cerrada hasta formarlo (escena «Presenta tus respetos a los caídos»); en la demo, un caído en la
+  zona de inicio. Todos los cadáveres de caballero son sólidos (`CuerpoCaido.caja_silueta`). Guiones `memorial`,
+  `tutorial_memorial` y `tutorial_cuerpos_solidos`.
+
 - Hecho: **sigilo** (tarea `sigilo`): los esqueletos de la demo empiezan **desprevenidos** (ojos al 25 %) y se alertan
   si ven al caballero (cono de ±60°, columnas y muros tapan), si le oyen (`Jugador.ruido_radio()`: andar no suena;
   trotar, rodar y aterrizar, radio 8; correr, 12; la explosión de su bola, 8) o si les golpea; al alertarse uno, «!» y
@@ -277,7 +292,7 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 2. Los scripts se ejecutan con Blender en modo consola:
    ```bash
    blender --background --python arte/personajes/caballero/caballero_v3.py          # modelo + 2 vistas
-   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 29 clips (caballero + hechicero)
+   blender --background --python arte/personajes/caballero/animaciones_v3.py        # .glb con 33 clips (caballero + hechicero)
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago lanzar   # fotogramas con la túnica
    blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)
    blender --background --python arte/personajes/caballero/fundas.py              # vistas con las armas a la espalda
@@ -297,6 +312,7 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje reina_oscura   # .glb (3 clips)
    blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje rey reposo caminar correr
    blender --background --python arte/escenario/trono/trono_v1.py                       # vistas y .glb de los dos tronos
+   blender --background --python arte/escenario/memorial/memorial_v1.py                 # vistas y .glb del túmulo del memorial
    blender --background --python arte/personajes/capitan/capitan_v1.py                    # vistas del capitán
    blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje capitan   # .glb (20 clips)
    blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje capitan guardia rodar
@@ -360,6 +376,11 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 - El caballero ya tiene cruces ocultos (pomo ~2 cm en la coraza, hombreras 3,5–5,7 cm en la gola y el cráneo, cuerpo
   ~7 cm bajo el suelo en `caer_bocabajo`). Al añadir piezas sobre su muñeco, mide lo que **añaden** (exceso sobre el
   cruce que ya existía), no «≥ 0» a secas: ver `docs/capitan.md`.
+- **El orden de `ANIMS` importa.** La pose en que queda la escena tras el último clip horneado es el reposo del `.glb`, y
+  Godot rellena con él las pistas que un clip no anima (la mano derecha en `lanzar`). Añadir clips al final de la lista
+  sacaba la bola de fuego del suelo: los clips nuevos van **antes** de `rodar`, `recibir_dano` y `caer_bocabajo`.
+- Con piernas rígidas, interpolar de pie a de rodillas mete los pies bajo el suelo: claves cada 3–4 fotogramas, todas
+  pegadas al suelo (`arrodillarse`, `incorporarse`).
 - **Los personajes chocan con cápsula, nunca con cilindro**: en Godot Physics (el motor del proyecto) el cilindro se
   engancha en las aristas de las mallas de triángulos; el caballero se quedaba clavado al bajar del puente del tutorial
   y un parche de 1 cm lo había tapado solo a medias. Un atasco «al milímetro» se caza con un barrido del piloto
@@ -367,9 +388,9 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 
 ## Motor
 
-- **Godot:** importar el `.glb` en `juego/`; las animaciones (29 en el caballero) llegan como clips con nombre. GDScript con tipos.
+- **Godot:** importar el `.glb` en `juego/`; las animaciones (33 en el caballero) llegan como clips con nombre. GDScript con tipos.
   El combo se encadena con la tabla de `docs/caballero.md` (preparación, impacto, ventana de encadenado).
 - Tras regenerar un `.glb`, copiarlo a `juego/arte/<personaje>/` (`caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`,
-  `esqueleto_mago`, `aldeano`, `realeza`, `trono`, `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`) y lanzar `--import`: Godot solo importa lo que hay dentro del proyecto.
+  `esqueleto_mago`, `aldeano`, `realeza`, `trono`, `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `memorial`) y lanzar `--import`: Godot solo importa lo que hay dentro del proyecto.
 - Validar movimiento con el piloto automático (`-- --piloto --guion=<nombre>`) y `juego/utilidades/hoja_contactos.gd`,
   no solo a ojo.

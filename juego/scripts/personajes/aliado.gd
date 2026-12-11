@@ -12,8 +12,14 @@ const TAJO_IMPACTO := 9
 const CLIPS: Array[StringName] = [&"bloquear", TAJO_PARRY, &"recibir_dano", &"caer_bocabajo"]
 const FOTOGRAMA_TENDIDO := 39.0
 
+signal tendido  ## acaba de quedar tendido y sólido (SecuenciaRuinas le pone encima el memorial)
+
 var apariencia: AparienciaJugador
 var muerto := false
+var cuerpo_solido: StaticBody3D  ## su colisión una vez tendido (la caja la saca de su silueta)
+var enterrado := false  ## ya hay un túmulo encima (memorial formado): oculto, quieto y sin colisión
+
+var _t_tendido := 0.0
 
 
 func _ready() -> void:
@@ -38,6 +44,40 @@ func _physics_process(delta: float) -> void:
 	_girar_modelo(delta, 10.0)
 	if muerto and anim.accion == &"caer_bocabajo" and anim.fotograma() >= FOTOGRAMA_TENDIDO:
 		anim.ritmo_accion = 0.0  # se queda tendido
+		if not is_instance_valid(cuerpo_solido) and _t_tendido >= 0.1:
+			_hacer_solido()
+		_t_tendido += delta
+
+
+## Tendido, ya no se le atraviesa (tarea mecanica-memorial): una caja con la silueta del cuerpo (CuerpoCaido), en el
+## marco del modelo (que va girado), como hermano suyo; él no choca con ella.
+func _hacer_solido() -> void:
+	var marco := Node3D.new()
+	marco.name = "AliadoTendido"
+	get_parent().add_child(marco)
+	marco.global_transform = Transform3D(modelo.global_basis.orthonormalized(), modelo.global_position)
+	var caja := CuerpoCaido.caja_silueta(marco, modelo, CuerpoCaido.ALTO_TENDIDO)
+	cuerpo_solido = CuerpoCaido.crear_colision(marco, caja)
+	add_collision_exception_with(cuerpo_solido)
+	tendido.emit()
+
+
+## Queda enterrado bajo el túmulo del memorial: deja de verse y de procesarse, y se quita su caja. No se borra (la
+## escena de las ruinas sigue mirándolo).
+func enterrar() -> void:
+	enterrado = true
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(cuerpo_solido):
+		cuerpo_solido.get_parent().queue_free()
+	cuerpo_solido = null
+
+
+## Centro del cuerpo tendido tal como se ve (donde va el túmulo del memorial), en el suelo.
+func centro_tendido() -> Vector3:
+	if is_instance_valid(cuerpo_solido):
+		return cuerpo_solido.global_position * Vector3(1, 0, 1) + Vector3.UP * global_position.y
+	return global_position
 
 
 ## Capa y penacho en azul noche (AparienciaJugador ya le dio materiales propios: no toca los del .glb).

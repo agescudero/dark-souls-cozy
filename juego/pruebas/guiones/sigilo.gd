@@ -406,6 +406,7 @@ func _caida_y_bola() -> void:
 	_apartar(raiz.get_node(^"Arquero") as Enemigo)
 	var e1 := raiz.get_node(^"Esqueleto") as Esqueleto
 	var e2 := raiz.get_node(^"Esqueleto2") as Esqueleto
+	e2.rearmarse = true  # desde mecanica-memorial no se rearman solos; aquí se prueba cómo vuelven si se rearman
 	_colocar(PASILLO_RUINAS)  # fuera de toda zona: nadie le detecta
 	await _esperar(0.2)
 	# El ataque en caída (su golpe real: Jugador._golpe_espada con CAIDA_DANO) a un desprevenido: 4, lo mata.

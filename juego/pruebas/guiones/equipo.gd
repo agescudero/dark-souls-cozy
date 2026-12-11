@@ -126,15 +126,13 @@ func guion() -> void:
 	await _esperar(3.2)
 	_eq("3,2 s después")
 	_comprobar(jugador.mana == 1, "equipo: el maná recupera 1 punto en 3 s")
-	# 7. Un esqueleto en guardia la para de frente. e1 cayó con la bola fijada: se le deja procesar para que se
-	#    rearme (mientras estaba desactivado, su espera de rearme estaba congelada, como con la pausa).
+	# 7. Un esqueleto en guardia la para de frente. e1 cayó con la bola fijada: ya no se rearma solo (tarea
+	#    mecanica-memorial), así que se le revive como lo haría el memorial.
 	jugador.mana = 3
 	e1.process_mode = Node.PROCESS_MODE_INHERIT
-	var t_rearme := 0.0
-	while not e1.esta_vivo() and t_rearme < 6.0:
-		await _esperar(0.1)
-		t_rearme += 0.1
-	_comprobar(e1.esta_vivo(), "equipo: (preparación) el esqueleto caído se rearma", "%.1f s" % t_rearme)
+	e1.revivir()
+	await _esperar(0.1)
+	_comprobar(e1.esta_vivo(), "equipo: (preparación) el esqueleto caído vuelve a la vida (revivir)")
 	e1.vida = 3
 	e1.global_position = jugador.global_position + Vector3(2.4, 0, 0)
 	e1.reset_physics_interpolation()
