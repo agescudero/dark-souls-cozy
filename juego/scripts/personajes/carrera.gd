@@ -25,9 +25,15 @@ func vel_carrera() -> float:
 	return _j.vel_correr * FACTOR_CARRERA
 
 
+## Se pide correr: botón mantenido y movimiento, en el suelo. El Jugador lo mira antes de decidir la guardia: si se
+## pide correr con defender ya suelto, corta la bajada del escudo (tarea parry-esqueleto).
+func pedida(dir: Vector3) -> bool:
+	return _j.esquivar.mantenido and dir.length() > 0.2 and _j.is_on_floor()
+
+
 ## Lo llama el Jugador en su estado LIBRE, después de decidir la guardia y antes de moverse.
 func actualizar(delta: float, dir: Vector3) -> void:
-	corriendo = _j.esquivar.mantenido and dir.length() > 0.2 and _j.is_on_floor() and not _j.guardia_alta
+	corriendo = pedida(dir) and not _j.guardia_alta
 	if not corriendo:
 		parar()
 		return

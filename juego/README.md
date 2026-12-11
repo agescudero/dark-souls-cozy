@@ -231,8 +231,14 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
   el enemigo da un traspié de 1,1 m). Si la ventana se cierra sin golpe que parar, el parry queda desactivado 0,75 s
   (`enfriamiento_parry`; adelantarse pierde ese tajo, no el siguiente) y, con la guardia aún alzada, suena un «tac»
   seco del escudo (evento `parry_fallido`, señal `Jugador.parry_fallido`). Pulsar atacar con la ventana abierta o con
-  el parry desactivado reinicia esos 0,75 s, sin sonido: machacar el botón con la guardia alzada no funciona. Si el escudo se alzó menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
+  el parry desactivado reinicia esos 0,75 s, sin sonido: machacar el botón con la guardia alzada no funciona. Si el
+  escudo se alzó **desde abajo del todo** menos de 0,2 s antes del impacto, es defensa perfecta: el enemigo
   da un traspié de 0,7 m y queda aturdido 2 s sin daño. Ambas ventanas son `@export` en `jugador.gd` para ajustarlas.
+- **Bajada de la guardia** (tarea `parry-esqueleto`): al soltar *defender*, el escudo tarda `bajada_guardia` = 0,25 s
+  en bajar (se ve bajar, cubre y se anda a la mitad); alzarlo sigue siendo inmediato. Volver a pulsar mientras baja o
+  en alto **no** abre la defensa perfecta: machacando *defender* el escudo no llega a bajar y todo se bloquea normal.
+  Atacar (ataque normal, no intento de parry), rodar o pedir correr cortan la bajada al instante. Tras parar un golpe
+  (`BLOQUEO`) sin el botón pulsado, también baja despacio.
 - **Devolver bolas de fuego** (tarea `bloqueo-fuego`; excepción a «solo contra espadas»): la bola de un mago
   (`Golpe.rebotable`) parada de frente con cualquiera de los dos tiempos (ventana de parry o defensa perfecta) no
   estalla: sale devuelta. Va recta al enemigo fijado si está en el cono; si no, al más cercano en ±60° del frente, a
@@ -253,7 +259,7 @@ Ver `docs/biblia_arte.md`, «Acabado e iluminación».
 - **Golpear un escudo:** si el enemigo para el golpe, el combo rebota: el caballero retrocede 0,4 m, el brazo se frena y
   no se puede encadenar. Es la brecha que espera el esqueleto (`Jugador.en_recuperacion()`).
 - **Parry del esqueleto al atacar** (tarea `mejora-esqueletos`): mientras un esqueleto con escudo prepara su tajo
-  (`Esqueleto.en_ventana_parry()`, hasta su impacto; brilla el canto del escudo y suena `aviso_parry`), un espadazo de
+  (`Esqueleto.en_ventana_parry()`, hasta su impacto; brilla el canto del escudo, sin sonido), un espadazo de
   frente devuelve `Golpe.PARRY`: el caballero queda aturdido 1 s (`Jugador.aturdir`, estado `ATURDIDO`, componente
   `Aturdimiento`) y el esqueleto repite el tajo. Por la espalda, la estocada en carrera y el ataque en caída le entran.
 - **Pausa:** `get_tree().paused` congela el árbol; la interfaz tiene `process_mode = ALWAYS` para seguir respondiendo.
