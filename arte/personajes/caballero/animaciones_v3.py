@@ -457,7 +457,8 @@ def colision_capa(x):
 # Tope en el marco del torso (y = hacia atrás) para las juntas de la capa: la espada (la pieza más cercana a la
 # espalda) está a ≈ 0,245 m con la coraza; con la túnica, el bastón a ≈ 0,375 (las juntas de su capa van 4,5 cm por
 # dentro de la tela). Ver fundas.py.
-CLIPS_CAPA_CONTENIDA = ("reposo_libre", "caminar_libre", "correr_libre", "esprintar_libre")
+CLIPS_CAPA_CONTENIDA = ("reposo_libre", "caminar_libre", "correr_libre", "esprintar_libre",
+                        "respetos", "arrodillarse", "hurgar", "incorporarse")  # y los del memorial
 TOPE_CAPA, TOPE_CAPA_MAGO = 0.205, 0.315
 
 
@@ -1284,6 +1285,71 @@ def _libre(base, vaiven, atras=0.0):
     return out
 
 
+# --- Memorial (tarea mecanica-memorial): presentar respetos, arrodillarse, hurgar e incorporarse ---------------------
+# Siempre con las armas a la espalda (el juego las guarda antes: Funda), sobre la base de brazos sueltos. El muñeco no
+# tiene rodillas: «de rodillas» son las dos piernas plegadas hacia atrás, casi horizontales bajo el cuerpo, y el cuerpo
+# hundido hasta apoyarlas (clave con «suelo»); la capa y la cabezota las tapan. Nada por encima del hombro.
+CLIPS_MEMORIAL = ("respetos", "arrodillarse", "hurgar", "incorporarse")
+PECHO = br(0.3, -0.85, -0.5)  # mano derecha al pecho, por delante de la coraza (no al cuello: la cabeza es enorme)
+RODILLAS = {PR: rot(82, 0, 4), PL: rot(82, 0, -4), T: rot(14), C: rot(18), CP: rot(-6),
+            "BR": br(-0.22, -0.42, -0.88), "BL": br(0.22, -0.42, -0.88)}
+
+
+def respetos():
+    """De pie, ante el caído: el peso se asienta (1–6), la cabeza baja despacio (6–14), la mano derecha sube al pecho
+    (10–16), aguanta (16–30) y se suelta un poco (30–36), con la cabeza aún gacha: enlaza con «arrodillarse»."""
+    asienta = {**BRAZOS_LIBRES, RAIZ: loc(0, 0, -0.008), T: rot(2)}
+    baja = {**asienta, T: rot(5), C: rot(10), "BR": br(0.15, -0.6, -0.78)}
+    mano = {**asienta, T: rot(6), C: rot(10), "BR": PECHO}
+    aguanta = {**mano, T: {"rot": (6, 0, 0), "loc": (0, 0, -0.004)}, C: rot(11)}
+    aparta = {**aguanta, "BR": br(0.25, -0.82, -0.52)}  # la mano sale hacia delante antes de bajar (la gola está ahí)
+    suelta = {**asienta, T: rot(6), C: rot(17), "BR": br(-0.1, -0.35, -0.93)}
+    return [(1, BRAZOS_LIBRES, {}), (6, asienta, {}), (11, baja, {}), (16, mano, {}), (30, aguanta, {}),
+            (32, aparta, {}), (36, suelta, {})]
+
+
+def arrodillarse():
+    """De la pose final de «respetos» a de rodillas: las piernas se van plegando hacia atrás, la derecha antes, y el
+    cuerpo baja a la vez sin que los pies se hundan (claves pegadas al suelo: una pierna rígida solo pasa por la
+    vertical con la cadera a su altura de pie); se asienta (24) con el torso adelante, la cabeza gacha y las manos
+    colgando por delante."""
+    inicio = {**BRAZOS_LIBRES, RAIZ: loc(0, 0, -0.008), T: rot(6), C: rot(17), "BR": br(-0.1, -0.35, -0.93)}
+    piernas = [(4, 18, 4), (8, 36, 14), (12, 54, 32), (16, 72, 54), (20, 80, 72)]
+    claves = [(1, inicio, {})]
+    for f, d, i in piernas:
+        k = (f - 1) / 23
+        claves.append((f, {**BRAZOS_LIBRES, PR: rot(d, 0, 4 * k), PL: rot(i, 0, -4 * k), T: rot(6 + 8 * k),
+                           C: rot(17 + k), CP: rot(-6 * k), "BR": br(-0.1 - 0.12 * k, -0.35 - 0.07 * k, -0.9),
+                           "BL": br(0.22 * k, -0.42 * k, -0.9)}, {"suelo": True}))
+    claves.append((24, {**BRAZOS_LIBRES, **RODILLAS}, {"suelo": True}))
+    return claves
+
+
+def hurgar():
+    """De rodillas, rebusca en el cuerpo: las manos se alternan hacia delante y abajo, rozando el suelo, con un leve
+    balanceo del torso y la cabeza gacha. Bucle de 24 (empieza y acaba en la pose de «arrodillarse»)."""
+    base = {**BRAZOS_LIBRES, **RODILLAS}
+    # La mano que rebusca va por fuera de la gola (la cabeza, gacha, queda justo encima del brazo).
+    a = {**base, T: rot(20, 0, -4), C: rot(12, 0, 4), "BR": br(-0.4, -0.72, -0.56), "BL": br(0.24, -0.38, -0.89)}
+    b = {**base, T: rot(20, 0, 4), C: rot(12, 0, -4), "BR": br(-0.24, -0.38, -0.89), "BL": br(0.4, -0.72, -0.56)}
+    return [(1, base, {"suelo": True}), (7, a, {"suelo": True}), (13, base, {"suelo": True}),
+            (19, b, {"suelo": True}), (25, base, {"suelo": True})]
+
+
+def incorporarse():
+    """De rodillas al reposo con los brazos sueltos: las piernas vuelven bajo el cuerpo (la izquierda se queda algo
+    atrás) mientras se alza, con claves pegadas al suelo, y se planta (18)."""
+    claves = [(1, {**BRAZOS_LIBRES, **RODILLAS}, {"suelo": True})]
+    for f, d, i in [(4, 62, 74), (7, 40, 60), (10, 18, 40), (13, 0, 18)]:
+        k = (f - 1) / 12
+        claves.append((f, {**BRAZOS_LIBRES, PR: rot(d, 0, 4 * (1 - k)), PL: rot(i, 0, -4 * (1 - k)),
+                           T: rot(14 - 8 * k), C: rot(18 - 12 * k), CP: rot(-6 * (1 - k)),
+                           "BR": br(-0.22 - 0.08 * k, -0.42 + 0.46 * k, -0.9), "BL": br(0.22 + 0.08 * k, -0.42 + 0.46 * k, -0.9)},
+                       {"suelo": True}))
+    claves.append((18, BRAZOS_LIBRES, {}))
+    return claves
+
+
 CLIPS_ALDEANO = ("reposo", "caminar", "correr", "recibir_dano", "caer_bocabajo", "reverencia", "asustarse")
 
 
@@ -1329,9 +1395,16 @@ ANIMS = {
                      PERSONAJE == "caballero"),
     "esprintar_libre": (12, True, (150, 14, 2.0, (0, 0.1, 0.45)), lambda: _libre(esprintar, 0.5, 0.2),
                         PERSONAJE == "caballero"),
+    # Memorial (tarea mecanica-memorial): solo el protagonista, con las armas a la espalda. Van ANTES de los tres
+    # últimos: el estado en que queda la escena tras el último clip es la pose de reposo del .glb, con la que Godot
+    # rellena las pistas que un clip no anima (la mano derecha en «lanzar»: si cambia, la bola sale del suelo).
+    "respetos": (36, False, (235, 14, 2.0, (0, 0, 0.45)), respetos, PERSONAJE == "caballero"),
+    "arrodillarse": (24, False, (235, 14, 2.0, (0, 0, 0.4)), arrodillarse, PERSONAJE == "caballero"),
+    "hurgar": (24, True, (235, 14, 2.0, (0, 0, 0.35)), hurgar, PERSONAJE == "caballero"),
+    "incorporarse": (18, False, (235, 14, 2.0, (0, 0, 0.4)), incorporarse, PERSONAJE == "caballero"),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
-    "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),
+    "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),  # el último (ver arriba)
 }
 
 
@@ -1381,7 +1454,7 @@ def _armas_en_espalda(nombre, f):
         return f < CAMBIO_SACAR
     if nombre == "guardar":
         return f >= CAMBIO_GUARDAR
-    return nombre.endswith("_libre")
+    return nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL
 
 
 def _ver_armas(espalda):
@@ -1414,7 +1487,7 @@ def renderizar(nombre, n, res):
     sc.render.resolution_x = sc.render.resolution_y = res
     for f in range(1, n + 1):
         sc.frame_set(f)
-        if nombre in ("sacar", "guardar") or nombre.endswith("_libre"):
+        if nombre in ("sacar", "guardar") or nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL:
             _ver_armas(_armas_en_espalda(nombre, f))
         kit.render(cam, str(carpeta / f"{f:03d}.png"))
 

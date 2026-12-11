@@ -1,7 +1,7 @@
 # Ficha: el caballero (protagonista)
 
 - Scripts: `arte/personajes/caballero/` (`caballero_v3.py`, `animaciones_v3.py`, `comprobar_choques.py`)
-- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 29 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
+- Exportado: `arte/exportados/caballero/caballero_v3_animado.glb` (modelo + 33 clips; incluye también las piezas del hechicero, ver `docs/hechicero.md`)
 - Vistas previas: `arte/previews/caballero/`
 - Referencias de Álvaro: `referencias/ref_*.png`
 
@@ -59,6 +59,14 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `guardar` | 10 | no | guardar las armas: salen por fuera hacia atrás (1–5), en el **6** pasan a la espalda y los brazos caen sueltos (10) |
 | `reposo_libre`, `caminar_libre`, `correr_libre`, `esprintar_libre` | 48, 24, 16, 12 | sí | marcha con las armas guardadas: las piernas, el torso y la cabeza de su par armado (misma duración y misma pierna delante) y los brazos sueltos que se balancean; la capa va **contenida** (no pasa por detrás de las armas: `TOPE_CAPA` 0,205 y `TOPE_CAPA_MAGO` 0,315 m en el marco del torso). Las armas de la mano siguen en el modelo, «aparcadas» con la hoja hacia atrás, pero no se ven |
 | `ataque_caida` | 28 | no | ataque en caída: alza la espada al cielo por el costado derecho (1–8; el motor congela el 8 mientras cae), al tocar suelo salta al 9 y mandoble vertical (impacto en el 12), agachado hasta el 18, se levanta hasta el 28. Hoja de fotogramas: `arte/previews/caballero/ataque_caida_hoja.png` |
+| `respetos` | 36 | no | memorial (tarea `mecanica-memorial`), con las armas a la espalda: se asienta (1–6), baja la cabeza (6–14), la mano derecha al pecho por delante de la coraza (16), aguanta hasta el 30 y la suelta hacia delante (la gola está ahí). Manos–cabeza 1,0 cm |
+| `arrodillarse` | 24 | no | de pie a de rodillas: sin rodillas en el muñeco, las piernas se pliegan hacia atrás hasta casi horizontales bajo el cuerpo; claves cada 4 fotogramas pegadas al suelo (interpolar de una vez metía los pies 5 cm bajo el suelo). Cuerpo–suelo 0,2–0,8 cm |
+| `hurgar` | 24 | sí | de rodillas, las manos se alternan hacia delante y abajo, por fuera de la gola, con balanceo del torso. Manos–cabeza 0,7 cm. El motor lo reinicia cada segundo (no lo deja en bucle) |
+| `incorporarse` | 18 | no | de rodillas al reposo con los brazos sueltos (`reposo_libre`), claves pegadas al suelo. Hojas: `arte/previews/caballero/memorial_hoja.png` y `memorial_lado_hoja.png` |
+
+Los cuatro del memorial van en `ANIMS` **antes** de `rodar`, `recibir_dano` y `caer_bocabajo`: el último clip horneado
+fija la pose de reposo del `.glb`, con la que Godot rellena las pistas que un clip no anima (añadidos al final, la mano
+derecha de `lanzar` cambiaba y la bola de fuego salía del suelo).
 
 ### Aturdido (tarea `mejora-esqueletos`)
 

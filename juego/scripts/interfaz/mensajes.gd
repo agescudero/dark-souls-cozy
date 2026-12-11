@@ -20,6 +20,8 @@ const N_SALE := 0.8
 const ESTILOS := {
 	&"pergamino": [Color("d6c296"), Color("6b4f2e"), Color("3a2818")],
 	&"tutorial": [Color(0.07, 0.06, 0.08, 0.92), Color(0.92, 0.78, 0.5, 0.7), Color(0.95, 0.92, 0.85)],
+	# Memorial (tarea mecanica-memorial): piedra gris muy oscura, borde de plata apagada, texto color hueso.
+	&"memorial": [Color(0.09, 0.09, 0.1, 0.94), Color(0.62, 0.64, 0.68, 0.6), Color(0.9, 0.87, 0.78)],
 }
 
 var _aviso: RichTextLabel

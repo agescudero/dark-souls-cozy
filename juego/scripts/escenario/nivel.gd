@@ -48,6 +48,9 @@ const ZONAS := {
 ## Zonas pobladas (tarea guardar-armas): las que tienen NPC no hostiles. En ellas rigen reglas de convivencia (de
 ## momento, el caballero guarda las armas al entrar). Cada nivel declara las suyas con zona_poblada_en().
 const POBLADAS: Array[StringName] = [&"aldea", &"trono"]
+## Caballero caído de la zona de inicio, que se convierte en memorial (tarea mecanica-memorial): posición y giro (°).
+const CAIDO_INICIO := Vector3(2.2, 0.0, 10.7)
+const CAIDO_GIRO := 100.0
 
 ## [nombre, mínimo (x, y, z), máximo (x, y, z), material, lo que cubre la cara de arriba ("" = piedra con musgo)]
 const BLOQUES := [
@@ -213,6 +216,51 @@ func _ready() -> void:
 	deco.name = "Decorado"
 	add_child(deco)
 	deco.construir(mats["piedra_clara"], _ruido, ZONAS)
+	if not Engine.is_editor_hint():
+		# En la raíz de la escena, no dentro del Nivel (que es @tool). Se pusieron aquí por unos «Parameter "material" is
+		# null» al descargar la escena que resultaron ser otra cosa (el destello: tarea fallo-memoria-materiales).
+		_caido_de_inicio.call_deferred()
+		_conectar_reinicio.call_deferred()
+
+
+# --- Memorial (tarea mecanica-memorial) ------------------------------------------------------------
+
+## Un caballero caído en la zona de inicio, junto a la salida a las ruinas, con sus armas enteras al lado y su
+## Memorial encima. (Las cajas rompibles ocupan el lado izquierdo de la salida: va a la derecha.)
+func _caido_de_inicio() -> void:
+	var cuerpo := CuerpoCaido.new()
+	cuerpo.name = "CaidoInicio"
+	cuerpo.armas_rotas = false
+	cuerpo.position = CAIDO_INICIO
+	cuerpo.rotation.y = deg_to_rad(CAIDO_GIRO)
+	get_parent().add_child(cuerpo)
+	cuerpo.add_child(CuerpoCaido.armas_enteras(
+			Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.48, 0.03, 0.15)),
+			Transform3D(Basis(Vector3.UP, -0.9), Vector3(-0.45, 0.02, -0.25))))
+	var m := Memorial.new()
+	m.name = "MemorialInicio"
+	m.id = &"inicio"
+	m.color_cinta = cuerpo.color_capa()
+	m.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(false)
+	var forma := cuerpo.colision.get_child(0) as CollisionShape3D
+	var tam := (forma.shape as BoxShape3D).size
+	m.cuerpos = [cuerpo]
+	# Colocado antes de entrar en el árbol: si ya estaba formado, su _ready pone el túmulo, que nace ya en su sitio.
+	m.transform = get_parent().global_transform.affine_inverse() * Memorial.transform_sobre(cuerpo,
+			AABB(cuerpo.colision.position - tam * 0.5, tam), Vector3(0, 0, 13))
+	get_parent().add_child(m)
+
+
+## Al morir en la demo se reinician siempre los enemigos (ya no se rearman solos), en el negro de la reaparición.
+func _conectar_reinicio() -> void:
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if j:
+		j.reaparecio.connect(_al_reaparecer)
+
+
+func _al_reaparecer(revivido: bool) -> void:
+	if revivido and ReglasMemorial.reinicia_al_morir(false):
+		Memorial.reiniciar_enemigos(get_tree())
 
 
 ## Material del escenario con su dibujo y sus colores (los de musgo, hierba y tierra son comunes).

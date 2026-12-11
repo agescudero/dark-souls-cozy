@@ -14,7 +14,11 @@ signal alzado  ## terminó de alzarse y ya pelea
 @export var objetivo: Jugador
 @export var vida_maxima := 3
 @export var t_rearmarse := 3.5
-@export var rearmarse := true  ## false: al morir se desmorona y no vuelve (el esqueleto del claro del tutorial)
+## true: al morir se vuelve a levantar en su puesto a los t_rearmarse s. Desde la tarea mecanica-memorial, por defecto
+## no: se desmorona, se queda bajo tierra y solo vuelve al descansar en un memorial o al morir el caballero (revivir()).
+@export var rearmarse := false
+@export var jefe := false  ## los jefes nunca se reinician (ni al descansar ni al morir el caballero)
+@export var reinicio_memorial := true  ## false: el memorial no lo reinicia (los del tutorial)
 @export var t_alzarse := 1.5  ## s que tarda en salir del suelo
 @export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
 
@@ -22,6 +26,7 @@ var estado := Estado.REPOSO
 var zona: StringName  ## zona del escenario donde vive (ver Nivel): solo persigue dentro de ella
 
 var _casa: Vector3
+var _vida_n := 0  ## «generación» de su vida: revivir() la sube y la corrutina de _morir() que quede a medias se calla
 var _t_herido := 0.45
 var _ojos: Array[StandardMaterial3D] = []
 var _brillo_base := 1.0
@@ -302,13 +307,20 @@ func _morir() -> void:
 	_marcador.visible = false
 	_brillar(0.0, 0.6)
 	murio.emit()
+	var n := _vida_n
 	await esperar(1.7)
+	if n != _vida_n:
+		return  # revivido entretanto (memorial)
 	anim.ritmo_accion = 0.0
 	await esperar(t_rearmarse - 1.7)
+	if n != _vida_n:
+		return
 	# Se hunde en el suelo y vuelve a levantarse en su puesto (o, si no se rearma, se queda bajo tierra).
 	var t := create_tween()
 	t.tween_property(modelo, "position:y", -1.0, 0.6).set_ease(Tween.EASE_IN)
 	await t.finished
+	if n != _vida_n:
+		return
 	if not rearmarse:
 		modelo.visible = false
 		set_physics_process(false)
@@ -323,10 +335,44 @@ func _morir() -> void:
 	t = create_tween()
 	t.tween_property(modelo, "position:y", 0.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await t.finished
+	if n != _vida_n:
+		return
 	collision_layer = Capas.ENEMIGOS
 	_marcador.visible = true
 	_brillar(1.0, 0.2)
 	_cambiar(Estado.REPOSO)
+
+
+## Memorial (descansar, o morir el caballero en la demo): vuelve a su puesto con la vida llena y en reposo, esté vivo o
+## muerto (también a medio desmoronarse o ya bajo tierra). Dormido o actor de un guion, no se toca.
+func revivir() -> void:
+	if estado == Estado.DORMIDO or estado == Estado.GUION:
+		return
+	if estado != Estado.MUERTO:
+		reiniciar()
+		return
+	_vida_n += 1  # la corrutina de _morir() que siga esperando ya no hace nada
+	set_physics_process(true)
+	modelo.visible = true
+	modelo.position.y = 0.0
+	global_position = _casa
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	vida = vida_maxima
+	_actualizar_marcador()
+	_marcador.visible = true
+	_estrellas.visible = false
+	collision_layer = Capas.ENEMIGOS
+	_brillar(1.0, 0.01)
+	anim.ritmo_accion = 1.0
+	volver_a_reposo(0.01)
+	_al_revivir()
+
+
+## Para sobrescribir: lo que la subclase tenga que olvidar al volver de la muerte (ataques a medias...).
+func _al_revivir() -> void:
+	pass
 
 
 func vector_al_objetivo() -> Vector3:

@@ -27,6 +27,10 @@ Al morir B (⑭) los cuatro bajan 40 dB 2,5 s y vuelven en 1,5 s.
 | `pasos_tierra` | cada zancada (0,62 m) por tierra y hojas | footstep dirt, footstep forest leaves |
 | `pasos_madera` | cada zancada por el puente | footstep wood plank, wooden bridge step |
 | `pasos_piedra` | cada zancada por las losas de las ruinas | footstep stone, footstep cobblestone |
+| `memorial_piedras` | en el negro, al formar el memorial (tarea `mecanica-memorial`) | stones stacking, rock pile, gravel |
+| `memorial_acorde` | al volver la imagen tras formarlo | soft bell chord, solemn chime |
+| `memorial_descanso` | en el negro, al descansar en un memorial formado | soft bell, gentle chime |
+| `memorial_candil` | bucle 3D del candil del túmulo (radio 5 m, muy bajo) | candle flame crackle, small fire loop |
 
 Pasos: 6–10 tomas por suelo (se elige una al azar con algo de variación de tono); el caballero lleva armadura: mejor
 pasos con algo de metal o cuero.

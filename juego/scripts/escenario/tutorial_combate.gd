@@ -94,6 +94,7 @@ func _crear_esqueleto() -> Esqueleto:
 	e.avisa_con_sonido = true
 	e.recupera_vida = true
 	e.rearmarse = false
+	e.reinicio_memorial = false  # el memorial no reinicia a los del tutorial
 	e.ancla_correa = en(CENTRO_CLARO)
 	add_child(e)
 	e.dormir()
@@ -134,6 +135,7 @@ func _empezar_presagio() -> void:
 	presagio.name = "Presagio"
 	presagio.position = en(MapaTutorial.RUTA_PRESAGIO[0])
 	presagio.ataca = false
+	presagio.reinicio_memorial = false
 	add_child(presagio)
 	presagio.guionizar()
 	_tramo = 1

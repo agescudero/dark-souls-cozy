@@ -98,6 +98,7 @@ func _radio_m() -> float:
 
 
 func _ready() -> void:
+	add_to_group(&"proyectiles")  # el memorial las borra al reiniciar a los enemigos
 	_nucleo = MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.08

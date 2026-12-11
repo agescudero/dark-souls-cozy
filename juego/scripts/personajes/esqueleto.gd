@@ -102,6 +102,14 @@ func reiniciar() -> void:
 	if not esta_vivo():
 		return
 	super()
+	_olvidar_ataque()
+
+
+func _al_revivir() -> void:
+	_olvidar_ataque()
+
+
+func _olvidar_ataque() -> void:
 	_contraataque = 0.0
 	_t_sin_guardia = 0.0
 	_ha_golpeado = false

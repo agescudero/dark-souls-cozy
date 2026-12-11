@@ -492,14 +492,20 @@ static func _piedra(nombre: String, malla: Mesh, t: Transform3D) -> MeshInstance
 	mi.name = nombre
 	mi.mesh = malla
 	mi.transform = t
-	mi.material_override = Recursos.obtener(&"deco_piedra_vieja", func() -> ShaderMaterial:
+	mi.material_override = material_piedra_vieja()
+	mi.set_meta(&"piedra", true)
+	return mi
+
+
+## Material compartido de la piedra vieja (escenario.gdshader, tipo 0). Cada malla que lo use necesita su
+## Geometria.marcar (borde de arriba y base). Lo usa también el túmulo del memorial.
+static func material_piedra_vieja() -> ShaderMaterial:
+	return Recursos.obtener(&"deco_piedra_vieja", func() -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = PIEDRA_SOMBREADOR
 		m.set_shader_parameter(&"ruido", RUIDO)
 		m.set_shader_parameter(&"tipo", 0)
-		return m)
-	mi.set_meta(&"piedra", true)
-	return mi
+		return m) as ShaderMaterial
 
 
 ## Brasero: trípode de hierro con un cuenco de brasas (la luz cálida más fuerte del nivel está encima).

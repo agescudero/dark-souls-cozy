@@ -94,6 +94,11 @@ func _soltar_flecha() -> void:
 	f.lanzar(inicio, (mira - inicio).normalized() * vel_flecha, gravedad_flecha, self)
 
 
+func _al_revivir() -> void:
+	if _flecha_mano:
+		_flecha_mano.visible = true
+
+
 func _al_ser_herido() -> void:
 	if _flecha_mano:
 		_flecha_mano.visible = true

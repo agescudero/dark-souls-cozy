@@ -3,8 +3,9 @@ extends Node3D
 ## Un caballero de la compañía caída (tutorial, F6): el mismo modelo que el protagonista, quieto en el fotograma 39 de
 ## «caer_bocabajo» (tendido bocabajo) o sentado contra un árbol (④), con los materiales oscurecidos y desaturados
 ## (copias: el .glb no se toca) y sin espada ni escudo. Los de decorado llevan al lado sus armas rotas
-## (DecoradoTutorial.armas_rotas). Es decorado: sin colisión ni IA, y la animación se queda parada (sin coste por
-## fotograma). Nada de sangre.
+## (DecoradoTutorial.armas_rotas). Sin IA, y la animación se queda parada (sin coste por fotograma). Nada de sangre.
+## Es sólido (tarea mecanica-memorial): una caja en Capas.ESCENARIO con la silueta del cuerpo posado (caja_silueta), que
+## no se atraviesa andando ni rodando (encima sí se puede saltar). La usa también el aliado del tutorial al quedar tendido.
 
 const MODELO := "res://arte/caballero/caballero_v3_animado.glb"
 const CLIP := &"caer_bocabajo"
@@ -12,11 +13,14 @@ const FOTOGRAMA := 39.0
 const FPS := 24.0
 const OSCURO := 0.5  ## cuánto de su luz conservan los materiales
 const DESATURADO := 0.6  ## cuánto se acercan al gris
+const ALTO_TENDIDO := 0.35  ## m: alto de la caja de un cuerpo tendido (el sentado, el suyo)
+const MARGEN := 0.03  ## m que se recorta la caja por cada lado (que no se note un tope invisible)
 
 @export var sentado := false  ## ④: sentado contra el árbol, con la cabeza gacha
 @export var armas_rotas := true  ## los de decorado; el de ② no (sus armas de verdad están al lado)
 
 var modelo: Node3D
+var colision: StaticBody3D
 
 
 func _ready() -> void:
@@ -37,10 +41,60 @@ func _ready() -> void:
 		anim.play(CLIP)
 		anim.seek(FOTOGRAMA / FPS, true)
 		anim.pause()  # parado en ese fotograma: no se procesa más
+	colision = crear_colision(self, caja_silueta(self, modelo, INF if sentado else ALTO_TENDIDO))
 	if armas_rotas:
 		var a := DecoradoTutorial.armas_rotas(hash(name))
 		a.position = Vector3(0.55, 0, 0.1) if not sentado else Vector3(-0.1, 0, 0.6)
 		add_child(a)
+
+
+## Caja que envuelve las piezas rígidas visibles del modelo tal como están posadas ahora, en coordenadas de «raiz»,
+## desde el suelo y con «alto_max» de alto como mucho. Las mallas con esqueleto (capa, penacho) no cuentan: su AABB es
+## el de reposo (de pie) y no el deformado.
+static func caja_silueta(raiz: Node3D, modelo_: Node3D, alto_max: float) -> AABB:
+	var a := AABB()
+	var hay := false
+	var a_raiz := raiz.global_transform.affine_inverse()
+	for n: Node in modelo_.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if not mi.is_visible_in_tree() or not mi.mesh or mi.skin != null or mi.skeleton != NodePath("") \
+				or _es_arma(mi, modelo_):
+			continue
+		var b: AABB = a_raiz * mi.global_transform * mi.get_aabb()
+		a = b if not hay else a.merge(b)
+		hay = true
+	if not hay:
+		return AABB(Vector3(-0.3, 0, -0.5), Vector3(0.6, ALTO_TENDIDO, 1.0))
+	var arriba := minf(a.end.y, alto_max)
+	a.position.y = 0.0
+	a.size.y = maxf(arriba, 0.1)
+	return a.grow(-MARGEN) if a.size.x > 3.0 * MARGEN and a.size.z > 3.0 * MARGEN else a
+
+
+## Lo que cuelga de las manos (espada, escudo, bastón): un arma tirada no hace sólido el cuerpo hasta donde llega.
+static func _es_arma(n: Node, modelo_: Node) -> bool:
+	var p := n.get_parent()
+	while p and p != modelo_:
+		if p.name == &"mano_R" or p.name == &"mano_L":
+			return true
+		p = p.get_parent()
+	return false
+
+
+## Cuerpo estático con una caja «caja» (en coordenadas de «padre»), en la capa del escenario.
+static func crear_colision(padre: Node3D, caja: AABB) -> StaticBody3D:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = "Colision"
+	cuerpo.collision_layer = Capas.ESCENARIO
+	cuerpo.collision_mask = 0
+	cuerpo.position = caja.get_center()
+	var forma := BoxShape3D.new()
+	forma.size = caja.size
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	cuerpo.add_child(col)
+	padre.add_child(cuerpo)
+	return cuerpo
 
 
 ## Sentado con las piernas estiradas (el muñeco no tiene rodillas): piernas al frente, cuerpo bajado hasta la cadera,
@@ -115,3 +169,37 @@ static func _apagar(c: Color) -> Color:
 	var gris := c.get_luminance()
 	return Color(lerpf(c.r, gris, DESATURADO), lerpf(c.g, gris, DESATURADO), lerpf(c.b, gris, DESATURADO), c.a) * \
 			Color(OSCURO, OSCURO, OSCURO, 1.0)
+
+
+## Espada y escudo enteros tirados en el suelo (el caído de la demo): copias de las mallas que el caballero lleva en
+## las manos, tumbadas en «espada» y «escudo» (coordenadas del padre), con los materiales apagados como el cuerpo.
+static func armas_enteras(espada: Transform3D, escudo: Transform3D) -> Node3D:
+	var armas := Node3D.new()
+	armas.name = "Armas"
+	var caballero := (load(MODELO) as PackedScene).instantiate() as Node3D
+	var piezas := {&"Espada": [caballero.find_child("mano_R", true, false), espada],
+			&"Escudo": [caballero.find_child("mano_L", true, false), escudo]}
+	for nombre: StringName in piezas:
+		var pieza := Node3D.new()
+		pieza.name = nombre
+		# Tumbada: lo que en la mano apunta hacia arriba (la hoja; el escudo, de canto) queda horizontal.
+		pieza.transform = (piezas[nombre][1] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO)
+		armas.add_child(pieza)
+		for n: Node in (piezas[nombre][0] as Node).get_children():
+			if n is MeshInstance3D:
+				var mi := n.duplicate() as MeshInstance3D
+				for i in mi.mesh.get_surface_count():
+					var original := mi.get_active_material(i)
+					if original:
+						mi.set_surface_override_material(i, Recursos.obtener(
+								StringName("cuerpo_%d" % original.get_instance_id()), apagado.bind(original)) as Material)
+				pieza.add_child(mi)
+	caballero.free()
+	return armas
+
+
+## Color de la capa tal como se ve (apagado), para la cinta de su memorial.
+func color_capa() -> Color:
+	var capa := modelo.find_child("capa_tela", true, false) as MeshInstance3D
+	var m: BaseMaterial3D = capa.get_active_material(0) as BaseMaterial3D if capa and capa.mesh else null
+	return m.albedo_color if m else Color(0.4, 0.12, 0.1)

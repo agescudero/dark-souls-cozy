@@ -321,9 +321,40 @@ def fotogramas_con_fundas(nombre, n):
         return range(1, A.CAMBIO_SACAR)
     if nombre == "guardar":
         return range(A.CAMBIO_GUARDAR, n + 1)
-    if nombre.endswith("_libre") or nombre in RAPIDAS_CON_FUNDAS:
+    if nombre.endswith("_libre") or nombre in RAPIDAS_CON_FUNDAS or nombre in A.CLIPS_MEMORIAL:
         return range(1, n + 1)
     return range(0)
+
+
+def medir_memorial(nombre, n):
+    """Clips del memorial (tarea mecanica-memorial), de rodillas y con las armas a la espalda: manos (guanteletes)
+    frente a la cabeza y al suelo, y lo que el cuerpo rígido baja por debajo del suelo (piernas plegadas, escarpes),
+    con la coraza; con la túnica, también sus piernas. Devuelve la peor holgura (m) de las que deben ser ≥ 0 (el cuerpo
+    puede apoyar a ras: −1 cm de margen)."""
+    if nombre not in A.CLIPS_MEMORIAL:
+        return None
+    O = bpy.data.objects
+    guantes = [O[f"guantelete_{lado}"] for lado in ("R", "L")]
+    rigido = [o for o in A.P[A.RAIZ].children_recursive if o.type == "MESH" and not o.modifiers
+              and not o.name.startswith(("funda_", "baston_")) and o not in A.P[A.MR].children_recursive
+              and o not in A.P[A.ML].children_recursive and o.name not in ("capa_tela",)]
+    peor = {}
+
+    def anota(k, h, f, que=""):
+        if h < peor.get(k, (1e9,))[0]:
+            peor[k] = (h, f, que)
+    for f in range(1, n + 1):
+        A.sc.frame_set(f)
+        bpy.context.view_layer.update()
+        h, q = peor_contra(guantes, arbol_mundo(cabeza_mallas))
+        anota("manos–cabeza", h, f, q)
+        anota("manos–suelo", min(p.z for p in vertices_mundo(guantes)), f)
+        zs = [(min((o.matrix_world @ v.co).z for v in o.data.vertices), o.name) for o in rigido]
+        z, que = min(zs)
+        anota("cuerpo–suelo (+1 cm de margen)", z + 0.01, f, que)
+    print(f"{nombre}: [memorial] " + "; ".join(
+        f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
+    return min(h for h, _f, _q in peor.values())
 
 
 def _mallas(objs):
@@ -574,4 +605,5 @@ for nombre in ARGS:
                      "abalorios–suelo (exceso sobre el cuerpo)"), peor_cap.values())))
     if A.PERSONAJE == "caballero":
         medir_fundas(nombre, n)
+        medir_memorial(nombre, n)
     A.archivar(nombre, False)

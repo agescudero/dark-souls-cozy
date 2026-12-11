@@ -55,9 +55,14 @@ const EVENTOS := {
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
 	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
 	&"parry_fallido": ["Parry fallido (toque antes de tiempo): tac seco y apagado del escudo, madera y metal amortiguados (shield tap, dull wood knock, muted)", -8.0],
+	# Memorial (tarea mecanica-memorial). memorial_candil suena en bucle junto al túmulo (reproducir_bucle).
+	&"memorial_piedras": ["Formar el memorial, en negro: piedras que se apilan, golpes secos y roces (stones stacking, rock place, gravel)", -5.0],
+	&"memorial_acorde": ["Vuelve la imagen ante el memorial recién formado: acorde suave, grave y cálido (soft warm chord, low pad, solemn)", -7.0],
+	&"memorial_descanso": ["Descansar en el memorial: acorde corto y cálido (short warm chord, rest, soft chime low)", -8.0],
+	&"memorial_candil": ["Candil del memorial: llama pequeña que chisporrotea muy suave, continuo (small flame, candle crackle loop)", -18.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
-const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo"]
+const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil"]
 
 signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
@@ -252,6 +257,11 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
 		&"parry_fallido": m = _mezclar(_golpe_sordo(0.08, 230.0), _mezclar(_ruido_corto(0.02, 0.5, 0.3),
 				_metal(0.06, [880.0, 1760.0])))
+		# Memorial: golpes de piedra escalonados con roces; acordes de campana grave (do mayor abierto) que duran.
+		&"memorial_piedras": m = _piedras()
+		&"memorial_acorde": m = _mezclar(_metal(2.2, [130.8, 196.0, 261.6]), _retrasar(_metal(1.8, [329.6, 392.0]), 0.12))
+		&"memorial_descanso": m = _metal(1.1, [196.0, 293.7, 392.0])
+		&"memorial_candil": m = _mezclar(_ruido_continuo(3.0, 0.04, 0.08, 0.5), _chasquidos(3.0, 7))
 		&"aldeano_reverencia": m = _voz(0.4, 92.0, 80.0, Vector2(230, 760), Vector2(210, 720), 0.55)
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)
@@ -439,3 +449,13 @@ func _mezclar(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Arra
 	for i in otro.size():
 		out[i] += otro[i]
 	return out
+
+
+## Piedras que se apilan (memorial, ≈ 1,8 s): cinco golpes secos de piedra, cada uno con su roce de grava.
+func _piedras() -> PackedFloat32Array:
+	var m := PackedFloat32Array()
+	var golpes := [[0.0, 150.0], [0.32, 120.0], [0.7, 170.0], [1.05, 135.0], [1.45, 110.0]]
+	for g: Array in golpes:
+		var uno := _mezclar(_golpe_sordo(0.12, g[1] as float), _ruido_corto(0.18, 0.35, 0.45))
+		m = _mezclar(m, _retrasar(uno, g[0] as float))
+	return m

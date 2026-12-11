@@ -38,6 +38,7 @@ const CLIPS_ACCION: Array[StringName] = [
 	&"saltar", &"rodar", &"atacar_1_estocada", &"atacar_2_tajo_izq_der", &"atacar_3_tajo_der_izq",
 	&"atacar_4_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
 	&"lanzar", &"ataque_caida", &"ataque_carrera", &"curar",
+	&"respetos", &"arrodillarse", &"hurgar", &"incorporarse",  # memorial (tarea mecanica-memorial)
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
 const LANZAR_SUELTA := 9.0
@@ -118,6 +119,8 @@ var _espadazo_sonado := false
 var _rebotado := false  ## el golpe en curso dio contra un escudo: no se encadena y se retrocede
 var _invulnerable_rodar := false
 var _t_gracia := 0.0  ## invulnerabilidad tras un golpe o al reaparecer
+## Una escena del nivel lo hace invulnerable mientras dure (el ritual del memorial, la salida cerrada del tutorial).
+var invulnerable_guion := false
 var _t_parry := 0.0  ## > 0: intento de parry en curso
 var _t_sin_parry := 0.0  ## > 0: parry desactivado por haber atacado fuera de tiempo
 var _contraataque := false  ## el ataque en curso es la respuesta a un parry: un solo tajo, no encadena
@@ -664,7 +667,7 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 
 
 func _resolver_golpe(golpe: Golpe) -> StringName:
-	if not esta_vivo() or _invulnerable_rodar or _t_gracia > 0.0:
+	if not esta_vivo() or _invulnerable_rodar or _t_gracia > 0.0 or invulnerable_guion:
 		return Golpe.ESQUIVADO
 	var hacia := direccion_hacia(golpe.origen)
 	var cubierto := guardia_alta and cubre(golpe.origen, angulo_bloqueo) and not golpe.imbloqueable
