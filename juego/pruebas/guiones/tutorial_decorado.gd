@@ -22,6 +22,8 @@ func guion() -> void:
 	_sin_blanco(nivel)
 	var hueco := objetos.get_node_or_null(^"ArbolHueco/ArbolHueco")
 	_comprobar(hueco != null and hueco.get_node_or_null(^"Boca") != null, "el árbol hueco tiene su boca oscura")
+	if _capturas != "":
+		await _fotos_mas_mejoras(nivel)
 	_terminar()
 
 
@@ -44,7 +46,7 @@ func _cajas_ocultas(objetos: Node) -> void:
 
 func _cuerpos() -> void:
 	var cuerpos := get_tree().get_nodes_in_group(&"cuerpos")
-	_comprobar(cuerpos.size() == 9, "8 cuerpos tendidos y el sentado de ④ (hay %d)" % cuerpos.size())
+	_comprobar(cuerpos.size() == 12, "8 cuerpos tendidos y 4 sentados: ④ y tres más (hay %d)" % cuerpos.size())
 	var con_rotas := 0
 	var sentados := 0
 	var con_armas: Array[String] = []
@@ -74,8 +76,8 @@ func _cuerpos() -> void:
 					var l := (m as BaseMaterial3D).albedo_color.get_luminance()
 					if l > (original as BaseMaterial3D).albedo_color.get_luminance() * 0.75 + 0.001 and not nombre in no_apagados:
 						no_apagados.append(nombre)
-	_comprobar(con_rotas == 7, "7 cuerpos con armas rotas al lado (hay %d)" % con_rotas)
-	_comprobar(sentados == 1, "uno sentado contra el árbol (④)")
+	_comprobar(con_rotas == 9, "9 cuerpos con armas rotas al lado: 7 tendidos y 2 sentados (hay %d)" % con_rotas)
+	_comprobar(sentados == 4, "4 sentados contra un árbol (④ y los de mas-mejoras-tutorial)", "%d" % sentados)
 	var de_armas := get_parent().get_node(^"Nivel/Objetos/CuerpoArmas/Cuerpo")
 	_comprobar(de_armas != null and de_armas.get_node_or_null(^"ArmasRotas") == null,
 			"el cuerpo de ② no tiene armas rotas (las suyas están en el suelo)")
@@ -339,8 +341,8 @@ func _fragmentos() -> void:
 				apagados = apagados and m.get_active_material(i) != m.mesh.surface_get_material(i)
 		if espada < 2 or espada > 3 or escudo < 1 or escudo > 2 or not apagados:
 			malos.append("%s: %d espada, %d escudo, apagados %s" % [c.get_parent().name, espada, escudo, apagados])
-	_comprobar(grupos == 7 and malos.is_empty(),
-			"7 grupos de fragmentos del .glb, 2–3 de espada y 1–2 de escudo, apagados (%d; mal: %s)" % [grupos, malos])
+	_comprobar(grupos == 9 and malos.is_empty(),
+			"9 grupos de fragmentos del .glb, 2–3 de espada y 1–2 de escudo, apagados (%d; mal: %s)" % [grupos, malos])
 
 
 func _modo(mi: MeshInstance3D) -> int:
@@ -370,13 +372,52 @@ func _cuelga_de(n: Node, raiz: Node, padres: Array) -> bool:
 	return false
 
 
-## Ninguna copa entre la cámara (al sureste) y el caballero sentado o el estandarte: si no, no se ven.
+## Ninguna copa entre la cámara (al sureste) y los caballeros sentados o el estandarte: si no, no se ven. Y el carro,
+## despejado (tarea mas-mejoras-tutorial, CA5): ninguna copa a < 4 m ni a < 9 m de su lado de la cámara (dot > 0,2).
 func _vista_libre(nivel: NivelTutorial) -> void:
 	_comprobar(nivel.copas.size() > 500, "el bosque tiene árboles con copa (%d)" % nivel.copas.size())
 	var tapan: Array[String] = []
+	var puntos: Array[Vector2] = [MapaTutorial.objeto("Estandarte")[1]]
+	for s: Array in MapaTutorial.SENTADOS:
+		puntos.append(MapaTutorial.objeto(s[0])[1])
 	for c: Vector2 in nivel.copas:
-		for v: Vector2 in MapaTutorial.VISTAS:
+		for v: Vector2 in puntos:
 			var d := c - v
 			if d.length() < 5.5 and d.normalized().dot(Vector2.ONE.normalized()) > 0.45:
 				tapan.append("%s junto a %s" % [c.snappedf(0.1), v])
-	_comprobar(tapan.is_empty(), "ninguna copa tapa al caballero sentado ni al estandarte (tapan: %s)" % [tapan.slice(0, 4)])
+	_comprobar(tapan.is_empty(), "ninguna copa tapa a los caballeros sentados ni al estandarte (tapan: %s)" % [tapan.slice(0, 4)])
+	var carro: Vector2 = MapaTutorial.objeto("Carro")[1]
+	var junto_al_carro: Array[String] = []
+	for c: Vector2 in nivel.copas:
+		var d := c - carro
+		if d.length() < 4.0 or (d.length() < 9.0 and d.normalized().dot(Vector2.ONE.normalized()) > 0.2):
+			junto_al_carro.append(str(c.snappedf(0.1)))
+	_comprobar(junto_al_carro.is_empty(), "ninguna copa tapa el carro (a < 4 m, o a < 9 m hacia la cámara)",
+			", ".join(junto_al_carro.slice(0, 5)))
+
+
+func _en(p: Vector2) -> Vector3:
+	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+
+
+## Fotos de la tarea mas-mejoras-tutorial (CA4), solo con --capturas: cada caballero sentado desde el camino y el carro
+## al acercarse por el sur, con zoom normal y lejos. Las del oro las saca tutorial_oro.
+func _fotos_mas_mejoras(nivel: NivelTutorial) -> void:
+	nivel.inicio.omitir()
+	await _esperar(0.3)
+	var camara: CamaraIso = jugador.camara
+	for s: Array in MapaTutorial.SENTADOS:
+		var c: Vector2 = MapaTutorial.objeto(s[0])[1]
+		var hacia_camino := (c - (s[1] as Vector2)).normalized()
+		_colocar(_en(c + hacia_camino * 2.2))
+		jugador.orientar(Vector3(-hacia_camino.x, 0, -hacia_camino.y))
+		await _esperar(0.8)
+		await _foto("sentado_%s" % String(s[0]).to_lower())
+	for n: CamaraIso.Zoom in [CamaraIso.Zoom.NORMAL, CamaraIso.Zoom.LEJOS]:
+		camara.nivel = n
+		for sitio: Vector2 in [Vector2(21.2, 22.5), Vector2(20.4, 18.2)]:
+			_colocar(_en(sitio))
+			jugador.orientar(Vector3(-0.2, 0, -1))
+			await _esperar(0.9)
+			await _foto("carro_%s_%s" % [CamaraIso.Zoom.keys()[n].to_lower(), "lejos" if sitio.y > 20.0 else "cerca"])
+	camara.nivel = CamaraIso.Zoom.NORMAL

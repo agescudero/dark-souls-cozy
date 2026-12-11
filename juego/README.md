@@ -84,6 +84,7 @@ tutorial.tscn
 │  │                el color de cada vértice dice al sombreador (suelo_tutorial.gdshader) dónde hay camino, losas o barro
 │  ├─ Limites       paredes invisibles justo en el borde de lo transitable («marching squares»; paran por las dos caras)
 │  ├─ Puente, Arroyo, Rocas, ArbolHueco
+│  ├─ CajasOro      4 Destructible del campamento con 2 monedas de oro cada uno (MonedaOro; tarea mas-mejoras-tutorial)
 │  ├─ Objetos       uno por objeto del mapa: su malla (DecoradoTutorial o un CuerpoCaido) y la caja de greybox, oculta,
 │  │                que deja solo la colisión
 │  ├─ Arboles*      bosque con MultiMesh (3 variantes); Troncos: colisión de los de la primera fila
@@ -130,9 +131,14 @@ tutorial.tscn
 - **Decorado (fase 6b):** cada objeto de `MapaTutorial.OBJETOS` tiene su malla low-poly hecha por código en
   `DecoradoTutorial` (todas con el sombreador `liso`, que deja ver al caballero); la caja de *greybox* se queda,
   oculta, como colisión. Los cuerpos de la compañía son `CuerpoCaido`: el modelo del caballero parado en el fotograma 39
-  de `caer_bocabajo` (o sentado, el de ④), sin espada ni escudo y con los materiales oscurecidos por *override* (el
+  de `caer_bocabajo` (o sentado contra un árbol: ④ y tres más por el sendero, `MapaTutorial.SENTADOS`, cada uno con su
+  `pose`), sin espada ni escudo y con los materiales oscurecidos por *override* (el
   `.glb` no se toca); a su lado, armas rotas. El bosque deja una vista libre hacia la cámara en lo que tiene que verse
-  de lejos (`MapaTutorial.VISTAS`).
+  de lejos (`MapaTutorial.VISTAS`: el estandarte, los sentados y el carro, este con más radio).
+- **Oro (tarea `mas-mejoras-tutorial`):** las cajas del campamento sueltan monedas (`MonedaOro`) que se recogen
+  pisándolas; el total va en `EstadoJuego.oro` (se conserva al morir y al pasar a la demo; «Reiniciar» lo borra) y lo
+  enseña `ContadorOro`, abajo a la derecha, solo al cambiar (3 s), en zonas pobladas, con el menú de equipo abierto o
+  si alguien lo pide (`pedir_visible`). Fotos en `arte/previews/tutorial/mas_mejoras/`.
 - Fotos: fase 2 en `arte/previews/tutorial/f2/` (`tutorial_inicio`), fase 3 en `f3/` (`tutorial_combate1`), fase 4 en
   `f4/` (`tutorial_ruinas`), fase 6 en `f6a/` y `f6b/` (`tutorial_recorrido`), siempre con `--capturas`.
 - Fotos de cada beat con los tres zooms y una vista cenital: `arte/previews/tutorial/` (las saca el guion

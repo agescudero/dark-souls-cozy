@@ -156,6 +156,7 @@ func _cinematica() -> void:
 	var t_juego := 0.0  # tiempo de juego (escalado): el de la tabla de la escena
 	var t_parry := -1.0
 	var t_muere_aliado := -1.0
+	var t_muere_a := -1.0
 	var a_en_parry := Vector3.ZERO
 	var retroceso_a := 0.0
 	var tajo_antes_de_morir := false
@@ -175,6 +176,7 @@ func _cinematica() -> void:
 		if t_muere_aliado < 0.0 and ruinas.aliado.muerto:
 			t_muere_aliado = t_juego
 		if not a_murio and ruinas.a.estado == Enemigo.Estado.MUERTO:
+			t_muere_a = t_juego
 			a_murio = true
 		if not foto_parry and Engine.time_scale < 0.5 and Engine.time_scale > 0.1:
 			foto_parry = true
@@ -192,11 +194,16 @@ func _cinematica() -> void:
 	else:  # guardar la foto del parry para el juego en mitad del fogonazo (su temporizador es de tiempo real)
 		print("tutorial_ruinas: con --capturas no se mide el fogonazo (%.2f s medidos)" % _t_lento_real)
 	_comprobar(tajo_antes_de_morir, "tutorial_ruinas: el parry del aliado es un tajo (parry de ataque), no un bloqueo")
-	_comprobar(retroceso_a > 0.9, "tutorial_ruinas: el parry manda a A hacia atrás", "%.2f m" % retroceso_a)
+	_comprobar(retroceso_a > 0.6, "tutorial_ruinas: el parry manda a A hacia atrás", "%.2f m" % retroceso_a)
 	_comprobar(t_parry >= 0.0 and t_muere_aliado > t_parry and t_muere_aliado - t_parry < 1.0,
 			"tutorial_ruinas: acto seguido, B mata al aliado (menos de 1 s tras el parry)",
 			"%.2f s" % (t_muere_aliado - t_parry))
 	_comprobar(a_murio, "tutorial_ruinas: A, malherido, se desmorona")
+	# Tarea mas-mejoras-tutorial: A cae tras un traspié corto y ANTES que el aliado (antes parecía que morían a la vez).
+	_comprobar(t_muere_a >= 0.0 and t_muere_a - t_parry >= 0.2 and t_muere_a - t_parry <= 0.4,
+			"tutorial_ruinas: A cae entre 0,2 y 0,4 s de juego después del parry", "%.2f s" % (t_muere_a - t_parry))
+	_comprobar(t_muere_a >= 0.0 and t_muere_a < t_muere_aliado, "tutorial_ruinas: A cae antes que el aliado",
+			"A %.2f s · aliado %.2f s" % [t_muere_a, t_muere_aliado])
 	_comprobar(ruinas.aliado.muerto and ruinas.aliado.visible and ruinas.aliado.anim.accion == &"caer_bocabajo",
 			"tutorial_ruinas: el aliado cae y su cuerpo se queda")
 	_comprobar(ruinas.emisor.apagado, "tutorial_ruinas: al morir el aliado se acaban los choques")

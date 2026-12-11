@@ -198,6 +198,13 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   (sustituye a `PasosTutorial`), también en la demo (tierra en la aldea, piedra en lo demás; `suelo_en()` de cada
   nivel). Nada durante las acciones ni en el aire; aterrizaje `aterrizaje_<suelo>` tras ≥ 0,2 s en el aire. Guion `pasos`.
 
+- Hecho: **más mejoras del tutorial** (tarea `mas-mejoras-tutorial`): tres caballeros sentados más contra un árbol por el
+  sendero (`MapaTutorial.SENTADOS`, `CuerpoCaido.pose`), el carro sin copas que lo tapen (`MapaTutorial.VISTAS` con
+  radios) y A cae en la cinemática tras un traspié corto, antes que el aliado. **Oro:** 4 cajas del campamento
+  (`Destructible.oro`) sueltan 2 monedas (`MonedaOro`) que se recogen pisándolas; `EstadoJuego.oro` se conserva al morir
+  y al pasar a la demo. `ContadorOro`, abajo a la derecha, sale al cambiar (3 s), en zonas pobladas, con el menú de
+  equipo y por `pedir_visible()` (para los comerciantes). Guion `tutorial_oro`.
+
 ## Convención: radios en «personajes»
 
 Cualquier radio de efecto se da en personajes alrededor del nuestro, no en metros: radio 0 = nuestro cuerpo,

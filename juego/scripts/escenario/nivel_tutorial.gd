@@ -15,7 +15,6 @@ const ALTO_MURO := 4.0  ## m por encima del suelo de los límites invisibles (un
 const SEMILLA := 11
 const SEPARACION_BORDE := 1.5  ## m mínimos entre árboles de la primera fila, junto al camino
 const SEPARACION_BOSQUE := 1.7  ## m mínimos entre árboles del interior del bosque
-const RADIO_VISTA := 6.0  ## m sin árboles hacia la cámara de MapaTutorial.VISTAS (una copa tapa el suelo 4–5 m detrás)
 const LEJOS_COLISION := -2.5  ## los árboles más cerca del camino que esto llevan tronco con colisión
 
 ## «hueso»: el montón del que se alza el esqueleto, en el tono del boj de sus huesos (tarea juguetes).
@@ -44,6 +43,7 @@ var atmosfera: AtmosferaTutorial
 var copas := PackedVector2Array()  ## dónde hay un árbol con copa (para las pruebas: el MultiMesh no se lee sin ventana)
 var esparcido := {}  ## piedras, hojas y matas: dónde quedó cada pieza, por tipo (EsparcidoTutorial.posiciones)
 var _rng := RandomNumberGenerator.new()
+var _vistas: Array = MapaTutorial.vistas()  ## vistas libres resueltas (MapaTutorial.vistas), calculadas una vez
 var _zona_muerte: StringName  ## zona de enemigos donde cayó el caballero (sus enemigos se reinician al reaparecer)
 
 # Rejilla: (nx + 1) × (nz + 1) vértices desde «_origen».
@@ -388,8 +388,10 @@ func _agua() -> void:
 func _bosque() -> void:
 	var celdas := {}  ## Vector2i (celda de 2 m) → posiciones de los árboles que caen en ella
 	var arboles: Array[Vector2] = []
-	# Árbol del caballero sentado (④): siempre.
-	_plantar(MapaTutorial.ARBOL_SENTADO, arboles, celdas)
+	# Árboles de los caballeros sentados (④ y los de la tarea mas-mejoras-tutorial): siempre.
+	var de_sentados := MapaTutorial.arboles_sentados()
+	for p in de_sentados:
+		_plantar(p, arboles, celdas)
 	# Primera fila: candidatos al azar en la franja de 0,6 a 1,4 m fuera del borde.
 	var candidatos: Array[Vector2] = []
 	for j in _nz:
@@ -430,8 +432,8 @@ func _bosque() -> void:
 		var t := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * esc),
 				Vector3(p.x, MapaTutorial.altura(p) - 0.05, p.y))
 		var variante := _rng.randi() % 3
-		if MapaTutorial.en_arboleda_muerta(p) or p == MapaTutorial.ARBOL_SENTADO:
-			variante = 3  # arboleda muerta (⑥ ⑩) y el del sentado (④, que no lo tape su copa): solo el tronco
+		if MapaTutorial.en_arboleda_muerta(p) or p in de_sentados:
+			variante = 3  # arboleda muerta (⑥ ⑩) y los de los sentados (que no los tape su copa): solo el tronco
 		(por_variante[variante] as Array).append(t)
 		if variante != 3:
 			copas.append(p)
@@ -474,10 +476,8 @@ func _libre_para_arbol(p: Vector2, separacion: float, celdas: Dictionary) -> boo
 			if p.distance_to(o[1]) < maxf(tam.x, tam.z) * 0.5 + 0.4:
 				return false
 		# Vista libre: ninguna copa entre la cámara (al sureste) y lo que tiene que verse de lejos (MapaTutorial.VISTAS).
-		for v: Vector2 in MapaTutorial.VISTAS:
-			var d := p - v
-			if d.length() < 2.0 or (d.length() < RADIO_VISTA and d.normalized().dot(Vector2.ONE.normalized()) > 0.35):
-				return false
+		if MapaTutorial.copa_tapa_vista(p, _vistas):
+			return false
 	var c := Vector2i((p / 2.0).floor())
 	for dj in range(-1, 2):
 		for di in range(-1, 2):
@@ -638,8 +638,11 @@ func _objetos() -> void:
 		if o[5] == "cuerpo" or o[5] == "cuerpo_armas":
 			var cuerpo := CuerpoCaido.new()
 			cuerpo.name = "Cuerpo"
-			cuerpo.sentado = o[0] == "CaballeroSentado"
-			cuerpo.armas_rotas = o[5] == "cuerpo" and not cuerpo.sentado
+			var sentado := MapaTutorial.sentado(o[0])
+			cuerpo.sentado = not sentado.is_empty()
+			cuerpo.armas_rotas = o[5] == "cuerpo" and (not cuerpo.sentado or bool(sentado[3]))
+			if cuerpo.sentado:
+				cuerpo.pose = sentado[2]
 			if not cuerpo.sentado:
 				cuerpo.position.z = -0.45  # cae hacia delante: así queda centrado en su sitio
 			visto = cuerpo
@@ -661,6 +664,26 @@ func _objetos() -> void:
 	forma.radius = rh
 	forma.height = 5.0
 	_cuerpo_estatico("ArbolHuecoColision", forma, Transform3D(Basis(), hueco.position + Vector3.UP * 2.5))
+	_cajas_oro()
+
+
+## Cajas rompibles del campamento con oro (tarea mas-mejoras-tutorial): Destructible de tipo caja, vestido con la
+## madera con veta del decorado (como las cajas caídas del carro).
+func _cajas_oro() -> void:
+	var nodo := Node3D.new()
+	nodo.name = "CajasOro"
+	add_child(nodo)
+	for i in MapaTutorial.CAJAS_ORO.size():
+		var datos: Array = MapaTutorial.CAJAS_ORO[i]
+		var c: Vector2 = datos[0]
+		var caja := Destructible.new()
+		caja.name = "CajaOro%d" % (i + 1)
+		caja.tipo = Destructible.Tipo.CAJA
+		caja.oro = MapaTutorial.ORO_POR_CAJA
+		caja.position = Vector3(c.x, MapaTutorial.altura_pisable(c), c.y)
+		caja.rotation.y = deg_to_rad(datos[1] as float)
+		nodo.add_child(caja)
+		caja.vestir(DecoradoTutorial.caja(Vector3.ONE * MapaTutorial.LADO_CAJA))
 
 
 ## Un Marker3D por beat (B01…B15) y el inicio, y un Checkpoint por checkpoint, a la altura de lo que se pisa.
