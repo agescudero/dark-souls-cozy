@@ -59,9 +59,9 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
 - Hecho: esqueletos (`arte/personajes/esqueleto/`, `docs/esqueleto.md`) que usan el mismo muñeco y las mismas
   animaciones: tres de espada que persiguen y atacan cada segundo, y un arquero con clip propio `disparar`.
   3 golpes de vida; daño, muerte bocabajo y reaparición; guardia andando al 50 %, parry (atacar con la guardia
-  alzada justo antes del golpe; si se falla, 0,75 s sin parry y un «tac»: tarea `revisa-parry`), defensa perfecta (alzar el escudo justo antes), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
+  alzada justo antes del golpe; si se falla, 0,75 s sin parry y un «tac»: tarea `revisa-parry`), defensa perfecta (alzar el escudo justo antes, desde abajo del todo; al soltarlo baja en 0,25 s y machacar defender solo bloquea: tarea `parry-esqueleto`), fijar enemigo, flechas que se clavan y pausa. Los esqueletos se cubren con el escudo y esperan una brecha.
   Al empezar a atacar, los de escudo hacen **parry** a los espadazos de frente hasta su impacto (brilla el canto del
-  escudo con un «tin»): el caballero queda **aturdido 1 s** (estado `ATURDIDO`, componente `Aturdimiento`) y le entra el
+  escudo, sin sonido desde `parry-esqueleto`): el caballero queda **aturdido 1 s** (estado `ATURDIDO`, componente `Aturdimiento`) y le entra el
   tajo. Por la espalda, la estocada en carrera y el ataque en caída sí entran (tarea `mejora-esqueletos`; guion `contraparry`).
 - Hecho: equipo (menú con Start / Options, I o Tab): vestimenta coraza o túnica, arma espada o bastón, defensa escudo. El aspecto
   cambia mostrando u ocultando piezas. Coraza +1 rombo; túnica 3 de maná; bastón lanza bolas de fuego (explosión de

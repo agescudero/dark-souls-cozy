@@ -153,7 +153,7 @@ func guion() -> void:
 	await _pulsar(&"guardar_armas")
 	_comprobar(_fuera(), "funda: con la guardia alzada, abajo no las guarda", _estado())
 	Input.action_release(&"defender")
-	await _esperar(0.2)
+	await _esperar(0.4)  # el escudo tarda 0,25 s en bajar (tarea parry-esqueleto) y con él en alto no se guardan
 	# --- CA3: fijar fija y las saca --------------------------------------------------------------------------
 	var e := get_parent().get_node(^"Esqueleto") as Enemigo
 	e.process_mode = Node.PROCESS_MODE_DISABLED

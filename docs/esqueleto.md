@@ -43,7 +43,8 @@
   Se acerca mientras prepara el tajo (×0,5, ≈ 0,4 s de aviso con los ojos encendidos, girando a 3 rad/s como máximo);
   al descargarlo ya no gira.
 - **Parry al atacar** (tarea `mejora-esqueletos`; solo con escudo, `parry_al_atacar`): al empezar el tajo brilla el canto
-  del escudo (`escudo_borde`, blanco azulado) y suena un «tin» (`aviso_parry`). Desde ahí hasta su fotograma de impacto
+  del escudo (`escudo_borde`, blanco azulado), sin sonido (el «tin» se quitó en la tarea `parry-esqueleto`: marcaba
+  el momento exacto del ataque y hacía su parry demasiado fácil). Desde ahí hasta su fotograma de impacto
   (el 9, ≈ 0,58 s), un espadazo del caballero que le llegue de frente (±75°) **no le hiere**: lo desvía
   (`parry_esqueleto`, chispas, parada de 0,12 s), el caballero queda **aturdido 1 s** (estrellas, sin control; ver
   `docs/caballero.md`) y el esqueleto, tras un gesto de 0,25 s (`bloquear` a ritmo 2), repite el tajo a ritmo normal

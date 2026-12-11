@@ -28,6 +28,7 @@ const APOYOS_LADO: Array[float] = [0.0, 1.0 / 6.0, 0.5, 2.0 / 3.0]
 const APOYOS_LADO_FUERTES: Array[float] = [1.0 / 6.0, 2.0 / 3.0]
 const DESFASE_PISADA := 0.0  ## fase que se suma a los apoyos si el contacto visual cae algo después de la clave
 const UMBRAL_PISADA := 0.5  ## peso visible de la marcha a partir del cual suenan las pisadas
+const T_SUBIR_GUARDIA := 0.1  ## s que tarda en alzarse la capa de guardia (y en bajar, salvo t_bajar_guardia)
 var con_pisadas := false  ## emite «pisada» (solo el caballero; los demás no pagan la consulta)
 var _fase := -1.0  ## fase de la marcha en el paso anterior (-1: sin lectura)
 
@@ -35,6 +36,9 @@ var accion := &""  ## clip de acción activo ("" = ninguno)
 var t_anim := 0.0  ## posición del clip de acción, en segundos
 var ritmo_accion := 1.0  ## 0 congela el clip (pose de vuelo, tendido en el suelo...)
 var guardia_obj := 0.0  ## 0..1: cuánto se quiere la capa de guardia
+## s que tarda la capa de guardia en bajar del todo (subir tarda siempre T_SUBIR_GUARDIA). El caballero la pone a
+## su bajada_guardia mientras el escudo baja despacio (tarea parry-esqueleto); los demás, la de siempre.
+var t_bajar_guardia := T_SUBIR_GUARDIA
 ## Punto de la mezcla de marcha: 0 = caminar, 1 = correr, 2 = esprintar (solo lectura).
 var marcha: float:
 	get: return _marcha
@@ -322,7 +326,8 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 		_brazos = move_toward(_brazos, _brazos_obj, delta / (0.05 if _brazos_obj > _brazos else 0.12))
 		_arbol.set(&"parameters/brazos/blend_amount", smoothstep(0.0, 1.0, _brazos))
 	if _con_guardia:
-		_guardia = move_toward(_guardia, guardia_obj, delta / 0.1)
+		_guardia = move_toward(_guardia, guardia_obj,
+				delta / (T_SUBIR_GUARDIA if guardia_obj > _guardia else t_bajar_guardia))
 		var g := smoothstep(0.0, 1.0, _guardia)
 		_arbol.set(&"parameters/guardia_alta/blend_amount", g)
 		# Parado, también las piernas adoptan la postura de guardia.

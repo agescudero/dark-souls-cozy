@@ -48,7 +48,6 @@ también (se le activa el bucle al cargarlo).
 | `esqueleto_alerta` | un esqueleto desprevenido descubre al caballero (uno por grupo; tarea `sigilo`) | bone snap, alert sting, rattle |
 | `esqueleto_vigia` | el vigía de la cripta va a girarse hacia la entrada | bone creak soft, neck crack |
 | `golpe_furtivo` | golpe crítico del caballero a un esqueleto desprevenido (doble de daño) | critical hit, heavy impact, bone crunch, sword ring, backstab |
-| `aviso_parry` | un esqueleto con escudo empieza a atacar: brilla el canto del escudo (no pegarle de frente ahora) | shield glint, metal ting, short bell |
 | `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
 | `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |
 
