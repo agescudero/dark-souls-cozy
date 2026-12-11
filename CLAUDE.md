@@ -205,6 +205,10 @@ Toda tarea no trivial pasa por dos etapas separadas y después se guarda:
   y al pasar a la demo. `ContadorOro`, abajo a la derecha, sale al cambiar (3 s), en zonas pobladas, con el menú de
   equipo y por `pedir_visible()` (para los comerciantes). Guion `tutorial_oro`.
 
+- Hecho: **atasco tras el puente** (tarea `error-puente`): los 16 personajes chocan con `CapsuleShape3D` (mismo radio y
+  alto) en vez de cilindro, que en Godot Physics se enganchaba en las aristas del terreno (la cresta del talud asoma a
+  ras del tablero); fuera el parche de 1 cm del tablero. Guion `tutorial_puente` (barrido de las dos orillas y la rampa).
+
 ## Convención: radios en «personajes»
 
 Cualquier radio de efecto se da en personajes alrededor del nuestro, no en metros: radio 0 = nuestro cuerpo,
@@ -356,6 +360,10 @@ Cuando salga Godot 4.8 estable, sustituir la carpeta `herramientas\godot` antes 
 - El caballero ya tiene cruces ocultos (pomo ~2 cm en la coraza, hombreras 3,5–5,7 cm en la gola y el cráneo, cuerpo
   ~7 cm bajo el suelo en `caer_bocabajo`). Al añadir piezas sobre su muñeco, mide lo que **añaden** (exceso sobre el
   cruce que ya existía), no «≥ 0» a secas: ver `docs/capitan.md`.
+- **Los personajes chocan con cápsula, nunca con cilindro**: en Godot Physics (el motor del proyecto) el cilindro se
+  engancha en las aristas de las mallas de triángulos; el caballero se quedaba clavado al bajar del puente del tutorial
+  y un parche de 1 cm lo había tapado solo a medias. Un atasco «al milímetro» se caza con un barrido del piloto
+  (`tutorial_puente`), no a ojo.
 
 ## Motor
 

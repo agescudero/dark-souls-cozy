@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/personajes/jugador.gd" id="1_jug"]
 [ext_resource type="PackedScene" path="res://arte/caballero/caballero_v3_animado.glb" id="2_cab"]
 
-[sub_resource type="CylinderShape3D" id="forma"]
+[sub_resource type="CapsuleShape3D" id="forma"]
 height = 0.95
 radius = 0.25
 
