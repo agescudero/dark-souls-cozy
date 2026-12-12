@@ -150,12 +150,18 @@ func prueba_zonas_y_checkpoints() -> void:
 		comprobar(s > 1.5, "%s está en mitad del camino" % cp[0], "%.2f m al borde" % s)
 
 
-## Atmósfera (F6): los haces caen en lo transitable; cada luz cálida está sobre su objeto (hoguera, faroles, antorcha,
-## brasero) y la del brasero es la más fuerte; las luciérnagas, cerca del camino; los pasos suenan según lo que se pisa.
+## Atmósfera (F6): los haces caen en lo transitable y nunca sobre un caballero sentado; cada luz cálida está sobre su
+## objeto (hoguera, faroles, antorcha, brasero) y la del brasero es la más fuerte; las luciérnagas, cerca del camino; los
+## pasos suenan según lo que se pisa.
 func prueba_atmosfera() -> void:
-	iguales(MapaTutorial.HACES.size(), 6, "seis haces de luna (dos sobre caballeros sentados: mas-mejoras-tutorial)")
+	iguales(MapaTutorial.HACES.size(), 4, "cuatro haces de luna")
 	for h: Array in MapaTutorial.HACES:
 		comprobar(MapaTutorial.transitable(h[0]) > 0.0, "el haz de %s cae en lo transitable" % h[0])
+	# El decorado no lleva haz: la luz promete algo, y los caballeros sentados no dan nada (tarea caidos-sin-luz).
+	for h: Array in MapaTutorial.HACES:
+		for s: Array in MapaTutorial.SENTADOS:
+			var d := (h[0] as Vector2).distance_to(MapaTutorial.objeto(s[0])[1])
+			comprobar(d > float(h[1]) + 1.0, "el haz de %s no señala a %s" % [h[0], s[0]], "a %.2f m" % d)
 	var objetos := {}
 	for o: Array in MapaTutorial.OBJETOS:
 		objetos[o[0]] = o[1]
