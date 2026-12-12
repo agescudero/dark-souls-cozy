@@ -170,10 +170,9 @@ const CHECKPOINTS := [[&"CP1", Vector2(1, 0)], [&"CP2", Vector2(8, -4)]]
 const RADIO_CHECKPOINT := 3.0
 
 ## Atmósfera (F6). Haces de luna: [centro, radio del círculo de luz en el suelo]. Iluminan lo que importa: las armas
-## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario, dos respiros de la hondonada y
-## (tarea mas-mejoras-tutorial) dos caballeros sentados que quedaban en sombra.
-const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 18.5), 2.5], [Vector2(63.5, 32.5), 2.5],
-		[Vector2(18.1, 27.85), 1.5], [Vector2(18.6, 19.3), 1.5]]  # los dos últimos, sobre sentados en sombra
+## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario y dos respiros de la hondonada. El
+## decorado no lleva haz, ni los caballeros sentados: parecería que tienen algo que dar (tarea caidos-sin-luz).
+const HACES := [[Vector2(14.5, 37.5), 2.2], [Vector2(42, 8), 4.0], [Vector2(53, 18.5), 2.5], [Vector2(63.5, 32.5), 2.5]]
 ## Luces cálidas (naranja apagado, con parpadeo): [nombre, posición, altura de la llama, energía, alcance]. Son los
 ## señuelos que llevan de un objetivo al siguiente; el brasero de las ruinas, la más fuerte.
 const LUCES_CALIDAS := [

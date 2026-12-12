@@ -62,8 +62,8 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
   - ruinas de piedra vieja: pilares y arco con `escenario.gdshader` (musgo arriba de cada tambor) y losas con musgo en
     las juntas, grietas y losas hundidas o que faltan (con hierba en el hueco), con la misma cuenta en GDScript
     (`MapaTutorial.losa_en`, `azar_losa`) y en el sombreador.
-- **Más mejoras (tarea `mas-mejoras-tutorial`):** tres caballeros sentados más (con dos haces de luna pequeños sobre
-  los que quedaban en sombra), el carro despejado de copas, cajas con oro en el campamento (`EstadoJuego.oro`, que se
+- **Más mejoras (tarea `mas-mejoras-tutorial`):** tres caballeros sentados más (sin luz propia:
+  tarea `caidos-sin-luz`), el carro despejado de copas, cajas con oro en el campamento (`EstadoJuego.oro`, que se
   conserva al morir y al pasar a la demo) y A cae tras un traspié corto, antes que el aliado. Fotos en
   `arte/previews/tutorial/mas_mejoras/`.
 - **Sonido:** ambientes en bucle, búho y pasos según el suelo. Todo provisional sintetizado; lo que hace falta grabar

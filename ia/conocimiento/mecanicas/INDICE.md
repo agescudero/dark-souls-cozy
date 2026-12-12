@@ -26,5 +26,5 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote |
 | [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |
 | [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, bucle, pasos, pisada, aterrizaje |
-| [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2 |
+| [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | caballero sentado, foco, haz de luna, tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2 |
 | [vida_muerte_reaparicion](vida_muerte_reaparicion.md) | Vida en rombos, herido, muerte, reaparición y reinicio | vida, rombo, herido, morir, reaparecer, checkpoint, reiniciar |
