@@ -2,7 +2,7 @@
 
 > Modelos y animaciones como código (Python sobre Blender), lo exportado y cómo entra en Godot. **Palabras clave:**
 > Blender, modelo, animación, clip, kit, glb, exportar, importar, render, vistas, GIF, holguras, sombreador, textura,
-> madera, muelles, tela, mago negro, mago enemigo, hechicero.
+> madera, muelles, tela, mago negro, mago enemigo, hechicero, estatua, diosa, piedra tallada.
 
 **Antes de tocar un modelo o una animación, lee [arte_reglas](arte_reglas.md).** Blender:
 `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (abajo, `blender`).
@@ -40,6 +40,8 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - Su ficha de diseño está en `docs/<nombre>.md` (ver [documentacion](documentacion.md)).
 
 ### Escenario (`arte/escenario/`)
+- `estatua_diosa/estatua_diosa_v1.py` (estatua de la diosa, `docs/estatua_diosa.md`: `construir()`, `medir()` con sus
+  propios cruces, `fundir()` con la oclusión en el color de los vértices).
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
@@ -50,7 +52,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ## En el juego: `juego/arte/`
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
-  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `memorial`, `armas_rotas`.
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `memorial`, `armas_rotas`, `estatua_diosa`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
@@ -67,6 +69,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `hierba.gdshader` | Matas y flores que se mecen |
   | `copa.gdshader` | Troncos y copas del bosque del tutorial (MultiMesh) |
   | `esparcido.gdshader` | Piedrecitas, hojas y matas esparcidas |
+  | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo |
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
@@ -92,7 +95,7 @@ blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemi
 blender --background --python arte/personajes/caballero/fundas.py                # vistas con las armas a la espalda
 blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v1.py -- bufanda,
                                                                                       # realeza_v1.py rey reina, capitan_v1.py…)
-blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py)
+blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py)
 blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?
 ```
 Tras regenerar un `.glb`: copiarlo a `juego/arte/<personaje>/` y lanzar Godot con `--import`

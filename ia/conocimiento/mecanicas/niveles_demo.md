@@ -4,10 +4,10 @@
 > ruinas, foso, pilares, aldea, pozo, arena, cripta, sala del trono, probador, zona poblada, suelo.
 
 ## Qué hace (para el jugador)
-Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la izquierda en pantalla):
+Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la derecha en pantalla):
 | Zona | Qué hay |
 |---|---|
-| **inicio** | Tranquila, sin enemigos; vasijas y cajas; un caído para el memorial. Aquí empieza el caballero. |
+| **inicio** | Tranquila, sin enemigos; vasijas y cajas; un caído para el memorial; la estatua de la diosa, encendida, junto al muro oeste (decorativa). Aquí empieza el caballero. |
 | **ruinas** | La sala original: foso de 1,6 m, cuatro pilares escalonados (0,45 · 0,95 · 1,5 · 2,05 m), tres esqueletos de escudo y el arquero. |
 | **aldea** | Cuatro casas, un pozo (interior negro) y cinco aldeanos. Zona poblada; suelo de tierra. |
 | **arena** | Dos pilares con un esqueleto mago encima (con escalón) y cinco esqueletos sin escudo abajo. |
@@ -25,7 +25,7 @@ Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la izquierda
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `zonas`, `recorrido`, `foso`, `trono`, `aldea`, `arena`, `sigilo`.
+- Guiones `estatua`, `zonas`, `recorrido`, `foso`, `trono`, `aldea`, `arena`, `sigilo`.
 
 ## Relacionadas
 - [enemigos](enemigos.md), [npc](npc.md), [sigilo](sigilo.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).

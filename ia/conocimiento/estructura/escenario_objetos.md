@@ -1,7 +1,7 @@
 # Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
 
 > Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
-> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver.
+> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha.
 
 Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
 
@@ -20,9 +20,17 @@ Salta en arco, rebota y queda tumbada con un destello; se recoge **pisándola** 
 
 ### `llama_esperanza.gd` — `LlamaEsperanza` (Node3D; escena `escenas/llama_esperanza.tscn`)
 Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (suma esperanza, tintineo, luz, vibración).
-Lo único blanco puro del juego.
-- **Entrada:** `punto_llama()`, `esta_recogida()`. **Señales:** `recogida(valor)`.
+El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la diosa.
+- **Entrada:** `punto_llama()`, `esta_recogida()`; `crear_llama(energia, alcance)` (estática): solo el aspecto de la
+  llama blanca, que comparte con `EstatuaDiosa`. **Señales:** `recogida(valor)`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+
+### `estatua_diosa.gd` — `EstatuaDiosa` (StaticBody3D; escena `escenas/estatua_diosa.tscn`)
+Estatua recurrente de la diosa (la esperanza). Sólida y decorativa: no se usa, no se rompe ni da esperanza. Frente: +Z;
+mejor colocada de forma que la cámara la vea desde su derecha (desde la izquierda, el ala queda de canto).
+- **Entrada:** `encendida` (exportada; se puede cambiar en marcha): llama blanca y luz en las dos antorchas.
+- **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`; piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
+- **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `interactuable.gd` — `Interactuable` (Node3D)
 Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flotante. Qué pasa lo decide quien escucha.

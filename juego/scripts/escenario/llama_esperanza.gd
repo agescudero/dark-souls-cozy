@@ -1,7 +1,8 @@
 class_name LlamaEsperanza
 extends Node3D
 ## Llamita de esperanza (tutorial ⑨ ⑩): una llama blanca pequeña que flota a 0,8 m del suelo con un vaivén suave y da
-## una luz blanca tenue. Es lo único blanco puro del nivel: la regla de color reserva el blanco para la esperanza.
+## una luz blanca tenue. La regla de color reserva el blanco puro para la esperanza: estas llamitas
+## y las antorchas de la diosa (EstatuaDiosa).
 ## Con el caballero cerca (radio 4,5 = 2,5 m) vuela hacia él y se recoge al llegar a 0,6 m (radio 0,7): suma su valor a
 ## EstadoJuego, suena un tintineo, el caballero se ilumina 0,5 s y el mando vibra un poco.
 ## La pone el nivel (en el suelo, donde el nodo; la llama flota sola a su altura). Se recoge por distancia (como
@@ -33,29 +34,9 @@ var _jugador: Jugador
 
 func _ready() -> void:
 	add_to_group(&"llamas_esperanza")
-	_llama = Node3D.new()
-	_llama.name = "Llama"
+	_llama = crear_llama(energia_luz, alcance_luz)
 	add_child(_llama)
-	var nucleo := MeshInstance3D.new()
-	nucleo.name = "Nucleo"
-	nucleo.mesh = Recursos.obtener(&"llama_nucleo", _malla_llama.bind(0.055, 0.2))
-	nucleo.material_override = Recursos.obtener(&"llama_nucleo_mat", _material.bind(1.0, 4.0))
-	nucleo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_llama.add_child(nucleo)
-	var halo := MeshInstance3D.new()
-	halo.name = "Halo"
-	halo.mesh = Recursos.obtener(&"llama_halo", _malla_llama.bind(0.11, 0.34))
-	halo.material_override = Recursos.obtener(&"llama_halo_mat", _material.bind(0.28, 2.0))
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_llama.add_child(halo)
-	_luz = OmniLight3D.new()
-	_luz.name = "Luz"
-	_luz.light_color = COLOR
-	_luz.light_energy = energia_luz
-	_luz.omni_range = alcance_luz
-	_luz.omni_attenuation = 1.4
-	_llama.add_child(_luz)
-	_llama.add_child(_chispas())
+	_luz = _llama.get_node(^"Luz") as OmniLight3D
 	# Aparece desde abajo (la suelta un esqueleto al caer).
 	_alto = altura * 0.35
 	_llama.position.y = _alto
@@ -115,7 +96,35 @@ func _recoger() -> void:
 	queue_free()
 
 
-func _chispas() -> CPUParticles3D:
+## La llama blanca de la esperanza (núcleo, halo, luz sin sombras «Luz» y chispas), sin comportamiento. La comparten la
+## llamita y las antorchas de la diosa (EstatuaDiosa): un solo aspecto para la esperanza.
+static func crear_llama(energia: float, alcance: float) -> Node3D:
+	var llama := Node3D.new()
+	llama.name = "Llama"
+	var nucleo := MeshInstance3D.new()
+	nucleo.name = "Nucleo"
+	nucleo.mesh = Recursos.obtener(&"llama_nucleo", _malla_llama.bind(0.055, 0.2))
+	nucleo.material_override = Recursos.obtener(&"llama_nucleo_mat", _material.bind(1.0, 4.0))
+	nucleo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	llama.add_child(nucleo)
+	var halo := MeshInstance3D.new()
+	halo.name = "Halo"
+	halo.mesh = Recursos.obtener(&"llama_halo", _malla_llama.bind(0.11, 0.34))
+	halo.material_override = Recursos.obtener(&"llama_halo_mat", _material.bind(0.28, 2.0))
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	llama.add_child(halo)
+	var luz := OmniLight3D.new()
+	luz.name = "Luz"
+	luz.light_color = COLOR
+	luz.light_energy = energia
+	luz.omni_range = alcance
+	luz.omni_attenuation = 1.4
+	llama.add_child(luz)
+	llama.add_child(_chispas())
+	return llama
+
+
+static func _chispas() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = "Chispas"
 	p.amount = 10

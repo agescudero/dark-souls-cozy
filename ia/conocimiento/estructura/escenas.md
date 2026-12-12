@@ -15,7 +15,7 @@ Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `N
 `Jugador`, `Esqueleto`, `Esqueleto2`, `Esqueleto3`, `Arquero`, `Cripta/Quieto`, `Cripta/Vigia`, `Aldeanos/…`,
 `Arena/SinEscudo1…5`, `Arena/MagoIzq`, `Arena/MagoDer`, `Camara` (`camara_iso.gd`), `Interfaz` (`interfaz.gd`),
 `Vineta/Sombra` (`vineta.gdshader`), `Realeza/Rey|Reina|ReyOscuro|ReinaOscura`, `Guardia/Capitan`,
-`Corte/Sacerdote|Curandero|HechiceroOscuro`, `Tronos/TronoRey|TronoReina`.
+`Corte/Sacerdote|Curandero|HechiceroOscuro`, `Tronos/TronoRey|TronoReina`, `EstatuaDiosa`.
 - Los marcadores de `Reaparicion` son los puntos de salida que usan el piloto y los guiones.
 - **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
@@ -42,5 +42,7 @@ Botones con metadato `escena` (tutorial o demo).
 
 ## Objetos
 - `flecha.tscn` (`flecha.gd`), `llama_esperanza.tscn` (`llama_esperanza.gd`).
-- `trono_rey.tscn`, `trono_reina.tscn`: solo el modelo (`juego/arte/trono/`), sin script.
+- `estatua_diosa.tscn`: estatua de la diosa (`estatua_diosa.gd`, modelo `juego/arte/estatua_diosa/`) con una caja de
+  colisión hasta arriba; se instancia en cualquier nivel.
+- `trono_rey.tscn`, `trono_reina.tscn`: `StaticBody3D` con el modelo (`juego/arte/trono/`) y dos cajas de colisión, sin script.
 - `node_3d.tscn`: escena vacía que nadie usa (sobrante; se puede borrar).

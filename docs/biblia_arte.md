@@ -63,7 +63,8 @@ referencia del acabado (no de sus diseños). Todo se genera por código; nada se
 
 ## Proporciones
 
-- Cabeza ≈ 50 % de la altura del personaje; extremidades cortas.
+- Cabeza ≈ 50 % de la altura del personaje; extremidades cortas. **Excepción:** las esculturas (la estatua de la diosa,
+  `docs/estatua_diosa.md`) son esbeltas, con la cabeza a 1/5: obra de una civilización antigua, no un personaje.
 - **Caras siempre tapadas:** yelmos, máscaras, capuchas, calaveras. Ahorra animación facial y encaja con la estética.
   Cuando un personaje tenga que enseñar el rostro, se usa el **rostro estándar** (ver «Rostros», abajo).
 - **Pelo en tiras:** finas, paralelas y pegadas, cada una con su muelle; nunca una lámina entera.
@@ -207,6 +208,14 @@ La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemig
 
 **Telas bastas:** la trama normal (6 mm) no se ve a la distancia del juego y la ropa parecía goma eva. Las de
 `Maderas.TELAS_BASTAS` llevan hilos más gordos y más relieve.
+
+## Paleta de la estatua de la diosa (`docs/estatua_diosa.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| piedra oscura / clara | `#3A3B40` / `#55565B` | toda la escultura (manchas entre las dos) |
+| sombra | la piedra × 0,42 | rasgos del rostro: con ×0,7 no se leían a la distancia del juego |
+| llama | `#FFFFFF` | antorchas encendidas: el blanco puro, reservado a la esperanza |
 
 ## Animación
 
