@@ -25,7 +25,7 @@
 | Grano / poro | ~10 cm / ~2 cm | `importar_personaje.gd` |
 | Barniz de la madera | rugosidad 0,45, capa de brillo 0,3 | `madera.gdshader` |
 | Especies por personaje | tabla | `Maderas` (`juego/arte/maderas.gd`) |
-| Blanco puro | solo esperanza | regla de color de `docs/biblia_arte.md` |
+| Blanco puro | solo esperanza: llamitas, farolillo del mago negro y antorchas de la diosa | regla de color de `docs/biblia_arte.md` |
 
 ## Cómo está hecho
 - Al importar cada `.glb` de personaje, `importar_personaje.gd` da el acabado y aplica `Maderas`. **Cambiar la tabla o
@@ -33,16 +33,20 @@
   `juego/.godot/imported/`) y lanzar `--import`.
 - Escenario: `escenario.gdshader` (+ `no_tapar.gdshaderinc`), `Decorado`, `Geometria.con_grano()`; paleta en
   `Nivel.MATERIALES`, `MUSGO`, `TIERRA`; luz y ambiente en `demo.tscn`.
+- Estatua de la diosa (`EstatuaDiosa`): `piedra_tallada.gdshader`, con la oclusión calculada en Blender en el color de
+  los vértices; apagada o encendida con la llama de `LlamaEsperanza.crear_llama()`.
 - Tutorial: `AtmosferaTutorial`, `LuzParpadeo`, `suelo_tutorial.gdshader`, `copa.gdshader`, `madera_decorado.gdshader`,
   `EsparcidoTutorial`, `DecoradoTutorial`.
 - Las vistas de Blender no llevan madera: solo existe en Godot.
 - Archivos: [arte](../estructura/arte.md) (sombreadores, texturas, importación), [escenario_niveles](../estructura/escenario_niveles.md).
 
 ## Pruebas
-- Unitarias `prueba_acabado_personajes`, `prueba_escenario`; guiones `juguetes`, `tutorial_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
+- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`; guiones `estatua`, `juguetes`, `tutorial_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
 
 ## Historia
 - Prueba del acabado final y versión sombría; tarea `juguetes` (madera y tejido); tareas `tutorial-v1` (F6) y `mejora-tutorial`.
+
+- Tarea `estatua-diosa`: piedra tallada y la estatua de la diosa.
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.

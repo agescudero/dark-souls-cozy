@@ -28,6 +28,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_equipo` | `Equipo` y `Pieza` |
 | `prueba_escenario` | `Geometria` y `Decorado` |
 | `prueba_estado_juego` | `EstadoJuego` |
+| `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa` |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
@@ -54,6 +55,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `contraparry` | Parry de los esqueletos al atacar |
 | `curar` | Curarse con esperanza |
 | `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
+| `estatua` | Estatua de la diosa: choque, salto, esperanza sin cambios |
 | `estrategia` | Golpe de frente que rebota, rodar a la espalda; pausa |
 | `foso` | Saltar el foso con cada equipo |
 | `funda` | Guardar y sacar las armas |

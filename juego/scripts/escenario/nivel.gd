@@ -4,7 +4,7 @@ extends Node3D
 ## El escenario, construido por código a partir de listas de datos (se ve también en el editor).
 ##
 ## Coordenadas de Godot: X a la derecha, Y arriba, Z hacia la cámara. La cámara mira desde +X +Z, así que
-## el recorrido avanza hacia -Z (hacia arriba-izquierda en pantalla). Zonas, de la primera a la última:
+## el recorrido avanza hacia -Z (hacia arriba a la derecha en pantalla). Zonas, de la primera a la última:
 ##
 ##   INICIO  (z 17 → 9,5)    tranquila, sin enemigos; vasijas y cajas
 ##   pasillo (z 9,5 → 6)

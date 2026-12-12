@@ -32,8 +32,9 @@ const ARBOLES := [
 	[Vector2(-5.15, -27.65), 1],
 	[Vector2(4.15, -43.15), 2],
 ]
-## Huecos donde no crece nada: el foso de las ruinas y el pozo (rectángulos x, z, ancho, fondo).
-const SIN_HIERBA := [Rect2(-4, -3.7, 8, 1.8), Rect2(-0.75, -23.25, 1.5, 1.5)]
+## Huecos donde no crece nada: el foso de las ruinas, el pozo y el pedestal de la diosa en el inicio (rectángulos x, z, ancho, fondo).
+const SIN_HIERBA := [Rect2(-4, -3.7, 8, 1.8), Rect2(-0.75, -23.25, 1.5, 1.5),
+	Rect2(-3.5, 11.95, 1.2, 1.2)]
 
 var _rng := RandomNumberGenerator.new()
 var _piedra: Material

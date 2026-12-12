@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://escenas/reina_oscura.tscn" id="17_rio"]
 [ext_resource type="PackedScene" path="res://escenas/trono_rey.tscn" id="18_trr"]
 [ext_resource type="PackedScene" path="res://escenas/trono_reina.tscn" id="19_tri"]
+[ext_resource type="PackedScene" path="res://escenas/estatua_diosa.tscn" id="24_dio"]
 [ext_resource type="PackedScene" path="res://escenas/capitan.tscn" id="20_cap"]
 [ext_resource type="PackedScene" path="res://escenas/sacerdote.tscn" id="21_sac"]
 [ext_resource type="PackedScene" path="res://escenas/curandero.tscn" id="22_cur"]
@@ -325,3 +326,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 0.3, -2.5)
 
 [node name="TronoReina" parent="Tronos" instance=ExtResource("19_tri")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 0.3, -2.5)
+
+[node name="EstatuaDiosa" parent="." instance=ExtResource("24_dio")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.9, 0, 12.55)
+encendida = true
