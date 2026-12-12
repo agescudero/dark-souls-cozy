@@ -29,7 +29,7 @@ const MADERA := preload("res://arte/shaders/madera.gdshader")
 const ESCALA := 3.0  ## repeticiones por metro de la capa base
 const ESCALA_DETALLE := 14.0  ## repeticiones por metro de la capa de detalle
 const PASO_HILO := 0.006  ## m entre hilos de la trama de las telas
-const ESCALA_TEJIDO := 1.0 / (PASO_HILO * 32)  ## tejido.png lleva 32 hilos por lado (generar_texturas.gd)
+const HILOS := 32  ## tejido.png lleva 32 hilos por lado (generar_texturas.gd)
 
 
 func _post_import(escena: Node) -> Object:
@@ -91,14 +91,14 @@ static func acabar(mat: StandardMaterial3D) -> void:
 	mat.roughness = minf(mat.roughness * 1.15, 1.0)
 	mat.normal_enabled = true
 	mat.normal_texture = RELIEVE
-	mat.normal_scale = 0.45 if metal else 0.25
+	mat.normal_scale = 0.45 if metal else (1.2 if Maderas.TELAS_BASTAS.has(mat.resource_name) else 0.25)
 	mat.detail_enabled = true
 	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
 	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	mat.detail_albedo = TEJIDO if tela else PORO
 	mat.detail_normal = TEJIDO_N if tela else RELIEVE
 	mat.uv2_triplanar = true
-	mat.uv2_scale = Vector3.ONE * (ESCALA_TEJIDO if tela else ESCALA_DETALLE)
+	mat.uv2_scale = Vector3.ONE * (1.0 / (Maderas.paso_hilo(mat.resource_name, PASO_HILO) * HILOS) if tela else ESCALA_DETALLE)
 	mat.uv2_triplanar_sharpness = 2.0
 	mat.rim_enabled = true
 	mat.rim = 0.3 if metal else 0.2

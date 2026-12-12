@@ -411,9 +411,59 @@ def medir_fundas(nombre, n):
     return min(h for k, (h, _f, _q) in peor.items() if not (aceptado and k.endswith("capa")))
 
 
+def medir_negro(nombre, n):
+    """Mago negro (tarea diseno-mago-negro): mallas ya deformadas. En la derrota el cuerpo solo se mide hasta que el
+    sombrero se lo traga (F_TRAGA) y el bastón hasta que se suelta; después, solo el sombrero contra el suelo."""
+    import clips_mago_negro as CL
+    O = [o for o in A.P[A.RAIZ].children_recursive if o.type == "MESH"]
+
+    def de(*pref, sin=()):
+        return [o for o in O if o.name.startswith(pref) and not o.name.startswith(tuple(sin) or "\0")]
+    manos_n = {s: de(f"negro_palma_{s}", f"negro_dedo_{s}", f"negro_pulgar_{s}") for s in "RL"}
+    cabeza, sombrero = de("negro_cara", "negro_ojo"), de("negro_ala", "negro_copa", "negro_cinta")
+    tronco_n = de("negro_cuerpo", "negro_bufanda_alta", "negro_bufanda_baja", "negro_cinturon")
+    vara, farol, libro = de("negro_baston"), de("negro_farol"), de("negro_grimorio")
+    tela, botas = de("negro_tunica", "negro_forro"), de("negro_bota", "negro_puntera", "negro_cana", "negro_pantalon")
+    andando = nombre in CL.ANDANDO
+    peor = {}
+
+    def anota(k, h, f, donde=""):
+        if h < peor.get(k, (1e9,))[0]:
+            peor[k] = (h, f, donde)
+    for f in range(1, n + 1):
+        A.sc.frame_set(f)
+        bpy.context.view_layer.update()
+        if nombre == "derrota" and f > CL.F_TRAGA:
+            if f > CL.F_CAE:
+                anota("sombrero–suelo", min(p.z for p in vertices_mundo(sombrero)), f)
+            continue
+        arb_cab = arbol_deformado(cabeza + sombrero)
+        anota("manos–cara/sombrero", *(lambda r: (r[0], f, r[1]))(peor_contra(manos_n["R"] + manos_n["L"], arb_cab)))
+        anota("manos–tronco", *(lambda r: (r[0], f, r[1]))(peor_contra(manos_n["R"] + manos_n["L"], arbol_deformado(tronco_n))))
+        anota("mano izq.–farolillo", *(lambda r: (r[0], f, r[1]))(peor_contra(manos_n["L"], arbol_deformado(farol))))
+        anota("mano der.–grimorio", *(lambda r: (r[0], f, r[1]))(peor_contra(manos_n["R"], arbol_deformado(libro))))
+        if nombre != "derrota" or f < CL.IMPACTOS[3]:
+            anota("bastón–cara/sombrero", *(lambda r: (r[0], f, r[1]))(peor_contra(vara, arb_cab)))
+            anota("bastón–grimorio", *(lambda r: (r[0], f, r[1]))(peor_contra(vara, arbol_deformado(libro))))
+            anota("bastón–suelo", min(p.z for p in vertices_mundo(vara)), f)
+        anota("túnica–suelo", min(p.z for p in vertices_mundo(tela)), f)
+        anota("farolillo–suelo", min(p.z for p in vertices_mundo(farol)), f)
+        if andando:
+            anota("botas–suelo", min(p.z for p in vertices_mundo(botas)), f)
+            h, donde = holgura_falda(bpy.data.objects["negro_tunica"],
+                                     [(p, o.name) for o in botas for p in vertices_mundo([o])])
+            anota("tela–piernas", h, f, donde)
+    print(f"{nombre}: [mago negro] " + "; ".join(
+        f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
+
+
 ARGS = A.ARGS
 for nombre in ARGS:
     n = A.grabar(nombre)
+    if A.PERSONAJE == "mago_negro":
+        medir_negro(nombre, n)
+        A.archivar(nombre, False)
+        continue
     peor_escudo, peor_hoja, peor_hoja_suelo = (1e9, None), (1e9, None), (1e9, None)
     peor_escudo_capa = (1e9, None)
     peor_arco = (1e9, None)

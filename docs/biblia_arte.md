@@ -119,6 +119,7 @@ salvo donde se indica. Las sombras de la cara: la misma especie ×0,7 (sanos), �
 | sacerdote | cedro | `#C98E68` | `#8E5538` |
 | curandero | haya | `#D9AE8A` | `#A97A58` |
 | aldeanos | nogal | `#8A5E3E` | `#4E3220` |
+| mago negro | ébano (espaciado 2,6 cm, contraste 0,85) | `#2B2829` | `#080708` |
 | esqueletos (`hueso`) | boj (espaciado 2,2 cm, contraste 0,32) | `#E2CD98` | `#BFA56E` |
 | esqueletos (`hueso_oscuro`) | boj sombreado | `#A88E5E` | `#7A6440` |
 
@@ -190,6 +191,22 @@ entradas de `juego/.godot/imported/` o tocar sus `.import`) y lanzar `--import`.
 | madera_baston / laton / cristal_fuego | `#4E3220` / `#B98A3A` / `#FF6A2A` (brilla) | el bastón (el de la v1) |
 
 La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemigo: `docs/mago_enemigo.md`.
+
+## Paleta del mago negro (`docs/mago_negro.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| negro_carbon / negro_carbon_osc | `#33313A` / `#211F26` | sombrero, túnica y mangas (trama basta, hilos a 11 mm) |
+| negro_granate | `#6A1C26` | bufanda, forro, cinta, remiendos (trama basta, 14 mm) |
+| negro_ebano | madera ébano (ver «Maderas») | la cara |
+| negro_brasa | `#FF6A1E` (brilla 2,2) | ojos y brasa del bastón |
+| negro_esperanza | `#FFFFFF` (brilla 4) | el farolillo |
+| negro_hueso / negro_hilo | `#D8C79C` / `#A8977A` | uñas y amuletos / puntadas |
+| negro_guante / negro_cuero | `#1B181A` / `#3A2A1E` | manos / cinturón y botas |
+| negro_laton / negro_raiz | `#9A7434` (metal) / `#3B2A20` | hebillas y farolillo / madera del bastón |
+
+**Telas bastas:** la trama normal (6 mm) no se ve a la distancia del juego y la ropa parecía goma eva. Las de
+`Maderas.TELAS_BASTAS` llevan hilos más gordos y más relieve.
 
 ## Animación
 

@@ -7,10 +7,11 @@
 | Documento | Secciones | Para qué |
 |---|---|---|
 | `arquitectura.md` | 1 Hexagonal no; «llamar hacia abajo, señales hacia arriba»; carpetas · 2 Jerarquía, composición, equipo como datos, contrato golpeable · 3 Evitar duplicación · 4 Memoria y estabilidad (excepciones de `static var`) · 5 Tipado · 6 Estrategia de pruebas | El porqué de las reglas de código de CLAUDE.md |
-| `biblia_arte.md` | Estilo · Acabado e iluminación · Proporciones · Rostros · Qué se modela bien por código · Construcción · Maderas · Paletas (caballero, capitán, corte, hechicero v2) · Animación | Estilo visual y paletas |
+| `biblia_arte.md` | Estilo · Acabado e iluminación · Proporciones · Rostros · Qué se modela bien por código · Construcción · Maderas · Paletas (caballero, capitán, corte, hechicero v2, mago negro) · Animación | Estilo visual y paletas |
 | `caballero.md` | Diseño · Estructura · Clips (incl. «Aturdido», «Combo de 5 ataques» con su tabla de preparación, impacto y encadenado) · Historia de versiones · Armas guardadas · Pendiente | Protagonista |
 | `hechicero.md` | Diseño · Tela con muelles · Holguras | Túnica de mago (v2) |
 | `mago_enemigo.md` | Diseño (v1.1, v1.3) · Piezas · Pivotes propios · Clip `lanzar` · Holguras | Túnica v1 (fuera del juego) |
+| `mago_negro.md` | Diseño · Medidas · Clips · La derrota · Para la tarea de la pelea (fotogramas) | Mago negro v2, minijefe (modelo y clips; sin pelea) |
 | `esqueleto.md` | Diseño · Comportamiento en la demo · Sin escudo · Mago · Zonas · Sigilo · En el tutorial · Marioneta de boj | Esqueletos |
 | `aldeano.md` | Diseño · Clips propios · Comportamiento · Muñeco de madera | Aldeanos |
 | `realeza.md` | Diseño · Muñeco y animación · Medidas y control · Tronos · Pendiente · Muñeco de madera | Rey y reina |
