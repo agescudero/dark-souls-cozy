@@ -44,7 +44,8 @@ Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y ob
 - **Entrada:** `suelo_en()`, `zona_en()`, `objeto(nombre)`, `sentado()`, `vistas()`, `copa_tapa_vista()`,
   `en_arboleda_muerta()`, `transitable()`, `en_puente()`, `altura()`, `altura_pisable()`, `surcos()`, losas
   (`losa_en()`, `azar_losa()`, `estado_losa()`, `en_hueco_de_losa()`; misma cuenta que `suelo_tutorial.gdshader`).
-- **Constantes de datos:** `OBJETOS`, `SENTADOS`, `VISTAS`, zonas y beats.
+- **Constantes de datos:** `OBJETOS`, `SENTADOS`, `VISTAS`, zonas y beats; de la atmósfera, `HACES` (haces de luna),
+  `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`.
 - **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
 
 ### `nivel_tutorial.gd` — `NivelTutorial` (Node3D; 759 l.)

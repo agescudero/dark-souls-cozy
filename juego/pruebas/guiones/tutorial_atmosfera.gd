@@ -34,7 +34,7 @@ func guion() -> void:
 			"tutorial_atmosfera: luna con sombras desde el noroeste", str(hacia))
 	# Haces.
 	var haces := get_tree().get_nodes_in_group(&"haces_luna")
-	_comprobar(haces.size() == 6, "tutorial_atmosfera: seis haces de luna", str(haces.size()))
+	_comprobar(haces.size() == 4, "tutorial_atmosfera: cuatro haces de luna", str(haces.size()))
 	for n: Node in haces:
 		var h := n as SpotLight3D
 		var r_suelo := tan(deg_to_rad(h.spot_angle)) * AtmosferaTutorial.ALTURA_HAZ

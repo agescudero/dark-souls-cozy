@@ -28,6 +28,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 |---|---|---|
 | Fogonazo del parry de la cinemática | 0,3× durante 0,5 s | `SecuenciaRuinas`, `Efectos.camara_lenta()` |
 | B espera al caballero (si la escena ya se vio) | 6 m | `SecuenciaRuinas.dist_activar_b` |
+| Haces de luna | 4, solo sobre lo que importa o para guiar; los caballeros sentados no llevan | `MapaTutorial.HACES` |
 | Rendimiento | ≥ 60 fps a 1080p | guion `tutorial_rendimiento` |
 
 ## Cómo está hecho
@@ -46,7 +47,8 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).
 
 ## Historia
-- Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`.
+- Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`,
+  `caidos-sin-luz` (sin haces sobre los sentados).
 
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),
