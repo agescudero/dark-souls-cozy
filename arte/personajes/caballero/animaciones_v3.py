@@ -32,7 +32,7 @@ if ARGS[:1] == ["personaje"]:
     PERSONAJE, ARGS = ARGS[1], ARGS[2:]
 TELA = None
 HECH = None  # módulo del hechicero: hechicero_v2 (protagonista) o hechicero_v1 (mago_enemigo); ver más abajo
-CORTE = ("sacerdote", "curandero", "hechicero_oscuro")  # la corte de la sala del trono (ropa larga, como la realeza)
+CORTE = ("sacerdote", "curandero", "hechicero_oscuro", "mago_negro")  # la corte de la sala del trono (ropa larga, como la realeza)
 if PERSONAJE in ("esqueleto", "arquero", "esqueleto_sin_escudo", "esqueleto_mago"):
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "esqueleto"))
     from esqueleto_v1 import PIVOTES  # noqa: E402
@@ -66,6 +66,8 @@ elif PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE:
     def construir():
         return TELA.construir(PERSONAJE)
     ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
+    if hasattr(TELA, "ALA_CADENAS"):  # ropa larga Y sombrero (mago negro): las medidas del sombrero también son suyas
+        HECH = TELA
 elif PERSONAJE == "capitan":  # el caballero con uniforme de capitán; todos sus clips (tarea capitan)
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "capitan"))
     from capitan_v1 import PIVOTES  # noqa: E402
@@ -497,7 +499,8 @@ def colision_faldon(x):
             # sin esto, la tela de delante caía hacia el cuerpo y se arrugaba bajo el cinturón.
             (za, zb), (ra, rb) = MEDIDAS["faldon_z"], MEDIDAS["faldon_r"]
             tt = min(max((za - p.z) / (za - zb), 0.0), 1.0)
-            rmin = (ra + (rb - ra) * tt ** 1.2) * 0.92
+            fmin = 0.92 if CLIP_ACTUAL in MEDIDAS.get("faldon_min_salvo", (CLIP_ACTUAL,)) else MEDIDAS["faldon_min"]
+            rmin = (ra + (rb - ra) * tt ** 1.2) * fmin
             dy = p.y - 0.005
             r = math.hypot(p.x, dy)
             if r < rmin:
@@ -577,6 +580,11 @@ def _num_cadenas(rig, pref):
 
 def colision_ala(x):
     """El ala no se mete en la cabeza (esfera del rostro con margen) ni sube por encima de su arranque."""
+    suelo = getattr(HECH, "ALA_SUELO", None)
+    for j in range(1, len(x)) if suelo is not None else ():  # el mago negro: su sombrero acaba en el suelo
+        x[j].z = max(x[j].z, suelo)
+    if P[C].matrix_world.to_scale().x < 0.8:  # ...y la cabeza ha encogido dentro de él: ya no empuja
+        return
     centro = P[C].matrix_world @ Vector(HECH.CARA_C)
     for j in range(1, len(x)):
         d = x[j] - centro
@@ -1408,6 +1416,16 @@ ANIMS = {
 }
 
 
+if TELA_SI and "mago_negro" == PERSONAJE:  # sus 16 clips son propios (arte/personajes/mago_negro/clips_mago_negro.py)
+    import types  # noqa: E402
+    import clips_mago_negro as CLIPS_PROPIOS  # noqa: E402
+    AYUDAS = types.SimpleNamespace(**globals(), EXPORTAR=__name__ == "__main__")  # (no al medir holguras)
+    ANIMS = CLIPS_PROPIOS.anims(AYUDAS)
+    VIENTO.update(CLIPS_PROPIOS.VIENTO)
+else:
+    CLIPS_PROPIOS = None
+
+
 def grabar(nombre):
     global CLIP_ACTUAL
     CLIP_ACTUAL = nombre
@@ -1424,7 +1442,11 @@ def grabar(nombre):
     n = n or max(f for f, _, _ in claves)
     if TELA_SI and "flota" in MEDIDAS:
         flotar(n, max(f for f, _, _ in claves))
+    if CLIPS_PROPIOS is not None:
+        CLIPS_PROPIOS.tras_claves(AYUDAS, nombre)
     hornear_secundario(n, bucle)
+    if CLIPS_PROPIOS is not None:
+        CLIPS_PROPIOS.tras_hornear(AYUDAS, nombre)
     return n
 
 
@@ -1527,7 +1549,10 @@ if __name__ == "__main__":
         ob.select_set(False)
     for ob in [P[RAIZ], *P[RAIZ].children_recursive]:
         ob.select_set(True)
+    # El exportador tira las pistas que no cambian en todo el clip, aunque su valor no sea el de reposo: en los de
+    # vuelo del mago negro se perdía la escala de las piernas recogidas y salían las botas. Solo en él se conservan.
     bpy.ops.export_scene.gltf(filepath=str(OUT / ARCHIVO), export_format="GLB",
+                              export_optimize_animation_keep_anim_object=CLIPS_PROPIOS is not None,
                               use_selection=True, export_animations=True,
                               export_animation_mode="NLA_TRACKS", export_anim_slide_to_zero=True)
     print("EXPORT OK")

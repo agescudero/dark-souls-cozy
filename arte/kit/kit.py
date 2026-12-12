@@ -228,9 +228,11 @@ def anillo(name, aros, grosor, mat, radial=False, **kw):
     return _obj(name, bm, mat, **kw)
 
 
-def tube(name, path, radii, mat, sides=6, squash=(1.0, 1.0), **kw):
+def tube(name, path, radii, mat, sides=6, squash=(1.0, 1.0), estable=False, **kw):
     """Tubo que sigue una curva (penachos, colas, cuernos, raíces). Los lados reales (lados(sides)) quedan en
-    ob["lados"]: los vértices van por aros, así que el aro de un vértice es índice // ob["lados"]."""
+    ob["lados"]: los vértices van por aros, así que el aro de un vértice es índice // ob["lados"].
+    estable=True: la sección no gira sobre sí misma en las curvas cerradas (roscas, dobleces); sin él, donde la ruta se
+    pone casi paralela al eje X la sección salta 90° y el tubo se retuerce."""
     sides = lados(sides, max(radii) * max(squash))
     bm = bmesh.new()
     P = [Vector(p) for p in path]
@@ -238,7 +240,9 @@ def tube(name, path, radii, mat, sides=6, squash=(1.0, 1.0), **kw):
     for i, p in enumerate(P):
         t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
         ref = Vector((1, 0, 0)) if abs(t.x) < 0.9 else Vector((0, 0, 1))
-        n1 = (ref - ref.dot(t) * t).normalized()
+        if estable and i > 0:
+            ref = previo  # transporte paralelo: se parte de la sección anterior
+        n1 = previo = (ref - ref.dot(t) * t).normalized()
         n2 = t.cross(n1)
         ring = []
         for s in range(sides):

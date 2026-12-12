@@ -49,3 +49,8 @@
   bola de fuego del suelo: los clips nuevos van **antes** de `rodar`, `recibir_dano` y `caer_bocabajo`.
 - Con piernas rígidas, interpolar de pie a de rodillas mete los pies bajo el suelo: claves cada 3–4 fotogramas, todas
   pegadas al suelo (`arrodillarse`, `incorporarse`).
+- **Escala animada (mago negro).** (1) El exportador tira las pistas constantes aunque su valor no sea el de reposo: se
+  conservan con `export_optimize_animation_keep_anim_object`. (2) Si un hijo compensa la escala del padre, el padre no
+  debe cambiar más de ×1,5 por fotograma, o el hijo se hincha entre claves. (3) Al saltar de clip con esas escalas,
+  `reset_physics_interpolation()`; en scripts de captura, `physics_interpolation = false`.
+- Los renders de Blender no llevan la veta ni la trama que pone `importar_personaje.gd`: los materiales se valoran en Godot.

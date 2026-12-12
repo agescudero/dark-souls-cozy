@@ -12,6 +12,8 @@ Hasta la tarea `mago-v2` (diciembre 2026) era la vestimenta «túnica» del prot
 - **Aún no está en el juego** (ni escena ni IA): queda listo para una tarea futura. Sus holguras son las de la tabla de
   abajo (`comprobar_choques.py -- personaje mago_enemigo`).
 
+**Sustituido como diseño del mago negro enemigo por la v2: `docs/mago_negro.md`** (minijefe recurrente).
+
 Lo que sigue es la ficha de la v1 tal como era.
 
 

@@ -30,6 +30,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_estado_juego` | `EstadoJuego` |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
+| `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
 | `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
