@@ -2,8 +2,8 @@ class_name Interaccion
 extends RefCounted
 ## Componente del caballero: qué objeto Interactuable tiene elegido (el más cercano que tenga delante) y activarlo.
 ## Avisa con «cambiado» cuando cambia el elegido, para que la interfaz mueva o quite el aviso flotante.
-## Quien decide cuándo se interactúa es Interfaz (el botón Y también abre el menú de equipo: si hay algo elegido,
-## interactúa y el menú no se abre).
+## Quien decide cuándo se interactúa es Interfaz: en el mando, Y sirve para interactuar y para curarse; si hay algo
+## elegido, interactúa y no cura (en el teclado son teclas distintas: E interactúa y F cura).
 
 signal cambiado(elegido: Interactuable)
 

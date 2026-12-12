@@ -16,7 +16,7 @@
 | `realeza.md` | Diseño · Muñeco y animación · Medidas y control · Tronos · Pendiente · Muñeco de madera | Rey y reina |
 | `capitan.md` | Diseño · Clips · Holguras (cómo medir lo que se **añade**) · Pendiente | Capitán |
 | `sacerdote.md`, `curandero.md`, `hechicero_oscuro.md` | Diseño · Medidas · Muñeco de madera | La corte |
-| `stack.md` | Instaladas · Motor · Lenguaje · Más adelante | Herramientas (la sección «Motor» está desfasada: el motor es Godot) |
+| `stack.md` | Instaladas · Motor (Godot, física Godot Physics, la alternativa Unity) · Lenguaje · Más adelante | Herramientas y decisión de motor |
 | `niveles/tutorial_01.md` | En una frase · Recorrido · Cómo está hecho · Pruebas · Pendiente | Resumen del tutorial |
 | `niveles/tutorial_01_audio.md` | Ambientes en bucle · Sueltos · Ya existentes · Pendiente | Sonido del tutorial |
 
