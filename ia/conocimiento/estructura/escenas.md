@@ -43,4 +43,3 @@ Botones con metadato `escena` (tutorial o demo).
 ## Objetos
 - `flecha.tscn` (`flecha.gd`), `llama_esperanza.tscn` (`llama_esperanza.gd`).
 - `trono_rey.tscn`, `trono_reina.tscn`: solo el modelo (`juego/arte/trono/`), sin script.
-- `node_3d.tscn`: escena vacía que nadie usa (sobrante; se puede borrar).

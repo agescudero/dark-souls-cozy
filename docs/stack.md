@@ -11,26 +11,26 @@ desarrollador de Apple si se quisiera versión para Mac.
 | Git for Windows | control de versiones; Git Bash para Claude Code | incluye Git LFS: ejecutar `git lfs install` una vez |
 | Claude Code | desarrollo asistido | `irm https://claude.ai/install.ps1 \| iex` en PowerShell |
 | Blender 5.3 | ejecutar los scripts de modelado y animación | añadir su carpeta al PATH para poder llamar a `blender` |
-| Godot 4 (versión estándar, no .NET) | motor del juego | un solo `.exe`, sin instalador; la 4.8 estable está a punto de salir |
+| Godot 4.7.2 (versión estándar, no .NET) | motor del juego | portátil en `herramientas\godot\` (sin instalador, no se versiona); sustituirlo cuando salga la 4.8 estable |
 | VS Code + extensión godot-tools | opcional: leer y editar código cómodamente | |
 
-No hace falta instalar Python aparte: Blender trae el suyo. Solo `arte/kit/gif.py` necesita Pillow.
+No hace falta instalar Python aparte: Blender trae el suyo. Python y Pillow no están instalados en el PC, así que
+`arte/kit/gif.py` no se usa: las hojas de fotogramas se montan con Godot (`juego/utilidades/hoja_fotogramas.gd`).
 
-## Motor: decisión pendiente
+## Motor: Godot (decidido)
 
-- **Godot (recomendado):** licencia MIT sin umbrales; escenas y recursos en texto (Claude Code puede leer y
-  editar todo el proyecto); ligero; ejecutable desde consola; glTF es su formato preferido, así que el
-  `.glb` del caballero entra con sus clips tal cual; físicas Jolt por defecto en 3D desde la 4.6.
-- **Unity 6 Personal (alternativa viable):** gratis mientras lo que genere el uso de Unity no pase de
-  200.000 $/año; C# (cercano a Java); 3D más maduro y más tutoriales del género; existe un MCP comunitario
-  gratuito para Claude Code. Con glTF las animaciones entran por el sistema Legacy: convendría exportar FBX.
-- Plan para decidir: dos sesiones cortas, una por motor, haciendo lo mismo con Claude Code (cámara isométrica,
-  caballero que se mueve y ataca, una caja que se rompe) y quedarse con el que funcione mejor.
+- **Godot 4.7**, por: licencia MIT sin umbrales; escenas y recursos en texto (Claude Code puede leer y editar todo
+  el proyecto); ligero; ejecutable desde consola (pruebas automáticas con `--headless`); glTF es su formato preferido,
+  así que los `.glb` entran con sus clips tal cual.
+- **Física: Godot Physics**, el motor por defecto del proyecto (`physics/3d/physics_engine` sin tocar), no Jolt
+  (comprobado en la tarea `error-puente`). Con él, los personajes chocan con **cápsula**: el cilindro se engancha en
+  las aristas de las mallas.
+- **Alternativa que se valoró: Unity 6 Personal** (gratis mientras lo que genere no pase de 200.000 $/año; C#; 3D más
+  maduro y más tutoriales del género; con glTF las animaciones entran por el sistema Legacy).
 
 ## Lenguaje
 
-- Con Godot: GDScript con tipos estáticos (es el lenguaje principal del motor; sin compilación aparte).
-- Con Unity: C#.
+GDScript con **tipos estáticos obligatorios** (declarar sin tipo es error de compilación en `project.godot`).
 
 ## Más adelante
 
