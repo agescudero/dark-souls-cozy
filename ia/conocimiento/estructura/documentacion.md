@@ -1,7 +1,7 @@
 # Estructura: documentación del proyecto
 
 > Qué hay en cada documento y en qué sección. **Lee solo la sección que necesites.** **Palabras clave:** docs, ficha,
-> biblia, arquitectura, paleta, diseño, SPEC, PROGRESO, referencia, pendiente.
+> biblia, arquitectura, paleta, diseño, SPEC, PROGRESO, referencia, pendiente, mundo, mapa, Lordania.
 
 ## `docs/`
 | Documento | Secciones | Para qué |
@@ -21,6 +21,7 @@
 | `stack.md` | Instaladas · Motor (Godot, física Godot Physics, la alternativa Unity) · Lenguaje · Más adelante | Herramientas y decisión de motor |
 | `niveles/tutorial_01.md` | En una frase · Recorrido · Cómo está hecho · Pruebas · Pendiente | Resumen del tutorial |
 | `niveles/tutorial_01_audio.md` | Ambientes en bucle · Sueltos · Ya existentes · Pendiente | Sonido del tutorial |
+| `mundo/lordania.md` | 0 En pocas líneas · 1 Decisiones · 2 Reglas del mundo (completar, viaje, atajos, corte en el exilio, drazgos, el Aullido) · 3 Progresión · 4 Las zonas · 5 Estatuas · 6 Duración y tamaño · 7 Lo que ya existe · 8 Riesgos · 9 Pendientes | Mapa del mundo (diseño base, no implementado). Mapa: `mundo/mapa_lordania.png`, generado por `mundo/mapa_mundo.py` |
 
 ## Otros
 - `juego/README.md`: cómo jugar y controles; estructura «en clave Java»; el tutorial y la demo por dentro; el memorial;
