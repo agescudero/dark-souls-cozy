@@ -228,7 +228,7 @@ Si sobran triángulos: se simplifican primero los bordados de la espalda y los a
 - [x] **CA1** — Álvaro aprueba el anciano quieto · *Cómo se comprueba:* vistas del paso 1
 - [x] **CA2** — Álvaro aprueba a los tres juntos: misma raza, tres personas · *Cómo se comprueba:* vista del paso 2
 - [x] **CA3** — El anciano mide 1,35 m ± 3 cm y su cabeza es el 35-40 % de la altura · *Cómo se comprueba:* medida en Blender → 1,341 m y 35 %
-- [ ] **CA4** — A tamaño de juego se distinguen orejas, barba o trenzas y manos · *Cómo se comprueba:* captura en el motor; lo valida Álvaro
+- [x] **CA4** — A tamaño de juego se distinguen orejas, barba o trenzas y manos · *Cómo se comprueba:* captura en el motor; lo valida Álvaro → visto bueno de Álvaro (2026-12-13)
 - [x] **CA5** — Triángulos dentro del límite · *Cómo se comprueba:* `kit.tri_count` → 8.894 / 7.978 / 7.692
 - [x] **CA6** — Los clips existen con su duración, cada variante solo los suyos, y los gestos enlazan con `reposo` · *Cómo se comprueba:* `prueba_rumes.gd` → `prueba_rumes`
 - [x] **CA7** — Todas las holguras ≥ 0 · *Cómo se comprueba:* `comprobar_choques.py -- personaje rume_<x> <clips>` → `holguras.txt`: todas ≥ 0
@@ -264,4 +264,4 @@ Si sobran triángulos: se simplifican primero los bordados de la espalda y los a
 
 - 2026-12-13 — creada. El poblado pedido por Álvaro se separa en `poblado-rume`.
 - 2026-12-13 — aprobada por Álvaro.
-- 2026-12-13 — implementada. CA4 queda pendiente de que Álvaro lo valide jugando.
+- 2026-12-13 — implementada. CA4 validado por Álvaro.
