@@ -32,7 +32,8 @@ if ARGS[:1] == ["personaje"]:
     PERSONAJE, ARGS = ARGS[1], ARGS[2:]
 TELA = None
 HECH = None  # módulo del hechicero: hechicero_v2 (protagonista) o hechicero_v1 (mago_enemigo); ver más abajo
-CORTE = ("sacerdote", "curandero", "hechicero_oscuro", "mago_negro")  # la corte de la sala del trono (ropa larga, como la realeza)
+RUMES = ("rume_anciano", "rume_mujer", "rume_artesano")  # una raza, un solo script (rume_v1.py) con variantes
+CORTE = ("sacerdote", "curandero", "hechicero_oscuro", "mago_negro", *RUMES)  # la corte de la sala del trono (ropa larga, como la realeza)
 if PERSONAJE in ("esqueleto", "arquero", "esqueleto_sin_escudo", "esqueleto_mago"):
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "esqueleto"))
     from esqueleto_v1 import PIVOTES  # noqa: E402
@@ -57,9 +58,9 @@ elif PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE:
     # (cadenas propias: ver cadenas()). Las medidas pueden pedir «zancada» (giro de las piernas; 0,45 por defecto),
     # «brazos» (balanceo de los brazos) y «flota» (alto y vaivén, sin pies).
     import importlib
-    _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else PERSONAJE
+    _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else "rume" if PERSONAJE in RUMES else PERSONAJE
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / _carpeta))
-    TELA = importlib.import_module("realeza_v1" if _carpeta == "realeza" else f"{PERSONAJE}_v1")
+    TELA = importlib.import_module(f"{_carpeta}_v1")
     PIVOTES = TELA.pivotes(PERSONAJE)
     MEDIDAS = TELA.medidas(PERSONAJE)
 
@@ -125,7 +126,8 @@ RIG_PELO = bpy.data.objects.get("rig_pelo")  # melena de la realeza
 RIG_MANGAS = [r for r in (bpy.data.objects.get("rig_manga_R"), bpy.data.objects.get("rig_manga_L")) if r]  # realeza
 RIGS_ACT = [r for r in (RIG_PEN, RIG_CAPA, RIG_ALA, RIG_COPA, RIG_FAL, RIG_PELO, *RIG_MANGAS) if r is not None]
 TELA_SI = PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE
-MUELLES_EXTRA = [(bpy.data.objects[r], spec) for r, spec in getattr(TELA if TELA_SI else HECH, "MUELLES", {}).items()]
+MUELLES_EXTRA = [(bpy.data.objects[r], spec) for r, spec in getattr(TELA if TELA_SI else HECH, "MUELLES", {}).items()
+                 if r in bpy.data.objects]  # (no todas las variantes de los Rumes llevan barba o trenzas)
 RIGS_ACT += [r for r, _ in MUELLES_EXTRA]
 # Viento relativo de cada clip (m/s², marco del mundo): las animaciones van en el sitio, así que al andar o correr
 # la tela no notaría el avance. Se simula como un empuje del aire hacia atrás (+Y), con rachas suaves.
@@ -190,7 +192,7 @@ BAST_REPOSO = bast((-0.5, -0.12, 1), (0, -1, 0), "torso")
 if HECH is not None and hasattr(HECH, "BAST_REPOSO"):  # v2: el ala es más ancha, el bastón va más abierto
     BAST_REPOSO = bast(HECH.BAST_REPOSO, (0, -1, 0), "torso")
 if TELA_SI and "bast_reposo" in MEDIDAS:  # bastón largo (hechicero oscuro, báculo del sacerdote): casi vertical
-    BAST_REPOSO = bast(MEDIDAS["bast_reposo"], (0, -1, 0), "torso")
+    BAST_REPOSO = bast(MEDIDAS["bast_reposo"], MEDIDAS.get("bast_plano", (0, -1, 0)), "torso")
 BAST_CLIP = {
     # Voltereta: el bastón paralelo al eje del giro (hacia su derecha), así nunca se clava en el suelo.
     # (solo durante el giro: fotogramas 3–13; al empezar y al acabar va erguido como siempre).
@@ -486,7 +488,8 @@ def colision_faldon(x):
     for lado in ("R", "L"):
         Pm = P[f"pierna_{lado}"].matrix_world
         if TELA_SI:  # pierna y, aparte, el pie hasta la punta del zapato (medidas de realeza_v1)
-            piernas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector((0, -0.02, -0.15)), 0.09))
+            fin, rp = MEDIDAS.get("pierna", ((0, -0.02, -0.15), 0.09))  # (los Rumes las tienen más largas)
+            piernas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector(fin), rp))
         else:  # (la túnica v2 pide más margen: la tela entre cadenas no choca)
             piernas.append((Pm @ Vector((0, 0, 0.02)), Pm @ Vector((0, -0.02, -0.17)), MEDIDAS.get("pierna_r", 0.085)))
         if MEDIDAS.get("pie"):  # (el hechicero oscuro flota: no tiene pies)
@@ -548,6 +551,29 @@ def colision_pelo(x):
             q = q.normalized() * radio
             x[j] = M @ (c + Vector((q.x * s.x, q.y * s.y, q.z * s.z)))
     colision_capa(x)
+
+
+def colision_barba(x):
+    """Barbas y trenzas gruesas de los Rumes: como el pelo, pero con el grosor del mechón (MEDIDAS["barba_grosor"]) y
+    apartándose de los brazos (un cono del hombro a la mano), que al saludar pasan por delante del pecho."""
+    colision_pelo(x)
+    M = P[T].matrix_world
+    Mi = M.inverted()
+    for j in range(2, len(x)):  # (la junta 1 sale de la barbilla: ahí manda la cara)
+        for h, m in ((R, MR), (L, ML)):
+            a, b = P[h].matrix_world.translation, P[m].matrix_world.translation
+            ab = b - a
+            s = min(max((x[j] - a).dot(ab) / ab.length_squared, 0), 1.25)
+            d = x[j] - (a + ab * s)
+            rc = MEDIDAS["barba_brazo"][0] + (MEDIDAS["barba_brazo"][1] - MEDIDAS["barba_brazo"][0]) * s
+            if d.length < rc:
+                x[j] = a + ab * s + d.normalized() * rc
+        p = Mi @ x[j]
+        rmin = radio_tronco(p.z) + MEDIDAS["barba_grosor"]
+        r = math.hypot(p.x, p.y)
+        if r < rmin:
+            f = rmin / max(r, 1e-6)
+            x[j] = M @ Vector((p.x * f, p.y * f, p.z))
 
 
 def colision_manga(rig):
@@ -1416,11 +1442,11 @@ ANIMS = {
 }
 
 
-if TELA_SI and "mago_negro" == PERSONAJE:  # sus 16 clips son propios (arte/personajes/mago_negro/clips_mago_negro.py)
+if PERSONAJE == "mago_negro" or PERSONAJE in RUMES:  # sus clips son propios: clips_<carpeta>.py, junto a su modelo
     import types  # noqa: E402
-    import clips_mago_negro as CLIPS_PROPIOS  # noqa: E402
+    CLIPS_PROPIOS = importlib.import_module(f"clips_{_carpeta}")
     AYUDAS = types.SimpleNamespace(**globals(), EXPORTAR=__name__ == "__main__")  # (no al medir holguras)
-    ANIMS = CLIPS_PROPIOS.anims(AYUDAS)
+    ANIMS = AYUDAS.ANIMS = CLIPS_PROPIOS.anims(AYUDAS)
     VIENTO.update(CLIPS_PROPIOS.VIENTO)
 else:
     CLIPS_PROPIOS = None
@@ -1550,7 +1576,8 @@ if __name__ == "__main__":
     for ob in [P[RAIZ], *P[RAIZ].children_recursive]:
         ob.select_set(True)
     # El exportador tira las pistas que no cambian en todo el clip, aunque su valor no sea el de reposo: en los de
-    # vuelo del mago negro se perdía la escala de las piernas recogidas y salían las botas. Solo en él se conservan.
+    # vuelo del mago negro se perdía la escala de las piernas recogidas y salían las botas. Se conservan solo en los que
+    # tienen clips propios (él y los Rumes).
     bpy.ops.export_scene.gltf(filepath=str(OUT / ARCHIVO), export_format="GLB",
                               export_optimize_animation_keep_anim_object=CLIPS_PROPIOS is not None,
                               use_selection=True, export_animations=True,

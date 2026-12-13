@@ -6,7 +6,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ## asiento y el respaldo no se atraviesa. La corte (nodo Corte; tarea sacerdote-curandero-oscuro) también pasea, cada
 ## uno a su escala, en la capa NEUTRALES y con sus tres clips; el hechicero oscuro lleva una luz violeta pegada a la
 ## llama de su bastón, que parpadea (y se queda quieta en pausa), y el hueco de su capucha es negro y sin luz. Saca fotos de la sala, de cerca, del capitán junto al
-## caballero y de la corte.
+## caballero y de la corte. Los Rumes (nodo Rumes; tarea diseno-rumes): el anciano pasea como los demás y hace sus tres
+## gestos parado en el sitio; la mujer y el artesano respiran sin moverse, y se paran con el juego en pausa.
 
 const ESTRADO := 0.3  ## alto del estrado (Nivel.BLOQUES, estrado_2)
 const ESCALA_CAPITAN := 1.08  ## capitan.tscn, nodo Modelo (tarea capitan)
@@ -47,6 +48,9 @@ func guion() -> void:
 				"%.3f" % escala)
 		paseantes.append(capitan)
 	paseantes.append_array(_corte(nivel))
+	var anciano := await _rumes(nivel)
+	if anciano != null:
+		paseantes.append(anciano)
 	await _llama(nivel)
 	var inicio_pos: Array[Vector3] = []
 	var recorrido: Array[float] = []
@@ -55,6 +59,7 @@ func guion() -> void:
 		_comprobar(d.zona == &"trono", "trono: %s pertenece a la sala" % d.name, String(d.zona))
 		# pausas cortas, para que en 10 s haya varios tramos (por defecto, entre 1,5 y 4 s)
 		d.pausa = Vector2(0.3, 0.8)
+		d.prob_gesto = 0.0  # los gestos se han probado aparte
 		inicio_pos.append(d.global_position)
 		recorrido.append(0.0)
 		vel_max.append(0.0)
@@ -108,7 +113,66 @@ func guion() -> void:
 	_colocar(Vector3(7.4, 0, 15.6))
 	await _esperar(1.5)
 	await _foto("hechicero_oscuro")
+	# los Rumes, uno a uno, con el caballero al lado en la pantalla (para comparar tamaños)
+	for r: Array in [["rume_anciano", "Anciano", -0.75], ["rume_mujer", "Mujer", 0.75], ["rume_artesano", "Artesano", -0.75]]:
+		cam.size = 3.4
+		var rume := nivel.get_node(NodePath("Rumes/" + (r[1] as String))) as Node3D
+		rume.process_mode = Node.PROCESS_MODE_DISABLED  # quieto para la foto
+		_colocar(rume.global_position + Vector3(1, 0, -1) * (r[2] as float))
+		await _esperar(1.5)
+		await _foto(r[0] as String)
 	_terminar()
+
+
+## Los Rumes: los tres en su nodo y en NEUTRALES. El anciano hace cada gesto sin moverse, lo acaba y vuelve al reposo; la
+## mujer y el artesano respiran (la cabeza se mueve), no cambian de sitio y en pausa se quedan quietos.
+func _rumes(nivel: Node) -> Deambulante:
+	var anciano := nivel.get_node_or_null(^"Rumes/Anciano") as Deambulante
+	_comprobar(anciano != null, "trono: el anciano Rume está y es un Deambulante")
+	for nombre: String in ["Mujer", "Artesano"]:
+		var f := nivel.get_node_or_null(NodePath("Rumes/" + nombre)) as Figurante
+		_comprobar(f != null, "trono: %s Rume es un Figurante" % nombre)
+		if f == null:
+			continue
+		_comprobar(f.collision_layer == Capas.NEUTRALES, "trono: %s está en la capa NEUTRALES" % nombre)
+		var ap := f.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		await _esperar(2.3)  # más de una vuelta del clip (2 s): si no fuera en bucle, ya se habría parado
+		var antes := ap.current_animation_position if ap.is_playing() else -1.0
+		await _esperar(0.3)
+		var luego := ap.current_animation_position if ap.is_playing() else -1.0
+		_comprobar(antes >= 0.0 and not is_equal_approx(antes, luego), "trono: %s respira en bucle" % nombre,
+				"%.2f → %.2f" % [antes, luego])
+		get_tree().paused = true
+		antes = ap.current_animation_position if ap.is_playing() else -1.0
+		for i in 20:
+			await get_tree().process_frame
+		luego = ap.current_animation_position if ap.is_playing() else -1.0
+		get_tree().paused = false
+		_comprobar(is_equal_approx(antes, luego), "trono: en pausa, %s no respira" % nombre, "%.2f → %.2f" % [antes, luego])
+	if anciano == null:
+		return null
+	_comprobar(anciano.collision_layer == Capas.NEUTRALES, "trono: el anciano está en la capa NEUTRALES")
+	_comprobar(anciano.gestos.size() == 3, "trono: el anciano tiene tres gestos", str(anciano.gestos))
+	# al pararse hace uno por su cuenta
+	anciano.prob_gesto = 1.0
+	anciano._parar()
+	_comprobar(anciano.estado == Deambulante.Estado.GESTO and anciano.gesto in anciano.gestos,
+			"trono: el anciano hace un gesto al empezar una pausa", String(anciano.gesto))
+	for clip in anciano.gestos:
+		anciano.hacer_gesto(clip)
+		await _esperar(0.6)
+		var sitio := anciano.global_position
+		_comprobar(anciano.anim.accion == clip, "trono: el anciano hace «%s»" % clip, String(anciano.anim.accion))
+		_comprobar(anciano.estado == Deambulante.Estado.GESTO, "trono: y no echa a andar mientras («%s»)" % clip)
+		var t := 0.0
+		while anciano.estado == Deambulante.Estado.GESTO and t < 5.0:
+			if clip == &"magia" and t < 0.2:
+				await _foto("rume_magia")
+			await _esperar(0.1)
+			t += 0.1
+		_comprobar(t < 3.5 and anciano.anim.accion == &"", "trono: acaba «%s» y lo suelta" % clip, "%.1f s" % t)
+		_comprobar(anciano.global_position.distance_to(sitio) < 0.05, "trono: «%s» lo hace en el sitio" % clip)
+	return anciano
 
 
 ## El hechicero oscuro: su luz (LuzLlama) sigue al nodo «llama» del modelo, parpadea con el tiempo y no cambia con el

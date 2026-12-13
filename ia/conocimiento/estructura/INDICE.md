@@ -11,7 +11,7 @@ no el archivo entero.
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
-| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa |
+| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, rume |
 | [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos |
 | [combate](combate.md) | `scripts/combate/`: `Golpe`, `BolaFuego`, `Flecha`, `Devolucion`, `Percepcion` | golpe, golpeable, proyectil, flecha, bola, devolver, percepción |
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
@@ -23,5 +23,5 @@ no el archivo entero.
 | [interfaz](interfaz.md) | `scripts/interfaz/`: HUD, contadores, mensajes, cine, menú de inicio | interfaz, HUD, contador, mensaje, cine, menú |
 | [jugador](jugador.md) | `Jugador` y sus componentes | jugador, caballero, componente, fijador, carrera, funda, curarse |
 | [nucleo](nucleo.md) | Autoloads y utilidades comunes: `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada`, `EstadoJuego`, `Capas`, `Medidas`, `Efectos` | autoload, capas, medidas, radio, efectos, recursos, estado de la partida |
-| [personajes](personajes.md) | `Personaje`, enemigos, NPC y `Animador` | personaje, enemigo, esqueleto, arquero, mago, aldeano, deambulante, animador |
+| [personajes](personajes.md) | `Personaje`, enemigos, NPC y `Animador` | personaje, enemigo, esqueleto, arquero, mago, aldeano, deambulante, figurante, rume, animador |
 | [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt |

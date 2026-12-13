@@ -12,7 +12,7 @@ Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la derecha e
 | **aldea** | Cuatro casas, un pozo (interior negro) y cinco aldeanos. Zona poblada; suelo de tierra. |
 | **arena** | Dos pilares con un esqueleto mago encima (con escalón) y cinco esqueletos sin escudo abajo. |
 | **cripta** | Anexo de sigilo al oeste de las ruinas (entrada por el pasillo inicio → ruinas): columnas, un esqueleto quieto de espaldas y un vigía. |
-| **trono** | Sala del trono anexa a inicio (pasillo en su muro derecho): columnas, estrado, dos tronos; pasean la realeza, el capitán y la corte (el «probador» de personajes). Zona poblada. |
+| **trono** | Sala del trono anexa a inicio (pasillo en su muro derecho): columnas, estrado, dos tronos; pasean la realeza, el capitán, la corte y el anciano Rume, con la mujer y el artesano Rumes quietos entre las columnas (el «probador» de personajes). Zona poblada. |
 
 - **Los enemigos solo actúan en su zona:** los pasillos no son de ninguna, así que nadie sigue al caballero por ellos.
 - **Zona poblada** (aldea, trono): las armas se guardan solas y se ve el oro.

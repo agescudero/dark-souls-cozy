@@ -20,10 +20,10 @@
 
 ### `arte/personajes/caballero/` (el muñeco base que comparten casi todos)
 - `caballero_v3.py`: el caballero (modelo, penacho `penacho()`, capa con esqueleto).
-- `animaciones_v3.py` (1558 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
+- `animaciones_v3.py` (1585 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
   (el orden importa: ver lecciones), muelles por personaje (`MUELLES`), medidas (`medidas()`), modos `render` y
   `personaje <nombre>`.
-- `comprobar_choques.py` (659 l.): holguras fotograma a fotograma (control de calidad obligatorio).
+- `comprobar_choques.py` (743 l.): holguras fotograma a fotograma (control de calidad obligatorio).
 - `fundas.py`: copias de las armas a la espalda («cruz baja»).
 - `hechicero_v2.py`: túnica de mago del protagonista (la que usa el juego). `hechicero_v1.py`: el mago enemigo o «mago negro»
   (`docs/mago_enemigo.md`): exportado en `arte/exportados/mago_enemigo/`, fuera del juego y sustituido por `mago_negro`.
@@ -37,6 +37,9 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `mago_negro/mago_negro_v1.py` (modelo del mago negro v2, minijefe; `docs/mago_negro.md`) y
   `mago_negro/clips_mago_negro.py` (sus 16 clips propios, `anims()`; `tras_claves()` fija el sombrero de la derrota en el
   mundo y `tras_hornear()` saca `sombrero_caido_v1.glb`). Aún sin escena ni IA.
+- `rume/rume_v1.py` (molde de la raza Rume: tabla `VARIANTES`, `construir()`, `medidas()`, `MUELLES`; `docs/rumes.md`) y
+  `rume/clips_rume.py` (sus clips propios, `anims()`; `tras_claves()` apoya las botas y lleva el cayado por su contera).
+  Cuerpo con otras medidas que el del caballero.
 - Su ficha de diseño está en `docs/<nombre>.md` (ver [documentacion](documentacion.md)).
 
 ### Escenario (`arte/escenario/`)
@@ -52,7 +55,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ## En el juego: `juego/arte/`
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
-  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `memorial`, `armas_rotas`, `estatua_diosa`.
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
@@ -87,7 +90,8 @@ blender --background --python arte/personajes/caballero/animaciones_v3.py -- ren
 AZIMUT=190 blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago correr   # desde otro lado
 blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje <nombre>      # .glb de otro personaje
 #   <nombre>: esqueleto, arquero, esqueleto_sin_escudo, esqueleto_mago (+ conjurar), mago_enemigo, aldeano_sombrero,
-#   aldeano_bufanda, rey, rey_oscuro, reina, reina_oscura, capitan, sacerdote, curandero, hechicero_oscuro, mago_negro
+#   aldeano_bufanda, rey, rey_oscuro, reina, reina_oscura, capitan, sacerdote, curandero, hechicero_oscuro, mago_negro,
+#   rume_anciano, rume_mujer, rume_artesano
 blender --background --python arte/personajes/caballero/comprobar_choques.py -- defender rodar            # holguras del caballero
 blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje <nombre> <clips>  # holguras de otro
 blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)

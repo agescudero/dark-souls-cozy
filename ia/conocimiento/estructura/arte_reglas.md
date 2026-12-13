@@ -53,4 +53,8 @@
   conservan con `export_optimize_animation_keep_anim_object`. (2) Si un hijo compensa la escala del padre, el padre no
   debe cambiar más de ×1,5 por fotograma, o el hijo se hincha entre claves. (3) Al saltar de clip con esas escalas,
   `reset_physics_interpolation()`; en scripts de captura, `physics_interpolation = false`.
+- **Cuerpos con otras proporciones (Rumes).** Los clips del caballero no valen tal cual: clips propios
+  (`clips_<carpeta>.py`) y las colisiones de los muelles leen `medidas()` (`pierna`, `pie`, `tronco_perfil`). El
+  `Animador` estira la marcha según los metros por ciclo: si el paso no mide 1 m, hay que dárselo (`zancadas`) o los
+  pies patinan. Un bastón que se apoya se anima por la contera, no por la mano.
 - Los renders de Blender no llevan la veta ni la trama que pone `importar_personaje.gd`: los materiales se valoran en Godot.

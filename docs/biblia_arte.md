@@ -65,6 +65,8 @@ referencia del acabado (no de sus diseños). Todo se genera por código; nada se
 
 - Cabeza ≈ 50 % de la altura del personaje; extremidades cortas. **Excepción:** las esculturas (la estatua de la diosa,
   `docs/estatua_diosa.md`) son esbeltas, con la cabeza a 1/5: obra de una civilización antigua, no un personaje.
+  **Segunda excepción:** los Rumes (`docs/rumes.md`), la raza que las talló: más altos y anchos que los demás, con la cabeza
+  al 35-40 %.
 - **Caras siempre tapadas:** yelmos, máscaras, capuchas, calaveras. Ahorra animación facial y encaja con la estética.
   Cuando un personaje tenga que enseñar el rostro, se usa el **rostro estándar** (ver «Rostros», abajo).
 - **Pelo en tiras:** finas, paralelas y pegadas, cada una con su muelle; nunca una lámina entera.
@@ -121,6 +123,9 @@ salvo donde se indica. Las sombras de la cara: la misma especie ×0,7 (sanos), �
 | curandero | haya | `#D9AE8A` | `#A97A58` |
 | aldeanos | nogal | `#8A5E3E` | `#4E3220` |
 | mago negro | ébano (espaciado 2,6 cm, contraste 0,85) | `#2B2829` | `#080708` |
+| Rume anciano | olivo viejo (espaciado 3,5 cm, contraste 0,75) | `#B59A63` | `#5F4A2A` |
+| Rume mujer | olivo (espaciado 3,5 cm, contraste 0,5) | `#CDB582` | `#8A6C3F` |
+| Rume artesano | tejo (espaciado 3,5 cm, contraste 0,5) | `#B9784A` | `#6E3B22` |
 | esqueletos (`hueso`) | boj (espaciado 2,2 cm, contraste 0,32) | `#E2CD98` | `#BFA56E` |
 | esqueletos (`hueso_oscuro`) | boj sombreado | `#A88E5E` | `#7A6440` |
 
@@ -208,6 +213,18 @@ La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemig
 
 **Telas bastas:** la trama normal (6 mm) no se ve a la distancia del juego y la ropa parecía goma eva. Las de
 `Maderas.TELAS_BASTAS` llevan hilos más gordos y más relieve.
+
+## Paleta de los Rumes (`docs/rumes.md`)
+
+| Nombre | Color | Uso |
+|---|---|---|
+| rume_musgo / rume_musgo_osc | `#4C5A34` / `#3D4B2D` | túnica / sobretúnica (trama a 8 mm; el oscuro, aclarado: `#2F3A24` salía negro en el juego) |
+| rume_crema / rume_liquen | `#CFC3A0` / `#7C8A63` | estola, vestido, camisa / capelina, faja, túnica del artesano (trama a 8 mm) |
+| rume_hilo_cobre / rume_hilo_crema | `#B0703C` / `#E6DCBC` | ribetes y raíces / la llama (no brilla) |
+| rume_cobre / rume_cuero | `#A8622F` (metal) / `#4A3424` | diadema, anillos, hebillas / botas, delantal, cinturones |
+| rume_pelo_viejo / rume_pelo | `#C9CDB8` / `#5B3F2A` | pelo y barba |
+| rume_raiz / rume_seta | `#54402C` / `#E9D9B4` | cayado, cesta / pie y sombrero |
+| rume_seta_luz | `#5FE0B8` (brilla 2) | láminas y motas de las setas |
 
 ## Paleta de la estatua de la diosa (`docs/estatua_diosa.md`)
 

@@ -21,7 +21,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [memorial](memorial.md) | La «hoguera»: ritual sobre un caído, túmulo, descanso y reinicio de enemigos | memorial, hoguera, túmulo, respetos, descansar, punto de reaparición |
 | [movimiento](movimiento.md) | Andar, correr, salto variable, voltereta | andar, correr, esprintar, saltar, coyote, voltereta, rodar, esquivar |
 | [niveles_demo](niveles_demo.md) | Las zonas de la demo, pasillos, cripta y sala del trono | zona, pasillo, inicio, ruinas, aldea, arena, cripta, trono, foso, pilares, estatua, diosa |
-| [npc](npc.md) | Aldeanos, personajes que pasean (realeza, corte, capitán) y el aliado | aldeano, reverencia, susto, huir, rey, reina, capitán, corte, aliado, pasear |
+| [npc](npc.md) | Aldeanos, personajes que pasean (realeza, corte, capitán), los Rumes y el aliado | aldeano, reverencia, susto, huir, rey, reina, capitán, corte, aliado, pasear, rume, raza, anciano, artesano, gesto |
 | [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger |
 | [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote |
 | [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |

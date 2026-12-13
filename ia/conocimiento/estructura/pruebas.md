@@ -38,6 +38,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_percepcion` | `Percepcion` y `ConductaVistazos` |
 | `prueba_proyecto` | Todos los scripts compilan con tipos obligatorios |
 | `prueba_pulsacion_esquivar` | `PulsacionEsquivar` |
+| `prueba_rumes` | Clips y duraciones de cada variante, gestos que enlazan con `reposo`, alturas |
 | `prueba_textos` | `datos/textos.csv`: claves, traducciones y marcas de botón |
 
 ## Guiones (`guiones/`)
@@ -69,7 +70,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `recorrido` | Vasijas, voltereta, foso, pilares, defensa |
 | `reinicio` | «Reiniciar» y la tecla R |
 | `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |
-| `trono` | Sala del trono y los que pasean |
+| `trono` | Sala del trono y los que pasean; los Rumes (gestos del anciano, figurantes) |
 | `zonas` | Zonas y pasillos; nadie sigue por un pasillo |
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |

@@ -62,8 +62,14 @@ primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 - **Pruebas:** guion `aldea`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `deambulante.gd` — `Deambulante` (extends `Personaje`)
-Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`); no recibe golpes ni se puede fijar.
-Lo usan la realeza, la corte y el capitán en la sala del trono. **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
+Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`) y, si tiene `gestos`, hace alguno al pararse (`GESTO`); no recibe golpes ni se puede
+fijar. Lo usan la realeza, la corte, el capitán y el anciano Rume en la sala del trono.
+- **Entrada:** `hacer_gesto(clip)`, `_parar()`, `_echar_a_andar()`.
+- **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### `figurante.gd` — `Figurante` (extends `StaticBody3D`)
+Personaje quieto que respira (`reposo` en bucle, con desfase al azar), para modelos sin clips de marcha: la mujer y el
+artesano Rumes. **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `aliado.gd` — `Aliado` (extends `Personaje`; escena `aliado.tscn`)
 El caballero aliado del tutorial (capa y penacho azul noche por override). Actor sin IA que mueve `SecuenciaRuinas`.
@@ -72,7 +78,7 @@ El caballero aliado del tutorial (capa y penacho azul noche por override). Actor
 
 ### `animador.gd` — `Animador` (RefCounted)
 Monta y conduce el `AnimationTree` de cualquier personaje del muñeco: locomoción con mezcla continua (y lateral con
-fijado), marcha libre, capa de guardia, capa de brazos y clips de acción. Lee la fase de la marcha para los pasos.
+fijado; `zancadas`, metros por ciclo), marcha libre, capa de guardia, capa de brazos y clips de acción. Lee la fase de la marcha para los pasos.
 - **Entrada:** `poner(clip, desde, fundido)`, `buscar()`, `soltar()`, `fotograma()`, `poner_brazos()`,
   `soltar_brazos()`, `cambiar_velocidades()`, `actualizar()`, `fase_marcha()`, `de_lado()`, `apoyos_cruzados()`.
 - **Señales:** `pisada(fuerte)`.
