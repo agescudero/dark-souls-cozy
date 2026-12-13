@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/personajes/deambulante.gd" id="1_scr"]
+[ext_resource type="PackedScene" path="res://arte/rume/rume_anciano_v1_animado.glb" id="2_mod"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+height = 1.3
+radius = 0.3
+
+[node name="RumeAnciano" type="CharacterBody3D"]
+collision_layer = 32
+collision_mask = 35
+script = ExtResource("1_scr")
+radio_paseo = 1.5
+vel_caminar = 0.5
+vel_correr = 1.6
+prob_correr = 0.1
+gestos = Array[StringName]([&"saludar", &"hablar", &"magia"])
+zancadas = Vector2(0.5, 1.07)
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("forma")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="modelo" parent="Modelo" instance=ExtResource("2_mod")]

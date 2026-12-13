@@ -457,9 +457,93 @@ def medir_negro(nombre, n):
         f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
 
 
+def medir_rume(nombre, n):
+    """Los Rumes (tarea diseno-rumes): mallas ya deformadas. Su ropa son placas abiertas (sin reverso), así que el tronco no
+    se mide contra la malla sino contra la superficie de la que salen (Ropa.punto) y, bajo la cintura, contra el faldón
+    deformado. Como sus ropas van pegadas a esa superficie, se descuenta ROPA (lo que sobresale la capa de fuera)."""
+    import math
+
+    import rume_v1 as RU
+    O = [o for o in A.P[A.RAIZ].children_recursive if o.type == "MESH"]
+    variante = RU._clave(A.PERSONAJE)
+    v = RU.VARIANTES[variante]
+    ropa, capa = RU.Ropa(v, None), {"tunica_larga": 0.012, "vestido": 0.012, "tunica_corta": 0.016}[v["ropa"]]
+
+    def de(*pref):
+        return [o for o in O if o.name.startswith(pref)]
+    manos_r, vara = de("palma_", "dedo_", "pulgar_"), de("cayado_")
+    punos, cara = de("puno_"), de("cara", "nariz", "oreja", "ceja", "bigote")
+    cara = [o for o in cara if not o.name.startswith("oreja_hueco")]
+    barba = [o for o in de("barba_", "trenza_") if "seta" not in o.name]
+    falda = bpy.data.objects["tunica_faldon"]
+    bajos, botas = de("tunica_faldon", "tunica_bajo", "sobre_falda", "sobre_bajo", "estola_"), de("bota", "pantalon")
+    orejas = [o for o in de("oreja") if not o.name.startswith("oreja_hueco")]
+    hombros = de("hombrera_", "hombro_seta")
+    peor = {}
+
+    def anota(k, r, f):
+        if r[0] < peor.get(k, (1e9,))[0]:
+            peor[k] = (r[0], f, r[1])
+
+    def contra_ropa(objs):
+        """Lo que le falta a un punto para entrar en la ropa (horizontal, desde el eje del torso)."""
+        Mi = A.P[A.T].matrix_world.inverted()
+        vs = [Mi @ p for p in vertices_mundo([falda])]
+        m, R = falda["puntos"], falda["aros"]
+        r_malo = (1e9, "-")
+        for o in objs:
+            for p in vertices_mundo([o]):
+                q = Mi @ p
+                if q.z > v["tronco"][-1][0] - 0.02:
+                    continue
+                phi, r = math.atan2(q.x, -(q.y - 0.005)), math.hypot(q.x, q.y - 0.005)
+                if q.z >= ropa.za:
+                    rx, ry = ropa.radios(q.z)
+                    s = 1 / math.hypot(math.sin(phi) / rx, math.cos(phi) / ry)
+                else:
+                    c = round(phi % (2 * math.pi) / (2 * math.pi) * m) % m
+                    col = [vs[(k * m + c) * 2] for k in range(R)]
+                    s = None
+                    for a, b in zip(col, col[1:]):
+                        if min(a.z, b.z) <= q.z <= max(a.z, b.z) and a.z != b.z:
+                            t = (a.z - q.z) / (a.z - b.z)
+                            s = math.hypot(a.x, a.y - 0.005) * (1 - t) + math.hypot(b.x, b.y - 0.005) * t
+                    if s is None:
+                        continue
+                if r - s - capa < r_malo[0]:
+                    r_malo = (r - s - capa, o.name)
+        return r_malo
+    for f in range(1, n + 1):
+        A.sc.frame_set(f)
+        bpy.context.view_layer.update()
+        arb_cara, arb_barba = arbol_deformado(cara), arbol_deformado(barba)
+        anota("manos–cara", peor_contra(manos_r, arb_cara), f)
+        anota("puños–cara", peor_contra(punos, arb_cara), f)
+        if barba:
+            anota("manos–barba/trenzas", peor_contra(manos_r, arb_barba), f)
+            anota("puños–barba/trenzas", peor_contra(punos, arb_barba), f)
+            anota("barba/trenzas–ropa", contra_ropa(barba), f)
+        anota("manos–ropa", contra_ropa(manos_r), f)
+        anota("orejas–hombros", peor_contra(orejas, arbol_deformado(hombros + de("manga_"))), f)
+        if vara:
+            anota("cayado–cara", peor_contra(vara, arb_cara), f)
+            anota("cayado–barba", peor_contra(vara, arb_barba), f)
+            anota("cayado–ropa", contra_ropa(vara), f)
+            anota("cayado–suelo", (min(p.z for p in vertices_mundo(vara)), "contera"), f)
+        anota("bajo–suelo", min((min(p.z for p in vertices_mundo([o])), o.name) for o in bajos), f)
+        anota("botas–suelo", (min(p.z for p in vertices_mundo(botas)), ""), f)
+        anota("tela–piernas", holgura_falda(falda, [(p, o.name) for o in botas for p in vertices_mundo([o])]), f)
+    print(f"{nombre}: [rume] " + "; ".join(
+        f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
+
+
 ARGS = A.ARGS
 for nombre in ARGS:
     n = A.grabar(nombre)
+    if A.PERSONAJE in A.RUMES:
+        medir_rume(nombre, n)
+        A.archivar(nombre, False)
+        continue
     if A.PERSONAJE == "mago_negro":
         medir_negro(nombre, n)
         A.archivar(nombre, False)

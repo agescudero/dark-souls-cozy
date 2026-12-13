@@ -43,6 +43,10 @@ var t_bajar_guardia := T_SUBIR_GUARDIA
 var marcha: float:
 	get: return _marcha
 
+## Metros que avanza un ciclo (dos pasos) del clip caminar y del clip correr: con otros, los pies patinan. Los del muñeco
+## de siempre; los Rumes dan pasos más cortos.
+var zancadas := Vector2(1.0, 2.0)
+
 var _arbol: AnimationTree
 var _nodo_accion: AnimationNodeTransition
 var _vel_caminar: float
@@ -295,7 +299,7 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 	_marcha = lerpf(_marcha, marcha_obj, 1.0 - exp(-8.0 * delta))
 	# Zancada (m por ciclo de dos pasos): ciclos/s = velocidad / zancada.
 	# Esprintando la zancada se alarga hasta 2,4 m: el ritmo sube, pero menos que la velocidad.
-	var zancada := lerpf(1.0, 2.0, minf(_marcha, 1.0)) + 0.4 * maxf(_marcha - 1.0, 0.0)
+	var zancada := lerpf(zancadas.x, zancadas.y, minf(_marcha, 1.0)) + 0.4 * maxf(_marcha - 1.0, 0.0)
 	if _con_lateral:
 		_dir = _dir.lerp(direccion.normalized() if direccion.length() > 0.1 else Vector2(0, 1),
 				1.0 - exp(-10.0 * delta))

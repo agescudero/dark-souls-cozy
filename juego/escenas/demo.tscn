@@ -23,6 +23,9 @@
 [ext_resource type="PackedScene" path="res://escenas/sacerdote.tscn" id="21_sac"]
 [ext_resource type="PackedScene" path="res://escenas/curandero.tscn" id="22_cur"]
 [ext_resource type="PackedScene" path="res://escenas/hechicero_oscuro.tscn" id="23_osc"]
+[ext_resource type="PackedScene" path="res://escenas/rume_anciano.tscn" id="25_ran"]
+[ext_resource type="PackedScene" path="res://escenas/rume_mujer.tscn" id="26_rmu"]
+[ext_resource type="PackedScene" path="res://escenas/rume_artesano.tscn" id="27_rar"]
 
 [sub_resource type="ShaderMaterial" id="mat_vineta"]
 shader = ExtResource("13_vin")
@@ -318,6 +321,17 @@ radio_paseo = 1.5
 [node name="HechiceroOscuro" parent="Corte" instance=ExtResource("23_osc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 15)
 radio_paseo = 1.0
+
+[node name="Rumes" type="Node3D" parent="."]
+
+[node name="Anciano" parent="Rumes" instance=ExtResource("25_ran")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 0, 13.9)
+
+[node name="Mujer" parent="Rumes" instance=ExtResource("26_rmu")]
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, 6.6, 0, 10.8)
+
+[node name="Artesano" parent="Rumes" instance=ExtResource("27_rar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0, 10.8)
 
 [node name="Tronos" type="Node3D" parent="."]
 

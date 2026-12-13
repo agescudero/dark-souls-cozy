@@ -15,7 +15,7 @@ Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `N
 `Jugador`, `Esqueleto`, `Esqueleto2`, `Esqueleto3`, `Arquero`, `Cripta/Quieto`, `Cripta/Vigia`, `Aldeanos/…`,
 `Arena/SinEscudo1…5`, `Arena/MagoIzq`, `Arena/MagoDer`, `Camara` (`camara_iso.gd`), `Interfaz` (`interfaz.gd`),
 `Vineta/Sombra` (`vineta.gdshader`), `Realeza/Rey|Reina|ReyOscuro|ReinaOscura`, `Guardia/Capitan`,
-`Corte/Sacerdote|Curandero|HechiceroOscuro`, `Tronos/TronoRey|TronoReina`, `EstatuaDiosa`.
+`Corte/Sacerdote|Curandero|HechiceroOscuro`, `Rumes/Anciano|Mujer|Artesano`, `Tronos/TronoRey|TronoReina`, `EstatuaDiosa`.
 - Los marcadores de `Reaparicion` son los puntos de salida que usan el piloto y los guiones.
 - **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
@@ -38,6 +38,8 @@ Botones con metadato `escena` (tutorial o demo).
 | `rey.tscn`, `reina.tscn`, `rey_oscuro.tscn`, `reina_oscura.tscn` | `deambulante.gd` | `realeza/` |
 | `capitan.tscn` | `deambulante.gd` | `capitan/` |
 | `sacerdote.tscn`, `curandero.tscn`, `hechicero_oscuro.tscn` | `deambulante.gd` (el hechicero, con `LuzLlama`) | `sacerdote/`, `curandero/`, `hechicero_oscuro/` |
+| `rume_anciano.tscn` | `deambulante.gd` (con `gestos`) | `rume/` |
+| `rume_mujer.tscn`, `rume_artesano.tscn` | `figurante.gd` | `rume/` |
 | `aliado.tscn` | `aliado.gd` | `caballero/` |
 
 ## Objetos

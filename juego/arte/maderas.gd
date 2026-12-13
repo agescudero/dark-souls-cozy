@@ -25,6 +25,9 @@ const ESPECIES := {
 	&"boj": {"claro": Color("e2cd98"), "veta": Color("bfa56e"), "espaciado": 0.022, "contraste": 0.32},
 	&"boj_oscuro": {"claro": Color("a88e5e"), "veta": Color("7a6440"), "espaciado": 0.022, "contraste": 0.32},
 	&"ebano": {"claro": Color("2b2829"), "veta": Color("080708"), "espaciado": 0.026, "contraste": 0.85},
+	&"olivo_viejo": {"claro": Color("b59a63"), "veta": Color("5f4a2a"), "espaciado": 0.035, "contraste": 0.75},
+	&"olivo": {"claro": Color("cdb582"), "veta": Color("8a6c3f"), "espaciado": 0.035, "contraste": 0.5},
+	&"tejo": {"claro": Color("b9784a"), "veta": Color("6e3b22"), "espaciado": 0.035, "contraste": 0.5},
 }
 
 ## Archivo .glb → material → [especie, oscurecer].
@@ -42,6 +45,9 @@ const PERSONAJES := {
 	"esqueleto_sin_escudo_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
 	"esqueleto_mago_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
 	"mago_negro_v1_animado": {"negro_ebano": [&"ebano", 1.0]},
+	"rume_anciano_v1_animado": {"piel_rume": [&"olivo_viejo", 1.0], "rostro_sombra": [&"olivo_viejo", 0.7]},
+	"rume_mujer_v1_animado": {"piel_rume": [&"olivo", 1.0], "rostro_sombra": [&"olivo", 0.7]},
+	"rume_artesano_v1_animado": {"piel_rume": [&"tejo", 1.0], "rostro_sombra": [&"tejo", 0.7]},
 }
 
 ## Materiales de tela: llevan la trama de tejido (tejido.png) como capa de detalle en vez del poro. Fuera, a
@@ -52,12 +58,15 @@ const TELAS: Array[String] = [
 	"capitan_ocre", "capitan_granate", "mago_granate", "mago_granate_forro", "mago_negro", "mago_ribete",
 	"sacerdote_rojo", "sacerdote_rojo_osc", "sacerdote_granate", "sacerdote_vino", "curandero_pardo",
 	"curandero_gris", "curandero_tunica", "curandero_tunica_osc", "oscuro_noche", "oscuro_banda",
-	"negro_carbon", "negro_carbon_osc", "negro_granate",
+	"negro_carbon", "negro_carbon_osc", "negro_granate", "rume_musgo", "rume_musgo_osc", "rume_crema", "rume_liquen",
 ]
 
 ## Telas bastas (arpillera, lana gorda; tarea diseno-mago-negro): material → m entre hilos. La trama normal (6 mm) no se
 ## ve a la distancia del juego; estas sí, y con más relieve. Tienen que estar también en TELAS.
-const TELAS_BASTAS := {"negro_carbon": 0.011, "negro_carbon_osc": 0.011, "negro_granate": 0.014}
+const TELAS_BASTAS := {
+	"negro_carbon": 0.011, "negro_carbon_osc": 0.011, "negro_granate": 0.014,
+	"rume_musgo": 0.008, "rume_musgo_osc": 0.008, "rume_crema": 0.008, "rume_liquen": 0.008,  # lana fina
+}
 
 
 ## Madera de un material de un .glb (ruta o nombre de archivo), o {} si no lleva. Devuelve especie, colores claro y
