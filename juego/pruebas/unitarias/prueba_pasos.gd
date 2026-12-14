@@ -36,6 +36,7 @@ func prueba_suelos_demo() -> void:
 	comprobar(Nivel.suelo_en(Vector3(0, 0, -22)) == &"tierra", "aldea: tierra")
 	comprobar(Nivel.suelo_en(Vector3(0, 0, 0)) == &"piedra", "ruinas: piedra")
 	comprobar(Nivel.suelo_en(Vector3(8.6, 0, 5)) == &"piedra", "sala del trono: piedra")
+	comprobar(Nivel.suelo_en(Vector3(-12, 0, 16)) == &"madera", "poblado Rume: madera")
 	comprobar(Nivel.suelo_en(Vector3(0, 0, 13)) == &"piedra", "inicio: piedra")
 	comprobar(Nivel.suelo_en(Vector3(0, 0, -38)) == &"piedra", "arena: piedra")
 	comprobar(Nivel.suelo_en(Vector3(0, 0, 8)) == &"piedra", "pasillo: piedra")

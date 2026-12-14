@@ -45,6 +45,8 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ### Escenario (`arte/escenario/`)
 - `estatua_diosa/estatua_diosa_v1.py` (estatua de la diosa, `docs/estatua_diosa.md`: `construir()`, `medir()` con sus
   propios cruces, `fundir()` con la oclusión en el color de los vértices).
+- `poblado_rume/poblado_rume_v1.py` (piezas del poblado Rume: `PIEZAS`, una función por pieza, `raiz()`, `fundir()`; paredes,
+  túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
@@ -55,7 +57,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ## En el juego: `juego/arte/`
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
-  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`.
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
@@ -72,6 +74,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `hierba.gdshader` | Matas y flores que se mecen |
   | `copa.gdshader` | Troncos y copas del bosque del tutorial (MultiMesh) |
   | `esparcido.gdshader` | Piedrecitas, hojas y matas esparcidas |
+  | `raiz.gdshader` | Madera viva del poblado Rume: raíces y tablas (veta por UV), suelo con anillos de tocón y roca; venas de savia que laten (`a_la_vena()`, `brillo_savia()`) |
   | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo |
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
@@ -99,7 +102,7 @@ blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemi
 blender --background --python arte/personajes/caballero/fundas.py                # vistas con las armas a la espalda
 blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v1.py -- bufanda,
                                                                                       # realeza_v1.py rey reina, capitan_v1.py…)
-blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py)
+blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
 blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?
 ```
 Tras regenerar un `.glb`: copiarlo a `juego/arte/<personaje>/` y lanzar Godot con `--import`

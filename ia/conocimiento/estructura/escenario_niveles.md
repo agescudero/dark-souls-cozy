@@ -10,14 +10,26 @@ grupo `nivel` → `zona_poblada_en(p)`. Lo cumplen `Nivel` y `NivelTutorial`.
 
 ## Demo
 
-### `nivel.gd` — `Nivel` (Node3D, @tool; 486 l.; en `escenas/demo.tscn`)
+### `nivel.gd` — `Nivel` (Node3D, @tool; 498 l.; en `escenas/demo.tscn`)
 Escenario de la demo construido desde listas de datos (se ve en el editor). La cabecera del archivo describe las zonas
-con sus coordenadas: INICIO, RUINAS (foso y pilares), ALDEA, ARENA, CRIPTA (anexo de sigilo) y TRONO (anexo de
-inicio). Los pasillos no son de ninguna zona: nadie sigue al caballero por ellos.
+con sus coordenadas: INICIO, RUINAS (foso y pilares), ALDEA, ARENA, CRIPTA (anexo de sigilo), TRONO y
+POBLADO_RUME (anexos de inicio; del poblado, solo los suelos). Los pasillos no son de ninguna zona: nadie sigue al caballero por ellos.
 - **Entrada:** `zona_en(p)`, `es_poblada(zona)`, `suelo_en(p)`, `zona_poblada_en(p)`; constante `ZONAS`;
   «# --- Memorial» (`_caido_de_inicio()`, `_al_reaparecer()`); construcción: `_bloque()`, `_casa()`, `_pozo()`,
   `_sala_trono()`.
 - **Pruebas:** guiones `zonas`, `recorrido`, `foso`, `trono`, `aldea`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+
+### `poblado_rume.gd` — `PobladoRume` (Node3D; en `escenas/demo.tscn`)
+Anexo subterráneo de la zona de inicio: todo menos los suelos (que son `Nivel.BLOQUES`). La planta son cajas de choque
+(`CAJAS`, `ARBOL`, `CURVA`, `MIRADOR`…), todas hasta 2,6 m; lo que se ve son los `.glb` de
+`arte/poblado_rume/` (`PIEZAS`), sin choque. La pasarela tiene la misma planta en `poblado_rume_v1.py`.
+- **Entrada:** `_pasarela()`, `_pieza()`, `_material()`, `_viva()` (savia), `_suelo()`, `_luz()`, `_copos()`; `LUCES` y los colores en sus `@export`. **Pruebas:** guion `poblado_rume`.
+- **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+
+### `penumbra_rume.gd` — `PenumbraRume` (Node; en `escenas/demo.tscn`)
+Apaga el sol, el relleno y el ambiente de la demo según dónde esté el caballero en el túnel del poblado Rume.
+- **Entrada:** `cantidad(p)` (pura), `aplicada`; valores de dentro en sus `@export`.
+- **Pruebas:** unitaria `prueba_penumbra_rume`, guion `poblado_rume`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `decorado.gd` — `Decorado` (Node3D, @tool)
 Agua alrededor de las ruinas, islotes con árboles, hierba que se mece, flores y piedras; semilla fija. No puede nombrar

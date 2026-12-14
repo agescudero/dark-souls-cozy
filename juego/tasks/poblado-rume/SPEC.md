@@ -1,7 +1,7 @@
 # Poblado Rume: anexo subterráneo de la demo
 
 - **Tarea:** `poblado-rume`
-- **Estado:** aprobada <!-- borrador | aprobada | en curso | implementada -->
+- **Estado:** implementada <!-- borrador | aprobada | en curso | implementada -->
 - **Creada:** 2026-12-13 · **Última revisión:** 2026-12-13
 - **Depende de:** `diseno-rumes` implementada y en `main` (sus modelos y escenas viven aquí).
 
@@ -148,17 +148,17 @@ con el borde norte en z = 12,6 no tapa la cripta. Si la pared sube, hay que alej
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — Se va andando del inicio a la plaza y se vuelve, sin engancharse · *Cómo se comprueba:* guion `poblado_rume`
-- [ ] **CA2** — Se sube a la pasarela por la rampa y se llega al mirador sin saltar · *Cómo se comprueba:* guion `poblado_rume`
-- [ ] **CA3** — Solo se sale del poblado por el túnel, también si se salta en los bordes o desde la pasarela · *Cómo se comprueba:* guion `poblado_rume`
-- [ ] **CA4** — `cantidad(p)` vale 0 en el inicio y el resto de la demo, 1 en la plaza, y crece sin saltos por el túnel · *Cómo se comprueba:* `prueba_penumbra_rume.gd`
-- [ ] **CA5** — Al salir, reaparecer fuera o recargar, la luz es exactamente la de antes · *Cómo se comprueba:* guion `poblado_rume`
-- [ ] **CA6** — Zona poblada: las armas se guardan al entrar · *Cómo se comprueba:* `prueba_escenario` y guion `poblado_rume`
-- [ ] **CA7** — Los tres Rumes están en el poblado y el anciano no sale de él · *Cómo se comprueba:* guion `poblado_rume`
-- [ ] **CA8** — Desde la cripta, las paredes del poblado no tapan nada · *Cómo se comprueba:* captura en el marcador `Cripta`
-- [ ] **CA9** — Se siente subterráneo, recuerda a Guadosalam y los Rumes se distinguen en la penumbra · *Cómo se comprueba:* capturas; lo valida Álvaro jugando
-- [ ] **CA10** — ≥ 60 fps a 1080p en la plaza · *Cómo se comprueba:* medida con ventana, como `tutorial_rendimiento`
-- [ ] **CA11** — `pruebas.bat` en verde · *Cómo se comprueba:* `juego/pruebas/resultado.txt`
+- [x] **CA1** — Se va andando del inicio a la plaza y se vuelve, sin engancharse · *Cómo se comprueba:* guion `poblado_rume` · **guion `poblado_rume` en verde**
+- [x] **CA2** — Se sube a la pasarela por la rampa y se llega al mirador sin saltar · *Cómo se comprueba:* guion `poblado_rume` · **guion `poblado_rume` en verde**
+- [x] **CA3** — Solo se sale del poblado por el túnel, también si se salta en los bordes o desde la pasarela · *Cómo se comprueba:* guion `poblado_rume` · **guion `poblado_rume`: 17 bordes**
+- [x] **CA4** — `cantidad(p)` vale 0 en el inicio y el resto de la demo, 1 en la plaza, y crece sin saltos por el túnel · *Cómo se comprueba:* `prueba_penumbra_rume.gd` · **`prueba_penumbra_rume` en verde**
+- [x] **CA5** — Al salir, reaparecer fuera o recargar, la luz es exactamente la de antes · *Cómo se comprueba:* guion `poblado_rume` · **guion `poblado_rume`: al salir, al reaparecer fuera y en la luz guardada de la escena (no recarga la escena entera)**
+- [x] **CA6** — Zona poblada: las armas se guardan al entrar · *Cómo se comprueba:* `prueba_escenario` y guion `poblado_rume` · **`prueba_escenario` y guion en verde**
+- [x] **CA7** — Los tres Rumes están en el poblado y el anciano no sale de él · *Cómo se comprueba:* guion `poblado_rume` · **guion `poblado_rume` en verde**
+- [x] **CA8** — Desde la cripta, las paredes del poblado no tapan nada · *Cómo se comprueba:* captura en el marcador `Cripta` · **`arte/previews/poblado_rume/juego/cripta.png`**
+- [x] **CA9** — Se siente subterráneo, recuerda a Guadosalam y los Rumes se distinguen en la penumbra · *Cómo se comprueba:* capturas; lo valida Álvaro jugando · **aprobado por Álvaro: «Está perfecto»**
+- [x] **CA10** — ≥ 60 fps a 1080p en la plaza · *Cómo se comprueba:* medida con ventana, como `tutorial_rendimiento` · **190 fps de media (ventana de 1920 × 1061, sin vsync)**
+- [x] **CA11** — `pruebas.bat` en verde · *Cómo se comprueba:* `juego/pruebas/resultado.txt` · **batería completa, 0 fallos**
 
 ## Pruebas
 
@@ -181,3 +181,7 @@ con el borde norte en z = 12,6 no tapa la cripta. Si la pared sube, hay que alej
 
 - 2026-12-13 — creada durante el refinado de `diseno-rumes`.
 - 2026-12-13 — aprobada por Álvaro.
+- 2026-12-14 — implementada; planta y piezas aprobadas por Álvaro en sus paradas. Conjunto (CA9) aprobado por Álvaro. Valores de la penumbra y
+  desviaciones, en `PROGRESO.md`.
+- 2026-12-14 — añadido a petición de Álvaro tras aprobar el conjunto: venas de savia bioluminiscente con latido en la madera viva y copos
+  de luz flotando, sutiles.

@@ -9,9 +9,9 @@ código (`Nivel`, `NivelTutorial`); en la `.tscn` solo van los nodos que se colo
 ## Niveles
 
 ### `demo.tscn` — la demo con todo lo hecho
-Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `Nivel` (`nivel.gd`), `Destructibles`
+Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `Nivel` (`nivel.gd`), `PobladoRume` (`poblado_rume.gd`), `PenumbraRume` (`penumbra_rume.gd`), `Destructibles`
 (vasijas y cajas por zona: `Vasija1…`, `VasijaInicio1…`, `VasijaAldea1…`), `Reaparicion` (Marker3D: `Comienzo`,
-`EntradaRuinas`, `AntesDelFoso`, `TrasElFoso`, `Cima`, `Aldea`, `AntesDeLaArena`, `SalaDelTrono`, `Cripta`),
+`EntradaRuinas`, `AntesDelFoso`, `TrasElFoso`, `Cima`, `Aldea`, `AntesDeLaArena`, `SalaDelTrono`, `Cripta`, `PobladoRume`),
 `Jugador`, `Esqueleto`, `Esqueleto2`, `Esqueleto3`, `Arquero`, `Cripta/Quieto`, `Cripta/Vigia`, `Aldeanos/…`,
 `Arena/SinEscudo1…5`, `Arena/MagoIzq`, `Arena/MagoDer`, `Camara` (`camara_iso.gd`), `Interfaz` (`interfaz.gd`),
 `Vineta/Sombra` (`vineta.gdshader`), `Realeza/Rey|Reina|ReyOscuro|ReinaOscura`, `Guardia/Capitan`,

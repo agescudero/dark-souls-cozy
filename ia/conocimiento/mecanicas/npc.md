@@ -12,7 +12,7 @@
 - **Sala del trono** (el «probador» de personajes): pasean sin hacer nada más el rey y la reina, antes y después de la
   corrupción, el capitán de la guardia y la corte (alto sacerdote, curandero y hechicero oscuro, que flota y lleva una
   llama violeta que ilumina). No reciben golpes ni se pueden fijar; el caballero choca con ellos.
-- **Rumes** (raza subterránea; de momento en la sala del trono): el **anciano** pasea con su cayado y, al pararse, a veces
+- **Rumes** (raza subterránea; viven en el poblado Rume, tarea `poblado-rume`): el **anciano** pasea con su cayado y, al pararse, a veces
   saluda, habla o hace magia (solo el gesto, sin efectos); la **mujer** y el **artesano** respiran sin moverse del sitio.
 - **Aliado** (tutorial): el caballero azul de la cinemática de las ruinas; un actor sin IA cuyo cuerpo acaba siendo el
   memorial.
@@ -37,7 +37,7 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Guiones `aldea`, `trono`, `juguetes`. Unitaria `prueba_rumes`.
+- Guiones `aldea`, `trono`, `poblado_rume` (los Rumes), `juguetes`. Unitaria `prueba_rumes`.
 
 ## Relacionadas
 - [armas_guardadas](armas_guardadas.md) (zonas pobladas), [niveles_demo](niveles_demo.md), [acabado_visual](acabado_visual.md).

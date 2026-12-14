@@ -13,7 +13,7 @@ const GROSOR_MURO := 0.4
 ## Islotes de roca en el agua: [centro (x, z), tamaño (x, z), altura de la cima, árbol (0 no, 1 otoño, 2 seco)].
 ## Los árboles, solo en los que quedan detrás del escenario según la cámara (-X o -Z): delante taparían.
 const ISLOTES := [
-	[Vector2(-7.2, 14.0), Vector2(2.2, 2.6), -0.35, 1],
+	[Vector2(-17.5, 5.5), Vector2(2.2, 2.6), -0.35, 1],  # (movido al oeste: ahí está el túnel al poblado Rume)
 	[Vector2(-13.0, 11.6), Vector2(1.4, 1.6), -0.9, 0],  # (movido al oeste: ahí está la cripta)
 	[Vector2(13.8, 9.0), Vector2(1.6, 2.0), -1.1, 0],
 	[Vector2(-13.6, 3.0), Vector2(2.6, 2.2), -0.5, 1],  # (movido al oeste: ahí está la cripta)
@@ -35,6 +35,8 @@ const ARBOLES := [
 ## Huecos donde no crece nada: el foso de las ruinas, el pozo y el pedestal de la diosa en el inicio (rectángulos x, z, ancho, fondo).
 const SIN_HIERBA := [Rect2(-4, -3.7, 8, 1.8), Rect2(-0.75, -23.25, 1.5, 1.5),
 	Rect2(-3.5, 11.95, 1.2, 1.2)]
+## Zonas cubiertas: sin hierba, flores ni piedras sueltas.
+const SIN_VEGETACION: Array[StringName] = [&"trono", &"poblado_rume"]
 
 var _rng := RandomNumberGenerator.new()
 var _piedra: Material
@@ -171,8 +173,8 @@ func _vegetacion(zonas: Dictionary) -> void:
 	var flores_b: Array[Transform3D] = []
 	var flores_r: Array[Transform3D] = []
 	for z: StringName in zonas:
-		if z == &"trono":
-			continue  # sala cubierta y solada: sin hierba ni flores
+		if z in SIN_VEGETACION:
+			continue
 		var r: Rect2 = zonas[z]
 		var dentro := r.grow(-GROSOR_MURO - 0.05)
 		# a lo largo de los muros, por dentro

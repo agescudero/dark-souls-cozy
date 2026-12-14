@@ -7,10 +7,10 @@ es obra suya: por eso llevan bordada su llama. Tarea: `juego/tasks/diseno-rumes/
 - **Molde:** `arte/personajes/rume/rume_v1.py`. Un Rume nuevo es una entrada en `VARIANTES` (medidas, colores, peinado,
   barba, ropa) y, si hace falta, una función por pieza nueva. Hoy: `anciano`, `mujer` y `artesano`.
 - **Vistas:** `blender --background --python arte/personajes/rume/rume_v1.py [-- anciano | trio | comparativa]` →
-  `arte/previews/rume/`. En el juego: `arte/previews/rume/juego/` (guion `trono --capturas`).
+  `arte/previews/rume/`. En el juego: `arte/previews/rume/juego/` (guion `poblado_rume --capturas`).
 - **Animados:** `animaciones_v3.py -- personaje rume_<variante>` → `arte/exportados/rume_<variante>/`, copiados a
   `juego/arte/rume/` (con `import_script/path`).
-- **En el juego:** nodo `Rumes` de `demo.tscn`, en la sala del trono; provisional, hasta que exista su poblado.
+- **En el juego:** nodo `Rumes` de `demo.tscn`, en su poblado (zona `poblado_rume`; `PobladoRume`, tarea `poblado-rume`).
 
 ## Diseño
 

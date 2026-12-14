@@ -35,6 +35,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
 | `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
+| `prueba_penumbra_rume` | `PenumbraRume.cantidad()`: 0 en la demo, 1 en el poblado, sin saltos por el túnel |
 | `prueba_percepcion` | `Percepcion` y `ConductaVistazos` |
 | `prueba_proyecto` | Todos los scripts compilan con tipos obligatorios |
 | `prueba_pulsacion_esquivar` | `PulsacionEsquivar` |
@@ -66,11 +67,12 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
 | `pasos` | Pasos con los pies |
+| `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |
 | `recorrido` | Vasijas, voltereta, foso, pilares, defensa |
 | `reinicio` | «Reiniciar» y la tecla R |
 | `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |
-| `trono` | Sala del trono y los que pasean; los Rumes (gestos del anciano, figurantes) |
+| `trono` | Sala del trono y los que pasean |
 | `zonas` | Zonas y pasillos; nadie sigue por un pasillo |
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |
