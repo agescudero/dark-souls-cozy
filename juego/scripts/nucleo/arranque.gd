@@ -15,6 +15,7 @@ const ESCENA_DEMO := "res://escenas/demo.tscn"
 const ESCENA_TUTORIAL := "res://escenas/tutorial.tscn"
 const ESCENA_MENU := "res://escenas/menu_inicio.tscn"
 const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_"]  ## guiones que se juegan en el tutorial
+const ESCENA_MUESTRA := "res://escenas/muestra_drazgo.tscn"  ## la de los guiones «muestra_»
 
 var _guion := ""
 
@@ -35,10 +36,17 @@ func _ready() -> void:
 ## si no es la que toca, se cambia; el piloto llega entonces con la señal scene_changed.
 func _decidir_escena(escena: String, piloto: bool) -> void:
 	var actual := get_tree().current_scene
+	if actual and se_queda(actual.scene_file_path, escena):
+		return
 	if actual == null or actual.scene_file_path != escena:
 		get_tree().change_scene_to_file(escena)
 	elif piloto:
 		_poner_piloto()
+
+
+## La muestra del kit drazgo se prueba suelta (F6): sin opciones no se cambia por el menú.
+static func se_queda(actual: String, destino: String) -> bool:
+	return actual == ESCENA_MUESTRA and destino == ESCENA_MENU
 
 
 ## La escena con la que empieza el juego según las opciones (--demo, --tutorial, o el guion del piloto).
@@ -52,6 +60,8 @@ static func escena_inicial(args: PackedStringArray) -> String:
 		for a: String in args:
 			if a.begins_with("--guion="):
 				guion = a.trim_prefix("--guion=")
+		if guion.begins_with("muestra_"):
+			return ESCENA_MUESTRA
 		var del_tutorial := PREFIJOS_TUTORIAL.any(func(p: String) -> bool: return guion.begins_with(p))
 		return ESCENA_TUTORIAL if del_tutorial else ESCENA_DEMO
 	return ESCENA_MENU

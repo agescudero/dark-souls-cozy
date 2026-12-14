@@ -1,0 +1,46 @@
+# Los drazgos — lenguaje visual
+
+Mezcla de los elfos nocturnos y los orcos de Warcraft (Álvaro, tarea `kit-drazgo`). Lo que dice el mundo de ellos:
+`mundo/lordania.md` §2.5. Fuente de las piezas: `arte/escenario/drazgo/`.
+
+## Rasgos
+| Rasgo | Cómo se talla | De dónde viene |
+|---|---|---|
+| Sillares | Enormes, biselados y toscos: esquinas rotas y ninguno igual a otro | orco |
+| Columnas | Gruesas, fuste estriado en espiral y aros | élfico (la estría), orco (el grosor) |
+| Capitel | Cuernos de carnero | orco |
+| Arcos | Apuntados, de dovelas grandes, con nervios curvos que suben a un remate | élfico |
+| Friso | Tallo sinuoso con hojas | élfico |
+| Hierro y pinchos | Cinchos, aros de pinchos, bandas en la puerta | orco |
+| Emblema | Luna creciente con la llama de Elanda dentro (la llama es la de la estatua) | los dos |
+
+## Color
+Piedra verdosa y ocre, distinta de la de las ruinas humanas del vado. Los **remates claros** (cuernos, nervios) dibujan
+la silueta de noche. De noche y lejos de un fuego la piedra se ve gris azulada: el verde y el ocre aparecen con luz
+cálida.
+
+| Material | Colores en el juego (`KitDrazgo.PIEDRAS`) |
+|---|---|
+| verde | `#68725A` – `#7C866A` |
+| verde oscuro | `#555D49` – `#666F57` |
+| ocre | `#947E4C` – `#A58E59` |
+| claro (remates) | `#C0A872` – `#DCC48C` |
+| junta | `#23261E` – `#333829` |
+| hierro | `#3E2C24` |
+
+Los muros llevan musgo abajo; lo que se pisa (losas y peldaños), no.
+
+## Piezas
+Rejilla de 1 m, giros de 90°. El origen es el centro de la planta, a ras de suelo; el frente mira a +Z. Medidas y choque:
+`KitDrazgo.PIEZAS`. Hoja de vistas: `arte/previews/drazgo/hoja_kit.png`.
+
+- Muros: `muro_alto_4`, `muro_alto_2` (2,5 m), `muro_bajo_4`, `muro_bajo_2` (1 m), `muro_roto`, `contrafuerte`,
+  `hornacina`, `panel_relieve`.
+- Columnas: `columna` (3,6 m), `columna_rota`, `columna_caida`.
+- Huecos: `arco` (6 × 1 m, paso de 4 m, ≈ 6,5 m con el remate), `puerta_marco` (paso de 4 × 2,6 m) y `puerta_losa`.
+- Suelo: `losa_a`, `losa_b`, `losa_c` (2 × 2 m), `peldano_4`, `peldano_2` (se inclinan con la rampa; la colisión es la
+  rampa), `pretil_2`.
+- `brasero`.
+
+**Panel de relieve:** el campo liso mide 4,4 × 1,2 m y su centro es el nodo `Hueco`. El motivo lo decide Álvaro
+(pendiente). **Brasero:** el nodo `Fuego` marca dónde va la llama; la pone el nivel.

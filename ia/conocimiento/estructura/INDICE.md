@@ -17,7 +17,7 @@ no el archivo entero.
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
 | [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas |
 | [escenario_niveles](escenario_niveles.md) | Niveles, mapas, decorado, atmósfera, cámara y secuencias del tutorial | nivel, zona, mapa, decorado, atmósfera, cámara, cinemática, geometría, poblado, penumbra |
-| [escenario_objetos](escenario_objetos.md) | Objetos del escenario: rompibles, interactuables, monedas, llamitas, checkpoints, memorial, cuerpos | destructible, interactuable, moneda, llama, checkpoint, memorial, cuerpo caído, estatua, diosa, antorcha |
+| [escenario_objetos](escenario_objetos.md) | Objetos del escenario: rompibles, interactuables, monedas, llamitas, checkpoints, memorial, cuerpos, kit drazgo | destructible, interactuable, moneda, llama, checkpoint, memorial, cuerpo caído, estatua, diosa, antorcha, drazgo, arco, columna, muro, muestra |
 | [escenario_tramos](escenario_tramos.md) | El mundo continuo: composición de tramos, constructores de terreno y bosque, esparcido, el campamento y el santuario | tramo, mundo continuo, costura, zona nueva, terreno, rejilla, límites, bosque, esparcido, santuario, foso, rampa, ladera |
 | [escenas](escenas.md) | Las `.tscn` y los nodos clave de `demo.tscn` y `tutorial.tscn` | escena, tscn, nodo, demo, tutorial, menú de inicio |
 | [herramientas](herramientas.md) | `juego/utilidades/`, rutas de Godot, Blender y Git, audio y textos | utilidad, Godot, Blender, ruta, hoja de contactos, textos.csv, audio |
