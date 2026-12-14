@@ -125,7 +125,7 @@ func paso_libre(dir: Vector3, zona: StringName) -> bool:
 		return false
 	var espacio := get_world_3d().direct_space_state
 	var alto := global_position + Vector3.UP * 0.4
-	var pared := PhysicsRayQueryParameters3D.create(alto, alto + dir * 0.55, Capas.ESCENARIO)
+	var pared := PhysicsRayQueryParameters3D.create(alto, alto + dir * 0.55, Capas.ANDAR)
 	if not espacio.intersect_ray(pared).is_empty():
 		return false
 	var abajo := delante + Vector3.UP * 0.3

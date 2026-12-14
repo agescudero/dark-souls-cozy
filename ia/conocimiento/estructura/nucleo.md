@@ -52,7 +52,8 @@ indicadores de lo ya visto y memoriales formados. `reiniciar_partida()` lo pone 
 
 ### `capas.gd` — `Capas` (constantes)
 Capas de colisión con nombre: `ESCENARIO` (1), `JUGADOR` (2), `DESTRUCTIBLES` (4), `ESCOMBROS` (8), `ENEMIGOS` (16),
-`NEUTRALES` (32); combinadas, `GOLPEABLES` y `SUELO`. Los mismos nombres están en `project.godot`. Nunca números sueltos.
+`NEUTRALES` (32), `LIMITES` (64, las paredes invisibles); combinadas, `GOLPEABLES`, `SUELO` y `ANDAR` (escenario y
+límites: la máscara de quien camina). Los mismos nombres están en `project.godot`. Nunca números sueltos.
 
 ### `medidas.gd` — `Medidas` (constantes y función estática)
 Radios en «personajes»: `Medidas.radio(n)` = 0,25 + 0,5·n m.

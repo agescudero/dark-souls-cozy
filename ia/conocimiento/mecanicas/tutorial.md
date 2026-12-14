@@ -18,7 +18,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | ⑪ | Choques de espadas lejanos guían por la hondonada y el puente. CP2 al pie de la rampa. |
 | ⑫ ⑬ | Cinemática: el aliado azul hace un parry a A (fogonazo de cámara lenta) y B lo mata por la espalda. |
 | ⑭ | Combate con B sin ayudas; luego, memorial sobre el aliado. |
-| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco, se cruza el derrumbe y al final del camino nuevo sale «Continuará…» y carga la demo. |
+| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco, se cruza el derrumbe y se sigue hacia el santuario ([mundo_continuo](mundo_continuo.md)); al cruzar su puerta sale «Continuará…» y carga la demo. |
 
 - Al morir se reaparece en el último checkpoint; los enemigos vivos de esa zona vuelven a su puesto.
 - Pendiente de validación de Álvaro: CA4, CA19, CA22 y CA23 del SPEC `tutorial-v1`.
@@ -38,7 +38,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   (`DecoradoTutorial`, `Esparcido`, `CuerpoCaido`) y checkpoints.
 - El caballero bajo guion: `Jugador.tomar_control()` / `devolver_control()` y `GuionJugador`. Enemigos: estados
   `DORMIDO` y `GUION`. La escala de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`.
-- Los guiones del piloto que empiezan por `tutorial_` juegan el tutorial.
+- Los guiones del piloto que empiezan por `tutorial_` o `t2_` juegan el tutorial.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas

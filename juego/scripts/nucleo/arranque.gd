@@ -14,7 +14,7 @@ const CARPETA_GUIONES := "res://pruebas/guiones"
 const ESCENA_DEMO := "res://escenas/demo.tscn"
 const ESCENA_TUTORIAL := "res://escenas/tutorial.tscn"
 const ESCENA_MENU := "res://escenas/menu_inicio.tscn"
-const PREFIJO_TUTORIAL := "tutorial_"
+const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_"]  ## guiones que se juegan en el tutorial
 
 var _guion := ""
 
@@ -52,7 +52,8 @@ static func escena_inicial(args: PackedStringArray) -> String:
 		for a: String in args:
 			if a.begins_with("--guion="):
 				guion = a.trim_prefix("--guion=")
-		return ESCENA_TUTORIAL if guion.begins_with(PREFIJO_TUTORIAL) else ESCENA_DEMO
+		var del_tutorial := PREFIJOS_TUTORIAL.any(func(p: String) -> bool: return guion.begins_with(p))
+		return ESCENA_TUTORIAL if del_tutorial else ESCENA_DEMO
 	return ESCENA_MENU
 
 

@@ -44,7 +44,7 @@ var _t_herido := 0.45
 func _ready() -> void:
 	add_to_group(&"aldeanos")
 	collision_layer = Capas.NEUTRALES
-	collision_mask = Capas.ESCENARIO | Capas.JUGADOR
+	collision_mask = Capas.ANDAR | Capas.JUGADOR
 	vida = vida_maxima
 	_casa = global_position
 	_destino = _casa

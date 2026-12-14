@@ -1,12 +1,15 @@
 # Mundo continuo — mecánica
 
 > El juego es un único escenario: de una zona a otra se anda, sin pantallas de carga. **Palabras clave:** mundo, tramo,
-> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel.
+> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, santuario, foso, rampa, ladera.
 
 ## Qué hace (para el jugador)
 - Se pasa de una zona a la siguiente andando, sin fundidos ni cargas, y no se nota dónde acaba una.
 - En el tutorial: con el memorial del aliado formado, el derrumbe tras el arco roto deja un paso entre dos rocas hacia
-  un camino nuevo; a su final, «Continuará…» y la demo (provisional).
+  el **santuario de Elanda** (de momento en greybox y sin enemigos): atrio, patio de las raíces, hornacina, plaza, paso
+  y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras la
+  puerta, «Continuará…» y la demo (provisional).
+- Caer al foso devuelve a la plataforma, lejos del borde (todavía sin perder vida: llegará con la sala del foso).
 
 ## Reglas (norma para todo el proyecto)
 La norma está en `docs/arquitectura.md`, «7. Mundo continuo». Lo esencial: zona nueva = tramo, no escena; un tramo no
@@ -18,7 +21,11 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Desplazamiento del Tramo2 | (74, 0, −55,5) | `MapaRuinas.DESPLAZAMIENTO` |
 | Camino de entrada | 4 m de ancho, a Y +0,5 | `MapaRuinas.CAMINO`, `ANCHO_CAMINO`, `ALTURA` |
 | Rocas del derrumbe (mundo) | (83,5, 5,7) y (88,8, 4,9); paso ≈ 2,66 m | `MapaTutorial.ROCAS` |
-| «Continuará…» (local del Tramo2) | segmento (10, 55)–(15, 55), a ≤ 0,8 m | `MapaRuinas.FIN_A`, `FIN_B`, `FinProvisional.distancia` |
+| «Continuará…» (local del Tramo2) | segmento (122, 25,5)–(122, 29,5), a ≤ 0,8 m | `MapaRuinas.FIN_A`, `FIN_B`, `FinProvisional.distancia` |
+| Alturas del santuario | de +0,5 (atrio) a +8,5 (lo alto); ninguna pendiente > 16,5° | `MapaRuinas`, `prueba_mapa_ruinas` |
+| Rampa del arquero | zigzag de 2,4 m: (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12) | `MapaRuinas.RAMPA` |
+| Foso | x 104–119,5, z 16,65–20 (3,35 m de hueco); punto seguro a ≥ 1 m del borde | `MapaRuinas.FOSO`, `MARGEN_SEGURO` |
+| Muro de contención | x 81–85, sigue la escalinata + 0,6 (tope 8,5) | `MapaRuinas.alto_muro_reten()` |
 | Aumento de arranque que obliga a preguntar | más de 1 s en una tarea | `docs/arquitectura.md` §7 |
 
 ## Cómo está hecho
@@ -27,17 +34,20 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
   solo tramo. El bosque y el esparcido se reparten como si el tramo estuviera solo y luego se filtran.
 - Las rocas del derrumbe antiguo (`MapaTutorial.DERRUMBE_ANTIGUO`) solo se usan para que el bosque del tramo 1 salga
   árbol por árbol igual que antes.
+- Los límites invisibles van en su capa (`Capas.LIMITES`): personajes, escombros y monedas chocan; flechas y bolas de
+  fuego pasan. La vista de los enemigos (`vigilancia.gd`) **todavía se corta en ellos**: `t2-arqueros` tiene que revisarlo.
 - Archivos: [escenario_tramos](../estructura/escenario_tramos.md).
 
 ## Pruebas
-- Unitaria `prueba_tramos` (camino transitable, altura sin escalón, zonas y suelo a ambos lados); guion
-  `tutorial_costura` (se anda la costura y sale «Continuará…»).
+- Unitarias `prueba_tramos` (costura) y `prueba_mapa_ruinas` (alturas, pendientes, nada tapa); guiones
+  `tutorial_costura` (la costura), `t2_recorrido` (del derrumbe a ⑳, con fotos) y `t2_limites` (bordes, foso, flechas).
 
 ## Relacionadas
 - [tutorial](tutorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md) (orden de checkpoints), [memorial](memorial.md).
 
 ## Historia
 - Tarea `t2-mundo-continuo`: primer reparto por tramos. (El SPEC está en `juego/tasks/t2-mundo-continuo/`.)
+- Tarea `t2-greybox`: el santuario entero en greybox.
 
 ## Más detalle
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.

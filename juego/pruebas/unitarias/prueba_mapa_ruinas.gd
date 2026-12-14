@@ -1,0 +1,146 @@
+extends "res://pruebas/prueba.gd"
+## Geometría del santuario (MapaRuinas y CampoRuinas), sin motor: alturas de la tabla de diseño, suelo sin escalones ni
+## cuestas fuertes, nada que se ponga entre la cámara y lo pisable, zonas, suelos y checkpoints.
+
+const PASO := 0.25
+const CUESTA := 16.5  ## grados
+const VISTA := 35.264  ## grados: lo que baja la cámara
+
+
+func prueba_puntos_en_lo_pisable() -> void:
+	for b: StringName in MapaRuinas.BEATS:
+		var s := MapaRuinas.transitable(MapaRuinas.BEATS[b])
+		comprobar(s > 0.0, "%s está en lo pisable" % b, "distancia al borde %.2f" % s)
+	for c: Array in MapaRuinas.CHECKPOINTS:
+		comprobar(MapaRuinas.transitable(c[1]) > 0.5, "%s está en lo pisable" % c[0])
+	iguales(MapaRuinas.BEATS.size(), 20, "veinte beats")
+	iguales(MapaRuinas.CHECKPOINTS.map(func(c: Array) -> int: return c[2]), [4, 5, 6], "órdenes de CP3, CP4 y CP5")
+
+
+func prueba_alturas_de_la_tabla() -> void:
+	var casos := {
+		Vector2(12.5, 48): 0.5, Vector2(33, 47): 0.5, Vector2(51, 57): -0.5, Vector2(33.25, 36.25): 1.5,
+		Vector2(34, 23): 2.5, Vector2(8.5, 22.5): 2.5, Vector2(62, 25): 2.5, Vector2(66, 11): 5.5,
+		Vector2(77, 50): 2.5, Vector2(89, 50.5): 2.5, Vector2(89, 34.5): 5.5, Vector2(89, 18.5): 8.5,
+		Vector2(78.75, 30): 8.5, Vector2(87, 10): 8.5, Vector2(111, 25): 8.5, Vector2(111, 10): 9.0,
+		Vector2(122, 27.5): 8.5,
+	}
+	for p: Vector2 in casos:
+		casi(MapaRuinas.altura(p), casos[p], "altura en %s" % p, 0.02)
+
+
+## Entre dos puntos pisables vecinos no hay escalón y ninguna cuesta pasa de CUESTA.
+func prueba_sin_escalones_ni_cuestas() -> void:
+	_cuestas(MapaRuinas.MAPA, PASO, "el santuario")
+	_cuestas(Rect2(55, 11, 17.5, 13), 0.1, "la rampa, de cerca")
+
+
+func _cuestas(zona: Rect2, paso: float, que: String) -> void:
+	var tope := tan(deg_to_rad(CUESTA))
+	var nx := int(zona.size.x / paso) + 1
+	var antes := PackedFloat32Array()  # la fila de arriba (NAN: no pisable)
+	antes.resize(nx)
+	antes.fill(NAN)
+	var peor := 0.0
+	var donde := Vector2.ZERO
+	for j in int(zona.size.y / paso) + 1:
+		var izq := NAN
+		for i in nx:
+			var p := zona.position + Vector2(i, j) * paso
+			var h := MapaRuinas.altura(p) if MapaRuinas.transitable(p) > 0.0 else NAN
+			if MapaRuinas.transitable(p) > 0.0 and not is_finite(h):
+				peor = INF  # una altura que no es un número también es un fallo
+				donde = p
+			for otra: float in [izq, antes[i]]:
+				if not is_nan(h) and not is_nan(otra) and absf(h - otra) / paso > peor:
+					peor = absf(h - otra) / paso
+					donde = p
+			antes[i] = h
+			izq = h
+	comprobar(peor <= tope + 0.005, "en %s no hay escalones ni cuestas de más de %.1f°" % [que, CUESTA],
+			"%.1f° en %s" % [rad_to_deg(atan(peor)), donde])
+
+
+func prueba_rampa_del_arquero() -> void:
+	var largo := MapaRuinas.largo_rampa()
+	comprobar(largo > 10.0 and largo < 14.0, "del patio a la repisa hay un camino por la rampa", "%.2f m" % largo)
+	var antes := 2.5
+	var mal: Array[String] = []
+	for i in MapaRuinas.RAMPA.size() - 1:
+		for k in 21:
+			var p := MapaRuinas.RAMPA[i].lerp(MapaRuinas.RAMPA[i + 1], k / 20.0)
+			var h := MapaRuinas.altura(p)
+			if not is_finite(h) or h < antes - 0.05:  # siguiendo su eje, solo sube
+				mal.append("%.2f en %s" % [h, p])
+			else:
+				antes = h
+	comprobar(mal.is_empty(), "siguiendo la rampa se sube sin parar", ", ".join(mal.slice(0, 4)))
+	casi(antes, 5.5, "hasta la repisa", 0.01)
+	var grados := rad_to_deg(atan(3.0 / largo))
+	comprobar(grados <= CUESTA, "la rampa no pasa de %.1f°" % CUESTA, "%.1f°" % grados)
+	casi(MapaRuinas.altura(Vector2(69, 22)), 2.5, "empieza a la altura del patio")
+	casi(MapaRuinas.altura(Vector2(62, 11.5)), 5.5, "y acaba a la de la repisa")
+
+
+## Marcha desde cada punto pisable hacia la cámara (al sureste y hacia arriba): ningún terreno se cruza.
+func prueba_nada_tapa() -> void:
+	var campo := CampoRuinas.new()
+	var sube := tan(deg_to_rad(VISTA))
+	var tapados: Array[String] = []
+	var z := MapaRuinas.MAPA.position.y
+	while z < MapaRuinas.MAPA.end.y:
+		var x := MapaRuinas.MAPA.position.x
+		while x < MapaRuinas.MAPA.end.x:
+			var p := Vector2(x, z)
+			if campo.s(p) > 0.25:
+				var h := campo.h(p)
+				var d := 0.3
+				while d < 18.0:
+					var q := p + Vector2(d, d) * sqrt(0.5)
+					if MapaRuinas.en_foso(q) < -0.5 and campo.h(q) > h + d * sube + 0.1:
+						tapados.append("%s (por %s)" % [p, q])
+						break
+					d += 0.25
+			x += 0.5
+		z += 0.5
+	comprobar(tapados.is_empty(), "nada del terreno tapa lo pisable",
+			"%d puntos: %s" % [tapados.size(), ", ".join(tapados.slice(0, 4))])
+
+
+func prueba_ladera() -> void:
+	var campo := CampoRuinas.new()
+	casi(campo.h(Vector2(89, 30)), MapaRuinas.altura_escalinata(30.0), "el terreno sigue a la escalinata", 0.02)
+	casi(campo.h(Vector2(83, 30)), MapaRuinas.altura_escalinata(30.0), "bajo el muro va a la altura de los peldaños", 0.02)
+	casi(campo.h(Vector2(81, 30)), 8.5, "y la galería llega entera hasta su borde", 0.02)
+	comprobar(campo.h(Vector2(87.5, 1.5)) > 3.0, "junto a la terraza hay ladera, no un cortado",
+			"Y %.1f" % campo.h(Vector2(87.5, 1.5)))
+	casi(campo.h(Vector2(87.5, -15)), 0.0, "y en el borde del fondo ya está a ras", 0.05)
+
+
+func prueba_muro_de_contencion() -> void:
+	for z: float in [19.5, 21.0, 30.0, 45.0, 49.5]:
+		casi(MapaRuinas.alto_muro_reten(z), minf(MapaRuinas.altura_escalinata(z) + 0.6, 8.5), "pretil en z = %s" % z)
+
+
+func prueba_foso() -> void:
+	comprobar(MapaRuinas.en_foso(Vector2(111, 18.3)) > 0.0, "el centro del foso es foso")
+	comprobar(MapaRuinas.transitable(Vector2(111, 18.3)) < 0.0, "y no se pisa")
+	var n := NivelTutorial.new()
+	var t := n.santuario
+	comprobar(not t.suelo_seguro(Vector2(111, 20.5)), "al filo del foso no se guarda el suelo seguro")
+	comprobar(t.suelo_seguro(Vector2(111, 21.5)), "a más de un metro, sí")
+	n.free()
+
+
+func prueba_zonas_y_suelos() -> void:
+	var zonas := {Vector2(34, 47): &"t2_patio", Vector2(34, 23): &"t2_plaza", Vector2(62, 25): &"t2_arquero",
+			Vector2(63, 15.7): &"t2_arquero", Vector2(66, 11): &"t2_arquero", Vector2(46, 14.5): &"",
+			Vector2(89, 34): &"t2_escalinata", Vector2(78.75, 30): &"t2_escalinata",
+			Vector2(78.75, 43): &"t2_escalinata", Vector2(111, 25): &"t2_foso", Vector2(111, 10): &"t2_foso",
+			Vector2(12.5, 48): &"", Vector2(87, 10): &""}
+	for p: Vector2 in zonas:
+		iguales(MapaRuinas.zona_en(p), zonas[p], "zona en %s" % p)
+	var suelos := {Vector2(34, 23): &"piedra", Vector2(12.2, 61): &"piedra", Vector2(89, 34): &"piedra",
+			Vector2(15, 18.5): &"tierra", Vector2(44, 54.5): &"tierra", Vector2(5, 5): &"tierra"}
+	for p: Vector2 in suelos:
+		iguales(MapaRuinas.suelo_en(p), suelos[p], "suelo en %s" % p)

@@ -96,7 +96,7 @@ func _romper(punto: Vector3, dir: Vector3) -> void:
 	for i in 2:
 		var trozo := RigidBody3D.new()
 		trozo.collision_layer = Capas.ESCOMBROS
-		trozo.collision_mask = Capas.ESCENARIO
+		trozo.collision_mask = Capas.ANDAR
 		trozo.mass = 0.05
 		var forma := CollisionShape3D.new()
 		var caja := BoxShape3D.new()

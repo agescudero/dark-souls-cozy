@@ -50,6 +50,26 @@ func altura_pisable(p: Vector2) -> float:
 	return altura(p)
 
 
+## Altura más allá de lo pisable y su holgura (el bosque de fondo): por defecto, a ras del nodo.
+func altura_fondo(p: Vector2) -> float:
+	return altura(p) if mapa().grow(NivelPorTramos.HOLGURA_MAPA).has_point(p) else 0.0
+
+
+## La caja que encierra el hueco del tramo (vacía si no tiene).
+func caja_hueco() -> Rect2:
+	return Rect2()
+
+
+## Distancia con signo a un hueco sin suelo (un foso): > 0 dentro. Ahí no hay terreno ni límites.
+func hueco(_p: Vector2) -> float:
+	return -INF
+
+
+## ¿Vale este sitio como «último suelo seguro» al que volver tras caerse?
+func suelo_seguro(_p: Vector2) -> bool:
+	return true
+
+
 ## La zona de enemigos de un punto (&"" fuera de ellas).
 func zona_en(_p: Vector2) -> StringName:
 	return &""
@@ -102,6 +122,11 @@ func arbol_muerto(_p: Vector2) -> bool:
 ## Cajas con colisión junto a las que no se esparce nada: [nombre, centro, tamaño, giro Y en grados, colisión].
 func objetos_solidos() -> Array:
 	return []
+
+
+## Hasta cuántos metros fuera de lo pisable se esparce (más allá no se mira siquiera).
+func esparcido_hasta() -> float:
+	return INF
 
 
 ## ¿Puede haber aquí piedrecitas, hojas o matas? «en_hueco»: es un hueco donde nace hierba.

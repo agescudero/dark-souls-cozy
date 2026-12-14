@@ -910,7 +910,7 @@ func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
 		_saltando = false
 		_salto_propio = false
 		_t_suelo += delta
-		if estado == Estado.LIBRE and _t_suelo > 0.25:
+		if estado == Estado.LIBRE and _t_suelo > 0.25 and _suelo_seguro():
 			punto_seguro = global_position
 	else:
 		_t_aire += delta
@@ -924,6 +924,12 @@ func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
 				anim.ritmo_accion = 0.0  # congelar la pose de vuelo hasta tocar suelo
 	if global_position.y < -6.0 and estado != Estado.BLOQUEADO:
 		_reaparecer(false)
+
+
+# El nivel puede vetar un sitio (el filo de un foso): volver ahí sería volver a caer.
+func _suelo_seguro() -> bool:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	return not nivel or not nivel.has_method(&"suelo_seguro") or nivel.call(&"suelo_seguro", global_position)
 
 
 func _aterrizar() -> void:

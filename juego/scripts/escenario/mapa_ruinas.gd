@@ -1,30 +1,409 @@
 class_name MapaRuinas
 extends RefCounted
 ## Datos puros del tramo 2 del tutorial, «El santuario de Elanda» (docs/niveles/tutorial_02_prompt.md y su JSON), en sus
-## coordenadas LOCALES: metros, X = este, Z = sur. Mundo = local + DESPLAZAMIENTO.
+## coordenadas LOCALES: metros, X = este, Z = sur (en los Vector2, y = Z). Mundo = local + DESPLAZAMIENTO.
 ##
-## De momento (tarea t2-mundo-continuo) solo está el camino de entrada, para comprobar la costura con el tramo 1: empieza
-## en (12, 65,5), que es el derrumbe (86, 10) del mundo.
+## Lo pisable son «formas» (caminos, claros y polígonos); cada una tiene su suelo y su altura. La ladera de alrededor
+## no está aquí: la calcula CampoRuinas a partir de estos datos.
 
 const DESPLAZAMIENTO := Vector3(74.0, 0.0, -55.5)
-## Lo dibujado y su margen de bosque. «t2-greybox» lo ampliará al santuario entero (0, 0, 125, 63).
-const MAPA := Rect2(2, 40, 22, 27)
+const MAPA := Rect2(0, 0, 127, 67)
 const MARGEN := 15.0
 
-const CAMINO: PackedVector2Array = [Vector2(12, 65.5), Vector2(12.2, 59), Vector2(12.5, 54)]
-const ANCHO_CAMINO := 4.0
-const ALTURA := 0.5  ## la de las ruinas del vado (tramo 1): se entra sin escalón
+# --- Lo pisable -------------------------------------------------------------------------------------
 
-## Provisional: la línea donde sale «Continuará…», al final del camino. Irá a ⑳: (122, 25,5) – (122, 29,5).
-const FIN_A := Vector2(10, 55)
-const FIN_B := Vector2(15, 55)
+const CAMINO: PackedVector2Array = [Vector2(12, 65.5), Vector2(12.2, 59), Vector2(12.5, 54)]  ## entrada (Z5)
+const ANCHO_CAMINO := 4.0
+const ATRIO := Vector2(12.5, 48)
+const PASO_PATIO: PackedVector2Array = [Vector2(18, 47), Vector2(23.5, 46.5)]
+const PATIO_RAICES: PackedVector2Array = [Vector2(24, 41), Vector2(38, 39.5), Vector2(42.5, 44), Vector2(41, 52.5),
+		Vector2(29, 54), Vector2(24, 50)]
+const BAJADA: PackedVector2Array = [Vector2(40.5, 50.5), Vector2(44, 54.5), Vector2(47.5, 56)]
+const HORNACINA := Vector2(51, 57)
+const RADIO_HORNACINA := 3.6
+const ESCALINATA_1: PackedVector2Array = [Vector2(33, 40), Vector2(33.5, 32.5)]
+const PLAZA := Vector2(34, 23)
+const CORNISA: PackedVector2Array = [Vector2(26.5, 20.5), Vector2(21, 18), Vector2(15, 18.5), Vector2(11, 21)]
+const BALCON_RAICES := Vector2(8.5, 22.5)
+const PASO_ARQUERO: PackedVector2Array = [Vector2(40, 17.5), Vector2(46, 14.5), Vector2(53, 15), Vector2(57.5, 18.5)]
+const PATIO_ARQUERO: PackedVector2Array = [Vector2(56, 19), Vector2(66, 17.5), Vector2(70.5, 21.5), Vector2(70, 30),
+		Vector2(63, 33), Vector2(56.5, 30.5), Vector2(54.5, 24)]
+## La rampa del arquero zigzaguea: sale del patio hacia el norte, sube hacia el oeste por el pasillo entre el patio y
+## la repisa y entra en ella. (El trazado del JSON quedaba tapado y, en el codo, pasaba de 24° de pendiente.)
+const RAMPA: PackedVector2Array = [Vector2(69, 22), Vector2(69.5, 17.5), Vector2(68.5, 15.8), Vector2(60, 15.5),
+		Vector2(61.5, 12)]
+const ANCHO_RAMPA := 2.4
+## Con la esquina suroeste recortada: ahí desemboca la rampa.
+const REPISA: PackedVector2Array = [Vector2(61, 7.5), Vector2(71, 7.5), Vector2(72.5, 13.5), Vector2(64, 14),
+		Vector2(61, 12)]
+const PASAJE: PackedVector2Array = [Vector2(66.5, 31.5), Vector2(68.5, 40.5), Vector2(73.5, 48.5), Vector2(80.5, 51.5),
+		Vector2(89, 52.5)]
+## La escalinata grande, la galería y la salida se alargan un poco sobre sus vecinas: dos formas que solo compartieran
+## el canto dejarían una pared invisible en la junta.
+const ESCALINATA: PackedVector2Array = [Vector2(85, 50.5), Vector2(93, 50.5), Vector2(93, 18), Vector2(85, 18)]
+const GALERIA: PackedVector2Array = [Vector2(76.5, 18), Vector2(81, 18), Vector2(81, 40.5), Vector2(76.5, 40.5)]
+const BALCON_D3 := Vector2(78.75, 42.5)
+const TERRAZA: PackedVector2Array = [Vector2(75.5, 18.5), Vector2(75.5, 9), Vector2(79.5, 5.5), Vector2(95.5, 5),
+		Vector2(99.5, 9), Vector2(99.5, 16), Vector2(93.5, 18.5)]
+const ANTESALA: PackedVector2Array = [Vector2(99, 13), Vector2(101.2, 18), Vector2(101.2, 27.5), Vector2(104.5, 27.5)]
+const PLATAFORMA: PackedVector2Array = [Vector2(104, 20), Vector2(119.5, 20), Vector2(119.5, 34), Vector2(104, 34)]
+const GALERIA_MAGOS: PackedVector2Array = [Vector2(104.5, 8.15), Vector2(119, 8.15), Vector2(119, 16.65), Vector2(104.5, 16.65)]
+const SALIDA: PackedVector2Array = [Vector2(119, 25.5), Vector2(126, 25.5), Vector2(126, 29.5), Vector2(119, 29.5)]
+
+## [id, forma, datos, ancho o radio, suelo]
+const FORMAS := [
+	[&"entrada", &"camino", CAMINO, ANCHO_CAMINO, &"piedra"],
+	[&"atrio", &"claro", ATRIO, 6.0, &"losas"],
+	[&"paso_patio", &"camino", PASO_PATIO, 4.5, &"piedra"],
+	[&"patio", &"poligono", PATIO_RAICES, 0.0, &"losas"],
+	[&"bajada", &"camino", BAJADA, 2.8, &"musgo"],
+	[&"hornacina", &"claro", HORNACINA, RADIO_HORNACINA, &"losas"],
+	[&"escalinata_1", &"camino", ESCALINATA_1, 4.0, &"piedra"],
+	[&"plaza", &"claro", PLAZA, 8.0, &"losas"],
+	[&"cornisa", &"camino", CORNISA, 2.6, &"musgo"],
+	[&"balcon_raices", &"claro", BALCON_RAICES, 2.6, &"musgo"],
+	[&"paso_arquero", &"camino", PASO_ARQUERO, 4.0, &"piedra"],
+	[&"patio_arquero", &"poligono", PATIO_ARQUERO, 0.0, &"losas"],
+	[&"rampa", &"camino", RAMPA, ANCHO_RAMPA, &"piedra"],
+	[&"repisa", &"poligono", REPISA, 0.0, &"losas"],
+	[&"pasaje", &"camino", PASAJE, 4.0, &"piedra"],
+	[&"escalinata", &"poligono", ESCALINATA, 0.0, &"piedra"],
+	[&"galeria", &"poligono", GALERIA, 0.0, &"losas"],
+	[&"d3", &"claro", BALCON_D3, 2.6, &"losas"],
+	[&"terraza", &"poligono", TERRAZA, 0.0, &"losas"],
+	[&"antesala", &"camino", ANTESALA, 3.5, &"losas"],
+	[&"plataforma", &"poligono", PLATAFORMA, 0.0, &"losas"],
+	[&"galeria_magos", &"poligono", GALERIA_MAGOS, 0.0, &"losas"],
+	[&"salida", &"poligono", SALIDA, 0.0, &"piedra"],
+]
+## Las que tienen pendiente: donde se solapan con una llana, mandan ellas.
+const PENDIENTES: Array[StringName] = [&"bajada", &"escalinata_1", &"rampa", &"escalinata"]
+const D3_HASTA_X := 81.0  ## el balcón D3 no se mete en el muro de contención
+
+# --- Foso -------------------------------------------------------------------------------------------
+
+const FOSO := Rect2(104, 16.65, 15.5, 3.35)  ## sin suelo: al caer actúa el rescate del caballero
+const SALA_FOSO := Rect2(104, 8, 15.5, 26)  ## dentro, la cámara se ve de lejos y no se puede acercar
+const MARGEN_SEGURO := 1.0  ## m: más cerca del foso no se guarda el «último suelo seguro»
+
+# --- Muros y objetos (greybox) ----------------------------------------------------------------------
+
+const ALTO_MURO_ALTO := 2.5
+## Muros de la puerta del atrio y arco ciclópeo (todos en z = 54,5; ancho 1,4).
+const MUROS_ATRIO := [[5.5, 9.2], [15.8, 19.5]]  ## x de cada tramo de muro
+const Z_PUERTA_ATRIO := 54.5
+const ARCO := Vector2(9.2, 15.8)  ## x de fuera de las jambas
+const ANCHO_JAMBA := 0.8
+## Sala del foso: [de, a, Y de la cara alta]. El del norte es alto; los demás, 1 m sobre su suelo.
+const MUROS_FOSO := [
+	[Vector2(103.05, 7.45), Vector2(120.45, 7.45), 11.5],
+	[Vector2(120, 7.9), Vector2(120, 18.35), 10.0],
+	[Vector2(120, 18.35), Vector2(120, 25.5), 9.5],
+	[Vector2(120, 29.5), Vector2(120, 34.15), 9.5],
+	[Vector2(120.45, 34.6), Vector2(103.05, 34.6), 9.5],
+	[Vector2(103.5, 34.15), Vector2(103.5, 29.4), 9.5],
+	[Vector2(103.5, 25.6), Vector2(103.5, 18.35), 9.5],
+	[Vector2(103.5, 18.35), Vector2(103.5, 7.9), 10.0],
+]
+const ANCHO_MURO_FOSO := 0.9
+const BASE_MURO_FOSO := 7.0
+## Muro de contención entre la galería y la escalinata: su cara alta baja con los peldaños, «PRETIL» por encima de
+## ellos (sin pasar de la galería), para que las flechas de los arqueros lleguen a toda la escalinata.
+const MURO_RETEN_X := Vector2(81, 85)
+const MURO_RETEN_Z := Vector2(19.5, 49.5)
+const PRETIL := 0.6
+
+const PILARES: PackedVector2Array = [Vector2(26.5, 42.5), Vector2(39.5, 51.5), Vector2(27.8, 16.8), Vector2(40.2, 16.8),
+		Vector2(27.2, 29.6), Vector2(40.8, 29.6), Vector2(57.2, 20.6), Vector2(68.6, 29.4), Vector2(78, 8.5),
+		Vector2(97, 8)]
+const TAM_PILAR := Vector3(0.7, 2.4, 0.7)
+const COLUMNAS: PackedVector2Array = [Vector2(107.5, 26), Vector2(115.5, 26.5)]  ## rotas: cobertura
+const RADIO_COLUMNA := 0.8
+const ARBOLES_SUELTOS: PackedVector2Array = [Vector2(18.2, 51.8), Vector2(32.5, 44.5)]
+## Peanas provisionales de las estatuas E1–E5: [centro, alto] (las rotas, a media altura).
+const PEANAS := [[Vector2(12.5, 44.5), 1.6], [Vector2(34, 22.5), 0.8], [Vector2(53.5, 58.8), 0.8],
+		[Vector2(87.5, 8.5), 1.6], [Vector2(111.75, 9.45), 1.6]]
+const POSTE := Vector2(50.5, 16.6)
+const RELIEVE := [Vector2(74.5, 46.2), Vector2(80.5, 48.8)]
+const PUERTA := [Vector2(119.5, 25.5), Vector2(119.5, 29.5)]
+## La flecha del presagio va de la repisa al poste: sin árboles en esa línea.
+const LINEA_PRESAGIO: PackedVector2Array = [Vector2(66, 11), Vector2(50.5, 16.6)]
+const ZONA_SIN_ARBOLES := Rect2(58, 12, 15, 7.5)  ## la rampa, entre el patio y la repisa
+
+# --- Puntos ------------------------------------------------------------------------------------------
+
+## Puestos de los arqueros de la galería (A1–A3), pegados al canto: desde más atrás, las flechas que bajan se clavan en
+## el propio suelo de la galería. (Los arqueros llegan con «t2-arqueros».)
+const PUESTOS_ARQUEROS: PackedVector2Array = [Vector2(80.6, 37), Vector2(80.6, 30.5), Vector2(80.6, 24)]
+
+const BEATS := {
+	&"T2_B01": Vector2(12.2, 61), &"T2_B02": Vector2(12.5, 44.5), &"T2_B03": Vector2(34, 47),
+	&"T2_B04": Vector2(51, 57), &"T2_B05": Vector2(33.3, 36), &"T2_B06": Vector2(34, 23),
+	&"T2_B07": Vector2(8.5, 22.5), &"T2_B08": Vector2(46, 14.5), &"T2_B09": Vector2(62, 25.5),
+	&"T2_B10": Vector2(77.5, 50.5), &"T2_B11": Vector2(89, 47.5), &"T2_B12": Vector2(89, 34),
+	&"T2_B13": Vector2(78.75, 33), &"T2_B14": Vector2(87.5, 8.5), &"T2_B15": Vector2(101.2, 23),
+	&"T2_B16": Vector2(105.5, 31.5), &"T2_B17": Vector2(111, 21.5), &"T2_B18": Vector2(112.5, 15.7),
+	&"T2_B19": Vector2(113, 24), &"T2_B20": Vector2(119.5, 27.5),
+}
+## [nombre, sitio, orden, hacia dónde mira el caballero al reaparecer]
+const CHECKPOINTS := [
+	[&"CP3", Vector2(33.5, 32.5), 4, Vector2(0, -1)],
+	[&"CP4", Vector2(82, 51.7), 5, Vector2(1, 0)],
+	[&"CP5", Vector2(101.2, 23), 6, Vector2(0, 1)],
+]
+const RADIO_CHECKPOINT := 3.0
+## La línea donde sale «Continuará…» (⑳), tras la puerta.
+const FIN_A := Vector2(122, 25.5)
+const FIN_B := Vector2(122, 29.5)
+
+
+# --- Consultas ---------------------------------------------------------------------------------------
+
+## Distancia con signo a una forma: > 0 dentro.
+static func distancia_forma(f: Array, p: Vector2) -> float:
+	var d := 0.0
+	match f[1]:
+		&"camino":
+			d = float(f[3]) * 0.5 - Geometria.distancia_polilinea(p, f[2])
+		&"claro":
+			d = float(f[3]) - p.distance_to(f[2])
+		_:
+			d = Geometria.distancia_poligono(p, f[2])
+	return minf(d, D3_HASTA_X - p.x) if f[0] == &"d3" else d
+
+
+## El rectángulo que encierra una forma.
+static func caja_forma(f: Array) -> Rect2:
+	if f[1] == &"claro":
+		return Rect2(f[2] as Vector2, Vector2.ZERO).grow(float(f[3]))
+	var pts: PackedVector2Array = f[2]
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		r = r.expand(p)
+	return r.grow(float(f[3]) * 0.5)
 
 
 static func transitable(p: Vector2) -> float:
-	return ANCHO_CAMINO * 0.5 - Geometria.distancia_polilinea(p, CAMINO)
+	var s := -INF
+	for f: Array in FORMAS:
+		s = maxf(s, distancia_forma(f, p))
+	return s
 
 
-## Con el mismo fundido al bosque que la meseta de las ruinas (MapaTutorial.altura).
+## La forma que manda en un punto: si está dentro de una con pendiente, esa; si no, la que más dentro lo tiene (o la
+## que más cerca le pasa).
+static func forma_en(p: Vector2) -> Array:
+	var mejor: Array = []
+	var d_mejor := -INF
+	for f: Array in FORMAS:
+		var d := distancia_forma(f, p)
+		if d >= 0.0 and f[0] in PENDIENTES:
+			return f
+		if d > d_mejor:
+			d_mejor = d
+			mejor = f
+	return mejor
+
+
+## La altura del suelo pisable (junto al borde, la de la forma más cercana).
 static func altura(p: Vector2) -> float:
-	var m := transitable(p)
-	return ALTURA * smoothstep(-0.4, 0.2, m) if m > -0.4 else 0.0
+	return altura_forma(forma_en(p)[0], p)
+
+
+static func altura_forma(id: StringName, p: Vector2) -> float:
+	match id:
+		&"entrada", &"atrio", &"paso_patio", &"patio":
+			return 0.5
+		&"bajada":
+			# De +0,5 (el patio) a −0,5 (la hornacina), según lo cerca que se esté de cada uno.
+			var a := maxf(-Geometria.distancia_poligono(p, PATIO_RAICES), 0.0)
+			var b := maxf(p.distance_to(HORNACINA) - RADIO_HORNACINA, 0.0)
+			return 0.5 - a / maxf(a + b, 0.001)
+		&"hornacina":
+			return -0.5
+		&"escalinata_1":
+			return 0.5 + 2.0 * clampf((40.0 - p.y) / 7.5, 0.0, 1.0)
+		&"rampa":
+			return altura_rampa(p)
+		&"repisa":
+			return 5.5
+		&"escalinata":
+			return altura_escalinata(p.y)
+		&"galeria", &"d3", &"terraza", &"antesala", &"plataforma", &"salida":
+			return 8.5
+		&"galeria_magos":
+			return 9.0
+	return 2.5  # plaza, cornisa y balcón, paso y patio del arquero, pasaje
+
+
+## Lo más alto que llega una forma (hasta dónde puede levantar ladera).
+static func techo(id: StringName) -> float:
+	match id:
+		&"entrada", &"atrio", &"paso_patio", &"patio", &"bajada", &"hornacina":
+			return 0.5
+		&"repisa":
+			return 5.5
+		&"escalinata", &"galeria", &"d3", &"terraza", &"antesala", &"plataforma", &"salida":
+			return 8.5
+		&"galeria_magos":
+			return 9.0
+	return 2.5  # (la rampa levanta ladera como si fuera llana abajo)
+
+
+static func altura_escalinata(z: float) -> float:
+	return clampf(2.5 + 6.0 * (50.5 - z) / 32.0, 2.5, 8.5)
+
+
+## La cara alta del muro de contención en «z».
+static func alto_muro_reten(z: float) -> float:
+	return minf(altura_escalinata(z) + PRETIL, 8.5)
+
+
+# La rampa sube según lo que se ha andado desde el patio por dentro de ella (el camino más corto, que se ciñe a las
+# esquinas de dentro): así es continua en los codos y la pendiente es la misma en todas partes.
+static func altura_rampa(p: Vector2) -> float:
+	if Geometry2D.is_point_in_polygon(p, PATIO_ARQUERO):
+		return 2.5
+	if Geometry2D.is_point_in_polygon(p, REPISA):
+		return 5.5
+	return 2.5 + 3.0 * clampf(recorrido_rampa(p) / largo_rampa(), 0.0, 1.0)
+
+
+## Metros desde el patio hasta «p» por dentro de la rampa.
+static func recorrido_rampa(p: Vector2) -> float:
+	var q := p
+	var d := Geometria.distancia_polilinea(p, RAMPA)
+	var medio := ANCHO_RAMPA * 0.5
+	if d > medio:  # fuera: el punto del borde más cercano
+		var eje := _mas_cercano(RAMPA, p, false)
+		q = eje + (p - eje).limit_length(medio)
+	var esquinas := _esquinas_rampa()
+	var recorridos := PackedFloat32Array()
+	for i in esquinas.size():
+		recorridos.append(_recorrido_hasta(esquinas[i], esquinas, recorridos))
+	return _recorrido_hasta(q, esquinas, recorridos)
+
+
+## Metros desde el patio hasta la repisa por la rampa.
+static func largo_rampa() -> float:
+	var esquinas := _esquinas_rampa()
+	var recorridos := PackedFloat32Array()
+	var mejor := INF
+	for i in esquinas.size():
+		recorridos.append(_recorrido_hasta(esquinas[i], esquinas, recorridos))
+		for llegada in _entradas(REPISA, RAMPA.size() - 2, esquinas[i]):
+			if _a_la_vista(esquinas[i], llegada):
+				mejor = minf(mejor, recorridos[i] + esquinas[i].distance_to(llegada))
+	return mejor
+
+
+static func _recorrido_hasta(p: Vector2, esquinas: PackedVector2Array, recorridos: PackedFloat32Array) -> float:
+	var mejor := INF
+	for salida in _entradas(PATIO_ARQUERO, 0, p):
+		if p.distance_to(salida) < mejor and _a_la_vista(p, salida):
+			mejor = p.distance_to(salida)
+	for i in recorridos.size():
+		var d := recorridos[i] + p.distance_to(esquinas[i])
+		if d < mejor and _a_la_vista(p, esquinas[i]):
+			mejor = d
+	return mejor
+
+
+# Por dónde se puede pasar de la rampa a un rellano (su polígono) desde «p»: el punto más cercano del canto y los dos
+# donde los bordes del tramo «n» de la rampa lo cruzan (si el más cercano queda fuera de la rampa, es uno de ellos).
+static func _entradas(rellano: PackedVector2Array, n: int, p: Vector2) -> PackedVector2Array:
+	var res := PackedVector2Array([_mas_cercano(rellano, p, true)])
+	var a := RAMPA[n]
+	var b := RAMPA[n + 1]
+	var lado := (b - a).orthogonal().normalized() * ANCHO_RAMPA * 0.499
+	for borde: Vector2 in [lado, -lado]:
+		for i in rellano.size():
+			var corte: Variant = Geometry2D.segment_intersects_segment(a + borde, b + borde, rellano[i],
+					rellano[(i + 1) % rellano.size()])
+			if corte != null:
+				res.append(corte as Vector2)
+	return res
+
+
+# Las esquinas de dentro de cada codo (un pelo metidas en la rampa).
+static func _esquinas_rampa() -> PackedVector2Array:
+	var res := PackedVector2Array()
+	for i in range(1, RAMPA.size() - 1):
+		var u := (RAMPA[i] - RAMPA[i - 1]).normalized()
+		var v := (RAMPA[i + 1] - RAMPA[i]).normalized()
+		var mitad := absf(u.angle_to(v)) * 0.5
+		res.append(RAMPA[i] + (v - u).normalized() * (ANCHO_RAMPA * 0.499 / cos(mitad)))
+	return res
+
+
+static func _a_la_vista(a: Vector2, b: Vector2) -> bool:
+	var pasos := ceili(a.distance_to(b) / 0.1)
+	for i in range(1, pasos):
+		var p := a.lerp(b, float(i) / pasos)
+		if Geometria.distancia_polilinea(p, RAMPA) > ANCHO_RAMPA * 0.5 + 0.002 \
+				and Geometria.distancia_poligono(p, PATIO_ARQUERO) < -0.02 and Geometria.distancia_poligono(p, REPISA) < -0.02:
+			return false
+	return true
+
+
+static func _mas_cercano(linea: PackedVector2Array, p: Vector2, cerrada: bool) -> Vector2:
+	var mejor := linea[0]
+	for i in linea.size() - (0 if cerrada else 1):
+		var q := Geometry2D.get_closest_point_to_segment(p, linea[i], linea[(i + 1) % linea.size()])
+		if q.distance_to(p) < mejor.distance_to(p):
+			mejor = q
+	return mejor
+
+
+## Distancia con signo al foso: > 0 dentro.
+static func en_foso(p: Vector2) -> float:
+	var d := (p - FOSO.get_center()).abs() - FOSO.size * 0.5
+	return -maxf(d.x, d.y) if maxf(d.x, d.y) < 0.0 else -d.max(Vector2.ZERO).length()
+
+
+static func losas(p: Vector2) -> float:
+	var s := -INF
+	for f: Array in FORMAS:
+		if f[4] == &"losas":
+			s = maxf(s, distancia_forma(f, p))
+	return s
+
+
+## Qué se pisa: piedra en losas y peldaños; en el musgo y fuera, tierra.
+static func suelo_en(p: Vector2) -> StringName:
+	var mejor := 0.0
+	var suelo := &"tierra"
+	for f: Array in FORMAS:
+		var d := distancia_forma(f, p)
+		if d > mejor:
+			mejor = d
+			suelo = &"tierra" if f[4] == &"musgo" else &"piedra"
+	return suelo
+
+
+## Zonas de enemigos (tutorial_02_prompt.md §3).
+static func zona_en(p: Vector2) -> StringName:
+	const ZONAS := {&"patio": &"t2_patio", &"plaza": &"t2_plaza", &"patio_arquero": &"t2_arquero",
+			&"rampa": &"t2_arquero", &"repisa": &"t2_arquero", &"escalinata": &"t2_escalinata",
+			&"galeria": &"t2_escalinata", &"d3": &"t2_escalinata", &"plataforma": &"t2_foso",
+			&"galeria_magos": &"t2_foso"}
+	for f: Array in FORMAS:
+		if ZONAS.has(f[0]) and distancia_forma(f, p) > 0.0:
+			return ZONAS[f[0]]
+	return &""
+
+
+## ¿Puede haber un árbol aquí? (ni en el foso, ni en los muros, ni en los pasillos que han de quedar libres)
+static func admite_arbol(p: Vector2) -> bool:
+	if en_foso(p) > -1.0 or ZONA_SIN_ARBOLES.has_point(p):
+		return false
+	if Geometria.distancia_polilinea(p, LINEA_PRESAGIO) < 1.4:
+		return false
+	for muro: Array in MUROS_FOSO:
+		if Geometria.distancia_segmento(p, muro[0], muro[1]) < ANCHO_MURO_FOSO * 0.5 + 0.6:
+			return false
+	if p.x > MURO_RETEN_X.x - 0.6 and p.x < MURO_RETEN_X.y + 0.6 and p.y > MURO_RETEN_Z.x and p.y < MURO_RETEN_Z.y + 0.6:
+		return false
+	if absf(p.y - Z_PUERTA_ATRIO) < 1.5 and p.x > MUROS_ATRIO[0][0] - 0.6 and p.x < float(MUROS_ATRIO[1][1]) + 0.6:
+		return false
+	return Geometria.distancia_segmento(p, RELIEVE[0], RELIEVE[1]) > 1.0

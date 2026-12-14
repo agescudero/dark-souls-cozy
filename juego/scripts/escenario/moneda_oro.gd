@@ -102,13 +102,13 @@ func _ajustar_destino() -> void:
 		return
 	var espacio := get_world_3d().direct_space_state
 	var alto := Vector3.UP * 0.2
-	var q := PhysicsRayQueryParameters3D.create(_desde + alto, _hasta + alto, Capas.ESCENARIO)
+	var q := PhysicsRayQueryParameters3D.create(_desde + alto, _hasta + alto, Capas.ANDAR)
 	var choque := espacio.intersect_ray(q)
 	if not choque.is_empty():
 		var p: Vector3 = choque.position
 		_hasta = _desde.lerp(Vector3(p.x, _desde.y, p.z), 0.6)
 	var abajo := PhysicsRayQueryParameters3D.create(_hasta + Vector3.UP * 1.0, _hasta + Vector3.DOWN * 3.0,
-			Capas.ESCENARIO)
+			Capas.ANDAR)
 	var suelo := espacio.intersect_ray(abajo)
 	_hasta.y = (suelo.position as Vector3).y if not suelo.is_empty() else _desde.y - 0.3
 

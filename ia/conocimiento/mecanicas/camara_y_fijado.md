@@ -7,6 +7,8 @@
 - Cámara **isométrica ortográfica** (sin perspectiva, como un diorama): girada 45° y bajada ~35°, sigue al caballero
   con suavizado y se adelanta un poco hacia donde va. Con un enemigo fijado, el encuadre se desplaza hacia él.
 - **Zoom** en tres niveles: cerca (más a nivel), normal y lejos (más cenital). Solo cambia la vista.
+- **Sala del foso** (santuario): la cámara pasa sola a lejos y no deja acercarse; al salir vuelve el zoom que había.
+  Un combate puede sostenerlo (`EncuadreZona.sostener`, `CamaraIso.forzar_lejos`); lo usará `t2-sala-foso`.
 - **Fijar enemigo:** fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
   se anda de lado mirándole y los ataques apuntan a él. Se cambia con la cruceta o el stick derecho a un lado; se
   suelta al morir el fijado o alejarse.

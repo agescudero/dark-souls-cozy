@@ -72,15 +72,15 @@
   {
    "id": "Z8 rampa",
    "forma": "camino",
-   "puntos": [[69.5, 22.5], [73.5, 17.0], [71.5, 12.5]],
-   "ancho": 3,
+   "puntos": [[69, 22.0], [69.5, 17.5], [68.5, 15.8], [60, 15.5], [61.5, 12.0]],
+   "ancho": 2.4,
    "suelo": "piedra",
    "flechas": false
   },
   {
    "id": "Z8 repisa",
    "forma": "poligono",
-   "puntos": [[61, 7.5], [71, 7.5], [72.5, 13.5], [61.5, 14.0]],
+   "puntos": [[61, 7.5], [71, 7.5], [72.5, 13.5], [64, 14.0], [61, 12.0]],
    "suelo": "losas"
   },
   {
@@ -127,7 +127,7 @@
   {
    "id": "Z12 galería magos",
    "forma": "poligono",
-   "puntos": [[104.5, 6.5], [119, 6.5], [119, 15.0], [104.5, 15.0]],
+   "puntos": [[104.5, 8.15], [119, 8.15], [119, 16.65], [104.5, 16.65]],
    "suelo": "losas"
   },
   {
@@ -140,7 +140,7 @@
  ],
  "fosos": [
   {
-   "puntos": [[104, 15.0], [119.5, 15.0], [119.5, 20.0], [104, 20.0]],
+   "puntos": [[104, 16.65], [119.5, 16.65], [119.5, 20.0], [104, 20.0]],
    "texto": "FOSO · sin fondo"
   }
  ],
@@ -158,7 +158,7 @@
    "ancho": 3.6
   },
   {
-   "puntos": [[103.5, 5.8], [120, 5.8], [120, 25.5]],
+   "puntos": [[103.5, 7.45], [120, 7.45], [120, 25.5]],
    "ancho": 0.9
   },
   {
@@ -166,7 +166,7 @@
    "ancho": 0.9
   },
   {
-   "puntos": [[103.5, 25.6], [103.5, 5.8]],
+   "puntos": [[103.5, 25.6], [103.5, 7.45]],
    "ancho": 0.9
   }
  ],
@@ -231,11 +231,11 @@
   {"tipo": "pilar", "pos": [97, 8.0], "prompt": false },
   {"tipo": "checkpoint", "pos": [101.2, 23.0], "etiqueta": "CP5", "etiqueta_desp": [-2.3, -0.6], "etiqueta_color": "#7ff0d2" },
   {"tipo": "aliado", "pos": [111, 21.5], "mira_angulo": -90, "color": "#7a2e2e", "etiqueta": "K", "etiqueta_desp": [1.4, 1.1] },
-  {"tipo": "mago", "pos": [106.5, 11.5], "mira": [111, 21.5], "etiqueta": "M1", "etiqueta_desp": [0, -1.9] },
-  {"tipo": "mago", "pos": [110, 11.0], "mira": [111, 21.5], "etiqueta": "M2", "etiqueta_desp": [-1.1, -1.9] },
-  {"tipo": "mago", "pos": [113.5, 11.0], "mira": [111, 21.5], "etiqueta": "M3", "etiqueta_desp": [1.1, -1.9] },
-  {"tipo": "mago", "pos": [117, 11.5], "mira": [111, 21.5], "etiqueta": "M4", "etiqueta_desp": [0, -1.9] },
-  {"tipo": "estatua", "pos": [111.75, 7.8], "variante": "musgo", "mira_angulo": 90, "etiqueta": "E5", "etiqueta_desp": [0, -1.1], "radio": 0.6 },
+  {"tipo": "mago", "pos": [106.5, 15.7], "mira": [111, 21.5], "etiqueta": "M1", "etiqueta_desp": [0, -1.9] },
+  {"tipo": "mago", "pos": [109.5, 15.7], "mira": [111, 21.5], "etiqueta": "M2", "etiqueta_desp": [-1.1, -1.9] },
+  {"tipo": "mago", "pos": [112.5, 15.7], "mira": [111, 21.5], "etiqueta": "M3", "etiqueta_desp": [1.1, -1.9] },
+  {"tipo": "mago", "pos": [115.5, 15.7], "mira": [111, 21.5], "etiqueta": "M4", "etiqueta_desp": [0, -1.9] },
+  {"tipo": "estatua", "pos": [111.75, 9.45], "variante": "musgo", "mira_angulo": 90, "etiqueta": "E5", "etiqueta_desp": [0, -1.1], "radio": 0.6 },
   {"tipo": "pilar", "pos": [107.5, 26.0], "radio": 0.8 },
   {"tipo": "pilar", "pos": [115.5, 26.5], "radio": 0.8 },
   {"tipo": "puerta", "de": [119.5, 25.5], "a": [119.5, 29.5] }
@@ -251,8 +251,8 @@
   {"tipo": "brasero", "pos": [69.5, 9.0] },
   {"tipo": "brasero", "pos": [85.5, 17.5] },
   {"tipo": "brasero", "pos": [92.5, 17.5] },
-  {"tipo": "brasero", "pos": [105.5, 8.0] },
-  {"tipo": "brasero", "pos": [118.2, 8.0] }
+  {"tipo": "brasero", "pos": [105.5, 9.65] },
+  {"tipo": "brasero", "pos": [118.2, 9.65] }
  ],
  "luciernagas": [
   {"centro": [14, 50.5], "radio": [3, 2.2], "n": 12 },
@@ -262,7 +262,7 @@
   {"centro": [82, 12.0], "radio": [3.5, 2.5], "n": 10 }
  ],
  "niebla": [
-  {"centro": [111.75, 17.5], "radio": [8.5, 2.8] },
+  {"centro": [111.75, 18.35], "radio": [8.5, 1.9] },
   {"centro": [51, 57.0], "radio": [3.5, 3] }
  ],
  "triggers": [
@@ -290,10 +290,10 @@
    "puntos": [[89, 21.5], [89, 29.0]]
   },
   {
-   "puntos": [[111, 21.5], [113.5, 11.0]]
+   "puntos": [[111, 21.5], [112.5, 15.7]]
   },
   {
-   "puntos": [[117, 11.5], [113, 24.0]]
+   "puntos": [[115.5, 15.7], [113, 24.0]]
   }
  ],
  "camaras": [
@@ -303,7 +303,7 @@
  "encuadres": [
   {"rect": [104, 6.0, 119.5, 25.0], "texto": "encuadre de la cinemática" }
  ],
- "audio": [[111.75, 11.0], [51, 57.0], [87.5, 12.5], [62.5, 34.5]],
+ "audio": [[111.75, 12.65], [51, 57.0], [87.5, 12.5], [62.5, 34.5]],
  "cotas": [
   {"pos": [12.5, 53.2], "texto": "Y +0,5" },
   {"pos": [51, 61.6], "texto": "Y −0,5" },
@@ -312,7 +312,7 @@
   {"pos": [60, 32.3], "texto": "Y +2,5" },
   {"pos": [84, 6.7], "texto": "Y +8,5" },
   {"pos": [78.75, 19.8], "texto": "Y +8,5" },
-  {"pos": [107.8, 7.6], "texto": "Y +9" },
+  {"pos": [107.8, 9.25], "texto": "Y +9" },
   {"pos": [111.75, 33.0], "texto": "Y +8,5" }
  ],
  "notas": [
@@ -364,7 +364,7 @@
   {"n": 15, "ancla": [101.2, 23.0], "desplazamiento": [-3.6, 4], "texto": "Antesala + CP5" },
   {"n": 16, "ancla": [105.5, 31.5], "desplazamiento": [2.4, 1.8], "texto": "Trigger de la cinemática" },
   {"n": 17, "ancla": [111, 21.5], "desplazamiento": [-3, 2.8], "texto": "El caballero devuelve una bola y cae ante tres" },
-  {"n": 18, "ancla": [113.5, 11.0], "desplazamiento": [9, -2], "texto": "Devolver el fuego a los tres magos" },
+  {"n": 18, "ancla": [112.5, 15.7], "desplazamiento": [9, -2], "texto": "Devolver el fuego a los tres magos" },
   {"n": 19, "ancla": [113, 24.0], "desplazamiento": [3, 3.4], "texto": "La llamita cruza el foso; puerta y memorial" },
   {"n": 20, "ancla": [119.5, 27.5], "desplazamiento": [2.6, 3.6], "texto": "Salida hacia la zona del jefe" }
  ],

@@ -27,6 +27,7 @@ const RAPIDEZ_ZOOM := 7.5  ## 1/s; con 7,5 la transición está al 95 % en 0,4 s
 @export var peso_fijado := 0.4  ## con un enemigo fijado, el encuadre se desplaza hacia él (0 = nada, 0.5 = punto medio)
 
 var nivel := Zoom.NORMAL  ## nivel de zoom pedido (la cámara va hacia él)
+var _bloqueos := {}  ## quién obliga ahora a verlo de lejos (ver forzar_lejos)
 var manual := false  ## las pruebas que fijan size a mano para sus fotos lo activan: el zoom deja de aplicarse
 var inclinacion_actual := 0.0  ## grados, en transición hacia la del nivel
 var foco_transparencias := Vector3.ZERO  ## lo último que se dijo a los sombreadores como posición del caballero
@@ -116,7 +117,7 @@ func _vista(delta: float) -> Vector3:
 		return _foco
 	_toma_t += delta
 	var k := smoothstep(0.0, 1.0, _toma_t / _toma_dur)
-	var meta := encuadre(nivel)
+	var meta := encuadre(nivel_efectivo())
 	size = lerpf(_toma_encuadre.x, meta.x * factor_zoom, k)
 	rotation_degrees = Vector3(-lerpf(_toma_encuadre.y, meta.y, k), azimut, 0.0)
 	return _toma_desde.lerp(_foco, k)
@@ -174,6 +175,23 @@ func _mover_enfoque(meta: float, duracion: float) -> void:
 			.set_ease(Tween.EASE_IN_OUT)
 
 
+## Obliga a ver de lejos, sin poder acercar, mientras «motivo» no lo suelte (salas donde hay que ver lo de enfrente).
+## El nivel que eligió el jugador se conserva y vuelve al soltar el último motivo.
+func forzar_lejos(motivo: StringName, activo: bool) -> void:
+	if activo:
+		_bloqueos[motivo] = true
+	else:
+		_bloqueos.erase(motivo)
+
+
+func zoom_bloqueado() -> bool:
+	return not _bloqueos.is_empty()
+
+
+func nivel_efectivo() -> Zoom:
+	return Zoom.LEJOS if zoom_bloqueado() else nivel
+
+
 func acercar() -> void:
 	_paso(-1)
 
@@ -183,6 +201,8 @@ func alejar() -> void:
 
 
 func _paso(sentido: int) -> void:
+	if zoom_bloqueado():
+		return
 	nivel = clampi(nivel + sentido, Zoom.CERCA, Zoom.LEJOS) as Zoom  # en los extremos no hace nada
 
 
@@ -196,7 +216,7 @@ func _zoom(delta: float) -> void:
 		alejar()
 	if manual:
 		return
-	var meta := encuadre(nivel)
+	var meta := encuadre(nivel_efectivo())
 	var k := 1.0 - exp(-RAPIDEZ_ZOOM * delta)
 	size = lerpf(size, meta.x * factor_zoom, k)
 	inclinacion_actual = lerpf(inclinacion_actual, meta.y, k)

@@ -39,7 +39,7 @@ var _t_gesto := 0.0  ## s que le quedan al gesto
 func _ready() -> void:
 	add_to_group(&"deambulantes")
 	collision_layer = Capas.NEUTRALES
-	collision_mask = Capas.ESCENARIO | Capas.JUGADOR | Capas.NEUTRALES
+	collision_mask = Capas.ANDAR | Capas.JUGADOR | Capas.NEUTRALES
 	_casa = global_position
 	_destino = _casa
 	zona = zona_en(_casa)

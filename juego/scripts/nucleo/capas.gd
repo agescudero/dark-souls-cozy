@@ -12,6 +12,10 @@ const DESTRUCTIBLES := 4  ## capa 3: vasijas y cajas
 const ESCOMBROS := 8  ## capa 4: trozos con física (solo chocan con el escenario)
 const ENEMIGOS := 16  ## capa 5: esqueletos
 const NEUTRALES := 32  ## capa 6: aldeanos (no atacan, pero se les puede golpear)
+const LIMITES := 64  ## capa 7: paredes invisibles del borde de lo pisable (los proyectiles las atraviesan)
+
+## Contra lo que choca quien anda (o rueda por el suelo).
+const ANDAR := ESCENARIO | LIMITES
 
 ## Lo que se puede golpear con la espada o el fuego.
 const GOLPEABLES := DESTRUCTIBLES | ENEMIGOS | NEUTRALES
