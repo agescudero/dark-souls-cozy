@@ -30,7 +30,14 @@ Estatua recurrente de la diosa (la esperanza). Sólida y decorativa: no se usa, 
 mejor colocada de forma que la cámara la vea desde su derecha (desde la izquierda, el ala queda de canto).
 - **Entrada:** `encendida` (exportada; se puede cambiar en marcha): llama blanca y luz en las dos antorchas.
 - **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`; piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
+- **Variante con musgo (Elanda):** `escenas/estatua_elanda_musgo.tscn`, con `tono`, `musgo_pintado`, `grietas_extra`.
+- **Material:** `vestir(raiz, tono, musgo, grietas)` (estática; piedra, sombra o hiedra según el nombre de la malla).
 - **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `estatua_rota.gd` — `EstatuaRota` (StaticBody3D; escena `escenas/estatua_elanda_rota.tscn`)
+Elanda partida por la cintura, con los trozos caídos. Decorativa. Aún sin colocar en el santuario.
+- **Entradas:** `con_trozos`; `trozo(nombre) -> Node3D` (copia suelta de `TROZOS`, con material y choque si es `SOLIDOS`).
+- **Pruebas:** unitaria `prueba_estatua_diosa`.
 
 ### `interactuable.gd` — `Interactuable` (Node3D)
 Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flotante. Qué pasa lo decide quien escucha.

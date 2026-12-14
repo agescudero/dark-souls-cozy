@@ -6,6 +6,8 @@ es una escultura, no un personaje. Las llamas las pone el juego en los vacíos �
 
 Frente = -Y, su derecha = -X, arriba = +Z; origen en el suelo, centro del pedestal.
 Uso:  blender --background --python arte/escenario/estatua_diosa/estatua_diosa_v1.py      # medidas, cruces, .glb y vistas
+      ...estatua_diosa_v1.py -- variante musgo|rota [vistas]       # las Elandas del santuario (variantes_estatua.py)
+La estatua se llama Elanda, diosa de la esperanza. Una variante nunca escribe el .glb de la original.
 """
 import math
 import random
@@ -14,13 +16,14 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 PROYECTO = AQUI.parents[2]
-sys.path[:0] = [str(PROYECTO / "arte" / "kit")]
+sys.path[:0] = [str(PROYECTO / "arte" / "kit"), str(AQUI)]
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import kit  # noqa: E402
+import variantes_estatua  # noqa: E402
 
 EXPORTADOS = PROYECTO / "arte" / "exportados" / "estatua_diosa"
 PREVIEWS = PROYECTO / "arte" / "previews" / "estatua_diosa"
@@ -33,6 +36,7 @@ MIRADA = 37.0  # grados que levanta el rostro
 YELMO_ATRAS = 48.0  # grados que el yelmo está echado hacia atrás respecto a la cabeza
 
 PIEZAS = {}  # grupo -> objetos (para medir los cruces antes de fundir)
+INFO = {}  # lo que añade la variante construida (ver variantes_estatua.aplicar); vacío en la original
 
 
 def en(grupo, *obs):
@@ -251,6 +255,7 @@ def antorcha(nombre, mano, eje, M):
 
 # --- Ala ----------------------------------------------------------------------------------------------------------
 ALA_RAIZ, ALA_ATRAS = Vector((-0.115, 0.205, 2.12)), math.radians(16)
+ALA_HUESO = [(0.0, 0.0, 0), (0.17, 0.24, 0), (0.38, 0.55, 0), (0.60, 0.80, 0), (0.80, 0.90, 0)]  # (u, v, w)
 
 
 def ala_punto(u, v, w=0.0):
@@ -274,7 +279,7 @@ def pluma(base, ang, largo, ancho, grosor, w, M, curva=0.0):
 
 def ala(M):
     rng = random.Random(3)
-    hueso = kit.suavizar([(0.0, 0.0, 0), (0.17, 0.24, 0), (0.38, 0.55, 0), (0.60, 0.80, 0), (0.80, 0.90, 0)], 3)
+    hueso = kit.suavizar(ALA_HUESO, 3)
     n = len(hueso)
     en("ala", kit.tube("hueso", [ala_punto(p.x, p.y) for p in hueso],
                        [0.07 - 0.035 * i / (n - 1) for i in range(n)], M, sides=6, estable=True))
@@ -294,7 +299,8 @@ def ala(M):
             pluma(en_hueso(1 - q * (1 - t0)), ang, largo, ancho, grosor, w + (0.005 if k % 2 else -0.005), M, curva=-10)
 
 
-def pedestal(M):
+def pedestal(M, mellas=1.0):
+    """mellas: cuánto se hunden las esquinas (> 1 en las variantes, más gastadas; siempre hacia dentro)."""
     L, rng = PED_LADO, random.Random(11)
     for nombre, lado, z0, z1 in (("zocalo", L, 0.0, 0.14), ("zocalo_2", L - 0.1, 0.14, 0.2), ("cuerpo", L - 0.2, 0.2, 0.5),
                                  ("cornisa", L - 0.1, 0.5, 0.56), ("cornisa_2", L - 0.04, 0.56, PED_ALTO)):
@@ -303,7 +309,7 @@ def pedestal(M):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 for sz in (-1, 1):
-                    mella = rng.choice((0.0, 0.005, 0.01, 0.02))
+                    mella = rng.choice((0.0, 0.005, 0.01, 0.02)) * mellas
                     for v in o.data.vertices:
                         if v.co.x * sx > 0 and v.co.y * sy > 0 and v.co.z * sz > 0:
                             v.co.x -= sx * mella * rng.uniform(0.6, 1)
@@ -313,12 +319,14 @@ def pedestal(M):
     en("pedestal", *llama_relieve(M, Vector((0, -(L - 0.2) / 2, 0.235)), 0.22, 0.05))
 
 
-def construir():
+def construir(variante=""):
+    """variante: "" (la original), "musgo" o "rota"."""
     kit.reset()
     PIEZAS.clear()
+    INFO.clear()
     M = kit.material("diosa_piedra", "#55565B", rough=0.95)
     SOMBRA = kit.material("diosa_sombra", "#3A3B3F", rough=0.95)
-    pedestal(M)
+    pedestal(M, variantes_estatua.MELLAS if variante else 1.0)
     tunica(M)
     coraza(M)
     cabeza(M, SOMBRA)
@@ -328,6 +336,8 @@ def construir():
               antorcha("antorcha_baja", (-0.61, -0.375, 1.78), (-0.08, -0.14, 1), M)]
     ala(M)
     bpy.context.view_layer.update()
+    if variante:
+        vacios = variantes_estatua.aplicar(sys.modules[__name__], variante, M, vacios)
     return vacios
 
 
@@ -392,10 +402,20 @@ def fundir(vacios):
             rayos.append(d.normalized())
     raiz = kit.empty("EstatuaDiosa")
     destinos = {"pedestal": [], "figura": [], "sombra": []}
+    grupo_de = {}
     for g, obs in PIEZAS.items():
         for o in obs:
-            destinos["pedestal" if g == "pedestal" else "sombra" if o.name.startswith("sombra") else "figura"].append(o)
+            grupo_de[o] = g
+            d = "pedestal" if g == "pedestal" else "sombra" if o.name.startswith("sombra") else "figura"
+            if INFO:
+                d = INFO["destino"](g, o, d)
+            destinos.setdefault(d, []).append(o)
+    creados = {}
     for nombre, obs in destinos.items():
+        if not obs:
+            continue
+        origen = Vector(INFO.get("origenes", {}).get(nombre.removesuffix("_sombra"), (0, 0, 0)))
+        de_cara = []  # (grupo, objeto) de cada cara fundida: la máscara de musgo depende de ellos
         bm = bmesh.new()
         capa = bm.loops.layers.color.new("Color")
         for o in obs:
@@ -407,9 +427,10 @@ def fundir(vacios):
             bm.faces.ensure_lookup_table()
             for f in bm.faces[antes:]:
                 f.material_index = 0
+            de_cara += [(grupo_de[o], o)] * (len(bm.faces) - antes)
         bm.normal_update()
         cache = {}
-        for f in bm.faces:
+        for i, f in enumerate(bm.faces):
             for l in f.loops:
                 clave = (l.vert.index if l.vert.index >= 0 else id(l.vert), tuple(round(c, 1) for c in f.normal), l.vert)
                 if clave not in cache:
@@ -420,7 +441,10 @@ def fundir(vacios):
                                if (h := todo.ray_cast(p, d, 0.35)[3]) is not None)
                     cache[clave] = max(0.0, 1 - tapa / max(sum(d.dot(n) for d in utiles), 1e-6))
                 c = cache[clave]
-                l[capa] = (c, c, c, 1)
+                # Rojo: oclusión. Verde: en la original, lo mismo; en las variantes, dónde va el musgo pintado.
+                g = INFO["musgo"](*de_cara[i], l.vert.co, f.normal) if INFO else c
+                l[capa] = (c, g, c, 1)
+        bmesh.ops.translate(bm, vec=-origen, verts=bm.verts)
         me = bpy.data.meshes.new(nombre)
         mat = obs[0].data.materials[0]
         bm.to_mesh(me)
@@ -429,22 +453,31 @@ def fundir(vacios):
         me.materials.append(mat)
         ob = bpy.data.objects.new(nombre, me)
         bpy.context.scene.collection.objects.link(ob)
+        ob.location = origen
         ob.parent = raiz
+        creados[nombre] = ob
+    for nombre, ob in creados.items():  # la sombra pintada de un trozo va con él
+        padre = creados.get(nombre.removesuffix("_sombra")) if nombre.endswith("_sombra") else None
+        if padre:
+            ob.parent, ob.location = padre, (0, 0, 0)
     for o in list(bpy.data.objects):
-        if o not in vacios and o is not raiz and o.parent is not raiz:
+        if o not in vacios and o is not raiz and o not in creados.values():
             bpy.data.objects.remove(o, do_unlink=True)
     for v in vacios:
         v.parent = raiz
+        for nombre, vacio in INFO.get("vacios_de", {}).items():
+            if v.name == vacio:
+                v.parent, v.location = creados[nombre], v.location - creados[nombre].location
     PIEZAS.clear()
     return raiz
 
 
-def exportar(raiz):
+def exportar(raiz, variante=""):
     EXPORTADOS.mkdir(parents=True, exist_ok=True)
     bpy.context.view_layer.update()
     for o in bpy.context.view_layer.objects:
         o.select_set(o == raiz or o in raiz.children_recursive)
-    ruta = EXPORTADOS / "estatua_diosa_v1.glb"
+    ruta = EXPORTADOS / f"estatua_diosa_{variante or 'v1'}.glb"
     bpy.ops.export_scene.gltf(filepath=str(ruta), export_format="GLB", use_selection=True, export_animations=False,
                               export_vertex_color="ACTIVE", export_all_vertex_colors=False)
     print("EXPORT OK", ruta.name, "tris", kit.tri_count(raiz))
@@ -455,14 +488,20 @@ VISTAS = [("frente", 270, 5, 1.75, 3.9), ("espalda", 90, 10, 1.75, 3.9), ("derec
           ("cara", 235, 35, 2.55, 1.0)]
 
 if __name__ == "__main__":
+    pedidas = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    variante = ""
+    if pedidas[:1] == ["variante"]:
+        variante, pedidas = pedidas[1], pedidas[2:]
+        PREVIEWS = PREVIEWS / "variantes" / "blender" / variante
     PREVIEWS.mkdir(parents=True, exist_ok=True)
-    vacios = construir()
-    if medir() < 0.01:
+    vacios = construir(variante)
+    if variante != "rota" and medir() < 0.01:
         print("CRUCES POR DEBAJO DE 1 cm <<<")
-    exportar(fundir(vacios))
+    if variante:
+        INFO["medir"]()
+    exportar(fundir(vacios), variante)
     kit.cylinder("suelo", 1.7, 1.7, 0.04, kit.material("suelo", "#6E6A62", rough=0.95), segments=20, loc=(0, 0, -0.02))
     kit.setup_preview(res=800, samples=24, sun=5.0, ambient=1.5)
-    pedidas = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     for nombre, az, el, z, orto in VISTAS:
         if not pedidas or nombre in pedidas:
             kit.render(kit.camera("cam_" + nombre, az, el, (-0.2 if nombre in ("frente", "espalda", "juego_225", "juego_315")

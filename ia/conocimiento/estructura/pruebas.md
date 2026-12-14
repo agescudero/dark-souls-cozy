@@ -28,7 +28,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_equipo` | `Equipo` y `Pieza` |
 | `prueba_escenario` | `Geometria` y `Decorado` |
 | `prueba_estado_juego` | `EstadoJuego` |
-| `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa` |
+| `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |

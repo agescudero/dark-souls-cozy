@@ -1,6 +1,6 @@
-# Ficha: la estatua de la diosa
+# Ficha: la estatua de Elanda (la diosa)
 
-Pieza recurrente del escenario. Representa la esperanza. Petición y decisiones: `juego/tasks/estatua-diosa/SPEC.md`.
+Pieza recurrente del escenario. Es **Elanda, diosa de la esperanza**. Petición y decisiones: `juego/tasks/estatua-diosa/SPEC.md`.
 Fuente: `arte/escenario/estatua_diosa/estatua_diosa_v1.py`. Vistas: `arte/previews/estatua_diosa/`.
 
 ## Diseño
@@ -21,7 +21,22 @@ Fuente: `arte/escenario/estatua_diosa/estatua_diosa_v1.py`. Vistas: `arte/previe
 | Triángulos | 7.862 (límite 8.000) |
 | Cruce más justo de los medidos | 3,2 cm (yelmo–torso) |
 
+## Variantes (santuario drazgo; tarea `estatua-elanda-variantes`)
+Mismo script (`-- variante musgo|rota`; la geometría propia, en `variantes_estatua.py`) y mismas medidas. Piedra ×0,8.
+
+| Variante | Qué es | Triángulos |
+|---|---|---|
+| `musgo` | Invadida por la naturaleza: musgo por casi toda la piedra, enredaderas hasta el pecho, los brazos y el ala, ramas colgando, raíces, maleza al pie. Grietas y antorchas apagadas. Límite propio: 22.000 | 19.712 |
+| `rota` | Derrumbada por el tiempo: corte en diagonal que deja en pie el pecho con la llama, el hombro y el brazo de la antorcha alta (3,14 m). En el suelo: cabeza con yelmo boca arriba, el resto del pecho, el brazo de la antorcha baja y el ala en dos. Límite: 10.000 | 8.150 |
+
+- El musgo se pinta en Blender (verde del color de vértice) y **nunca en el rostro**.
+- En los trozos caídos no hay musgo por altura: en el suelo les cubriría la cara.
+- **Colocación:** la cámara del juego mira desde el sureste. Mirando al sureste se ve el ala entera; al sur, escorzada.
+- Colisión de la rota: tronco, cabeza y torso caídos. El ala y el brazo caídos se pisan.
+- Vistas: `arte/previews/estatua_diosa/variantes/hoja.png` (`juego/utilidades/hoja_estatuas.gd`).
+
 ## Material y estados
-- `piedra_tallada.gdshader`: musgo solo en el pedestal y los pies, nunca en el rostro.
+- `piedra_tallada.gdshader`: musgo solo en el pedestal y los pies, nunca en el rostro. `musgo_pintado` y
+  `grietas_extra` (0 en la original) son de las variantes.
 - **Apagada:** un lugar sin esperanza. **Encendida:** llama blanca y luz en los dos cuencos (`EstatuaDiosa.encendida`).
 - Colócala de forma que la cámara la vea desde su derecha: desde la izquierda el ala se ve de canto.
