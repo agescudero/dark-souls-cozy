@@ -102,7 +102,7 @@ func guion() -> void:
 		al_pie = a_pies.dot(-luna_j.global_basis.z) > 0.99 and luna_j.global_position.y > jugador.global_position.y + 8.0
 	_comprobar(al_pie and luna_j.light_color.s >= 0.15, "tutorial_atmosfera: un foco pálido de luna sigue al caballero")
 	# El carro (⑤) se ve: su malla de tablas (madera clara) en lugar de la caja oscura, con la colisión de siempre.
-	var carro := nivel.get_node_or_null(^"Objetos/Carro") as Node3D
+	var carro := nivel.campamento.get_node_or_null(^"Objetos/Carro") as Node3D
 	var tablas := carro.get_node_or_null(^"Carro/Tablas") as MeshInstance3D if carro else null
 	_comprobar(tablas != null and tablas.is_visible_in_tree() and not (carro.get_node(^"Caja") as Node3D).visible
 			and carro.get_node_or_null(^"CajaColision") != null

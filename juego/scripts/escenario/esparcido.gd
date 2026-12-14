@@ -1,11 +1,15 @@
-class_name EsparcidoTutorial
+class_name Esparcido
 extends Node3D
-## Piedrecitas, hojas secas y matas de hierba esparcidas por el suelo del tutorial (tarea mejora-tutorial): un
+## Piedrecitas, hojas secas y matas de hierba esparcidas por el suelo de un tramo (tarea mejora-tutorial): un
 ## MultiMeshInstance3D por tipo (miles de piezas en una sola llamada de dibujo), sin sombras propias ni colisión.
 ##
 ## Densidad por zona según la distancia con signo a lo transitable (s): bosque (s < 0), borde del camino
-## (0 ≤ s ≤ 1) y centro del camino (s > 1). Nunca sobre losas, agua, el puente ni a < 0,3 m de un objeto con
-## colisión. Solo en el mapa más 3 m: más allá, el bosque ya lo tapa. Semilla fija.
+## (0 ≤ s ≤ 1) y centro del camino (s > 1). Qué queda prohibido (losas, agua, puentes) lo dice cada tramo
+## (Tramo.admite_esparcido); nunca a < 0,3 m de un objeto con colisión. Solo en el dibujo más 3 m: más allá, el bosque
+## ya lo tapa. Semilla fija.
+##
+## Como el bosque: el reparto al azar solo mira los datos del propio tramo; las celdas de un vecino y los caminos que
+## abra se criban después, con otro azar, sin reordenar lo repartido.
 
 const SEMILLA := 23
 const MARGEN := 3.0
@@ -27,29 +31,30 @@ const COLORES := {
 	&"matas": [Color("26352a"), Color("2c3b2c"), Color("223026")],  # verde frío oscuro
 }
 
-## Dónde ha quedado cada pieza, por tipo (para las pruebas: sin ventana, el MultiMesh no se lee).
+## Dónde ha quedado cada pieza, por tipo, en locales del tramo (para las pruebas: sin ventana, el MultiMesh no se lee).
 var posiciones := {}
 
-var _s_en: Callable
-var _h_en: Callable
+var _tramo: Tramo
+var _vecindad := Rect2()  ## ver NivelPorTramos.vecindad
 var _prohibido := PackedByteArray()
 var _origen := Vector2.ZERO
 var _nx := 0
 var _nz := 0
 
 
-## s_en(p) → distancia con signo a lo transitable; h_en(p) → altura del suelo dibujado.
-func _init(s_en: Callable, h_en: Callable) -> void:
+func _init(tramo: Tramo) -> void:
 	name = "Esparcido"
-	_s_en = s_en
-	_h_en = h_en
+	_tramo = tramo
 
 
 func _ready() -> void:
-	var zona := MapaTutorial.MAPA.grow(MARGEN)
+	var zona := _tramo.mapa().grow(MARGEN)
+	_vecindad = _tramo.nivel.vecindad(_tramo)
 	_marcar_objetos(zona)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEMILLA
+	var criba := RandomNumberGenerator.new()
+	criba.seed = SEMILLA + 1
 	var sombreador: Shader = load("res://arte/shaders/esparcido.gdshader")
 	var ruido: Texture2D = load("res://arte/texturas/ruido.png")
 	for tipo: StringName in TIPOS:
@@ -63,9 +68,9 @@ func _ready() -> void:
 		var colores: Array[Color] = []
 		for i in cuantos:
 			var p := zona.position + Vector2(rng.randf(), rng.randf()) * zona.size
-			var s: float = _s_en.call(p)
-			var d: float = densidad[0] if s < 0.0 else (densidad[1] if s <= UMBRAL_CENTRO else densidad[2])
-			var hueco := tipo == &"matas" and p.x > 70.0 and MapaTutorial.en_hueco_de_losa(p, 0.15)
+			var s := _tramo.terreno.s_propio_en(p)
+			var d := _densidad(densidad, s)
+			var hueco := tipo == &"matas" and _tramo.hueco_con_hierba(p)
 			if hueco:  # hierba en el hueco de una losa que falta
 				d = maxima
 			if rng.randf() * maxima >= d or not _libre(p, hueco):
@@ -75,10 +80,13 @@ func _ready() -> void:
 			if tipo == &"hojas":
 				b = b * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
 			var hundido := -0.3 * esc if tipo == &"piedras" else 0.004
-			pts.append(p)
-			transformadas.append(Transform3D(b.scaled(Vector3.ONE * esc), Vector3(p.x, (_h_en.call(p) as float) + hundido, p.y)))
 			var paleta: Array = COLORES[tipo]
-			colores.append((paleta[rng.randi() % paleta.size()] as Color) * rng.randf_range(0.85, 1.15))
+			var color := (paleta[rng.randi() % paleta.size()] as Color) * rng.randf_range(0.85, 1.15)
+			if not _se_queda(p, s, d, densidad, criba):
+				continue
+			pts.append(p)
+			transformadas.append(Transform3D(b.scaled(Vector3.ONE * esc), Vector3(p.x, _tramo.terreno.h_en(p) + hundido, p.y)))
+			colores.append(color)
 		posiciones[tipo] = pts
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -98,6 +106,25 @@ func _ready() -> void:
 		mmi.material_override = mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi)
+
+
+
+func _densidad(densidad: Array, s: float) -> float:
+	return densidad[0] if s < 0.0 else (densidad[1] if s <= UMBRAL_CENTRO else densidad[2])
+
+
+## Criba de una pieza ya sorteada: fuera si la celda es de otro tramo; donde un vecino ha abierto camino, solo queda la
+## parte que corresponde a la densidad nueva.
+func _se_queda(p: Vector2, propio: float, antes: float, densidad: Array, criba: RandomNumberGenerator) -> bool:
+	if not _vecindad.has_point(p + _tramo.desplazamiento()):
+		return true
+	var dueno := _tramo.nivel.dueno(p + _tramo.desplazamiento())
+	if dueno and dueno != _tramo:
+		return false
+	var s := _tramo.terreno.s_en(p)
+	if s <= propio + 0.001 or s < 0.0:
+		return true
+	return criba.randf() * antes < _densidad(densidad, s)
 
 
 func _malla(tipo: StringName) -> Mesh:
@@ -125,22 +152,12 @@ static func _hoja() -> ArrayMesh:
 	return st.commit()
 
 
-## Lo que queda prohibido por zona: losas (salvo el hueco de una losa que falta), agua y puente.
+## Lo que queda prohibido: junto a los objetos con colisión y lo que diga el tramo.
 func _libre(p: Vector2, en_hueco := false) -> bool:
 	var c := Vector2i(((p - _origen) / CELDA).floor())
 	if c.x >= 0 and c.y >= 0 and c.x < _nx and c.y < _nz and _prohibido[c.y * _nx + c.x] == 1:
 		return false
-	if p.x > 70.0:  # solo allí hay losas (meseta de las ruinas y salida norte)
-		var losa := maxf(MapaTutorial.distancia_poligono(p, MapaTutorial.RUINAS),
-				MapaTutorial.caja_con_signo(p, MapaTutorial.SALIDA_NORTE))
-		if losa > -0.6 and not en_hueco:
-			return false
-	if p.x > 48.0 and p.x < 70.0:  # el arroyo y el puente
-		if MapaTutorial.distancia_polilinea(p, MapaTutorial.ARROYO) < MapaTutorial.ANCHO_ARROYO * 0.5 + 0.05:
-			return false
-		if MapaTutorial.en_puente(p) > -0.25:
-			return false
-	return true
+	return _tramo.admite_esparcido(p, en_hueco)
 
 
 ## Celdas a menos de HUECO_OBJETOS (más media diagonal de celda) de una caja con colisión: así cualquier punto de una
@@ -152,7 +169,7 @@ func _marcar_objetos(zona: Rect2) -> void:
 	_prohibido.resize(_nx * _nz)
 	_prohibido.fill(0)
 	var hueco := HUECO_OBJETOS + CELDA * 0.71
-	for o: Array in MapaTutorial.OBJETOS:
+	for o: Array in _tramo.objetos_solidos():
 		if not o[4]:
 			continue
 		var c: Vector2 = o[1]

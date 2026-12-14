@@ -20,6 +20,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [interfaz_y_controles](interfaz_y_controles.md) | Mapa de botones, HUD, menús de inicio, pausa y equipo, mensajes y textos | botón, mando, teclado, HUD, menú, pausa, mensaje, panel, texto, icono |
 | [memorial](memorial.md) | La «hoguera»: ritual sobre un caído, túmulo, descanso y reinicio de enemigos | memorial, hoguera, túmulo, respetos, descansar, punto de reaparición |
 | [movimiento](movimiento.md) | Andar, correr, salto variable, voltereta | andar, correr, esprintar, saltar, coyote, voltereta, rodar, esquivar |
+| [mundo_continuo](mundo_continuo.md) | Un único escenario sin pantallas de carga: tramos, costura y derrumbe del tutorial | mundo, tramo, continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel |
 | [niveles_demo](niveles_demo.md) | Las zonas de la demo, pasillos, cripta, sala del trono y poblado Rume | zona, pasillo, inicio, ruinas, aldea, arena, cripta, trono, foso, pilares, estatua, diosa, poblado, rume, túnel, pasarela, subterráneo |
 | [npc](npc.md) | Aldeanos, personajes que pasean (realeza, corte, capitán), los Rumes y el aliado | aldeano, reverencia, susto, huir, rey, reina, capitán, corte, aliado, pasear, rume, raza, anciano, artesano, gesto |
 | [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger |

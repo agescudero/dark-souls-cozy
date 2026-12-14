@@ -59,8 +59,9 @@ func gastar_esperanza(n: int) -> bool:
 
 
 ## Guarda dónde reaparecer, si «orden» no es anterior al último guardado. «escena», la ruta de la escena activa.
-func guardar_checkpoint(t: Transform3D, orden := 1, escena := "") -> void:
-	if checkpoint_en(escena) and orden < checkpoint_orden:
+## «a_proposito» (descansar en un memorial): se guarda aunque sea anterior, y el avance vuelve a contar desde él.
+func guardar_checkpoint(t: Transform3D, orden := 1, escena := "", a_proposito := false) -> void:
+	if not a_proposito and checkpoint_en(escena) and orden < checkpoint_orden:
 		return
 	checkpoint = t
 	checkpoint_orden = orden

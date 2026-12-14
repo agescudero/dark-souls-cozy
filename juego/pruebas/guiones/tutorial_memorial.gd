@@ -10,7 +10,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA7: en el tutorial formar y descansar no reinician a nadie (B y el del claro siguen muertos);
 ##   - CA6: tras formarlo, morir hace reaparecer junto a él, mirando lejos del túmulo; sigue formado;
 ##   - CA13: recargar el nivel sin Reiniciar enseña el túmulo y no el aliado;
-##   - CA8 (con memorial): cruzar la salida saca «Continuará…».
+##   - CA8 (con memorial): la salida se cruza sin más y «Continuará…» sale al final del camino del tramo 2.
 
 static var _fase := 0
 
@@ -214,8 +214,14 @@ func _tras_recargar() -> void:
 	await _esperar(0.2)
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
 	await _esperar(0.4)
-	_comprobar(ruinas.fin_cruzado and not ruinas.en_salida_cerrada and tr(&"fin_seccion") in m.aviso_visible(),
-			"tutorial_memorial: con el memorial formado, la salida saca «Continuará…»", m.aviso_visible())
+	_comprobar(not nivel.santuario.fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
+			"tutorial_memorial: con el memorial formado, la salida norte se cruza sin más")
+	_colocar(Vector3(86.3, 0.5, 2.0))
+	await _esperar(0.2)
+	await _andar_hasta_perder_control(Vector3(86.4, 0.5, -0.8))
+	await _esperar(0.4)
+	_comprobar(nivel.santuario.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
+			"tutorial_memorial: al final del camino sale «Continuará…»", m.aviso_visible())
 	_fase = 0
 	_terminar()
 
@@ -231,7 +237,7 @@ func _salida_sin_memorial() -> void:
 		await get_tree().physics_frame
 		t0 += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
-	_comprobar(ruinas.en_salida_cerrada and not ruinas.fin_cruzado and not jugador.con_control(),
+	_comprobar(ruinas.en_salida_cerrada and not nivel.santuario.fin.cruzado and not jugador.con_control(),
 			"tutorial_memorial: sin memorial, cruzar la salida no acaba la sección: escena de los caídos")
 	_comprobar(b.process_mode == Node.PROCESS_MODE_DISABLED, "tutorial_memorial: con B vivo, los enemigos se congelan")
 	var caido := ruinas.memorial.global_position

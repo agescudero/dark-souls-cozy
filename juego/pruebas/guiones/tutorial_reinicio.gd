@@ -28,7 +28,7 @@ func guion() -> void:
 		EstadoJuego.esperanza_vista = true
 		EstadoJuego.cinematica_ruinas_vista = true
 		await _esperar(0.3)  # el Checkpoint CP2 ve al caballero y lo guarda
-		var cp2 := nivel.get_node(^"Marcadores/CP2") as Checkpoint
+		var cp2 := nivel.campamento.get_node(^"Marcadores/CP2") as Checkpoint
 		_comprobar(cp2.activo() and EstadoJuego.esperanza == 3, "tutorial_reinicio: la partida va avanzada (CP2, esperanza 3)")
 		var r := InputEventKey.new()
 		r.physical_keycode = KEY_R

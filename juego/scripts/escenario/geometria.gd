@@ -158,3 +158,18 @@ static func con_grano(mat: StandardMaterial3D, escala: float, relieve: float, mu
 	mat.uv2_triplanar = true
 	mat.uv2_world_triplanar = mundo
 	mat.uv2_scale = Vector3.ONE * escala * 4.5
+
+
+# --- Distancias en el plano (x, z): las usan los mapas de los tramos ------------------------------------
+
+static func distancia_segmento(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+static func distancia_polilinea(p: Vector2, linea: PackedVector2Array) -> float:
+	var d := INF
+	for i in linea.size() - 1:
+		d = minf(d, distancia_segmento(p, linea[i], linea[i + 1]))
+	return d

@@ -298,10 +298,18 @@ func _fin() -> void:
 	await _ir_a(_en(Vector2(86.0, 14.0)), 0.25, 8.0)
 	_esperanza = EstadoJuego.esperanza
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
-	await _esperar(0.5)
-	_comprobar(ruinas.fin_cruzado and not jugador.con_control(), "tutorial_ruinas: cruzar el arco del norte acaba la sección")
+	await _esperar(0.3)
+	var fin := nivel.santuario.fin
+	_comprobar(not fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
+			"tutorial_ruinas: con el memorial formado, el arco del norte se cruza sin más")
+	# Por el derrumbe hasta el final del camino nuevo.
+	await _ir_a(_en(Vector2(86.1, 8.0)), 0.3, 6.0)
+	await _ir_a(Vector3(86.3, 0.5, 2.0), 0.3, 6.0)
+	await _andar_hasta_perder_control(Vector3(86.4, 0.5, -0.8))
+	await _esperar(0.4)
+	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: el final del camino acaba la sección")
 	_comprobar(tr(&"fin_seccion") in m.aviso_visible(), "tutorial_ruinas: sale «Continuará…»", m.aviso_visible())
-	if not ruinas.fin_cruzado:
+	if not fin.cruzado:
 		_terminar()  # no habrá cambio de escena: que el guion no se quede esperando hasta el límite
 		return
 	await _foto("continuara")

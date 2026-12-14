@@ -23,7 +23,7 @@
 |---|---|---|
 | Condición para usarlo | ningún enemigo vivo en su zona | `ReglasMemorial.puede_usarse()` |
 | ¿Se reinicia este enemigo? | no si `jefe` o `reinicio_memorial = false` | `ReglasMemorial.se_reinicia()` |
-| Orden de checkpoint | 100 (por encima de CP1 y CP2) | `ReglasMemorial` |
+| Orden de checkpoint | 1 por defecto; el del aliado, 3. Descansar manda aunque haya uno posterior | `Memorial.orden`, `SecuenciaRuinas.ORDEN_MEMORIAL`, `EstadoJuego.guardar_checkpoint()` |
 | Distancia del puesto de rodillas | 0,9 m | `Memorial.dist_puesto` |
 | Clips | `respetos` 1,5 s, `arrodillarse` 1 s, `hurgar` 1,5 s, `incorporarse` 0,75 s | `Memorial.t_*` |
 | Fundido al formar / descansar | 0,6 + 2 + 0,6 s / 0,4 + 1 + 0,4 s | `Memorial.t_negro_formar`, `t_negro_descansar` |
@@ -45,7 +45,7 @@
 - [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [enemigos](enemigos.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).
 
 ## Historia
-- Tarea `mecanica-memorial`.
+- Tarea `mecanica-memorial`. Tarea `t2-mundo-continuo`: orden propio y «descansar manda».
 
 ## Más detalle
 - `juego/README.md`, «El memorial».

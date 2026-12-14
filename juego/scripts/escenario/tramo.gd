@@ -1,0 +1,154 @@
+class_name Tramo
+extends Node3D
+## Un tramo del mundo continuo (tarea t2-mundo-continuo; norma en docs/arquitectura.md, «Mundo continuo»): datos puros
+## (Mapa…) más el constructor que los convierte en nodos, colgado de su desplazamiento. Es la clase base: cada tramo
+## sobrescribe lo que necesita (como los métodos abstractos de Java) y no nombra a ningún otro tramo; lo de los vecinos
+## (qué es pisable, a qué altura, de quién es cada celda) se lo pregunta al nivel que lo compone (NivelPorTramos).
+##
+## Todos los «p» de estos métodos son coordenadas LOCALES del tramo (x, z); «mundo = local + desplazamiento».
+
+## Quien compone los tramos (lo pone NivelPorTramos.agregar_tramo).
+var nivel: NivelPorTramos
+## Dónde quedó cada pieza esparcida, por tipo, en locales (para las pruebas: sin ventana el MultiMesh no se lee).
+var esparcido := {}
+## Dónde hay un árbol con copa, en locales (para las pruebas).
+var copas := PackedVector2Array()
+## El suelo de este tramo: rejilla, malla y límites.
+var terreno: ConstructorTerreno
+
+var rng := RandomNumberGenerator.new()
+
+
+## El desplazamiento en el plano (la posición del nodo).
+func desplazamiento() -> Vector2:
+	return Vector2(position.x, position.z)
+
+
+# --- Contrato de datos ------------------------------------------------------------------------------
+
+## El dibujo del tramo. Alrededor lleva «margen()» m de bosque de fondo.
+func mapa() -> Rect2:
+	return Rect2()
+
+
+func margen() -> float:
+	return 15.0
+
+
+## Distancia con signo a lo transitable: > 0 dentro, < 0 fuera (≈ metros al borde).
+func transitable(_p: Vector2) -> float:
+	return -INF
+
+
+## Altura del terreno (respecto a la del nodo).
+func altura(_p: Vector2) -> float:
+	return 0.0
+
+
+## Altura de lo que se pisa (puentes y demás, encima del terreno).
+func altura_pisable(p: Vector2) -> float:
+	return altura(p)
+
+
+## La zona de enemigos de un punto (&"" fuera de ellas).
+func zona_en(_p: Vector2) -> StringName:
+	return &""
+
+
+## Qué se pisa (sonido de los pasos).
+func suelo_en(_p: Vector2) -> StringName:
+	return &"tierra"
+
+
+# --- Aspecto del suelo -------------------------------------------------------------------------------
+
+## Lo que el sombreador del suelo pinta además del camino: x = losas, y = barro (0..1).
+func color_suelo(_p: Vector2) -> Vector2:
+	return Vector2.ZERO
+
+
+## El material del terreno (arte/shaders/suelo_tutorial.gdshader, que trabaja en coordenadas del mundo).
+func material_suelo() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://arte/shaders/suelo_tutorial.gdshader")
+	m.set_shader_parameter(&"ruido", load("res://arte/texturas/ruido.png"))
+	return m
+
+
+# --- Bosque -------------------------------------------------------------------------------------------
+
+## Árboles que se plantan siempre, sin copa.
+func arboles_fijos() -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## ¿Puede el reparto poner un árbol aquí? (agua, objetos, vistas libres…). Forma parte de la secuencia al azar: cambiarlo
+## reordena el bosque entero.
+func admite_arbol(_p: Vector2) -> bool:
+	return true
+
+
+## Criba de después del reparto (no lo reordena): ¿estorba aquí un árbol ya repartido?
+func estorba_arbol(_p: Vector2) -> bool:
+	return false
+
+
+func arbol_muerto(_p: Vector2) -> bool:
+	return false
+
+
+# --- Esparcido ------------------------------------------------------------------------------------------
+
+## Cajas con colisión junto a las que no se esparce nada: [nombre, centro, tamaño, giro Y en grados, colisión].
+func objetos_solidos() -> Array:
+	return []
+
+
+## ¿Puede haber aquí piedrecitas, hojas o matas? «en_hueco»: es un hueco donde nace hierba.
+func admite_esparcido(_p: Vector2, _en_hueco: bool) -> bool:
+	return true
+
+
+## ¿Hay aquí un hueco del que brota hierba (una losa que falta)?
+func hueco_con_hierba(_p: Vector2) -> bool:
+	return false
+
+
+# --- Construcción (la llama el _ready de cada subclase, en este orden) ------------------------------------
+
+func construir_suelo() -> void:
+	terreno = ConstructorTerreno.new(self)
+	terreno.construir()
+
+
+func construir_bosque() -> void:
+	ConstructorBosque.new(self).construir()
+
+
+func construir_esparcido() -> void:
+	var t0 := Time.get_ticks_msec()
+	var e := Esparcido.new(self)
+	add_child(e)
+	esparcido = e.posiciones
+	print_verbose("%s: esparcido en %d ms (%s)" % [name, Time.get_ticks_msec() - t0,
+			esparcido.values().map(func(v: PackedVector2Array) -> int: return v.size())])
+
+
+# --- Utilidades para construir ----------------------------------------------------------------------------
+
+## Punto local (x, z) con su altura, ya compuesta con la de los vecinos.
+func altura_mundo(p: Vector2) -> float:
+	return nivel.altura(p + desplazamiento()) - position.y
+
+
+func cuerpo_estatico(nombre: String, forma: Shape3D, t: Transform3D) -> StaticBody3D:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = nombre
+	cuerpo.collision_layer = Capas.ESCENARIO
+	cuerpo.collision_mask = 0
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	col.transform = t
+	cuerpo.add_child(col)
+	add_child(cuerpo)
+	return cuerpo

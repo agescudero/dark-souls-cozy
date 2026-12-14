@@ -24,6 +24,9 @@ const CAJA_TUMULO := AABB(Vector3(-0.5, 0.0, -0.36), Vector3(1.0, 0.4, 0.72))
 
 @export var id: StringName = &"memorial"  ## único en su escena (EstadoJuego guarda «<escena>#<id>»)
 @export var color_cinta := Color(0.12, 0.16, 0.32)
+## Su sitio en el avance, como Checkpoint.orden: un checkpoint posterior lo sustituye. Formarlo o descansar en él a
+## propósito lo convierte siempre en el punto de reaparición.
+@export var orden := 1
 ## Fuera del tutorial reinicia a los enemigos al formar y al descansar (ReglasMemorial.reinicia_al_descansar).
 @export var reinicia_enemigos := true
 @export var dist_puesto := 0.9  ## m del centro al puesto de rodillas
@@ -211,7 +214,7 @@ func _fundido(opacidad: float, duracion: float) -> void:
 
 ## En el negro: punto de reaparición, vida llena y, fuera del tutorial, enemigos a su puesto. La esperanza, intacta.
 func _descansar() -> void:
-	EstadoJuego.guardar_checkpoint(punto_reaparicion(), ReglasMemorial.ORDEN, _escena())
+	EstadoJuego.guardar_checkpoint(punto_reaparicion(), orden, _escena(), true)
 	_jugador.vida = _jugador.vida_max()
 	_jugador.vida_cambiada.emit(_jugador.vida, _jugador.vida_max())
 	if reinicia_enemigos:

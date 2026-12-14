@@ -7,12 +7,17 @@ const Ruta := preload("res://pruebas/datos/ruta_tutorial.gd")
 const MARGEN := 0.4  ## m que puede «asomar» el centro del caballero más allá del borde (su radio es 0,25)
 
 
+var nivel: NivelTutorial
+
+
 func inicio() -> Vector3:
 	return _en(Ruta.BORDES[0][0])
 
 
 func _en(p: Vector2) -> Vector3:
-	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+	if not nivel:
+		nivel = get_parent().get_node(^"Nivel") as NivelTutorial
+	return Vector3(p.x, nivel.altura_pisable(p), p.y)
 
 
 func guion() -> void:
@@ -47,9 +52,9 @@ func guion() -> void:
 			await get_tree().physics_frame
 			t += get_physics_process_delta_time()
 			var p := Vector2(jugador.global_position.x, jugador.global_position.z)
-			peor = minf(peor, MapaTutorial.transitable(p))
+			peor = minf(peor, nivel.transitable(p))
 			if jugador.is_on_floor():
-				y_min = minf(y_min, jugador.global_position.y - MapaTutorial.altura_pisable(p))
+				y_min = minf(y_min, jugador.global_position.y - nivel.altura_pisable(p))
 		_mover(Vector3.ZERO)
 		Input.action_release(&"saltar")
 		Input.action_release(&"rodar")

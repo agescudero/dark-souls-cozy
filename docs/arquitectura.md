@@ -262,3 +262,25 @@ Pirámide, como en Java:
   - aíslan a los enemigos con `_apartar()`.
 - **Los guiones se descubren solos:** basta con crear `pruebas/guiones/<nombre>.gd`, que extienda
   `res://pruebas/piloto/piloto.gd` e implemente `guion()`.
+
+## 7. Mundo continuo
+
+Norma de todo el proyecto (decidida con Álvaro en la tarea `t2-mundo-continuo`):
+
+1. El juego se presenta como **un único escenario**: ir de una zona a otra es andar. Nada de fundidos, pantallas de
+   carga ni `change_scene_*` entre zonas.
+2. Una zona nueva es un **tramo** de una escena continua, no una escena aparte: datos puros (`Mapa…`), constructor
+   (`Tramo…`) y desplazamiento en el mundo. Dentro trabaja en sus coordenadas locales.
+3. Un tramo **no nombra a otro**: lo que necesite de sus vecinos (qué es pisable, alturas) se lo da el compositor
+   (`NivelPorTramos`). Así, más adelante, se podrá construir y borrar por proximidad sin reescribirlo. Las secuencias de
+   un tramo cuelgan de su nodo.
+4. Hoy todos se construyen al arrancar. Se mide el arranque en cada tramo nuevo; si sube más de 1 s en una tarea, se
+   pregunta a Álvaro antes de cachear, repartir en fotogramas o cargar por proximidad.
+5. **Excepciones admitidas:** menú de inicio → partida, «Reiniciar» y, temporalmente, «Continuará…» → demo. Cualquier
+   otra la aprueba Álvaro.
+6. Checkpoints y memoriales llevan su `orden`. Uno automático anterior no sustituye al último; **descansar a propósito
+   en un memorial (formarlo o usarlo) mueve siempre ahí la reaparición.**
+
+**Componer, no heredar.** El nivel *tiene* tramos (un contenedor de objetos, cada uno con su propio origen: al nodo se
+le da una posición y sus hijos se colocan respecto a él). La herencia queda para el comportamiento común (`Tramo`,
+`NivelPorTramos`), como una clase abstracta de Java.

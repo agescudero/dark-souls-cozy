@@ -18,7 +18,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | ⑪ | Choques de espadas lejanos guían por la hondonada y el puente. CP2 al pie de la rampa. |
 | ⑫ ⑬ | Cinemática: el aliado azul hace un parry a A (fogonazo de cámara lenta) y B lo mata por la espalda. |
 | ⑭ | Combate con B sin ayudas; luego, memorial sobre el aliado. |
-| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, «Continuará…» y carga la demo. |
+| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco, se cruza el derrumbe y al final del camino nuevo sale «Continuará…» y carga la demo. |
 
 - Al morir se reaparece en el último checkpoint; los enemigos vivos de esa zona vuelven a su puesto.
 - Pendiente de validación de Álvaro: CA4, CA19, CA22 y CA23 del SPEC `tutorial-v1`.
@@ -32,13 +32,14 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | Rendimiento | ≥ 60 fps a 1080p | guion `tutorial_rendimiento` |
 
 ## Cómo está hecho
-- Datos puros en `MapaTutorial` (coordenadas del mapa de Álvaro); lo construye `NivelTutorial`, que crea
+- Datos puros en `MapaTutorial` (coordenadas del mapa de Álvaro); lo construye `TramoCampamento` (tramo 1 de
+  `NivelTutorial`, ver [mundo_continuo](mundo_continuo.md)), que crea
   `TutorialInicio` (① ② ③), `TutorialCombate` (⑥ ⑧ ⑨ ⑩), `SecuenciaRuinas` (⑪–⑮), `AtmosferaTutorial`, decorado
-  (`DecoradoTutorial`, `EsparcidoTutorial`, `CuerpoCaido`) y checkpoints.
+  (`DecoradoTutorial`, `Esparcido`, `CuerpoCaido`) y checkpoints.
 - El caballero bajo guion: `Jugador.tomar_control()` / `devolver_control()` y `GuionJugador`. Enemigos: estados
   `DORMIDO` y `GUION`. La escala de tiempo solo la tocan `Efectos.parada/poner_escala/camara_lenta`.
 - Los guiones del piloto que empiezan por `tutorial_` juegan el tutorial.
-- Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
+- Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
 - Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`.
@@ -48,7 +49,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 
 ## Historia
 - Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`,
-  `caidos-sin-luz` (sin haces sobre los sentados).
+  `caidos-sin-luz` (sin haces sobre los sentados), `t2-mundo-continuo` (tramos y salida por el derrumbe).
 
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),

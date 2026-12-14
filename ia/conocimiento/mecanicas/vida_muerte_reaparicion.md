@@ -23,7 +23,7 @@
 | Espera tras caer antes de reaparecer | 2,8 s | `Jugador._morir()` |
 | Invulnerable al reaparecer | 1,5 s | `Jugador._reaparecer()` |
 | Radio de un checkpoint | 3 m | `Checkpoint.radio` |
-| Orden de checkpoints | CP1 = 1, CP2 = 2, memorial = 100 (uno anterior no sustituye al último) | `Checkpoint.orden`, `ReglasMemorial` |
+| Orden de checkpoints | CP1 = 1, CP2 = 2, memorial del aliado = 3 (4–7 reservados al santuario); uno automático anterior no sustituye al último; descansar en un memorial sí | `Checkpoint.orden`, `Memorial.orden`, `EstadoJuego.guardar_checkpoint()` |
 
 ## Cómo está hecho
 - `Jugador._resolver_golpe()` quita vida; `_morir()` → `_reaparecer(true)`: fundido, destino (checkpoint de la escena
@@ -45,3 +45,4 @@
 ## Historia
 - Tarea `tutorial-v1` (fase 5): checkpoints y muerte. Tarea `mecanica-memorial`: el memorial como punto de reaparición
   y el reinicio en la demo.
+  Tarea `t2-mundo-continuo`: orden por punto y «descansar manda».
