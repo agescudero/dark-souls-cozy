@@ -237,7 +237,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### 5.6 Estatuas de Elanda
 - **Arte:** dos variantes de la estatua de la diosa en `arte/escenario/estatua_diosa/` (parámetro del script, sin tocar la original):
   - `musgo`: piedra más oscura y gastada, musgo en el pedestal, los pies, los pliegues y los hombros (**nunca en el rostro**, según la biblia de arte), hiedra trepando por el pedestal, antorchas apagadas y alguna grieta;
-  - `rota`: la mitad superior se ha partido a la altura de la cintura, con un corte irregular, y sus trozos (la cabeza velada, un brazo con antorcha) están caídos alrededor, también con musgo.
+  - `rota`: derrumbada por el tiempo, con un corte irregular en diagonal que deja en pie parte del torso y el brazo de la antorcha alta; los trozos (la cabeza con el yelmo, el resto del pecho, el brazo de la antorcha baja y el ala en dos) están caídos alrededor, también con musgo.
 - Hasta que existan, sirve la estatua actual con un material más oscuro.
 - **Juego:** un `Interactuable` con «{interactuar} Observar» que muestra «Elanda, diosa de la esperanza» con `mostrar_mensaje_narrativo()`. E5, sin interactuable.
 

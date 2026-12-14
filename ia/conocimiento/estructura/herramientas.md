@@ -30,6 +30,8 @@ godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <h
 - `generar_iconos.gd`: genera los SVG de botón del mando de Xbox que usa `IconosEntrada`.
 - `hoja_fotogramas.gd`: hoja de fotogramas de Blender sobre fondo claro (sustituye a Pillow).
 - `hoja_contactos.gd`: hoja de contactos de capturas del piloto, para validar movimiento.
+- `hoja_estatuas.gd`: capturas en Godot de Elanda y sus variantes, con la cámara del juego, de día y de noche
+  (`godot --path juego -s res://utilidades/hoja_estatuas.gd -- <carpeta>`; con ventana).
 - `inspeccionar.gd`: imprime el árbol del caballero importado y sus animaciones.
 
 ## Datos que no son código

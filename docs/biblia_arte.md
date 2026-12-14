@@ -233,6 +233,10 @@ La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemig
 | piedra oscura / clara | `#3A3B40` / `#55565B` | toda la escultura (manchas entre las dos) |
 | sombra | la piedra × 0,42 | rasgos del rostro: con ×0,7 no se leían a la distancia del juego |
 | llama | `#FFFFFF` | antorchas encendidas: el blanco puro, reservado a la esperanza |
+| variantes `musgo` y `rota` | la piedra × 0,8 | las Elandas abandonadas del santuario |
+| hiedra / hiedra clara | `#344A26` / `#52692E` | hojas y tallos de `musgo` |
+| raíz | `#4A3A28` | raíces del pedestal |
+| bulto / bulto claro / maleza | `#46592A` / `#606D2E` / `#4A5E2A` | cojines de musgo y hierbas al pie |
 
 ## Paleta drazga (`docs/drazgos.md`)
 

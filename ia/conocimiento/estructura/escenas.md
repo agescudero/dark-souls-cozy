@@ -47,6 +47,8 @@ Botones con metadato `escena` (tutorial o demo).
 
 ## Objetos
 - `flecha.tscn` (`flecha.gd`), `llama_esperanza.tscn` (`llama_esperanza.gd`).
+- `estatua_elanda_musgo.tscn` (`EstatuaDiosa`) y `estatua_elanda_rota.tscn` (`EstatuaRota`): variantes de Elanda para
+  el santuario, con su caja; ninguna escena del juego las instancia todavía.
 - `estatua_diosa.tscn`: estatua de la diosa (`estatua_diosa.gd`, modelo `juego/arte/estatua_diosa/`) con una caja de
   colisión hasta arriba; se instancia en cualquier nivel.
 - `trono_rey.tscn`, `trono_reina.tscn`: `StaticBody3D` con el modelo (`juego/arte/trono/`) y dos cajas de colisión, sin script.

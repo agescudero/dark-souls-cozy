@@ -14,6 +14,10 @@ uniform vec3 color_claro : source_color = vec3(0.33, 0.34, 0.36);
 uniform vec3 musgo : source_color = vec3(0.24, 0.31, 0.17);
 uniform float musgo_hasta = 0.68;  // m: por encima de esta altura no hay musgo (pedestal y pies)
 uniform float relieve = 0.8;
+// Las Elandas del santuario (variantes). Con 0, lo de siempre: la estatua de la demo no cambia.
+// 1: musgo donde diga COLOR.g (lo pinta Blender; en el rostro, 0). Por encima de 1, cubre más y varía de tono.
+uniform float musgo_pintado = 0.0;
+uniform float grietas_extra = 0.0;  // más grietas y algo más anchas
 
 varying vec3 pos_w;
 varying vec3 pos_m;
@@ -54,12 +58,23 @@ void fragment() {
 	c *= 1.0 - 0.3 * churrete * (1.0 - abs(n.y));
 	// alguna grieta: una línea fina donde el ruido cruza su valor medio, solo en unas pocas zonas
 	float g = abs(rd3(p * 0.33 + 0.61, peso).g - 0.5);
-	float grieta = (1.0 - smoothstep(0.004, 0.012, g)) * smoothstep(0.56, 0.64, rd3(p * 0.12 + 0.3, peso).r);
+	float zona = 0.2 * grietas_extra;
+	float grieta = (1.0 - smoothstep(0.004, 0.012 + 0.006 * grietas_extra, g))
+			* smoothstep(0.56 - zona, 0.64 - zona, rd3(p * 0.12 + 0.3, peso).r);
 	c *= 1.0 - 0.45 * grieta;
 	// musgo: solo abajo, agarrado a lo que mira arriba y a los rincones
 	float donde = (1.0 - smoothstep(musgo_hasta - 0.04, musgo_hasta + 0.04, p.y)) * smoothstep(0.53, 0.62,
 			grande.g * 0.6 + fino.g * 0.3 + 0.07 * max(n.y, 0.0) + 0.2 * (1.0 - COLOR.r));
-	c = mix(c, musgo * (0.75 + 0.5 * fino.b), donde * 0.85);
+	// el pintado, roto con el mismo ruido; donde Blender dice 0 no sale nunca, diga lo que diga el ruido
+	// manchas: cuanto más dice el pintado, más superficie cubren; nunca una capa lisa
+	float mancha = fino.g * 0.45 + rd3(p * 2.7 + 0.19, peso).g * 0.55;
+	float exceso = max(musgo_pintado - 1.0, 0.0);
+	float pintado = smoothstep(0.02, 0.12, COLOR.g)
+			* smoothstep(0.5, 0.56, mancha + (COLOR.g - 0.85) * 0.3 + exceso * 0.22);
+	donde = max(donde, min(musgo_pintado, 1.0) * pintado);
+	vec3 verde = mix(musgo, musgo * vec3(1.55, 1.45, 0.85),
+			smoothstep(0.44, 0.62, rd3(p * 0.9 + 0.71, peso).g) * min(exceso * 2.0, 1.0));
+	c = mix(c, verde * (0.75 + 0.5 * fino.b), donde * 0.85);
 	c *= mix(0.32, 1.0, smoothstep(0.1, 0.95, COLOR.r));
 
 	float e = 0.01;
