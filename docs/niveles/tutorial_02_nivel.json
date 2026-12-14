@@ -1,0 +1,440 @@
+{
+ "titulo": "TUTORIAL 02 — EL SANTUARIO DE ELANDA",
+ "subtitulo": "Vista cenital · coordenadas LOCALES (x, z) en m · mundo = local + (74, −55,5) · cuadrícula 5 m · Godot: X = este, −Z = norte, Y = arriba · nombres provisionales",
+ "tamano": [126, 63],
+ "semilla": 11,
+ "relleno": "bosque",
+ "transitable": [
+  {
+   "id": "Z5 entrada",
+   "forma": "camino",
+   "puntos": [[12, 65.5], [12.2, 59.0], [12.5, 54.0]],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": {"inicio": 1.5, "cada": 5 }
+  },
+  {"id": "Z5 atrio", "forma": "claro", "centro": [12.5, 48.0], "radio": 6, "suelo": "losas", "semilla_borde": 1.7 },
+  {
+   "id": "Z5→Z6",
+   "forma": "camino",
+   "puntos": [[18, 47.0], [23.5, 46.5]],
+   "ancho": 4.5,
+   "suelo": "piedra",
+   "flechas": {"inicio": 2, "cada": 5 }
+  },
+  {
+   "id": "Z6 patio",
+   "forma": "poligono",
+   "puntos": [[24, 41.0], [38, 39.5], [42.5, 44.0], [41, 52.5], [29, 54.0], [24, 50.0]],
+   "suelo": "losas"
+  },
+  {
+   "id": "D1 bajada",
+   "forma": "camino",
+   "puntos": [[40.5, 50.5], [44, 54.5], [47.5, 56.0]],
+   "ancho": 2.8,
+   "suelo": "musgo",
+   "flechas": false
+  },
+  {"id": "D1 hornacina", "forma": "claro", "centro": [51, 57.0], "radio": 3.6, "suelo": "losas", "semilla_borde": 2.9 },
+  {
+   "id": "escalinata 1",
+   "forma": "camino",
+   "puntos": [[33, 40.0], [33.5, 32.5]],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": false
+  },
+  {"id": "Z7 plaza", "forma": "claro", "centro": [34, 23.0], "radio": 8, "suelo": "losas", "semilla_borde": 3.3 },
+  {
+   "id": "D2 cornisa",
+   "forma": "camino",
+   "puntos": [[26.5, 20.5], [21, 18.0], [15, 18.5], [11, 21.0]],
+   "ancho": 2.6,
+   "suelo": "musgo",
+   "flechas": false
+  },
+  {"id": "D2 balcón", "forma": "claro", "centro": [8.5, 22.5], "radio": 2.6, "suelo": "musgo", "semilla_borde": 4.1 },
+  {
+   "id": "Z8 paso",
+   "forma": "camino",
+   "puntos": [[40, 17.5], [46, 14.5], [53, 15.0], [57.5, 18.5]],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": {"inicio": 2, "cada": 6 }
+  },
+  {
+   "id": "Z8 patio",
+   "forma": "poligono",
+   "puntos": [[56, 19.0], [66, 17.5], [70.5, 21.5], [70, 30.0], [63, 33.0], [56.5, 30.5], [54.5, 24.0]],
+   "suelo": "losas"
+  },
+  {
+   "id": "Z8 rampa",
+   "forma": "camino",
+   "puntos": [[69.5, 22.5], [73.5, 17.0], [71.5, 12.5]],
+   "ancho": 3,
+   "suelo": "piedra",
+   "flechas": false
+  },
+  {
+   "id": "Z8 repisa",
+   "forma": "poligono",
+   "puntos": [[61, 7.5], [71, 7.5], [72.5, 13.5], [61.5, 14.0]],
+   "suelo": "losas"
+  },
+  {
+   "id": "Z9 pasaje",
+   "forma": "camino",
+   "puntos": [[66.5, 31.5], [68.5, 40.5], [73.5, 48.5], [80.5, 51.5], [89, 52.5]],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": {"inicio": 3, "cada": 6, "fin": 22 }
+  },
+  {
+   "id": "Z10 escalinata",
+   "forma": "poligono",
+   "puntos": [[85, 50.5], [93, 50.5], [93, 18.5], [85, 18.5]],
+   "suelo": "piedra"
+  },
+  {
+   "id": "Z10 galería",
+   "forma": "poligono",
+   "puntos": [[76.5, 18.5], [81, 18.5], [81, 40.5], [76.5, 40.5]],
+   "suelo": "losas"
+  },
+  {"id": "D3 balcón", "forma": "claro", "centro": [78.75, 42.5], "radio": 2.6, "suelo": "losas", "semilla_borde": 5.2 },
+  {
+   "id": "Z11 terraza",
+   "forma": "poligono",
+   "puntos": [[75.5, 18.5], [75.5, 9.0], [79.5, 5.5], [95.5, 5.0], [99.5, 9.0], [99.5, 16.0], [93.5, 18.5]],
+   "suelo": "losas"
+  },
+  {
+   "id": "Z11 antesala",
+   "forma": "camino",
+   "puntos": [[99, 13.0], [101.2, 18.0], [101.2, 27.5], [104.5, 27.5]],
+   "ancho": 3.5,
+   "suelo": "losas",
+   "flechas": {"inicio": 1.5, "cada": 4.5 }
+  },
+  {
+   "id": "Z12 plataforma",
+   "forma": "poligono",
+   "puntos": [[104, 20.0], [119.5, 20.0], [119.5, 34.0], [104, 34.0]],
+   "suelo": "losas"
+  },
+  {
+   "id": "Z12 galería magos",
+   "forma": "poligono",
+   "puntos": [[104.5, 6.5], [119, 6.5], [119, 15.0], [104.5, 15.0]],
+   "suelo": "losas"
+  },
+  {
+   "id": "salida jefe",
+   "forma": "bloqueado",
+   "puntos": [[119.5, 27.5], [126, 27.5]],
+   "ancho": 4,
+   "suelo": "piedra"
+  }
+ ],
+ "fosos": [
+  {
+   "puntos": [[104, 15.0], [119.5, 15.0], [119.5, 20.0], [104, 20.0]],
+   "texto": "FOSO · sin fondo"
+  }
+ ],
+ "muros": [
+  {
+   "puntos": [[5.5, 54.5], [9.2, 54.5]],
+   "ancho": 1.4
+  },
+  {
+   "puntos": [[15.8, 54.5], [19.5, 54.5]],
+   "ancho": 1.4
+  },
+  {
+   "puntos": [[83, 19.5], [83, 49.5]],
+   "ancho": 3.6
+  },
+  {
+   "puntos": [[103.5, 5.8], [120, 5.8], [120, 25.5]],
+   "ancho": 0.9
+  },
+  {
+   "puntos": [[120, 29.5], [120, 34.6], [103.5, 34.6], [103.5, 29.4]],
+   "ancho": 0.9
+  },
+  {
+   "puntos": [[103.5, 25.6], [103.5, 5.8]],
+   "ancho": 0.9
+  }
+ ],
+ "escaleras": [
+  {"de": [33, 40.0], "a": [33.5, 32.5], "ancho": 4, "texto": "Y +0,5 → +2,5", "texto_desp": [-5.2, 0] },
+  {"de": [46.5, 55.6], "a": [42, 52.2], "ancho": 2.8, "texto": "baja a Y −0,5", "texto_desp": [2.2, -2.6] },
+  {"de": [69.5, 22.5], "a": [73.5, 17.0], "ancho": 3 },
+  {"de": [73.5, 17.0], "a": [71.5, 12.5], "ancho": 3, "texto": "Y +2,5 → +5,5", "texto_desp": [5.4, 0.4] },
+  {"de": [89, 49.0], "a": [89, 19.5], "ancho": 8, "texto": "Y +2,5 → +8,5", "texto_desp": [8.5, 3] }
+ ],
+ "puentes": [],
+ "objetos": [
+  {"tipo": "derrumbe", "pos": [9.5, 61.2], "radio": 1.3 },
+  {"tipo": "derrumbe", "pos": [14.8, 60.4], "radio": 1.3 },
+  {"tipo": "arco", "de": [9.2, 54.5], "a": [15.8, 54.5] },
+  {"tipo": "estatua", "pos": [12.5, 44.5], "variante": "musgo", "mira_angulo": 90, "etiqueta": "E1", "etiqueta_desp": [2.2, -0.6] },
+  {"tipo": "vasija", "pos": [7.6, 50.8], "oro": true },
+  {"tipo": "vasija", "pos": [8.2, 45.2] },
+  {"tipo": "vasija", "pos": [17.2, 44.6], "oro": true },
+  {"tipo": "arbol", "pos": [18.2, 51.8], "radio": 1.6 },
+  {"tipo": "arbol", "pos": [32.5, 44.5], "radio": 1.6 },
+  {"tipo": "pilar", "pos": [26.5, 42.5] },
+  {"tipo": "pilar", "pos": [39.5, 51.5] },
+  {"tipo": "esqueleto_escudo", "pos": [37, 45.5], "mira": [24, 46.5], "etiqueta": "P1", "etiqueta_desp": [1.4, -1.1] },
+  {"tipo": "esqueleto", "pos": [30.5, 50.5], "mira_angulo": -90, "etiqueta": "P2", "etiqueta_desp": [1.5, 0.8] },
+  {"tipo": "huesos", "pos": [30.5, 50.5], "radio": 1.2, "n": 10, "prompt": false },
+  {"tipo": "estatua", "pos": [53.5, 58.8], "variante": "rota", "mira": [51, 57.0], "etiqueta": "E3", "etiqueta_desp": [1.9, 1.3] },
+  {"tipo": "vasija", "pos": [49, 59.5], "oro": true },
+  {"tipo": "vasija", "pos": [52.6, 54.4], "oro": true },
+  {"tipo": "vasija", "pos": [54.9, 55.8] },
+  {"tipo": "estatua", "pos": [34, 22.5], "variante": "rota", "mira_angulo": 90, "etiqueta": "E2", "etiqueta_desp": [2.1, -1.4] },
+  {"tipo": "esqueleto_escudo", "pos": [34, 16.0], "mira": [34, 27.0], "etiqueta": "F1", "etiqueta_desp": [1.6, -0.8] },
+  {"tipo": "esqueleto", "pos": [27, 25.5], "mira": [34, 27.0], "etiqueta": "F2", "etiqueta_desp": [-1.6, 0.4] },
+  {"tipo": "esqueleto", "pos": [41, 25.5], "mira": [34, 27.0], "etiqueta": "F3", "etiqueta_desp": [1.7, 0.4] },
+  {"tipo": "huesos", "pos": [27, 25.5], "radio": 1.0, "n": 8, "prompt": false },
+  {"tipo": "huesos", "pos": [41, 25.5], "radio": 1.0, "n": 8, "prompt": false },
+  {"tipo": "pilar", "pos": [27.8, 16.8] },
+  {"tipo": "pilar", "pos": [40.2, 16.8] },
+  {"tipo": "pilar", "pos": [27.2, 29.6] },
+  {"tipo": "pilar", "pos": [40.8, 29.6] },
+  {"tipo": "checkpoint", "pos": [33.5, 32.5], "etiqueta": "CP3", "etiqueta_desp": [2.4, 0.3], "etiqueta_color": "#7ff0d2" },
+  {"tipo": "arbusto", "pos": [25.3, 18.2] },
+  {"tipo": "arbusto", "pos": [23.8, 21.0] },
+  {"tipo": "llamita", "pos": [7.8, 22.8] },
+  {"tipo": "poste", "pos": [50.5, 16.6] },
+  {"tipo": "arquero", "pos": [66, 11.0], "mira": [55, 18.0], "etiqueta": "A0", "etiqueta_desp": [1.8, -1.2] },
+  {"tipo": "esqueleto", "pos": [62, 25.5], "mira_angulo": 180, "etiqueta": "S1", "etiqueta_desp": [1.6, 0.9] },
+  {"tipo": "pilar", "pos": [57.2, 20.6] },
+  {"tipo": "pilar", "pos": [68.6, 29.4] },
+  {"tipo": "relieve", "de": [74.5, 46.2], "a": [80.5, 48.8] },
+  {"tipo": "arquero", "pos": [79, 37.0], "mira_angulo": 0, "etiqueta": "A1", "etiqueta_desp": [-1.9, 0] },
+  {"tipo": "arquero", "pos": [79, 30.5], "mira_angulo": 0, "etiqueta": "A2", "etiqueta_desp": [-1.9, 0] },
+  {"tipo": "arquero", "pos": [79, 24.0], "mira_angulo": 0, "etiqueta": "A3", "etiqueta_desp": [-1.9, 0] },
+  {"tipo": "esqueleto", "pos": [78.5, 27.2], "mira_angulo": -90, "etiqueta": "G2", "etiqueta_desp": [-1.9, 0] },
+  {"tipo": "esqueleto_escudo", "pos": [89, 21.5], "mira_angulo": 90, "etiqueta": "G1", "etiqueta_desp": [1.7, -0.6] },
+  {"tipo": "checkpoint", "pos": [82, 51.7], "etiqueta": "CP4", "etiqueta_desp": [-0.2, 2.0], "etiqueta_color": "#7ff0d2" },
+  {"tipo": "llamita", "pos": [78.75, 43.4] },
+  {"tipo": "vasija", "pos": [77, 41.3], "oro": true },
+  {"tipo": "vasija", "pos": [80.6, 41.4], "oro": true },
+  {"tipo": "estatua", "pos": [87.5, 8.5], "variante": "musgo", "mira_angulo": 90, "etiqueta": "E4", "etiqueta_desp": [2.2, -0.8] },
+  {"tipo": "pilar", "pos": [78, 8.5], "prompt": false },
+  {"tipo": "pilar", "pos": [97, 8.0], "prompt": false },
+  {"tipo": "checkpoint", "pos": [101.2, 23.0], "etiqueta": "CP5", "etiqueta_desp": [-2.3, -0.6], "etiqueta_color": "#7ff0d2" },
+  {"tipo": "aliado", "pos": [111, 21.5], "mira_angulo": -90, "color": "#7a2e2e", "etiqueta": "K", "etiqueta_desp": [1.4, 1.1] },
+  {"tipo": "mago", "pos": [106.5, 11.5], "mira": [111, 21.5], "etiqueta": "M1", "etiqueta_desp": [0, -1.9] },
+  {"tipo": "mago", "pos": [110, 11.0], "mira": [111, 21.5], "etiqueta": "M2", "etiqueta_desp": [-1.1, -1.9] },
+  {"tipo": "mago", "pos": [113.5, 11.0], "mira": [111, 21.5], "etiqueta": "M3", "etiqueta_desp": [1.1, -1.9] },
+  {"tipo": "mago", "pos": [117, 11.5], "mira": [111, 21.5], "etiqueta": "M4", "etiqueta_desp": [0, -1.9] },
+  {"tipo": "estatua", "pos": [111.75, 7.8], "variante": "musgo", "mira_angulo": 90, "etiqueta": "E5", "etiqueta_desp": [0, -1.1], "radio": 0.6 },
+  {"tipo": "pilar", "pos": [107.5, 26.0], "radio": 0.8 },
+  {"tipo": "pilar", "pos": [115.5, 26.5], "radio": 0.8 },
+  {"tipo": "puerta", "de": [119.5, 25.5], "a": [119.5, 29.5] }
+ ],
+ "luces": [
+  {"tipo": "luna", "pos": [12.5, 44.5], "radio": 2.2 },
+  {"tipo": "luna", "pos": [34, 22.5], "radio": 3.5 },
+  {"tipo": "luna", "pos": [51, 57.0], "radio": 1.8 },
+  {"tipo": "luna", "pos": [87.5, 8.5], "radio": 2.4 },
+  {"tipo": "luna", "pos": [111, 21.5], "radio": 2.4 },
+  {"tipo": "antorcha", "pos": [23.5, 43.5] },
+  {"tipo": "antorcha", "pos": [34, 13.8] },
+  {"tipo": "brasero", "pos": [69.5, 9.0] },
+  {"tipo": "brasero", "pos": [85.5, 17.5] },
+  {"tipo": "brasero", "pos": [92.5, 17.5] },
+  {"tipo": "brasero", "pos": [105.5, 8.0] },
+  {"tipo": "brasero", "pos": [118.2, 8.0] }
+ ],
+ "luciernagas": [
+  {"centro": [14, 50.5], "radio": [3, 2.2], "n": 12 },
+  {"centro": [10, 22.0], "radio": [2.5, 2], "n": 10 },
+  {"centro": [44.5, 54.0], "radio": [2, 1.6], "n": 6 },
+  {"centro": [71.5, 43.5], "radio": [3, 3], "n": 14 },
+  {"centro": [82, 12.0], "radio": [3.5, 2.5], "n": 10 }
+ ],
+ "niebla": [
+  {"centro": [111.75, 17.5], "radio": [8.5, 2.8] },
+  {"centro": [51, 57.0], "radio": [3.5, 3] }
+ ],
+ "triggers": [
+  {"de": [46, 12.5], "a": [46, 16.5] },
+  {"de": [28, 27.0], "a": [40, 27.0] },
+  {"de": [85, 47.5], "a": [93, 47.5] },
+  {"de": [85, 34.0], "a": [93, 34.0] },
+  {"de": [105.5, 21.0], "a": [105.5, 33.5] },
+  {"de": [122, 25.5], "a": [122, 29.5] }
+ ],
+ "rutas": [
+  {
+   "puntos": [[66, 11.0], [50.5, 16.6]]
+  },
+  {
+   "puntos": [[34, 16.0], [30.2, 20.2], [32.5, 26.0]]
+  },
+  {
+   "puntos": [[27, 25.5], [29, 28.5]]
+  },
+  {
+   "puntos": [[41, 25.5], [38.5, 28.8]]
+  },
+  {
+   "puntos": [[89, 21.5], [89, 29.0]]
+  },
+  {
+   "puntos": [[111, 21.5], [113.5, 11.0]]
+  },
+  {
+   "puntos": [[117, 11.5], [113, 24.0]]
+  }
+ ],
+ "camaras": [
+  {"pos": [41.5, 34.5], "angulo": -120 },
+  {"pos": [95.5, 49.0], "angulo": -120 }
+ ],
+ "encuadres": [
+  {"rect": [104, 6.0, 119.5, 25.0], "texto": "encuadre de la cinemática" }
+ ],
+ "audio": [[111.75, 11.0], [51, 57.0], [87.5, 12.5], [62.5, 34.5]],
+ "cotas": [
+  {"pos": [12.5, 53.2], "texto": "Y +0,5" },
+  {"pos": [51, 61.6], "texto": "Y −0,5" },
+  {"pos": [34, 30.6], "texto": "Y +2,5" },
+  {"pos": [66, 8.6], "texto": "Y +5,5" },
+  {"pos": [60, 32.3], "texto": "Y +2,5" },
+  {"pos": [84, 6.7], "texto": "Y +8,5" },
+  {"pos": [78.75, 19.8], "texto": "Y +8,5" },
+  {"pos": [107.8, 7.6], "texto": "Y +9" },
+  {"pos": [111.75, 33.0], "texto": "Y +8,5" }
+ ],
+ "notas": [
+  {"pos": [16, 58.2], "texto": "escombros apartados:", "ancla": "start", "estilo": "normal" },
+  {"pos": [16, 59.5], "texto": "paso de 2,6 m", "ancla": "start", "estilo": "normal" },
+  {"pos": [16.6, 56.3], "texto": "puerta drazga", "ancla": "start", "estilo": "tenue" },
+  {"pos": [12.5, 41.3], "texto": "Elanda con musgo bajo un haz de luna", "ancla": "middle", "estilo": "normal" },
+  {"pos": [56.4, 62.2], "texto": "hornacina hundida", "ancla": "start", "estilo": "tenue" },
+  {"pos": [25.2, 28.4], "texto": "F2 y F3 se alzan a los flancos", "ancla": "end", "estilo": "aviso" },
+  {"pos": [3.2, 26.4], "texto": "llamita visible desde la plaza", "ancla": "start", "estilo": "normal" },
+  {"pos": [46.3, 19.9], "texto": "flecha de presagio al poste", "ancla": "middle", "estilo": "aviso" },
+  {"pos": [60.2, 5.9], "texto": "A0 dispara desde la repisa", "ancla": "start", "estilo": "normal" },
+  {"pos": [72.2, 53.6], "texto": "relieves: ofrenda drazga a Elanda", "ancla": "end", "estilo": "normal" },
+  {"pos": [74.6, 43.6], "texto": "balcón: se ve desde abajo", "ancla": "end", "estilo": "normal" },
+  {"pos": [94.2, 41.5], "texto": "salvas de A1–A3", "ancla": "start", "estilo": "aviso" },
+  {"pos": [94.2, 43.0], "texto": "cámara lenta + «rodar»", "ancla": "start", "estilo": "aviso" },
+  {"pos": [94.2, 30.5], "texto": "G1 baja al cruzar", "ancla": "start", "estilo": "normal" },
+  {"pos": [94.2, 32.0], "texto": "la mitad", "ancla": "start", "estilo": "normal" },
+  {"pos": [121.6, 24.2], "texto": "JEFE", "ancla": "middle", "estilo": "tenue" },
+  {"pos": [104.6, 36.6], "texto": "columnas rotas: cobertura", "ancla": "start", "estilo": "normal" },
+  {"pos": [43.4, 35.2], "texto": "abre 15 % en la emboscada", "ancla": "start", "estilo": "camara" },
+  {"pos": [97.6, 50.9], "texto": "abre 20 %: arqueros a la vista", "ancla": "start", "estilo": "camara" }
+ ],
+ "zonas": [
+  {"pos": [8, 34.5], "titulo": "5 · ATRIO", "sub": "de Elanda · Ø 12 m · umbral" },
+  {"pos": [34.5, 60.2], "titulo": "6 · PATIO", "sub": "de las raíces · combate" },
+  {"pos": [16.5, 11.0], "titulo": "7 · PLAZA", "sub": "de la diosa rota · Ø 16 m · emboscada" },
+  {"pos": [50, 28.5], "titulo": "8 · ARQUERO", "sub": "paso + patio + repisa" },
+  {"pos": [54.5, 39.0], "titulo": "9 · PASAJE", "sub": "de los relieves · respiro" },
+  {"pos": [104, 45.5], "titulo": "10 · ESCALINATA", "sub": "de los arqueros · 32 × 8 m · galería" },
+  {"pos": [87.5, 2.6], "titulo": "11 · TERRAZA", "sub": "del santuario · respiro + antesala" },
+  {"pos": [112, 40.0], "titulo": "12 · FOSO", "sub": "sala del foso · clímax" }
+ ],
+ "beats": [
+  {"n": 1, "ancla": [12.2, 61.0], "desplazamiento": [-5, -1.5], "texto": "Paso entre los escombros: el derrumbe se ha abierto" },
+  {"n": 2, "ancla": [12.5, 44.5], "desplazamiento": [-4.6, -2], "texto": "Elanda cubierta de musgo tras la puerta drazga" },
+  {"n": 3, "ancla": [34, 47.0], "desplazamiento": [1.8, 4.6], "texto": "Patio de las raíces: escudo + sin escudo" },
+  {"n": 4, "ancla": [51, 57.0], "desplazamiento": [6.8, 0.6], "texto": "Desvío: hornacina hundida, vasijas con oro" },
+  {"n": 5, "ancla": [33.3, 36.0], "desplazamiento": [4.2, 1.6], "texto": "Escalinata a la plaza + CP3" },
+  {"n": 6, "ancla": [34, 23.0], "desplazamiento": [3.4, 2.6], "texto": "Emboscada: dos flanquean, el escudo de frente" },
+  {"n": 7, "ancla": [8.5, 22.5], "desplazamiento": [-3.6, -3.6], "texto": "Desvío: balcón de las raíces con una llamita" },
+  {"n": 8, "ancla": [46, 14.5], "desplazamiento": [-1.4, -4.4], "texto": "Presagio: una flecha se clava a tu lado" },
+  {"n": 9, "ancla": [62, 25.5], "desplazamiento": [-3.6, 3.4], "texto": "Primer arquero en alto + esqueleto; rampa" },
+  {"n": 10, "ancla": [77.5, 50.5], "desplazamiento": [-3.4, 4], "texto": "Pasaje de los relieves: respiro y promesa" },
+  {"n": 11, "ancla": [89, 47.5], "desplazamiento": [5.4, 3.4], "texto": "Umbral: los arqueros tensan, aprende a rodar" },
+  {"n": 12, "ancla": [89, 34.0], "desplazamiento": [-0.2, 4.8], "texto": "Subir bajo las salvas; el escudo baja a por ti" },
+  {"n": 13, "ancla": [78.75, 33.0], "desplazamiento": [-5.2, 0.6], "texto": "Galería de los arqueros (opcional) + balcón" },
+  {"n": 14, "ancla": [87.5, 8.5], "desplazamiento": [-5, 3], "texto": "Terraza: respiro; se oyen explosiones" },
+  {"n": 15, "ancla": [101.2, 23.0], "desplazamiento": [-3.6, 4], "texto": "Antesala + CP5" },
+  {"n": 16, "ancla": [105.5, 31.5], "desplazamiento": [2.4, 1.8], "texto": "Trigger de la cinemática" },
+  {"n": 17, "ancla": [111, 21.5], "desplazamiento": [-3, 2.8], "texto": "El caballero devuelve una bola y cae ante tres" },
+  {"n": 18, "ancla": [113.5, 11.0], "desplazamiento": [9, -2], "texto": "Devolver el fuego a los tres magos" },
+  {"n": 19, "ancla": [113, 24.0], "desplazamiento": [3, 3.4], "texto": "La llamita cruza el foso; puerta y memorial" },
+  {"n": 20, "ancla": [119.5, 27.5], "desplazamiento": [2.6, 3.6], "texto": "Salida hacia la zona del jefe" }
+ ],
+ "curva": {
+  "puntos": [[
+    0.0, 0.15, 1
+   ], [
+    0.05, 0.22, 2
+   ], [
+    0.11, 0.5, 3
+   ], [
+    0.17, 0.2, 4
+   ], [
+    0.23, 0.3, 5
+   ], [
+    0.29, 0.68, 6
+   ], [
+    0.34, 0.2, 7
+   ], [
+    0.4, 0.4, 8
+   ], [
+    0.45, 0.56, 9
+   ], [
+    0.51, 0.18, 10
+   ], [
+    0.56, 0.6, 11
+   ], [
+    0.62, 0.82, 12
+   ], [
+    0.67, 0.55, 13
+   ], [
+    0.72, 0.16, 14
+   ], [
+    0.76, 0.34, 15
+   ], [
+    0.79, 0.5, 16
+   ], [
+    0.83, 0.72, 17
+   ], [
+    0.9, 0.96, 18, "devolver el fuego"
+   ], [
+    0.96, 0.22, 19
+   ], [
+    1.0, 0.3, 20
+   ]],
+  "bandas": [[
+    0.0, 0.08, "Z5 atrio"
+   ], [
+    0.08, 0.21, "Z6 patio"
+   ], [
+    0.21, 0.37, "Z7 plaza"
+   ], [
+    0.37, 0.49, "Z8 arquero"
+   ], [
+    0.49, 0.54, "Z9"
+   ], [
+    0.54, 0.7, "Z10 escalinata"
+   ], [
+    0.7, 0.785, "Z11 terraza"
+   ], [
+    0.785, 1.0, "Z12 foso"
+   ]]
+ },
+ "notas_panel": [
+  "Coordenadas locales del tramo 2. En el mundo del tutorial 01: X = x + 74, Z = z − 55,5. La entrada (12, 65,5) es el derrumbe (86, 10) del tramo 1.",
+  "Se sube siempre alejándose de la cámara (al norte o al oeste): lo de arriba nunca tapa al caballero.",
+  "Peldaños drazgos: la colisión es una rampa; los escalones solo se pintan.",
+  "Estatuas de Elanda: E1, E4 y E5 con musgo; E2 y E3 rotas. E5 queda tras el foso y no es interactuable.",
+  "El caballero mide ≈ 0,95 m: la escalinata de 8 m son ~8 caballeros de ancho."
+ ],
+ "brujula": [122.5, 53.5],
+ "escala": [101, 60.6]
+}
