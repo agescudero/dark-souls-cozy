@@ -112,10 +112,11 @@ func prueba_elegir_interactuable() -> void:
 			PackedFloat32Array([r])), 0, "la altura no cuenta: se mide en el suelo")
 
 
-## Zonas pobladas (tarea guardar-armas): donde hay NPC no hostiles. En la demo, la aldea y la sala del trono; el resto
-## de zonas y los pasillos, no. El tutorial no tiene ninguna (lo declara cada nivel, no los rectángulos de la demo).
+## Zonas pobladas (tarea guardar-armas): donde hay NPC no hostiles. En la demo, la aldea, la sala del trono y el poblado Rume; el
+## resto de zonas y los pasillos, no. El tutorial no tiene ninguna (lo declara cada nivel, no los rectángulos de la demo).
 func prueba_zonas_pobladas() -> void:
-	comprobar(Nivel.es_poblada(&"aldea") and Nivel.es_poblada(&"trono"), "la aldea y la sala del trono son pobladas")
+	comprobar(Nivel.es_poblada(&"aldea") and Nivel.es_poblada(&"trono") and Nivel.es_poblada(&"poblado_rume"),
+			"la aldea, la sala del trono y el poblado Rume son pobladas")
 	for z: StringName in [&"inicio", &"ruinas", &"arena", &""]:
 		comprobar(not Nivel.es_poblada(z), "«%s» no es poblada" % z)
 	var demo := Nivel.new()

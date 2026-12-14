@@ -63,13 +63,13 @@ primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 
 ### `deambulante.gd` — `Deambulante` (extends `Personaje`)
 Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`) y, si tiene `gestos`, hace alguno al pararse (`GESTO`); no recibe golpes ni se puede
-fijar. Lo usan la realeza, la corte, el capitán y el anciano Rume en la sala del trono.
+fijar. Lo usan la realeza, la corte, el capitán (sala del trono) y el anciano Rume (poblado Rume).
 - **Entrada:** `hacer_gesto(clip)`, `_parar()`, `_echar_a_andar()`.
 - **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `figurante.gd` — `Figurante` (extends `StaticBody3D`)
 Personaje quieto que respira (`reposo` en bucle, con desfase al azar), para modelos sin clips de marcha: la mujer y el
-artesano Rumes. **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
+artesano Rumes. **Pruebas:** guion `poblado_rume`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `aliado.gd` — `Aliado` (extends `Personaje`; escena `aliado.tscn`)
 El caballero aliado del tutorial (capa y penacho azul noche por override). Actor sin IA que mueve `SecuenciaRuinas`.

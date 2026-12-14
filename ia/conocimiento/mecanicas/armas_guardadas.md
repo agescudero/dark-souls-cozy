@@ -9,7 +9,7 @@
 - Con las armas guardadas: atacar o defender las **sacan sin atacar ni alzar la guardia**; fijar las saca y sí fija.
   En el aire no se saca nada. Durante la transición se ignoran las pulsaciones.
 - Con las armas guardadas se anda con los brazos sueltos (clips `*_libre`, capa contenida).
-- **Zona poblada** (NPC no hostiles; en la demo, la aldea y la sala del trono): al entrar se guardan solas; aparecer
+- **Zona poblada** (NPC no hostiles; en la demo, la aldea, la sala del trono y el poblado Rume): al entrar se guardan solas; aparecer
   dentro (reaparecer, empezar el nivel) las guarda al instante.
 
 ## Reglas y números

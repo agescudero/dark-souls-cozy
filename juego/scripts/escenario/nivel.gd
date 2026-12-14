@@ -20,6 +20,8 @@ extends Node3D
 ##           entrada y un vigía que alterna la mirada (conducta VISTAZOS).
 ##   TRONO   (x 5,6 → 11,6; z 16,4 → -3,4) sala del trono, anexa a la de inicio por un pasillo en su muro derecho:
 ##           columnas, estrado y dos tronos. Ahí pasean los personajes nuevos (Deambulante) para verlos moverse.
+##   POBLADO_RUME (x -17 → -7; z 12,6 → 21,6) anexo subterráneo de la de inicio, al oeste: se entra por un túnel (z 13,6 →
+##           15,2). Aquí solo están sus suelos; raíces, casas, pasarela, setas y choques los pone PobladoRume.
 ##
 ## Los enemigos solo persiguen dentro de su zona (Enemigo.en_mi_zona): no pueden seguir al caballero por los
 ## pasillos, que no pertenecen a ninguna.
@@ -48,10 +50,11 @@ const ZONAS := {
 	&"arena": Rect2(-5, -44, 10, 12),
 	&"trono": Rect2(5.6, -3.4, 6, 19.8),
 	&"cripta": Rect2(-11, 1, 6.6, 9),
+	&"poblado_rume": Rect2(-17, 12.6, 10, 9),
 }
 ## Zonas pobladas (tarea guardar-armas): las que tienen NPC no hostiles. En ellas rigen reglas de convivencia (de
 ## momento, el caballero guarda las armas al entrar). Cada nivel declara las suyas con zona_poblada_en().
-const POBLADAS: Array[StringName] = [&"aldea", &"trono"]
+const POBLADAS: Array[StringName] = [&"aldea", &"trono", &"poblado_rume"]
 ## Caballero caído de la zona de inicio, que se convierte en memorial (tarea mecanica-memorial): posición y giro (°).
 const CAIDO_INICIO := Vector3(2.2, 0.0, 10.7)
 const CAIDO_GIRO := 100.0
@@ -60,7 +63,8 @@ const CAIDO_GIRO := 100.0
 const BLOQUES := [
 	# --- INICIO -----------------------------------------------------------------------------------------
 	["suelo_inicio", Vector3(-4, -4, 9.5), Vector3(4, 0, 17), "piedra", "musgo"],
-	["muro_inicio_izq", Vector3(-4, 0, 9.5), Vector3(-3.6, 0.5, 17), "piedra_clara", ""],
+	["muro_inicio_izq_1", Vector3(-4, 0, 9.5), Vector3(-3.6, 0.5, 13.6), "piedra_clara", ""],
+	["muro_inicio_izq_2", Vector3(-4, 0, 15.2), Vector3(-3.6, 0.5, 17), "piedra_clara", ""],  # entre los dos, el túnel al poblado Rume
 	["muro_inicio_der_1", Vector3(3.6, 0, 9.5), Vector3(4, 0.5, 13.4), "piedra_clara", ""],
 	["muro_inicio_der_2", Vector3(3.6, 0, 15.0), Vector3(4, 0.5, 17), "piedra_clara", ""],  # entre los dos, el pasillo a la sala del trono
 	["muro_inicio_fondo", Vector3(-3.6, 0, 16.6), Vector3(3.6, 0.5, 17), "piedra_clara", ""],
@@ -68,6 +72,9 @@ const BLOQUES := [
 	["muro_inicio_frente_der", Vector3(0.9, 0, 9.5), Vector3(3.6, 0.5, 9.9), "piedra_clara", ""],
 	["columna_inicio_1", Vector3(-3.3, 0, 15.4), Vector3(-2.7, 1.2, 16.0), "piedra_clara", ""],
 	["columna_inicio_2", Vector3(2.6, 0, 12.2), Vector3(3.2, 0.6, 12.8), "piedra_clara", ""],
+	# --- POBLADO RUME (anexo; solo los suelos: lo demás lo pone PobladoRume) --------------------------------
+	["suelo_tunel_rume", Vector3(-7, -4, 13.2), Vector3(-4, 0, 15.6), "piedra", "tierra"],
+	["suelo_poblado_rume", Vector3(-17, -4, 12.6), Vector3(-7, 0, 21.6), "piedra", "tierra"],
 	# Pasillo inicio → ruinas
 	["suelo_pasillo_1", Vector3(-1.3, -4, 5.6), Vector3(1.3, 0, 9.9), "piedra", "musgo"],
 	# (el muro oeste del pasillo tiene una abertura en z 7,2 → 8,6: la entrada a la cripta)
@@ -202,14 +209,19 @@ static func es_poblada(zona: StringName) -> bool:
 	return zona in POBLADAS
 
 
+## Qué se pisa en un punto (sonido de los pasos, PasosJugador): tierra en la aldea (su suelo está cubierto de tierra),
+## madera en el poblado Rume (raíces) y piedra en todo lo demás.
+static func suelo_en(p: Vector3) -> StringName:
+	match zona_en(p):
+		&"aldea":
+			return &"tierra"
+		&"poblado_rume":
+			return &"madera"
+	return &"piedra"
+
+
 ## Contrato de los niveles (grupo «nivel»): si un punto cae en una zona poblada. Se pregunta al nivel activo, no a
 ## zona_en() directamente, porque zona_en() mira los rectángulos de la demo aunque se juegue otro nivel.
-## Qué se pisa en un punto (sonido de los pasos, PasosJugador): tierra en la aldea (su suelo está cubierto de tierra),
-## piedra en todo lo demás.
-static func suelo_en(p: Vector3) -> StringName:
-	return &"tierra" if zona_en(p) == &"aldea" else &"piedra"
-
-
 func zona_poblada_en(p: Vector3) -> bool:
 	return es_poblada(zona_en(p))
 

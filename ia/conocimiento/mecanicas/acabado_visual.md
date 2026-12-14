@@ -2,7 +2,8 @@
 
 > Cómo se ve el juego: texturas de ruido, madera y tejido de los personajes, sombreadores del escenario, luz y paleta
 > sombría, atmósfera nocturna del tutorial. **Palabras clave:** acabado, textura, grano, poro, relieve, madera, veta,
-> barniz, tejido, sombreador, shader, escenario, agua, hierba, luz, sombra, niebla, atardecer, paleta, viñeta, no tapar.
+> barniz, tejido, sombreador, shader, escenario, agua, hierba, luz, sombra, niebla, atardecer, paleta, viñeta, no tapar,
+> penumbra, raíces, setas, subterráneo, savia, venas, latido, bioluminiscente, copos.
 
 ## Qué hace (para el jugador)
 - Todo se genera por código, sin pintar a mano ni UV.
@@ -15,6 +16,9 @@
   fuerte, saturación 0,8, contraste 1,12; viñeta en los bordes.
 - **Tutorial:** noche con niebla volumétrica, haces de luna, luces cálidas con parpadeo (nunca blancas: el blanco es
   de la esperanza), brasas, luciérnagas y niebla en el arroyo.
+- **Poblado Rume:** penumbra según por dónde va el caballero por el túnel (si se para, la luz también), setas verde azuladas y
+  ventanas ámbar; una niebla negra tapa el agua de alrededor. Al salir, la luz queda exactamente igual. Por raíces, casas y suelo
+  corren venas finas de savia que laten despacio, en una onda que sale del árbol (las tablas cortadas no llevan); flotan unos copos de luz.
 - Lo que tapa al caballero desde la cámara se vuelve transparente.
 - «Lo que brilla se puede usar» (`BrilloUsable`).
 
@@ -25,6 +29,11 @@
 | Grano / poro | ~10 cm / ~2 cm | `importar_personaje.gd` |
 | Barniz de la madera | rugosidad 0,45, capa de brillo 0,3 | `madera.gdshader` |
 | Especies por personaje | tabla | `Maderas` (`juego/arte/maderas.gd`) |
+| Sol / relleno / ambiente en el poblado Rume | 0,4 / 0,2 / `#5C7A6E` a 1,1 | `PenumbraRume.sol_dentro`, `relleno_dentro`, `ambiente_dentro`, `energia_dentro` |
+| Luz de las setas (6 luces) | `#5FE0B8`, energía 1, 3,5 m, sin sombras | `PobladoRume.color_setas`, `energia_setas`, `alcance_setas`, `LUCES` |
+| Savia en raíces / suelo | 0,36 / 0,34 en lo alto del latido (entre latidos, el 20 %) | `PobladoRume.brillo_savia`, `brillo_savia_suelo` |
+| Latido | doble, cada 5 s; se aleja del árbol a 2,2 m/s | `LATIDO`, `VEL_LATIDO` en `raiz.gdshader` |
+| Copos de luz | 24, de 12 s de vida | `PobladoRume.copos` |
 | Blanco puro | solo esperanza: llamitas, farolillo del mago negro y antorchas de la diosa | regla de color de `docs/biblia_arte.md` |
 
 ## Cómo está hecho
@@ -35,18 +44,21 @@
   `Nivel.MATERIALES`, `MUSGO`, `TIERRA`; luz y ambiente en `demo.tscn`.
 - Estatua de la diosa (`EstatuaDiosa`): `piedra_tallada.gdshader`, con la oclusión calculada en Blender en el color de
   los vértices; apagada o encendida con la llama de `LlamaEsperanza.crear_llama()`.
+- Poblado Rume: `PenumbraRume` (sobre una copia del `Environment`), `PobladoRume._material()` y `raiz.gdshader` (veta por UV en
+  raíces, anillos del suelo y roca).
 - Tutorial: `AtmosferaTutorial`, `LuzParpadeo`, `suelo_tutorial.gdshader`, `copa.gdshader`, `madera_decorado.gdshader`,
   `EsparcidoTutorial`, `DecoradoTutorial`.
 - Las vistas de Blender no llevan madera: solo existe en Godot.
 - Archivos: [arte](../estructura/arte.md) (sombreadores, texturas, importación), [escenario_niveles](../estructura/escenario_niveles.md).
 
 ## Pruebas
-- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`; guiones `estatua`, `juguetes`, `tutorial_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
+- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`, `prueba_penumbra_rume`; guiones `estatua`, `poblado_rume`, `juguetes`, `tutorial_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
 
 ## Historia
 - Prueba del acabado final y versión sombría; tarea `juguetes` (madera y tejido); tareas `tutorial-v1` (F6) y `mejora-tutorial`.
 
 - Tarea `estatua-diosa`: piedra tallada y la estatua de la diosa.
+- Tarea `poblado-rume`: la penumbra y la madera viva.
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.

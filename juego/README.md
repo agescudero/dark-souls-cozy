@@ -165,12 +165,15 @@ personajes nuevos: en ella pasean el rey y la reina, en sus dos versiones, y el 
 entrada (`Deambulante`: anda o corre a un punto al azar de su zona, se para un rato y vuelve a empezar; ni ataca
 ni recibe golpes).
 
+Al otro lado, por un túnel en el muro izquierdo de la zona de inicio, está el **poblado Rume** (zona `poblado_rume`): una plaza
+subterránea entre raíces, con dos casas, un árbol-raíz, una pasarela y los tres Rumes. Al entrar, la luz se apaga (`PenumbraRume`).
+
 Entre zona y zona hay un pasillo corto. Las zonas son rectángulos en el plano XZ (`Nivel.ZONAS`) y
 `Nivel.zona_en(p)` dice en cuál está un punto. Los pasillos no pertenecen a ninguna zona. Cada enemigo y cada
 aldeano pertenece a la zona donde empieza, y ni persigue ni dispara ni camina fuera de ella. Por eso **nadie
 sigue al caballero por un pasillo**.
 
-La aldea y la sala del trono son **zonas pobladas** (`Nivel.POBLADAS`; ver `docs/arquitectura.md`): al entrar, el
+La aldea, la sala del trono y el poblado Rume son **zonas pobladas** (`Nivel.POBLADAS`; ver `docs/arquitectura.md`): al entrar, el
 caballero guarda las armas a la espalda.
 
 **Aspecto:** los bloques son cajas biseladas (`Geometria.caja_biselada`) pintadas por `arte/shaders/escenario.gdshader`

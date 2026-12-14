@@ -155,19 +155,19 @@ func _luna_jugador() -> void:
 func _brasas_y_humo() -> void:
 	var hoguera := _en(MapaTutorial.LUCES_CALIDAS[0][1], 0.15)
 	var brasas := _particulas(&"Brasas", 26, 2.4, Recursos.obtener(&"atm_brasas_pm", _pm_brasas),
-			Recursos.obtener(&"atm_brasa", _quad.bind(0.035, Color(1.0, 0.45, 0.12), 4.0, 1.0)))
+			Recursos.obtener(&"atm_brasa", quad.bind(0.035, Color(1.0, 0.45, 0.12), 4.0, 1.0)))
 	brasas.position = hoguera
 	brasas.add_to_group(&"particulas_atmosfera")
 	add_child(brasas)
 	var humo := _particulas(&"Humo", 10, 5.0, Recursos.obtener(&"atm_humo_pm", _pm_humo),
-			Recursos.obtener(&"atm_humo", _quad.bind(0.5, Color(0.32, 0.34, 0.38), 0.0, 0.18)))
+			Recursos.obtener(&"atm_humo", quad.bind(0.5, Color(0.32, 0.34, 0.38), 0.0, 0.18)))
 	humo.position = hoguera + Vector3.UP * 0.4
 	humo.add_to_group(&"particulas_atmosfera")
 	add_child(humo)
 
 
 func _luciernagas() -> void:
-	var dibujo: Mesh = Recursos.obtener(&"atm_luciernaga", _quad.bind(0.09, Color(0.78, 1.0, 0.35), 4.0, 1.0))
+	var dibujo: Mesh = Recursos.obtener(&"atm_luciernaga", quad.bind(0.09, Color(0.78, 1.0, 0.35), 4.0, 1.0))
 	for i in MapaTutorial.LUCIERNAGAS.size():
 		var datos: Array = MapaTutorial.LUCIERNAGAS[i]
 		var p := _particulas(StringName("Luciernagas%d" % (i + 1)), datos[1], 7.0,
@@ -182,10 +182,10 @@ func _luciernagas() -> void:
 ## Rastro de la salida del campamento: nubecitas de luciérnagas sobre el sendero, una tras otra, que llevan la vista
 ## del claro al camino (en vez de un cartel).
 func _rastro_salida() -> void:
-	var dibujo: Mesh = Recursos.obtener(&"atm_luciernaga", _quad.bind(0.09, Color(0.78, 1.0, 0.35), 4.0, 1.0))
+	var dibujo: Mesh = Recursos.obtener(&"atm_luciernaga", quad.bind(0.09, Color(0.78, 1.0, 0.35), 4.0, 1.0))
 	for i in MapaTutorial.RASTRO_SALIDA.size():
 		var p := _particulas(StringName("Rastro%d" % (i + 1)), 8, 6.0,
-				Recursos.obtener(&"atm_rastro_pm", _pm_rastro), Recursos.obtener(&"atm_luciernaga_rastro", _quad.bind(0.13, Color(0.78, 1.0, 0.35), 5.0, 1.0)))
+				Recursos.obtener(&"atm_rastro_pm", _pm_rastro), Recursos.obtener(&"atm_luciernaga_rastro", quad.bind(0.13, Color(0.78, 1.0, 0.35), 5.0, 1.0)))
 		p.position = _en(MapaTutorial.RASTRO_SALIDA[i], 0.8)
 		p.preprocess = 6.0
 		p.add_to_group(&"particulas_atmosfera")
@@ -240,7 +240,7 @@ static func _pm_fuego(radio: float, velocidad: float) -> ParticleProcessMaterial
 	return m
 
 
-## Como _quad, pero que suma su color a lo de detrás (fuego) y lo toma del color de la partícula (la rampa).
+## Como quad, pero que suma su color a lo de detrás (fuego) y lo toma del color de la partícula (la rampa).
 static func _quad_fuego(lado: float) -> Mesh:
 	var q := QuadMesh.new()
 	q.size = Vector2(lado, lado * 1.8)
@@ -339,7 +339,7 @@ static func _pm_luciernagas() -> ParticleProcessMaterial:
 
 
 ## Cuadradito que mira siempre a la cámara (billboard), de color plano; con «brillo» > 0, emisivo.
-static func _quad(lado: float, color: Color, brillo: float, opacidad: float) -> Mesh:
+static func quad(lado: float, color: Color, brillo: float, opacidad: float) -> Mesh:
 	var q := QuadMesh.new()
 	q.size = Vector2(lado, lado)
 	var m := StandardMaterial3D.new()
