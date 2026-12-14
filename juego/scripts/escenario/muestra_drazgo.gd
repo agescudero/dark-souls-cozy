@@ -1,0 +1,158 @@
+extends Node3D
+## Escena de muestra del kit drazgo (escenas/muestra_drazgo.tscn; se abre y se juega con F6): un rincón de santuario con
+## todas las piezas, de noche, con la cámara de juego y el caballero. No es un nivel del juego: nada lleva aquí.
+##
+## Se entra por el arco, desde el sur. Al fondo, el muro con la hornacina, el relieve y, sobre una rampa, la puerta.
+
+## [pieza, posición, giro Y en grados]. El frente de cada pieza mira a +Z (sur), que es lo que ve la cámara.
+const PIEZAS := [
+	# Entrada: el arco y los muros bajos del lado de la cámara.
+	[&"arco", Vector3(0, 0, 4), 0.0],
+	[&"muro_bajo_4", Vector3(-5, 0, 4), 0.0], [&"muro_bajo_4", Vector3(5, 0, 4), 0.0],
+	[&"muro_bajo_2", Vector3(-8, 0, 4), 0.0], [&"muro_bajo_2", Vector3(8, 0, 4), 0.0],
+	[&"muro_bajo_4", Vector3(11.5, 0, -5.5), 90.0], [&"muro_bajo_4", Vector3(11.5, 0, -1.5), 90.0],
+	[&"muro_bajo_2", Vector3(11.5, 0, 1.5), 90.0],
+	# Fondo norte.
+	[&"muro_alto_4", Vector3(-9, 0, -8), 0.0], [&"hornacina", Vector3(-6, 0, -8), 0.0],
+	[&"muro_alto_2", Vector3(-4, 0, -8), 0.0], [&"panel_relieve", Vector3(0, 0, -8), 0.0],
+	[&"muro_alto_2", Vector3(4, 0, -8), 0.0], [&"contrafuerte", Vector3(-9.5, 0, -7), 0.0],
+	# La puerta, en lo alto de la rampa: el marco y la losa que se hundirá.
+	[&"puerta_marco", Vector3(7.5, 1, -8), 0.0], [&"puerta_losa", Vector3(7.5, 1, -8), 0.0],
+	[&"pretil_2", Vector3(5.75, 1, -4), 90.0], [&"pretil_2", Vector3(5.75, 1, -6), 90.0],
+	# Oeste.
+	[&"muro_alto_4", Vector3(-11.5, 0, -5.5), 90.0], [&"muro_roto", Vector3(-11.5, 0, -1.5), 90.0],
+	# En medio.
+	[&"columna", Vector3(-4, 0, -3), 0.0], [&"columna", Vector3(3, 0, -3), 0.0],
+	[&"columna_rota", Vector3(-4, 0, 1), 0.0], [&"columna_caida", Vector3(2.8, 0, 0.8), 0.0],
+	[&"brasero", Vector3(-2, 0, -6.5), 0.0], [&"brasero", Vector3(2, 0, -6.5), 0.0],
+]
+const LOSAS: Array[StringName] = [&"losa_a", &"losa_a", &"losa_a", &"losa_b", &"losa_a", &"losa_c"]
+## La rampa sube 1 m hacia el norte, del suelo (z = 1) a la puerta (z = -3): unos 14°.
+const RAMPA_X := 7.5
+const RAMPA_PIE := 1.0
+const RAMPA_CIMA := -3.0
+const ALTO_PUERTA := 1.0
+const HACES: Array[Vector3] = [Vector3(0, 0, 4.5), Vector3(-4, 0, -3), Vector3(7.5, 1, -6.5)]
+
+var _luna: SpotLight3D
+
+@onready var jugador: Jugador = $Jugador
+
+
+func _ready() -> void:
+	_suelo()
+	_rampa()
+	for p: Array in PIEZAS:
+		var pieza := KitDrazgo.crear(p[0])
+		pieza.position = p[1]
+		pieza.rotation_degrees.y = p[2]
+		add_child(pieza, true)
+		if p[0] == &"brasero":
+			_fuego(pieza.find_child("Fuego", true, false) as Node3D)
+	_luces()
+
+
+func _process(_delta: float) -> void:
+	# Como en el tutorial: un foco pálido que acompaña al caballero, desde el noroeste.
+	_luna.global_position = jugador.global_position + Vector3(-0.45, 1.0, -0.45).normalized() * 14.0
+	_luna.look_at(jugador.global_position, Vector3.FORWARD)
+
+
+func _suelo() -> void:
+	_bloque("Suelo", Transform3D(Basis.IDENTITY, Vector3(0, -0.5, 0)), Vector3(28, 1, 22), Capas.ESCENARIO, -0.04)
+	for lado: Array in [[Vector3(0, 1, 11.5), Vector3(28, 2, 1)], [Vector3(0, 1, -11.5), Vector3(28, 2, 1)],
+			[Vector3(14.5, 1, 0), Vector3(1, 2, 22)], [Vector3(-14.5, 1, 0), Vector3(1, 2, 22)]]:
+		_bloque("Limite", Transform3D(Basis.IDENTITY, lado[0]), lado[1], Capas.LIMITES)
+	for i in 12:
+		for j in 10:
+			var losa := KitDrazgo.crear(LOSAS[(i * 7 + j * 3) % LOSAS.size()])
+			losa.position = Vector3(-11 + i * 2, 0, -9 + j * 2)
+			losa.rotation_degrees.y = 90.0 * ((i + j * 2) % 4)
+			add_child(losa, true)
+
+
+func _rampa() -> void:
+	var largo := RAMPA_PIE - RAMPA_CIMA
+	var angulo := atan(ALTO_PUERTA / largo)
+	var marco := Basis(Vector3.RIGHT, angulo)
+	var medio := Vector3(RAMPA_X, ALTO_PUERTA * 0.5, (RAMPA_PIE + RAMPA_CIMA) * 0.5)
+	_bloque("Rampa", Transform3D(marco, medio - marco.y * 0.2), Vector3(4, 0.4, Vector2(largo, ALTO_PUERTA).length()),
+			Capas.ESCENARIO, 0.0, "drazgo_verde_osc")
+	_bloque("Umbral", Transform3D(Basis.IDENTITY, Vector3(RAMPA_X, ALTO_PUERTA * 0.5, (RAMPA_CIMA - 8.5) * 0.5)),
+			Vector3(4, ALTO_PUERTA, RAMPA_CIMA + 8.5), Capas.ESCENARIO, 0.0, "drazgo_verde_osc")
+	var n := 6
+	for k in n:
+		var z := RAMPA_PIE - (k + 0.5) * largo / n
+		var peldano := KitDrazgo.crear(&"peldano_4")
+		peldano.position = Vector3(RAMPA_X, (RAMPA_PIE - z) / largo * ALTO_PUERTA, z)
+		peldano.rotation.x = angulo
+		add_child(peldano, true)
+
+
+## Un cuerpo macizo. Con «capa» ESCENARIO se ve (bajado «hundir» m, para que no parpadee con las losas).
+func _bloque(nombre: String, donde: Transform3D, tam: Vector3, capa: int, hundir := 0.0,
+		material := "drazgo_junta") -> void:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = nombre
+	cuerpo.collision_layer = capa
+	cuerpo.collision_mask = 0
+	cuerpo.transform = donde
+	var col := CollisionShape3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = tam
+	col.shape = forma
+	cuerpo.add_child(col)
+	if capa == Capas.ESCENARIO:
+		var malla := BoxMesh.new()
+		malla.size = tam
+		var mi := MeshInstance3D.new()
+		mi.mesh = malla
+		mi.position.y = hundir
+		mi.material_override = KitDrazgo.material(material)
+		cuerpo.add_child(mi)
+	add_child(cuerpo, true)
+
+
+## Provisional, para juzgar las piezas con luz cálida: el fuego definitivo es cosa del nivel.
+func _fuego(donde: Node3D) -> void:
+	var luz := OmniLight3D.new()
+	luz.light_color = Color("ff9a45")
+	luz.light_energy = 1.6
+	luz.omni_range = 5.5
+	luz.shadow_enabled = true
+	luz.position.y = 0.35
+	donde.add_child(luz)
+	var ascua := SphereMesh.new()
+	ascua.radius = 0.2
+	ascua.height = 0.18
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("3a1408")
+	mat.emission_enabled = true
+	mat.emission = Color("ff6a1e")
+	mat.emission_energy_multiplier = 2.0
+	var mi := MeshInstance3D.new()
+	mi.mesh = ascua
+	mi.material_override = mat
+	donde.add_child(mi)
+
+
+func _luces() -> void:
+	_luna = _foco(Color(0.78, 0.85, 1.0), 2.2, 28.0, rad_to_deg(atan(7.0 / 14.0)))
+	_luna.light_volumetric_fog_energy = 0.0
+	for p in HACES:
+		var haz := _foco(Color(0.6, 0.72, 1.0), 2.0, 16.0, 12.0)
+		haz.position = p + Vector3(0, 10, 0)
+		haz.rotation_degrees.x = -90.0
+
+
+func _foco(color: Color, energia: float, alcance: float, angulo: float) -> SpotLight3D:
+	var luz := SpotLight3D.new()
+	luz.light_color = color
+	luz.light_energy = energia
+	luz.spot_range = alcance
+	luz.spot_attenuation = 0.0
+	luz.spot_angle = angulo
+	luz.spot_angle_attenuation = 1.6
+	luz.shadow_enabled = true
+	add_child(luz)
+	return luz

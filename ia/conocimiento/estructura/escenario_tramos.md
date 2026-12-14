@@ -64,7 +64,7 @@ tapa** a quien está detrás (se recorre de noroeste a sureste, como mira la cá
 Zona en la que la cámara se pone de lejos y no deja acercarse (hoy, la sala del foso: `TramoRuinas.encuadre_foso`).
 - **Entrada:** `sostener(activo)`: la mantiene aunque el caballero salga (un combate con gente viva).
 
-### `decorado_ruinas.gd` — `DecoradoRuinas` (Node3D)
+### `decorado_ruinas.gd` — `DecoradoRuinas` (RefCounted)
 Las primitivas de greybox con colisión: muros del atrio y del foso, arco, muro de contención, paredes del foso, pilares,
 columnas, árboles sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
 

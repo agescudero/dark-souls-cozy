@@ -234,6 +234,10 @@ La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemig
 | sombra | la piedra × 0,42 | rasgos del rostro: con ×0,7 no se leían a la distancia del juego |
 | llama | `#FFFFFF` | antorchas encendidas: el blanco puro, reservado a la esperanza |
 
+## Paleta drazga (`docs/drazgos.md`)
+
+Piedra verdosa y ocre con remates claros; la tabla, en `drazgos.md` («Color»).
+
 ## Animación
 
 - 24 fps, clips en el sitio, empiezan y acaban en reposo salvo bucles y caídas.

@@ -1,0 +1,138 @@
+class_name KitDrazgo
+extends RefCounted
+## El kit de arquitectura drazga (docs/drazgos.md): el catálogo de piezas y cómo se pone una. El modelo sale de
+## arte/escenario/drazgo/drazgo_v1.py; aquí se le dan el acabado y un choque simple, aparte de la malla.
+##
+## Rejilla de 1 m: el origen de cada pieza es el centro de su planta, a ras de suelo, y el frente mira a +Z. Se colocan
+## con giros de 90°.
+
+const RUTA := "res://arte/drazgo/drazgo_%s_v1.glb"
+
+## id → planta (ancho X, fondo Z), altura máxima, triángulos máximos y choque: «cajas» [[centro, tamaño], ...] o
+## «prisma» [radio, alto] (de ocho lados: el caballero se engancha en los cilindros). Sin choque: se pisa o va pintada.
+const PIEZAS := {
+	&"muro_alto_4": {"planta": Vector2(4, 1), "alto": 2.56, "tris": 2500,
+			"cajas": [[Vector3(0, 1.25, 0), Vector3(4, 2.5, 1)]]},
+	&"muro_alto_2": {"planta": Vector2(2, 1), "alto": 2.56, "tris": 2500,
+			"cajas": [[Vector3(0, 1.25, 0), Vector3(2, 2.5, 1)]]},
+	&"muro_bajo_4": {"planta": Vector2(4, 1), "alto": 1.0, "tris": 2500,
+			"cajas": [[Vector3(0, 0.5, 0), Vector3(4, 1, 1)]]},
+	&"muro_bajo_2": {"planta": Vector2(2, 1), "alto": 1.0, "tris": 2500,
+			"cajas": [[Vector3(0, 0.5, 0), Vector3(2, 1, 1)]]},
+	&"muro_roto": {"planta": Vector2(4, 1), "alto": 2.56, "tris": 2500,
+			"cajas": [[Vector3(-1.3, 1.25, 0), Vector3(1.4, 2.5, 1)], [Vector3(0.1, 0.825, 0), Vector3(1.4, 1.65, 1)],
+					[Vector3(1.4, 0.45, 0), Vector3(1.2, 0.9, 1)]]},
+	&"contrafuerte": {"planta": Vector2(1, 1), "alto": 3.3, "tris": 2500,
+			"cajas": [[Vector3(0, 1.2, 0), Vector3(1, 2.4, 1)]]},
+	&"columna": {"planta": Vector2(1.35, 1.35), "alto": 3.6, "tris": 4500, "prisma": [0.6, 3.3]},
+	&"columna_rota": {"planta": Vector2(1.7, 1.7), "alto": 1.7, "tris": 2500, "prisma": [0.8, 1.6]},
+	&"columna_caida": {"planta": Vector2(4, 2), "alto": 1.1, "tris": 2500,
+			"cajas": [[Vector3(-0.73, 0.45, 0), Vector3(2.35, 0.9, 1)], [Vector3(1.22, 0.5, 0), Vector3(1.35, 1, 1)]]},
+	&"arco": {"planta": Vector2(6, 1), "alto": 6.7, "tris": 4500,
+			"cajas": [[Vector3(-2.5, 1.25, 0), Vector3(1, 2.5, 1)], [Vector3(2.5, 1.25, 0), Vector3(1, 2.5, 1)]]},
+	&"peldano_4": {"planta": Vector2(4, 0.7), "alto": 0.04, "tris": 300},
+	&"peldano_2": {"planta": Vector2(2, 0.7), "alto": 0.04, "tris": 300},
+	&"losa_a": {"planta": Vector2(2, 2), "alto": 0.02, "tris": 300},
+	&"losa_b": {"planta": Vector2(2, 2), "alto": 0.02, "tris": 300},
+	&"losa_c": {"planta": Vector2(2, 2), "alto": 0.02, "tris": 300},
+	&"pretil_2": {"planta": Vector2(2, 0.55), "alto": 0.6, "tris": 2500,
+			"cajas": [[Vector3(0, 0.3, 0), Vector3(2, 0.6, 0.5)]]},
+	&"hornacina": {"planta": Vector2(2, 1), "alto": 2.56, "tris": 2500,
+			"cajas": [[Vector3(0, 1.25, 0), Vector3(2, 2.5, 1)]]},
+	&"panel_relieve": {"planta": Vector2(6, 0.5), "alto": 2.05, "tris": 2500,
+			"cajas": [[Vector3(0, 1, 0), Vector3(6, 2, 0.5)]]},
+	&"brasero": {"planta": Vector2(1, 1), "alto": 1.15, "tris": 2500, "prisma": [0.45, 1.0]},
+	&"puerta_marco": {"planta": Vector2(5, 1), "alto": 3.35, "tris": 2500,
+			"cajas": [[Vector3(-2.25, 1.3, 0), Vector3(0.5, 2.6, 1)], [Vector3(2.25, 1.3, 0), Vector3(0.5, 2.6, 1)]]},
+	&"puerta_losa": {"planta": Vector2(4, 0.4), "alto": 2.6, "tris": 2500,
+			"cajas": [[Vector3(0, 1.3, 0), Vector3(4, 2.6, 0.4)]]},
+}
+
+## Piedra: [oscuro, claro] de cada material de Blender (las manchas van de uno a otro) y hasta dónde sube el musgo.
+const PIEDRAS := {
+	"drazgo_verde": [Color("68725a"), Color("7c866a"), 0.45],
+	"drazgo_verde_osc": [Color("555d49"), Color("666f57"), 0.45],
+	"drazgo_ocre": [Color("947e4c"), Color("a58e59"), 0.3],
+	"drazgo_claro": [Color("c0a872"), Color("dcc48c"), 0.0],  # remates: dibujan la silueta de noche
+	"drazgo_junta": [Color("23261e"), Color("333829"), 0.0],
+}
+const HIERRO := Color("3e2c24")
+## Las que se pisan van sin musgo: a ras de suelo lo cubría todo y parecía camuflaje.
+const PISABLES: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c"]
+
+
+## Una pieza lista para colgar en el nivel: el modelo con su acabado y, si choca, un StaticBody3D «Choque».
+static func crear(id: StringName) -> Node3D:
+	var datos: Dictionary = PIEZAS[id]
+	var pieza := Node3D.new()
+	pieza.name = String(id)
+	var modelo := (load(RUTA % id) as PackedScene).instantiate() as Node3D
+	pieza.add_child(modelo)
+	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var nombre := mi.mesh.surface_get_material(0).resource_name
+		mi.material_override = material(nombre, id in PISABLES)
+	if datos.has("cajas") or datos.has("prisma"):
+		pieza.add_child(_choque(id, datos))
+	return pieza
+
+
+static func _choque(id: StringName, datos: Dictionary) -> StaticBody3D:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = "Choque"
+	cuerpo.collision_layer = Capas.ESCENARIO
+	cuerpo.collision_mask = 0
+	var cajas: Array = datos.get("cajas", [])
+	for i in cajas.size():
+		var col := CollisionShape3D.new()
+		col.shape = Recursos.obtener(StringName("drazgo_%s_%d" % [id, i]), _caja.bind(cajas[i][1] as Vector3))
+		col.position = cajas[i][0]
+		cuerpo.add_child(col)
+	if datos.has("prisma"):
+		var col := CollisionShape3D.new()
+		col.shape = Recursos.obtener(StringName("drazgo_%s_prisma" % id),
+				_prisma.bind(float(datos["prisma"][0]), float(datos["prisma"][1])))
+		cuerpo.add_child(col)
+	return cuerpo
+
+
+static func _caja(tam: Vector3) -> BoxShape3D:
+	var forma := BoxShape3D.new()
+	forma.size = tam
+	return forma
+
+
+static func _prisma(radio: float, alto: float) -> ConvexPolygonShape3D:
+	var puntos := PackedVector3Array()
+	for i in 8:
+		var d := Vector2.from_angle(TAU * (i + 0.5) / 8.0) * radio
+		puntos.append(Vector3(d.x, 0.0, d.y))
+		puntos.append(Vector3(d.x, alto, d.y))
+	var forma := ConvexPolygonShape3D.new()
+	forma.points = puntos
+	return forma
+
+
+## El acabado de uno de los materiales de Blender, compartido por todo lo que lo lleva.
+static func material(nombre: String, pisable := false) -> ShaderMaterial:
+	var clave := StringName(nombre + ("_suelo" if pisable else ""))
+	return Recursos.obtener(clave, _material.bind(nombre, pisable))
+
+
+## Todos se desvanecen si tapan al caballero (ver no_tapar.gdshaderinc).
+static func _material(nombre: String, pisable: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	if PIEDRAS.has(nombre):
+		var p: Array = PIEDRAS[nombre]
+		m.shader = load("res://arte/shaders/piedra_tallada.gdshader")
+		m.set_shader_parameter(&"ruido", load("res://arte/texturas/ruido.png"))
+		m.set_shader_parameter(&"color_oscuro", p[0])
+		m.set_shader_parameter(&"color_claro", p[1])
+		m.set_shader_parameter(&"musgo_hasta", -1.0 if pisable else p[2])
+		return m
+	if nombre != "drazgo_hierro":
+		push_error("KitDrazgo: material sin acabado «%s»" % nombre)
+	m.shader = load("res://arte/shaders/liso.gdshader")
+	m.set_shader_parameter(&"color", HIERRO)
+	m.set_shader_parameter(&"rugosidad", 0.6)
+	return m

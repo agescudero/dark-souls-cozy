@@ -98,6 +98,8 @@ Después, el kit completo en arte/escenario/drazgo/: muro (dos alturas), muro ro
 Hecha cuando: veo la hoja de vistas del kit completo y la escena de muestra desde la cámara de juego.
 ```
 
+Hecho. Al sustituir el greybox en `t2-atmosfera`, las medidas del kit no coinciden con las cajas: la columna ocupa 1,35 × 1,35 × 3,6 m (pilares del greybox: 0,7 × 0,7 × 2,4); el arco tiene 4 m de paso y 6 m de ancho (greybox: 5 y 6,6); los muros tienen 1 m de fondo (greybox: 1,4 y 0,9). El marco de la puerta del muro este cae del lado de la cámara: confiar en el fundido o poner solo las jambas.
+
 ## 5. `t2-desvios-estatuas`
 
 ```

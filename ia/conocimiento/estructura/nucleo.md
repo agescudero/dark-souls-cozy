@@ -29,6 +29,8 @@ Caché de mallas, materiales y formas repetidas. Existe para no tener estado en 
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
+La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, y abierta suelta (F6) no salta al menú
+(`se_queda()`).
 Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
 añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
 - **Entrada:** `escena_inicial(args)`.
