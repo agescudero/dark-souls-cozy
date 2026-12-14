@@ -9,7 +9,7 @@ radius = 0.25
 
 [node name="EsqueletoSinEscudo" type="CharacterBody3D"]
 collision_layer = 16
-collision_mask = 3
+collision_mask = 67
 script = ExtResource("1_scr")
 con_escudo = false
 giro_guardia = 3.0

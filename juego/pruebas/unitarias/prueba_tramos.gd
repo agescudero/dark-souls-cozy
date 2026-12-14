@@ -24,15 +24,19 @@ func prueba_camino_de_la_costura() -> void:
 func prueba_altura_sin_saltos() -> void:
 	var n := NivelTutorial.new()
 	var peor := 0.0
+	var donde := Vector2.ZERO
 	var x := 78.0
 	while x < 95.0:
 		var z := -8.0
 		while z < 13.0:
 			var h := n.altura(Vector2(x, z))
-			peor = maxf(peor, maxf(absf(h - n.altura(Vector2(x + 0.1, z))), absf(h - n.altura(Vector2(x, z + 0.1)))))
+			var salto := maxf(absf(h - n.altura(Vector2(x + 0.1, z))), absf(h - n.altura(Vector2(x, z + 0.1))))
+			if salto > peor:
+				peor = salto
+				donde = Vector2(x, z)
 			z += 0.1
 		x += 0.1
-	comprobar(peor < 0.15, "alrededor de la costura el suelo es continuo", "salto de %.2f m" % peor)
+	comprobar(peor < 0.15, "alrededor de la costura el suelo es continuo", "salto de %.2f m en %s" % [peor, donde])
 	n.free()
 
 
@@ -59,7 +63,7 @@ func prueba_quien_contesta() -> void:
 	iguales(n.dueno(Vector2(-200, -200)), null, "fuera de todo, de nadie")
 	var casos := {
 		Vector2(84, 22): [&"ruinas", &"piedra"], Vector2(86, 14): [&"ruinas", &"piedra"],
-		Vector2(86.3, 2): [&"", &"tierra"], Vector2(86.5, -1): [&"", &"tierra"],
+		Vector2(86.3, 2): [&"", &"piedra"], Vector2(86.5, -1): [&"", &"piedra"],
 		Vector2(42, 8): [&"claro", &"tierra"], Vector2(55.1, 30.5): [&"", &"madera"],
 	}
 	for p: Vector2 in casos:
@@ -75,5 +79,5 @@ func prueba_derrumbe_abierto() -> void:
 	var paso: float = (rocas[0][0] as Vector2).distance_to(rocas[1][0]) - float(rocas[0][1]) - float(rocas[1][1])
 	comprobar(paso >= 2.4 and paso <= 2.9, "paso de unos 2,6 m entre ellas", "%.2f m" % paso)
 	var fin := (MapaRuinas.FIN_A + MapaRuinas.FIN_B) * 0.5
-	comprobar(MapaRuinas.transitable(fin) > 1.0, "la línea del «Continuará…» cruza el camino")
-	comprobar(MapaRuinas.CAMINO[-1].y < fin.y, "y el camino sigue un poco más allá de ella")
+	comprobar(MapaRuinas.transitable(fin) > 1.0, "la línea del «Continuará…» cruza el camino de salida")
+	comprobar(fin.x > MapaRuinas.PUERTA[0].x + 2.0, "y está en ⑳, tras la puerta del santuario")

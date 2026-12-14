@@ -11,7 +11,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 - `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (4 a la vez); lee las líneas
   «✓ / ✗ / RESULTADO»; cuenta como fallo cualquier `ERROR` de Godot y cualquier fuga al cerrar.
 - `prueba.gd`: base de las unitarias (como una clase de JUnit): cada método `prueba_*` es un caso.
-- `piloto/piloto.gd`: base de los guiones. Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
+- `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
@@ -32,6 +32,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
+| `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, nada tapa, foso, zonas |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
 | `prueba_tramos` | Costura entre tramos: camino, altura, zonas y suelo |
@@ -78,7 +79,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |
 | `tutorial_combate1` | Presagio, umbral, combate 1, llamita |
-| `tutorial_costura` | Del memorial del aliado, por el derrumbe, al camino nuevo y «Continuará…» |
+| `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
+| `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
+| `tutorial_costura` | Del memorial del aliado, por el derrumbe, hacia el santuario (`tutorial_memorial` y `tutorial_ruinas` llegan además a ⑳) |
 | `tutorial_cuerpos_solidos` | Cadáveres sólidos |
 | `tutorial_decorado` | Sin cajas de greybox a la vista |
 | `tutorial_inicio` | Despertar, recoger armas, salida |

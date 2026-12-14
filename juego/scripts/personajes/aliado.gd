@@ -24,7 +24,7 @@ var _t_tendido := 0.0
 
 func _ready() -> void:
 	collision_layer = 0  # nadie choca con él: es decorado animado
-	collision_mask = Capas.ESCENARIO
+	collision_mask = Capas.ANDAR
 	mirada = rotation.y
 	rotation.y = 0.0
 	modelo.rotation.y = mirada

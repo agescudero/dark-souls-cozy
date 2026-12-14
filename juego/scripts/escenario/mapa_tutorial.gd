@@ -349,10 +349,7 @@ static func distancia_polilinea(p: Vector2, linea: PackedVector2Array) -> float:
 
 ## Distancia con signo a un polígono: > 0 dentro.
 static func distancia_poligono(p: Vector2, poli: PackedVector2Array) -> float:
-	var d := INF
-	for i in poli.size():
-		d = minf(d, distancia_segmento(p, poli[i], poli[(i + 1) % poli.size()]))
-	return d if Geometry2D.is_point_in_polygon(p, poli) else -d
+	return Geometria.distancia_poligono(p, poli)
 
 
 static func largo_polilinea(linea: PackedVector2Array) -> float:

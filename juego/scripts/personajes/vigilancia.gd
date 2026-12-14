@@ -84,7 +84,7 @@ func _detectar() -> void:
 func _linea_de_vision(j: Jugador) -> bool:
 	var desde := _e.global_position + Vector3.UP * ALTURA_OJOS
 	var hasta := j.global_position + Vector3.UP * ALTURA_PECHO
-	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Capas.ESCENARIO)
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Capas.ANDAR)
 	return _e.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 

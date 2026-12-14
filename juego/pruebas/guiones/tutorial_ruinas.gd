@@ -9,7 +9,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##     se acaban los choques, la cámara vuelve, salen las barras y B pasa a la IA. Volver a cruzar no la repite.
 ##   - ⑭ Combate con B, normal (tarea curar-tutorial-esperanza-menus): desde que vuelve el control, ni cámara lenta, ni
 ##     desaturado, ni avisos; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
-##   - ⑮ Cruzar el arco del norte: «Continuará…», y se carga la demo con la esperanza conservada (la escena cambia y
+##   - ⑮ Cruzar el arco del norte y el derrumbe, y la puerta del santuario (⑳): «Continuará…», y se carga la demo con la esperanza conservada (la escena cambia y
 ##     el guion sigue en la demo: _fase es estática, como en «reinicio»).
 ## Con --capturas=<carpeta> guarda fotos de cada momento.
 
@@ -28,6 +28,10 @@ func inicio() -> Vector3:
 
 func _en(p: Vector2) -> Vector3:
 	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+
+
+func _en_santuario(p: Vector2) -> Vector3:
+	return Vector3(p.x, nivel.altura_pisable(p), p.y)
 
 
 func guion() -> void:
@@ -302,12 +306,17 @@ func _fin() -> void:
 	var fin := nivel.santuario.fin
 	_comprobar(not fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_ruinas: con el memorial formado, el arco del norte se cruza sin más")
-	# Por el derrumbe hasta el final del camino nuevo.
+	# Por el derrumbe hasta el final del camino de entrada; el santuario lo anda t2_recorrido: de ahí, a su puerta.
 	await _ir_a(_en(Vector2(86.1, 8.0)), 0.3, 6.0)
 	await _ir_a(Vector3(86.3, 0.5, 2.0), 0.3, 6.0)
-	await _andar_hasta_perder_control(Vector3(86.4, 0.5, -0.8))
+	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
+	var d := MapaRuinas.DESPLAZAMIENTO
+	var puerta := Vector2(MapaRuinas.FIN_A.x + d.x, (MapaRuinas.FIN_A.y + MapaRuinas.FIN_B.y) * 0.5 + d.z)
+	_colocar(_en_santuario(puerta + Vector2(-2.5, 0)))
+	await _esperar(0.2)
+	await _andar_hasta_perder_control(_en_santuario(puerta + Vector2(2.0, 0)))
 	await _esperar(0.4)
-	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: el final del camino acaba la sección")
+	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: la puerta del santuario acaba la sección")
 	_comprobar(tr(&"fin_seccion") in m.aviso_visible(), "tutorial_ruinas: sale «Continuará…»", m.aviso_visible())
 	if not fin.cruzado:
 		_terminar()  # no habrá cambio de escena: que el guion no se quede esperando hasta el límite

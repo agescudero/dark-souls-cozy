@@ -14,6 +14,7 @@ extends RefCounted
 
 const CELDA := 0.5  ## m: lado de la rejilla
 const ALTO_MURO := 4.0  ## m por encima del suelo de los límites invisibles (un salto sube 0,94)
+const SOLAPE_HUECO := 0.25  ## m que un hueco cuenta como pisable para los límites: sin pared en sus bordes
 
 var _tramo: Tramo
 # Rejilla: (nx + 1) × (nz + 1) vértices desde «_origen» (mundo).
@@ -21,9 +22,11 @@ var _origen := Vector2.ZERO
 var _nx := 0
 var _nz := 0
 var _s := PackedFloat32Array()  ## distancia con signo compuesta en cada vértice
+var _s_limite := PackedFloat32Array()  ## la que siguen los límites: un hueco sin suelo no lleva paredes
 var _s_propio := PackedFloat32Array()  ## la del tramo solo (la usan los repartos al azar, que no dependen del vecino)
 var _h := PackedFloat32Array()  ## altura compuesta del suelo en cada vértice (mundo)
 var _propia := PackedByteArray()  ## 1 si la celda (i, j) es de este tramo
+var _junto_hueco := Rect2()  ## donde hay que preguntar por el hueco (vacío si el tramo no tiene)
 var _vecindad := Rect2()  ## fuera de aquí no hay nada que componer (casi todo el mundo): se mide directamente
 
 
@@ -33,6 +36,8 @@ func _init(tramo: Tramo) -> void:
 
 func construir() -> void:
 	_vecindad = _tramo.nivel.vecindad(_tramo)
+	var hueco := _tramo.caja_hueco()
+	_junto_hueco = hueco.grow(1.0) if hueco.has_area() else Rect2()
 	_medir()
 	_malla()
 	_limites()
@@ -83,6 +88,7 @@ func _medir() -> void:
 	_nz = ceili(zona.size.y / CELDA)
 	_s.resize((_nx + 1) * (_nz + 1))
 	_s_propio.resize(_s.size())
+	_s_limite.resize(_s.size())
 	_h.resize(_s.size())
 	var medible := _tramo.mapa().grow(NivelPorTramos.HOLGURA_MAPA)
 	for j in _nz + 1:
@@ -97,7 +103,11 @@ func _medir() -> void:
 				if medible.has_point(p):
 					var s := _tramo.transitable(p)
 					m = Vector3(s, _tramo.altura(p) + _tramo.position.y, s)
+				else:
+					m.y = _tramo.altura_fondo(p) + _tramo.position.y
 			_s[k] = m.x
+			var q := punto(i, j)
+			_s_limite[k] = maxf(m.x, _tramo.hueco(q) + SOLAPE_HUECO) if _junto_hueco.has_point(q) else m.x
 			_h[k] = m.y
 			_s_propio[k] = m.z
 	_propia.resize(_nx * _nz)
@@ -138,7 +148,7 @@ func _malla() -> void:
 			colores[k] = Color(smoothstep(-0.7, 0.5, _s[k]), c.x, c.y)
 	for j in _nz:
 		for i in _nx:
-			if _propia[j * _nx + i] == 0:
+			if _propia[j * _nx + i] == 0 or _en_hueco(i, j):
 				continue
 			var a := j * (_nx + 1) + i
 			var b := a + 1
@@ -164,7 +174,7 @@ func _malla() -> void:
 	var dibujo := _tramo.mapa().grow(1.0)
 	for j in _nz:
 		for i in _nx:
-			if _propia[j * _nx + i] == 0 or not dibujo.has_point(punto(i, j)):
+			if _propia[j * _nx + i] == 0 or not dibujo.has_point(punto(i, j)) or _en_hueco(i, j):
 				continue
 			var a := _v(i, j)
 			var b := _v(i + 1, j)
@@ -174,6 +184,11 @@ func _malla() -> void:
 	var forma := ConcavePolygonShape3D.new()
 	forma.set_faces(caras)
 	_tramo.cuerpo_estatico("SueloColision", forma, Transform3D.IDENTITY)
+
+
+func _en_hueco(i: int, j: int) -> bool:
+	var p := punto(i, j) + Vector2(0.5, 0.5) * CELDA
+	return _junto_hueco.has_point(p) and _tramo.hueco(p) > 0.0
 
 
 # --- Límites invisibles (marching squares sobre la distancia con signo) --------------------------
@@ -202,7 +217,8 @@ func _limites() -> void:
 	var forma := ConcavePolygonShape3D.new()
 	forma.backface_collision = true  # las paredes paran por las dos caras
 	forma.set_faces(caras)
-	_tramo.cuerpo_estatico("Limites", forma, Transform3D.IDENTITY)
+	# En su propia capa: paran a quien anda, pero no a las flechas ni a las bolas de fuego.
+	_tramo.cuerpo_estatico("Limites", forma, Transform3D.IDENTITY).collision_layer = Capas.LIMITES
 
 
 ## Trozos del borde (s = 0) que cruzan la celda (i, j). Esquinas: 0 (i, j), 1 (i+1, j), 2 (i+1, j+1), 3 (i, j+1).
@@ -212,7 +228,7 @@ func _segmentos_celda(i: int, j: int) -> Array[PackedVector2Array]:
 	var caso := 0
 	for n in 4:
 		var e: Vector2i = esq[n]
-		var v := _s[e.y * (_nx + 1) + e.x]
+		var v := _s_limite[e.y * (_nx + 1) + e.x]
 		val.append(v)
 		if v > 0.0:
 			caso |= 1 << n

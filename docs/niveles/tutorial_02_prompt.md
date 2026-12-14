@@ -1,6 +1,6 @@
 # Tarea: tutorial 02, «El santuario de Elanda» (segundo tramo del Bosque Profundo)
 
-Vas a construir en Godot el segundo tramo del tutorial: las ruinas drazgas que empiezan donde hoy pone «Continuará…». Este documento es la especificación. El mapa cenital está en `docs/niveles/tutorial_02_mapa.png` y su fuente, con todas las coordenadas, en `docs/niveles/tutorial_02_nivel.json`: ábrelos antes de planificar. Los números ①–⑳ del mapa son los *beats* que se describen aquí, y las coordenadas coinciden con las de la imagen. El reparto en tareas, con su petición lista para `/game-refine`, está en `docs/niveles/tutorial_02_tareas.md`.
+Vas a construir en Godot el segundo tramo del tutorial: las ruinas drazgas que empiezan donde hoy pone «Continuará…». Este documento es la especificación. El mapa cenital está en `docs/niveles/tutorial_02_mapa.png` y su fuente, con todas las coordenadas, en `docs/niveles/tutorial_02_nivel.json`: ábrelos antes de planificar. Los números ①–⑳ del mapa son los *beats* que se describen aquí, y las coordenadas coinciden con las de la imagen (salvo la rampa y la repisa del arquero y el ancho del foso, que cambiaron en `t2-greybox`: el PNG aún pinta lo antiguo; manda el JSON). El reparto en tareas, con su petición lista para `/game-refine`, está en `docs/niveles/tutorial_02_tareas.md`.
 
 ## 0. Antes de tocar nada
 
@@ -48,12 +48,12 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 | **Escalinata 1** | Camino de 4 m (33, 40) → (33,5, 32,5) | Subida y CP3 | baja |
 | **Z7 Plaza de la diosa rota** | Claro de 8 m de radio con centro en (34, 23) | Emboscada | media-alta |
 | **D2 Balcón de las raíces** | Cornisa de 2,6 m (26,5, 20,5) → (21, 18) → (15, 18,5) → (11, 21); claro de 2,6 m de radio con centro en (8,5, 22,5) | Desvío: llamita | baja |
-| **Z8 Paso y patio del arquero** | Paso de 4 m (40, 17,5) → (46, 14,5) → (53, 15) → (57,5, 18,5). Patio: polígono (56, 19), (66, 17,5), (70,5, 21,5), (70, 30), (63, 33), (56,5, 30,5), (54,5, 24). Rampa de 3 m (69,5, 22,5) → (73,5, 17) → (71,5, 12,5). Repisa: polígono (61, 7,5), (71, 7,5), (72,5, 13,5), (61,5, 14) | Presenta al arquero | media |
+| **Z8 Paso y patio del arquero** | Paso de 4 m (40, 17,5) → (46, 14,5) → (53, 15) → (57,5, 18,5). Patio: polígono (56, 19), (66, 17,5), (70,5, 21,5), (70, 30), (63, 33), (56,5, 30,5), (54,5, 24). Rampa en zigzag de 2,4 m (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12). Repisa: polígono (61, 7,5), (71, 7,5), (72,5, 13,5), (64, 14), (61, 12) | Presenta al arquero | media |
 | **Z9 Pasaje de los relieves** | Camino de 4 m (66,5, 31,5) → (68,5, 40,5) → (73,5, 48,5) → (80,5, 51,5) → (89, 52,5) | Respiro, narrativa | baja |
-| **Z10 Escalinata de los arqueros** | Escalinata: polígono (85, 50,5), (93, 50,5), (93, 18,5), (85, 18,5). Galería: polígono (76,5, 18,5), (81, 18,5), (81, 40,5), (76,5, 40,5). Entre las dos, un muro de contención de 3,6 m de grueso de (83, 19,5) a (83, 49,5), con su cara alta enrasada con la galería y un pretil de 0,6 m | Rodar bajo las salvas | alta |
+| **Z10 Escalinata de los arqueros** | Escalinata: polígono (85, 50,5), (93, 50,5), (93, 18,5), (85, 18,5). Galería: polígono (76,5, 18,5), (81, 18,5), (81, 40,5), (76,5, 40,5). Entre las dos, un muro de contención de 4 m de grueso (x 81–85) de (83, 19,5) a (83, 49,5), que baja con la escalera: su remate va 0,6 m sobre la escalinata, con tope en la galería | Rodar bajo las salvas | alta |
 | **D3 Balcón de la galería** | Claro de 2,6 m de radio con centro en (78,8, 42,5) | Desvío: llamita y oro | baja |
 | **Z11 Terraza del santuario** | Polígono (75,5, 18,5), (75,5, 9), (79,5, 5,5), (95,5, 5), (99,5, 9), (99,5, 16), (93,5, 18,5). Antesala: camino de 3,5 m (99, 13) → (101,2, 18) → (101,2, 27,5) → (104,5, 27,5) | Respiro, presagio | baja → media |
-| **Z12 Sala del foso** | Plataforma: polígono (104, 20), (119,5, 20), (119,5, 34), (104, 34). Galería de los magos (inalcanzable): polígono (104,5, 6,5), (119, 6,5), (119, 15), (104,5, 15). Foso sin fondo entre z = 15 y z = 20, de x = 104 a x = 119,5 | Clímax | muy alta |
+| **Z12 Sala del foso** | Plataforma: polígono (104, 20), (119,5, 20), (119,5, 34), (104, 34). Galería de los magos (inalcanzable): polígono (104,5, 8,15), (119, 8,15), (119, 16,65), (104,5, 16,65). Foso sin fondo entre z = 16,65 y z = 20 (3,35 m), de x = 104 a x = 119,5 | Clímax | muy alta |
 | **Salida** | Puerta drazga en el muro este, de (119,5, 25,5) a (119,5, 29,5). Detrás, el camino (119,5, 27,5) → (126, 27,5): es lo que continuará (zona del jefe) | | |
 
 **Zonas de enemigos** (para `zona_en()`; los pasos, pasajes, cornisas, la terraza y la antesala no son de ninguna): `t2_patio` (Z6), `t2_plaza` (Z7), `t2_arquero` (patio, rampa y repisa de Z8; **no** el paso), `t2_escalinata` (escalinata, galería y D3) y `t2_foso` (plataforma y galería de los magos).
@@ -75,7 +75,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
   | E2 | (34, 22,5) | rota | sur | sí |
   | E3 | (53,5, 58,8) | rota | al centro de la hornacina | sí |
   | E4 | (87,5, 8,5) | musgo | sur | sí |
-  | E5 | (111,8, 7,8) | musgo | sur | no (tras el foso) |
+  | E5 | (111,8, 9,45) | musgo | sur | no (tras el foso) |
 
 - **Vasijas del atrio:** (7,6, 50,8) con oro, (8,2, 45,2) vacía y (17,2, 44,6) con oro. Cada vasija con oro suelta 2 monedas. Primera vez que el jugador ve vasijas: aquí no hay peligro.
 - Un árbol ha reventado las losas en (18,2, 51,8). Una **antorcha** en (23,5, 43,5), a la entrada del patio, tira del jugador hacia el este.
@@ -115,7 +115,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### ⑨ Primer arquero en alto, en (62, 25,5)
 - **A0**, arquero, en la repisa en (66, 11) a +5,5, mirando hacia (55, 18), junto a un brasero en (69,5, 9). Solo dispara si el jugador está en `t2_arquero`, una flecha cada 2,5 s.
 - **S1**, esqueleto sin escudo, de pie en el patio en (62, 25,5). Pilares en (57,2, 20,6) y (68,6, 29,4): se puede usar uno de cobertura contra las flechas.
-- **La rampa** de (69,5, 22,5) a (73,5, 17) y a (71,5, 12,5) sube a la repisa. La deja a la vista el brasero de arriba. Para qué: el arquero en alto se puede alcanzar. Matarlo es opcional; dejarle vivo cuesta flechas.
+- **La rampa**, en zigzag de (69, 22) a (61,5, 12), sube a la repisa. La deja a la vista el brasero de arriba. Para qué: el arquero en alto se puede alcanzar. Matarlo es opcional; dejarle vivo cuesta flechas.
 
 ### ⑩ Pasaje de los relieves, en (77,5, 50,5)
 - Respiro. El pasaje baja del patio del arquero hacia el sureste. En la pared norte del último tramo, un **relieve** de (74,5, 46,2) a (80,5, 48,8): drazgos (altos, de hombros anchos y orejas largas) ofreciendo una llama a Elanda. **PROVISIONAL**: Álvaro decidirá qué cuenta. Luciérnagas en (71,5, 43,5).
@@ -145,7 +145,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### ⑭ Terraza del santuario, en (87,5, 8,5)
 - Respiro en lo alto. La **estatua E4** (musgo) en (87,5, 8,5), mirando al sur, bajo un haz de luna, enmarcada al llegar a lo alto de la escalinata. Luciérnagas en (82, 12) y viento en (87,5, 12,5).
 - Los arqueros ya no disparan: la terraza no es de su zona.
-- **Presagio de los magos:** desde aquí se oyen explosiones apagadas (emisor 3D en (111,8, 11), con distancia máxima grande) y, sobre el muro del este, destellos naranja y violeta cada 3 s. Como los choques del tramo 1, el sonido guía.
+- **Presagio de los magos:** desde aquí se oyen explosiones apagadas (emisor 3D en (111,8, 12,65), con distancia máxima grande) y, sobre el muro del este, destellos naranja y violeta cada 3 s. Como los choques del tramo 1, el sonido guía.
 
 ### ⑮ Antesala y CP5, en (101,2, 23)
 - La antesala, de (99, 13) a (104,5, 27,5), con **CP5** en (101,2, 23). Paredes chamuscadas, piedra ennegrecida y alguna brasa flotando: aquí ha habido fuego. Las explosiones suenan ya cerca.
@@ -159,18 +159,18 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### ⑰ El caballero devuelve una bola y cae ante tres, en (111, 21,5)
 - **Actores:**
   - **K**, un caballero: el modelo del aliado con capa y penacho burdeos (`#7A2E2E`) por override de material. Está en (111, 21,5), al borde del foso, mirando al norte, con el escudo alzado.
-  - **M1–M4**, esqueletos magos, en la galería de enfrente: (106,5, 11,5), (110, 11), (113,5, 11) y (117, 11,5), mirando a K. Detrás, la **estatua E5** en (111,8, 7,8), con dos braseros en (105,5, 8) y (118,2, 8).
+  - **M1–M4**, esqueletos magos, en la galería de enfrente: (106,5, 15,7), (109,5, 15,7), (112,5, 15,7) y (115,5, 15,7) (a 1 m del filo, para que entren en pantalla), mirando a K. Detrás, la **estatua E5** en (111,8, 9,45), con dos braseros en (105,5, 9,65) y (118,2, 9,65).
 - **Guion** (tiempos orientativos; todos en variables exportadas):
 
   | t (s) | Qué pasa |
   |---|---|
   | 0,0 | K en guardia. M2 empieza a conjurar (manos juntas, ojos violeta) |
-  | 0,8 | Sale la bola de M2. Impacta hacia 2,55: bloqueo normal, con chispa y empujón de 0,2 m |
+  | 0,8 | Sale la bola de M2. Impacta hacia 1,8: bloqueo normal, con chispa y empujón de 0,2 m |
   | 2,8 | M3 conjura. K **baja el escudo del todo** (que se vea) |
-  | 3,2 | Sale la bola de M3. Justo antes del impacto (≈ 4,85), K alza el escudo: **defensa perfecta**. Destello, cámara lenta 0,3× durante 0,5 s. La bola sale devuelta, blanco dorada, hacia M3: (111, 21,5) → (113,5, 11) |
-  | ≈ 6,2 | La bola alcanza a M3, que se desmorona. Sus huesos caen al foso |
+  | 3,2 | Sale la bola de M3. Justo antes del impacto (≈ 4,2), K alza el escudo: **defensa perfecta**. Destello, cámara lenta 0,3× durante 0,5 s. La bola sale devuelta, blanco dorada, hacia M3: (111, 21,5) → (112,5, 15,7) |
+  | ≈ 5,4 | La bola alcanza a M3, que se desmorona. Sus huesos caen al foso |
   | 6,6 | M1, M2 y M4 conjuran **a la vez**, con un sonido más grave |
-  | 7,0 | Salen las tres bolas. K para la primera (≈ 8,75). La segunda le estalla a los pies por el flanco (≈ 8,85): `recibir_dano`. La tercera (≈ 8,95) le derriba: `caer`. Ha muerto |
+  | 7,0 | Salen las tres bolas. K para la primera (≈ 8,0). La segunda le estalla a los pies por el flanco (≈ 8,2): `recibir_dano`. La tercera (≈ 8,3; M4 la suelta 0,1 s después) le derriba: `caer`. Ha muerto |
   | 10,2 | Los tres magos se giran hacia el jugador. La cámara vuelve a él en 1,0 s y salen las barras |
   | 11,2 | Vuelve el control. Aviso «Alza el escudo con {bloquear} justo antes del impacto para devolver el fuego.», que se queda hasta la primera bola devuelta o 10 s. Empieza el director de los magos (§5.3); la primera bola, a los 1,5 s |
 
@@ -178,7 +178,9 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - La lección, sin texto: **de una en una se devuelven; tres a la vez te arrollan.**
 - Si el jugador muere después, reaparece en CP5 sin cinemática. K sigue en el suelo; los magos vivos, en su puesto.
 
-### ⑱ Devolver el fuego a los magos, en (113,5, 11)
+**Cámara de la sala del foso:** al entrar pasa sola al zoom «lejos» y no se puede acercar; al salir vuelve el que había. Desde que empieza el combate y mientras quede algún mago vivo, sigue así aunque el caballero salga (`TramoRuinas.encuadre_foso.sostener()`; ya implementado lo de la sala).
+
+### ⑱ Devolver el fuego a los magos, en (112,5, 15,7)
 - Los tres magos vivos disparan **de uno en uno**, por turnos (§5.3). El jugador solo puede matarlos devolviéndoles su bola: con defensa perfecta (alzar el escudo desde abajo justo antes del impacto) o con parry (guardia alzada y *atacar* a tiempo). Una bola devuelta mata a un mago.
 - **La franja útil:** la devolución busca blancos a 15 m como mucho (§7), así que hay que acercarse al borde. Las bolas estallan solas a 14 m, de modo que detrás de las **columnas rotas** de (107,5, 26) y (115,5, 26,5) apenas llegan: es el sitio para curarse. Ciclo del combate: cubrirse, salir, devolver, volver.
 - **Red de seguridad:** si el jugador para 4 bolas sin devolver ninguna o recibe 3 impactos, aviso de 4 s «Baja el escudo y álzalo con {bloquear} justo antes del impacto».
@@ -187,7 +189,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ⑲ La llamita cruza el foso, en (113, 24)
 - Cuando cae el último mago: se apaga el emisor de explosiones y hay 2,5 s de silencio.
-- Del sitio del último mago sale una **llamita** que cruza el foso flotando hasta el jugador, en 2,5 s, con un arco de 1,5 m de alto (por ejemplo (117, 11,5) → (113, 24)), y se recoge sola. La esperanza cruza el vacío.
+- Del sitio del último mago sale una **llamita** que cruza el foso flotando hasta el jugador, en 2,5 s, con un arco de 1,5 m de alto (por ejemplo (115,5, 15,7) → (113, 24)), y se recoge sola. La esperanza cruza el vacío.
 - La **puerta drazga** del muro este, de (119,5, 25,5) a (119,5, 29,5), es una losa que se hunde en el suelo en 3 s, con polvo, un temblor leve de cámara y un retumbo. Detrás, una luz fría tenue.
 - El **memorial** sobre K queda disponible: la zona ya no tiene enemigos vivos (`ReglasMemorial.puede_usarse()`). Es el memorial de siempre, con cinta burdeos. Opcional, pero es el sitio natural para descansar antes del jefe.
 
@@ -259,7 +261,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 - **Entorno:** el mismo de la noche del tramo 1. Al subir, la niebla de altura se aclara un poco: en la terraza se ve más cielo.
 - **Haces de luna** (SpotLight3D estrechos y fríos): E1 en (12,5, 44,5), 2,2 m; plaza en (34, 22,5), 3,5 m; hornacina en (51, 57), 1,8 m; E4 en (87,5, 8,5), 2,4 m; K en (111, 21,5), 2,4 m.
-- **Luces cálidas** con parpadeo por ruido: antorchas en (23,5, 43,5) y (34, 13,8); braseros en (69,5, 9), (85,5, 17,5), (92,5, 17,5), (105,5, 8) y (118,2, 8). Sombras solo en la luna y en los braseros de lo alto de la escalinata.
+- **Luces cálidas** con parpadeo por ruido: antorchas en (23,5, 43,5) y (34, 13,8); braseros en (69,5, 9), (85,5, 17,5), (92,5, 17,5), (105,5, 9,65) y (118,2, 9,65). Sombras solo en la luna y en los braseros de lo alto de la escalinata.
 - **Magos:** una OmniLight violeta tenue por mago que se enciende al conjurar. Desde ⑭, el destello se ve por encima del muro.
 - **Partículas:** luciérnagas en (14, 50,5), (10, 22), (44,5, 54), (71,5, 43,5) y (82, 12); niebla baja en la hornacina y una niebla densa y oscura dentro del foso, para que no se vea el fondo; brasas en la antesala; polvo al abrirse la puerta.
 - **Vegetación:** raíces sobre los muros, hiedra, árboles que salen de entre las losas (como el del atrio) y musgo en las juntas, con los sombreadores del tramo 1.
@@ -278,7 +280,7 @@ En el Resource de ajustes del tutorial o en variables exportadas.
 | Magos: entre bolas con 3 / 2 / 1 vivos | 2,4 / 2,0 / 1,8 s |
 | Magos: pausa tras una devolución | 1,0 s |
 | Bola de los magos del tutorial: daño | 1 (2 en la demo) |
-| Bola: velocidad y alcance | 6 m/s; estalla sola a 14 m (sin cambios) |
+| Bola: velocidad y alcance | 6 m/s; estalla sola a 14 m (sin cambios). Con los magos a 1 m del filo, la bola tarda ≈ 1 s en llegar al borde de enfrente (antes ≈ 1,7 s): comprobar en `t2-sala-foso` que da tiempo a devolverla y, si no, bajarla a ≈ 4,5 m/s para estos magos |
 | Devolución: alcance de búsqueda | 15 m (antes 12) |
 | Recordatorio de devolver | tras 4 bolas paradas sin devolver o 3 impactos |
 | Emboscada: F2 y F3 se alzan | 0,6 s después del trigger |

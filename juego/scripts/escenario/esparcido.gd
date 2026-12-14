@@ -66,9 +66,12 @@ func _ready() -> void:
 		var pts := PackedVector2Array()
 		var transformadas: Array[Transform3D] = []
 		var colores: Array[Color] = []
+		var hasta := _tramo.esparcido_hasta()
 		for i in cuantos:
 			var p := zona.position + Vector2(rng.randf(), rng.randf()) * zona.size
 			var s := _tramo.terreno.s_propio_en(p)
+			if s < -hasta:
+				continue
 			var d := _densidad(densidad, s)
 			var hueco := tipo == &"matas" and _tramo.hueco_con_hierba(p)
 			if hueco:  # hierba en el hueco de una losa que falta

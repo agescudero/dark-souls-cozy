@@ -9,6 +9,7 @@
 - Al morir: «Has caído», fundido a negro y se reaparece con la vida llena.
   - **Tutorial:** en el último checkpoint (CP1, CP2) o memorial; los enemigos vivos de la zona donde se cayó vuelven a
     su puesto con la vida llena; los muertos siguen muertos.
+  - **Caída al vacío:** se vuelve al último suelo firme pisado; junto a un foso no cuenta como firme (a < 1 m).
   - **Demo:** en el último memorial formado o, si no hay, en el marcador de reaparición más cercano; morir reinicia a
     los enemigos (salvo jefes).
 - **Reiniciar** (menú de pausa o R) recarga la escena y pone la partida a cero (esperanza, oro, checkpoints).
@@ -23,7 +24,7 @@
 | Espera tras caer antes de reaparecer | 2,8 s | `Jugador._morir()` |
 | Invulnerable al reaparecer | 1,5 s | `Jugador._reaparecer()` |
 | Radio de un checkpoint | 3 m | `Checkpoint.radio` |
-| Orden de checkpoints | CP1 = 1, CP2 = 2, memorial del aliado = 3 (4–7 reservados al santuario); uno automático anterior no sustituye al último; descansar en un memorial sí | `Checkpoint.orden`, `Memorial.orden`, `EstadoJuego.guardar_checkpoint()` |
+| Orden de checkpoints | CP1 = 1, CP2 = 2, memorial del aliado = 3; santuario: CP3 = 4, CP4 = 5, CP5 = 6 (7, reservado); uno automático anterior no sustituye al último; descansar en un memorial sí | `Checkpoint.orden`, `Memorial.orden`, `EstadoJuego.guardar_checkpoint()` |
 
 ## Cómo está hecho
 - `Jugador._resolver_golpe()` quita vida; `_morir()` → `_reaparecer(true)`: fundido, destino (checkpoint de la escena

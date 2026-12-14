@@ -176,7 +176,7 @@ func _romper(empuje: Vector3, fuerza: float) -> void:
 	for i in 10 if tipo == Tipo.VASIJA else 12:
 		var trozo := RigidBody3D.new()
 		trozo.collision_layer = Capas.ESCOMBROS
-		trozo.collision_mask = Capas.ESCENARIO  # solo chocan con el escenario
+		trozo.collision_mask = Capas.ANDAR  # solo chocan con el escenario
 		trozo.mass = 0.2
 		var tam := Vector3(randf_range(0.07, 0.16), randf_range(0.05, 0.12), randf_range(0.07, 0.16))
 		if tipo == Tipo.CAJA:

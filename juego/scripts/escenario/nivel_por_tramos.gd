@@ -48,6 +48,12 @@ func zona_en(p: Vector3) -> StringName:
 	return t.zona_en(Vector2(p.x, p.z) - t.desplazamiento()) if t else &""
 
 
+## ¿Puede guardarse este punto del mundo como «último suelo seguro»? (Jugador)
+func suelo_seguro(p: Vector3) -> bool:
+	var t := tramo_en(Vector2(p.x, p.z))
+	return t.suelo_seguro(Vector2(p.x, p.z) - t.desplazamiento()) if t else true
+
+
 ## Qué se pisa en un punto del mundo (sonido de los pasos, PasosJugador).
 func suelo_en(p: Vector3) -> StringName:
 	var t := tramo_en(Vector2(p.x, p.z))
@@ -106,8 +112,8 @@ func muestra(p: Vector2, de: Tramo = null) -> Vector3:
 	if h == -INF:
 		var d := dueno(p)
 		h = 0.0
-		if d and d.mapa().grow(HOLGURA_MAPA).has_point(p - d.desplazamiento()):
-			h = d.altura(p - d.desplazamiento()) + d.position.y
+		if d:
+			h = d.altura_fondo(p - d.desplazamiento()) + d.position.y
 	return Vector3(s if s > -INF else FUERA, h, propia)
 
 
@@ -146,3 +152,4 @@ func vecindad(t: Tramo) -> Rect2:
 		if tramos[i] != t:
 			r = _fondos[i] if not r.has_area() else r.merge(_fondos[i])
 	return r
+

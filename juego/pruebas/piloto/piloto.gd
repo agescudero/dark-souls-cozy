@@ -39,9 +39,14 @@ func _ready() -> void:
 		# Seguro contra cuelgues: si un guion no termina en 4 minutos, falla y cierra (la batería no se queda
 		# esperando). Una sola vez por proceso (el guion «reinicio» recarga la escena y este nodo con ella).
 		_vigilando = true
-		get_tree().create_timer(240.0, true, false, true).timeout.connect(_tiempo_agotado.bind(get_tree()))
+		get_tree().create_timer(limite_s(), true, false, true).timeout.connect(_tiempo_agotado.bind(get_tree()))
 	_colocar(inicio())
 	guion.call_deferred()
+
+
+## Segundos tras los que el guion se da por colgado (un recorrido largo pide más).
+func limite_s() -> float:
+	return 240.0
 
 
 ## Dónde empieza el caballero en este guion. Por defecto, la entrada de las ruinas (la sala original, donde
@@ -67,7 +72,7 @@ func guion() -> void:
 
 static func _tiempo_agotado(arbol: SceneTree) -> void:
 	_fallos.append("el guion terminó a tiempo")
-	print("  ✗ el guion terminó a tiempo (más de 240 s)")
+	print("  ✗ el guion terminó a tiempo (se pasó del límite)")
 	print("RESULTADO %s: %d bien, %d fallos" % [_nombre_guion, _bien, _fallos.size()])
 	arbol.quit(1)
 

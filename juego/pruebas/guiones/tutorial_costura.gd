@@ -1,25 +1,18 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Mundo continuo (tarea t2-mundo-continuo): con el memorial del aliado formado, se sale por el arco roto, se cruza el
 ## derrumbe entre las rocas y se sigue andando por el camino del tramo 2 sin teletransporte, fundido, cambio de escena,
-## caída ni atasco; al final, «Continuará…» y la demo con la esperanza y el oro. De paso: ningún tronco ni límite
-## invisible dentro de lo que se pisa. Con --capturas, fotos de la costura.
-
-static var _fase := 0
-static var _esperanza := 0
-static var _oro := 0
+## caída ni atasco, y el camino sigue hacia el santuario (el «Continuará…» está ahora en su puerta, ⑳: t2_recorrido).
+## De paso: ningún tronco ni límite invisible dentro de lo que se pisa. Con --capturas, fotos de la costura.
 
 var nivel: NivelTutorial
 
 
 func inicio() -> Vector3:
-	return Vector3(86, 0.5, 18) if _fase == 0 else Vector3(0, 0, 3)
+	return Vector3(86, 0.5, 18)
 
 
 func guion() -> void:
 	Controles.forzado = true
-	if _fase == 1:
-		await _en_la_demo()
-		return
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
 	var ruinas := nivel.ruinas
@@ -49,8 +42,6 @@ func guion() -> void:
 	await _esperar(0.3)
 	_comprobar(ruinas.memorial.esta_formado() and EstadoJuego.checkpoint_orden == SecuenciaRuinas.ORDEN_MEMORIAL,
 			"tutorial_costura: memorial formado, con su orden", "%d" % EstadoJuego.checkpoint_orden)
-	EstadoJuego.sumar_esperanza(2)
-	EstadoJuego.sumar_oro(7)
 	# A pie, de la plaza al otro lado.
 	var y_min := INF
 	var y_max := -INF
@@ -64,30 +55,13 @@ func guion() -> void:
 		if p.y < 13.0:
 			await _foto("costura")
 	_comprobar(y_min > 0.4 and y_max < 0.6, "tutorial_costura: sin caídas ni escalones", "Y de %.2f a %.2f" % [y_min, y_max])
-	var fin := nivel.santuario.fin
-	_comprobar(not fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
-			"tutorial_costura: cruza el derrumbe con el control, sin fundido ni carga")
-	_esperanza = EstadoJuego.esperanza
-	_oro = EstadoJuego.oro
-	await _andar_hasta_perder_control(Vector3(86.4, 0.5, -0.8))
+	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	await _esperar(0.4)
-	_comprobar(fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
-			"tutorial_costura: al final del camino sale «Continuará…»", interfaz.mensajes().aviso_visible())
-	if not fin.cruzado:
-		_terminar()
-		return
-	await _foto("continuara")
-	_fase = 1
-	# Sin más esperas: al cambiar de escena este nodo desaparece y el guion sigue en la demo.
-
-
-func _en_la_demo() -> void:
-	await _esperar(0.5)
-	_fase = 0
-	var escena := get_tree().current_scene
-	_comprobar(escena.scene_file_path == "res://escenas/demo.tscn", "tutorial_costura: se carga la demo")
-	_comprobar(EstadoJuego.esperanza == _esperanza and EstadoJuego.oro == _oro and _esperanza == 2 and _oro == 7,
-			"tutorial_costura: con la esperanza y el oro", "%d y %d" % [EstadoJuego.esperanza, EstadoJuego.oro])
+	var llega := Vector2(jugador.global_position.x, jugador.global_position.z).distance_to(Vector2(86.4, -0.8))
+	_comprobar(llega < 0.4 and not nivel.santuario.fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
+			"tutorial_costura: cruza el derrumbe y sigue hacia el santuario, sin fundido, carga ni «Continuará…»",
+			"le faltan %.2f m" % llega)
+	await _foto("santuario")
 	_terminar()
 
 

@@ -7,7 +7,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ## Con vsync, el máximo es el refresco del monitor: lo que importa es que no baje de 60.
 
 const SEGUNDOS := 5.0
-const SITIOS := [[&"campamento", Vector2(13.2, 39.2)], [&"ruinas", Vector2(84, 24.5)], [&"costura", Vector2(86.2, 3)]]
+const SITIOS := [[&"campamento", Vector2(13.2, 39.2)], [&"ruinas", Vector2(84, 24.5)], [&"costura", Vector2(86.2, 3)],
+		[&"plaza", Vector2(108, -32.5)], [&"escalinata", Vector2(163, -21.5)], [&"foso", Vector2(185, -33)]]
 
 
 func inicio() -> Vector3:
@@ -15,7 +16,8 @@ func inicio() -> Vector3:
 
 
 func _en(p: Vector2) -> Vector3:
-	return Vector3(p.x, 0.5 if p.y < 10.0 else MapaTutorial.altura_pisable(p), p.y)
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	return Vector3(p.x, nivel.altura_pisable(p), p.y)
 
 
 func guion() -> void:

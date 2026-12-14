@@ -10,7 +10,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA7: en el tutorial formar y descansar no reinician a nadie (B y el del claro siguen muertos);
 ##   - CA6: tras formarlo, morir hace reaparecer junto a él, mirando lejos del túmulo; sigue formado;
 ##   - CA13: recargar el nivel sin Reiniciar enseña el túmulo y no el aliado;
-##   - CA8 (con memorial): la salida se cruza sin más y «Continuará…» sale al final del camino del tramo 2.
+##   - CA8 (con memorial): la salida se cruza sin más y «Continuará…» sale tras la puerta del santuario (⑳).
 
 static var _fase := 0
 
@@ -218,12 +218,21 @@ func _tras_recargar() -> void:
 			"tutorial_memorial: con el memorial formado, la salida norte se cruza sin más")
 	_colocar(Vector3(86.3, 0.5, 2.0))
 	await _esperar(0.2)
-	await _andar_hasta_perder_control(Vector3(86.4, 0.5, -0.8))
+	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
+	# El santuario entero lo anda t2_recorrido: aquí, a su puerta.
+	var puerta := MapaRuinas.DESPLAZAMIENTO + Vector3((MapaRuinas.FIN_A.x), 0, (MapaRuinas.FIN_A.y + MapaRuinas.FIN_B.y) * 0.5)
+	_colocar(_en_santuario(Vector2(puerta.x - 2.5, puerta.z)))
+	await _esperar(0.2)
+	await _andar_hasta_perder_control(_en_santuario(Vector2(puerta.x + 2.0, puerta.z)))
 	await _esperar(0.4)
 	_comprobar(nivel.santuario.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
-			"tutorial_memorial: al final del camino sale «Continuará…»", m.aviso_visible())
+			"tutorial_memorial: tras la puerta del santuario sale «Continuará…»", m.aviso_visible())
 	_fase = 0
 	_terminar()
+
+
+func _en_santuario(p: Vector2) -> Vector3:
+	return Vector3(p.x, nivel.altura_pisable(p), p.y)
 
 
 ## CA8: sin memorial y con B vivo, la salida no se cruza.

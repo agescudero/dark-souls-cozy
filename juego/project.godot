@@ -45,6 +45,7 @@ locale/fallback="es"
 3d_physics/layer_4="escombros"
 3d_physics/layer_5="enemigos"
 3d_physics/layer_6="neutrales"
+3d_physics/layer_7="limites"
 
 [physics]
 

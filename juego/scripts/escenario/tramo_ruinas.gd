@@ -1,11 +1,16 @@
 class_name TramoRuinas
 extends Tramo
-## Tramo 2 del tutorial, construido desde MapaRuinas. De momento, el camino de entrada con su bosque y, al final, el
-## «Continuará…» provisional.
+## Tramo 2 del tutorial, «El santuario de Elanda», construido desde MapaRuinas: el suelo en terrazas con su ladera y su
+## foso (CampoRuinas), muros y objetos (DecoradoRuinas), bosque, un Marker3D por beat, los checkpoints y, en la salida,
+## el «Continuará…» provisional.
 
 const SEMILLA := 12
 
 var fin: FinProvisional
+var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
+
+var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
+var _decorado: DecoradoRuinas
 
 
 func _init() -> void:
@@ -14,13 +19,22 @@ func _init() -> void:
 
 func _ready() -> void:
 	construir_suelo()
+	_decorado = DecoradoRuinas.new(self)
+	_decorado.construir()
 	construir_bosque()
 	construir_esparcido()
+	_marcadores()
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaRuinas.FIN_A
 	fin.b = MapaRuinas.FIN_B
 	add_child(fin)
+	encuadre_foso = EncuadreZona.new()
+	encuadre_foso.name = "EncuadreFoso"
+	encuadre_foso.zona = MapaRuinas.SALA_FOSO
+	encuadre_foso.desplazamiento = desplazamiento()
+	encuadre_foso.motivo = &"sala_foso"
+	add_child(encuadre_foso)
 
 
 func mapa() -> Rect2:
@@ -31,9 +45,86 @@ func margen() -> float:
 	return MapaRuinas.MARGEN
 
 
+func campo() -> CampoRuinas:
+	if not _relieve:
+		_relieve = CampoRuinas.new()
+	return _relieve
+
+
 func transitable(p: Vector2) -> float:
-	return MapaRuinas.transitable(p)
+	return campo().s(p)
 
 
 func altura(p: Vector2) -> float:
-	return MapaRuinas.altura(p)
+	return campo().h(p)
+
+
+## La ladera sigue más allá del dibujo, en el bosque de fondo.
+func altura_fondo(p: Vector2) -> float:
+	return altura(p)
+
+
+func caja_hueco() -> Rect2:
+	return MapaRuinas.FOSO
+
+
+func hueco(p: Vector2) -> float:
+	return MapaRuinas.en_foso(p)
+
+
+func suelo_seguro(p: Vector2) -> bool:
+	return MapaRuinas.en_foso(p) < -MapaRuinas.MARGEN_SEGURO
+
+
+func zona_en(p: Vector2) -> StringName:
+	return MapaRuinas.zona_en(p)
+
+
+func suelo_en(p: Vector2) -> StringName:
+	return MapaRuinas.suelo_en(p)
+
+
+func color_suelo(p: Vector2) -> Vector2:
+	return Vector2(smoothstep(-0.25, 0.25, campo().losas(p)), 0.0)
+
+
+func admite_arbol(p: Vector2) -> bool:
+	return MapaRuinas.admite_arbol(p)
+
+
+func estorba_arbol(p: Vector2) -> bool:
+	return not MapaRuinas.admite_arbol(p)
+
+
+func objetos_solidos() -> Array:
+	return _decorado.solidos if _decorado else []
+
+
+## En el bosque profundo no se ve entre los árboles (y el santuario tiene mucho).
+func esparcido_hasta() -> float:
+	return 4.0
+
+
+## Nada sobre las losas ni en el foso.
+func admite_esparcido(p: Vector2, _en_hueco: bool) -> bool:
+	return campo().losas(p) < 0.0 and MapaRuinas.en_foso(p) < -0.3
+
+
+# --- Marcadores ------------------------------------------------------------------------------------------
+
+func _marcadores() -> void:
+	for nombre: StringName in MapaRuinas.BEATS:
+		_marcar(Marker3D.new(), nombre, MapaRuinas.BEATS[nombre])
+	for datos: Array in MapaRuinas.CHECKPOINTS:
+		var cp := Checkpoint.new()
+		cp.orden = datos[2]
+		cp.radio = MapaRuinas.RADIO_CHECKPOINT
+		var mira: Vector2 = datos[3]
+		cp.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z local) mira hacia donde mirará el caballero
+		_marcar(cp, datos[0], datos[1])
+
+
+func _marcar(m: Node3D, nombre: StringName, p: Vector2) -> void:
+	m.name = nombre
+	m.position = Vector3(p.x, MapaRuinas.altura(p), p.y)
+	add_child(m)
