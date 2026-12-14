@@ -238,6 +238,10 @@ La v1 (sombrero gris, abrigo granate, pantalón cobalto) es ahora el mago enemig
 | raíz | `#4A3A28` | raíces del pedestal |
 | bulto / bulto claro / maleza | `#46592A` / `#606D2E` / `#4A5E2A` | cojines de musgo y hierbas al pie |
 
+## Paleta drazga (`docs/drazgos.md`)
+
+Piedra verdosa y ocre con remates claros; la tabla, en `drazgos.md` («Color»).
+
 ## Animación
 
 - 24 fps, clips en el sitio, empiezan y acaban en reposo salvo bucles y caídas.

@@ -256,6 +256,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - Arte por código en `arte/escenario/drazgo/`, pensado para reutilizarse en la calzada drazga, el cruce y las puertas de piedra (Lordania §2.5 y §8). El aspecto: sillares enormes y biselados, columnas gruesas con el fuste estriado (lo élfico) y capitel de cuernos (lo orco), arcos apuntados de dovelas grandes y la llama de Elanda tallada. Las puertas, 1,5 veces la escala humana.
 - Piezas: muro (dos alturas), muro roto, columna entera, rota y caída, arco ciclópeo, peldaños para pintar sobre rampa, losas de 2 × 2 m, pretil, hornacina, panel de relieve, brasero de piedra y la puerta-losa.
 - En esta tarea basta el *greybox* con primitivas. El kit es una tarea de arte aparte.
+- El kit ya existe (tarea `kit-drazgo`): `KitDrazgo.crear(id)`; lenguaje y medidas en `docs/drazgos.md`.
 
 ## 6. Atmósfera, luz y sonido
 

@@ -51,6 +51,9 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   maleza y cojines de musgo); sus colores en el juego, `EstatuaDiosa.PLANTAS`.
 - `poblado_rume/poblado_rume_v1.py` (piezas del poblado Rume: `PIEZAS`, una función por pieza, `raiz()`, `fundir()`; paredes,
   túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
+- `drazgo/drazgo_v1.py` (kit drazgo, `docs/drazgos.md`: `PIEZAS`, una función por pieza, `construir()`, `medir()`, `hoja()`;
+  admite ids o `hoja` como argumentos) y `drazgo/tallas.py` (las formas compartidas: `sillar()`, `dovela()`, `fuste()`,
+  `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`.
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
@@ -61,7 +64,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ## En el juego: `juego/arte/`
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
-  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`.
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),

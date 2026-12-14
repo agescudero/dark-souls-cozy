@@ -15,7 +15,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
-- Los guiones que empiezan por `tutorial_` juegan el tutorial; los demás, la demo.
+- Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
 ## Unitarias (`unitarias/`)
 | Prueba | Qué cubre |
@@ -31,6 +31,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
+| `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego` |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
 | `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, nada tapa, foso, zonas |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
@@ -68,6 +69,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `lateral` | Rodear de lado a un fijado |
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
+| `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada y columna; con `--capturas`, fotos |
 | `pasos` | Pasos con los pies |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |

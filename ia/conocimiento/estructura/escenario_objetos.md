@@ -1,7 +1,7 @@
 # Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
 
 > Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
-> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha.
+> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna.
 
 Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
 
@@ -67,3 +67,12 @@ Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) 
 apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
 - **Pruebas:** guiones `tutorial_cuerpos_solidos`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
+
+### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
+El kit de arquitectura drazga (`docs/drazgos.md`): 21 piezas en rejilla de 1 m, con el acabado y un choque simple.
+- **Entrada:** `crear(id)` (estática: modelo + `Choque`), `material(nombre, pisable)`, `PIEZAS` (planta, alto,
+  triángulos y choque), `PIEDRAS` (colores). **Pruebas:** unitaria `prueba_kit_drazgo`; guion `muestra_drazgo`.
+
+### `muestra_drazgo.gd` (escena `escenas/muestra_drazgo.tscn`)
+Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit.
+- **Entrada:** `PIEZAS` (dónde va cada una), `_rampa()`, `_fuego()` (luz provisional del brasero), `_luces()`.
