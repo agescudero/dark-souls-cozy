@@ -50,7 +50,7 @@ func _morir_y_reaparecer() -> void:
 # --- Claro (CP1) ---------------------------------------------------------------------------------
 
 func _claro() -> void:
-	var cp1 := nivel.get_node(^"Marcadores/CP1") as Checkpoint
+	var cp1 := nivel.campamento.get_node(^"Marcadores/CP1") as Checkpoint
 	_comprobar(not EstadoJuego.hay_checkpoint and not cp1.activo(), "tutorial_muerte: al empezar no hay checkpoint")
 	await _ir_a(_en(Vector2(31.5, 8.0)), 0.3, 4.0)
 	_comprobar(cp1.activo() and _plano(EstadoJuego.checkpoint.origin, _en(MapaTutorial.BEATS[&"CP1"])) < 0.01,
@@ -101,7 +101,7 @@ func _claro() -> void:
 
 func _ruinas() -> void:
 	var ruinas := nivel.ruinas
-	var cp2 := nivel.get_node(^"Marcadores/CP2") as Checkpoint
+	var cp2 := nivel.campamento.get_node(^"Marcadores/CP2") as Checkpoint
 	_colocar(_en(Vector2(72.0, 27.0)))
 	await _esperar(0.3)
 	await _ir_a(_en(Vector2(75.0, 26.2)), 0.3, 4.0)

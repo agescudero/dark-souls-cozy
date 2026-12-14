@@ -58,13 +58,18 @@ const BEATS := {
 	&"CP1": Vector2(30.3, 8), &"CP2": Vector2(76, 26), &"Inicio": Vector2(11, 40),
 }
 
-## Rocas con colisión: [centro, radio]. Las dos primeras forman el paso estrecho de ⑦ (≈ 2,8 m entre ellas);
-## las cuatro últimas, el derrumbe de la salida norte.
+## Rocas con colisión: [centro, radio] y, opcional, la altura de su base. Las dos primeras forman el paso estrecho de ⑦
+## (≈ 2,8 m entre ellas); las dos últimas flanquean el derrumbe de la salida norte, abierto (≈ 2,7 m de paso hacia el
+## tramo 2).
 const ROCAS := [
 	[Vector2(34.5, 4.9), 1.6], [Vector2(34.5, 11.1), 1.6],
 	[Vector2(38.6, 2.4), 0.9], [Vector2(48.6, 3.4), 0.8], [Vector2(36.2, 13.6), 0.7],
-	[Vector2(84.6, 10.4), 1.3], [Vector2(86.4, 9.9), 1.4], [Vector2(88.0, 10.7), 1.1], [Vector2(85.6, 11.6), 0.8],
+	[Vector2(83.5, 5.7), 1.3, ALTURA_RUINAS], [Vector2(88.8, 4.9), 1.4, ALTURA_RUINAS],
 ]
+const PRIMERA_DERRUMBE := 5  ## índice en ROCAS de la primera del derrumbe
+## Las cuatro rocas que cerraban el paso: ya no están, pero el bosque se sigue repartiendo como si estuvieran.
+const DERRUMBE_ANTIGUO := [[Vector2(84.6, 10.4), 1.3], [Vector2(86.4, 9.9), 1.4], [Vector2(88.0, 10.7), 1.1],
+		[Vector2(85.6, 11.6), 0.8]]
 
 ## Objetos de greybox (cajas; en la fase 6 se cambian por su malla): [nombre, centro, tamaño (x, y, z), giro Y en
 ## grados, colisión, color]. Los tamaños son orientativos.
@@ -335,16 +340,11 @@ static func altura_pisable(p: Vector2) -> float:
 # --- Utilidades geométricas --------------------------------------------------------------------
 
 static func distancia_segmento(p: Vector2, a: Vector2, b: Vector2) -> float:
-	var ab := b - a
-	var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
-	return p.distance_to(a + ab * t)
+	return Geometria.distancia_segmento(p, a, b)
 
 
 static func distancia_polilinea(p: Vector2, linea: PackedVector2Array) -> float:
-	var d := INF
-	for i in linea.size() - 1:
-		d = minf(d, distancia_segmento(p, linea[i], linea[i + 1]))
-	return d
+	return Geometria.distancia_polilinea(p, linea)
 
 
 ## Distancia con signo a un polígono: > 0 dentro.

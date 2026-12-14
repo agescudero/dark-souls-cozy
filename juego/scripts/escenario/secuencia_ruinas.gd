@@ -1,6 +1,6 @@
 class_name SecuenciaRuinas
 extends Node3D
-## Tutorial, de las ruinas al final (beats ⑪ ⑫ ⑬ ⑭ ⑮; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea NivelTutorial.
+## Tutorial, de las ruinas al final (beats ⑪ ⑫ ⑬ ⑭ ⑮; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea TramoCampamento.
 ##   ⑪ Llamada: el aliado pelea contra el esqueleto A en las ruinas; sus choques se oyen desde el puente (EmisorChoques)
 ##      y, al llegar, se ve a A golpear su escudo una y otra vez.
 ##   ⑫ Al cruzar la entrada de las ruinas (una sola vez): el caballero anda solo hasta pararse, entran las barras de cine
@@ -11,7 +11,8 @@ extends Node3D
 ##      de atacar quedas vendido.
 ##   ⑭ Combate con B: un esqueleto de espada normal, sin cámara lenta, avisos ni ayudas (la lección de bloqueo guiada
 ##      se quitó en la tarea curar-tutorial-esperanza-menus). Solo arranca despacio unos segundos, para dar margen.
-##   ⑮ Fin: al cruzar el arco del norte, «Continuará…», fundido y se carga la demo (la esperanza se conserva).
+##   ⑮ Salida: sin el memorial del aliado formado no se cruza el arco del norte; formado, se sigue andando hacia el
+##      tramo 2 (el «Continuará…» provisional está al final de su camino: FinProvisional).
 ##
 ## La secuencia es un guion con esperas («await») sobre temporizadores de este nodo: se congelan con la pausa y
 ## siguen la escala de tiempo. Los tiempos están en la tabla de abajo, ajustables desde el inspector.
@@ -22,6 +23,7 @@ signal memorial_listo  ## el memorial ya está sobre el aliado tendido (tarea me
 signal salida_cerrada  ## acabó la escena de «Presenta tus respetos a los caídos»
 
 const ID_MEMORIAL := &"ruinas"
+const ORDEN_MEMORIAL := 3  ## tras CP1 y CP2; los checkpoints del tramo 2 irán del 4 en adelante
 
 const ALIADO := "res://escenas/aliado.tscn"
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -41,7 +43,7 @@ const POS_B := POS_ALIADO - EJE_PELEA * 1.6
 const RONDA_B := POS_ALIADO - EJE_PELEA * 1.25  ## a donde se acerca B por la espalda (y donde espera si ya se vio)
 const CENTRO_PELEA := POS_ALIADO  ## a donde se desplaza la cámara
 const CENTRO_RUINAS := Vector2(84, 22)
-## Salida norte (trigger ⑮): la línea z = 13 (el prompt dice 12,4, pero ahí empiezan las rocas del derrumbe y el cuerpo
+## Bloqueo suave de la salida norte (⑮): la línea z = 13 (el prompt dice 12,4, pero ahí empiezan las rocas del derrumbe y el cuerpo
 ## del caballero apenas la alcanza), de x = 83,8 a x = 88,2.
 const FIN_Z := 13.0
 const FIN_X := Vector2(83.8, 88.2)
@@ -74,11 +76,6 @@ const VISTA_B := 14.0  ## m: en la plaza, B ve al caballero desde cualquier punt
 @export var t_lento_b := 3.0
 @export var dist_activar_b := 6.0  ## m: si la escena ya se vio, B espera hasta tener al caballero así de cerca
 
-@export_group("⑮ Fin")
-@export var t_continuara := 3.0
-@export var t_fundido_fin := 1.0
-@export var escena_siguiente := "res://escenas/demo.tscn"
-
 @export_group("⑮ Salida sin memorial (tarea mecanica-memorial)")
 @export var t_giro_salida := 0.4  ## se da la vuelta hacia el caído
 @export var t_camara_al_caido := 1.0
@@ -93,7 +90,6 @@ var a: Esqueleto
 var b: Esqueleto
 var emisor: EmisorChoques
 var en_cinematica := false
-var fin_cruzado := false
 var b_esperando := false  ## B espera en su puesto a tener al caballero cerca (escena ya vista, o tras morir)
 var memorial: Memorial  ## sobre el aliado, en cuanto queda tendido (tarea mecanica-memorial)
 var en_salida_cerrada := false  ## pasando la escena de «Presenta tus respetos a los caídos»
@@ -201,12 +197,9 @@ func _physics_process(_delta: float) -> void:
 	if not EstadoJuego.cinematica_ruinas_vista and _jugador.con_control() and p.x >= TRIGGER_X \
 			and p.y >= TRIGGER_Z.x and p.y <= TRIGGER_Z.y:
 		_cinematica()
-	if not fin_cruzado and not en_salida_cerrada and _jugador.con_control() and p.y <= FIN_Z and p.x >= FIN_X.x \
-			and p.x <= FIN_X.y:
-		if memorial and memorial.esta_formado():
-			_fin()
-		else:
-			_salida_cerrada()
+	if not en_salida_cerrada and _jugador.con_control() and p.y <= FIN_Z and p.x >= FIN_X.x \
+			and p.x <= FIN_X.y and not (memorial and memorial.esta_formado()):
+		_salida_cerrada()
 
 
 # --- ⑪ La pelea en bucle (antes de la escena) --------------------------------------------------------
@@ -329,19 +322,6 @@ func _al_morir_b() -> void:
 	b_murio.emit()  # (F6: aquí, 2,5 s de silencio del ambiente antes de que vuelva)
 
 
-# --- ⑮ Fin -------------------------------------------------------------------------------------------
-
-func _fin() -> void:
-	fin_cruzado = true
-	_jugador.tomar_control()
-	_interfaz.menu_bloqueado = true
-	Efectos.poner_escala(1.0)
-	_interfaz.mostrar_aviso(tr(&"fin_seccion"), t_continuara)
-	await _esperar(t_continuara)
-	await _interfaz.fundido(1.0, t_fundido_fin)
-	get_tree().change_scene_to_file(escena_siguiente)
-
-
 # --- ⑭b Memorial sobre el aliado (tarea mecanica-memorial) ----------------------------------------------------
 
 ## El aliado acaba de quedar tendido y sólido: encima, su memorial (cinta azul noche; en el tutorial no reinicia a
@@ -355,6 +335,7 @@ func _montar_memorial() -> void:
 	memorial = Memorial.new()
 	memorial.name = "MemorialAliado"
 	memorial.id = ID_MEMORIAL
+	memorial.orden = ORDEN_MEMORIAL
 	memorial.color_cinta = Aliado.AZUL_NOCHE
 	memorial.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(true)
 	memorial.cuerpos = [aliado, marco]

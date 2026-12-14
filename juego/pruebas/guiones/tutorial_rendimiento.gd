@@ -1,13 +1,13 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Tutorial, fase 6: rendimiento (CA23, ≥ 60 fps a 1080p). Con ventana (sin --headless) mide 5 s en el campamento
-## (hoguera, humo, brasas, haz de ②) y 5 s en las ruinas (brasero, antorcha, niebla del arroyo detrás): fps medios y el
+## (hoguera, humo, brasas, haz de ②) , 5 s en las ruinas (brasero, antorcha, niebla del arroyo detrás) y 5 s en la costura con el tramo 2: fps medios y el
 ## fotograma más lento. En la batería (sin ventana, sin tarjeta gráfica) solo comprueba que el guion llega al final:
 ## el número de verdad sale con ventana:
 ##   Godot_..._console.exe --path juego --resolution 1920x1080 res://escenas/tutorial.tscn -- --piloto --guion=tutorial_rendimiento
 ## Con vsync, el máximo es el refresco del monitor: lo que importa es que no baje de 60.
 
 const SEGUNDOS := 5.0
-const SITIOS := [[&"campamento", Vector2(13.2, 39.2)], [&"ruinas", Vector2(84, 24.5)]]
+const SITIOS := [[&"campamento", Vector2(13.2, 39.2)], [&"ruinas", Vector2(84, 24.5)], [&"costura", Vector2(86.2, 3)]]
 
 
 func inicio() -> Vector3:
@@ -15,7 +15,7 @@ func inicio() -> Vector3:
 
 
 func _en(p: Vector2) -> Vector3:
-	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+	return Vector3(p.x, 0.5 if p.y < 10.0 else MapaTutorial.altura_pisable(p), p.y)
 
 
 func guion() -> void:

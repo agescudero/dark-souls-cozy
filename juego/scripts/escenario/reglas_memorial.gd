@@ -4,9 +4,6 @@ extends RefCounted
 ## el caballero y dónde reaparece. Las usa el componente Memorial; se prueban en prueba_memorial.gd.
 ## Convención de giros: la base de un Transform3D mira hacia su +Z (como Checkpoint y Jugador.orientar).
 
-## Orden del checkpoint del memorial: por encima de los del tutorial (CP1 = 1, CP2 = 2), que nunca lo sustituyen.
-const ORDEN := 100
-
 
 ## Solo con la zona del memorial en calma: ningún enemigo vivo en ella (en el tutorial, «B derrotado»).
 static func puede_usarse(vivos_en_zona: int) -> bool:

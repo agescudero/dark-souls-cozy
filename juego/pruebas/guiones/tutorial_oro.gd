@@ -31,7 +31,7 @@ func guion() -> void:
 	jugador.reaparecio.connect(func(_r: bool) -> void: _reapariciones += 1)
 	EstadoJuego.reiniciar_partida()
 	await _esperar(0.4)
-	var cajas := nivel.get_node(^"CajasOro").get_children()
+	var cajas := nivel.campamento.get_node(^"CajasOro").get_children()
 	_comprobar(cajas.size() == 4, "tutorial_oro: hay 4 cajas con oro en el campamento", "%d" % cajas.size())
 	var todas_con_oro := true
 	for c: Node in cajas:

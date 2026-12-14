@@ -8,7 +8,7 @@ extends "res://pruebas/piloto/piloto.gd"
 func guion() -> void:
 	await _esperar(0.3)
 	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
-	var objetos := nivel.get_node(^"Objetos")
+	var objetos := nivel.campamento.get_node(^"Objetos")
 	_cajas_ocultas(objetos)
 	_cuerpos()
 	_materiales(objetos)
@@ -78,7 +78,7 @@ func _cuerpos() -> void:
 						no_apagados.append(nombre)
 	_comprobar(con_rotas == 9, "9 cuerpos con armas rotas al lado: 7 tendidos y 2 sentados (hay %d)" % con_rotas)
 	_comprobar(sentados == 4, "4 sentados contra un árbol (④ y los de mas-mejoras-tutorial)", "%d" % sentados)
-	var de_armas := get_parent().get_node(^"Nivel/Objetos/CuerpoArmas/Cuerpo")
+	var de_armas := get_parent().get_node(^"Nivel/Tramo1/Objetos/CuerpoArmas/Cuerpo")
 	_comprobar(de_armas != null and de_armas.get_node_or_null(^"ArmasRotas") == null,
 			"el cuerpo de ② no tiene armas rotas (las suyas están en el suelo)")
 	_comprobar(con_armas.is_empty(), "ningún cuerpo enseña espada, escudo ni bastón (los enseñan: %s)" % [con_armas])
@@ -155,7 +155,7 @@ func _esparcido(nivel: NivelTutorial) -> void:
 	var malos: Array[String] = []
 	for tipo: StringName in [&"piedras", &"hojas", &"matas"]:
 		var pts: PackedVector2Array = nivel.esparcido.get(tipo, PackedVector2Array())
-		var nodo := nivel.get_node_or_null(NodePath("Esparcido/" + String(tipo))) as MultiMeshInstance3D
+		var nodo := nivel.campamento.get_node_or_null(NodePath("Esparcido/" + String(tipo))) as MultiMeshInstance3D
 		if pts.size() < 500 or not nodo or nodo.multimesh.instance_count != pts.size() \
 				or nodo.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			malos.append("%s: %d" % [tipo, pts.size()])
@@ -187,7 +187,7 @@ func _esparcido(nivel: NivelTutorial) -> void:
 		if MapaTutorial.distancia_poligono(p, MapaTutorial.RUINAS) > 0.0 and MapaTutorial.en_hueco_de_losa(p, 0.1):
 			en_huecos += 1
 	_comprobar(en_huecos >= 5, "hierba en los huecos de las losas que faltan (%d matas)" % en_huecos)
-	var mat := (nivel.get_node(^"Terreno") as MeshInstance3D).material_override as ShaderMaterial
+	var mat := (nivel.campamento.get_node(^"Terreno") as MeshInstance3D).material_override as ShaderMaterial
 	var segs: Variant = mat.get_shader_parameter(&"surcos")
 	var n: Variant = mat.get_shader_parameter(&"n_surcos")
 	var ok := segs is PackedVector4Array and n is int and (n as int) == 10
@@ -200,12 +200,12 @@ func _esparcido(nivel: NivelTutorial) -> void:
 ## Tarea mejora-tutorial: copas y troncos con ruido para el relieve; los troncos, en modo corteza (parte 0).
 func _arboles(nivel: NivelTutorial) -> void:
 	var malos: Array[String] = []
-	for mmi: Node in nivel.find_children("Arboles*", "MultiMeshInstance3D", false, false):
+	for mmi: Node in nivel.campamento.find_children("Arboles*", "MultiMeshInstance3D", false, false):
 		var m := (mmi as MultiMeshInstance3D).material_override as ShaderMaterial
 		var tronco := String(mmi.name).ends_with("Tronco")
 		if not m or m.get_shader_parameter(&"ruido") == null or m.get_shader_parameter(&"parte") != (0 if tronco else 1):
 			malos.append(mmi.name)
-	_comprobar(malos.is_empty() and nivel.find_children("Arboles*", "MultiMeshInstance3D", false, false).size() >= 7,
+	_comprobar(malos.is_empty() and nivel.campamento.find_children("Arboles*", "MultiMeshInstance3D", false, false).size() >= 7,
 			"copas con relieve y troncos con corteza (mal: %s)" % [malos])
 
 
@@ -214,7 +214,7 @@ func _arboles(nivel: NivelTutorial) -> void:
 ## error-puente: antes iba 1 cm más baja por el cilindro de los personajes) y la cara de arriba
 ## de los tablones queda a ±1 cm de lo que se pisaba.
 func _puente(nivel: NivelTutorial) -> void:
-	var p := nivel.get_node(^"Puente")
+	var p := nivel.campamento.get_node(^"Puente")
 	var tabla := p.get_node_or_null(^"Tablero") as MeshInstance3D
 	var col := p.get_node_or_null(^"TableroColision") as StaticBody3D
 	var forma := (col.get_child(0) as CollisionShape3D).shape as BoxShape3D if col else null
@@ -265,8 +265,8 @@ func _ruinas(objetos: Node) -> void:
 func _sin_blanco(nivel: NivelTutorial) -> void:
 	var claros: Array[String] = []
 	var vistos := {}
-	for raiz: Node in [nivel.get_node(^"Objetos"), nivel.get_node(^"Puente"), nivel.get_node(^"Esparcido"),
-			nivel.get_node(^"Terreno")] + nivel.find_children("Arboles*", "MultiMeshInstance3D", false, false):
+	for raiz: Node in [nivel.campamento.get_node(^"Objetos"), nivel.campamento.get_node(^"Puente"), nivel.campamento.get_node(^"Esparcido"),
+			nivel.campamento.get_node(^"Terreno")] + nivel.campamento.find_children("Arboles*", "MultiMeshInstance3D", false, false):
 		var nodos: Array[Node] = [raiz]
 		nodos.append_array(raiz.find_children("*", "GeometryInstance3D", true, false))
 		for n: Node in nodos:
@@ -295,8 +295,8 @@ func _sin_blanco(nivel: NivelTutorial) -> void:
 				var c: Color = Color(v.x, v.y, v.z) if v is Vector3 else v
 				if maxf(c.r, maxf(c.g, c.b)) > 0.75:
 					claros.append("%s.%s en %s (%s)" % [m.shader.resource_path.get_file(), nombre, n.name, c.to_html(false)])
-	for tipo: StringName in EsparcidoTutorial.COLORES:
-		for c: Color in EsparcidoTutorial.COLORES[tipo]:
+	for tipo: StringName in Esparcido.COLORES:
+		for c: Color in Esparcido.COLORES[tipo]:
 			if maxf(c.r, maxf(c.g, c.b)) * 1.15 > 0.75:
 				claros.append("esparcido %s" % tipo)
 	_comprobar(claros.is_empty() and vistos.size() > 10, "nada nuevo llega al blanco: colores ≤ 0,75 (%d materiales; claros: %s)" % [vistos.size(), claros])

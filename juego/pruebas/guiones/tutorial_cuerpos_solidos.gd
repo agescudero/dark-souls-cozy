@@ -32,11 +32,11 @@ func guion() -> void:
 	# Andando y rodando contra varios cuerpos (tendidos de lado y de punta, y dos sentados).
 	# (De punta, el de ② no: a 0,6 m tiene el asiento 1, que desvía al caballero y le hace rodearlo.)
 	for nombre: String in ["Cuerpo1", "Cuerpo3", "Cuerpo2", "CuerpoArmas", "CaballeroSentado", "SentadoCurva"]:
-		var cc := nivel.get_node(NodePath("Objetos/%s/Cuerpo" % nombre)) as CuerpoCaido
+		var cc := nivel.campamento.get_node(NodePath("Objetos/%s/Cuerpo" % nombre)) as CuerpoCaido
 		await _empujar(cc.colision, cc.global_basis.x, nombre + " de lado, andando", false)
 		if nombre != "CuerpoArmas":
 			await _empujar(cc.colision, cc.global_basis.z, nombre + " de punta, andando", false)
-	var c4 := nivel.get_node(^"Objetos/Cuerpo4/Cuerpo") as CuerpoCaido
+	var c4 := nivel.campamento.get_node(^"Objetos/Cuerpo4/Cuerpo") as CuerpoCaido
 	await _empujar(c4.colision, c4.global_basis.x, "Cuerpo4 de lado, rodando", true)
 	var esq := load("res://escenas/esqueleto.tscn") as PackedScene
 	var e := esq.instantiate() as Esqueleto

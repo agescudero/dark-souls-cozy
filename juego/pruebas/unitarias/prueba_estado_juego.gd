@@ -108,3 +108,20 @@ func prueba_oro() -> void:
 	e.reiniciar_partida()
 	comprobar(avisos.is_empty(), "sin oro, reiniciar no avisa")
 	e.free()
+
+
+## Descansar a propósito en un memorial (tarea t2-mundo-continuo) mueve ahí la reaparición aunque sea anterior.
+func prueba_descansar_manda() -> void:
+	var e: Node = load("res://scripts/nucleo/estado_juego.gd").new()
+	var memorial := Transform3D(Basis(), Vector3(83, 0.5, 21.5))
+	var cp3 := Transform3D(Basis(), Vector3(107.5, 2.5, -23))
+	e.guardar_checkpoint(memorial, 3, TUTORIAL, true)
+	e.guardar_checkpoint(cp3, 4, TUTORIAL)
+	comprobar(e.checkpoint == cp3, "un checkpoint posterior sustituye al memorial")
+	e.guardar_checkpoint(memorial, 3, TUTORIAL)
+	comprobar(e.checkpoint == cp3, "uno anterior no sustituye solo")
+	e.guardar_checkpoint(memorial, 3, TUTORIAL, true)
+	comprobar(e.checkpoint == memorial and e.checkpoint_orden == 3, "descansar en el memorial sí")
+	e.guardar_checkpoint(cp3, 4, TUTORIAL)
+	comprobar(e.checkpoint == cp3, "y al volver a pasar por el posterior, este lo recupera")
+	e.free()

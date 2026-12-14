@@ -47,7 +47,7 @@
 - Poblado Rume: `PenumbraRume` (sobre una copia del `Environment`), `PobladoRume._material()` y `raiz.gdshader` (veta por UV en
   raíces, anillos del suelo y roca).
 - Tutorial: `AtmosferaTutorial`, `LuzParpadeo`, `suelo_tutorial.gdshader`, `copa.gdshader`, `madera_decorado.gdshader`,
-  `EsparcidoTutorial`, `DecoradoTutorial`.
+  `Esparcido`, `DecoradoTutorial`.
 - Las vistas de Blender no llevan madera: solo existe en Godot.
 - Archivos: [arte](../estructura/arte.md) (sombreadores, texturas, importación), [escenario_niveles](../estructura/escenario_niveles.md).
 

@@ -298,3 +298,17 @@ func _sacar_armas() -> void:
 	if jugador.funda.guardadas():
 		await _pulsar(&"guardar_armas")
 		await _esperar(EstadoFunda.segundos(EstadoFunda.DURACION_SACAR) + 0.05)
+
+
+## Anda hacia p solo mientras el caballero tenga el control: se para en cuanto una secuencia se lo quita.
+func _andar_hasta_perder_control(p: Vector3, limite := 5.0) -> void:
+	var t := 0.0
+	while t < limite and jugador.con_control():
+		var d := p - jugador.global_position
+		d.y = 0.0
+		if d.length() < 0.15:
+			break
+		_mover(d.normalized())
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_mover(Vector3.ZERO)

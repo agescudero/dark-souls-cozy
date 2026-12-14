@@ -16,7 +16,8 @@ const RUTA: PackedVector2Array = [
 
 ## Puntos del borde (fuera de lo transitable, a unos metros) contra los que el guion «tutorial_limites» empuja al
 ## caballero: [desde (dentro), hacia (fuera)] y, si un obstáculo lo para antes del límite, un tercer valor true.
-## Los dos últimos pares son las orillas del arroyo junto al puente.
+## Los dos últimos pares son las orillas del arroyo junto al puente. Las coordenadas son del mundo: las del tramo 2
+## también valen (tarea t2-mundo-continuo).
 const BORDES := [
 	[Vector2(8, 38), Vector2(0, 38)],  # campamento, oeste
 	[Vector2(12, 42), Vector2(12, 50)],  # campamento, sur
@@ -25,7 +26,10 @@ const BORDES := [
 	[Vector2(53, 18), Vector2(59, 15)],  # hondonada, hacia el arroyo
 	[Vector2(64, 32), Vector2(64, 40)],  # hondonada, sur
 	[Vector2(90, 22), Vector2(98, 22)],  # ruinas, este
-	[Vector2(86, 12.8), Vector2(86, 5), true],  # derrumbe: lo paran las rocas antes del límite
+	[Vector2(85.5, 5.7), Vector2(79, 5.7), true],  # derrumbe, roca oeste: para antes del límite
+	[Vector2(86.8, 4.9), Vector2(93, 4.9), true],  # derrumbe, roca este
+	[Vector2(86.4, 1.5), Vector2(80, 1.5)],  # camino del tramo 2, oeste
+	[Vector2(86.4, 1.5), Vector2(93, 1.5)],  # camino del tramo 2, este
 	[Vector2(55.1, 30.5), Vector2(53.8, 33.1)],  # desde el puente hacia el agua (sur)
 	[Vector2(55.1, 30.5), Vector2(56.4, 27.9)],  # desde el puente hacia el agua (norte)
 ]

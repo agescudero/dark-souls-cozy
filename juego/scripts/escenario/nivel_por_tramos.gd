@@ -1,0 +1,148 @@
+class_name NivelPorTramos
+extends Node3D
+## Un nivel continuo hecho de tramos (tarea t2-mundo-continuo; docs/arquitectura.md, «Mundo continuo»). Compone lo que
+## un tramo no puede saber solo: qué es pisable (el máximo de todos), a qué altura está el suelo, de quién es cada celda
+## del terreno y qué tramo contesta por un punto. Cumple el contrato de los niveles: grupos «mapa» (zona_en, suelo_en)
+## y «nivel» (zona_poblada_en).
+##
+## Todos los «p» Vector2 de aquí son coordenadas del MUNDO (x, z). Las subclases crean sus tramos en _init, para que
+## las consultas funcionen sin árbol de escena (pruebas unitarias).
+
+const FUERA := -10.0  ## distancia con signo donde ningún tramo mide
+const HOLGURA_MAPA := 2.0  ## m más allá de su dibujo en los que un tramo todavía mide
+const INFLUENCIA := -1.0  ## un tramo decide la altura hasta 1 m fuera de lo que se pisa de él
+
+var tramos: Array[Tramo] = []
+# Rectángulos de cada tramo en el mundo, calculados una vez: su dibujo, hasta dónde mide y su bosque de fondo.
+var _mapas: Array[Rect2] = []
+var _medibles: Array[Rect2] = []
+var _fondos: Array[Rect2] = []
+
+
+func agregar_tramo(t: Tramo, nombre: String, desplazamiento := Vector3.ZERO) -> void:
+	t.name = nombre
+	t.position = desplazamiento
+	t.nivel = self
+	tramos.append(t)
+	var mapa := Rect2(t.mapa().position + t.desplazamiento(), t.mapa().size)
+	_mapas.append(mapa)
+	_medibles.append(mapa.grow(HOLGURA_MAPA))
+	_fondos.append(mapa.grow(t.margen()))
+	add_child(t)
+
+
+## En _enter_tree, antes que cualquier _ready (también el de los tramos, que son hijos).
+func _enter_tree() -> void:
+	add_to_group(&"mapa")
+	add_to_group(&"nivel")
+
+
+## Contrato de los niveles (ver Nivel.zona_poblada_en): los niveles por tramos no tienen aún zonas pobladas.
+func zona_poblada_en(_p: Vector3) -> bool:
+	return false
+
+
+## La zona de enemigos de un punto del mundo.
+func zona_en(p: Vector3) -> StringName:
+	var t := tramo_en(Vector2(p.x, p.z))
+	return t.zona_en(Vector2(p.x, p.z) - t.desplazamiento()) if t else &""
+
+
+## Qué se pisa en un punto del mundo (sonido de los pasos, PasosJugador).
+func suelo_en(p: Vector3) -> StringName:
+	var t := tramo_en(Vector2(p.x, p.z))
+	return t.suelo_en(Vector2(p.x, p.z) - t.desplazamiento()) if t else &"tierra"
+
+
+## El tramo que contiene el punto: de los que lo tienen en su dibujo, el que más dentro lo tiene de lo que se pisa; si
+## ninguno lo tiene, el dueño de la celda.
+func tramo_en(p: Vector2) -> Tramo:
+	var mejor: Tramo = null
+	var varios: Array[Tramo] = []
+	for t in tramos:
+		if t.mapa().has_point(p - t.desplazamiento()):
+			varios.append(t)
+	if varios.size() <= 1:
+		return varios[0] if not varios.is_empty() else dueno(p)
+	var s_mejor := -INF
+	for t in varios:
+		var s := t.transitable(p - t.desplazamiento())
+		if s > s_mejor:
+			s_mejor = s
+			mejor = t
+	return mejor
+
+
+## De quién es la celda de suelo en «p» (la construye uno solo): el primero que lo tiene en su dibujo; si ninguno, el
+## primero cuyo margen de bosque lo tiene. Null fuera de todos.
+func dueno(p: Vector2) -> Tramo:
+	for i in tramos.size():
+		if _mapas[i].has_point(p):
+			return tramos[i]
+	for i in tramos.size():
+		if _fondos[i].has_point(p):
+			return tramos[i]
+	return null
+
+
+## Distancia con signo a lo transitable del mundo (x) y altura del suelo (y), compuestas; en z, la distancia del tramo
+## «de» él solo (para no medirla dos veces). La altura es continua: la mayor de los tramos que pisan cerca y, lejos de
+## todos, la del dueño de la celda.
+func muestra(p: Vector2, de: Tramo = null) -> Vector3:
+	var propia := FUERA
+	var s := -INF
+	var h := -INF
+	for i in tramos.size():
+		if not _medibles[i].has_point(p):
+			continue
+		var t := tramos[i]
+		var q := p - t.desplazamiento()
+		var st := t.transitable(q)
+		if t == de:
+			propia = st
+		s = maxf(s, st)
+		if st > INFLUENCIA:
+			h = maxf(h, t.altura(q) + t.position.y)
+	if h == -INF:
+		var d := dueno(p)
+		h = 0.0
+		if d and d.mapa().grow(HOLGURA_MAPA).has_point(p - d.desplazamiento()):
+			h = d.altura(p - d.desplazamiento()) + d.position.y
+	return Vector3(s if s > -INF else FUERA, h, propia)
+
+
+func transitable(p: Vector2) -> float:
+	return muestra(p).x
+
+
+func altura(p: Vector2) -> float:
+	return muestra(p).y
+
+
+## Altura de lo que se pisa (la del tramo que contiene el punto si tiene algo encima del terreno, como un puente).
+func altura_pisable(p: Vector2) -> float:
+	var t := tramo_en(p)
+	if t:
+		var q := p - t.desplazamiento()
+		var sobre := t.altura_pisable(q)
+		if not is_equal_approx(sobre, t.altura(q)):
+			return sobre + t.position.y
+	return altura(p)
+
+
+## Color del suelo (losas, barro) en «p»: el del dueño, igual para las dos mallas que comparten un vértice.
+func color_suelo(p: Vector2) -> Vector2:
+	var d := dueno(p)
+	if d and d.mapa().has_point(p - d.desplazamiento()):
+		return d.color_suelo(p - d.desplazamiento())
+	return Vector2.ZERO
+
+
+## El rectángulo que abarca los fondos de los vecinos de «t»: fuera de él, «t» está solo seguro. Los constructores lo
+## piden una vez y lo consultan sin llamadas por cada vértice o pieza.
+func vecindad(t: Tramo) -> Rect2:
+	var r := Rect2()
+	for i in tramos.size():
+		if tramos[i] != t:
+			r = _fondos[i] if not r.has_area() else r.merge(_fondos[i])
+	return r

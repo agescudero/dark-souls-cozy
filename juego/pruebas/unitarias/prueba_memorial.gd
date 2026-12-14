@@ -21,7 +21,6 @@ func prueba_tutorial_frente_a_demo() -> void:
 	comprobar(ReglasMemorial.reinicia_al_descansar(false), "en la demo sí")
 	comprobar(not ReglasMemorial.reinicia_al_morir(true), "en el tutorial morir no reinicia a todos")
 	comprobar(ReglasMemorial.reinicia_al_morir(false), "en la demo sí")
-	iguales(ReglasMemorial.ORDEN, 100, "el checkpoint del memorial va por encima de CP1 y CP2")
 
 
 func prueba_puesto() -> void:

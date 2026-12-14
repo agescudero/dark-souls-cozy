@@ -54,7 +54,7 @@ Al morir se reaparece en el último; los enemigos vivos de la zona vuelven a su 
   - armas rotas: fragmentos de la espada y el escudo reales del caballero, cortados en Blender
     (`arte/escenario/armas_rotas/armas_rotas_v1.py`); el juego de ② sigue entero y es lo único que brilla;
   - suelo con grano, piedrecitas pintadas, tonos, zonas húmedas y relieve (`suelo_tutorial.gdshader`); piedrecitas,
-    hojas y matas esparcidas con MultiMesh (`EsparcidoTutorial`); dos surcos de derrape ante el carro
+    hojas y matas esparcidas con MultiMesh (`Esparcido`); dos surcos de derrape ante el carro
     (`MapaTutorial.surcos()`) y rodadas a lo largo del sendero;
   - copas con matas de hojas, degradado y sin brillo, y troncos con corteza (`copa.gdshader`);
   - puente de tablones con rendijas sobre vigas, postes con nudos, barandilla de cuerda combada y ataduras (la

@@ -34,6 +34,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
+| `prueba_tramos` | Costura entre tramos: camino, altura, zonas y suelo |
 | `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
 | `prueba_penumbra_rume` | `PenumbraRume.cantidad()`: 0 en la demo, 1 en el poblado, sin saltos por el túnel |
 | `prueba_percepcion` | `Percepcion` y `ConductaVistazos` |
@@ -77,6 +78,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |
 | `tutorial_combate1` | Presagio, umbral, combate 1, llamita |
+| `tutorial_costura` | Del memorial del aliado, por el derrumbe, al camino nuevo y «Continuará…» |
 | `tutorial_cuerpos_solidos` | Cadáveres sólidos |
 | `tutorial_decorado` | Sin cajas de greybox a la vista |
 | `tutorial_inicio` | Despertar, recoger armas, salida |
@@ -88,4 +90,4 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `tutorial_recorrido` | Recorrido de referencia de ① a ⑮ |
 | `tutorial_reinicio` | Reiniciar con la partida avanzada |
 | `tutorial_rendimiento` | ≥ 60 fps a 1080p (con ventana) |
-| `tutorial_ruinas` | De las ruinas al final |
+| `tutorial_ruinas` | De las ruinas al final del camino nuevo |

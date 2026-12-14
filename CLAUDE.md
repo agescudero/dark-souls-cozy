@@ -82,6 +82,15 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 - **Tipado obligatorio:** declarar sin tipo es error de compilación (`project.godot`).
 - **Los personajes chocan con cápsula, nunca con cilindro** (en Godot Physics el cilindro se engancha en las aristas).
 
+## Mundo continuo (norma de diseño; el detalle, en `docs/arquitectura.md` §7)
+
+- El juego es **un único escenario**: de una zona a otra se anda. **Sin fundidos, pantallas de carga ni
+  `change_scene_*` entre zonas.**
+- Una zona nueva es un **tramo** (datos `Mapa…`, constructor `Tramo…`, desplazamiento), no una escena aparte. Un tramo
+  no nombra a otro.
+- Excepciones: menú → partida, «Reiniciar» y «Continuará…» → demo (temporal). Cualquier otra la aprueba Álvaro.
+- Si una tarea sube el arranque más de 1 s, se pregunta antes de cachear, repartir o cargar por proximidad.
+
 ## Batería de pruebas (obligatoria antes de dar por terminado cualquier cambio en `juego/`)
 
 - `pruebas.bat` (raíz del repo; ≈ 60 s; `pruebas.bat unitarias`, 1 s): nada se da por terminado sin verla en verde, o

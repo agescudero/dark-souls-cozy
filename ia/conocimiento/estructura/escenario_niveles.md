@@ -60,13 +60,10 @@ Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y ob
   `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`.
 - **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
 
-### `nivel_tutorial.gd` — `NivelTutorial` (Node3D; 759 l.)
-Construye el tutorial desde `MapaTutorial`: terreno en rejilla de 0,5 m, límites invisibles, puente, bosque, rocas,
-objetos y un `Marker3D` por beat. Crea `TutorialInicio`, `TutorialCombate`, `SecuenciaRuinas`, `AtmosferaTutorial`.
-- **Entrada:** `zona_en()`, `suelo_en()`, `zona_poblada_en()` (siempre false).
-- **Secciones:** «Muerte y reaparición», «Rejilla», «Terreno», «Límites invisibles», «Puente y agua», «Bosque»,
-  «Rocas, objetos y marcadores», «Utilidades».
-- **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+### `nivel_tutorial.gd` — `NivelTutorial` (NivelPorTramos)
+Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`; ver [escenario_tramos](escenario_tramos.md)) y
+lleva la muerte y reaparición. Atajos al tramo 1: `inicio`, `combate`, `ruinas`, `atmosfera`, `copas`, `esparcido`.
+- **Entrada:** `_al_reaparecer()`, `_conectar_jugador()`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
 
 ### `tutorial_inicio.gd` — `TutorialInicio` (Node3D)
 Beats ① despertar, ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()`, `direccion_salida()`.
@@ -78,7 +75,7 @@ Beats ⑥ presagio, ⑧ umbral (el esqueleto se alza), ⑨ combate 1 y ⑩ llami
 
 ### `secuencia_ruinas.gd` — `SecuenciaRuinas` (Node3D)
 Beats ⑪ pelea en bucle, ⑫ ⑬ cinemática del aliado (parry con cámara lenta y su caída), ⑭ B, ⑭b memorial sobre el
-aliado y ⑮ fin («Continuará…» y carga de la demo).
+aliado y ⑮ salida cerrada mientras no esté el memorial (el «Continuará…» está en `FinProvisional`).
 - **Señales:** `cinematica_terminada`, `b_murio`, `memorial_listo`, `salida_cerrada`.
 - **Pruebas:** guiones `tutorial_ruinas`, `tutorial_memorial`.
 
@@ -92,14 +89,11 @@ Noche: haces de luna, luces cálidas con parpadeo, partículas, niebla del arroy
 - **Pruebas:** guiones `tutorial_atmosfera`, `tutorial_rendimiento`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `decorado_tutorial.gd` — `DecoradoTutorial` (RefCounted; funciones estáticas; 703 l.)
-Mallas low-poly por código de cada objeto de `MapaTutorial.OBJETOS` (la colisión la pone `NivelTutorial`).
+Mallas low-poly por código de cada objeto de `MapaTutorial.OBJETOS` (la colisión la pone `TramoCampamento`).
 - **Entrada:** `pieza(nombre, tam)`; **Secciones:** «Campamento» (`hoguera()`, `tienda()`, `puente()`…),
   «Sendero» (`carro()`, `caja()`, faroles), «Claro y hondonada» (`huesos()`, `arbol_hueco()`…), «Ruinas» (`pilar()`,
   `brasero()`), «Armas rotas» (`armas_rotas()`).
 - **Pruebas:** guion `tutorial_decorado`.
-
-### `esparcido_tutorial.gd` — `EsparcidoTutorial` (Node3D)
-Piedrecitas, hojas y matas esparcidas con `MultiMeshInstance3D`, según la distancia a lo transitable; semilla fija.
 
 ### `luz_parpadeo.gd` — `LuzParpadeo` (OmniLight3D)
 Luz cálida de fuego que oscila con ruido; sin sombras salvo la hoguera.

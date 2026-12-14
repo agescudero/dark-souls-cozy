@@ -213,6 +213,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
   | Memorial de K | 7 |
 
 - Se conserva la regla: uno anterior no sustituye al último. En la demo, el memorial sigue funcionando igual.
+- **Descansar a propósito manda:** formar o usar un memorial mueve siempre ahí la reaparición, aunque su orden sea anterior; los checkpoints automáticos sí respetan el orden.
 
 ### 5.3 Director de disparos (arqueros y magos)
 - Un nodo `DirectorDisparos` que reparte los turnos de un grupo de tiradores (`Arquero` o `EsqueletoMago`), en lugar de que cada uno dispare por su cadencia.
