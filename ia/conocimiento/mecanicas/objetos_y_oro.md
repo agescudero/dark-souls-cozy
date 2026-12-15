@@ -22,7 +22,7 @@
 |---|---|---|
 | Golpes para romper | vasija 1, caja 2; fuerza ≥ 1,5 cuenta doble | `Destructible`, `Golpe.ROMPE_DE_UNA` |
 | Monedas por caja | campo `oro` (0 en la demo) | `Destructible.oro` |
-| Vasijas del santuario | 8; 12 monedas en total | `MapaRuinas.VASIJAS` |
+| Vasijas del santuario | 11; 20 monedas en total (8 en la repisa, la recompensa de la cuesta) | `MapaRuinas.VASIJAS` |
 | Recoger moneda | 0,5 m en horizontal, 0,8 m en vertical; no en los primeros 0,4 s | `MonedaOro.radio_recoger`, `alto_recoger`, `t_sin_recoger` |
 | Contador visible tras un cambio | 3 s | `ContadorOro.T_VISIBLE` |
 

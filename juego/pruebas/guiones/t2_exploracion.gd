@@ -33,7 +33,8 @@ func guion() -> void:
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	nivel.inicio.omitir()
-	nivel.santuario.combates.apagar()  # este guion juega el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
+	nivel.santuario.combates.apagar()
+	nivel.santuario.arqueros.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED
 	jugador._t_gracia = 999.0
@@ -179,7 +180,7 @@ func _vasijas() -> void:
 		if vasija == null:
 			enteras.append("no está la %d" % (n + 1))
 			continue
-		var centro := MapaRuinas.ATRIO if n < 3 else (MapaRuinas.HORNACINA if n < 6 else MapaRuinas.BALCON_D3)
+		var centro := MapaRuinas.ATRIO if n < 3 else (MapaRuinas.HORNACINA if n < 6 else (MapaRuinas.BALCON_D3 if n < 8 else Vector2(66, 10.5)))
 		_colocar(_en(sitio + (centro - sitio).normalized() * 0.8))
 		await _esperar(0.4)
 		var donde := vasija.global_position
@@ -194,8 +195,8 @@ func _vasijas() -> void:
 			continue
 		await _esperar(0.8)  # que las monedas se posen
 		await _recoger_monedas()
-	_comprobar(enteras.is_empty(), "t2_exploracion: las ocho vasijas se rompen", ", ".join(enteras))
-	_comprobar(EstadoJuego.oro == antes + 12, "t2_exploracion: recojo las 12 monedas", "%d" % (EstadoJuego.oro - antes))
+	_comprobar(enteras.is_empty(), "t2_exploracion: las once vasijas se rompen", ", ".join(enteras))
+	_comprobar(EstadoJuego.oro == antes + 20, "t2_exploracion: recojo las 20 monedas", "%d" % (EstadoJuego.oro - antes))
 
 
 func _recoger_monedas() -> void:
@@ -221,6 +222,8 @@ func _nada_de_copas_delante() -> void:
 	var hacia_camara := Vector2.ONE.normalized()
 	for p in sitios:
 		for copa: Vector2 in nivel.santuario.copas:
+			if copa in MapaRuinas.SETO_REPISA:
+				continue  # el seto que tapa la repisa desde la terraza tapa a propósito
 			if Geometria.distancia_segmento(copa, p, p + hacia_camara * 4.5) < 1.5:
 				tapados.append(p)
 				break

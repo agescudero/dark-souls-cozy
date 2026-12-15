@@ -10,7 +10,7 @@
   para de frente y rodar la esquiva. Parada con **parry o defensa perfecta, sale devuelta**: al fijado si está en el
   cono; si no, al enemigo más cercano en ±60° y ≤ 12 m a la vista; si no, rebota a 45°. Devuelta ya es del caballero
   (blanco dorada, 9 m/s, 2 de daño: mata a su mago).
-- **Flecha del arquero:** parábola. Si hiere, se queda clavada en el torso 10 s; bloqueada, la mitad de las veces se
+- **Flecha del arquero:** parábola. Con adelanto, apunta a donde estará el caballero (`PlanDisparos`); rodando se esquiva y la flecha sigue hasta clavarse en el escenario. La del presagio del tutorial es inofensiva y no se desvanece. Si hiere, se queda clavada en el torso 10 s; bloqueada, la mitad de las veces se
   clava en el escudo y si no cae partida. Las flechas solo se bloquean (no hay parry).
 
 ## Reglas y números
@@ -20,7 +20,7 @@
 | Bola del mago: velocidad, radio, daño | 6 m/s, radio 1 (0,75 m), 2 | `BolaFuego.VEL_HOSTIL`, `RADIO_HOSTIL`, `DANO_HOSTIL` |
 | Devolución: cono, alcance, rebote | ±60°, 12 m, 45° | `Devolucion.ANGULO_CONO`, `ALCANCE_BUSQUEDA`, `ANGULO_REBOTE` |
 | Mago: cadencia, salida | 3 s, fotograma 12 de `conjurar` | `EsqueletoMago.cadencia`, `F_SOLTAR` |
-| Arquero: cadencia, velocidad, gravedad | 2 s, 13 m/s, 4 | `Arquero.cadencia`, `vel_flecha`, `gravedad_flecha` |
+| Arquero: cadencia, velocidad, gravedad, alcance de tiro | 2 s, 13 m/s, 4, sin límite (0; A1–A3 26 m) | `Arquero.cadencia`, `vel_flecha`, `gravedad_flecha`, `alcance` |
 | Flecha clavada | 10 s | `Flecha.DURACION_CLAVADA` |
 
 ## Cómo está hecho
@@ -30,10 +30,11 @@
 - Archivos: [combate](../estructura/combate.md), [jugador](../estructura/jugador.md), [personajes](../estructura/personajes.md) (`Arquero`, `EsqueletoMago`).
 
 ## Pruebas
-- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`; unitaria `prueba_devolucion`.
+- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`, `t2_presagio`, `t2_salvas`; unitarias `prueba_devolucion`, `prueba_plan_disparos`.
 
 ## Relacionadas
 - [defensa](defensa.md), [equipo](equipo.md) (maná), [sigilo](sigilo.md) (la explosión hace ruido), [enemigos](enemigos.md).
 
 ## Historia
 - Tarea `bloqueo-fuego`: devolver bolas.
+- Tarea `t2-arqueros`: flecha inofensiva y permanente (presagio) y puntería con adelanto.

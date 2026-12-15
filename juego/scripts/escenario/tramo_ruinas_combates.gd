@@ -75,18 +75,27 @@ func _todos() -> Array[Esqueleto]:
 # --- Construcción -------------------------------------------------------------------------------
 
 func _crear(escena: String, nombre: String, puesto: Vector2, mira: Vector2, centro: Vector2, vista: float) -> Esqueleto:
-	var e := (load(escena) as PackedScene).instantiate() as Esqueleto
+	return crear(self, escena, nombre, puesto, mira, centro, vista, correa) as Esqueleto
+
+
+## Pone un enemigo del tutorial en su puesto (lo comparten los combates del patio y la plaza y los arqueros): mirando a
+## «mira», con la correa anclada en «centro», sin sigilo, sin rearme y sin que el memorial ni salir de la zona lo reinicien.
+static func crear(padre: Node3D, escena: String, nombre: String, puesto: Vector2, mira: Vector2, centro: Vector2,
+		vista: float, correa: float) -> Enemigo:
+	var e := (load(escena) as PackedScene).instantiate() as Enemigo
 	e.name = nombre
 	e.position = en(puesto)
 	e.rotation.y = atan2(mira.x - puesto.x, mira.y - puesto.y)
-	e.vista = vista
-	e.correa = correa
-	e.ancla_correa = to_global(en(centro))
 	e.sigilo = false  # el tutorial no usa el sigilo
 	e.rearmarse = false
 	e.reinicio_memorial = false  # el memorial no reinicia a los del tutorial
-	e.recupera_vida = false  # salir de la zona no los cura
-	add_child(e)
+	if e is Esqueleto:
+		var s := e as Esqueleto
+		s.vista = vista
+		s.correa = correa
+		s.ancla_correa = padre.to_global(en(centro))
+		s.recupera_vida = false  # salir de la zona no los cura
+	padre.add_child(e)
 	return e
 
 

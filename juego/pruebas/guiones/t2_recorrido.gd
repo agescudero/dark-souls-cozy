@@ -27,8 +27,8 @@ const RUTA := [
 	Vector2(61.3, 12.5), Vector2(63.5, 11.5), "rampa_arriba", Vector2(61.3, 12.5), Vector2(60.3, 15.5),
 	Vector2(68.5, 15.8), Vector2(69.5, 17.5), Vector2(69, 22), Vector2(66.5, 27),
 	Vector2(66.5, 31.5), Vector2(68.5, 40.5), Vector2(73.5, 48.5), Vector2(77.5, 50.5), "B10",
-	Vector2(80.5, 51.5), Vector2(82, 51.7), Vector2(89, 52), Vector2(89, 47.5), "B11", Vector2(89, 34), "B12",
-	Vector2(89, 20), Vector2(89, 16.5), Vector2(87.5, 11), "B14",
+	Vector2(80.5, 51.5), Vector2(82, 52.1), Vector2(86.64, 52.2), Vector2(86.64, 47.5), "B11", Vector2(86.64, 34), "B12",
+	Vector2(86.64, 20), Vector2(86.64, 16.5), Vector2(87.5, 11), "B14",
 	# D3: la galería de los arqueros y su balcón
 	Vector2(79, 16.5), Vector2(78.75, 20), Vector2(78.75, 33), "B13", Vector2(78.75, 42.5), "D3_balcon",
 	Vector2(78.75, 20), Vector2(79, 16.5), Vector2(92, 13), Vector2(99, 13), Vector2(101.2, 18), Vector2(101.2, 23),
@@ -52,7 +52,8 @@ func guion() -> void:
 		return
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
-	nivel.santuario.combates.apagar()  # estos guiones juegan el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
+	nivel.santuario.combates.apagar()
+	nivel.santuario.arqueros.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED  # la escena del aliado la prueba tutorial_costura
 	EstadoJuego.cinematica_ruinas_vista = true
 	jugador._t_gracia = 999.0

@@ -3,7 +3,7 @@
 > El nivel tutorial por beats: despertar, armas, sendero, primer combate, cinemática del aliado, memorial y salida.
 > **Palabras clave:** tutorial, campamento, despertar, recoger armas, sendero, presagio, claro, llamita, hondonada,
 > puente, ruinas, cinemática, aliado, B, memorial, «Continuará…», CP1, CP2, beat, greybox, santuario, patio, plaza,
-> emboscada, flanqueo, F1, F4, CP3.
+> emboscada, flanqueo, F1, F4, CP3, arquero, flecha, presagio, salva, rodar, escalinata, galería, E1, E2, G1, G2, CP4.
 
 ## Qué hace (para el jugador)
 Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
@@ -42,6 +42,34 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | F1 deja su recorrido a 2,5 m del caballero | `distancia_traspaso` |
 - Código: `TramoRuinasCombates` ([escenario_tramos](../estructura/escenario_tramos.md)); puestos en `MapaRuinas`.
 
+### Santuario de Elanda: arqueros (⑧–⑬)
+- **⑧ Presagio:** al cruzar la línea x = 46 (z 12,5–16,5), desde la repisa (sin nadie a la vista) sale una flecha que se clava en el poste
+  (50,5, 16,6): inofensiva y para siempre. Una sola vez, también tras morir (`EstadoJuego.presagio_t2_visto`).
+- **⑨:** dos esqueletos con espada y sin escudo (E1 (67,5, 9,5), E2 (65,5, 12,3), a +5,5) esperan arriba de la rampa y pelean solo si subes; E2 suelta una llamita de esperanza. La repisa tiene 3 vasijas con 8 de oro en total (la recompensa de la cuesta). S1, sin escudo, en el patio. Un seto de abetos (`SETO_REPISA`) tapa el muro de la rampa y la repisa desde el patio, y otra hilera en el hueco con la terraza la tapa desde arriba (`t2_exploracion` no cuenta estos árboles como estorbo).
+- **⑪ Umbral:** al cruzar z = 47,5 (x 83,64–89,64, el ancho de la escalinata), A1–A3 tensan a la vez y sueltan la primera
+  salva, sin adelanto y **en tiempo normal** (la cámara lenta se probó y confundía); el aviso «Pulsa {rodar} para rodar y
+  esquivar.» se queda hasta la primera voltereta o 8 s. Una voltereta a tiempo la esquiva. Una sola vez (`salva_t2_vista`).
+  Si se muere sin haber rodado (`rodar_visto`), el aviso vuelve al entrar en la escalinata.
+- **⑫ Escalinata:** 6 m de ancho (eje x = 86,64), con 2,64 m de muro hasta la galería. Salvas cada 3 s con el caballero en
+  ella (1 s tras volver a entrar); el zoom queda **obligado a lejos** (`CamaraIso.forzar_lejos`) mientras quede un arquero,
+  también en la galería. G1 (con escudo) baja de (86,64, 21,5) a (86,64, 29) al cruzar z = 34, pegado al suelo, y pelea; con
+  el caballero en la galería o D3 (al otro lado del muro) G1 deja de perseguir (`correa` 0) y vuelve a su puesto.
+- **La emboscada no se ve desde el patio:** A1–A3 y G2 empiezan **dormidos** (bajo tierra, invisibles) y se alzan al cruzar el umbral z = 47,5 (≈1,5 s, `alzarse()`); la primera salva empieza cuando están de pie (`_alzar_emboscada()`, `_alzando`). Antes se veía la galería entera desde el borde este del patio.
+- **Esperanza:** al caer, E2 (repisa) y A2 (de los emboscados) sueltan una llamita de 1 (`LlamitaE2`, `LlamitaA2`; el memorial no los reinicia, no se repite).
+- **⑬ Galería y balcón D3:** al entrar por el norte, A1–A3 echan a andar (guionizados, sin tirar) a una línea a lo ancho del
+  pasillo en z = 36 (x 80,2 · 78,75 · 77,3), de cara al norte. Con el caballero a más de 9 m de la línea, turnos (uno cada
+  2 s en total); a menos, salvas cada 3 s. Cuando llega a 9 m de la línea se alza G3 (con escudo) 6 m detrás de él (norte),
+  con montón de huesos: o le planta cara o va a por los arqueros. G2, sin escudo, en (78,5, 27,2). En la terraza nadie
+  dispara. Muertos los tres, no hay más tiros.
+- **Muerte:** CP4 (orden 5); los vivos de la zona vuelven a su puesto con la vida llena (los arqueros, a su puesto original: la línea se repite), G3 vuelve a dormir si seguía vivo; los muertos siguen muertos.
+| Valor | Dónde |
+|---|---|
+| `vista` 10 m y `correa` 14 m (E1, E2, S1, G1, G2) | `TramoRuinasArqueros.vista`, `correa` |
+| Alcance de A1–A3 26 m; aviso 8 s; primera salva al volver a entrar, 1 s | `alcance_galeria`, `t_aviso_rodar`, `retardo_entrada` |
+| Marcha a la línea 2,4 m/s; acoso a 9 m (+1,5 de histéresis); G3 a 9 m de la línea y 6 m detrás | `v_marcha`, `radio_acoso`, `histeresis_acoso`, `distancia_g3`, `detras_g3` |
+| Salva: 3 s, desfase 0,15 s, adelanto 0,7; turnos: 2 s | `DirectorDisparos` ([enemigos](enemigos.md)) |
+- Código: `TramoRuinasArqueros` ([escenario_tramos](../estructura/escenario_tramos.md)); puestos y triggers en `MapaRuinas`.
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -61,7 +89,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
-- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
+- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).
@@ -69,7 +97,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 ## Historia
 - Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`,
   `caidos-sin-luz` (sin haces sobre los sentados), `t2-mundo-continuo` (tramos y salida por el derrumbe), `t2-emboscada`
-  (patio y plaza del santuario).
+  (patio y plaza del santuario), `t2-arqueros` (arqueros, salvas y la lección de rodar).
 
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),
