@@ -95,6 +95,8 @@ mapa:
 - **propuesta:** los **cimientos** de Galen Lorian, como uno de sus barrios;
 - además, restos sueltos por todo el reino (los cuadraditos del mapa).
 
+Su símbolo es una luna creciente con la llama de Elanda dentro. El lenguaje visual y el kit de piezas: `../drazgos.md`.
+
 ### 2.6 El Aullido
 - Es una **ventisca maldita** que baja de la catedral y cierra con nieve y niebla el paso del fiordo y el del valle. Se
   ve desde el cruce.

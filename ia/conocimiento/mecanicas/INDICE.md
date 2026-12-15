@@ -9,7 +9,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
-| [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, paleta, agua, hierba, atardecer, piedra tallada, estatua, ala, penumbra, raíces, setas, savia, venas, latido, copos |
+| [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, paleta, agua, hierba, atardecer, piedra tallada, estatua, Elanda, ala, penumbra, raíces, setas, savia, venas, latido, copos |
 | [armas_guardadas](armas_guardadas.md) | Guardar y sacar espada y escudo a la espalda; zonas pobladas | funda, guardar, sacar, cruz baja, zona poblada, brazos sueltos, `*_libre` |
 | [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo, cinemáticas | cámara, zoom, fijar, objetivo, stick derecho, cine, enfocar, sacudir |
 | [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |

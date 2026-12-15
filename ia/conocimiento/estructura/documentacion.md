@@ -11,8 +11,9 @@
 | `caballero.md` | Diseño · Estructura · Clips (incl. «Aturdido», «Combo de 5 ataques» con su tabla de preparación, impacto y encadenado) · Historia de versiones · Armas guardadas · Pendiente | Protagonista |
 | `hechicero.md` | Diseño · Tela con muelles · Holguras | Túnica de mago (v2) |
 | `mago_enemigo.md` | Diseño (v1.1, v1.3) · Piezas · Pivotes propios · Clip `lanzar` · Holguras | Túnica v1 (fuera del juego) |
-| `estatua_diosa.md` | Diseño · Medidas · Material y estados | Estatua de la diosa |
+| `estatua_diosa.md` | Diseño · Medidas · Material y estados | Estatua de Elanda (la diosa) y sus variantes |
 | `mago_negro.md` | Diseño · Medidas · Clips · La derrota · Para la tarea de la pelea (fotogramas) | Mago negro v2, minijefe (modelo y clips; sin pelea) |
+| `drazgos.md` | Rasgos · Color · Piezas | Lenguaje visual de los drazgos y su kit de arquitectura |
 | `esqueleto.md` | Diseño · Comportamiento en la demo · Sin escudo · Mago · Zonas · Sigilo · En el tutorial · Marioneta de boj | Esqueletos |
 | `aldeano.md` | Diseño · Clips propios · Comportamiento · Muñeco de madera | Aldeanos |
 | `realeza.md` | Diseño · Muñeco y animación · Medidas y control · Tronos · Pendiente · Muñeco de madera | Rey y reina |

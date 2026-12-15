@@ -23,6 +23,9 @@ Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `N
 Raíz `Tutorial`: `Entorno`, `Luna`, `Nivel` (`nivel_tutorial.gd`, que construye el resto), `Jugador`, `Camara`,
 `Interfaz`, `Vineta/Sombra`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
 
+### `muestra_drazgo.tscn` — muestra del kit drazgo (`muestra_drazgo.gd`)
+Raíz `MuestraDrazgo`: `Entorno`, `Luna`, `Jugador`, `Camara`; las piezas se ponen por código. Nada del juego lleva aquí. Abierta suelta (F6) no salta al menú: `Arranque.se_queda()`.
+
 ### `menu_inicio.tscn` — menú de inicio (`menu_inicio.gd`)
 Botones con metadato `escena` (tutorial o demo).
 
@@ -44,6 +47,8 @@ Botones con metadato `escena` (tutorial o demo).
 
 ## Objetos
 - `flecha.tscn` (`flecha.gd`), `llama_esperanza.tscn` (`llama_esperanza.gd`).
+- `estatua_elanda_musgo.tscn` (`EstatuaDiosa`) y `estatua_elanda_rota.tscn` (`EstatuaRota`): variantes de Elanda para
+  el santuario, con su caja; ninguna escena del juego las instancia todavía.
 - `estatua_diosa.tscn`: estatua de la diosa (`estatua_diosa.gd`, modelo `juego/arte/estatua_diosa/`) con una caja de
   colisión hasta arriba; se instancia en cualquier nivel.
 - `trono_rey.tscn`, `trono_reina.tscn`: `StaticBody3D` con el modelo (`juego/arte/trono/`) y dos cajas de colisión, sin script.

@@ -44,9 +44,16 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 
 ### Escenario (`arte/escenario/`)
 - `estatua_diosa/estatua_diosa_v1.py` (estatua de la diosa, `docs/estatua_diosa.md`: `construir()`, `medir()` con sus
-  propios cruces, `fundir()` con la oclusión en el color de los vértices).
+  propios cruces, `fundir()` con la oclusión en el color de los vértices). La diosa es **Elanda**.
+- `estatua_diosa/variantes_estatua.py`: variantes `musgo` y `rota` de Elanda (`aplicar()`; `CORTE` en diagonal,
+  `_superficie_partida()`, `CAIDA` = dónde cae cada trozo, máscara de musgo en el verde del color de vértice).
+- `estatua_diosa/naturaleza_estatua.py`: las plantas de `musgo` (`invadir()`: enredaderas, colgantes, raíces,
+  maleza y cojines de musgo); sus colores en el juego, `EstatuaDiosa.PLANTAS`.
 - `poblado_rume/poblado_rume_v1.py` (piezas del poblado Rume: `PIEZAS`, una función por pieza, `raiz()`, `fundir()`; paredes,
   túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
+- `drazgo/drazgo_v1.py` (kit drazgo, `docs/drazgos.md`: `PIEZAS`, una función por pieza, `construir()`, `medir()`, `hoja()`;
+  admite ids o `hoja` como argumentos) y `drazgo/tallas.py` (las formas compartidas: `sillar()`, `dovela()`, `fuste()`,
+  `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`.
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
@@ -57,7 +64,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 ## En el juego: `juego/arte/`
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
-  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`.
+  `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
@@ -75,7 +82,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `copa.gdshader` | Troncos y copas del bosque del tutorial (MultiMesh) |
   | `esparcido.gdshader` | Piedrecitas, hojas y matas esparcidas |
   | `raiz.gdshader` | Madera viva del poblado Rume: raíces y tablas (veta por UV), suelo con anillos de tocón y roca; venas de savia que laten (`a_la_vena()`, `brillo_savia()`) |
-  | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo |
+  | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo; `musgo_pintado` y `grietas_extra` para las variantes (0 en la original) |
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
@@ -104,6 +111,7 @@ blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arque
                                                                                       # realeza_v1.py rey reina, capitan_v1.py…)
 blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
 blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?
+blender --background --python arte/escenario/estatua_diosa/estatua_diosa_v1.py -- variante rota   # o musgo (Elanda)
 ```
 Tras regenerar un `.glb`: copiarlo a `juego/arte/<personaje>/` y lanzar Godot con `--import`
 (ver [herramientas](herramientas.md)).

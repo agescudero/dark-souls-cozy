@@ -44,6 +44,8 @@
   `Nivel.MATERIALES`, `MUSGO`, `TIERRA`; luz y ambiente en `demo.tscn`.
 - Estatua de la diosa (`EstatuaDiosa`): `piedra_tallada.gdshader`, con la oclusión calculada en Blender en el color de
   los vértices; apagada o encendida con la llama de `LlamaEsperanza.crear_llama()`.
+- Variantes de Elanda (`musgo`, `rota`; aún sin colocar): piedra ×0,8, `musgo_pintado` y `grietas_extra`
+  (`EstatuaDiosa`, `EstatuaRota`); musgo pintado en Blender, nunca en el rostro.
 - Poblado Rume: `PenumbraRume` (sobre una copia del `Environment`), `PobladoRume._material()` y `raiz.gdshader` (veta por UV en
   raíces, anillos del suelo y roca).
 - Tutorial: `AtmosferaTutorial`, `LuzParpadeo`, `suelo_tutorial.gdshader`, `copa.gdshader`, `madera_decorado.gdshader`,
@@ -58,6 +60,7 @@
 - Prueba del acabado final y versión sombría; tarea `juguetes` (madera y tejido); tareas `tutorial-v1` (F6) y `mejora-tutorial`.
 
 - Tarea `estatua-diosa`: piedra tallada y la estatua de la diosa.
+- Tarea `estatua-elanda-variantes`: variantes con musgo y rota de Elanda.
 - Tarea `poblado-rume`: la penumbra y la madera viva.
 
 ## Más detalle

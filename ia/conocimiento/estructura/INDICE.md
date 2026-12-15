@@ -11,13 +11,13 @@ no el archivo entero.
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
-| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, rume, poblado, raíz |
+| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, Elanda, rume, poblado, raíz |
 | [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos |
 | [combate](combate.md) | `scripts/combate/`: `Golpe`, `BolaFuego`, `Flecha`, `Devolucion`, `Percepcion` | golpe, golpeable, proyectil, flecha, bola, devolver, percepción |
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
 | [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas |
 | [escenario_niveles](escenario_niveles.md) | Niveles, mapas, decorado, atmósfera, cámara y secuencias del tutorial | nivel, zona, mapa, decorado, atmósfera, cámara, cinemática, geometría, poblado, penumbra |
-| [escenario_objetos](escenario_objetos.md) | Objetos del escenario: rompibles, interactuables, monedas, llamitas, checkpoints, memorial, cuerpos | destructible, interactuable, moneda, llama, checkpoint, memorial, cuerpo caído, estatua, diosa, antorcha |
+| [escenario_objetos](escenario_objetos.md) | Objetos del escenario: rompibles, interactuables, monedas, llamitas, checkpoints, memorial, cuerpos, kit drazgo | destructible, interactuable, moneda, llama, checkpoint, memorial, cuerpo caído, estatua, diosa, Elanda, antorcha, drazgo, arco, columna, muro, muestra |
 | [escenario_tramos](escenario_tramos.md) | El mundo continuo: composición de tramos, constructores de terreno y bosque, esparcido, el campamento y el santuario | tramo, mundo continuo, costura, zona nueva, terreno, rejilla, límites, bosque, esparcido, santuario, foso, rampa, ladera, Elanda, desvíos |
 | [escenas](escenas.md) | Las `.tscn` y los nodos clave de `demo.tscn` y `tutorial.tscn` | escena, tscn, nodo, demo, tutorial, menú de inicio |
 | [herramientas](herramientas.md) | `juego/utilidades/`, rutas de Godot, Blender y Git, audio y textos | utilidad, Godot, Blender, ruta, hoja de contactos, textos.csv, audio |

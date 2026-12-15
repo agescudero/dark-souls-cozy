@@ -237,7 +237,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### 5.6 Estatuas de Elanda
 - **Arte:** dos variantes de la estatua de la diosa en `arte/escenario/estatua_diosa/` (parámetro del script, sin tocar la original):
   - `musgo`: piedra más oscura y gastada, musgo en el pedestal, los pies, los pliegues y los hombros (**nunca en el rostro**, según la biblia de arte), hiedra trepando por el pedestal, antorchas apagadas y alguna grieta;
-  - `rota`: la mitad superior se ha partido a la altura de la cintura, con un corte irregular, y sus trozos (la cabeza velada, un brazo con antorcha) están caídos alrededor, también con musgo.
+  - `rota`: derrumbada por el tiempo, con un corte irregular en diagonal que deja en pie parte del torso y el brazo de la antorcha alta; los trozos (la cabeza con el yelmo, el resto del pecho, el brazo de la antorcha baja y el ala en dos) están caídos alrededor, también con musgo.
 - Hasta que existan, sirve la estatua actual con un material más oscuro.
 - **Juego:** un `Interactuable` con «{interactuar} Observar» que muestra «Elanda, diosa de la esperanza» con `mostrar_mensaje_narrativo()`. E5, sin interactuable.
 - Cada estatua mira hacia donde llega el caballero, como si lo recibiera. La que está en una zona de enemigos (E2) no ofrece «Observar» mientras quede alguno vivo y no dormido, para que Y cure. El bosque deja un claro hacia la cámara delante de estatuas, vasijas, llamitas y arbustos.
@@ -257,6 +257,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - Arte por código en `arte/escenario/drazgo/`, pensado para reutilizarse en la calzada drazga, el cruce y las puertas de piedra (Lordania §2.5 y §8). El aspecto: sillares enormes y biselados, columnas gruesas con el fuste estriado (lo élfico) y capitel de cuernos (lo orco), arcos apuntados de dovelas grandes y la llama de Elanda tallada. Las puertas, 1,5 veces la escala humana.
 - Piezas: muro (dos alturas), muro roto, columna entera, rota y caída, arco ciclópeo, peldaños para pintar sobre rampa, losas de 2 × 2 m, pretil, hornacina, panel de relieve, brasero de piedra y la puerta-losa.
 - En esta tarea basta el *greybox* con primitivas. El kit es una tarea de arte aparte.
+- El kit ya existe (tarea `kit-drazgo`): `KitDrazgo.crear(id)`; lenguaje y medidas en `docs/drazgos.md`.
 
 ## 6. Atmósfera, luz y sonido
 

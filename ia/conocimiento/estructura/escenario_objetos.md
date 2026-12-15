@@ -1,7 +1,7 @@
 # Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
 
 > Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
-> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha.
+> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna.
 
 Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
 
@@ -29,9 +29,18 @@ El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la dio
 Estatua recurrente de la diosa (la esperanza). Sólida y decorativa: no se usa, no se rompe ni da esperanza. Frente: +Z;
 mejor colocada de forma que la cámara la vea desde su derecha (desde la izquierda, el ala queda de canto). Su piedra (`piedra_tallada.gdshader`, que incluye `no_tapar.gdshaderinc`) se vuelve casi transparente cuando tapa al caballero.
 - **Entrada:** `encendida` (exportada; se puede cambiar en marcha): llama blanca y luz en las dos antorchas.
-- **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`, `tono` (< 1, piedra más oscura) y `radio_hueco` (a qué distancia del caballero se desvanece; las del
-  santuario usan 0,85 y 1,2 m, ver `DesviosRuinas`); piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
+- **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`, `tono` (< 1, piedra más oscura) y
+  `radio_hueco` (a qué distancia del caballero se desvanece; las del santuario usan 0,85 y 1,2 m, ver
+  `DesviosRuinas`); piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
+- **Variante con musgo (Elanda):** `escenas/estatua_elanda_musgo.tscn`, con `tono`, `musgo_pintado`, `grietas_extra`.
+- **Material:** `vestir(raiz, tono, musgo, grietas, hueco)` (estática; piedra, sombra o hiedra según el nombre de la
+  malla).
 - **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `estatua_rota.gd` — `EstatuaRota` (StaticBody3D; escena `escenas/estatua_elanda_rota.tscn`)
+Elanda partida por la cintura, con los trozos caídos. Decorativa. Aún sin colocar en el santuario.
+- **Entradas:** `con_trozos`; `trozo(nombre) -> Node3D` (copia suelta de `TROZOS`, con material y choque si es `SOLIDOS`).
+- **Pruebas:** unitaria `prueba_estatua_diosa`.
 
 ### `interactuable.gd` — `Interactuable` (Node3D)
 Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flotante. Qué pasa lo decide quien escucha.
@@ -61,3 +70,12 @@ Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) 
 apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
 - **Pruebas:** guiones `tutorial_cuerpos_solidos`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
+
+### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
+El kit de arquitectura drazga (`docs/drazgos.md`): 21 piezas en rejilla de 1 m, con el acabado y un choque simple.
+- **Entrada:** `crear(id)` (estática: modelo + `Choque`), `material(nombre, pisable)`, `PIEZAS` (planta, alto,
+  triángulos y choque), `PIEDRAS` (colores). **Pruebas:** unitaria `prueba_kit_drazgo`; guion `muestra_drazgo`.
+
+### `muestra_drazgo.gd` (escena `escenas/muestra_drazgo.tscn`)
+Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit.
+- **Entrada:** `PIEZAS` (dónde va cada una), `_rampa()`, `_fuego()` (luz provisional del brasero), `_luces()`.
