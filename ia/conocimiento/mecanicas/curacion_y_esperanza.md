@@ -12,6 +12,8 @@
   Un golpe antes del momento de la cura lo corta **sin gastar**.
 - Con la vida llena o sin esperanza no hay gesto: un «toc» (y sin esperanza el contador parpadea).
 - **Contador** arriba a la derecha, oculto hasta la primera llamita. La esperanza se conserva al morir y al pasar a la demo.
+- **Aviso «Cúrate con Y»:** la primera vez en toda la partida que quedan 2 rombos o menos (en cualquier zona), sale abajo 6 s
+  (se quita al curarse). Dice «Cúrate con Y. Necesitas esperanza»: quien pierde vida antes de tener llamitas sabe por qué Y no cura. «Reiniciar» lo rearma.
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -21,6 +23,7 @@
 | Velocidad durante el gesto | 30 % | `Curarse.FACTOR_VEL` |
 | Llamita: imán / recogida | 2,5 m / 0,6 m | `LlamaEsperanza.radio_iman`, `radio_recoger` |
 | Llamita: espera antes del imán al aparecer | 0,8 s | `LlamaEsperanza.t_antes_iman` |
+| Aviso «Cúrate»: con ≤ 2 rombos, una vez; dura 6 s | `Curacion.VIDA_AVISO`, `Interfaz.T_AVISO_CURAR`, `EstadoJuego.curar_visto` |
 
 ## Cómo está hecho
 - `Curacion` (pura) decide; `Curarse` (componente) lleva el gesto; `EstadoJuego` guarda la esperanza
@@ -30,10 +33,11 @@
   [interfaz](../estructura/interfaz.md), [nucleo](../estructura/nucleo.md).
 
 ## Pruebas
-- Guion `curar`; unitarias `prueba_curacion`, `prueba_estado_juego`; guion `tutorial_combate1` (llamita).
+- Guion `curar` (también el aviso «Cúrate»); unitarias `prueba_curacion`, `prueba_estado_juego`; guion `tutorial_combate1` (llamita).
 
 ## Relacionadas
 - [memorial](memorial.md): descansar llena la vida sin tocar la esperanza. [interfaz_y_controles](interfaz_y_controles.md).
 
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: curarse, menús del mando (Start equipo, Back pausa).
+- Tarea `t2-emboscada`: aviso «Cúrate con Y» con poca vida, una vez.

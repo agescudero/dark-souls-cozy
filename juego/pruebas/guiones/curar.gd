@@ -36,6 +36,7 @@ func guion() -> void:
 	await _golpe_despues()
 	await _sin_efecto()
 	await _teclado_y_pausa()
+	await _aviso_una_vez()
 	_terminar()
 
 
@@ -61,6 +62,8 @@ func _hasta_fotograma(f: float) -> bool:
 
 func _cura_normal() -> void:
 	await _preparar(1, 2)
+	_comprobar("Cúrate" in _interfaz().mensajes().aviso_visible() and EstadoJuego.curar_visto,
+			"curar: con 1 rombo sale «Cúrate con Y» la primera vez", _interfaz().mensajes().aviso_visible())
 	await _boton_mando(JOY_BUTTON_Y)
 	await get_tree().physics_frame
 	_comprobar(jugador.estado == Jugador.Estado.CURAR and jugador.anim.accion == &"curar",
@@ -90,6 +93,9 @@ func _cura_normal() -> void:
 	_comprobar(jugador.estado == Jugador.Estado.LIBRE and EstadoJuego.esperanza == 1,
 			"curar: el gesto acaba, vuelve a LIBRE y no sale un ataque ni una voltereta pulsados durante él",
 			Jugador.Estado.keys()[jugador.estado])
+	await _esperar(0.6)  # el aviso se desvanece en 0,4 s
+	_comprobar(_interfaz().mensajes().aviso_visible() == "", "curar: al curarse, el aviso «Cúrate» se quita",
+			_interfaz().mensajes().aviso_visible())
 
 
 # --- CA8 ------------------------------------------------------------------------------------------------
@@ -161,3 +167,20 @@ func _teclado_y_pausa() -> void:
 	await _esperar(0.6)
 	_comprobar(jugador.vida == 1 and EstadoJuego.esperanza == 1 and jugador.estado == Jugador.Estado.LIBRE,
 			"curar: con la pausa abierta, Y no cura", "vida %d, esperanza %d" % [jugador.vida, EstadoJuego.esperanza])
+
+
+func _interfaz() -> Interfaz:
+	return get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+
+
+## «Cúrate con Y» solo sale la primera vez: con 1 rombo otra vez (ya visto) no vuelve; con 3 rombos no sale nunca.
+func _aviso_una_vez() -> void:
+	await _preparar(3, 1)
+	_comprobar(not EstadoJuego.curar_visto, "curar: con 3 rombos no sale el aviso")
+	_interfaz().mensajes().ocultar_aviso()  # el de una prueba anterior aún podría verse
+	await _esperar(0.6)
+	EstadoJuego.curar_visto = true
+	jugador.vida = 1
+	jugador.vida_cambiada.emit(1, jugador.vida_max())
+	await _esperar(0.5)
+	_comprobar(_interfaz().mensajes().aviso_visible() == "", "curar: ya visto, con poca vida no vuelve a salir")

@@ -35,8 +35,20 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 - **Entrada:** `fotograma_ataque()`, `en_ventana_parry()`, `en_recuperacion()`, `guion_atacar()`, `reiniciar()`;
   «# --- Defensa»: `recibir_golpe()`.
 - **Señales:** `ataque_empezado`, `golpe_resuelto(resultado)`, `parry_hecho`.
-- **Pruebas:** guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`.
+- **Flanqueo y grupo** (grupo de exports «Flanqueo y grupo»): `tactica` (`Esqueleto.Tactica`: `NINGUNA`, `FLANQUEAR`),
+  `frontal`, `lado`, `dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `grupo_ataque`, `cadencia_grupo`; entrada en
+  `_moverse()` (rama `_flanqueando()` → `_moverse_a_flanco()`) y `_puede_atacar()` (`_grupo_permite()`). Apagados por
+  defecto: sin ellos, igual que antes.
+- **Pruebas:** guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`; unitaria `prueba_tactica_flanqueo`;
+  guiones `t2_emboscada`, `t2_muerte_plaza`.
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
+
+
+### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
+Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
+- **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y
+  `grupo_permite(desde_ataque_de_companeros, cadencia)`. **Pruebas:** unitaria `prueba_tactica_flanqueo`.
+- **Mecánicas:** [enemigos](../mecanicas/enemigos.md).
 
 ### `arquero.gd` — `Arquero` (extends `Enemigo`; escena `arquero.tscn`)
 No se mueve; si el caballero entra en su mitad, se encara y dispara (`Flecha`) con aviso (de perfil, ojos encendidos,

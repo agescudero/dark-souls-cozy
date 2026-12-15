@@ -7,6 +7,7 @@ extends Tramo
 const SEMILLA := 12
 
 var fin: FinProvisional
+var combates: TramoRuinasCombates
 var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
 
 var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
@@ -24,6 +25,9 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
+	combates = TramoRuinasCombates.new()
+	combates.name = "Combates"
+	add_child(combates)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaRuinas.FIN_A

@@ -32,6 +32,17 @@ var _recogida := false
 var _jugador: Jugador
 
 
+## Una llamita en el suelo, en pos (coordenadas de «padre»), hija suya: flota sola a su altura.
+static func soltar(padre: Node3D, pos: Vector3, valor_ := 1, alcance := 3.2, energia := 0.9) -> LlamaEsperanza:
+	var l := (load("res://escenas/llama_esperanza.tscn") as PackedScene).instantiate() as LlamaEsperanza
+	l.valor = valor_
+	l.alcance_luz = alcance
+	l.energia_luz = energia
+	l.position = pos
+	padre.add_child(l)
+	return l
+
+
 func _ready() -> void:
 	add_to_group(&"llamas_esperanza")
 	_llama = crear_llama(energia_luz, alcance_luz)

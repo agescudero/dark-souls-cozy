@@ -99,7 +99,9 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - **Trigger** de un solo uso en la línea z = 27, de x = 28 a x = 40:
   - F1 echa a andar hacia el jugador rodeando la estatua: (34, 16) → (30,2, 20,2) → (32,5, 26).
   - A los 0,6 s, F2 y F3 se alzan (1,5 s). Ya en pie, buscan los flancos: (27, 25,5) → (29, 28,5) y (41, 25,5) → (38,5, 28,8), y desde ahí la táctica de flanqueo (§5.4).
+  - **F4**, esqueleto sin escudo, dormido bajo un montón de huesos junto a uno de los dos pilares sur (en (28,8, 28,0) o (39,2, 28,0); los pilares quedan fuera del claro). A los **5 s de tiempo en la plaza** desde el trigger (el contador solo corre con el caballero vivo y dentro) se alza en el sitio más lejano al caballero, a su espalda, para cerrarle la retirada. Sale siempre. Se une al grupo como si hubiera estado desde el principio (ese es su puesto).
   - La cámara abre el encuadre un 15 % mientras dura el combate.
+  - Salir de la zona no cura a nadie: vuelven a su puesto con la vida que tengan.
 - Para qué: mientras el escudo te entretiene de frente, te llegan golpes por los lados. Es la lección del aliado vista desde dentro. Se gana retrocediendo hasta tenerlos a todos delante o quitándose primero a los que no tienen escudo.
 - Al morir, **F1 suelta una llamita** (fija, como el esqueleto del claro del tramo 1).
 
@@ -227,6 +229,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### 5.4 Táctica de flanqueo (F2 y F3)
 - `Esqueleto` gana una táctica exportable `FLANQUEAR`, con una referencia a su compañero frontal (F1). Antes del acecho, busca un punto a 2,2 m del jugador y a ±90° del eje jugador–F1, uno a cada lado. Llegado, acecha como siempre.
 - Se mantiene «solo ataca uno a la vez» (decidido), pero con una **cadencia de grupo** de 0,9 s entre ataques de miembros distintos, para que la presión cambie de lado.
+- El punto de flanco se recalcula cada fotograma y no cubre el paso: si el caballero retrocede, los flanqueadores (más lentos) se quedan atrás y acaban delante. Si no llegan en 5 s, o F1 ha muerto, acechan como cualquier esqueleto. Sin gracia al llegar. La cadencia de grupo se aplica a F1–F4 (`grupo_ataque`). F4 no flanquea.
 
 ### 5.5 Arqueros y magos del tutorial
 - `Arquero`: zona por grupo, cadencia exportada (2,5 s para A0), disparo de guion `disparar_a(punto)` para el presagio, y flechas que solo chocan con el caballero y el escenario.
@@ -248,6 +251,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 ### 5.8 Muerte en este tramo
 - Las reglas del tramo 1 (D19 de `poblados.md`): se reaparece en el último checkpoint o memorial según el orden de §5.2; los enemigos **vivos** de la zona donde se murió vuelven a su puesto con la vida llena; **los muertos siguen muertos**, magos incluidos; la esperanza y el oro se conservan.
 - No se repiten: el presagio de ⑧, la cámara lenta de ⑪ y la cinemática de ⑯–⑰ (indicadores en `EstadoJuego`).
+- F4 cuenta sus 5 s solo con el caballero en la plaza: si muere antes de que salga, el contador se para y sigue al volver.
 - Los que se alzaban o esperaban un trigger (P2, F1–F3, G1) vuelven **de pie** a su puesto y se activan cuando el jugador entra en su zona, como B en el tramo 1.
 - Si se muere en la sala del foso: reaparición en CP5; al cruzar otra vez x = 105,5, el director de los magos empieza sin cinemática.
 - **Caer al foso** no es morir: rescate al borde y 1 rombo de daño (⑱). El daño de la caída al vacío es un valor exportable: 1 en este tramo, 0 en el resto del juego, que sigue como hoy.
@@ -287,6 +291,8 @@ En el Resource de ajustes del tutorial o en variables exportadas.
 | Emboscada: F2 y F3 se alzan | 0,6 s después del trigger |
 | Flanqueo: distancia y ángulo | 2,2 m del jugador, ±90° del eje jugador–F1 |
 | Cadencia de grupo de la emboscada | 0,9 s |
+| F4: tiempo en la plaza hasta alzarse | 5 s |
+| Esqueletos de ③ y ⑥: vista / correa | 14 m en el patio y 10 m en la plaza / 14 m desde el centro de la zona |
 | Zoom: emboscada / escalinata | ×1,15 / ×1,2 |
 | Caída al foso: daño | 1 rombo (0 fuera de este tramo) |
 | Caída al foso: espera del director de magos tras el rescate | 1,5 s |

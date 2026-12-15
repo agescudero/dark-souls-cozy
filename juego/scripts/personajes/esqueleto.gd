@@ -34,7 +34,11 @@ const COLOR_AVISO_PARRY := Color(0.8, 0.92, 1.0, 0.85)
 ## escena: al salir del árbol cada esqueleto lo suelta si era suyo (_exit_tree), para no apuntar a uno borrado.
 static var _turno: Esqueleto = null
 
-signal ataque_empezado  ## empieza a preparar un tajo (la lección de bloqueo del tutorial lo espera)
+enum Tactica { NINGUNA, FLANQUEAR }
+const T_FLANCO_MAX := 5.0  ## s buscando su flanco sin llegar: lo da por imposible y acecha como cualquiera
+const SALIDA_FLANCO := 1.0  ## m del punto de flanco a los que deja de darse por llegado
+
+signal ataque_empezado ## empieza a preparar un tajo (la lección de bloqueo del tutorial lo espera)
 signal golpe_resuelto(resultado: StringName)  ## su tajo alcanzó al caballero: herido, bloqueado o parry (ver Golpe)
 signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballero queda aturdido
 
@@ -58,6 +62,15 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 @export var recupera_vida := false  ## true: al volver a su puesto (el caballero se fue) recupera la vida entera
 @export var avisa_con_sonido := false  ## true: al empezar a preparar el tajo suena «aviso_ataque»
 @export var brillo_aviso := 4.0  ## cuánto se encienden los ojos al preparar el tajo (× el brillo normal)
+@export_group("Flanqueo y grupo")
+@export var tactica := Tactica.NINGUNA  ## FLANQUEAR: antes de acechar busca un punto a un lado del caballero (TacticaFlanqueo)
+@export var frontal: Esqueleto  ## el compañero que entretiene de frente: el flanco se mide desde el eje caballero → frontal
+@export var lado := 1.0  ## +1 / -1: a qué lado del eje flanquea (+1 = este si el frontal está al norte)
+@export var dist_flanqueo := 2.2  ## m del caballero a los que espera en su flanco
+@export var angulo_flanqueo := 90.0  ## grados que separan su flanco del eje caballero → frontal
+@export var radio_llegada := 0.4  ## m del punto de flanco a los que se da por llegado
+@export var grupo_ataque: StringName = &""  ## los del mismo grupo respetan «cadencia_grupo» entre ataques (vacío: ninguno)
+@export var cadencia_grupo := 0.9  ## s mínimos entre el inicio de dos ataques de miembros distintos del grupo
 
 ## Centro de la correa: a más de «correa» m de aquí no persigue. Si nadie lo pone antes de entrar en el árbol, es su
 ## puesto. (El esqueleto del claro del tutorial se alza a un lado del claro, pero su correa rodea el claro entero.)
@@ -72,6 +85,9 @@ var _contraataque := 0.0  ## > 0: acaba de parar un golpe y lo devolverá en cua
 var _t_sin_guardia := 0.0  ## > 0: recuperándose de un ataque, con el escudo bajado
 var _gesto_parry := false  ## en ATAQUE: haciendo el gesto de parry (después repite el tajo)
 var _canto_escudo: Array[MeshInstance3D] = []  ## mallas que brillan al abrirse la ventana de parry
+var _en_flanco := false  ## FLANQUEAR: ha llegado a su punto de flanco y acecha desde ahí
+var _t_flanco := 0.0  ## s buscando su flanco
+var _flanco_cedido := false  ## no llegó a tiempo: acecha como cualquiera hasta volver a su puesto
 
 
 func _clips_accion() -> Array[StringName]:
@@ -120,8 +136,15 @@ func _olvidar_ataque() -> void:
 	_t_sin_guardia = 0.0
 	_ha_golpeado = false
 	_gesto_parry = false
+	_olvidar_flanco()
 	if _turno == self:
 		_turno = null
+
+
+func _olvidar_flanco() -> void:
+	_en_flanco = false
+	_t_flanco = 0.0
+	_flanco_cedido = false
 
 
 func _physics_process(delta: float) -> void:
@@ -164,6 +187,7 @@ func _moverse(delta: float) -> void:
 	elif not persigue:
 		estado = Estado.REPOSO
 		anim.guardia_obj = 0.0
+		_olvidar_flanco()
 		if a_casa.length() > 0.3:
 			deseada = a_casa.normalized() * 1.0  # vuelve andando a su puesto
 			girar_hacia(deseada, 8.0, delta)
@@ -173,6 +197,8 @@ func _moverse(delta: float) -> void:
 				_actualizar_marcador()
 			if not en_zona:
 				vigilancia.calmar()  # en su puesto y sin el caballero en su zona: vuelve a vigilar
+	elif _flanqueando():
+		deseada = _moverse_a_flanco(obj, delta)
 	elif dist > dist_acecho + 0.9:
 		estado = Estado.PERSEGUIR
 		anim.guardia_obj = 0.0
@@ -208,11 +234,60 @@ func _moverse(delta: float) -> void:
 		_empezar_ataque()
 
 
+## FLANQUEAR activo: hay un compañero frontal con vida (en pie o bajo guion) y no se ha rendido de buscar su flanco.
+func _flanqueando() -> bool:
+	return tactica == Tactica.FLANQUEAR and not _flanco_cedido and is_instance_valid(frontal) \
+			and frontal.estado != Estado.MUERTO and frontal.estado != Estado.DORMIDO
+
+
+## Su movimiento mientras flanquea: va a su punto de flanco (que se recalcula cada fotograma con el caballero y el
+## frontal) a velocidad de persecución y, llegado, acecha desde allí con el escudo alzado. Devuelve la velocidad deseada.
+func _moverse_a_flanco(obj: Vector3, delta: float) -> Vector3:
+	var j := objetivo.global_position
+	var f := frontal.global_position
+	var p := TacticaFlanqueo.punto_de_flanco(Vector2(j.x, j.z), Vector2(f.x, f.z), lado, dist_flanqueo, angulo_flanqueo)
+	var al_punto := Vector3(p.x - global_position.x, 0.0, p.y - global_position.z)
+	if al_punto.length() <= radio_llegada:
+		_en_flanco = true
+	elif al_punto.length() > SALIDA_FLANCO:
+		_en_flanco = false
+	if not _en_flanco:
+		_t_flanco += delta
+		if _t_flanco > T_FLANCO_MAX:
+			_flanco_cedido = true  # un pilar, la estatua... en el camino: acecha como cualquiera
+		estado = Estado.PERSEGUIR
+		anim.guardia_obj = 0.0
+		girar_hacia(al_punto, 8.0, delta)
+		return al_punto.normalized() * vel_persecucion
+	if estado != Estado.ACECHO:
+		_t_paciencia = randf_range(paciencia.x, paciencia.y)
+	estado = Estado.ACECHO
+	anim.guardia_obj = 1.0 if con_escudo else 0.0
+	_girar_despacio(obj, delta)
+	_t_paciencia -= delta
+	return al_punto.limit_length(1.0) * vel_acecho
+
+
 func _puede_atacar(obj: Vector3) -> bool:
 	if _turno and (not is_instance_valid(_turno) or _turno.estado != Estado.ATAQUE):
 		_turno = null
-	return ataca and _turno == null and _t_desde_ataque >= cadencia and obj.length() < alcance_ataque \
-			and obj.normalized().dot(frente_visual()) > 0.7
+	var alcance := alcance_ataque
+	if _flanqueando() and _en_flanco:
+		alcance = dist_flanqueo + 0.2  # desde su flanco: el tajo se acerca mientras se prepara
+	return ataca and _turno == null and _t_desde_ataque >= cadencia and obj.length() < alcance \
+			and obj.normalized().dot(frente_visual()) > 0.7 and _grupo_permite()
+
+
+## Cadencia de grupo: ningún compañero vivo del mismo grupo ha empezado un ataque hace menos de «cadencia_grupo» s.
+func _grupo_permite() -> bool:
+	if grupo_ataque == &"":
+		return true
+	var desde: Array[float] = []
+	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var e := n as Esqueleto
+		if e and e != self and e.grupo_ataque == grupo_ataque and e.esta_vivo():
+			desde.append(e._t_desde_ataque)
+	return TacticaFlanqueo.grupo_permite(desde, cadencia_grupo)
 
 
 ## ¿Está el caballero expuesto?

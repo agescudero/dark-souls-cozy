@@ -36,6 +36,7 @@ func guion() -> void:
 	Controles.forzado = true
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
+	nivel.santuario.combates.apagar()  # estos guiones juegan el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED  # aquí no se prueba el final
 	await _esperar(0.3)

@@ -26,6 +26,7 @@ var _aviso_equipo: Label
 var _reglas_equipo: Label
 var _mensajes: Mensajes
 var _contador: ContadorEsperanza
+var _aviso_curar := false  ## el aviso «Cúrate» está en pantalla
 var _oro: ContadorOro
 var _cine: Cine
 var _t_negro: Tween
@@ -34,6 +35,7 @@ const COLOR_LLENO := Color(0.86, 0.25, 0.2)
 const COLOR_VACIO := Color(0.2, 0.18, 0.2, 0.7)
 const COLOR_MANA := Color(0.3, 0.55, 1.0)
 const MAX_ROMBOS := 4  ## 3 de base + 1 de la coraza
+const T_AVISO_CURAR := 6.0  ## s que se queda «Cúrate con Y» (salvo que se cure antes)
 
 
 func _ready() -> void:
@@ -141,6 +143,18 @@ func _on_vida(vida: int, maxima: int) -> void:
 			t.tween_property(p, "scale", Vector2(1.6, 1.6), 0.06)
 			t.tween_property(p, "scale", Vector2.ONE, 0.15)
 		p.color = COLOR_LLENO if lleno else COLOR_VACIO
+	_avisar_curar(vida)
+
+
+## Primera vez que quedan 2 rombos o menos: «Cúrate con Y» (la mecánica de la esperanza). Se quita al curarse.
+func _avisar_curar(vida: int) -> void:
+	if Curacion.debe_avisar(vida, EstadoJuego.curar_visto):
+		EstadoJuego.curar_visto = true
+		_aviso_curar = true
+		_mensajes.mostrar_aviso(tr(&"tut_curar"), T_AVISO_CURAR)
+	elif _aviso_curar and vida > Curacion.VIDA_AVISO:
+		_aviso_curar = false
+		_mensajes.ocultar_aviso()
 
 
 func _on_mana(mana: int, maxima: int) -> void:

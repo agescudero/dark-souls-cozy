@@ -22,3 +22,11 @@ func prueba_vida_tras_curar() -> void:
 	iguales(Curacion.vida_tras_curar(3, 4), 4, "con coraza, de 3 a 4")
 	iguales(Curacion.vida_tras_curar(1, 8), 5, "con un máximo mayor, cura exactamente 4")
 	iguales(Curacion.vida_tras_curar(2, 8, 2), 4, "la cura es un parámetro (mejorable más adelante)")
+
+
+func prueba_aviso_de_poca_vida() -> void:
+	comprobar(Curacion.debe_avisar(2, false), "con 2 rombos y sin verlo antes, avisa")
+	comprobar(Curacion.debe_avisar(1, false), "con 1 rombo (saltó el 2 de un golpe fuerte), avisa")
+	comprobar(not Curacion.debe_avisar(3, false), "con 3 rombos no avisa")
+	comprobar(not Curacion.debe_avisar(0, false), "muerto no avisa")
+	comprobar(not Curacion.debe_avisar(2, true), "ya visto, no vuelve a avisar")

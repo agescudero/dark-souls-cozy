@@ -22,6 +22,7 @@ var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
 var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
 var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
+var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
 var cinematica_ruinas_vista := false
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
 
@@ -97,6 +98,7 @@ func reiniciar_partida() -> void:
 	checkpoint_orden = 0
 	checkpoint_escena = ""
 	esperanza_vista = false
+	curar_visto = false
 	cinematica_ruinas_vista = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)
