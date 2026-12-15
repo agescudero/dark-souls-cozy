@@ -113,6 +113,11 @@ func estorba_arbol(_p: Vector2) -> bool:
 	return false
 
 
+## Árboles con copa que se plantan siempre (un seto a propósito), antes del reparto al azar.
+func arboles_forzados() -> PackedVector2Array:
+	return PackedVector2Array()
+
+
 func arbol_muerto(_p: Vector2) -> bool:
 	return false
 

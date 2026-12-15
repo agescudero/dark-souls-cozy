@@ -82,6 +82,18 @@ func prueba_rampa_del_arquero() -> void:
 	casi(MapaRuinas.altura(Vector2(62, 11.5)), 5.5, "y acaba a la de la repisa")
 
 
+## El seto que oculta el desnivel de la repisa desde el patio: ni en la rampa, ni en el patio ni en la repisa.
+func prueba_seto_de_la_repisa() -> void:
+	comprobar(MapaRuinas.SETO_REPISA.size() >= 8, "el seto de la repisa tiene árboles de sobra", "%d" % MapaRuinas.SETO_REPISA.size())
+	var mal: Array[String] = []
+	for p in MapaRuinas.SETO_REPISA:
+		var en_rampa := Geometria.distancia_polilinea(p, MapaRuinas.RAMPA) < MapaRuinas.ANCHO_RAMPA * 0.5 + 0.3
+		var en_suelo := Geometria.distancia_poligono(p, MapaRuinas.PATIO_ARQUERO) > -0.3 or Geometria.distancia_poligono(p, MapaRuinas.REPISA) > -0.3
+		if en_rampa or en_suelo:
+			mal.append("%s" % p)
+	comprobar(mal.is_empty(), "ningún árbol del seto pisa la rampa, el patio ni la repisa", ", ".join(mal))
+
+
 ## Marcha desde cada punto pisable hacia la cámara (al sureste y hacia arriba): ningún terreno se cruza.
 func prueba_nada_tapa() -> void:
 	var campo := CampoRuinas.new()
@@ -174,13 +186,42 @@ func prueba_desvios() -> void:
 			"se observan E1 a E4; E5, no")
 	for e: Array in MapaRuinas.ESTATUAS:
 		comprobar(MapaRuinas.transitable(e[0]) > 0.0, "la estatua de %s está en lo pisable" % e[0])
-	iguales(MapaRuinas.VASIJAS.size(), 8, "ocho vasijas")
+	iguales(MapaRuinas.VASIJAS.size(), 11, "once vasijas")
 	var monedas := 0
 	for v: Array in MapaRuinas.VASIJAS:
 		monedas += v[1] as int
 		var s := MapaRuinas.transitable(v[0])
 		comprobar(s > 0.15, "la vasija de %s está en lo pisable" % v[0], "distancia al borde %.2f" % s)
-	iguales(monedas, 12, "doce monedas en total")
+	iguales(monedas, 20, "veinte monedas en total (doce del atrio y los desvíos, ocho de la repisa)")
 	iguales(MapaRuinas.LLAMITAS.size(), 2, "dos llamitas")
 	for p in MapaRuinas.LLAMITAS:
 		comprobar(MapaRuinas.transitable(p) > 0.0, "la llamita de %s está en lo pisable" % p)
+
+
+## Arqueros de ⑧–⑬ (t2-arqueros): cada puesto en su zona y en lo pisable (A1–A3 y G2, en la galería; G1, en la
+## escalinata; E1 y E2, en la repisa; S1, en el patio), con la altura de su suelo.
+func prueba_puestos_de_los_arqueros() -> void:
+	var arquero: Array[Vector2] = [MapaRuinas.REPISA_E1, MapaRuinas.REPISA_E2, MapaRuinas.PRESAGIO_ORIGEN, MapaRuinas.PATIO_S1]
+	for p: Vector2 in arquero:
+		iguales(MapaRuinas.zona_en(p), &"t2_arquero", "%s es de la zona del arquero" % p)
+		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
+	casi(MapaRuinas.altura(MapaRuinas.REPISA_E1), 5.5, "E1 está a +5,5", 0.01)
+	casi(MapaRuinas.altura(MapaRuinas.REPISA_E2), 5.5, "E2 está a +5,5", 0.01)
+	var escalinata: Array[Vector2] = [MapaRuinas.ESCALINATA_G1, MapaRuinas.ESCALINATA_CENTRO]
+	escalinata.append_array(MapaRuinas.ESCALINATA_RUTA_G1)
+
+	escalinata.append(MapaRuinas.GALERIA_G2)
+	for p: Vector2 in escalinata:
+		iguales(MapaRuinas.zona_en(p), &"t2_escalinata", "%s es de la zona de la escalinata" % p)
+		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
+	iguales(MapaRuinas.forma_en(MapaRuinas.GALERIA_G2)[0], &"galeria", "G2 está en la galería")
+	for p: Vector2 in MapaRuinas.PUESTOS_ARQUEROS:
+		iguales(MapaRuinas.forma_en(p)[0], &"galeria", "A1–A3 están en la galería")
+	iguales(MapaRuinas.forma_en(MapaRuinas.ESCALINATA_G1)[0], &"escalinata", "G1 está en la escalinata")
+	# Los triggers caen sobre el suelo que recorre el caballero.
+	var t_presagio := Vector2(MapaRuinas.PRESAGIO_TRIGGER_X + 0.75, (MapaRuinas.PRESAGIO_TRIGGER_Z.x + MapaRuinas.PRESAGIO_TRIGGER_Z.y) * 0.5)
+	comprobar(MapaRuinas.transitable(t_presagio) > 0.5, "el trigger del presagio está en el paso")
+	var t_salva := Vector2((MapaRuinas.SALVA_TRIGGER_X.x + MapaRuinas.SALVA_TRIGGER_X.y) * 0.5, MapaRuinas.SALVA_TRIGGER_Z - 0.75)
+	iguales(MapaRuinas.zona_en(t_salva), &"t2_escalinata", "el trigger de la primera salva está en la zona de la escalinata")
+	for p: Vector2 in MapaRuinas.PUESTOS_ARQUEROS:  # pegados al canto: no hace falta que sean pisables, sí que sean de la zona
+		iguales(MapaRuinas.zona_en(p), &"t2_escalinata", "%s (arquero de la galería) es de la zona de la escalinata" % p)

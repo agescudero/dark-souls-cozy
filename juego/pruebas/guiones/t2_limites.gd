@@ -11,7 +11,7 @@ const BORDES := [
 	[Vector2(8.5, 22.5), Vector2(3, 23)], [Vector2(50, 15), Vector2(49, 9)], [Vector2(57, 29), Vector2(51, 33)],
 	[Vector2(63, 24), Vector2(63, 12)], [Vector2(64, 15.6), Vector2(64, 21)], [Vector2(64, 15.6), Vector2(64, 9)],
 	[Vector2(69.3, 19), Vector2(74, 19)], [Vector2(68, 10), Vector2(74, 7)], [Vector2(74, 49), Vector2(72, 55)],
-	[Vector2(86, 40), Vector2(80, 40)], [Vector2(86, 22), Vector2(80, 22)], [Vector2(92, 34), Vector2(98, 34)],
+	[Vector2(86, 40), Vector2(80, 40)], [Vector2(86, 22), Vector2(80, 22)], [Vector2(88.5, 34), Vector2(94, 34)],
 	[Vector2(80, 30), Vector2(87, 30)], [Vector2(77.5, 30), Vector2(72, 30)], [Vector2(78.75, 43.5), Vector2(78.75, 50)],
 	[Vector2(90, 7), Vector2(90, 1)], [Vector2(97, 12), Vector2(103, 9)], [Vector2(101.2, 22), Vector2(106, 22)],
 	[Vector2(111, 32), Vector2(111, 38)], [Vector2(117, 23), Vector2(123, 22)], [Vector2(123, 27.5), Vector2(123, 34)],
@@ -36,7 +36,8 @@ func guion() -> void:
 	Controles.forzado = true
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
-	nivel.santuario.combates.apagar()  # estos guiones juegan el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
+	nivel.santuario.combates.apagar()
+	nivel.santuario.arqueros.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED  # aquí no se prueba el final
 	await _esperar(0.3)
@@ -168,7 +169,7 @@ func _flechas() -> void:
 	await _esperar(0.3)
 	var blancos: PackedVector2Array = []
 	for z in range(20, 50, 2):
-		for x: float in [86.0, 87.5, 89.0, 90.5, 92.0]:
+		for x: float in [84.2, 85.5, 86.64, 87.8, 89.0]:
 			blancos.append(Vector2(x, z))
 	for n in MapaRuinas.PUESTOS_ARQUEROS.size():
 		var alcanzados := await _disparar(MapaRuinas.PUESTOS_ARQUEROS[n], 8.5, blancos, func(b: Vector2) -> float:

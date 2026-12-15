@@ -28,9 +28,9 @@ para el sigilo. Si la del mago se para con parry o defensa perfecta, sale devuel
 ### `flecha.gd` — `Flecha` (Node3D; escena `escenas/flecha.tscn`)
 Flecha del arquero en parábola, con un rayo en cada paso de física. Herido: se clava en el torso 10 s. Bloqueada:
 la mitad de las veces se clava en el escudo y si no cae partida. En el escenario, se clava donde dé.
-- **Entrada:** `lanzar(inicio, vel, gravedad, tirador)`, `_clavar()`, `_romper()`.
-- **Lo usan:** `Arquero`.
-- **Pruebas:** guion `arquero`.
+- **Entrada:** `lanzar(inicio, vel, gravedad, tirador, inofensiva, permanente)` (inofensiva: solo choca con el escenario; permanente: no se desvanece ni la borra el memorial; ambas, para el presagio del tutorial), `_clavar()`, `_romper()`.
+- **Lo usan:** `Arquero` (y, a través suyo, `DirectorDisparos`).
+- **Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`.
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md).
 
 ### `devolucion.gd` — `Devolucion` (RefCounted; pura)

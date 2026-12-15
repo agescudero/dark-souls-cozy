@@ -17,6 +17,8 @@ var _volando := false
 var _t := 0.0
 var _excluir: Array[RID] = []
 var _tirador: Node3D
+var _mascara := Capas.ESCENARIO | Capas.JUGADOR
+var _permanente := false
 
 
 
@@ -25,8 +27,14 @@ func _ready() -> void:
 	_construir(self, 0.55)
 
 
-## Dispara desde «inicio» con velocidad «vel» (m/s).
-func lanzar(inicio: Vector3, vel: Vector3, gravedad: float, tirador: Node3D) -> void:
+## Dispara desde «inicio» con velocidad «vel» (m/s). «inofensiva»: solo choca con el escenario (la flecha de guion del
+## presagio); «permanente»: se queda clavada para siempre y no la borra el memorial.
+func lanzar(inicio: Vector3, vel: Vector3, gravedad: float, tirador: Node3D, inofensiva := false, permanente := false) -> void:
+	if inofensiva:
+		_mascara = Capas.ESCENARIO
+	_permanente = permanente
+	if permanente:
+		remove_from_group(&"proyectiles")
 	global_position = inicio
 	_vel = vel
 	_gravedad = gravedad
@@ -43,7 +51,7 @@ func _physics_process(delta: float) -> void:
 	_vel.y -= _gravedad * delta
 	var desde := global_position
 	var hasta := desde + _vel * delta
-	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Capas.ESCENARIO | Capas.JUGADOR)
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, _mascara)
 	q.exclude = _excluir
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if r.is_empty():
@@ -87,7 +95,8 @@ func _clavar(padre: Node3D, punto: Vector3) -> void:
 	if padre:
 		reparent(padre, true)
 	reset_physics_interpolation()
-	_desaparecer_tras(DURACION_CLAVADA)
+	if not _permanente:
+		_desaparecer_tras(DURACION_CLAVADA)
 
 
 ## Bloqueada y partida: dos mitades que caen dando vueltas y se quedan en el suelo.

@@ -24,6 +24,9 @@ var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la de
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
 var cinematica_ruinas_vista := false
+var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02, ⑧): una sola vez
+var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
+var rodar_visto := false  ## ya rodó en el tutorial 02 tras el aviso de rodar (⑪)
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
 
 
@@ -100,6 +103,9 @@ func reiniciar_partida() -> void:
 	esperanza_vista = false
 	curar_visto = false
 	cinematica_ruinas_vista = false
+	presagio_t2_visto = false
+	salva_t2_vista = false
+	rodar_visto = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)
 	var oro_habia := oro

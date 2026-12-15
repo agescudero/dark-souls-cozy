@@ -35,7 +35,7 @@
 - Más detalle de la suavidad del movimiento: `juego/README.md`, «Cómo está hecho el movimiento suave».
 
 ## Pruebas
-- Guiones `recorrido`, `foso` (cada combinación de equipo), `carrera`, `lateral`; unitaria `prueba_pulsacion_esquivar`.
+- Guiones `recorrido`, `foso` (cada combinación de equipo), `carrera`, `lateral`, `t2_salvas` (la voltereta esquiva una salva y quita el aviso «rodar»); unitaria `prueba_pulsacion_esquivar`.
 
 ## Relacionadas
 - [combate_ataque](combate_ataque.md): estocada en carrera y ataque en caída (tras un salto).

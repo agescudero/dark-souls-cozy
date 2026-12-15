@@ -10,7 +10,7 @@
 Contrato de un tramo, en **coordenadas locales** (su origen es el desplazamiento): cada subclase sobrescribe lo suyo.
 - **Entrada:** datos (`desplazamiento()`, `mapa()`, `margen()`, `transitable()`, `altura()`, `altura_pisable()`,
   `zona_en()`, `suelo_en()`), aspecto (`color_suelo()`, `material_suelo()`), ganchos del bosque y del esparcido
-  (`arboles_fijos()`, `admite_arbol()`, `estorba_arbol()`, `arbol_muerto()`, `objetos_solidos()`,
+  (`arboles_fijos()`, `arboles_forzados()` (abetos con copa que se plantan siempre: el seto de la repisa), `admite_arbol()`, `estorba_arbol()`, `arbol_muerto()`, `objetos_solidos()`,
   `admite_esparcido()`, `esparcido_hasta()`), relieve (`altura_fondo()`, `hueco()` y `caja_hueco()` para suelos que
   faltan, `suelo_seguro()`) y `construir_suelo()` / `construir_bosque()` / `construir_esparcido()`.
 
@@ -44,7 +44,7 @@ El tutorial de `MapaTutorial`: puente, agua, bosque, rocas, objetos y un `Marker
 - **Secciones:** «Puente y agua», «Bosque», «Rocas, objetos y marcadores».
 
 ### `tramo_ruinas.gd` — `TramoRuinas` (Tramo), «Tramo2», posición (74, 0, −55,5)
-El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`),
+El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`), los arqueros (`TramoRuinasArqueros`, atajo `arqueros`),
 CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
 - **Entrada:** el contrato de `Tramo`.
 
@@ -53,16 +53,30 @@ CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `Cam
 Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, la salida de F4,
 el zoom ×1,15, la llamita de F1 y la cancelación del recorrido al morir el caballero (el resto de la muerte lo hace
 `NivelTutorial._al_reaparecer` por zona). Modelo: `TutorialCombate`.
-- **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos); estado público `p1`…`f4`,
+- **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`); estado público `p1`…`f4`,
   `patio_activado`, `plaza_activada`, `f4_salio`, `combate_activo`; todos los valores, exportados.
 - **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
   `_sacar_f4()`, `_vigilar_zoom()`).
 - **Pruebas:** guiones `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
 
+### `tramo_ruinas_arqueros.gd` — `TramoRuinasArqueros` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `arqueros`)
+Los arqueros del santuario: ⑧ presagio (trigger x = 46, sale una flecha de la repisa al poste), ⑨ E1, E2 (con espada, en la repisa; E2 suelta esperanza) y S1, ⑪ umbral (trigger
+z = 47,5: primera salva sin adelanto y en tiempo normal, aviso `t2_rodar`), ⑫ salvas con el director, G1 (trigger z = 34,
+recorrido guionizado pegado al suelo; deja de perseguir con el caballero en la galería) y zoom lejos obligado mientras quede
+un arquero (escalinata y galería), ⑬ A1–A3 se reagrupan en una línea al entrar en la galería (marcha guionizada), turnos
+(salvas a menos de 9 m de la línea) y G3, que se alza detrás del caballero; G2. Crea los enemigos con
+`TramoRuinasCombates.crear()`. Gobierna un `DirectorDisparos` (A1–A3): salva en la forma «escalinata», turnos/salvas en «galeria» y «d3».
+- **Entrada:** `apagar()` (los guiones sin enemigos), estado público `a0`, `s1`, `a1`…`a3`, `g1`…`g3`, `director`, `agrupados`, `g3_alzado`,
+  `presagio_disparado`, `salva_disparada`, `g1_activado`, `zoom_activo`, `aviso_visible`; valores exportados.
+- **Secciones:** «Bucle» (`_physics_process()`), «⑧ Presagio», «⑪ Umbral», «Aviso de rodar», «⑫ ⑬ Salvas, turnos, línea de arqueros y zoom»
+  (`_gobernar_director()`, `_modo_acoso()`, `_vigilar_zoom()`, `_mover_ruta()`, `_vigilar_g1()`, `_agrupar()`/`_mover_marcha()`,
+  `_vigilar_g3()`/`_alzar_g3()`), `_alzar_emboscada()` (A1–A3 y G2 dormidos hasta el umbral), `_al_reaparecer()`.
+- **Pruebas:** guiones `t2_presagio`, `t2_salvas`, `t2_galeria`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [enemigos](../mecanicas/enemigos.md).
+
 ### `mapa_ruinas.gd` — `MapaRuinas` (RefCounted; datos puros, coordenadas locales)
 Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos y caminos), `PENDIENTES`, `RAMPA`,
 `FOSO`, muros, pilares, columnas, árboles, `BEATS`, `CHECKPOINTS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B` y los puestos de los
-combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`).
+combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`) y de los arqueros (`PRESAGIO_ORIGEN`, `REPISA_E1`, `REPISA_E2`, `PATIO_S1`, `ESCALINATA_*`, `GALERIA_G2`, triggers `PRESAGIO_TRIGGER_*`, `SALVA_TRIGGER_*`).
 - **Entrada:** `transitable()`, `altura()`, `forma_en()`, `zona_en()`, `suelo_en()`, `en_foso()`, `altura_escalinata()`,
   `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.
@@ -92,6 +106,6 @@ En el santuario está en la puerta de salida (⑳).
 
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).

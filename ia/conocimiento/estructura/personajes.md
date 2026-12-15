@@ -51,8 +51,24 @@ Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo de
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md).
 
 ### `arquero.gd` — `Arquero` (extends `Enemigo`; escena `arquero.tscn`)
-No se mueve; si el caballero entra en su mitad, se encara y dispara (`Flecha`) con aviso (de perfil, ojos encendidos,
-suelta en el fotograma 15 de `disparar`). **Entrada:** `a_tiro()`. **Pruebas:** guion `arquero`.
+No se mueve; si el caballero entra en su mitad (o, con `usar_mitad = false`, en su zona y dentro de su `alcance` si lo tiene, y con línea de tiro libre contra el escenario: `_linea_libre()`), se encara y dispara (`Flecha`) con
+aviso (de perfil, ojos encendidos, suelta en el fotograma 15 de `disparar`). **Entrada:** `a_tiro()`, `disparar_a(punto)`
+(el tiro de guion del presagio: flecha inofensiva y permanente), `tirar(adelanto, retardo)` (lo pide un
+`DirectorDisparos`), `cancelar_tiro()`, `tirando()`. **Exports:** `usar_mitad`, `cadencia`, `alcance`, `vel_flecha`. **Estado:**
+`bajo_director` (no dispara por su cuenta), `ultimo_t_vuelo`. **Señal:** `flecha_soltada(t_vuelo)`.
+**Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+
+### `director_disparos.gd` — `DirectorDisparos` (Node)
+Reparte los tiros de un grupo de arqueros (luego, magos). `registrar(a)`, `activar(modo, espera, primera_sin_adelanto)`,
+`pausar()`, `vivos()`. Modo `SALVA` (ojos a la vez, 0,15 s de desfase, una salva cada 3 s, adelanto 0,7) y modo `TURNOS` (uno
+cada 2 s en total, rotando entre los vivos con la línea libre: rayo sobre `Capas.ENEMIGOS` a 0,5 m del suelo). Señales
+`tiro_soltado(tirador)` y `grupo_derrotado`. **Exports:** `periodo`, `desfase`, `intervalo`, `adelanto`.
+**Pruebas:** guiones `t2_salvas`, `t2_galeria`. **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [proyectiles](../mecanicas/proyectiles.md).
+
+### `plan_disparos.gd` — `PlanDisparos` (RefCounted; funciones estáticas puras)
+Las reglas del director sin motor. **Entrada:** `punto_de_mira(caballero, velocidad, t_vuelo, adelanto)`,
+`instantes_de_salva(n, desfase)`, `toca_salva(desde_ultima, periodo)`, `siguiente_turno(vivos, con_linea, ultimo)`.
+**Pruebas:** unitaria `prueba_plan_disparos`.
 
 ### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
 Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de

@@ -49,8 +49,8 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 | **Z7 Plaza de la diosa rota** | Claro de 8 m de radio con centro en (34, 23) | Emboscada | media-alta |
 | **D2 Balcón de las raíces** | Cornisa de 2,6 m (26,5, 20,5) → (21, 18) → (15, 18,5) → (11, 21); claro de 2,6 m de radio con centro en (8,5, 22,5) | Desvío: llamita | baja |
 | **Z8 Paso y patio del arquero** | Paso de 4 m (40, 17,5) → (46, 14,5) → (53, 15) → (57,5, 18,5). Patio: polígono (56, 19), (66, 17,5), (70,5, 21,5), (70, 30), (63, 33), (56,5, 30,5), (54,5, 24). Rampa en zigzag de 2,4 m (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12). Repisa: polígono (61, 7,5), (71, 7,5), (72,5, 13,5), (64, 14), (61, 12) | Presenta al arquero | media |
-| **Z9 Pasaje de los relieves** | Camino de 4 m (66,5, 31,5) → (68,5, 40,5) → (73,5, 48,5) → (80,5, 51,5) → (89, 52,5) | Respiro, narrativa | baja |
-| **Z10 Escalinata de los arqueros** | Escalinata: polígono (85, 50,5), (93, 50,5), (93, 18,5), (85, 18,5). Galería: polígono (76,5, 18,5), (81, 18,5), (81, 40,5), (76,5, 40,5). Entre las dos, un muro de contención de 4 m de grueso (x 81–85) de (83, 19,5) a (83, 49,5), que baja con la escalera: su remate va 0,6 m sobre la escalinata, con tope en la galería | Rodar bajo las salvas | alta |
+| **Z9 Pasaje de los relieves** | Camino de 4 m (66,5, 31,5) → (68,5, 40,5) → (73,5, 48,5) → (80,5, 51,5) → (83,6, 52,6) → (86,64, 52,6) | Respiro, narrativa | baja |
+| **Z10 Escalinata de los arqueros** | Escalinata de 6 m (eje x = 86,64): polígono (83,64, 51), (89,64, 51), (89,64, 18), (83,64, 18) (el arranque, de 50,5 a 51, es llano para empalmar con el pasaje). Galería: polígono (76,5, 18,5), (81, 18,5), (81, 40,5), (76,5, 40,5). Entre las dos, un muro de contención de 2,64 m de grueso (x 81–83,64) de (82,3, 19,5) a (82,3, 49,5), que baja con la escalera: su remate va 0,6 m sobre la escalinata, con tope en la galería | Rodar bajo las salvas | alta |
 | **D3 Balcón de la galería** | Claro de 2,6 m de radio con centro en (78,8, 42,5) | Desvío: llamita y oro | baja |
 | **Z11 Terraza del santuario** | Polígono (75,5, 18,5), (75,5, 9), (79,5, 5,5), (95,5, 5), (99,5, 9), (99,5, 16), (93,5, 18,5). Antesala: camino de 3,5 m (99, 13) → (101,2, 18) → (101,2, 27,5) → (104,5, 27,5) | Respiro, presagio | baja → media |
 | **Z12 Sala del foso** | Plataforma: polígono (104, 20), (119,5, 20), (119,5, 34), (104, 34). Galería de los magos (inalcanzable): polígono (104,5, 8,15), (119, 8,15), (119, 16,65), (104,5, 16,65). Foso sin fondo entre z = 16,65 y z = 20 (3,35 m), de x = 104 a x = 119,5 | Clímax | muy alta |
@@ -111,11 +111,11 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ⑧ Presagio: una flecha se clava a tu lado, en (46, 14,5)
 - El paso sale de la plaza hacia el este. Hay un **poste** de madera en (50,5, 16,6).
-- **Trigger** de un solo uso en la línea x = 46, de z = 12,5 a z = 16,5. Al cruzarlo, **A0** dispara una sola flecha, de (66, 11) a (50,5, 16,6), que se clava en el poste con un golpe seco. La flecha se queda clavada hasta que se reinicie la zona.
+- **Trigger** de un solo uso en la línea x = 46, de z = 12,5 a z = 16,5. Al cruzarlo sale una sola flecha desde la repisa, sin nadie a la vista, de (66, 11) a (50,5, 16,6), que se clava en el poste con un golpe seco. La flecha se queda clavada hasta que se reinicie la zona.
 - El jugador mira hacia arriba a la derecha y ve al arquero en su repisa, recortado contra el brasero. Para qué: presentar al enemigo nuevo antes de que pueda hacerle daño.
 
 ### ⑨ Primer arquero en alto, en (62, 25,5)
-- **A0**, arquero, en la repisa en (66, 11) a +5,5, mirando hacia (55, 18), junto a un brasero en (69,5, 9). Solo dispara si el jugador está en `t2_arquero`, una flecha cada 2,5 s.
+- **E1 y E2**, dos esqueletos con espada y sin escudo, en la repisa a +5,5 en (67,5, 9,5) y (65,5, 12,3), mirando hacia (55, 18), junto a un brasero en (69,5, 9). Esperan arriba de la rampa y pelean si subes; E2 suelta una llamita de esperanza al caer. Tres vasijas de oro (8 monedas) en la repisa compensan la cuesta.
 - **S1**, esqueleto sin escudo, de pie en el patio en (62, 25,5). Pilares en (57,2, 20,6) y (68,6, 29,4): se puede usar uno de cobertura contra las flechas.
 - **La rampa**, en zigzag de (69, 22) a (61,5, 12), sube a la repisa. La deja a la vista el brasero de arriba. Para qué: el arquero en alto se puede alcanzar. Matarlo es opcional; dejarle vivo cuesta flechas.
 
@@ -127,21 +127,23 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - **CP4** en (82, 51,7), en el pasaje, antes del umbral.
 - **Trigger** de un solo uso (guardado en `EstadoJuego`) en la línea z = 47,5, de x = 85 a x = 93. Al cruzarlo:
   - A1, A2 y A3, en la galería (§⑫), tensan los arcos a la vez: crujido, ojos encendidos.
-  - Sueltan la primera salva y el tiempo pasa a **cámara lenta** (0,35×, 1,2 s) mientras las flechas vuelan. Esta salva apunta a donde está el jugador, sin adelantarse: rodar de lado la esquiva siempre.
+  - Sueltan la primera salva, **en tiempo normal** (se probó una cámara lenta y confundía; decidido tras jugar `t2-arqueros`). Esta salva apunta a donde está el jugador, sin adelantarse: rodar de lado la esquiva siempre.
   - Aviso «Pulsa {rodar} para rodar y esquivar.» Se queda hasta la primera voltereta o 8 s, como «{atacar} Atacar» en el tramo 1.
 - Para qué: enseñar en el momento justo, sin parar el juego, y con una primera salva que se puede esquivar con holgura.
 
 ### ⑫ Subir bajo las salvas, en (89, 34)
 - La escalinata: 8 m de ancho, 32 m de largo, de +2,5 a +8,5, con braseros en lo alto, en (85,5, 17,5) y (92,5, 17,5), que tiran del jugador.
-- **A1, A2 y A3**, arqueros, en la galería en (79, 37), (79, 30,5) y (79, 24), mirando al este. Disparan en salvas con el director de disparos (§5.3) mientras el jugador está en `t2_escalinata`.
-- **G1**, esqueleto con escudo, espera arriba en (89, 21,5). **Trigger** en la línea z = 34, de x = 85 a x = 93: al cruzarlo, G1 baja a su encuentro, (89, 21,5) → (89, 29), y pelea en mitad de la escalinata.
-- La cámara abre un 20 %, para que se vean a la vez los arqueros y el jugador.
+- **A1, A2 y A3**, arqueros, en la galería en (80,6, 37), (80,6, 30,5) y (80,6, 24), pegados al canto y mirando al este. Disparan en salvas con el director de disparos (§5.3) mientras el jugador está en `t2_escalinata`.
+- **G1**, esqueleto con escudo, espera arriba en (86,64, 21,5). **Trigger** en la línea z = 34, de x = 83,64 a x = 89,64: al cruzarlo, G1 baja a su encuentro pegado al suelo, (86,64, 21,5) → (86,64, 29), y pelea en mitad de la escalinata. Si el jugador pasa a la galería (al otro lado del muro), G1 deja de perseguirle y vuelve a su puesto.
+- La cámara queda **obligada a lejos** (zoom máximo, sin poder acercar) mientras viva algún arquero, en la escalinata y en la galería, para que se vean a la vez los arqueros y el jugador.
+- Los arqueros solo disparan **a tiro**: A1–A3 a menos de 26 m; ninguno tira a un jugador lejano.
 - Para qué: las flechas llegan por el flanco oeste mientras G1 ataca de frente. Cubrirse de lado es lento, así que la respuesta fiable es **rodar**: el espacio premia lo que se acaba de enseñar.
 - Las flechas atraviesan a los esqueletos: solo chocan con el caballero y con el escenario.
 
 ### ⑬ Galería de los arqueros (opcional), en (78,8, 33)
 - Desde la terraza se entra a la galería por su extremo norte. Allí espera **G2**, esqueleto sin escudo, en (78,5, 27,2), mirando al norte.
-- Con el jugador en la galería, los arqueros dejan las salvas y disparan cada uno por su cuenta (cada 2 s), girándose hacia él. Si otro esqueleto le tapa la línea, esperan.
+- Al entrar el jugador por el norte, A1–A3 se **reagrupan** (marcha guionizada, sin tirar) en una línea a lo ancho del pasillo, en z = 36 (x 80,2 · 78,75 · 77,3), de cara al norte. Desde ahí tiran por turnos, uno cada 2 s en total, girándose hacia él; si otro esqueleto le tapa la línea, ese turno pasa a otro o espera. Si el jugador se acerca a menos de 9 m de la línea, pasan a **salvas** (cada 3 s) y vuelven a turnos al alejarse.
+- Cuando el jugador llega a 9 m de la línea se alza **G3**, esqueleto con escudo, 6 m detrás de él (al norte, entre huesos): o le planta cara y se expone a las flechas, o va a por los arqueros mientras G3 se le acerca. Muere con el resto; al morir el jugador, G3 vuelve bajo tierra y la línea se repite.
 - Al fondo, el **balcón D3**: una **llamita** en (78,8, 43,4) y dos vasijas con oro en (77, 41,3) y (80,6, 41,4). Es la promesa de ⑩ cumplida.
 
 ### ⑭ Terraza del santuario, en (87,5, 8,5)
@@ -225,6 +227,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
   - **Modo turnos** (magos, A1–A3 con el jugador en la galería): uno cada vez, por rotación entre los vivos. Para los magos, 2,4 s entre bolas con tres vivos, 2,0 s con dos y 1,8 s con uno, y una pausa de 1,0 s tras cada devolución.
   - Señales `tiro_soltado(tirador)` y `grupo_derrotado`.
 - Los tiradores del director no disparan por su cuenta, pero conservan el aviso de siempre (tensar, conjurar).
+- Implementado en `t2-arqueros` (arqueros); los magos lo usarán en `t2-sala-foso`. Adelanto de las salvas: 0,7 (la primera, 0).
 
 ### 5.4 Táctica de flanqueo (F2 y F3)
 - `Esqueleto` gana una táctica exportable `FLANQUEAR`, con una referencia a su compañero frontal (F1). Antes del acecho, busca un punto a 2,2 m del jugador y a ±90° del eje jugador–F1, uno a cada lado. Llegado, acecha como siempre.
@@ -232,7 +235,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 - El punto de flanco se recalcula cada fotograma y no cubre el paso: si el caballero retrocede, los flanqueadores (más lentos) se quedan atrás y acaban delante. Si no llegan en 5 s, o F1 ha muerto, acechan como cualquier esqueleto. Sin gracia al llegar. La cadencia de grupo se aplica a F1–F4 (`grupo_ataque`). F4 no flanquea.
 
 ### 5.5 Arqueros y magos del tutorial
-- `Arquero`: zona por grupo, cadencia exportada (2,5 s para A0), disparo de guion `disparar_a(punto)` para el presagio, y flechas que solo chocan con el caballero y el escenario.
+- `Arquero`: zona por grupo, cadencia exportada, disparo de guion `disparar_a(punto)` (el presagio ya no lo usa: lo suelta `TramoRuinasArqueros` sin arquero), y flechas que solo chocan con el caballero y el escenario.
 - `EsqueletoMago`: daño de la bola exportado (1 en el tutorial), `reinicio_memorial = false` y modo guion para la cinemática.
 - `Devolucion.ALCANCE_BUSQUEDA`: de 12 a 15 m. Comprueba que la arena de la demo sigue bien; si no, hazlo exportable por mago.
 - El aliado: `Aliado` admite el color de capa y penacho, para K.
@@ -251,7 +254,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### 5.8 Muerte en este tramo
 - Las reglas del tramo 1 (D19 de `poblados.md`): se reaparece en el último checkpoint o memorial según el orden de §5.2; los enemigos **vivos** de la zona donde se murió vuelven a su puesto con la vida llena; **los muertos siguen muertos**, magos incluidos; la esperanza y el oro se conservan.
-- No se repiten: el presagio de ⑧, la cámara lenta de ⑪ y la cinemática de ⑯–⑰ (indicadores en `EstadoJuego`).
+- No se repiten: el presagio de ⑧, la primera salva de ⑪ y la cinemática de ⑯–⑰ (indicadores en `EstadoJuego`).
 - F4 cuenta sus 5 s solo con el caballero en la plaza: si muere antes de que salga, el contador se para y sigue al volver.
 - Los que se alzaban o esperaban un trigger (P2, F1–F3, G1) vuelven **de pie** a su puesto y se activan cuando el jugador entra en su zona, como B en el tramo 1.
 - Si se muere en la sala del foso: reaparición en CP5; al cruzar otra vez x = 105,5, el director de los magos empieza sin cinemática.
@@ -279,10 +282,8 @@ En el Resource de ajustes del tutorial o en variables exportadas.
 
 | Parámetro | Valor inicial |
 |---|---|
-| A0: cadencia | 2,5 s |
 | Salva: tensado / desfase entre flechas / entre salvas | 0,6 s / 0,15 s / 3,0 s |
-| Primera salva (⑪): cámara lenta | 0,35× durante 1,2 s |
-| Arqueros con el jugador en la galería | uno cada 2 s, por turnos |
+| Arqueros con el jugador en la galería | línea; turnos de 2 s en total y, a menos de 9 m de la línea, salvas cada 3 s |
 | Magos: entre bolas con 3 / 2 / 1 vivos | 2,4 / 2,0 / 1,8 s |
 | Magos: pausa tras una devolución | 1,0 s |
 | Bola de los magos del tutorial: daño | 1 (2 en la demo) |
@@ -294,7 +295,7 @@ En el Resource de ajustes del tutorial o en variables exportadas.
 | Cadencia de grupo de la emboscada | 0,9 s |
 | F4: tiempo en la plaza hasta alzarse | 5 s |
 | Esqueletos de ③ y ⑥: vista / correa | 14 m en el patio y 10 m en la plaza / 14 m desde el centro de la zona |
-| Zoom: emboscada / escalinata | ×1,15 / ×1,2 |
+| Zoom: emboscada / escalinata y galería | ×1,15 / lejos obligado (11 m, 40°) |
 | Caída al foso: daño | 1 rombo (0 fuera de este tramo) |
 | Caída al foso: espera del director de magos tras el rescate | 1,5 s |
 | Monedas por vasija con oro | 2 |
@@ -309,7 +310,7 @@ En el Resource de ajustes del tutorial o en variables exportadas.
 | **F1 Un solo escenario y greybox** | §5.1, §5.2 y la geometría completa: suelos a su altura, rampas con peldaños, muros, el foso sin fondo, límites, un `Marker3D` por beat (`T2_B01`…`T2_B20`), CP3–CP5 y las zonas | Voy del campamento a ⑳ sin pantallas de carga ni costuras, en 3–4 minutos sin enemigos, sin atascarme ni escaparme; nada alto me tapa |
 | **F2 Estatuas, vasijas y desvíos** | ②, ④, ⑦, las estatuas interactuables, las vasijas con oro y las llamitas sueltas | Leo «Elanda, diosa de la esperanza» en E1–E4, rompo las vasijas y cojo las llamitas de los desvíos |
 | **F3 Combates sencillos y emboscada** | ③ y ⑥, la táctica de flanqueo, la llamita de F1, las reglas de muerte en las zonas nuevas | En la plaza me rodean y gano retrocediendo; al morir reaparezco en CP3 |
-| **F4 Arqueros** | ⑧–⑬, el director de disparos en modo salva y por turnos, la cámara lenta y el aviso de rodar | La flecha se clava en el poste; subo la escalinata rodando; limpio la galería y cojo la llamita del balcón |
+| **F4 Arqueros** | ⑧–⑬, el director de disparos en modo salva y por turnos, el aviso de rodar, la línea de arqueros y G3 | La flecha se clava en el poste; subo la escalinata rodando; limpio la galería y cojo la llamita del balcón |
 | **F5 La sala del foso** | ⑭–⑳, K, la cinemática, el director con los magos, los avisos, la puerta, el memorial de K y el «Continuará…» provisional | La cinemática se entiende sin texto; devuelvo las tres bolas; la llamita cruza el foso, se abre la puerta y puedo formar el memorial |
 | **F6 Atmósfera y decorado** | §6, el kit drazgo y las variantes de la estatua cuando existan | Se lee de noche, la luz y el sonido guían a cada objetivo y el tutorial entero va a ≥ 60 fps |
 

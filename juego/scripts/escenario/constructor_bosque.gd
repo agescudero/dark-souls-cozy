@@ -34,6 +34,8 @@ func construir() -> void:
 	var fijos := _tramo.arboles_fijos()
 	for p in fijos:
 		_plantar(p, arboles, celdas)
+	for p in _tramo.arboles_forzados():
+		_plantar(p, arboles, celdas)
 	# Primera fila: candidatos al azar en la franja de 0,6 a 1,4 m fuera del borde.
 	var candidatos: Array[Vector2] = []
 	for j in terreno.nz():
@@ -78,6 +80,7 @@ func _se_queda(p: Vector2, fijo: bool) -> bool:
 
 # Reparto en variantes y troncos con colisión cerca del camino.
 func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
+	var forzados := _tramo.arboles_forzados()
 	var variantes := _mallas_arbol()
 	var por_variante: Array = [[], [], [], []]
 	var troncos := StaticBody3D.new()
@@ -94,7 +97,8 @@ func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
 		var giro := _rng.randf() * TAU
 		var variante := _rng.randi() % 3
 		var fijo := p in fijos
-		if not _se_queda(p, fijo):
+		var forzado := p in forzados
+		if not forzado and not _se_queda(p, fijo):
 			continue
 		# Donde no hay vecino, la altura exacta del tramo (también más allá de su rejilla).
 		var h := _tramo.altura(p)

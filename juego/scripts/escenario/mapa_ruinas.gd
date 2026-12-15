@@ -36,11 +36,15 @@ const ANCHO_RAMPA := 2.4
 ## Con la esquina suroeste recortada: ahí desemboca la rampa.
 const REPISA: PackedVector2Array = [Vector2(61, 7.5), Vector2(71, 7.5), Vector2(72.5, 13.5), Vector2(64, 14),
 		Vector2(61, 12)]
+## La escalinata grande mide 6 m (el 75 % de los 8 m del primer diseño) y el muro que la separa de la galería, 2,64 m
+## (el 66 % de 4 m): el eje queda en x = 86,64.
+const ESCALINATA_X := Vector2(83.64, 89.64)
+const ESCALINATA_EJE := 86.64
 const PASAJE: PackedVector2Array = [Vector2(66.5, 31.5), Vector2(68.5, 40.5), Vector2(73.5, 48.5), Vector2(80.5, 51.5),
-		Vector2(89, 52.5)]
+		Vector2(83.6, 52.6), Vector2(86.64, 52.6)]
 ## La escalinata grande, la galería y la salida se alargan un poco sobre sus vecinas: dos formas que solo compartieran
 ## el canto dejarían una pared invisible en la junta.
-const ESCALINATA: PackedVector2Array = [Vector2(85, 50.5), Vector2(93, 50.5), Vector2(93, 18), Vector2(85, 18)]
+const ESCALINATA: PackedVector2Array = [Vector2(83.64, 51), Vector2(89.64, 51), Vector2(89.64, 18), Vector2(83.64, 18)]
 const GALERIA: PackedVector2Array = [Vector2(76.5, 18), Vector2(81, 18), Vector2(81, 40.5), Vector2(76.5, 40.5)]
 const BALCON_D3 := Vector2(78.75, 42.5)
 const TERRAZA: PackedVector2Array = [Vector2(75.5, 18.5), Vector2(75.5, 9), Vector2(79.5, 5.5), Vector2(95.5, 5),
@@ -109,7 +113,7 @@ const ANCHO_MURO_FOSO := 0.9
 const BASE_MURO_FOSO := 7.0
 ## Muro de contención entre la galería y la escalinata: su cara alta baja con los peldaños, «PRETIL» por encima de
 ## ellos (sin pasar de la galería), para que las flechas de los arqueros lleguen a toda la escalinata.
-const MURO_RETEN_X := Vector2(81, 85)
+const MURO_RETEN_X := Vector2(81, 83.64)
 const MURO_RETEN_Z := Vector2(19.5, 49.5)
 const PRETIL := 0.6
 
@@ -132,11 +136,12 @@ const TONO_ESTATUAS := 0.85  ## piedra más oscura que la de la estatua de la de
 const HUELLA_ESTATUA := Vector3(1.1, 3.0, 1.1)  ## la caja de estatua_diosa.tscn
 ## Solo se desvanecen si de verdad tapan al caballero (con los 2,4 m de serie, se borraban al observarlas).
 const HUECO_ESTATUAS := 1.2
-## Vasijas del atrio, la hornacina y el balcón D3: [sitio, monedas que suelta].
+## Vasijas del atrio, la hornacina, el balcón D3 y la repisa: [sitio, monedas que suelta].
 const VASIJAS := [
 	[Vector2(7.6, 50.8), 2], [Vector2(8.2, 45.2), 0], [Vector2(17.2, 44.6), 2],
 	[Vector2(49, 59.5), 2], [Vector2(53.5, 58.8), 2], [Vector2(54.1, 56), 0],
 	[Vector2(77, 41.3), 2], [Vector2(80.6, 41.4), 2],
+	[Vector2(70.2, 8.6), 3], [Vector2(62.3, 8.4), 3], [Vector2(70.6, 11.4), 2],  # la repisa: recompensa de la cuesta
 ]
 ## Llamitas sueltas del balcón de las raíces y del balcón D3.
 const LLAMITAS: PackedVector2Array = [Vector2(7.8, 22.8), Vector2(78.8, 43.4)]
@@ -144,6 +149,13 @@ const VALOR_LLAMITA := 1
 const LUZ_LLAMITA := Vector2(6.0, 2.2)  ## alcance (m) y energía: como la del desvío del tramo 1
 ## Arbustos que tapan a medias la cornisa (sin colisión).
 const ARBUSTOS: PackedVector2Array = [Vector2(25.3, 18.2), Vector2(23.8, 21)]
+## El seto que tapa, desde el patio, el muro sur de la rampa y la repisa (y a los esqueletos de arriba): abetos que planta
+## el bosque en la franja entre la rampa y el patio, de oeste a este y en una fila (la franja mide poco más de un metro: ningún tronco a menos de 0,25 m de lo pisable).
+const SETO_REPISA: PackedVector2Array = [Vector2(60.4, 17.55), Vector2(61.5, 17.55), Vector2(62.6, 17.55), Vector2(63.5, 17.55),
+		Vector2(72.0, 17.2), Vector2(73.2, 16.2), Vector2(71.6, 19.0), Vector2(73.6, 18.4),
+		# El hueco entre la terraza (+8,5) y la repisa (+5,5): una pared de abetos que tapa la repisa a quien llega por arriba.
+		Vector2(73.4, 7.6), Vector2(74.4, 8.6), Vector2(73.3, 9.6), Vector2(74.5, 10.6), Vector2(73.5, 11.6), Vector2(74.5, 12.6),
+		Vector2(73.7, 13.6), Vector2(74.6, 14.6), Vector2(74.4, 16.0), Vector2(74.6, 17.4)]
 ## Claro del bosque delante de lo que se viene a ver en los desvíos: desde cada cosa hacia la cámara (sureste), ni un
 ## árbol a menos de CLARO_RADIO en CLARO_LARGO metros (tapa_desvio).
 const CLARO_LARGO := 5.5
@@ -166,7 +178,7 @@ const BEATS := {
 	&"T2_B01": Vector2(12.2, 61), &"T2_B02": Vector2(12.5, 44.5), &"T2_B03": Vector2(34, 47),
 	&"T2_B04": Vector2(51, 57), &"T2_B05": Vector2(33.3, 36), &"T2_B06": Vector2(34, 23),
 	&"T2_B07": Vector2(8.5, 22.5), &"T2_B08": Vector2(46, 14.5), &"T2_B09": Vector2(62, 25.5),
-	&"T2_B10": Vector2(77.5, 50.5), &"T2_B11": Vector2(89, 47.5), &"T2_B12": Vector2(89, 34),
+	&"T2_B10": Vector2(77.5, 50.5), &"T2_B11": Vector2(86.64, 47.5), &"T2_B12": Vector2(86.64, 34),
 	&"T2_B13": Vector2(78.75, 33), &"T2_B14": Vector2(87.5, 8.5), &"T2_B15": Vector2(101.2, 23),
 	&"T2_B16": Vector2(105.5, 31.5), &"T2_B17": Vector2(111, 21.5), &"T2_B18": Vector2(112.5, 15.7),
 	&"T2_B19": Vector2(113, 24), &"T2_B20": Vector2(119.5, 27.5),
@@ -199,6 +211,37 @@ const PLAZA_TRIGGER_Z := 27.0
 const PLAZA_TRIGGER_X := Vector2(28, 40)
 ## Puestos de F4 (junto a los pilares sur, 1,4 m hacia dentro: los pilares caen fuera del claro y allí no hay zona).
 const PLAZA_F4: PackedVector2Array = [Vector2(28.8, 28.0), Vector2(39.2, 28.0)]
+
+# --- Arqueros (t2-arqueros) -------------------------------------------------------------------------
+
+## ⑧ Presagio: trigger de un solo uso en la banda de 1,5 m al este de la línea x = 46, de z = 12,5 a z = 16,5.
+const PRESAGIO_TRIGGER_X := 46.0
+const PRESAGIO_TRIGGER_Z := Vector2(12.5, 16.5)
+## ⑨ A0 en la repisa (mira hacia el patio) y S1 en el patio.
+## Desde aquí sale la flecha del presagio (sin nadie visible); los dos esqueletos de la repisa esperan arriba de la rampa.
+const PRESAGIO_ORIGEN := Vector2(66, 11)
+const REPISA_E1 := Vector2(67.5, 9.5)
+const REPISA_E2 := Vector2(65.5, 12.3)
+const REPISA_MIRA := Vector2(55, 18)
+const PATIO_S1 := Vector2(62, 25.5)
+const PATIO_S1_MIRA := Vector2(57, 17)
+## ⑪ Umbral de la escalinata: la banda de 1,5 m al norte de la línea z = 47,5, de x = 83,64 a x = 89,64.
+const SALVA_TRIGGER_Z := 47.5
+const SALVA_TRIGGER_X := ESCALINATA_X
+## ⑫ G1 espera arriba y baja por el centro al cruzar la línea z = 34 (misma banda y mismo ancho).
+const ESCALINATA_G1 := Vector2(86.64, 21.5)
+const ESCALINATA_RUTA_G1: PackedVector2Array = [Vector2(86.64, 21.5), Vector2(86.64, 29)]
+const ESCALINATA_TRIGGER_Z := 34.0
+const ESCALINATA_CENTRO := Vector2(86.64, 34)  ## ancla de la correa de G1
+## ⑬ G2, sin escudo, en la galería, mirando al norte.
+const GALERIA_G2 := Vector2(78.5, 27.2)
+const GALERIA_G2_MIRA := Vector2(78.5, 20)
+## ⑬ Al entrar en la galería, A1–A3 (en este orden) se reagrupan en una línea de cara al norte, de lado a lado del pasillo.
+const GALERIA_LINEA: PackedVector2Array = [Vector2(80.2, 36), Vector2(78.75, 36), Vector2(77.3, 36)]
+const GALERIA_LINEA_MIRA := Vector2(78.75, 20)
+## Un esqueleto con escudo se alza en la galería, a unos metros detrás del caballero, cuando se acerca a la línea.
+const GALERIA_G3_X := 78.75
+const GALERIA_G3_Z_MIN := 21.0
 
 
 # --- Consultas ---------------------------------------------------------------------------------------

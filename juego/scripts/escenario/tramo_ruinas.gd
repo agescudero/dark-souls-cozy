@@ -8,6 +8,7 @@ const SEMILLA := 12
 
 var fin: FinProvisional
 var combates: TramoRuinasCombates
+var arqueros: TramoRuinasArqueros
 var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
 
 var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
@@ -32,6 +33,9 @@ func _ready() -> void:
 	combates = TramoRuinasCombates.new()
 	combates.name = "Combates"
 	add_child(combates)
+	arqueros = TramoRuinasArqueros.new()
+	arqueros.name = "Arqueros"
+	add_child(arqueros)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaRuinas.FIN_A
@@ -98,6 +102,10 @@ func color_suelo(p: Vector2) -> Vector2:
 
 func admite_arbol(p: Vector2) -> bool:
 	return MapaRuinas.admite_arbol(p)
+
+
+func arboles_forzados() -> PackedVector2Array:
+	return MapaRuinas.SETO_REPISA
 
 
 func estorba_arbol(p: Vector2) -> bool:

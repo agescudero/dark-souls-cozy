@@ -215,7 +215,7 @@ func _peldanos() -> void:
 		n += 1
 	z = 50.2
 	while z > 18.5:
-		_franja(n, Vector2(89.0, z), Vector2(7.9, 0.12))
+		_franja(n, Vector2(MapaRuinas.ESCALINATA_EJE, z), Vector2(MapaRuinas.ESCALINATA_X.y - MapaRuinas.ESCALINATA_X.x - 0.1, 0.12))
 		z -= 0.7
 		n += 1
 	var x := 69.0

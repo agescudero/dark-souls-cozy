@@ -44,7 +44,7 @@ Convierte las marcas de botón de los textos (`{atacar}`, `{bloquear}`…) en ic
 
 ### `estado_juego.gd` — autoload `EstadoJuego` (Node)
 Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro, checkpoint de cada escena,
-indicadores de lo ya visto y memoriales formados. `reiniciar_partida()` lo pone todo a cero.
+indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero.
 - **Entrada:** `sumar_esperanza()`, `gastar_esperanza()`, `sumar_oro()`, `gastar_oro()`, `guardar_checkpoint()`,
   `checkpoint_en()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.
 - **Señales:** `esperanza_cambiada(total)`, `oro_cambiado(total, cambio)`.
