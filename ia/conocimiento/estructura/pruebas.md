@@ -3,13 +3,17 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo, ≈ 60 s) · `pruebas.bat unitarias` (1 s) · `pruebas.bat <guion> <guion>…` ·
+**Cómo se lanza:** `pruebas.bat` (todo, ≈ 4-5 min) · `pruebas.bat unitarias` (25 s) · `pruebas.bat cambios` (solo lo que
+toca lo que has cambiado; ver abajo) · `pruebas.bat <guion> <guion>…` ·
 `pruebas.bat secuencial`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
 
 ## Infraestructura
 - `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (4 a la vez); lee las líneas
   «✓ / ✗ / RESULTADO»; cuenta como fallo cualquier `ERROR` de Godot y cualquier fuga al cerrar.
+- `seleccion.gd` y `cobertura.txt`: la opción `cambios` del ejecutor. `cobertura.txt` es el mapa «prefijo de ruta → guiones»
+  (hay que añadir la fila de cada guion nuevo y de cada archivo de `juego/` nuevo que no entre en una existente);
+  `seleccion.gd` es la lógica pura (leer el mapa, elegir guiones, detectar huecos).
 - `prueba.gd`: base de las unitarias (como una clase de JUnit): cada método `prueba_*` es un caso.
 - `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
@@ -21,6 +25,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | Prueba | Qué cubre |
 |---|---|
 | `prueba_acabado_personajes` | Tabla `Maderas` y lo que hace `importar_personaje.gd` |
+| `prueba_cobertura` | Selección de guiones por cambios (`seleccion.gd`) y que `cobertura.txt` no deje guiones sueltos ni nombre inexistentes |
 | `prueba_conocimiento` | Que cada archivo del juego y del arte aparece en su ficha de `ia/conocimiento/estructura/` |
 | `prueba_controles` | Mapa de botones (`Controles`) |
 | `prueba_curacion` | `Curacion` |

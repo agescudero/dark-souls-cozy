@@ -2,6 +2,8 @@ extends SceneTree
 ## Batería de pruebas del juego. Se lanza desde la raíz del repositorio con  pruebas.bat  o:
 ##   herramientas/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path juego -s res://pruebas/ejecutar.gd
 ## Opciones (detrás de --):  unitarias  (solo las rápidas)  ·  <guion> ...  (solo esos guiones)  ·  secuencial
+##   cambios  (solo los guiones de lo que has tocado respecto a main, según cobertura.txt; si lo tocado es transversal
+##   o no está en el mapa, todos)  ·  desde=<rama o commit>  (con «cambios»: comparar con eso en vez de con main)
 ##
 ## Dos niveles, como en Java:
 ##   1. Unitarias (pruebas/unitarias/prueba_*.gd): lógica pura y salud del proyecto. Segundos.
@@ -12,6 +14,7 @@ extends SceneTree
 ## Los guiones se descubren solos: basta con crear el archivo en pruebas/guiones/.
 ## Al final escribe el informe completo en pruebas/resultado.txt y sale con código 1 si algo falló.
 
+const Seleccion := preload("res://pruebas/seleccion.gd")
 const CARPETA_GUIONES := "res://pruebas/guiones"
 ## Los más largos primero, para repartir mejor el trabajo entre los procesos en paralelo; el resto, detrás.
 const PRIMEROS: Array[String] = ["equipo", "recorrido", "estrategia", "arquero"]
@@ -39,7 +42,19 @@ func _process(_delta: float) -> bool:
 		for a in args:
 			if a in todos:
 				elegidos.append(a)
-		fallos += _guiones(elegidos if not elegidos.is_empty() else todos, "secuencial" in args)
+		if "cambios" in args:
+			for g in _guiones_de_los_cambios(args, todos):
+				if not g in elegidos:
+					elegidos.append(g)
+			if elegidos.is_empty():
+				_linea("")
+				_linea("── Pruebas de juego: ninguna (lo cambiado no las necesita) ──")
+		elif elegidos.is_empty():
+			elegidos = todos
+		if not elegidos.is_empty():
+			# Se conserva el orden de la lista completa (los más largos primero).
+			var ordenados: Array[String] = todos.filter(func(g: String) -> bool: return g in elegidos)
+			fallos += _guiones(ordenados, "secuencial" in args)
 	_linea("")
 	_linea("══ %s: %d fallos (%.0f s) ══" % ["TODO BIEN" if fallos == 0 else "HAY FALLOS", fallos,
 			(Time.get_ticks_msec() - t0) / 1000.0])
@@ -82,6 +97,46 @@ func _unitarias() -> int:
 				for fa: String in p.fallos:
 					_linea("      ✗ " + fa)
 	return fallos
+
+
+# --- 1b. Qué guiones tocan según los cambios ---------------------------------------------------
+
+## Archivos cambiados respecto a main (o a «desde=»): lo confirmado, lo sin confirmar y lo sin seguir.
+func _archivos_cambiados(args: PackedStringArray) -> PackedStringArray:
+	var proyecto := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	var base := "main"
+	for a in args:
+		if a.begins_with("desde="):
+			base = a.trim_prefix("desde=")
+	var punto := _git(proyecto, ["merge-base", base, "HEAD"]).strip_edges()
+	var desde := punto if punto != "" else "HEAD"
+	var salida := _git(proyecto, ["diff", "--name-only", desde]) + "\n" \
+			+ _git(proyecto, ["ls-files", "--others", "--exclude-standard", "--full-name"])
+	var cambios := PackedStringArray()
+	for l in salida.split("\n"):
+		if l.strip_edges() != "":
+			cambios.append(l.strip_edges())
+	return cambios
+
+
+func _git(carpeta: String, argumentos: Array[String]) -> String:
+	var salida := []
+	var cmd: Array[String] = ["-C", carpeta, "-c", "core.quotepath=false"]
+	cmd.append_array(argumentos)
+	var codigo := OS.execute("git", PackedStringArray(cmd), salida, false)
+	return "".join(salida) if codigo == 0 else ""
+
+
+func _guiones_de_los_cambios(args: PackedStringArray, todos: Array[String]) -> Array[String]:
+	var cambios := _archivos_cambiados(args)
+	var filas := Seleccion.leer(FileAccess.get_file_as_string("res://pruebas/cobertura.txt"))
+	var r: Dictionary = Seleccion.elegir(cambios, filas, todos)
+	_linea("")
+	_linea("── Cambios: %d archivos → %s (%s) ──" % [cambios.size(),
+			"batería completa" if r["completa"] else "%d guiones" % r["guiones"].size(), r["motivo"]])
+	var res: Array[String] = []
+	res.assign(r["guiones"])
+	return res
 
 
 # --- 2. Guiones del piloto ------------------------------------------------------------------
