@@ -120,9 +120,35 @@ const TAM_PILAR := Vector3(0.7, 2.4, 0.7)
 const COLUMNAS: PackedVector2Array = [Vector2(107.5, 26), Vector2(115.5, 26.5)]  ## rotas: cobertura
 const RADIO_COLUMNA := 0.8
 const ARBOLES_SUELTOS: PackedVector2Array = [Vector2(18.2, 51.8), Vector2(32.5, 44.5)]
-## Peanas provisionales de las estatuas E1–E5: [centro, alto] (las rotas, a media altura).
-const PEANAS := [[Vector2(12.5, 44.5), 1.6], [Vector2(34, 22.5), 0.8], [Vector2(53.5, 58.8), 0.8],
-		[Vector2(87.5, 8.5), 1.6], [Vector2(111.75, 9.45), 1.6]]
+## Estatuas de Elanda E1–E5 (tarea t2-desvios-estatuas): [sitio, se puede observar, hacia dónde mira]. Cada una recibe
+## al caballero: mira al punto por el que llega (el arco, la escalinata, la hornacina, lo alto y, E5, al otro lado del
+## foso).
+const ESTATUAS := [
+	[Vector2(12.5, 44.5), true, Vector2(12.5, 54)], [Vector2(34, 22.5), true, Vector2(33.5, 31)],
+	[Vector2(52.6, 54.4), true, Vector2(51, 57)], [Vector2(87.5, 8.5), true, Vector2(89, 18.5)],
+	[Vector2(111.8, 9.45), false, Vector2(107, 27.5)],
+]
+const TONO_ESTATUAS := 0.85  ## piedra más oscura que la de la estatua de la demo
+const HUELLA_ESTATUA := Vector3(1.1, 3.0, 1.1)  ## la caja de estatua_diosa.tscn
+## Solo se desvanecen si de verdad tapan al caballero (con los 2,4 m de serie, se borraban al observarlas).
+const HUECO_ESTATUAS := 1.2
+## Vasijas del atrio, la hornacina y el balcón D3: [sitio, monedas que suelta].
+const VASIJAS := [
+	[Vector2(7.6, 50.8), 2], [Vector2(8.2, 45.2), 0], [Vector2(17.2, 44.6), 2],
+	[Vector2(49, 59.5), 2], [Vector2(53.5, 58.8), 2], [Vector2(54.1, 56), 0],
+	[Vector2(77, 41.3), 2], [Vector2(80.6, 41.4), 2],
+]
+## Llamitas sueltas del balcón de las raíces y del balcón D3.
+const LLAMITAS: PackedVector2Array = [Vector2(7.8, 22.8), Vector2(78.8, 43.4)]
+const VALOR_LLAMITA := 1
+const LUZ_LLAMITA := Vector2(6.0, 2.2)  ## alcance (m) y energía: como la del desvío del tramo 1
+## Arbustos que tapan a medias la cornisa (sin colisión).
+const ARBUSTOS: PackedVector2Array = [Vector2(25.3, 18.2), Vector2(23.8, 21)]
+## Claro del bosque delante de lo que se viene a ver en los desvíos: desde cada cosa hacia la cámara (sureste), ni un
+## árbol a menos de CLARO_RADIO en CLARO_LARGO metros (tapa_desvio).
+const CLARO_LARGO := 5.5
+const CLARO_RADIO := 1.8
+const CLARO_RADIO_ESTATUA := 2.8  ## son anchas (el ala) y altas
 const POSTE := Vector2(50.5, 16.6)
 const RELIEVE := [Vector2(74.5, 46.2), Vector2(80.5, 48.8)]
 const PUERTA := [Vector2(119.5, 25.5), Vector2(119.5, 29.5)]
@@ -407,3 +433,18 @@ static func admite_arbol(p: Vector2) -> bool:
 	if absf(p.y - Z_PUERTA_ATRIO) < 1.5 and p.x > MUROS_ATRIO[0][0] - 0.6 and p.x < float(MUROS_ATRIO[1][1]) + 0.6:
 		return false
 	return Geometria.distancia_segmento(p, RELIEVE[0], RELIEVE[1]) > 1.0
+
+
+## ¿Un árbol en p se pondría entre la cámara y algo de los desvíos?
+static func tapa_desvio(p: Vector2) -> bool:
+	var sitios := Array(LLAMITAS) + Array(ARBUSTOS)
+	var hacia_camara := Vector2.ONE.normalized() * CLARO_LARGO
+	for e: Array in ESTATUAS:
+		if Geometria.distancia_segmento(p, e[0], e[0] + hacia_camara) < CLARO_RADIO_ESTATUA:
+			return true
+	for v: Array in VASIJAS:
+		sitios.append(v[0])
+	for q: Vector2 in sitios:
+		if Geometria.distancia_segmento(p, q, q + hacia_camara) < CLARO_RADIO:
+			return true
+	return false

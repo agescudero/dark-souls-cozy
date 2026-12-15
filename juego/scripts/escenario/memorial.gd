@@ -89,11 +89,15 @@ func _physics_process(_delta: float) -> void:
 
 ## Enemigos vivos (ni muertos ni dormidos) de la zona del memorial.
 func vivos_en_zona() -> int:
-	var mi_zona := _zona()
+	return vivos(get_tree(), _zona())
+
+
+## Enemigos vivos (ni muertos ni dormidos) de una zona. También lo usan las estatuas de Elanda (DesviosRuinas).
+static func vivos(arbol: SceneTree, zona: StringName) -> int:
 	var n := 0
-	for e: Node in get_tree().get_nodes_in_group(&"enemigos"):
+	for e: Node in arbol.get_nodes_in_group(&"enemigos"):
 		var en := e as Enemigo
-		if en and en.zona == mi_zona and en.estado != Enemigo.Estado.MUERTO and en.estado != Enemigo.Estado.DORMIDO:
+		if en and en.zona == zona and en.estado != Enemigo.Estado.MUERTO and en.estado != Enemigo.Estado.DORMIDO:
 			n += 1
 	return n
 

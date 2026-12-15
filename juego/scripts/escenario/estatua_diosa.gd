@@ -21,6 +21,8 @@ const VACIOS: Array[StringName] = [&"llama_alta", &"llama_baja"]
 @export var alto_llama := 0.16  ## m del centro de la llama sobre el vacío: nace en el cuenco, no hundida en él
 @export var energia_luz := 1.1
 @export var alcance_luz := 4.0  ## m
+@export var tono := 1.0  ## multiplica el color de la piedra (< 1, más oscura); se lee al entrar en el árbol
+@export var radio_hueco := 2.4  ## m en pantalla alrededor del caballero en los que se desvanece si lo tapa (no_tapar)
 
 var _llamas: Array[Node3D] = []
 var _t := 0.0
@@ -28,9 +30,10 @@ var _t := 0.0
 
 func _ready() -> void:
 	for n: Node in find_children("*", "MeshInstance3D", true, false):
-		var tono := &"sombra" if n.name == &"sombra" else &"piedra"
-		(n as MeshInstance3D).material_override = Recursos.obtener(StringName("estatua_" + tono),
-				_material.bind(SOMBRA if tono == &"sombra" else 1.0))
+		var parte := &"sombra" if n.name == &"sombra" else &"piedra"
+		var clave := "estatua_%s_%.2f_%.1f" % [parte, tono, radio_hueco]
+		(n as MeshInstance3D).material_override = Recursos.obtener(StringName(clave),
+				_material.bind((SOMBRA if parte == &"sombra" else 1.0) * tono, radio_hueco))
 	_actualizar()
 
 
@@ -59,10 +62,11 @@ func _actualizar() -> void:
 	set_process(encendida)
 
 
-static func _material(tono: float) -> ShaderMaterial:
+static func _material(tono_piedra: float, hueco: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PIEDRA
 	m.set_shader_parameter(&"ruido", RUIDO)
-	m.set_shader_parameter(&"color_oscuro", Color(COLOR_OSCURO * tono, 1.0))
-	m.set_shader_parameter(&"color_claro", Color(COLOR_CLARO * tono, 1.0))
+	m.set_shader_parameter(&"color_oscuro", Color(COLOR_OSCURO * tono_piedra, 1.0))
+	m.set_shader_parameter(&"color_claro", Color(COLOR_CLARO * tono_piedra, 1.0))
+	m.set_shader_parameter(&"radio_hueco", hueco)
 	return m

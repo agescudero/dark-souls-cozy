@@ -6,7 +6,7 @@
 ## Qué hace (para el jugador)
 - Se pasa de una zona a la siguiente andando, sin fundidos ni cargas, y no se nota dónde acaba una.
 - En el tutorial: con el memorial del aliado formado, el derrumbe tras el arco roto deja un paso entre dos rocas hacia
-  el **santuario de Elanda** (de momento en greybox y sin enemigos): atrio, patio de las raíces, hornacina, plaza, paso
+  el **santuario de Elanda** (de momento en greybox y sin enemigos; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
   y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras la
   puerta, «Continuará…» y la demo (provisional).
 - Caer al foso devuelve a la plataforma, lejos del borde (todavía sin perder vida: llegará con la sala del foso).
@@ -26,6 +26,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Rampa del arquero | zigzag de 2,4 m: (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12) | `MapaRuinas.RAMPA` |
 | Foso | x 104–119,5, z 16,65–20 (3,35 m de hueco); punto seguro a ≥ 1 m del borde | `MapaRuinas.FOSO`, `MARGEN_SEGURO` |
 | Muro de contención | x 81–85, sigue la escalinata + 0,6 (tope 8,5) | `MapaRuinas.alto_muro_reten()` |
+| Claro del bosque ante estatuas, vasijas, llamitas y arbustos | 5,5 m hacia la cámara; radio 1,8 m (estatuas, 2,8) | `MapaRuinas.CLARO_LARGO`, `CLARO_RADIO`, `CLARO_RADIO_ESTATUA`, `tapa_desvio()` |
 | Aumento de arranque que obliga a preguntar | más de 1 s en una tarea | `docs/arquitectura.md` §7 |
 
 ## Cómo está hecho
@@ -40,7 +41,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 
 ## Pruebas
 - Unitarias `prueba_tramos` (costura) y `prueba_mapa_ruinas` (alturas, pendientes, nada tapa); guiones
-  `tutorial_costura` (la costura), `t2_recorrido` (del derrumbe a ⑳, con fotos) y `t2_limites` (bordes, foso, flechas).
+  `tutorial_costura` (la costura), `t2_recorrido` (del derrumbe a ⑳, con fotos), `t2_exploracion` (desvíos) y `t2_limites` (bordes, foso, flechas).
 
 ## Relacionadas
 - [tutorial](tutorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md) (orden de checkpoints), [memorial](memorial.md).
@@ -48,6 +49,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 ## Historia
 - Tarea `t2-mundo-continuo`: primer reparto por tramos. (El SPEC está en `juego/tasks/t2-mundo-continuo/`.)
 - Tarea `t2-greybox`: el santuario entero en greybox.
+- Tarea `t2-desvios-estatuas`: estatuas, vasijas, llamitas y arbustos; claro del bosque delante de ellos.
 
 ## Más detalle
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.

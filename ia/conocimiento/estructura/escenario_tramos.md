@@ -52,7 +52,7 @@ CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `Cam
 Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos y caminos), `PENDIENTES`, `RAMPA`,
 `FOSO`, muros, pilares, columnas, árboles, `BEATS`, `CHECKPOINTS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B`.
 - **Entrada:** `transitable()`, `altura()`, `forma_en()`, `zona_en()`, `suelo_en()`, `en_foso()`, `altura_escalinata()`,
-  `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`.
+  `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.
 
 ### `campo_ruinas.gd` — `CampoRuinas` (RefCounted)
@@ -66,7 +66,13 @@ Zona en la que la cámara se pone de lejos y no deja acercarse (hoy, la sala del
 
 ### `decorado_ruinas.gd` — `DecoradoRuinas` (Node3D)
 Las primitivas de greybox con colisión: muros del atrio y del foso, arco, muro de contención, paredes del foso, pilares,
-columnas, árboles sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
+columnas, árboles y arbustos sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
+
+### `desvios_ruinas.gd` — `DesviosRuinas` (Node3D)
+Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (`EstatuaDiosa` apagada y oscurecida, con su
+«Observar» en E1–E4), las ocho vasijas y las dos llamitas, según `MapaRuinas.ESTATUAS`, `VASIJAS` y `LLAMITAS`. El
+«Observar» de una estatua en zona de enemigos se apaga mientras quede alguno en pie (`Memorial.vivos()`).
+- **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_exploracion`.
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`).
@@ -74,6 +80,6 @@ En el santuario está en la puerta de salida (⑳).
 
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).

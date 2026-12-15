@@ -66,16 +66,16 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ② Elanda cubierta de musgo, en (12,5, 44,5)
 - **Puerta drazga:** un arco ciclópeo de (9,2, 54,5) a (15,8, 54,5), con muros a los lados de (5,5, 54,5) a (9,2, 54,5) y de (15,8, 54,5) a (19,5, 54,5). Raíces gruesas lo abrazan.
-- Al cruzarlo, el atrio, y al fondo, enmarcada por el arco, la **estatua E1** (variante con musgo) en (12,5, 44,5), mirando al sur, bajo un haz de luna. Es la primera imagen del tramo.
+- Al cruzarlo, el atrio, y al fondo, enmarcada por el arco, la **estatua E1** (variante con musgo) en (12,5, 44,5), mirando al arco por el que se llega (como todas, recibe al caballero), bajo un haz de luna. Es la primera imagen del tramo.
 - **Estatuas de Elanda (todas):** usan el modelo de la estatua de la diosa en dos variantes nuevas (`musgo` y `rota`, §5.6). **No** son la estatua de la demo: ni velas, ni ofrecer esperanza, ni viaje. Al acercarse, aviso flotante «{interactuar} Observar»; al interactuar, mensaje narrativo «Elanda, diosa de la esperanza». Sin destello: no son objetos que se usen. Las ilumina la luna.
 
   | Estatua | Posición | Variante | Mira | Interactuable |
   |---|---|---|---|---|
-  | E1 | (12,5, 44,5) | musgo | sur | sí |
-  | E2 | (34, 22,5) | rota | sur | sí |
-  | E3 | (53,5, 58,8) | rota | al centro de la hornacina | sí |
-  | E4 | (87,5, 8,5) | musgo | sur | sí |
-  | E5 | (111,8, 9,45) | musgo | sur | no (tras el foso) |
+  | E1 | (12,5, 44,5) | musgo | al arco (sur) | sí |
+  | E2 | (34, 22,5) | rota | a la escalinata (sur) | sí, sin enemigos vivos en la plaza |
+  | E3 | (52,6, 54,4) | rota | al centro de la hornacina | sí |
+  | E4 | (87,5, 8,5) | musgo | a lo alto de la escalinata (sur) | sí |
+  | E5 | (111,8, 9,45) | musgo | a la plataforma (sur) | no (tras el foso) |
 
 - **Vasijas del atrio:** (7,6, 50,8) con oro, (8,2, 45,2) vacía y (17,2, 44,6) con oro. Cada vasija con oro suelta 2 monedas. Primera vez que el jugador ve vasijas: aquí no hay peligro.
 - Un árbol ha reventado las losas en (18,2, 51,8). Una **antorcha** en (23,5, 43,5), a la entrada del patio, tira del jugador hacia el este.
@@ -87,7 +87,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ④ Desvío: hornacina hundida, en (51, 57)
 - Una bajada estrecha de musgo, de (40,5, 50,5) a (47,5, 56), baja 1 m hasta una hornacina con un haz de luna en (51, 57) que entra por un hueco del techo, y niebla baja.
-- Dentro, la **estatua E3** (rota) en (53,5, 58,8) y tres vasijas: (49, 59,5) con oro, (52,6, 54,4) con oro y (54,9, 55,8) vacía. Un goteo de agua suena en (51, 57).
+- Dentro, la **estatua E3** (rota) en (52,6, 54,4) y tres vasijas: (49, 59,5) con oro, (53,5, 58,8) con oro y (54,1, 56) vacía. Un goteo de agua suena en (51, 57).
 - Luciérnagas en la bajada, en (44,5, 54), para que se vea desde el patio.
 
 ### ⑤ Escalinata a la plaza y CP3, en (33,3, 36)
@@ -105,7 +105,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ⑦ Desvío: balcón de las raíces, en (8,5, 22,5)
 - Desde el oeste de la plaza sale una cornisa estrecha de musgo, (26,5, 20,5) → (21, 18) → (15, 18,5) → (11, 21), medio tapada por arbustos en (25,3, 18,2) y (23,8, 21).
-- Al final, un balcón asomado al bosque con una **llamita** en (7,8, 22,8) y luciérnagas en (10, 22). Su brillo blanco se ve desde la plaza: la luz invita.
+- Al final, un balcón asomado al bosque con una **llamita** en (7,8, 22,8) y luciérnagas en (10, 22). Su brillo blanco se ve desde el final de la cornisa (desde la plaza queda fuera de pantalla; `t2-atmosfera` guiará con luciérnagas).
 
 ### ⑧ Presagio: una flecha se clava a tu lado, en (46, 14,5)
 - El paso sale de la plaza hacia el este. Hay un **poste** de madera en (50,5, 16,6).
@@ -240,6 +240,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
   - `rota`: la mitad superior se ha partido a la altura de la cintura, con un corte irregular, y sus trozos (la cabeza velada, un brazo con antorcha) están caídos alrededor, también con musgo.
 - Hasta que existan, sirve la estatua actual con un material más oscuro.
 - **Juego:** un `Interactuable` con «{interactuar} Observar» que muestra «Elanda, diosa de la esperanza» con `mostrar_mensaje_narrativo()`. E5, sin interactuable.
+- Cada estatua mira hacia donde llega el caballero, como si lo recibiera. La que está en una zona de enemigos (E2) no ofrece «Observar» mientras quede alguno vivo y no dormido, para que Y cure. El bosque deja un claro hacia la cámara delante de estatuas, vasijas, llamitas y arbustos.
 
 ### 5.7 Puerta drazga y llamita que vuela
 - `PuertaDrazga`: una losa con colisión que, con `abrir()`, se hunde en 3 s con polvo, retumbo y temblor de cámara.
