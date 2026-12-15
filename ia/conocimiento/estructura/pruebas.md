@@ -38,7 +38,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego` |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
-| `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, nada tapa, foso, zonas |
+| `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, nada tapa, foso, zonas, puestos de los combates en su zona |
+| `prueba_tactica_flanqueo` | `TacticaFlanqueo`: punto de flanco (lado, distancia, perpendicular al eje) y cadencia de grupo |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
 | `prueba_tramos` | Costura entre tramos: camino, altura, zonas y suelo |
@@ -89,6 +90,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_exploracion` | Santuario: «Observar» en las estatuas, vasijas con oro, llamitas y claro del bosque; con `--capturas`, fotos |
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
+| `t2_patio` | Santuario ③: P1 de pie y P2 dormido, que se alza en 1,5 s al entrar en la zona (una vez); pelean, se les mata, sin llamitas ni zoom |
+| `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2 y F3 alzándose a los 0,6 s y yendo a su flanco, F4 a los 5 s por el pilar sur más lejano, zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
+| `t2_muerte_plaza` | Santuario ⑥: morir con F1 en su recorrido y F4 sin salir (CP3, vivos a su puesto, trigger una vez); el contador de F4 solo corre en la plaza; morir con F4 fuera: muertos siguen muertos, vivos de pie y con vida llena |
 | `tutorial_costura` | Del memorial del aliado, por el derrumbe, hacia el santuario (`tutorial_memorial` y `tutorial_ruinas` llegan además a ⑳) |
 | `tutorial_cuerpos_solidos` | Cadáveres sólidos |
 | `tutorial_decorado` | Sin cajas de greybox a la vista |

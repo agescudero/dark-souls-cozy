@@ -12,7 +12,6 @@ extends Node3D
 ## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez.
 
 const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
-const LLAMA := "res://escenas/llama_esperanza.tscn"
 
 @export_group("⑥ Presagio")
 @export var t_presagio := 6.5  ## s que tarda en cruzar (17 m: corre como el caballero, que va por el sendero a su lado)
@@ -106,13 +105,7 @@ func _crear_esqueleto() -> Esqueleto:
 
 ## Una llamita de esperanza en el suelo, en p (flota sola a su altura).
 func soltar_llamita(p: Vector2, valor := 1, alcance_luz := 3.2, energia_luz := 0.9) -> LlamaEsperanza:
-	var l := (load(LLAMA) as PackedScene).instantiate() as LlamaEsperanza
-	l.valor = valor
-	l.alcance_luz = alcance_luz
-	l.energia_luz = energia_luz
-	l.position = en(p)
-	add_child(l)
-	return l
+	return LlamaEsperanza.soltar(self, en(p), valor, alcance_luz, energia_luz)
 
 
 func _physics_process(delta: float) -> void:

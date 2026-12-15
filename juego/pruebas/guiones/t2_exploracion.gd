@@ -33,6 +33,7 @@ func guion() -> void:
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	nivel.inicio.omitir()
+	nivel.santuario.combates.apagar()  # este guion juega el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED
 	jugador._t_gracia = 999.0

@@ -57,7 +57,7 @@ Correr (botón mantenido, en el suelo, sin guardia) y estocada en carrera.
 - **Pruebas:** guion `carrera`. **Mecánicas:** [movimiento](../mecanicas/movimiento.md), [combate_ataque](../mecanicas/combate_ataque.md).
 
 ### `curacion.gd` — `Curacion` (pura) y `curarse.gd` — `Curarse`
-`Curacion`: cuánto cura y cuándo se puede (`motivo()`, `vida_tras_curar()`). `Curarse`: el gesto `curar` y su corte.
+`Curacion`: cuánto cura y cuándo se puede (`motivo()`, `vida_tras_curar()`) y cuándo enseñar «Cúrate con Y» (`debe_avisar()`). `Curarse`: el gesto `curar` y su corte.
 - **Entrada:** `Curarse.intentar()`, `Curarse.estado_curar()`.
 - **Pruebas:** unitaria `prueba_curacion`; guion `curar`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 

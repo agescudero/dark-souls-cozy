@@ -146,6 +146,27 @@ func prueba_zonas_y_suelos() -> void:
 		iguales(MapaRuinas.suelo_en(p), suelos[p], "suelo en %s" % p)
 
 
+## Combates de ③ y ⑥ (t2-emboscada): cada puesto está en su zona y en lo pisable (sin zona, un enemigo no se
+## reiniciaría con la muerte del caballero), y los puestos de F4 quedan dentro del claro de la plaza.
+func prueba_puestos_de_los_combates() -> void:
+	var patio: Array[Vector2] = [MapaRuinas.PATIO_P1, MapaRuinas.PATIO_P2, MapaRuinas.PATIO_CENTRO]
+	for p: Vector2 in patio:
+		iguales(MapaRuinas.zona_en(p), &"t2_patio", "%s es del patio" % p)
+		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
+	var plaza: Array[Vector2] = [MapaRuinas.PLAZA_F1, MapaRuinas.PLAZA_F2, MapaRuinas.PLAZA_F3]
+	plaza.append_array(MapaRuinas.PLAZA_RUTA_F1)
+	plaza.append_array(MapaRuinas.PLAZA_F4)
+	for p: Vector2 in plaza:
+		iguales(MapaRuinas.zona_en(p), &"t2_plaza", "%s es de la plaza" % p)
+		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
+	for p: Vector2 in MapaRuinas.PLAZA_F4:
+		comprobar(p.distance_to(MapaRuinas.PLAZA) < 7.6, "F4 en %s queda a ≥ 0,4 m del borde de la plaza" % p)
+		for pilar: Vector2 in MapaRuinas.PILARES:
+			comprobar(p.distance_to(pilar) > 1.2, "F4 en %s no se solapa con el pilar %s" % [p, pilar])
+	comprobar(MapaRuinas.PLAZA_TRIGGER_X.x < MapaRuinas.PLAZA_TRIGGER_X.y, "el trigger tiene sentido")
+	comprobar(MapaRuinas.zona_en(Vector2(34, MapaRuinas.PLAZA_TRIGGER_Z)) == &"t2_plaza", "el trigger cae en la plaza")
+
+
 ## Estatuas, vasijas y llamitas de los desvíos (tarea t2-desvios-estatuas), todo dentro de lo pisable.
 func prueba_desvios() -> void:
 	iguales(MapaRuinas.ESTATUAS.size(), 5, "cinco estatuas")

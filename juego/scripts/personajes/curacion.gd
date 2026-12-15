@@ -25,3 +25,11 @@ static func motivo(vida: int, vida_max: int, esperanza: int) -> Motivo:
 
 static func vida_tras_curar(vida: int, vida_max: int, cura := CURA) -> int:
 	return mini(vida + cura, vida_max)
+
+
+const VIDA_AVISO := 2  ## con tantos rombos o menos, la primera vez sale «Cúrate con Y»
+
+
+## ¿Toca enseñar «cúrate»? Con poca vida (pero viva) y solo si no se ha enseñado nunca en la partida.
+static func debe_avisar(vida: int, ya_visto: bool) -> bool:
+	return not ya_visto and vida > 0 and vida <= VIDA_AVISO

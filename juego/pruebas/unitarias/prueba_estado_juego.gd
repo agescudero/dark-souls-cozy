@@ -29,12 +29,13 @@ func prueba_reiniciar_partida() -> void:
 	var e: Node = SCRIPT.new()
 	e.sumar_esperanza(4)
 	e.esperanza_vista = true
+	e.curar_visto = true
 	e.cinematica_ruinas_vista = true
 	e.guardar_checkpoint(Transform3D(Basis(), Vector3(30.3, 0, 8)), 1, TUTORIAL)
 	var avisos: Array[int] = []
 	e.esperanza_cambiada.connect(func(total: int) -> void: avisos.append(total))
 	e.reiniciar_partida()
-	comprobar(e.esperanza == 0 and not e.esperanza_vista and not e.cinematica_ruinas_vista
+	comprobar(e.esperanza == 0 and not e.esperanza_vista and not e.curar_visto and not e.cinematica_ruinas_vista
 			and not e.hay_checkpoint and e.checkpoint_orden == 0 and not e.checkpoint_en(TUTORIAL),
 			"reiniciar_partida lo pone todo a cero (checkpoint incluido)")
 	iguales(avisos, [0] as Array[int], "y avisa de que la esperanza vuelve a 0")

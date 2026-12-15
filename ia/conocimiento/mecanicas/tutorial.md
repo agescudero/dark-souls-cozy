@@ -2,7 +2,8 @@
 
 > El nivel tutorial por beats: despertar, armas, sendero, primer combate, cinemática del aliado, memorial y salida.
 > **Palabras clave:** tutorial, campamento, despertar, recoger armas, sendero, presagio, claro, llamita, hondonada,
-> puente, ruinas, cinemática, aliado, B, memorial, «Continuará…», CP1, CP2, beat, greybox.
+> puente, ruinas, cinemática, aliado, B, memorial, «Continuará…», CP1, CP2, beat, greybox, santuario, patio, plaza,
+> emboscada, flanqueo, F1, F4, CP3.
 
 ## Qué hace (para el jugador)
 Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
@@ -23,6 +24,24 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Al morir se reaparece en el último checkpoint; los enemigos vivos de esa zona vuelven a su puesto.
 - Pendiente de validación de Álvaro: CA4, CA19, CA22 y CA23 del SPEC `tutorial-v1`.
 
+### Santuario de Elanda: patio (③) y plaza (⑥)
+- **Patio** (`t2_patio`): P1 con escudo, de pie mirando a la entrada, y P2 sin escudo dormido en un montón de huesos, que
+  se alza (1,5 s) la primera vez que el caballero entra en la zona.
+- **Plaza** (`t2_plaza`), emboscada: al cruzar la línea z = 27 (x 28–40), F1 (con escudo) rodea la estatua hacia el
+  caballero; a los 0,6 s se alzan F2 y F3 (sin escudo) y flanquean ([enemigos](enemigos.md)); a los 5 s de tiempo en la
+  plaza se alza F4 (sin escudo) junto al pilar sur más lejano al caballero, para cerrarle la retirada. Cámara a ×1,15
+  mientras dure. F1 suelta una llamita al morir (los demás, ninguna). Nadie recupera vida al salir de la zona.
+- **Muerte:** se reaparece en CP3; los muertos siguen muertos, los vivos vuelven de pie a su puesto con la vida llena (F1,
+  si iba por su recorrido, lo deja), los que no se habían alzado siguen dormidos, el trigger no se repite y F4 sale
+  cuando se cumplen sus 5 s en la plaza (el contador solo corre con el caballero vivo y dentro).
+| Valor | Dónde |
+|---|---|
+| `vista` 14 m (patio) / 10 m (plaza); `correa` 14 m desde el centro de la zona | `TramoRuinasCombates.vista_patio`, `vista_plaza`, `correa` |
+| F2 y F3 se alzan a los 0,6 s; F4, a los 5 s | `retardo_flancos`, `retardo_f4` |
+| Zoom ×1,15 en 0,6 s | `zoom_emboscada`, `t_zoom` |
+| F1 deja su recorrido a 2,5 m del caballero | `distancia_traspaso` |
+- Código: `TramoRuinasCombates` ([escenario_tramos](../estructura/escenario_tramos.md)); puestos en `MapaRuinas`.
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -42,14 +61,15 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
-- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`.
+- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
 
 ## Relacionadas
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).
 
 ## Historia
 - Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`,
-  `caidos-sin-luz` (sin haces sobre los sentados), `t2-mundo-continuo` (tramos y salida por el derrumbe).
+  `caidos-sin-luz` (sin haces sobre los sentados), `t2-mundo-continuo` (tramos y salida por el derrumbe), `t2-emboscada`
+  (patio y plaza del santuario).
 
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),

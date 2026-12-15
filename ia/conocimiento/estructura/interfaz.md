@@ -7,7 +7,7 @@
 ## Archivos
 
 ### `interfaz.gd` — `Interfaz` (CanvasLayer; 463 l.)
-Vida y maná, chuleta de controles (oculta en el tutorial), fundido a negro, menú de pausa y menú de equipo. Crea los
+Vida y maná (con 2 rombos o menos, la primera vez, el aviso «Cúrate con Y»: `_avisar_curar`), chuleta de controles (oculta en el tutorial), fundido a negro, menú de pausa y menú de equipo. Crea los
 componentes `ContadorEsperanza`, `ContadorOro`, `Mensajes` y `Cine`, y delega en ellos. Escucha las señales del
 jugador (vida, maná, muerte, sin maná).
 - **Entrada:** `mensaje()`, `poner_negro()`, `fundido()`, `mostrar_aviso()`, `mostrar_mensaje_narrativo()`,

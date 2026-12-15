@@ -52,6 +52,7 @@ func guion() -> void:
 		return
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
+	nivel.santuario.combates.apagar()  # estos guiones juegan el santuario sin enemigos (los combates, en t2_patio y t2_emboscada)
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED  # la escena del aliado la prueba tutorial_costura
 	EstadoJuego.cinematica_ruinas_vista = true
 	jugador._t_gracia = 999.0

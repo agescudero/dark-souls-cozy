@@ -22,7 +22,8 @@ Salta en arco, rebota y queda tumbada con un destello; se recoge **pisándola** 
 Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (suma esperanza, tintineo, luz, vibración).
 El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la diosa.
 - **Entrada:** `punto_llama()`, `esta_recogida()`; `crear_llama(energia, alcance)` (estática): solo el aspecto de la
-  llama blanca, que comparte con `EstatuaDiosa`. **Señales:** `recogida(valor)`.
+  llama blanca, que comparte con `EstatuaDiosa`; `soltar(padre, pos, valor, alcance, energia)` (estática): la deja en el
+  suelo, hija de «padre» (la usan `TutorialCombate` y `TramoRuinasCombates`). **Señales:** `recogida(valor)`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `estatua_diosa.gd` — `EstatuaDiosa` (StaticBody3D; escena `escenas/estatua_diosa.tscn`)

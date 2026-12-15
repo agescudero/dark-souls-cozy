@@ -44,13 +44,25 @@ El tutorial de `MapaTutorial`: puente, agua, bosque, rocas, objetos y un `Marker
 - **Secciones:** «Puente y agua», «Bosque», «Rocas, objetos y marcadores».
 
 ### `tramo_ruinas.gd` — `TramoRuinas` (Tramo), «Tramo2», posición (74, 0, −55,5)
-El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`),
+El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`),
 CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
 - **Entrada:** el contrato de `Tramo`.
 
+
+### `tramo_ruinas_combates.gd` — `TramoRuinasCombates` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`)
+Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, la salida de F4,
+el zoom ×1,15, la llamita de F1 y la cancelación del recorrido al morir el caballero (el resto de la muerte lo hace
+`NivelTutorial._al_reaparecer` por zona). Modelo: `TutorialCombate`.
+- **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos); estado público `p1`…`f4`,
+  `patio_activado`, `plaza_activada`, `f4_salio`, `combate_activo`; todos los valores, exportados.
+- **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
+  `_sacar_f4()`, `_vigilar_zoom()`).
+- **Pruebas:** guiones `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+
 ### `mapa_ruinas.gd` — `MapaRuinas` (RefCounted; datos puros, coordenadas locales)
 Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos y caminos), `PENDIENTES`, `RAMPA`,
-`FOSO`, muros, pilares, columnas, árboles, `BEATS`, `CHECKPOINTS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B`.
+`FOSO`, muros, pilares, columnas, árboles, `BEATS`, `CHECKPOINTS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B` y los puestos de los
+combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`).
 - **Entrada:** `transitable()`, `altura()`, `forma_en()`, `zona_en()`, `suelo_en()`, `en_foso()`, `altura_escalinata()`,
   `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.
@@ -80,6 +92,6 @@ En el santuario está en la puerta de salida (⑳).
 
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).

@@ -15,7 +15,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |
 | [curacion_y_esperanza](curacion_y_esperanza.md) | Curarse gastando esperanza; llamitas y contador | curar, esperanza, llamita, rombos, Y, F, contador |
 | [defensa](defensa.md) | Guardia, bloqueo, parry, defensa perfecta y parry de los esqueletos | escudo, guardia, bloquear, parry, defensa perfecta, aturdido, contraparry, rompe guardia |
-| [enemigos](enemigos.md) | Esqueletos de espada, sin escudo, arquero y mago: conducta, zonas, muerte y rearme | esqueleto, arquero, mago, IA, acecho, perseguir, correa, revivir, dormido |
+| [enemigos](enemigos.md) | Esqueletos de espada, sin escudo, arquero y mago: conducta, zonas, muerte y rearme | esqueleto, arquero, mago, IA, acecho, perseguir, correa, revivir, dormido, flanquear, flanco, emboscada, cadencia de grupo |
 | [equipo](equipo.md) | Piezas, menú de equipo, velocidad por equipo, vida extra y maná | equipo, coraza, túnica, espada, bastón, escudo, maná, velocidad, menú |
 | [interfaz_y_controles](interfaz_y_controles.md) | Mapa de botones, HUD, menús de inicio, pausa y equipo, mensajes y textos | botón, mando, teclado, HUD, menú, pausa, mensaje, panel, texto, icono |
 | [memorial](memorial.md) | La «hoguera»: ritual sobre un caído, túmulo, descanso y reinicio de enemigos | memorial, hoguera, túmulo, respetos, descansar, punto de reaparición |
@@ -27,5 +27,5 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote |
 | [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |
 | [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, bucle, pasos, pisada, aterrizaje |
-| [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | caballero sentado, foco, haz de luna, tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2 |
+| [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | caballero sentado, foco, haz de luna, tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2, santuario, patio, plaza, emboscada, CP3 |
 | [vida_muerte_reaparicion](vida_muerte_reaparicion.md) | Vida en rombos, herido, muerte, reaparición y reinicio | vida, rombo, herido, morir, reaparecer, checkpoint, reiniciar |

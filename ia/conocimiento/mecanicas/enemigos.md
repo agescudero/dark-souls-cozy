@@ -2,7 +2,8 @@
 
 > Los esqueletos: de espada (con y sin escudo), arquero y mago. Cómo persiguen, acechan, atacan, mueren y vuelven.
 > **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
-> correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe.
+> correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe, flanquear, flanco, emboscada,
+> cadencia de grupo.
 
 ## Qué hace (para el jugador)
 - **Esqueleto de espada:** lejos, persigue con el escudo bajado (más lento que el caballero corriendo); cerca, **acecha**
@@ -10,6 +11,10 @@
   una voltereta, le da la espalda o se le acaba la paciencia. Solo ataca uno a la vez. Gira despacio en guardia: rodar
   a su espalda funciona. No salta (se para en los bordes). Con escudo, hace parry al empezar a atacar ([defensa](defensa.md)).
 - **Sin escudo:** igual, pero nunca se cubre; tras atacar queda quieto un momento (la ventana para castigarle).
+- **Flanqueo y grupo (tutorial, plaza):** un esqueleto con `tactica = FLANQUEAR` y un compañero `frontal` va a un punto a
+  2,2 m del caballero y ±90° del eje caballero–frontal (uno a cada lado) y acecha desde ahí; el punto se recalcula cada
+  fotograma y sale de él a 2,3 m/s, así que si el caballero retrocede se quedan atrás y acaban delante. Los del mismo
+  `grupo_ataque` esperan 0,9 s entre el inicio de sus ataques; sigue atacando solo uno a la vez.
 - **Arquero:** no se mueve; dispara con aviso si el caballero entra en su mitad del escenario ([proyectiles](proyectiles.md)).
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
@@ -32,6 +37,8 @@
 | Arco del escudo | ±75° | `Esqueleto.angulo_escudo` |
 | Rearmarse solo | no (por defecto) | `Enemigo.rearmarse` |
 | Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
+| Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
+| Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
 
 ## Cómo está hecho
 - `Enemigo` (base, estados `REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`) y
@@ -44,6 +51,7 @@
 
 ## Pruebas
 - Guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `memorial`.
+- Unitaria `prueba_tactica_flanqueo`; guiones del santuario `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
 
 ## Relacionadas
 - [defensa](defensa.md), [sigilo](sigilo.md), [proyectiles](proyectiles.md), [niveles_demo](niveles_demo.md) (dónde está cada uno),
@@ -52,6 +60,7 @@
 ## Historia
 - Tarea `mejora-esqueletos`: parry al atacar y entradas por la espalda. Tarea `sigilo`: desprevenidos.
   Tarea `mecanica-memorial`: no se rearman solos.
+- Tarea `t2-emboscada`: táctica `FLANQUEAR` y cadencia de grupo (los combates del santuario: [tutorial](tutorial.md)).
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».
