@@ -270,7 +270,7 @@ El resto de la IA (acecho 1,4 m, paciencia, alcance 1,9 m, cadencia propia 1 s, 
 - [x] **CA11** — Al salir de la plaza, ninguno recupera vida y vuelven a su puesto. · *Guion `t2_emboscada`*
 - [x] **CA12** — Muerte en la plaza: reaparece en CP3; vivos de pie y con vida llena en su puesto; muertos siguen muertos; trigger no repetido; F4 sale si no lo había hecho; F1 guionizado vuelve a su puesto; ningún `ERROR` y sin fugas. · *Guion `t2_muerte_plaza`*
 - [x] **CA13** — `t2_recorrido` y `t2_limites` siguen en verde con los combates apagados; `pruebas.bat` entera en verde. · *`pruebas.bat`*
-- [ ] **CA14** — En la plaza «me rodean de verdad» y se gana retrocediendo o quitándose primero a los que no tienen escudo; F4 no resulta injusto. · *Lo valida Álvaro jugando*
+- [x] **CA14** — En la plaza «me rodean de verdad» y se gana retrocediendo o quitándose primero a los que no tienen escudo; F4 no resulta injusto. · *Lo valida Álvaro jugando*
 
 ## Pruebas
 
@@ -296,3 +296,4 @@ El resto de la IA (acecho 1,4 m, paciencia, alcance 1,9 m, cadencia propia 1 s, 
 - 2026-12-15 — aprobada por Álvaro.
 - 2026-12-15 — implementada. Desviaciones: `vista` 14 m en el patio y 10 m en la plaza (con 10 m, P1 no veía la entrada, a 13 m); F1 deja su recorrido a 2,5 m del caballero (no llega a (32,5, 26) si ya está cerca); en `t2_emboscada` F1 muere con `morir_ya()` (su escudo no es lo que se prueba). CA14 lo valida Álvaro jugando.
 - 2026-12-15 — añadido por petición de Álvaro, fuera del SPEC original: aviso «Cúrate con Y. Necesitas esperanza» la primera vez que quedan 2 rombos o menos (`Curacion.debe_avisar`, `EstadoJuego.curar_visto`, `Interfaz._avisar_curar`; ficha `curacion_y_esperanza`).
+- 2026-12-15 — CA14 validado por Álvaro jugando.
