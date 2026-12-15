@@ -27,11 +27,14 @@ El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la dio
 
 ### `estatua_diosa.gd` — `EstatuaDiosa` (StaticBody3D; escena `escenas/estatua_diosa.tscn`)
 Estatua recurrente de la diosa (la esperanza). Sólida y decorativa: no se usa, no se rompe ni da esperanza. Frente: +Z;
-mejor colocada de forma que la cámara la vea desde su derecha (desde la izquierda, el ala queda de canto).
+mejor colocada de forma que la cámara la vea desde su derecha (desde la izquierda, el ala queda de canto). Su piedra (`piedra_tallada.gdshader`, que incluye `no_tapar.gdshaderinc`) se vuelve casi transparente cuando tapa al caballero.
 - **Entrada:** `encendida` (exportada; se puede cambiar en marcha): llama blanca y luz en las dos antorchas.
-- **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`; piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
+- **Ajustes:** `escala_llama`, `alto_llama`, `energia_luz`, `alcance_luz`, `tono` (< 1, piedra más oscura) y
+  `radio_hueco` (a qué distancia del caballero se desvanece; las del santuario usan 0,85 y 1,2 m, ver
+  `DesviosRuinas`); piedra en `COLOR_OSCURO`, `COLOR_CLARO`, `SOMBRA`.
 - **Variante con musgo (Elanda):** `escenas/estatua_elanda_musgo.tscn`, con `tono`, `musgo_pintado`, `grietas_extra`.
-- **Material:** `vestir(raiz, tono, musgo, grietas)` (estática; piedra, sombra o hiedra según el nombre de la malla).
+- **Material:** `vestir(raiz, tono, musgo, grietas, hueco)` (estática; piedra, sombra o hiedra según el nombre de la
+  malla).
 - **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `estatua_rota.gd` — `EstatuaRota` (StaticBody3D; escena `escenas/estatua_elanda_rota.tscn`)

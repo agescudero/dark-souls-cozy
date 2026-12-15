@@ -1,9 +1,12 @@
 # Objetos y oro — mecánica
 
 > Objetos rompibles, monedas de oro, interactuables y el contador de oro. **Palabras clave:** vasija, caja, romper,
-> trozos, oro, moneda, recoger, pisar, contador de oro, interactuar, Y, E, aviso flotante, brillo.
+> trozos, oro, moneda, recoger, pisar, contador de oro, interactuar, observar, Elanda, Y, E, aviso flotante, brillo.
 
 ## Qué hace (para el jugador)
+- **Santuario de Elanda (tramo 2 del tutorial):** ocho vasijas (atrio, hornacina y balcón D3), seis con 2 monedas.
+- **Estatuas de Elanda:** miran hacia donde llega el caballero, como si lo recibieran. Junto a E1–E4, «Observar» (Y / E) muestra «Elanda, diosa de la esperanza»; no brillan ni dan
+  esperanza. La de la plaza (E2) no lo ofrece mientras quede un enemigo vivo en su zona, y entonces Y cura.
 - **Vasijas y cajas:** se rompen a golpes (la vasija de uno, la caja de dos; un golpe fuerte o la bola de fuego,
   de una vez) y salen trozos con física que se encogen.
 - **Oro:** algunas cajas sueltan monedas (en el tutorial, 4 cajas del campamento con 2 cada una; en la demo, ninguna).
@@ -19,6 +22,7 @@
 |---|---|---|
 | Golpes para romper | vasija 1, caja 2; fuerza ≥ 1,5 cuenta doble | `Destructible`, `Golpe.ROMPE_DE_UNA` |
 | Monedas por caja | campo `oro` (0 en la demo) | `Destructible.oro` |
+| Vasijas del santuario | 8; 12 monedas en total | `MapaRuinas.VASIJAS` |
 | Recoger moneda | 0,5 m en horizontal, 0,8 m en vertical; no en los primeros 0,4 s | `MonedaOro.radio_recoger`, `alto_recoger`, `t_sin_recoger` |
 | Contador visible tras un cambio | 3 s | `ContadorOro.T_VISIBLE` |
 
@@ -30,10 +34,11 @@
 - Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [interfaz](../estructura/interfaz.md), [jugador](../estructura/jugador.md), [nucleo](../estructura/nucleo.md).
 
 ## Pruebas
-- Guiones `recorrido` (vasijas), `tutorial_oro`, `tutorial_inicio` (recoger las armas), `memoria`.
+- Guiones `recorrido` (vasijas), `t2_exploracion` (santuario), `tutorial_oro`, `tutorial_inicio` (recoger las armas), `memoria`.
 
 ## Relacionadas
 - [combate_ataque](combate_ataque.md), [curacion_y_esperanza](curacion_y_esperanza.md) (llamitas), [memorial](memorial.md).
 
 ## Historia
 - Tarea `mas-mejoras-tutorial`: oro, monedas y contador.
+- Tarea `t2-desvios-estatuas`: vasijas del santuario y «Observar» en las estatuas de Elanda.

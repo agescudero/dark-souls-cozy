@@ -81,6 +81,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |
 | `tutorial_combate1` | Presagio, umbral, combate 1, llamita |
+| `t2_exploracion` | Santuario: «Observar» en las estatuas, vasijas con oro, llamitas y claro del bosque; con `--capturas`, fotos |
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
 | `tutorial_costura` | Del memorial del aliado, por el derrumbe, hacia el santuario (`tutorial_memorial` y `tutorial_ruinas` llegan además a ⑳) |

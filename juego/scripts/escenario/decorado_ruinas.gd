@@ -1,8 +1,8 @@
 class_name DecoradoRuinas
 extends RefCounted
 ## El greybox del santuario (datos de MapaRuinas): muros drazgos, el muro de contención, las paredes del foso,
-## columnas, pilares, peanas, árboles sueltos, el poste, el relieve, la puerta-losa y los peldaños pintados. Todo con
-## colores lisos que se desvanecen si tapan al caballero; el kit drazgo y las estatuas vendrán después.
+## columnas, pilares, árboles y arbustos sueltos, el poste, el relieve, la puerta-losa y los peldaños pintados. Todo con
+## colores lisos que se desvanecen si tapan al caballero; el kit drazgo vendrá después.
 
 const PIEDRA := Color("6a6a70")
 const PIEDRA_CLARA := Color("7d7b78")
@@ -137,12 +137,10 @@ func _objetos() -> void:
 		_caja("Pilar%d" % n, tam, Vector3(p.x, _suelo(p) + tam.y * 0.5 - 0.1, p.y), PIEDRA_CLARA)
 	for n in MapaRuinas.COLUMNAS.size():
 		_columna(n, MapaRuinas.COLUMNAS[n])
-	for n in MapaRuinas.PEANAS.size():
-		var p: Vector2 = MapaRuinas.PEANAS[n][0]
-		var alto: float = MapaRuinas.PEANAS[n][1]
-		_caja("PeanaE%d" % (n + 1), Vector3(1.0, alto, 1.0), Vector3(p.x, _suelo(p) + alto * 0.5, p.y), PIEDRA_CLARA)
 	for n in MapaRuinas.ARBOLES_SUELTOS.size():
 		_arbol(n, MapaRuinas.ARBOLES_SUELTOS[n])
+	for n in MapaRuinas.ARBUSTOS.size():
+		_arbusto(n, MapaRuinas.ARBUSTOS[n])
 	var poste := MapaRuinas.POSTE
 	_caja("Poste", Vector3(0.18, 1.4, 0.18), Vector3(poste.x, _suelo(poste) + 0.7, poste.y), MADERA)
 	# Relieve: un panel a lo largo de la pared norte del pasaje.
@@ -191,6 +189,20 @@ func _arbol(n: int, p: Vector2) -> void:
 	copa.radial_segments = 8
 	copa.rings = 5
 	_malla("Copa%d" % n, copa, Vector3(p.x, y + 3.2, p.y), HOJA)
+
+
+# Mata de tres bolas achatadas, sin colisión: tapa a medias la cornisa sin estrecharla.
+func _arbusto(n: int, p: Vector2) -> void:
+	var y := _suelo(p)
+	var bolas := [Vector4(0.0, 0.5, 0.0, 0.7), Vector4(0.5, 0.35, 0.2, 0.45), Vector4(-0.4, 0.3, -0.3, 0.42)]
+	for k in bolas.size():
+		var b: Vector4 = bolas[k]
+		var bola := SphereMesh.new()
+		bola.radius = b.w
+		bola.height = b.w * 1.6
+		bola.radial_segments = 8
+		bola.rings = 4
+		_malla("Arbusto%d_%d" % [n, k], bola, Vector3(p.x + b.x, y + b.y, p.y + b.z), HOJA)
 
 
 # Los escalones solo se pintan (franjas finas); lo que se pisa es la rampa.

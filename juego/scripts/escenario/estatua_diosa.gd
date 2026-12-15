@@ -29,16 +29,17 @@ const VACIOS: Array[StringName] = [&"llama_alta", &"llama_baja"]
 @export var energia_luz := 1.1
 @export var alcance_luz := 4.0  ## m
 @export_group("Piedra")
-@export var tono := 1.0  ## multiplica los colores de la piedra (< 1, más oscura)
+@export var tono := 1.0  ## multiplica los colores de la piedra (< 1, más oscura); se lee al entrar en el árbol
 @export var musgo_pintado := 0.0  ## 1: el musgo que el modelo trae pintado
 @export var grietas_extra := 0.0
+@export var radio_hueco := 2.4  ## m en pantalla alrededor del caballero en los que se desvanece si lo tapa (no_tapar)
 
 var _llamas: Array[Node3D] = []
 var _t := 0.0
 
 
 func _ready() -> void:
-	vestir(self, tono, musgo_pintado, grietas_extra)
+	vestir(self, tono, musgo_pintado, grietas_extra, radio_hueco)
 	_actualizar()
 
 
@@ -69,7 +70,7 @@ func _actualizar() -> void:
 
 ## Pone su material a cada malla de una estatua: piedra, sombra del rostro o planta. Los trozos caídos (mallas
 ## «trozo_*») no llevan musgo por altura, que en el suelo les cubriría la cara: solo el pintado.
-static func vestir(raiz: Node, tono_piedra: float, musgo: float, grietas: float) -> void:
+static func vestir(raiz: Node, tono_piedra: float, musgo: float, grietas: float, hueco := 2.4) -> void:
 	var mallas := raiz.find_children("*", "MeshInstance3D", true, false)
 	if raiz is MeshInstance3D:
 		mallas.append(raiz)
@@ -82,11 +83,11 @@ static func vestir(raiz: Node, tono_piedra: float, musgo: float, grietas: float)
 		var factor := tono_piedra * (SOMBRA if nombre.ends_with("sombra") else 1.0)
 		var hasta := -10.0 if nombre.begins_with("trozo_") else MUSGO_HASTA
 		# Una clave por combinación: si la compartieran, una variante cambiaría la estatua de la demo.
-		var clave := StringName("estatua_piedra_%.3f_%.2f_%.2f_%.2f" % [factor, musgo, grietas, hasta])
-		mi.material_override = Recursos.obtener(clave, _material.bind(factor, musgo, grietas, hasta))
+		var clave := StringName("estatua_piedra_%.3f_%.2f_%.2f_%.2f_%.1f" % [factor, musgo, grietas, hasta, hueco])
+		mi.material_override = Recursos.obtener(clave, _material.bind(factor, musgo, grietas, hasta, hueco))
 
 
-static func _material(factor: float, musgo: float, grietas: float, hasta: float) -> ShaderMaterial:
+static func _material(factor: float, musgo: float, grietas: float, hasta: float, hueco: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PIEDRA
 	m.set_shader_parameter(&"ruido", RUIDO)
@@ -95,6 +96,7 @@ static func _material(factor: float, musgo: float, grietas: float, hasta: float)
 	m.set_shader_parameter(&"musgo_pintado", musgo)
 	m.set_shader_parameter(&"grietas_extra", grietas)
 	m.set_shader_parameter(&"musgo_hasta", hasta)
+	m.set_shader_parameter(&"radio_hueco", hueco)
 	return m
 
 

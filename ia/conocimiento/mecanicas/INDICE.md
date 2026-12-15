@@ -23,7 +23,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [mundo_continuo](mundo_continuo.md) | Un único escenario sin pantallas de carga: tramos, costura, derrumbe del tutorial y el santuario en greybox | mundo, tramo, continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, santuario, foso, rampa, ladera |
 | [niveles_demo](niveles_demo.md) | Las zonas de la demo, pasillos, cripta, sala del trono y poblado Rume | zona, pasillo, inicio, ruinas, aldea, arena, cripta, trono, foso, pilares, estatua, diosa, poblado, rume, túnel, pasarela, subterráneo |
 | [npc](npc.md) | Aldeanos, personajes que pasean (realeza, corte, capitán), los Rumes y el aliado | aldeano, reverencia, susto, huir, rey, reina, capitán, corte, aliado, pasear, rume, raza, anciano, artesano, gesto |
-| [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger |
+| [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger, observar, Elanda |
 | [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote |
 | [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |
 | [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, bucle, pasos, pisada, aterrizaje |
