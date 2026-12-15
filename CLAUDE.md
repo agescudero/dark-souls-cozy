@@ -93,7 +93,10 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 
 ## Batería de pruebas (obligatoria antes de dar por terminado cualquier cambio en `juego/`)
 
-- `pruebas.bat` (raíz del repo; ≈ 60 s; `pruebas.bat unitarias`, 1 s): nada se da por terminado sin verla en verde, o
+- `pruebas.bat cambios` (raíz del repo; unitarias + solo los guiones que tocan lo que has cambiado respecto a `main`, según
+  `juego/pruebas/cobertura.txt`): es la que se pasa **durante el desarrollo y al terminar un cambio**. `pruebas.bat`
+  a secas (≈ 4-5 min, todo) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
+  por sí sola. `pruebas.bat unitarias` (25 s) y `pruebas.bat <guion>…` para iterar. Nada se da por terminado sin verla en verde, o
   sin explicar a Álvaro cada fallo que quede.
 - Cada mecánica nueva llega con su comprobación (unitaria o guion del piloto) y cada error con la prueba que lo habría
   cazado. Toda prueba nueva se valida **rompiendo el código a propósito** y viéndola fallar.

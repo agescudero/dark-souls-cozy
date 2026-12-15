@@ -1,8 +1,8 @@
 class_name TramoRuinas
 extends Tramo
 ## Tramo 2 del tutorial, «El santuario de Elanda», construido desde MapaRuinas: el suelo en terrazas con su ladera y su
-## foso (CampoRuinas), muros y objetos (DecoradoRuinas), bosque, un Marker3D por beat, los checkpoints y, en la salida,
-## el «Continuará…» provisional.
+## foso (CampoRuinas), muros y objetos (DecoradoRuinas), estatuas, vasijas y llamitas (DesviosRuinas), bosque, un
+## Marker3D por beat, los checkpoints y, en la salida, el «Continuará…» provisional.
 
 const SEMILLA := 12
 
@@ -12,6 +12,7 @@ var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate 
 
 var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoRuinas
+var _desvios: DesviosRuinas
 
 
 func _init() -> void:
@@ -22,6 +23,9 @@ func _ready() -> void:
 	construir_suelo()
 	_decorado = DecoradoRuinas.new(self)
 	_decorado.construir()
+	_desvios = DesviosRuinas.new()  # antes del bosque: su huella cuenta para lo esparcido
+	_desvios.name = "Desvios"
+	add_child(_desvios)
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
@@ -97,11 +101,11 @@ func admite_arbol(p: Vector2) -> bool:
 
 
 func estorba_arbol(p: Vector2) -> bool:
-	return not MapaRuinas.admite_arbol(p)
+	return not MapaRuinas.admite_arbol(p) or MapaRuinas.tapa_desvio(p)  # después del reparto: el resto no cambia
 
 
 func objetos_solidos() -> Array:
-	return _decorado.solidos if _decorado else []
+	return _decorado.solidos + _desvios.solidos if _desvios else []
 
 
 ## En el bosque profundo no se ve entre los árboles (y el santuario tiene mucho).

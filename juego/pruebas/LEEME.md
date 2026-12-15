@@ -1,14 +1,18 @@
 # Batería de pruebas
 
-**Regla: ningún desarrollo se da por terminado sin lanzar la batería y verla en verde** (o explicar cada fallo).
+**Regla: ningún desarrollo se da por terminado sin lanzar `pruebas.bat cambios` y verla en verde** (o explicar cada fallo); la batería completa, al fusionar una tarea en `main`.
+
+**Cómo elige `cambios`:** compara el árbol de trabajo con `main` (`git merge-base`), añade los archivos sin seguir y busca cada uno en `cobertura.txt` (prefijo de ruta → guiones; `*` = todo, `-` = ninguno). Un archivo de `juego/` que no esté en el mapa pasa la batería entera, y el informe dice por qué. `prueba_cobertura` obliga a que todo guion salga en alguna fila: al crear un guion, añade su fila.
 
 ## Cómo se lanza
 
 Desde la raíz del repositorio (doble clic o consola):
 
 ```
-pruebas.bat                    todo (≈ 60 s)
-pruebas.bat unitarias          solo las unitarias (1 s)
+pruebas.bat                    todo (≈ 4-5 min; al fusionar una tarea en main)
+pruebas.bat cambios            unitarias + solo los guiones de lo que has tocado respecto a main (cobertura.txt)
+pruebas.bat cambios desde=X    lo mismo, comparando con la rama o el commit X en vez de con main
+pruebas.bat unitarias          solo las unitarias (25 s)
 pruebas.bat equipo foso        solo esos guiones (las unitarias siempre van)
 pruebas.bat secuencial         guiones de uno en uno en vez de 4 a la vez
 ```

@@ -53,7 +53,7 @@ CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `Cam
 Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, la salida de F4,
 el zoom ×1,15, la llamita de F1 y la cancelación del recorrido al morir el caballero (el resto de la muerte lo hace
 `NivelTutorial._al_reaparecer` por zona). Modelo: `TutorialCombate`.
-- **Entrada:** `apagar()` (los guiones `t2_recorrido` y `t2_limites` juegan sin enemigos); estado público `p1`…`f4`,
+- **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos); estado público `p1`…`f4`,
   `patio_activado`, `plaza_activada`, `f4_salio`, `combate_activo`; todos los valores, exportados.
 - **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
   `_sacar_f4()`, `_vigilar_zoom()`).
@@ -64,7 +64,7 @@ Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos
 `FOSO`, muros, pilares, columnas, árboles, `BEATS`, `CHECKPOINTS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B` y los puestos de los
 combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`).
 - **Entrada:** `transitable()`, `altura()`, `forma_en()`, `zona_en()`, `suelo_en()`, `en_foso()`, `altura_escalinata()`,
-  `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`.
+  `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.
 
 ### `campo_ruinas.gd` — `CampoRuinas` (RefCounted)
@@ -78,7 +78,13 @@ Zona en la que la cámara se pone de lejos y no deja acercarse (hoy, la sala del
 
 ### `decorado_ruinas.gd` — `DecoradoRuinas` (RefCounted)
 Las primitivas de greybox con colisión: muros del atrio y del foso, arco, muro de contención, paredes del foso, pilares,
-columnas, árboles sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
+columnas, árboles y arbustos sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
+
+### `desvios_ruinas.gd` — `DesviosRuinas` (Node3D)
+Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (`EstatuaDiosa` apagada y oscurecida, con su
+«Observar» en E1–E4), las ocho vasijas y las dos llamitas, según `MapaRuinas.ESTATUAS`, `VASIJAS` y `LLAMITAS`. El
+«Observar» de una estatua en zona de enemigos se apaga mientras quede alguno en pie (`Memorial.vivos()`).
+- **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_exploracion`.
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`).
@@ -86,6 +92,6 @@ En el santuario está en la puerta de salida (⑳).
 
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).

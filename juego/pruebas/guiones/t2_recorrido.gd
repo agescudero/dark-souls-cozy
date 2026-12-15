@@ -100,7 +100,7 @@ func _en_la_demo() -> void:
 	await _esperar(0.5)
 	_fase = 0
 	_comprobar(get_tree().current_scene.scene_file_path == "res://escenas/demo.tscn", "t2_recorrido: se carga la demo")
-	_comprobar(EstadoJuego.esperanza == 2 and EstadoJuego.oro == 7, "t2_recorrido: con la esperanza y el oro",
+	_comprobar(EstadoJuego.esperanza == 4 and EstadoJuego.oro == 7, "t2_recorrido: con la esperanza (y las dos llamitas) y el oro",
 			"%d y %d" % [EstadoJuego.esperanza, EstadoJuego.oro])
 	_terminar()
 

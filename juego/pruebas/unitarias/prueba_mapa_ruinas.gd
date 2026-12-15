@@ -165,3 +165,22 @@ func prueba_puestos_de_los_combates() -> void:
 			comprobar(p.distance_to(pilar) > 1.2, "F4 en %s no se solapa con el pilar %s" % [p, pilar])
 	comprobar(MapaRuinas.PLAZA_TRIGGER_X.x < MapaRuinas.PLAZA_TRIGGER_X.y, "el trigger tiene sentido")
 	comprobar(MapaRuinas.zona_en(Vector2(34, MapaRuinas.PLAZA_TRIGGER_Z)) == &"t2_plaza", "el trigger cae en la plaza")
+
+
+## Estatuas, vasijas y llamitas de los desvíos (tarea t2-desvios-estatuas), todo dentro de lo pisable.
+func prueba_desvios() -> void:
+	iguales(MapaRuinas.ESTATUAS.size(), 5, "cinco estatuas")
+	iguales(MapaRuinas.ESTATUAS.map(func(e: Array) -> bool: return e[1]), [true, true, true, true, false],
+			"se observan E1 a E4; E5, no")
+	for e: Array in MapaRuinas.ESTATUAS:
+		comprobar(MapaRuinas.transitable(e[0]) > 0.0, "la estatua de %s está en lo pisable" % e[0])
+	iguales(MapaRuinas.VASIJAS.size(), 8, "ocho vasijas")
+	var monedas := 0
+	for v: Array in MapaRuinas.VASIJAS:
+		monedas += v[1] as int
+		var s := MapaRuinas.transitable(v[0])
+		comprobar(s > 0.15, "la vasija de %s está en lo pisable" % v[0], "distancia al borde %.2f" % s)
+	iguales(monedas, 12, "doce monedas en total")
+	iguales(MapaRuinas.LLAMITAS.size(), 2, "dos llamitas")
+	for p in MapaRuinas.LLAMITAS:
+		comprobar(MapaRuinas.transitable(p) > 0.0, "la llamita de %s está en lo pisable" % p)
