@@ -14,6 +14,10 @@ signal murio  ## acaba de caer (el nivel decide qué pasa: soltar una llamita...
 signal alzado  ## terminó de alzarse y ya pelea
 signal alertado(motivo: StringName)  ## deja de estar desprevenido: Vigilancia.VISTA, RUIDO, GOLPE o GRUPO
 signal golpe_furtivo  ## le acaba de entrar un golpe del caballero estando desprevenido (doble de daño)
+signal tiro_hecho  ## un tirador acaba de soltar su proyectil (lo escucha el DirectorDisparos)
+
+## Tiradores (arquero, mago): lo pone el DirectorDisparos que lo gobierna; no dispara por su cuenta.
+var bajo_director := false
 
 @export var objetivo: Jugador
 @export var vida_maxima := 3
@@ -100,6 +104,26 @@ func _comportamiento(_delta: float) -> void:
 
 
 func _al_ser_herido() -> void:
+	pass
+
+
+## Contrato de los tiradores (lo que les pide un DirectorDisparos); quien no dispara lo deja como está.
+func a_tiro() -> bool:
+	return false
+
+
+## Pide un tiro, que empieza tras «retardo» s. «adelanto»: fracción de la velocidad del caballero que se anticipa.
+func tirar(_adelanto: float, _retardo := 0.0) -> void:
+	pass
+
+
+## ¿Está a media acción de tiro (pedido, preparándolo o soltando)?
+func tirando() -> bool:
+	return false
+
+
+## Anula un tiro pedido que aún no ha salido.
+func cancelar_tiro() -> void:
 	pass
 
 

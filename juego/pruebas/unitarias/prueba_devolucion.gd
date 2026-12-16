@@ -17,8 +17,8 @@ func prueba_cono() -> void:
 	comprobar(not Devolucion.valido(O, FRENTE, _a(61.0, 5.0), true), "a 61° del frente no vale")
 	comprobar(Devolucion.valido(O, FRENTE, _a(-59.0, 5.0), true), "a 59° a la izquierda vale")
 	comprobar(not Devolucion.valido(O, FRENTE, _a(180.0, 3.0), true), "a la espalda no vale")
-	comprobar(Devolucion.valido(O, FRENTE, _a(0.0, 11.9), true), "a 11,9 m vale")
-	comprobar(not Devolucion.valido(O, FRENTE, _a(0.0, 12.1), true), "a 12,1 m no vale")
+	comprobar(Devolucion.valido(O, FRENTE, _a(0.0, 14.9), true), "a 14,9 m vale")
+	comprobar(not Devolucion.valido(O, FRENTE, _a(0.0, 15.1), true), "a 15,1 m no vale")
 	comprobar(Devolucion.valido(O, FRENTE, _a(10.0, 6.0, 2.5), true), "subido a un pilar (la altura no cuenta) vale")
 	comprobar(not Devolucion.valido(O, FRENTE, _a(0.0, 5.0), false), "tapado por un muro no vale")
 

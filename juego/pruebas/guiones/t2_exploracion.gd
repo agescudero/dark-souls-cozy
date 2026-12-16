@@ -35,6 +35,7 @@ func guion() -> void:
 	nivel.inicio.omitir()
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
+	nivel.santuario.foso.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED
 	jugador._t_gracia = 999.0

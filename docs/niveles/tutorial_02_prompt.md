@@ -171,7 +171,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
   | 0,0 | K en guardia. M2 empieza a conjurar (manos juntas, ojos violeta) |
   | 0,8 | Sale la bola de M2. Impacta hacia 1,8: bloqueo normal, con chispa y empujón de 0,2 m |
   | 2,8 | M3 conjura. K **baja el escudo del todo** (que se vea) |
-  | 3,2 | Sale la bola de M3. Justo antes del impacto (≈ 4,2), K alza el escudo: **defensa perfecta**. Destello, cámara lenta 0,3× durante 0,5 s. La bola sale devuelta, blanco dorada, hacia M3: (111, 21,5) → (112,5, 15,7) |
+  | 3,2 | Sale la bola de M3. Justo antes del impacto (≈ 4,0), K alza el escudo, con un **destello en el canto** (es lo que enseña cuándo), y la para en ≈ 4,2: **defensa perfecta**. Destello, cámara lenta 0,3× durante 0,5 s. La bola sale devuelta, blanco dorada, hacia M3: (111, 21,5) → (112,5, 15,7) |
   | ≈ 5,4 | La bola alcanza a M3, que se desmorona. Sus huesos caen al foso |
   | 6,6 | M1, M2 y M4 conjuran **a la vez**, con un sonido más grave |
   | 7,0 | Salen las tres bolas. K para la primera (≈ 8,0). La segunda le estalla a los pies por el flanco (≈ 8,2): `recibir_dano`. La tercera (≈ 8,3; M4 la suelta 0,1 s después) le derriba: `caer`. Ha muerto |
@@ -186,7 +186,7 @@ Tono «dark souls cozy»: melancólico, nunca gore. **El blanco puro sigue reser
 
 ### ⑱ Devolver el fuego a los magos, en (112,5, 15,7)
 - Los tres magos vivos disparan **de uno en uno**, por turnos (§5.3). El jugador solo puede matarlos devolviéndoles su bola: con defensa perfecta (alzar el escudo desde abajo justo antes del impacto) o con parry (guardia alzada y *atacar* a tiempo). Una bola devuelta mata a un mago.
-- **La franja útil:** la devolución busca blancos a 15 m como mucho (§7), así que hay que acercarse al borde. Las bolas estallan solas a 14 m, de modo que detrás de las **columnas rotas** de (107,5, 26) y (115,5, 26,5) apenas llegan: es el sitio para curarse. Ciclo del combate: cubrirse, salir, devolver, volver.
+- **Sin franja:** con los magos al filo (z = 15,7) y la devolución buscando blancos a 15 m (§7), se les puede devolver desde el borde y desde la altura de las columnas. Detrás de las **columnas rotas** de (107,5, 26) y (115,5, 26,5) las bolas no pasan: es el sitio para curarse. Ciclo del combate: cubrirse, salir, devolver, volver.
 - **Red de seguridad:** si el jugador para 4 bolas sin devolver ninguna o recibe 3 impactos, aviso de 4 s «Baja el escudo y álzalo con {bloquear} justo antes del impacto».
 - En el tutorial, la bola de estos magos quita **1** (en la demo, 2).
 - **Caer al foso:** es un vacío sin fondo. Al pasar de Y −6 actúa el rescate que ya existe (`Jugador._reaparecer(false)`: fundido y vuelta al último suelo seguro) y, al reaparecer en el borde, el caballero **pierde 1 rombo**, con el destello rojo de siempre y sin empujón. Si era el último, muere y se aplican las reglas de muerte (§5.8). Mientras dura el rescate, el director de los magos espera y no suelta otra bola hasta 1,5 s después. Junto al borde no hay pretil: taparía las bolas.

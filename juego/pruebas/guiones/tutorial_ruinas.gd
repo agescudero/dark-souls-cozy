@@ -312,6 +312,7 @@ func _fin() -> void:
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	var d := MapaRuinas.DESPLAZAMIENTO
 	var puerta := Vector2(MapaRuinas.FIN_A.x + d.x, (MapaRuinas.FIN_A.y + MapaRuinas.FIN_B.y) * 0.5 + d.z)
+	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
 	_colocar(_en_santuario(puerta + Vector2(-2.5, 0)))
 	await _esperar(0.2)
 	await _andar_hasta_perder_control(_en_santuario(puerta + Vector2(2.0, 0)))

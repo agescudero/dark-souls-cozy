@@ -54,6 +54,12 @@ func suelo_seguro(p: Vector3) -> bool:
 	return t.suelo_seguro(Vector2(p.x, p.z) - t.desplazamiento()) if t else true
 
 
+## Rombos que quita caer a un vacío junto a este punto del mundo (Jugador, tras el rescate).
+func dano_caida_en(p: Vector3) -> int:
+	var t := tramo_en(Vector2(p.x, p.z))
+	return t.dano_caida() if t else 0
+
+
 ## Qué se pisa en un punto del mundo (sonido de los pasos, PasosJugador).
 func suelo_en(p: Vector3) -> StringName:
 	var t := tramo_en(Vector2(p.x, p.z))

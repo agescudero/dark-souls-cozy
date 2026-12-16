@@ -4,7 +4,12 @@ extends Enemigo
 ## su zona, se encara con él y conjura una bola de fuego cada «cadencia» segundos. 2 de vida.
 ## El conjuro se avisa: junta las manos ante el pecho (ojos encendidos) y las empuja hacia delante; la bola sale
 ## en el fotograma 12 del clip «conjurar», entre las manos, hacia donde está el caballero en ese momento.
-## Ver BolaFuego.lanzar_hostil(): quita 2 si acierta; el escudo la para de frente y rodar la esquiva.
+## Ver BolaFuego.lanzar_hostil(): quita «dano_bola» si acierta; el escudo la para de frente y rodar la esquiva.
+##
+## Tutorial (tarea t2-sala-foso): bajo un DirectorDisparos conjura solo cuando se le pide («tirar()»), y en la cinemática
+## del foso hace el gesto con «guion_conjurar()» (las bolas de guion las suelta la secuencia).
+
+signal bola_lanzada(bola: BolaFuego)  ## acaba de soltar esta bola contra el caballero
 
 const CLIP := &"conjurar"
 const F_SOLTAR := 12.0
@@ -12,6 +17,8 @@ const F_FIN := 24.0
 
 @export var cadencia := 3.0  ## s entre bola y bola
 @export var desfase := 0.0  ## s de retraso del primer conjuro (dos magos juntos no disparan a la vez)
+@export var dano_bola := BolaFuego.DANO_HOSTIL  ## rombos que quita su bola
+@export var vel_bola := BolaFuego.VEL_HOSTIL  ## m/s de su bola hasta que se la devuelven
 
 var _t_desde_conjuro := 0.0
 var _lanzada := false
@@ -50,8 +57,41 @@ func _comportamiento(delta: float) -> void:
 	if a_tiro():
 		girar_hacia(vector_al_objetivo(), 6.0, delta)
 		var de_frente := vector_al_objetivo().normalized().dot(frente_visual()) > 0.9
-		if _t_desde_conjuro >= cadencia and de_frente:
+		if not bajo_director and _t_desde_conjuro >= cadencia and de_frente:
 			_empezar_conjuro()
+
+
+## Lo pide el DirectorDisparos: conjura ya (la bola sale en el fotograma F_SOLTAR). El adelanto no se usa: apunta a
+## donde está el caballero al soltar.
+func tirar(_adelanto: float, _retardo := 0.0) -> void:
+	if not esta_vivo() or estado == Estado.ATAQUE:
+		return
+	_empezar_conjuro()
+
+
+func tirando() -> bool:
+	return estado == Estado.ATAQUE
+
+
+## Un conjuro que aún no ha soltado su bola se deshace.
+func cancelar_tiro() -> void:
+	if estado == Estado.ATAQUE and not _lanzada:
+		volver_a_reposo(0.15)
+
+
+## Gesto de conjurar de una cinemática (en guion, sin bola): el fotograma de soltar cae a los «hasta_soltar» s.
+func guion_conjurar(hasta_soltar: float) -> void:
+	anim.ritmo_accion = (F_SOLTAR / FPS) / maxf(hasta_soltar, 0.05)
+	anim.poner(CLIP, 0.0, 0.1)
+	_brillar(3.5, minf(0.4, hasta_soltar))
+	await esperar(hasta_soltar)
+	if estado != Estado.GUION:
+		return
+	anim.ritmo_accion = 1.0
+	_brillar(1.0, 0.3)
+	await esperar((F_FIN - F_SOLTAR) / FPS)
+	if estado == Estado.GUION and anim.accion == CLIP:
+		anim.soltar(0.15)
 
 
 func _empezar_conjuro() -> void:
@@ -91,8 +131,12 @@ func _lanzar_bola() -> void:
 	var desde := punto_conjuro()
 	var blanco := objetivo.global_position + Vector3.UP * 0.45
 	var b := BolaFuego.new()
+	b.dano_hostil = dano_bola
+	b.vel_hostil = vel_bola
 	get_parent().add_child(b)
 	b.lanzar_hostil(desde, blanco - desde, self)
+	bola_lanzada.emit(b)
+	tiro_hecho.emit()
 
 
 func _al_ser_herido() -> void:

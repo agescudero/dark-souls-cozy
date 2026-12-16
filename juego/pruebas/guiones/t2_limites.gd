@@ -1,6 +1,6 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Santuario en greybox (tarea t2-greybox): no se sale de lo pisable andando, saltando ni rodando; caer al foso devuelve
-## a la plataforma lejos del borde y sin perder vida; las flechas salen de la galería y llegan a toda la escalinata (los
+## a la plataforma lejos del borde con un rombo menos; las flechas salen de la galería y llegan a toda la escalinata (los
 ## límites invisibles no las paran); ni troncos ni paredes invisibles en lo que se pisa.
 
 const MARGEN := 0.4  ## m que puede «asomar» el centro del caballero más allá del borde
@@ -38,6 +38,7 @@ func guion() -> void:
 	nivel.inicio.omitir()
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
+	nivel.santuario.foso.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED  # aquí no se prueba el final
 	await _esperar(0.3)
@@ -127,11 +128,11 @@ func _camara_del_foso() -> void:
 
 ## Andando, saltando y rodando al foso desde la plataforma: se vuelve a ella.
 func _foso() -> void:
-	var vida := jugador.vida
 	var filo := MapaRuinas.FOSO.end.y
 	for caso: Array in [[&"", 0.0, "andando"], [&"saltar", 0.9, "saltando"], [&"saltar", 0.1, "saltando desde el filo"],
 			[&"rodar", 0.9, "rodando"]]:
 		var modo: StringName = caso[0]
+		jugador.vida = jugador.vida_max()  # cada caída quita un rombo: que no le maten entre todas
 		_colocar(_en(Vector2(111, 23)))
 		await _esperar(0.3)
 		var caidas := [0]
@@ -160,7 +161,8 @@ func _foso() -> void:
 		_comprobar(jugador.is_on_floor() and absf(jugador.global_position.y - 8.5) < 0.1 and MapaRuinas.en_foso(p) < -0.9
 				and jugador.con_control(), "t2_limites: %s, vuelve a la plataforma lejos del borde" % como,
 				"en %s, Y %.2f" % [p.snappedf(0.1), jugador.global_position.y])
-	_comprobar(jugador.vida == vida, "t2_limites: la caída no quita vida (llegará con la sala del foso)")
+		_comprobar(jugador.vida == jugador.vida_max() - 1, "t2_limites: %s, la caída quita un rombo" % como,
+				"%d de %d" % [jugador.vida, jugador.vida_max()])
 
 
 ## Flechas de verdad desde los tres puestos de arquero a una rejilla de blancos de la escalinata, y la del presagio.

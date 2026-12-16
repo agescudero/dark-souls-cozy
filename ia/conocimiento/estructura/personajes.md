@@ -59,20 +59,20 @@ aviso (de perfil, ojos encendidos, suelta en el fotograma 15 de `disparar`). **E
 **Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
 
 ### `director_disparos.gd` — `DirectorDisparos` (Node)
-Reparte los tiros de un grupo de arqueros (luego, magos). `registrar(a)`, `activar(modo, espera, primera_sin_adelanto)`,
+Reparte los tiros de un grupo de tiradores (arqueros o magos: contrato `a_tiro()`, `tirar()`, `tirando()`, `cancelar_tiro()` de `Enemigo`). `registrar(a)`, `retrasar(s)`, `intervalo_actual()`, `activar(modo, espera, primera_sin_adelanto)`,
 `pausar()`, `vivos()`. Modo `SALVA` (ojos a la vez, 0,15 s de desfase, una salva cada 3 s, adelanto 0,7) y modo `TURNOS` (uno
 cada 2 s en total, rotando entre los vivos con la línea libre: rayo sobre `Capas.ENEMIGOS` a 0,5 m del suelo). Señales
-`tiro_soltado(tirador)` y `grupo_derrotado`. **Exports:** `periodo`, `desfase`, `intervalo`, `adelanto`.
-**Pruebas:** guiones `t2_salvas`, `t2_galeria`. **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [proyectiles](../mecanicas/proyectiles.md).
+`tiro_soltado(tirador)` y `grupo_derrotado`. **Exports:** `periodo`, `desfase`, `intervalo`, `intervalos_por_vivos`, `adelanto`.
+**Pruebas:** guiones `t2_salvas`, `t2_galeria`, `t2_foso_devolver`, `t2_foso_muerte`. **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [proyectiles](../mecanicas/proyectiles.md).
 
 ### `plan_disparos.gd` — `PlanDisparos` (RefCounted; funciones estáticas puras)
 Las reglas del director sin motor. **Entrada:** `punto_de_mira(caballero, velocidad, t_vuelo, adelanto)`,
-`instantes_de_salva(n, desfase)`, `toca_salva(desde_ultima, periodo)`, `siguiente_turno(vivos, con_linea, ultimo)`.
+`instantes_de_salva(n, desfase)`, `toca_salva(desde_ultima, periodo)`, `siguiente_turno(vivos, con_linea, ultimo)`, `intervalo_por_vivos(vivos, tabla, defecto)`.
 **Pruebas:** unitaria `prueba_plan_disparos`.
 
 ### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
 Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de
-`conjurar`). 2 de vida. **Entrada:** `a_tiro()`, `punto_conjuro()`. **Pruebas:** guiones `arena`, `bloqueo_fuego`.
+`conjurar`). 2 de vida. Bajo un `DirectorDisparos` conjura cuando se lo piden. **Exports:** `dano_bola`, `vel_bola`. **Entrada:** `a_tiro()`, `tirar()`, `cancelar_tiro()`, `guion_conjurar()` (gesto de cinemática, sin bola), `punto_conjuro()`. **Señales:** `bola_lanzada(bola)`. **Pruebas:** guiones `arena`, `bloqueo_fuego`, `t2_foso_devolver`.
 
 ### `vigilancia.gd` — `Vigilancia` (RefCounted; componente de `Enemigo`)
 Sigilo de un enemigo: qué ve y oye estando desprevenido, cuándo se alerta (y alerta a su zona) y cuándo se calma.
@@ -100,8 +100,8 @@ Personaje quieto que respira (`reposo` en bucle, con desfase al azar), para mode
 artesano Rumes. **Pruebas:** guion `poblado_rume`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `aliado.gd` — `Aliado` (extends `Personaje`; escena `aliado.tscn`)
-El caballero aliado del tutorial (capa y penacho azul noche por override). Actor sin IA que mueve `SecuenciaRuinas`.
-- **Entrada:** `guardia()`, `bloquear()`, `contraatacar()`, `morir()`, `enterrar()`, `centro_tendido()`.
+El caballero aliado del tutorial (capa y penacho de `color_capa`, por override: azul noche en las ruinas, burdeos en K). Actor sin IA que mueven `SecuenciaRuinas` y `SecuenciaFoso`.
+- **Entrada:** `guardia()`, `bloquear()`, `contraatacar()`, `morir()`, `enterrar()`, `centro_tendido()`; en el foso, `bajar_escudo()`, `alzar_escudo()`, `devolver()`, `herir()`, `derribar()`, `yacer()`.
 - **Señales:** `tendido`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `animador.gd` — `Animador` (RefCounted)

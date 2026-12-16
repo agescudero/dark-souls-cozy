@@ -12,7 +12,7 @@ Contrato de un tramo, en **coordenadas locales** (su origen es el desplazamiento
   `zona_en()`, `suelo_en()`), aspecto (`color_suelo()`, `material_suelo()`), ganchos del bosque y del esparcido
   (`arboles_fijos()`, `arboles_forzados()` (abetos con copa que se plantan siempre: el seto de la repisa), `admite_arbol()`, `estorba_arbol()`, `arbol_muerto()`, `objetos_solidos()`,
   `admite_esparcido()`, `esparcido_hasta()`), relieve (`altura_fondo()`, `hueco()` y `caja_hueco()` para suelos que
-  faltan, `suelo_seguro()`) y `construir_suelo()` / `construir_bosque()` / `construir_esparcido()`.
+  faltan, `suelo_seguro()`, `dano_caida()`) y `construir_suelo()` / `construir_bosque()` / `construir_esparcido()`.
 
 ### `nivel_por_tramos.gd` — `NivelPorTramos` (Node3D)
 La lista de tramos y la conversión mundo ↔ local. Compone lo pisable (máximo), la altura (continua) y el dueño de cada
@@ -45,7 +45,7 @@ El tutorial de `MapaTutorial`: puente, agua, bosque, rocas, objetos y un `Marker
 
 ### `tramo_ruinas.gd` — `TramoRuinas` (Tramo), «Tramo2», posición (74, 0, −55,5)
 El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`), los arqueros (`TramoRuinasArqueros`, atajo `arqueros`),
-CP3–CP5 y `FinProvisional`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
+la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puerta`), CP3–CP5 y `FinProvisional`; caer aquí quita `dano_caida_vacio`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
 - **Entrada:** el contrato de `Tramo`.
 
 
@@ -102,10 +102,35 @@ Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (`EstatuaDio
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`).
-En el santuario está en la puerta de salida (⑳).
+En el santuario está en la puerta de salida (⑳) y no salta hasta que `puerta` está abierta.
+
+### `secuencia_foso.gd` — `SecuenciaFoso` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `foso`)
+La sala del foso: ⑯ trigger y encuadre, ⑰ la escena de K contra los magos (guion con esperas; todos los tiempos
+exportados), crea a K y a M1–M4, pone en marcha `TramoRuinasMagos` y hace ⑲ (llamita, puerta, memorial de K).
+- **Entrada:** `apagar()` (guiones que la cruzan probando otra cosa: sin actores y con la puerta abierta), estado público
+  `k`, `magos`, `combate`, `memorial`, `en_cinematica`, `llamita`. **Señales:** `cinematica_terminada`, `magos_derrotados`,
+  `cierre_terminado`, `memorial_listo`.
+- **Secciones:** «⑯ ⑰ La cinemática» (`_cinematica()`, `_guion()`), «⑲ El cierre» (`_cierre()`, `_montar_memorial()`).
+- **Pruebas:** guiones `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+
+### `tramo_ruinas_magos.gd` — `TramoRuinasMagos` (Node3D; hijo de `SecuenciaFoso`)
+⑱: gobierna el `DirectorDisparos` de los magos (cuándo corre, calma tras devolver o tras un rescate, borrar bolas al
+morir), los avisos `t2_devolver` y `t2_devolver_recordatorio` y el zoom lejos mientras quede un mago.
+- **Entrada:** `preparar(magos, jugador, interfaz, encuadre, recien)`, `apagar()`; valores exportados.
+- **Usa:** `RecordatorioDevolucion`. **Pruebas:** guiones `t2_foso_devolver`, `t2_foso_muerte`.
+
+### `puerta_drazga.gd` — `PuertaDrazga` (Node3D; hija de `Tramo2`)
+La losa de la puerta de salida del santuario: cerrada tiene colisión; `abrir()` la hunde en 3 s con polvo, temblor y retumbo.
+- **Entrada:** `abrir()`, `abrir_ya()`, `esta_abierta`. **Señales:** `abierta`. **Pruebas:** guion `t2_foso_devolver`.
+
+### `sombra_foso.gd` — `SombraFoso` (MeshInstance3D; hija de `SecuenciaFoso`)
+La oscuridad sobre la sala del foso hasta que empieza la cinemática: pasada a pantalla completa
+(`arte/shaders/sombra_foso.gdshader`) que ennegrece lo que cae dentro de dos cajas. Un muro más alto no sirve: la cámara
+está de ese lado y taparía al caballero.
+- **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_sorpresa`.
 
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).

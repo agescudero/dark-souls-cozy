@@ -86,6 +86,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
+  | `sombra_foso.gdshader` | Pasada a pantalla completa que oscurece la sala del foso antes de entrar (`SombraFoso`) |
   | `cinta.gdshader` | Cinta del túmulo que ondea |
   | `desaturar.gdshader` | Desaturado de pantalla (cine) |
   | `vineta.gdshader` | Viñeta de los bordes |

@@ -2,7 +2,7 @@
 
 > El nivel tutorial por beats: despertar, armas, sendero, primer combate, cinemática del aliado, memorial y salida.
 > **Palabras clave:** tutorial, campamento, despertar, recoger armas, sendero, presagio, claro, llamita, hondonada,
-> puente, ruinas, cinemática, aliado, B, memorial, «Continuará…», CP1, CP2, beat, greybox, santuario, patio, plaza,
+> puente, ruinas, cinemática, aliado, B, K, sala del foso, magos, puerta drazga, memorial, «Continuará…», CP1, CP2, beat, greybox, santuario, patio, plaza,
 > emboscada, flanqueo, F1, F4, CP3, arquero, flecha, presagio, salva, rodar, escalinata, galería, E1, E2, G1, G2, CP4.
 
 ## Qué hace (para el jugador)
@@ -69,6 +69,21 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | Marcha a la línea 2,4 m/s; acoso a 9 m (+1,5 de histéresis); G3 a 9 m de la línea y 6 m detrás | `v_marcha`, `radio_acoso`, `histeresis_acoso`, `distancia_g3`, `detras_g3` |
 | Salva: 3 s, desfase 0,15 s, adelanto 0,7; turnos: 2 s | `DirectorDisparos` ([enemigos](enemigos.md)) |
 - Código: `TramoRuinasArqueros` ([escenario_tramos](../estructura/escenario_tramos.md)); puestos y triggers en `MapaRuinas`.
+
+### Santuario de Elanda: la sala del foso (⑯–⑳)
+- **Antes de entrar, la sala está a oscuras** (`SombraFoso`): desde la terraza y la antesala no se ven ni K ni los magos. Se
+  levanta mientras la cámara viaja a enmarcar el foso, y no vuelve.
+- **⑯ ⑰ Cinemática, una vez** (`EstadoJuego.cinematica_foso_vista`): al cruzar x = 105,5 el caballero anda a (107, 27,5) y
+  mira. K, un aliado de capa burdeos `#7A2E2E`, para una bola, devuelve la de M3 alzando el escudo en el último instante
+  (destello en el canto) y cae ante tres bolas a la vez. 11,2 s; todos los tiempos, exportados en `SecuenciaFoso`.
+- **⑱ Combate:** M1, M2 y M4 al otro lado del foso (z = 15,7), bola de 1 rombo, por turnos cada 2,4 / 2,0 / 1,8 s según
+  queden 3 / 2 / 1. Devolver una bola da 1 s más y deshace el conjuro a medias. Solo tiran con el caballero en la sala y
+  pasada la línea; 1,5 s de calma tras un rescate del foso. Aviso `t2_devolver` hasta la primera devolución o 10 s;
+  `t2_devolver_recordatorio` tras 4 bolas paradas o 3 recibidas. Las columnas cubren.
+- **⑲ Cierre:** 2,5 s de silencio, una llamita cruza el foso hasta el caballero (+1) y la puerta se hunde en 3 s. Sobre K,
+  memorial de cinta burdeos (id `foso`, orden 7), que se ofrece cuando no quedan magos.
+- **⑳** «Continuará…», solo con la puerta abierta del todo.
+- **Morir** devuelve a CP5 sin cinemática: los magos caídos siguen caídos.
 
 ## Reglas y números
 | Regla | Valor | Dónde |

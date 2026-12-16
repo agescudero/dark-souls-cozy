@@ -12,6 +12,8 @@ const TAJO_IMPACTO := 9
 const CLIPS: Array[StringName] = [&"bloquear", TAJO_PARRY, &"recibir_dano", &"caer_bocabajo"]
 const FOTOGRAMA_TENDIDO := 39.0
 
+@export var color_capa := AZUL_NOCHE  ## capa y penacho
+
 signal tendido  ## acaba de quedar tendido y sólido (SecuenciaRuinas le pone encima el memorial)
 
 var apariencia: AparienciaJugador
@@ -31,7 +33,7 @@ func _ready() -> void:
 	anim = Animador.new(modelo, CLIPS, 1.0, 2.5, true, false)
 	apariencia = AparienciaJugador.new(self, modelo)
 	apariencia.aplicar(Equipo.new())  # coraza, espada y escudo
-	_pintar_de_azul()
+	_pintar()
 	anim.guardia_obj = 1.0
 
 
@@ -80,8 +82,8 @@ func centro_tendido() -> Vector3:
 	return global_position
 
 
-## Capa y penacho en azul noche (AparienciaJugador ya le dio materiales propios: no toca los del .glb).
-func _pintar_de_azul() -> void:
+## Capa y penacho del color de color_capa (AparienciaJugador ya le dio materiales propios: no toca los del .glb).
+func _pintar() -> void:
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.name != &"capa_tela" and mi.name != &"penacho":
@@ -89,7 +91,7 @@ func _pintar_de_azul() -> void:
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(i) as BaseMaterial3D
 			if mat:
-				mat.albedo_color = AZUL_NOCHE
+				mat.albedo_color = color_capa
 
 
 ## Escudo en alto, quieto.
@@ -147,3 +149,57 @@ func _volver_a_guardia(tras: float) -> void:
 	await esperar(tras)
 	if not muerto and anim.accion == &"bloquear":
 		anim.soltar(0.12)
+
+
+# --- La sala del foso (SecuenciaFoso) -----------------------------------------------------------------
+
+## Baja el escudo del todo.
+func bajar_escudo() -> void:
+	anim.guardia_obj = 0.0
+	anim.soltar(0.15)
+
+
+## Alza el escudo en el último instante, con un destello en su canto: es lo que hay que ver para aprender la defensa
+## perfecta.
+func alzar_escudo(color: Color, duracion: float) -> void:
+	guardia()
+	var mallas: Array[MeshInstance3D] = []
+	var canto := apariencia.escudo
+	if canto is MeshInstance3D:
+		mallas.append(canto as MeshInstance3D)
+	elif canto:
+		for n: Node in canto.find_children("*", "MeshInstance3D", true, false):
+			mallas.append(n as MeshInstance3D)
+	Efectos.brillo(mallas, color, duracion)
+
+
+## Defensa perfecta: el golpe en el escudo, sin retroceder, y el fuego que sale de vuelta.
+func devolver(hacia: Vector3) -> void:
+	bloquear(hacia, false, false)
+	Sonidos.reproducir(&"fuego_devuelto", global_position)
+
+
+## Le alcanza algo por el flanco: acusa el golpe y sigue en pie.
+func herir() -> void:
+	anim.guardia_obj = 0.0
+	Efectos.destello(modelo, Color(1.0, 0.35, 0.3, 0.7))
+	Sonidos.reproducir(&"impacto", global_position)
+	anim.poner(&"recibir_dano", 0.0, 0.05)
+
+
+## Cae de un golpe, sin más preámbulo, y se queda en el suelo.
+func derribar() -> void:
+	if muerto:
+		return
+	muerto = true
+	anim.guardia_obj = 0.0
+	Efectos.destello(modelo, Color(1.0, 0.35, 0.3, 0.7))
+	Sonidos.reproducir(&"impacto", global_position)
+	anim.poner(&"caer_bocabajo", 0.0, 0.1)
+
+
+## Ya estaba caído (el nivel se vuelve a cargar con la escena vista).
+func yacer() -> void:
+	muerto = true
+	anim.guardia_obj = 0.0
+	anim.poner(&"caer_bocabajo", FOTOGRAMA_TENDIDO, 0.0)

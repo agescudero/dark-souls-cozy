@@ -149,7 +149,7 @@ Hecha cuando: la flecha del presagio se clava a mi lado y veo al arquero; aprend
 t2-sala-foso El clímax del tramo 2 del tutorial: la sala del foso. Lee docs/niveles/tutorial_02_prompt.md, beats ⑭ a ⑳, §5.2, §5.3 (modo turnos), §5.5 (magos, devolución y aliado), §5.7 (puerta y llamita), §5.8 (muerte), §7 y §9, y las fichas de proyectiles, defensa, memorial y tutorial (SecuenciaRuinas te sirve de modelo).
 
 - K: el Aliado con capa y penacho burdeos #7A2E2E (color exportable en Aliado), en (111, 21,5), al borde del foso.
-- M1–M4, esqueletos magos, en la galería de enfrente a +9: (106,5, 11,5), (110, 11), (113,5, 11) y (117, 11,5). La bola del tutorial quita 1; reinicio_memorial = false.
+- M1–M4, esqueletos magos, en la galería de enfrente a +9: (106,5, 15,7), (109,5, 15,7), (112,5, 15,7) y (115,5, 15,7). La bola del tutorial quita 1; reinicio_memorial = false.
 - SecuenciaFoso: trigger en la línea x = 105,5, de z = 21 a z = 33,5; encuadre de (104, 6) a (119,5, 25); el guion de la tabla de ⑰, con todos los tiempos exportados (defensa perfecta de K con la bola devuelta a M3; triple conjuro; K cae). Una sola vez (cinematica_foso_vista).
 - ⑱ El director de disparos en modo turnos con los magos vivos (2,4 / 2,0 / 1,8 s; pausa de 1,0 s tras cada devolución). Aviso t2_devolver hasta la primera devolución o 10 s; recordatorio t2_devolver_recordatorio tras 4 bolas paradas sin devolver o 3 impactos. Devolucion.ALCANCE_BUSQUEDA a 15 m: comprueba que la arena de la demo sigue bien y, si no, hazlo exportable por mago.
 - ⑲ Cuando cae el último: silencio de 2,5 s; la llamita vuela del último mago al jugador cruzando el foso (LlamaEsperanza.volar_a); la PuertaDrazga de (119,5, 25,5) a (119,5, 29,5) se hunde en 3 s; el memorial sobre K, con cinta burdeos y orden 7, queda disponible.
@@ -158,7 +158,7 @@ t2-sala-foso El clímax del tramo 2 del tutorial: la sala del foso. Lee docs/niv
 - Caer al foso (decidido): el rescate de siempre al último suelo seguro y, al reaparecer en el borde, 1 rombo de daño con el destello rojo y sin empujón; si era el último, muerte normal. El daño de la caída al vacío, exportable: 1 en este tramo y 0 en el resto del juego. El director de los magos espera 1,5 s tras el rescate.
 - Textos t2_devolver y t2_devolver_recordatorio en textos.csv.
 
-Hecha cuando: entiendo sin texto por qué murió K; devuelvo las tres bolas desde la franja junto al borde y me curo tras las columnas; la llamita cruza el foso, se abre la puerta y formo el memorial; si muero a mitad, vuelvo a CP5 sin cinemática y con los magos muertos todavía muertos. Guiones t2_foso_cinematica, t2_foso_devolver, t2_foso_muerte y t2_foso_caida (caer al foso me devuelve al borde con un rombo menos; con un solo rombo, muero y reaparezco en CP5).
+Hecha cuando: entiendo sin texto por qué murió K; devuelvo las tres bolas y me curo tras las columnas; la llamita cruza el foso, se abre la puerta y formo el memorial; si muero a mitad, vuelvo a CP5 sin cinemática y con los magos muertos todavía muertos. Guiones t2_foso_cinematica, t2_foso_devolver, t2_foso_muerte y t2_foso_caida (caer al foso me devuelve al borde con un rombo menos; con un solo rombo, muero y reaparezco en CP5).
 ```
 
 ## 9. `t2-atmosfera`
