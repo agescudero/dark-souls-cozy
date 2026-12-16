@@ -6,10 +6,10 @@
 ## Qué hace (para el jugador)
 - Se pasa de una zona a la siguiente andando, sin fundidos ni cargas, y no se nota dónde acaba una.
 - En el tutorial: con el memorial del aliado formado, el derrumbe tras el arco roto deja un paso entre dos rocas hacia
-  el **santuario de Elanda** (de momento en greybox y sin enemigos; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
+  el **santuario de Elanda** (de momento en greybox; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
   y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras la
   puerta, «Continuará…» y la demo (provisional).
-- Caer al foso devuelve a la plataforma, lejos del borde (todavía sin perder vida: llegará con la sala del foso).
+- Caer al foso devuelve a la plataforma, lejos del borde, con un rombo menos.
 
 ## Reglas (norma para todo el proyecto)
 La norma está en `docs/arquitectura.md`, «7. Mundo continuo». Lo esencial: zona nueva = tramo, no escena; un tramo no

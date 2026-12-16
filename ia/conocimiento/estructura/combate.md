@@ -19,7 +19,7 @@ y sus resultados: `ESQUIVADO`, `BLOQUEADO`, `PARRY`, `HERIDO`, `GUARDIA_ROTA`.
 Bola de fuego del bastón y del esqueleto mago. Vuela recta (o persigue con suavidad al fijado), comprueba cada paso
 con un rayo y explota al chocar o al llegar a su alcance: 2 de daño en su radio, rompe vasijas y cajas, y hace ruido
 para el sigilo. Si la del mago se para con parry o defensa perfecta, sale devuelta y pasa a ser del caballero.
-- **Entrada:** `lanzar()` (del caballero), `lanzar_hostil()` (del mago), `devolver(dir, altura)`, `_explotar()`,
+- **Entrada:** `lanzar()` (del caballero), `lanzar_hostil()` (del mago; antes, `dano_hostil` y `vel_hostil`), `lanzar_guion()` / `estallar_guion()` (cinemáticas), señal `resuelta(resultado)`, `devolver(dir, altura)`, `_explotar()`,
   `_explotar_hostil()`.
 - **Usa:** `Golpe`, `Percepcion`, `Medidas`, `Efectos` · **Lo usan:** `Jugador`, `EsqueletoMago`.
 - **Pruebas:** guiones `equipo`, `arena`, `bloqueo_fuego`, `memoria`.
@@ -34,12 +34,19 @@ la mitad de las veces se clava en el escudo y si no cae partida. En el escenario
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md).
 
 ### `devolucion.gd` — `Devolucion` (RefCounted; pura)
-Adónde sale una bola devuelta: al fijado si es válido; si no, al enemigo válido más cercano (cono de ±60°, ≤ 12 m, a la
+Adónde sale una bola devuelta: al fijado si es válido; si no, al enemigo válido más cercano (cono de ±60°, ≤ 15 m, a la
 vista); si no, rebote a 45°. Quién se ve lo decide `DevolverProyectil` con un rayo y se lo pasa como dato.
 - **Entrada:** `valido()`, `elegir()`, `rebote()`.
 - **Lo usan:** `DevolverProyectil` (componente de `Jugador`).
 - **Pruebas:** unitaria `prueba_devolucion`.
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md), [defensa](../mecanicas/defensa.md).
+
+### `recordatorio_devolucion.gd` — `RecordatorioDevolucion` (RefCounted; pura)
+Cuenta bolas de mago paradas y recibidas para saber cuándo recordarle al caballero que se devuelven; devolver una pone
+la cuenta a cero.
+- **Entrada:** `anotar(resultado)`, `toca()`, `reiniciar()`.
+- **Lo usa:** `TramoRuinasMagos`. **Pruebas:** unitaria `prueba_recordatorio_devolucion`.
+- **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md), [tutorial](../mecanicas/tutorial.md).
 
 ### `percepcion.gd` — `Percepcion` (RefCounted; pura, sin estado)
 Reglas del sigilo: qué ve y qué oye un enemigo, cuánto ruido hace el caballero y cuánto daña un golpe furtivo. El

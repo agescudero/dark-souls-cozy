@@ -54,6 +54,7 @@ func guion() -> void:
 	nivel.inicio.omitir()
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
+	nivel.santuario.foso.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED  # la escena del aliado la prueba tutorial_costura
 	EstadoJuego.cinematica_ruinas_vista = true
 	jugador._t_gracia = 999.0

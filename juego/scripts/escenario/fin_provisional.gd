@@ -11,11 +11,12 @@ extends Node3D
 @export var t_fundido := 1.0
 @export var escena_siguiente := "res://escenas/demo.tscn"
 
+var puerta: PuertaDrazga  ## si la hay, no salta hasta que esté abierta del todo
 var cruzado := false
 
 
 func _physics_process(_delta: float) -> void:
-	if cruzado:
+	if cruzado or (puerta and not puerta.esta_abierta):
 		return
 	var jugador := get_tree().get_first_node_in_group(&"jugador") as Jugador
 	if not jugador or not jugador.con_control():

@@ -149,13 +149,10 @@ func _objetos() -> void:
 	var medio := (a + b) * 0.5
 	var panel := _caja("Relieve", Vector3(a.distance_to(b), 2.0, 0.3), Vector3(medio.x, 3.6, medio.y), PIEDRA_CLARA, false)
 	panel.rotation.y = -(b - a).angle()
-	# Puerta-losa: dos jambas y la losa hundida, enrasada con el suelo.
+	# Jambas de la puerta de salida (la losa es PuertaDrazga, que la pone TramoRuinas).
 	for n in MapaRuinas.PUERTA.size():
 		var p: Vector2 = MapaRuinas.PUERTA[n]
 		_caja("JambaPuerta%d" % n, Vector3(0.5, 1.9, 0.5), Vector3(p.x, 8.5 + 0.95, p.y), PIEDRA_CLARA)
-	var p0: Vector2 = MapaRuinas.PUERTA[0]
-	var p1: Vector2 = MapaRuinas.PUERTA[1]
-	_caja("PuertaLosa", Vector3(0.4, 0.02, p1.y - p0.y - 0.5), Vector3(p0.x, 8.52, (p0.y + p1.y) * 0.5), PELDANO, false)
 
 
 # Columna rota: cilindro a la vista y, para chocar, un prisma de ocho lados (el caballero se engancha en los cilindros).

@@ -17,3 +17,5 @@ memorial_aviso,Presenta tus respetos a los caídos
 t2_observar,{interactuar} Observar
 t2_elanda,"Elanda, diosa de la esperanza"
 t2_rodar,Pulsa {rodar} para rodar y esquivar.
+t2_devolver,Alza el escudo con {bloquear} justo antes del impacto para devolver el fuego.
+t2_devolver_recordatorio,Baja el escudo y álzalo con {bloquear} justo antes del impacto

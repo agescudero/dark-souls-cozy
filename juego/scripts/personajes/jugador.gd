@@ -922,7 +922,8 @@ func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
 				_aterrizado_en = -1.0
 			if anim.accion == &"saltar" and _aterrizado_en < 0.0 and anim.fotograma() >= 19.0:
 				anim.ritmo_accion = 0.0  # congelar la pose de vuelo hasta tocar suelo
-	if global_position.y < -6.0 and estado != Estado.BLOQUEADO:
+	# Un cadáver no se rescata: ya le espera la reaparición de _morir().
+	if global_position.y < -6.0 and estado != Estado.BLOQUEADO and estado != Estado.MUERTO:
 		_reaparecer(false)
 
 
@@ -946,6 +947,11 @@ func _reaparecer(revivir: bool) -> void:
 	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	if interfaz:
 		await interfaz.fundido(1.0, 0.35)
+	if not revivir and estado == Estado.MUERTO:
+		# Le han matado durante el fundido del rescate: manda la muerte, que reaparecerá por su cuenta.
+		if interfaz:
+			interfaz.fundido(0.0, 0.35)
+		return
 	var destino := punto_seguro
 	var escena := get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
 	if revivir and EstadoJuego.checkpoint_en(escena):
@@ -976,8 +982,27 @@ func _reaparecer(revivir: bool) -> void:
 	_t_gracia = 1.5
 	_cambiar(Estado.LIBRE)
 	reaparecio.emit(revivir)  # aún en negro: el nivel recoloca a los enemigos sin que se vea
+	if not revivir:
+		_cobrar_caida()
 	if interfaz:
 		await interfaz.fundido(0.0, 0.35)
+
+
+## Lo que cuesta haberse caído al vacío (lo dice el nivel; la demo, nada). No es un golpe: ni empujón ni escudo, y la
+## gracia de reaparecer no lo evita.
+func _cobrar_caida() -> void:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	if not nivel or not nivel.has_method(&"dano_caida_en"):
+		return
+	var dano: int = nivel.call(&"dano_caida_en", global_position)
+	if dano <= 0:
+		return
+	vida = maxi(vida - dano, 0)
+	vida_cambiada.emit(vida, vida_max())
+	Sonidos.reproducir(&"impacto", global_position)
+	Efectos.destello(modelo, Color(1.0, 0.35, 0.3, 0.7))
+	if vida <= 0:
+		_morir()
 
 
 ## Dirección de la marcha respecto al frente visual (x = su derecha, y = adelante). Sin fijar: siempre adelante.

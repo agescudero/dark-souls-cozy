@@ -24,6 +24,13 @@ static func toca_salva(desde_ultima: float, periodo: float) -> bool:
 	return desde_ultima >= periodo
 
 
+## Segundos entre turnos con «vivos» tiradores en pie: tabla[vivos − 1] (con más, el último valor); sin tabla, «defecto».
+static func intervalo_por_vivos(vivos: int, tabla: PackedFloat32Array, defecto: float) -> float:
+	if tabla.is_empty():
+		return defecto
+	return tabla[clampi(vivos, 1, tabla.size()) - 1]
+
+
 ## Índice del siguiente tirador con turno: el primero con línea libre después de «ultimo», dando la vuelta a la lista.
 ## «vivos» y «con_linea» son paralelos (uno por tirador). Devuelve -1 si nadie puede tirar (se espera).
 static func siguiente_turno(vivos: Array[bool], con_linea: Array[bool], ultimo: int) -> int:

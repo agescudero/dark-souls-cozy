@@ -40,7 +40,7 @@
 | Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
 | Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
 | Salva: periodo, desfase, adelanto | 3,0 s, 0,15 s, 0,7 | `DirectorDisparos.periodo`, `desfase`, `adelanto` |
-| Turnos: intervalo en total | 2,0 s | `DirectorDisparos.intervalo` |
+| Turnos: intervalo en total | 2,0 s, o por tiradores vivos (magos del foso: 1,8 / 2,0 / 2,4 s con 1 / 2 / 3) | `DirectorDisparos.intervalo`, `intervalos_por_vivos` |
 
 ## Cómo está hecho
 - `Enemigo` (base, estados `REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`) y
@@ -64,6 +64,7 @@
   Tarea `mecanica-memorial`: no se rearman solos.
 - Tarea `t2-emboscada`: táctica `FLANQUEAR` y cadencia de grupo (los combates del santuario: [tutorial](tutorial.md)).
 - Tarea `t2-arqueros`: `DirectorDisparos` (salva y turnos), E1/E2 (repisa), S1, G1, G2 y G3 (se alza detrás del caballero en la galería) del santuario ([tutorial](tutorial.md)).
+- Tarea `t2-sala-foso`: el director sirve a arqueros y magos (contrato de tirador en `Enemigo`); los magos de la sala del foso.
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».

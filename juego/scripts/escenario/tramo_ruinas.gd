@@ -6,10 +6,14 @@ extends Tramo
 
 const SEMILLA := 12
 
+@export var dano_caida_vacio := 1  ## rombos que quita caer al foso (en el resto del juego, 0)
+
 var fin: FinProvisional
 var combates: TramoRuinasCombates
 var arqueros: TramoRuinasArqueros
 var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
+var foso: SecuenciaFoso
+var puerta: PuertaDrazga
 
 var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoRuinas
@@ -47,6 +51,17 @@ func _ready() -> void:
 	encuadre_foso.desplazamiento = desplazamiento()
 	encuadre_foso.motivo = &"sala_foso"
 	add_child(encuadre_foso)
+	puerta = PuertaDrazga.new()
+	puerta.name = "PuertaDrazga"
+	var vano: Vector2 = (MapaRuinas.PUERTA[0] + MapaRuinas.PUERTA[1]) * 0.5
+	puerta.position = TramoRuinasCombates.en(vano)
+	add_child(puerta)
+	fin.puerta = puerta
+	foso = SecuenciaFoso.new()
+	foso.name = "Foso"
+	foso.puerta = puerta
+	foso.encuadre = encuadre_foso
+	add_child(foso)
 
 
 func mapa() -> Rect2:
@@ -86,6 +101,10 @@ func hueco(p: Vector2) -> float:
 
 func suelo_seguro(p: Vector2) -> bool:
 	return MapaRuinas.en_foso(p) < -MapaRuinas.MARGEN_SEGURO
+
+
+func dano_caida() -> int:
+	return dano_caida_vacio
 
 
 func zona_en(p: Vector2) -> StringName:

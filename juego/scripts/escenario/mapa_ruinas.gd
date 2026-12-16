@@ -89,6 +89,15 @@ const D3_HASTA_X := 81.0  ## el balcón D3 no se mete en el muro de contención
 const FOSO := Rect2(104, 16.65, 15.5, 3.35)  ## sin suelo: al caer actúa el rescate del caballero
 const SALA_FOSO := Rect2(104, 8, 15.5, 26)  ## dentro, la cámara se ve de lejos y no se puede acercar
 const MARGEN_SEGURO := 1.0  ## m: más cerca del foso no se guarda el «último suelo seguro»
+## La escena y el combate del foso (t2-sala-foso): K al borde, M1–M4 a 1 m del filo de enfrente, la línea que lanza la
+## cinemática (x, y de z a z), dónde se para a mirar el caballero y qué rectángulo enmarca la cámara.
+const FOSO_K := Vector2(111, 21.5)
+const FOSO_MAGOS: PackedVector2Array = [Vector2(106.5, 15.7), Vector2(109.5, 15.7), Vector2(112.5, 15.7),
+		Vector2(115.5, 15.7)]
+const FOSO_TRIGGER_X := 105.5
+const FOSO_TRIGGER_Z := Vector2(21, 33.5)
+const FOSO_PARADA := Vector2(107, 27.5)
+const FOSO_ENCUADRE := Rect2(104, 6, 15.5, 19)
 
 # --- Muros y objetos (greybox) ----------------------------------------------------------------------
 

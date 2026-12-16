@@ -52,6 +52,19 @@ static var registro: Array[String] = []
 const REGISTRO_MAX := 32
 var _luz: OmniLight3D
 
+## Qué hizo el caballero con esta bola hostil (constantes de Golpe): PARRY si la devolvió.
+signal resuelta(resultado: StringName)
+## Una bola de guion ha llegado a su punto: quien la lanzó decide si estalla o sale devuelta.
+signal llego
+
+## Bola hostil: rombos que quita y m/s a los que vuela (cada mago pone los suyos antes de lanzarla).
+var dano_hostil := DANO_HOSTIL
+var vel_hostil := VEL_HOSTIL
+var _guion_desde := Vector3.ZERO
+var _guion_hasta := Vector3.ZERO
+var _guion_dura := 0.0  ## > 0: bola de guion en vuelo (ver lanzar_guion)
+var _guion_t := 0.0
+
 
 
 ## origen_rayo: punto dentro del lanzador desde el que se comprueba el primer tramo (si un enemigo está
@@ -78,6 +91,41 @@ func lanzar_hostil(desde: Vector3, dir: Vector3, lanzador: Node3D) -> void:
 	lanzar(desde, dir, null)
 
 
+## Bola de guion (cinemática del foso): va de «desde» a «hasta» en «segundos» justos, sin chocar con nada ni herir a
+## nadie, y al llegar emite «llego» y se queda quieta. «de_vuelta»: blanco dorada, como una devuelta.
+func lanzar_guion(desde: Vector3, hasta: Vector3, segundos: float, de_vuelta := false) -> void:
+	_vivo = true
+	global_position = desde
+	_guion_desde = desde
+	_guion_hasta = hasta
+	_guion_dura = maxf(segundos, 0.01)
+	_guion_t = 0.0
+	reset_physics_interpolation()
+	if de_vuelta:
+		devuelta = true
+		_aspecto_devuelta()
+	else:
+		Sonidos.reproducir(&"fuego_lanzar", desde)
+
+
+## La bola de guion estalla donde está: solo lo que se ve y se oye.
+func estallar_guion() -> void:
+	_vivo = false
+	Sonidos.reproducir(&"fuego_explota", global_position)
+	Efectos.sacudir(get_tree(), 0.08)
+	_destello(global_position)
+	queue_free()
+
+
+func _volar_guion(delta: float) -> void:
+	_guion_t += delta
+	global_position = _guion_desde.lerp(_guion_hasta, minf(_guion_t / _guion_dura, 1.0))
+	if _guion_t >= _guion_dura:
+		_guion_dura = 0.0
+		_vivo = false
+		llego.emit()
+
+
 ## Sale de vuelta desde donde está (ver arriba). dir: hacia dónde; altura: de crucero (NAN = recta en 3D).
 func devolver(dir: Vector3, altura: float) -> void:
 	_hostil = false
@@ -94,7 +142,7 @@ func devolver(dir: Vector3, altura: float) -> void:
 
 
 func _velocidad() -> float:
-	return VEL_HOSTIL if _hostil else VEL
+	return vel_hostil if _hostil else VEL
 
 
 func _radio_m() -> float:
@@ -146,6 +194,9 @@ func _aspecto_devuelta() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _vivo:
+		return
+	if _guion_dura > 0.0:
+		_volar_guion(delta)
 		return
 	if _objetivo and is_instance_valid(_objetivo) and _objetivo.esta_vivo():
 		var hacia := (_objetivo.punto_fijado() - global_position).normalized()
@@ -204,6 +255,7 @@ func _tocar_jugador(j: Jugador) -> void:
 	var golpe := _golpe_hostil(global_position)
 	golpe.rebotable = rebotable
 	var res := j.recibir_golpe(golpe)
+	resuelta.emit(res)
 	if res == Golpe.PARRY and rebotable:
 		_lanzador = j  # desde ahora es una bola del caballero
 		var salida := j.devolver_proyectil(global_position, _dir)
@@ -214,7 +266,7 @@ func _tocar_jugador(j: Jugador) -> void:
 
 
 func _golpe_hostil(centro: Vector3) -> Golpe:
-	var golpe := Golpe.new(centro - _dir * 0.6, 1.0, DANO_HOSTIL)
+	var golpe := Golpe.new(centro - _dir * 0.6, 1.0, dano_hostil)
 	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
 	return golpe
 
@@ -224,7 +276,9 @@ func _explotar_hostil(centro: Vector3, excluido: Node = null, acierto := false) 
 	var golpe := _golpe_hostil(centro)
 	for c in Golpe.golpeables_en(get_world_3d(), centro, _radio_m(), Capas.JUGADOR):
 		if c != excluido:
-			acierto = c.recibir_golpe(golpe) == Golpe.HERIDO or acierto
+			var res: StringName = c.recibir_golpe(golpe)
+			resuelta.emit(res)
+			acierto = res == Golpe.HERIDO or acierto
 	Sonidos.reproducir(&"fuego_explota", centro)
 	Efectos.sacudir(get_tree(), 0.1 if acierto else 0.05)
 	_destello(centro)

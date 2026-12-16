@@ -23,8 +23,6 @@ const F_FIN := 24.0
 @export var gravedad_flecha := 4.0
 @export var escena_flecha: PackedScene = preload("res://escenas/flecha.tscn")
 
-## Lo pone el DirectorDisparos que lo gobierna: no dispara por su cuenta.
-var bajo_director := false
 ## Segundos de vuelo de la última flecha (lo lee quien quiere seguirla, como la cámara lenta de la primera salva).
 var ultimo_t_vuelo := 0.0
 
@@ -178,6 +176,7 @@ func _soltar_flecha() -> void:
 	f.lanzar(inicio, (mira - inicio).normalized() * vel_flecha, gravedad_flecha, self, _de_guion, _de_guion)
 	ultimo_t_vuelo = t
 	flecha_soltada.emit(t)
+	tiro_hecho.emit()
 
 
 func _t_vuelo(inicio: Vector3, blanco: Vector3) -> float:

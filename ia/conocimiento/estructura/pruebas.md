@@ -43,6 +43,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_plan_disparos` | `PlanDisparos`: punto de mira con adelanto, instantes de la salva, rotación de turnos |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
+| `prueba_recordatorio_devolucion` | `RecordatorioDevolucion`: 4 paradas o 3 impactos, y la devolución que pone a cero |
 | `prueba_tramos` | Costura entre tramos: camino, altura, zonas y suelo |
 | `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
 | `prueba_penumbra_rume` | `PenumbraRume.cantidad()`: 0 en la demo, 1 en el poblado, sin saltos por el túnel |
@@ -69,7 +70,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
 | `estatua` | Estatua de la diosa: choque, salto, esperanza sin cambios |
 | `estrategia` | Golpe de frente que rebota, rodar a la espalda; pausa |
-| `foso` | Saltar el foso con cada equipo |
+| `foso` | Saltar el foso con cada equipo; caer en la demo no quita vida |
 | `funda` | Guardar y sacar las armas |
 | `guardia_bajada` | El escudo baja despacio; machacar defender no da perfectas |
 | `juguetes` | Piel de madera de los personajes |
@@ -95,6 +96,11 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2 y F3 alzándose a los 0,6 s y yendo a su flanco, F4 a los 5 s por el pilar sur más lejano, zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
 | `t2_muerte_plaza` | Santuario ⑥: morir con F1 en su recorrido y F4 sin salir (CP3, vivos a su puesto, trigger una vez); el contador de F4 solo corre en la plaza; morir con F4 fuera: muertos siguen muertos, vivos de pie y con vida llena |
 | `t2_presagio` | Santuario ⑧⑨: el trigger x = 46 (una vez) suelta una flecha inofensiva y permanente al poste; E1 y E2 esperan arriba de la rampa y pelean al subir, E2 suelta esperanza; vasijas de la repisa; S1 en su puesto |
+| `t2_foso_cinematica` | Santuario ⑯⑰: cruzar la línea lanza la escena de K una sola vez; al acabar, M3 caído, K tendido en la plataforma y tres magos en pie |
+| `t2_foso_devolver` | Santuario ⑱–⑳: turnos, bola de 1, columna, avisos, devolver las tres, calma tras devolver, llamita, puerta, memorial de K y salida |
+| `t2_foso_muerte` | Santuario ⑱: morir a mitad devuelve a CP5 sin cinemática, con los magos caídos aún caídos y sin conjuros hasta cruzar |
+| `t2_foso_sorpresa` | Santuario ⑮⑯: desde la llegada no se ve qué hay en la sala del foso; la oscuridad se levanta con la cámara de la cinemática |
+| `t2_foso_caida` | Santuario ⑱: caer al foso quita un rombo sin empujón; con el último, muerte y CP5; un cadáver que cae o morir en el fundido del rescate reaparecen una sola vez |
 | `t2_salvas` | Santuario ⑪⑫: la primera salva en tiempo normal (sin cámara lenta), el aviso de rodar, una voltereta la esquiva, salvas cada 3 s (un rombo como mucho), zoom lejos obligado, G1 baja pegado al suelo al cruzar z = 34, y la muerte (CP4, G1 a su puesto, el aviso vuelve si no rodó) |
 | `t2_galeria` | Santuario ⑬: los arqueros se reagrupan en línea sin tirar, turnos de 2 s en total y salvas al acercarse, G1 sin correa tras el muro, G3 se alza detrás del caballero, la muerte lo devuelve todo a su sitio, el arquero tapado espera, `grupo_derrotado`, D3; G2 en su puesto |
 | `tutorial_costura` | Del memorial del aliado, por el derrumbe, hacia el santuario (`tutorial_memorial` y `tutorial_ruinas` llegan además a ⑳) |

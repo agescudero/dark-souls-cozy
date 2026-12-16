@@ -45,3 +45,12 @@ func prueba_turnos() -> void:
 	linea = [true, true, true]
 	vivos = [true, false, false]
 	comprobar(PlanDisparos.siguiente_turno(vivos, linea, 0) == 0, "con un solo vivo, vuelve a ser él")
+
+
+func prueba_intervalo_por_vivos() -> void:
+	var tabla := PackedFloat32Array([1.8, 2.0, 2.4])  # con 1, 2 y 3 vivos
+	casi(PlanDisparos.intervalo_por_vivos(3, tabla, 9.0), 2.4, "con tres vivos, 2,4 s", 0.0001)
+	casi(PlanDisparos.intervalo_por_vivos(2, tabla, 9.0), 2.0, "con dos, 2,0 s", 0.0001)
+	casi(PlanDisparos.intervalo_por_vivos(1, tabla, 9.0), 1.8, "con uno, 1,8 s", 0.0001)
+	casi(PlanDisparos.intervalo_por_vivos(5, tabla, 9.0), 2.4, "con más de los previstos, el último valor", 0.0001)
+	casi(PlanDisparos.intervalo_por_vivos(3, PackedFloat32Array(), 2.0), 2.0, "sin tabla, el intervalo de siempre", 0.0001)

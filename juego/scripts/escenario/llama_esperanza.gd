@@ -30,6 +30,30 @@ var _volando := false
 var _vel := 0.0
 var _recogida := false
 var _jugador: Jugador
+var _arco_desde := Vector3.ZERO
+var _arco_dura := 0.0  ## > 0: vuelo en arco en curso (ver volar_a)
+var _arco_t := 0.0
+var _arco_alto := 0.0
+
+
+## Cruza flotando hasta el pecho de «objetivo» en «duracion» s, con un arco de «altura_arco» m, siguiéndole si se mueve, y
+## se recoge sola al llegar (tutorial 02, ⑲). Mientras tanto no hace caso del imán.
+func volar_a(objetivo: Jugador, duracion: float, altura_arco: float) -> void:
+	_jugador = objetivo
+	_arco_desde = punto_llama()
+	_arco_dura = maxf(duracion, 0.01)
+	_arco_t = 0.0
+	_arco_alto = altura_arco
+
+
+func _volar_en_arco(delta: float) -> void:
+	_arco_t += delta
+	var x := minf(_arco_t / _arco_dura, 1.0)
+	var k := x * x * (3.0 - 2.0 * x)  # sale y llega despacio
+	var punto := _arco_desde.lerp(pecho(_jugador), k) + Vector3.UP * (4.0 * _arco_alto * k * (1.0 - k))
+	global_position += punto - punto_llama()
+	if x >= 1.0:
+		_recoger()
 
 
 ## Una llamita en el suelo, en pos (coordenadas de «padre»), hija suya: flota sola a su altura.
@@ -63,6 +87,9 @@ func _physics_process(delta: float) -> void:
 		_jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
 		if not _jugador:
 			return
+	if _arco_dura > 0.0:
+		_volar_en_arco(delta)
+		return
 	var meta := pecho(_jugador)
 	var donde := punto_llama()
 	var dist := donde.distance_to(meta)

@@ -10,7 +10,7 @@ extends RefCounted
 ##      (tipo Arkanoid): sale por el lado contrario al que entró; si llega casi de frente, el lado lo decide el azar.
 
 const ANGULO_CONO := 60.0  ## grados a cada lado del frente
-const ALCANCE_BUSQUEDA := 12.0  ## m en horizontal
+const ALCANCE_BUSQUEDA := 15.0  ## m en horizontal (12 hasta la tarea t2-sala-foso: los magos del foso están lejos)
 const ANGULO_REBOTE := 45.0  ## grados del frente
 const UMBRAL_FRONTAL := 0.1  ## |llegada · derecha| por debajo de esto (≈ 6°) se considera «de frente»: lado al azar
 

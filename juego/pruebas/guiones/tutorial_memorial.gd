@@ -221,6 +221,7 @@ func _tras_recargar() -> void:
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	# El santuario entero lo anda t2_recorrido: aquí, a su puerta.
 	var puerta := MapaRuinas.DESPLAZAMIENTO + Vector3((MapaRuinas.FIN_A.x), 0, (MapaRuinas.FIN_A.y + MapaRuinas.FIN_B.y) * 0.5)
+	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
 	_colocar(_en_santuario(Vector2(puerta.x - 2.5, puerta.z)))
 	await _esperar(0.2)
 	await _andar_hasta_perder_control(_en_santuario(Vector2(puerta.x + 2.0, puerta.z)))

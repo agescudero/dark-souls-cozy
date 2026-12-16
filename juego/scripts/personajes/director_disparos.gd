@@ -1,13 +1,14 @@
 class_name DirectorDisparos
 extends Node
-## Reparte los tiros de un grupo de arqueros en lugar de que cada uno dispare por su cadencia (tarea t2-arqueros;
-## luego servirá también para los magos). Dos modos:
+## Reparte los tiros de un grupo de tiradores (arqueros o esqueletos magos) en lugar de que cada uno dispare por su
+## cadencia (tareas t2-arqueros y t2-sala-foso). Dos modos:
 ##   SALVA:  todos encienden los ojos a la vez y sueltan con «desfase» s entre uno y otro; una salva cada «periodo» s.
-##   TURNOS: uno cada vez, por rotación entre los vivos con la línea libre, uno cada «intervalo» s en total.
-## Los arqueros del grupo no disparan por su cuenta (conservan el aviso: se encaran, tensan y sueltan cuando se les pide).
-## Las reglas puras (adelanto, instantes, rotación) están en PlanDisparos.
+##   TURNOS: uno cada vez, por rotación entre los vivos con la línea libre, uno cada «intervalo» s en total (o lo que
+##           diga «intervalos_por_vivos»).
+## Los del grupo no disparan por su cuenta (conservan el aviso: se encaran y preparan el tiro cuando se les pide); lo que
+## les pide es el contrato de tirador de Enemigo. Las reglas puras (adelanto, instantes, rotación) están en PlanDisparos.
 
-signal tiro_soltado(tirador: Arquero)
+signal tiro_soltado(tirador: Enemigo)
 signal grupo_derrotado
 
 enum Modo { SALVA, TURNOS }
@@ -17,11 +18,13 @@ const ALTURA_LINEA := 0.5  ## m sobre los pies a los que se traza la línea de t
 @export var periodo := 3.0  ## s entre salvas (de principio a principio)
 @export var desfase := 0.15  ## s entre flecha y flecha de una salva
 @export var intervalo := 2.0  ## s entre disparos en modo turnos (en total, no por tirador)
+## Modo turnos: s entre disparos con 1, 2, 3… tiradores vivos. Vacío: siempre «intervalo».
+@export var intervalos_por_vivos := PackedFloat32Array()
 @export var adelanto := 0.7  ## fracción de la velocidad del caballero que se adelanta al apuntar
 
 var modo := Modo.SALVA
 var activo := false
-var tiradores: Array[Arquero] = []
+var tiradores: Array[Enemigo] = []
 var salvas := 0  ## salvas empezadas desde que se activó (las cuenta el piloto)
 var turnos := 0  ## disparos de turno pedidos
 
@@ -30,11 +33,11 @@ var _ultimo := -1
 var _primera_sin_adelanto := false
 
 
-## Mete a un arquero en el grupo: desde ya no dispara por su cuenta.
-func registrar(a: Arquero) -> void:
+## Mete a un tirador en el grupo: desde ya no dispara por su cuenta.
+func registrar(a: Enemigo) -> void:
 	tiradores.append(a)
 	a.bajo_director = true
-	a.flecha_soltada.connect(func(_t_vuelo: float) -> void: tiro_soltado.emit(a))
+	a.tiro_hecho.connect(func() -> void: tiro_soltado.emit(a))
 	a.murio.connect(_al_morir_alguno)
 
 
@@ -44,23 +47,39 @@ func activar(nuevo_modo: Modo, espera := 0.0, primera_sin_adelanto := false) -> 
 	modo = nuevo_modo
 	activo = true
 	_primera_sin_adelanto = primera_sin_adelanto
-	_t = (periodo if modo == Modo.SALVA else intervalo) - espera
+	_t = (periodo if modo == Modo.SALVA else intervalo_actual()) - espera
 	_ultimo = -1
 	salvas = 0
 	turnos = 0
 
 
-## Deja de repartir (el caballero salió de la zona o murió) y anula lo que estuviera pedido y sin empezar.
+## Deja de repartir (el caballero salió de la zona o murió) y anula lo que estuviera pedido y sin soltar.
 func pausar() -> void:
 	activo = false
-	for a: Arquero in tiradores:
+	for a: Enemigo in tiradores:
 		if is_instance_valid(a):
 			a.cancelar_tiro()
 
 
+## Regala «segundos» de calma (una bola devuelta): el siguiente turno se retrasa eso, y un tiro que se estuviera
+## preparando y aún no haya salido se deshace y espera también.
+func retrasar(segundos: float) -> void:
+	var cuanto := periodo if modo == Modo.SALVA else intervalo_actual()
+	var deshecho := false
+	for a: Enemigo in tiradores:
+		if is_instance_valid(a) and a.tirando():
+			a.cancelar_tiro()
+			deshecho = deshecho or not a.tirando()
+	_t = (cuanto if deshecho else minf(_t, cuanto)) - segundos
+
+
+func intervalo_actual() -> float:
+	return PlanDisparos.intervalo_por_vivos(vivos(), intervalos_por_vivos, intervalo)
+
+
 func vivos() -> int:
 	var n := 0
-	for a: Arquero in tiradores:
+	for a: Enemigo in tiradores:
 		if is_instance_valid(a) and a.esta_vivo():
 			n += 1
 	return n
@@ -73,13 +92,13 @@ func _physics_process(delta: float) -> void:
 	if modo == Modo.SALVA:
 		if PlanDisparos.toca_salva(_t, periodo):
 			_empezar_salva()
-	elif _t >= intervalo:
+	elif _t >= intervalo_actual():
 		_dar_turno()
 
 
 func _empezar_salva() -> void:
-	var listos: Array[Arquero] = []
-	for a: Arquero in tiradores:
+	var listos: Array[Enemigo] = []
+	for a: Enemigo in tiradores:
 		if is_instance_valid(a) and a.esta_vivo() and a.a_tiro() and not a.tirando():
 			listos.append(a)
 	if listos.is_empty():
@@ -94,12 +113,12 @@ func _empezar_salva() -> void:
 
 
 func _dar_turno() -> void:
-	for a: Arquero in tiradores:
+	for a: Enemigo in tiradores:
 		if is_instance_valid(a) and a.tirando():
 			return  # el turno anterior aún no ha soltado
 	var vivos_: Array[bool] = []
 	var linea: Array[bool] = []
-	for a: Arquero in tiradores:
+	for a: Enemigo in tiradores:
 		var v := is_instance_valid(a) and a.esta_vivo()
 		vivos_.append(v)
 		linea.append(v and a.a_tiro() and _linea_libre(a))
@@ -113,7 +132,7 @@ func _dar_turno() -> void:
 
 
 ## ¿Ve el tirador al caballero sin otro esqueleto en medio? (rayo del pecho al pecho sobre la capa de enemigos)
-func _linea_libre(a: Arquero) -> bool:
+func _linea_libre(a: Enemigo) -> bool:
 	if not a.objetivo:
 		return false
 	var desde := a.global_position + Vector3.UP * ALTURA_LINEA

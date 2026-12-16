@@ -14,6 +14,7 @@
 - **Formarlo o descansar después** (Y / E de nuevo): llena la vida (no toca la esperanza), lo convierte en el punto de
   reaparición y, fuera del tutorial, reinicia a los enemigos (salvo jefes) y borra los proyectiles.
 - **En el tutorial:** va sobre el aliado (cinta azul noche); cura y guarda el punto, pero no reinicia a nadie. La salida
+- **En la sala del foso** hay otro, sobre K (cinta burdeos, id `foso`, orden 7); se ofrece cuando caen los magos ([tutorial](tutorial.md)).
   queda cerrada hasta formarlo («Presenta tus respetos a los caídos»).
 - **En la demo:** un caído en la zona de inicio. Morir también reinicia a los enemigos.
 - Todos los cadáveres de caballero son sólidos.

@@ -70,6 +70,11 @@ func suelo_seguro(_p: Vector2) -> bool:
 	return true
 
 
+## Rombos que quita caer a un vacío de este tramo (se cobran al reaparecer en el borde; ver Jugador._reaparecer).
+func dano_caida() -> int:
+	return 0
+
+
 ## La zona de enemigos de un punto (&"" fuera de ellas).
 func zona_en(_p: Vector2) -> StringName:
 	return &""
