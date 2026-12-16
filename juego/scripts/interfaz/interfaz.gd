@@ -211,6 +211,12 @@ func mostrar_mensaje_narrativo(texto: String) -> void:
 
 ## Panel modal (estilo «pergamino» o «tutorial»): pausa el juego hasta que se cierra con «confirmar» (no antes de
 ## 0,8 s). Con await, espera a que se cierre.
+## El nombre de la zona a la que se acaba de llegar, en grande, con su sonido.
+func mostrar_rotulo_zona(texto: String) -> void:
+	_mensajes.mostrar_rotulo_zona(texto)
+	Sonidos.reproducir(&"zona_nueva")
+
+
 func mostrar_panel(texto: String, estilo: StringName) -> void:
 	await _mensajes.mostrar_panel(texto, estilo)
 	if jugador:

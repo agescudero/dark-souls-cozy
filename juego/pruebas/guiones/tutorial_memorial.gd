@@ -103,6 +103,7 @@ func guion() -> void:
 			await _esperar(0.55 if f != &"panel" else 0.2)
 			await _foto("ritual_" + f)
 	fotos.call()
+	_comprobar(jugador.funda.estado.estado == EstadoFunda.Estado.FUERA, "tutorial_memorial: llega con las armas en la mano")
 	await _boton_mando(JOY_BUTTON_Y)
 	_comprobar(mem.en_ritual, "tutorial_memorial: Y empieza el ritual")
 	t = 0.0
@@ -146,6 +147,9 @@ func guion() -> void:
 	await _boton_mando(JOY_BUTTON_A)
 	await _esperar(0.3)
 	_comprobar(jugador.con_control() and not interfaz.panel_abierto(), "tutorial_memorial: A cierra el panel")
+	await _esperar(0.9)
+	_comprobar(jugador.funda.estado.estado == EstadoFunda.Estado.FUERA,
+			"tutorial_memorial: las llevaba en la mano: al acabar, vuelve a sacarlas")
 	var junto_a := jugador.global_position
 	_colocar(mem.global_position + mem.global_basis.z * 2.2 + mem.global_basis.x * 1.2)
 	await _esperar(0.6)
@@ -166,6 +170,7 @@ func guion() -> void:
 
 	# --- CA7 (descansar) ------------------------------------------------------------------------------------------
 	await _mirar_a(mem.global_position)
+	jugador.funda.aparecer(true)  # esta vez llega con las armas a la espalda
 	await _boton_mando(JOY_BUTTON_Y)
 	t = 0.0
 	while not interfaz.panel_abierto() and t < 10.0:
@@ -175,7 +180,9 @@ func guion() -> void:
 			"tutorial_memorial: descansar tampoco reinicia a B")
 	await _esperar(0.9)
 	await _boton_mando(JOY_BUTTON_A)
-	await _esperar(0.3)
+	await _esperar(1.2)
+	_comprobar(jugador.con_control() and jugador.funda.estado.estado == EstadoFunda.Estado.GUARDADAS,
+			"tutorial_memorial: las llevaba guardadas: al acabar, siguen guardadas")
 
 	# --- CA6: morir -> junto al memorial --------------------------------------------------------------------------
 	_colocar(_en(Vector2(86.0, 18.0)))

@@ -43,3 +43,5 @@ Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador
 
 ### `menu_inicio.gd` — `MenuInicio` (Control; escena `escenas/menu_inicio.tscn`, escena principal)
 Elige tutorial o demo; cada botón lleva en su metadato `escena` adónde va.
+
+El nombre de una zona en grande («Ruinas Drazgas»): `Interfaz.mostrar_rotulo_zona()`, que pinta `Mensajes.mostrar_rotulo_zona()` y suena `zona_nueva`.

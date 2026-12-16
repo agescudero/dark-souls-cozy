@@ -11,7 +11,10 @@
 - **Pasos con los pies:** suenan cuando la animación apoya un pie (no por distancia), a cualquier marcha, de lado o
   hacia atrás; nada durante las acciones ni en el aire. El sonido depende del suelo (tierra en la aldea, piedra en lo
   demás de la demo). Aterrizar tras ≥ 0,2 s en el aire suena `aterrizaje_<suelo>`.
-- En el tutorial, choques de espadas lejanos guían hacia las ruinas.
+- En el tutorial, choques de espadas lejanos guían hacia las ruinas, y el rótulo de zona suena con `zona_nueva`
+  (`Interfaz.mostrar_rotulo_zona()`).
+- En el santuario: viento en la terraza, brasas en braseros y antorchas, y explosiones apagadas con cada fogonazo hasta la
+  cinemática del foso. Al caer el último mago, los bucles callan 2,5 s. Lo que aún no tiene grabación está puesto y mudo.
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -20,6 +23,7 @@
 | Lista de eventos | tabla de `juego/audio/LEEME.md` | — |
 | Apoyos del ciclo de marcha | 0 y 0,5 (de lado, 4 por ciclo) | `Animador.APOYOS_*` |
 | Aire mínimo para sonar al aterrizar | 0,2 s | `Jugador.T_AIRE_RUIDOSO` |
+| Emisores del santuario (los mudos, con `stream` nulo y sin evento) | tabla de `docs/niveles/tutorial_02_audio.md` | `MapaRuinasAtmosfera.EMISORES_MUDOS`, `EXPLOSIONES` |
 
 ## Cómo está hecho
 - Autoload `Sonidos`: `reproducir(evento, pos)`, `reproducir_bucle()`, `salir()` (espera a soltar los bucles: evita una
@@ -29,10 +33,11 @@
   [personajes](../estructura/personajes.md) (`Animador`), [herramientas](../estructura/herramientas.md) (audio).
 
 ## Pruebas
-- Guion `pasos`; unitaria `prueba_pasos`; muchos guiones escuchan `Sonidos.reproducido`.
+- Guiones `pasos`, `t2_atmosfera`; unitaria `prueba_pasos`; muchos guiones escuchan `Sonidos.reproducido`.
 
 ## Historia
 - Tarea `pasos`: pasos con los pies (sustituyó a `PasosTutorial`).
+- Tarea `t2-atmosfera`: emisores del santuario.
 
 ## Más detalle
 - `juego/audio/LEEME.md` (paquete Sonniss GDC 2026 y eventos); `docs/niveles/tutorial_01_audio.md`.

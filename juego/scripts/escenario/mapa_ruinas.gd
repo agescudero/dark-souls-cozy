@@ -105,8 +105,8 @@ const ALTO_MURO_ALTO := 2.5
 ## Muros de la puerta del atrio y arco ciclópeo (todos en z = 54,5; ancho 1,4).
 const MUROS_ATRIO := [[5.5, 9.2], [15.8, 19.5]]  ## x de cada tramo de muro
 const Z_PUERTA_ATRIO := 54.5
-const ARCO := Vector2(9.2, 15.8)  ## x de fuera de las jambas
-const ANCHO_JAMBA := 0.8
+## Con qué piezas del kit drazgo se levantan: [pieza, nombre del nodo, x del centro]. El arco deja 4 m de paso.
+const PIEZAS_ATRIO := [[&"muro_alto_4", "MuroAtrio0", 7.5], [&"arco", "Arco", 12.5], [&"muro_roto", "MuroAtrio1", 17.5]]
 ## Sala del foso: [de, a, Y de la cara alta]. El del norte es alto; los demás, 1 m sobre su suelo.
 const MUROS_FOSO := [
 	[Vector2(103.05, 7.45), Vector2(120.45, 7.45), 11.5],
@@ -165,6 +165,8 @@ const SETO_REPISA: PackedVector2Array = [Vector2(60.4, 17.55), Vector2(61.5, 17.
 		# El hueco entre la terraza (+8,5) y la repisa (+5,5): una pared de abetos que tapa la repisa a quien llega por arriba.
 		Vector2(73.4, 7.6), Vector2(74.4, 8.6), Vector2(73.3, 9.6), Vector2(74.5, 10.6), Vector2(73.5, 11.6), Vector2(74.5, 12.6),
 		Vector2(73.7, 13.6), Vector2(74.6, 14.6), Vector2(74.4, 16.0), Vector2(74.6, 17.4)]
+## La columna que marca por dónde sigue el camino principal al salir de la plaza: se le hace claro como a los desvíos.
+const SENAL_CAMINO := Vector2(40.2, 16.8)
 ## Claro del bosque delante de lo que se viene a ver en los desvíos: desde cada cosa hacia la cámara (sureste), ni un
 ## árbol a menos de CLARO_RADIO en CLARO_LARGO metros (tapa_desvio).
 const CLARO_LARGO := 5.5
@@ -173,6 +175,10 @@ const CLARO_RADIO_ESTATUA := 2.8  ## son anchas (el ala) y altas
 const POSTE := Vector2(50.5, 16.6)
 const RELIEVE := [Vector2(74.5, 46.2), Vector2(80.5, 48.8)]
 const PUERTA := [Vector2(119.5, 25.5), Vector2(119.5, 29.5)]
+## El pasaje que lleva a la escalinata de los arqueros se ve despejado: ni un árbol a menos de CLARO_PASAJE_RADIO del
+## tramo que va de cada punto del camino hacia la cámara, en CLARO_PASAJE_LARGO metros (tapa_pasaje).
+const CLARO_PASAJE_LARGO := 4.5
+const CLARO_PASAJE_RADIO := 1.6
 ## La flecha del presagio va de la repisa al poste: sin árboles en esa línea.
 const LINEA_PRESAGIO: PackedVector2Array = [Vector2(66, 11), Vector2(50.5, 16.6)]
 const ZONA_SIN_ARBOLES := Rect2(58, 12, 15, 7.5)  ## la rampa, entre el patio y la repisa
@@ -505,9 +511,21 @@ static func admite_arbol(p: Vector2) -> bool:
 	return Geometria.distancia_segmento(p, RELIEVE[0], RELIEVE[1]) > 1.0
 
 
+## ¿Un árbol en p taparía el pasaje hacia la escalinata? Se mira desde el final del patio del arquero hasta el pie.
+static func tapa_pasaje(p: Vector2) -> bool:
+	var hacia_camara := Vector2.ONE.normalized() * CLARO_PASAJE_LARGO
+	for i in range(1, PASAJE.size() - 1):
+		var pasos := ceili(PASAJE[i].distance_to(PASAJE[i + 1]))
+		for k in pasos + 1:
+			var q := PASAJE[i].lerp(PASAJE[i + 1], float(k) / pasos)
+			if Geometria.distancia_segmento(p, q, q + hacia_camara) < CLARO_PASAJE_RADIO:
+				return true
+	return false
+
+
 ## ¿Un árbol en p se pondría entre la cámara y algo de los desvíos?
 static func tapa_desvio(p: Vector2) -> bool:
-	var sitios := Array(LLAMITAS) + Array(ARBUSTOS)
+	var sitios := Array(LLAMITAS) + Array(ARBUSTOS) + [SENAL_CAMINO]
 	var hacia_camara := Vector2.ONE.normalized() * CLARO_LARGO
 	for e: Array in ESTATUAS:
 		if Geometria.distancia_segmento(p, e[0], e[0] + hacia_camara) < CLARO_RADIO_ESTATUA:

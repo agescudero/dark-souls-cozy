@@ -128,7 +128,9 @@ func prueba_ruta_del_presagio() -> void:
 				dentro += 1
 	comprobar(peor < -1.0, "la ruta del presagio va por fuera de lo transitable (a más de 1 m del borde)",
 			"%.2f m" % peor)
-	comprobar(float(dentro) / total > 0.6, "la mayor parte de la ruta cruza la arboleda muerta", "%d de %d" % [dentro, total])
+	var parte := float(dentro) / total
+	comprobar(parte > 0.35 and parte < 0.6, "cruza la arboleda muerta por el centro de su carrera, no hasta el final",
+			"%d de %d" % [dentro, total])
 	comprobar(not Geometry2D.is_point_in_polygon(ruta[0], MapaTutorial.ARBOLEDA_MUERTA)
 			and not Geometry2D.is_point_in_polygon(ruta[ruta.size() - 1], MapaTutorial.ARBOLEDA_MUERTA),
 			"empieza y acaba entre las copas del bosque vivo (aparece y desaparece sin verse)")
@@ -325,7 +327,7 @@ func _distancia_a_objeto(p: Vector2, o: Array) -> float:
 ## Cajas con oro del campamento (tarea mas-mejoras-tutorial, CA7): dentro del campamento con holgura, a ≥ 1,2 m de
 ## cualquier objeto (de su centro al borde del objeto), lejos del despertar y de las armas y fuera del recorrido.
 func prueba_cajas_oro() -> void:
-	iguales(MapaTutorial.CAJAS_ORO.size(), 4, "hay 4 cajas con oro en el campamento")
+	iguales(MapaTutorial.CAJAS_ORO.size(), 8, "hay 8 cajas con oro en el campamento")
 	iguales(MapaTutorial.ORO_POR_CAJA, 2, "cada una suelta 2 monedas")
 	var ruta: PackedVector2Array = Ruta.RUTA
 	for i in MapaTutorial.CAJAS_ORO.size():
@@ -354,6 +356,50 @@ func prueba_cajas_oro() -> void:
 		while MapaTutorial.transitable(c + MapaTutorial.HACIA_CAMARA * claro) > 0.0 and claro < 15.0:
 			claro += 0.25
 		comprobar(claro >= 5.0, "%s se ve desde la cámara (≥ 5 m de claro hacia ella)" % nombre, "%.2f m" % claro)
+
+
+## Cajas con oro del sendero: alcanzables, sin meterse en otro objeto ni en la línea por la que se anda, y tres o más
+## en torno al carro.
+func prueba_cajas_oro_sendero() -> void:
+	var cajas: Array = MapaTutorial.CAJAS_ORO_SENDERO
+	var ruta: PackedVector2Array = Ruta.RUTA
+	var carro: Vector2 = MapaTutorial.objeto("Carro")[1]
+	var junto_al_carro := 0
+	comprobar(cajas.size() >= 6, "hay al menos 6 cajas con oro camino del carro", str(cajas.size()))
+	for i in cajas.size():
+		var c: Vector2 = cajas[i][0]
+		var nombre := "caja de sendero %d %s" % [i + 1, c]
+		comprobar(MapaTutorial.transitable(c) >= 0.3, "%s está en lo pisable" % nombre, "%.2f m" % MapaTutorial.transitable(c))
+		for o: Array in MapaTutorial.OBJETOS:
+			comprobar(_distancia_a_objeto(c, o) >= 0.45, "%s no toca %s" % [nombre, o[0]], "%.2f m" % _distancia_a_objeto(c, o))
+		var dr := MapaTutorial.distancia_polilinea(c, ruta)
+		comprobar(dr >= 0.9, "%s fuera del recorrido de referencia" % nombre, "%.2f m" % dr)
+		for j in range(i + 1, cajas.size()):
+			comprobar(c.distance_to(cajas[j][0]) >= 1.2, "%s separada de la %d" % [nombre, j + 1])
+		if c.distance_to(carro) < 4.5:
+			junto_al_carro += 1
+	comprobar(junto_al_carro >= 3, "al menos 3 en torno al carro", str(junto_al_carro))
+
+
+## Presagio: en su último tercio el esqueleto corre entre árboles con copa, no por la arboleda muerta.
+func prueba_presagio_acaba_tapado() -> void:
+	var ruta := MapaTutorial.RUTA_PRESAGIO
+	var largo := MapaTutorial.largo_polilinea(ruta)
+	var s := 0.0
+	var a_la_vista := 0
+	var al_descubierto: Array[String] = []
+	for i in ruta.size() - 1:
+		var tramo := ruta[i].distance_to(ruta[i + 1])
+		for k in int(tramo / 0.25):
+			var p := ruta[i].move_toward(ruta[i + 1], k * 0.25)
+			var f := (s + k * 0.25) / largo
+			if f > 0.2 and f < 0.55 and MapaTutorial.en_arboleda_muerta(p):
+				a_la_vista += 1
+			if f > 0.667 and MapaTutorial.en_arboleda_muerta(p):
+				al_descubierto.append(str(p.snappedf(0.1)))
+		s += tramo
+	comprobar(a_la_vista > 10, "antes se le sigue viendo por la arboleda muerta", str(a_la_vista))
+	comprobar(al_descubierto.is_empty(), "el último tercio de su carrera va entre copas", ", ".join(al_descubierto.slice(0, 5)))
 
 
 ## Caballeros sentados (tarea mas-mejoras-tutorial, CA3): 4 (④ y tres más), cada uno dentro del camino junto al borde,

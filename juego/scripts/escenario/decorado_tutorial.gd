@@ -394,22 +394,45 @@ static func huesos(tam: Vector3) -> Node3D:
 	return n
 
 
-## Arbusto: tres o cuatro bolas facetadas apretadas.
+## Arbusto: un núcleo alto, una corona de matas bajas alrededor y unos penachos arriba, todo facetado y con las hojas
+## del sombreador de las copas (matas, degradado por altura y sombra por debajo), para que tenga bulto y no sea plano.
 static func arbusto(tam: Vector3, semilla: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla
-	var partes := []
+	var bolas := [[tam.x * 0.42, 1.55, Vector3(0, tam.y * 0.55, 0)]]  # [radio, alto / radio, centro]
+	for i in 6:
+		var a := TAU * (i + rng.randf_range(-0.3, 0.3)) / 6.0
+		var r := tam.x * rng.randf_range(0.23, 0.33)
+		bolas.append([r, rng.randf_range(1.4, 1.75), Vector3(cos(a), 0, sin(a)) * tam.x * rng.randf_range(0.36, 0.5)
+				+ Vector3.UP * r * 0.62])
 	for i in 4:
-		var r := tam.x * rng.randf_range(0.28, 0.4)
+		var a := TAU * (i + rng.randf_range(-0.35, 0.35)) / 4.0
+		var r := tam.x * rng.randf_range(0.17, 0.25)
+		bolas.append([r, rng.randf_range(1.8, 2.3), Vector3(cos(a), 0, sin(a)) * tam.x * rng.randf_range(0.12, 0.27)
+				+ Vector3.UP * tam.y * rng.randf_range(0.85, 1.08)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b: Array in bolas:
 		var e := SphereMesh.new()
-		e.radius = r
-		e.height = r * 1.6
+		e.radius = b[0]
+		e.height = float(b[0]) * float(b[1])
 		e.radial_segments = 7
 		e.rings = 4
-		var p := Vector3(rng.randf_range(-0.25, 0.25) * tam.x, r * 0.7, rng.randf_range(-0.25, 0.25) * tam.z)
-		partes.append([e, Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p)])
+		var giro := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.BACK, rng.randf_range(-0.25, 0.25))
+		st.append_from(e, 0, Transform3D(giro, b[2] as Vector3))
+	var mi := MeshInstance3D.new()
+	mi.name = "Hojas"
+	mi.mesh = st.commit()
+	mi.material_override = Recursos.obtener(&"deco_arbusto", func() -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://arte/shaders/copa.gdshader") as Shader
+		m.set_shader_parameter(&"ruido", RUIDO)
+		m.set_shader_parameter(&"color", ARBUSTO)
+		m.set_shader_parameter(&"alto_copa", Vector2(0.0, 1.15))
+		m.set_shader_parameter(&"bulto", 0.07)
+		return m) as ShaderMaterial
 	var n := _nodo("Arbusto")
-	n.add_child(_pieza("Hojas", partes, ARBUSTO))
+	n.add_child(mi)
 	return n
 
 

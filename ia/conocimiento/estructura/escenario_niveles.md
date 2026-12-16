@@ -83,8 +83,13 @@ aliado y ⑮ salida cerrada mientras no esté el memorial (el «Continuará…»
 Choques metálicos de la pelea de ⑪ que guían hacia las ruinas; avisa antes de cada choque para sincronizar el golpe.
 - **Entrada:** `audible_desde()`, `pausar()`, `apagar()`. **Señales:** `va_a_chocar`, `choque`.
 
-### `atmosfera_tutorial.gd` — `AtmosferaTutorial` (Node3D; 435 l.)
-Noche: haces de luna, luces cálidas con parpadeo, partículas, niebla del arroyo y ambientes en bucle.
+### `atmosfera.gd` — `Atmosfera` (Node3D)
+Piezas comunes de la atmósfera de cualquier tramo, sin datos de ningún mapa: haces de luna, partículas y sus materiales,
+emisores en bucle y su silencio. Cada tramo la extiende y sobrescribe `_en()` (dónde está su suelo).
+- **Entrada:** `callar_ambiente()`, `emisores`, `quad()` (estática, también la usa el poblado Rume).
+
+### `atmosfera_tutorial.gd` — `AtmosferaTutorial` (Atmosfera)
+Noche del tramo 1: haces de luna, luces cálidas con parpadeo, partículas, niebla del arroyo y ambientes en bucle.
 - **Entrada:** `callar_ambiente()`. **Secciones:** «Luz», «Partículas y niebla», «Sonido».
 - **Pruebas:** guiones `tutorial_atmosfera`, `tutorial_rendimiento`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 

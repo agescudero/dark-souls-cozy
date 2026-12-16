@@ -19,3 +19,6 @@ t2_elanda,"Elanda, diosa de la esperanza"
 t2_rodar,Pulsa {rodar} para rodar y esquivar.
 t2_devolver,Alza el escudo con {bloquear} justo antes del impacto para devolver el fuego.
 t2_devolver_recordatorio,Baja el escudo y álzalo con {bloquear} justo antes del impacto
+tut_parry,"Cúbrete con {bloquear}.
+Mientras te proteges, pulsa {atacar} en el momento justo para contraatacar"
+zona_ruinas_drazgas,Ruinas Drazgas

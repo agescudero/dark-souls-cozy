@@ -23,6 +23,17 @@ const F_FIN := 24.0
 var _t_desde_conjuro := 0.0
 var _lanzada := false
 var _manos: Array[Node3D] = []
+var _cargando_guion := false  ## en una cinemática, hace el gesto y aún no ha llegado al fotograma de soltar
+
+
+## ¿Está cargando un conjuro que aún no ha soltado? (también el gesto de una cinemática). Lo mira LuzConjuro.
+func conjurando() -> bool:
+	if estado == Estado.MUERTO:
+		return false
+	if estado == Estado.GUION:
+		return _cargando_guion and anim.accion == CLIP
+	return estado == Estado.ATAQUE and not _lanzada
+
 
 
 func _clips_accion() -> Array[StringName]:
@@ -83,8 +94,10 @@ func cancelar_tiro() -> void:
 func guion_conjurar(hasta_soltar: float) -> void:
 	anim.ritmo_accion = (F_SOLTAR / FPS) / maxf(hasta_soltar, 0.05)
 	anim.poner(CLIP, 0.0, 0.1)
+	_cargando_guion = true
 	_brillar(3.5, minf(0.4, hasta_soltar))
 	await esperar(hasta_soltar)
+	_cargando_guion = false
 	if estado != Estado.GUION:
 		return
 	anim.ritmo_accion = 1.0

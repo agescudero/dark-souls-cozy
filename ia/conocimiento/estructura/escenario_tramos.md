@@ -44,7 +44,7 @@ El tutorial de `MapaTutorial`: puente, agua, bosque, rocas, objetos y un `Marker
 - **Secciones:** «Puente y agua», «Bosque», «Rocas, objetos y marcadores».
 
 ### `tramo_ruinas.gd` — `TramoRuinas` (Tramo), «Tramo2», posición (74, 0, −55,5)
-El santuario de Elanda en greybox: suelo, `DecoradoRuinas`, bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`), los arqueros (`TramoRuinasArqueros`, atajo `arqueros`),
+El santuario de Elanda : suelo, `DecoradoRuinas`, `VegetacionRuinas`, `AtmosferaRuinas` (atajo `atmosfera`), bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`), los arqueros (`TramoRuinasArqueros`, atajo `arqueros`),
 la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puerta`), CP3–CP5 y `FinProvisional`; caer aquí quita `dano_caida_vacio`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
 - **Entrada:** el contrato de `Tramo`.
 
@@ -91,11 +91,11 @@ Zona en la que la cámara se pone de lejos y no deja acercarse (hoy, la sala del
 - **Entrada:** `sostener(activo)`: la mantiene aunque el caballero salga (un combate con gente viva).
 
 ### `decorado_ruinas.gd` — `DecoradoRuinas` (RefCounted)
-Las primitivas de greybox con colisión: muros del atrio y del foso, arco, muro de contención, paredes del foso, pilares,
-columnas, árboles y arbustos sueltos, poste, relieve, puerta y peldaños pintados (`solidos`).
+Lo que tiene colisión, vestido con el kit drazgo (`KitDrazgo`): muros del atrio y del foso, arco, muro de contención,
+pilares (columna del kit a 2/3), columnas rotas, troncos, poste, relieve, jambas, braseros y antorchas (`solidos`). Llama a `EscalerasRuinas` y `MuroRetenRuinas`.
 
 ### `desvios_ruinas.gd` — `DesviosRuinas` (Node3D)
-Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (`EstatuaDiosa` apagada y oscurecida, con su
+Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (con musgo, `EstatuaDiosa`, salvo E2 y E3, `EstatuaRota`; con su
 «Observar» en E1–E4), las ocho vasijas y las dos llamitas, según `MapaRuinas.ESTATUAS`, `VASIJAS` y `LLAMITAS`. El
 «Observar» de una estatua en zona de enemigos se apaga mientras quede alguno en pie (`Memorial.vivos()`).
 - **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_exploracion`.
@@ -120,7 +120,7 @@ morir), los avisos `t2_devolver` y `t2_devolver_recordatorio` y el zoom lejos mi
 - **Usa:** `RecordatorioDevolucion`. **Pruebas:** guiones `t2_foso_devolver`, `t2_foso_muerte`.
 
 ### `puerta_drazga.gd` — `PuertaDrazga` (Node3D; hija de `Tramo2`)
-La losa de la puerta de salida del santuario: cerrada tiene colisión; `abrir()` la hunde en 3 s con polvo, temblor y retumbo.
+La losa de la puerta de salida del santuario (pieza `puerta_losa` del kit): cerrada tiene colisión; `abrir()` la hunde en 3 s con polvo, temblor y retumbo.
 - **Entrada:** `abrir()`, `abrir_ya()`, `esta_abierta`. **Señales:** `abierta`. **Pruebas:** guion `t2_foso_devolver`.
 
 ### `sombra_foso.gd` — `SombraFoso` (MeshInstance3D; hija de `SecuenciaFoso`)
@@ -129,8 +129,33 @@ La oscuridad sobre la sala del foso hasta que empieza la cinemática: pasada a p
 está de ese lado y taparía al caballero.
 - **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_sorpresa`.
 
+## La noche del santuario
+
+### `atmosfera_ruinas.gd` — `AtmosferaRuinas` (`Atmosfera`; hija de `Tramo2`)
+Haces de luna, antorchas y braseros, luciérnagas, nieblas locales, niebla volumétrica por altura (sobre una copia del
+`Environment`), fogonazo de presagio hasta la cinemática del foso y emisores de sonido (algunos mudos). Al caer el último
+mago, `TramoRuinas` la manda callar.
+- **Entrada:** `callar_ambiente()`, `densidad_en()` (estática), estado público `fogonazos`, `fogonazo`, `explosiones`, `entorno`; valores exportados.
+- **Secciones:** «Luz», «Partículas y nieblas locales», «Sonido». **Pruebas:** guiones `t2_atmosfera`, `tutorial_rendimiento`.
+
+### `vegetacion_ruinas.gd` — `VegetacionRuinas` (Node3D; hija de `Tramo2`)
+Raíces, hiedra, arbustos y árboles entre losas: mallas por código en `MultiMesh`, sin colisión.
+
+### `escaleras_ruinas.gd` — `EscalerasRuinas` (RefCounted)
+Los escalones que se ven sobre las cuatro rampas (se sigue pisando la rampa): huellas planas en lajas, generadas a partir
+de `MapaRuinas.altura_forma()`. Sombreador `arte/shaders/piedra_ruina.gdshader` (grietas y musgo, color por vértice).
+- **Entrada:** `tramos()`, `escalones()`, `malla()`, `material()`; `CONTRAHUELLA`. **Pruebas:** guion `t2_atmosfera`.
+
+### `muro_reten_ruinas.gd` — `MuroRetenRuinas` (RefCounted)
+Coronación en ruinas del muro de contención: sillares rotos, derrumbes (`DERRUMBES`) y piedras, sin colisión. Mismo sombreador.
+
+
+### `mapa_ruinas_atmosfera.gd` — `MapaRuinasAtmosfera` (RefCounted; datos puros)
+Posiciones y valores de luces, fuegos, partículas, emisores y vegetación del santuario.
+
 ## Pruebas y mecánicas
 - Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`.
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`, `t2_atmosfera`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).
+

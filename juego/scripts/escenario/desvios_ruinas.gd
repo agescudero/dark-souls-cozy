@@ -5,7 +5,9 @@ extends Node3D
 ## Las estatuas no son la de la demo (ni velas, ni esperanza, ni viaje) ni brillan: E1–E4 solo se observan, y la que
 ## está en una zona de enemigos deja de ofrecerlo mientras quede alguno en pie (así Y cura en vez de observar).
 
-const ESTATUA := preload("res://escenas/estatua_diosa.tscn")
+const ROTAS: Array[int] = [1, 2]  ## E2 y E3 están partidas por la cintura; las demás, con musgo
+const ELANDA_ROTA := preload("res://escenas/estatua_elanda_rota.tscn")
+const ELANDA_MUSGO := preload("res://escenas/estatua_elanda_musgo.tscn")
 const LLAMA := preload("res://escenas/llama_esperanza.tscn")
 const ALTURA_AVISO := 1.8  ## m: el aviso, a la altura del pecho de la estatua
 
@@ -31,10 +33,14 @@ func _physics_process(_delta: float) -> void:
 func _estatuas() -> void:
 	for n in MapaRuinas.ESTATUAS.size():
 		var p: Vector2 = MapaRuinas.ESTATUAS[n][0]
-		var estatua := ESTATUA.instantiate() as EstatuaDiosa
+		var estatua: StaticBody3D
+		if n in ROTAS:
+			estatua = ELANDA_ROTA.instantiate() as EstatuaRota
+		else:
+			var musgo := ELANDA_MUSGO.instantiate() as EstatuaDiosa  # su tono es el de la escena
+			musgo.radio_hueco = MapaRuinas.HUECO_ESTATUAS
+			estatua = musgo
 		estatua.name = "E%d" % (n + 1)
-		estatua.tono = MapaRuinas.TONO_ESTATUAS
-		estatua.radio_hueco = MapaRuinas.HUECO_ESTATUAS
 		estatua.position = _en(p)
 		var mira: Vector2 = MapaRuinas.ESTATUAS[n][2] - p
 		estatua.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z), hacia donde llega el caballero
@@ -44,7 +50,7 @@ func _estatuas() -> void:
 			_observable(estatua, MapaRuinas.zona_en(p))
 
 
-func _observable(estatua: EstatuaDiosa, zona: StringName) -> void:
+func _observable(estatua: StaticBody3D, zona: StringName) -> void:
 	var i := Interactuable.new()
 	i.name = "Observar"
 	i.texto_clave = &"t2_observar"

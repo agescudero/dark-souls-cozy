@@ -32,7 +32,7 @@ func guion() -> void:
 	EstadoJuego.reiniciar_partida()
 	await _esperar(0.4)
 	var cajas := nivel.campamento.get_node(^"CajasOro").get_children()
-	_comprobar(cajas.size() == 4, "tutorial_oro: hay 4 cajas con oro en el campamento", "%d" % cajas.size())
+	_comprobar(cajas.size() == 15, "tutorial_oro: hay 15 cajas con oro (8 en el campamento y 7 camino del carro)", "%d" % cajas.size())
 	var todas_con_oro := true
 	for c: Node in cajas:
 		todas_con_oro = todas_con_oro and c is Destructible and (c as Destructible).oro == 2

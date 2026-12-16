@@ -14,6 +14,7 @@ var arqueros: TramoRuinasArqueros
 var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
 var foso: SecuenciaFoso
 var puerta: PuertaDrazga
+var atmosfera: AtmosferaRuinas
 
 var _relieve: CampoRuinas  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoRuinas
@@ -34,7 +35,13 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
-	combates = TramoRuinasCombates.new()
+	var vegetacion := VegetacionRuinas.new()
+	vegetacion.name = "Vegetacion"
+	add_child(vegetacion)
+	atmosfera = AtmosferaRuinas.new()
+	atmosfera.name = "Atmosfera"
+	add_child(atmosfera)
+	combates =TramoRuinasCombates.new()
 	combates.name = "Combates"
 	add_child(combates)
 	arqueros = TramoRuinasArqueros.new()
@@ -62,6 +69,7 @@ func _ready() -> void:
 	foso.puerta = puerta
 	foso.encuadre = encuadre_foso
 	add_child(foso)
+	foso.magos_derrotados.connect(atmosfera.callar_ambiente)
 
 
 func mapa() -> Rect2:
@@ -115,6 +123,13 @@ func suelo_en(p: Vector2) -> StringName:
 	return MapaRuinas.suelo_en(p)
 
 
+## En el santuario, el musgo se come más las juntas de las losas.
+func material_suelo() -> ShaderMaterial:
+	var m := super()
+	m.set_shader_parameter(&"mas_musgo", 0.6)
+	return m
+
+
 func color_suelo(p: Vector2) -> Vector2:
 	return Vector2(smoothstep(-0.25, 0.25, campo().losas(p)), 0.0)
 
@@ -128,7 +143,8 @@ func arboles_forzados() -> PackedVector2Array:
 
 
 func estorba_arbol(p: Vector2) -> bool:
-	return not MapaRuinas.admite_arbol(p) or MapaRuinas.tapa_desvio(p)  # después del reparto: el resto no cambia
+	# Después del reparto: el resto del bosque no cambia.
+	return not MapaRuinas.admite_arbol(p) or MapaRuinas.tapa_desvio(p) or MapaRuinas.tapa_pasaje(p)
 
 
 func objetos_solidos() -> Array:

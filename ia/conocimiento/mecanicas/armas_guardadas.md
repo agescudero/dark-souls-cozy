@@ -28,7 +28,7 @@
 - Unitaria `prueba_funda` (tabla de estados); guion `funda`.
 
 ## Relacionadas
-- [defensa](defensa.md) (sin guardia con las armas guardadas), [npc](npc.md), [memorial](memorial.md) (el ritual las guarda).
+- [defensa](defensa.md) (sin guardia con las armas guardadas), [npc](npc.md), [memorial](memorial.md) (el ritual las guarda y, al acabar, las saca si iban en la mano).
 
 ## Historia
 - Tarea `guardar-armas`.

@@ -17,7 +17,7 @@ botones de referencia (ver [interfaz_y_controles](../mecanicas/interfaz_y_contro
 
 ### `sonidos.gd` — autoload `Sonidos` (Node; 477 l.)
 Sonidos por evento: usa los archivos de `juego/audio/<evento>/` si hay y, si no, un provisional sintetizado.
-- **Entrada:** `reproducir(evento, pos, volumen_db)`, `reproducir_bucle(evento, padre, …)`, `callar()`,
+- **Entrada:** `reproducir(evento, pos, volumen_db)`, `reproducir_bucle(evento, padre, …)`, `crear_emisor(evento, padre, …)` (3D sin bucle), `callar()`,
   `salir(codigo)` (cierre ordenado: espera a soltar los bucles), `archivos_reales(evento)`.
 - **Señales:** `reproducido(evento)` — cada sonido que suena (lo escuchan las pruebas).
 - **Secciones:** a partir de «# --- Provisionales sintetizados», una función por sonido provisional.

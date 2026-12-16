@@ -128,13 +128,13 @@ const OBJETOS := [
 ## ver desde el camino:
 ##   - al norte del sendero (⑥): por ella cruza el esqueleto del presagio, y se le ve entre los troncos;
 ##   - junto al árbol hueco (⑩): entre el camino y la llamita del desvío, para que su brillo invite desde la hondonada.
-const ARBOLEDA_MUERTA: PackedVector2Array = [Vector2(17.0, 8.6), Vector2(18.0, 4.0), Vector2(26.5, 2.0),
-		Vector2(29.5, 0.8), Vector2(31.0, 3.0), Vector2(30.5, 5.7), Vector2(28.0, 6.0), Vector2(22.0, 8.6),
-		Vector2(20.5, 9.8), Vector2(18.6, 10.5)]
+const ARBOLEDA_MUERTA: PackedVector2Array = [Vector2(17.0, 8.6), Vector2(18.0, 4.0), Vector2(24.6, 2.4),
+		Vector2(25.2, 4.2), Vector2(25.6, 6.2), Vector2(22.0, 8.6), Vector2(20.5, 9.8), Vector2(18.6, 10.5)]
 const ARBOLEDA_HUECO: PackedVector2Array = [Vector2(44.5, 26.5), Vector2(47.0, 25.8), Vector2(49.8, 24.4),
 		Vector2(51.0, 27.0), Vector2(49.5, 29.5), Vector2(45.5, 29.5)]
 ## Ruta del esqueleto del presagio: sale del bosque vivo (oculto por las copas), cruza la arboleda muerta y vuelve a
-## perderse entre las copas. La del prompt, (16, 5,5) → (22,5, 3,2) → (29,5, 1,5), iba 4–6 m dentro del bosque, tapada.
+## perderse entre las copas en su último tercio (la arboleda se acaba en x ≈ 25): verle llegar hasta el final le quitaba
+## la amenaza. La del prompt, (16, 5,5) → (22,5, 3,2) → (29,5, 1,5), iba 4–6 m dentro del bosque, tapada.
 const RUTA_PRESAGIO: PackedVector2Array = [Vector2(15.0, 8.0), Vector2(19.5, 5.6), Vector2(26.5, 3.8),
 		Vector2(30.5, 1.0)]
 ## Árbol hueco gigante del desvío (⑩): centro y radio del tronco.
@@ -164,7 +164,11 @@ const HACIA_CAMARA := Vector2(0.7071, 0.7071)
 ## ORO_POR_CAJA monedas. Fuera del paso del despertar (B01) y de las armas (B02): solo se rompen ya armado. En la
 ## mitad noroeste del campamento: con la cámara al sureste, las del borde sureste las tapaban los árboles.
 const CAJAS_ORO := [[Vector2(11.25, 33.25), 12.0], [Vector2(7.25, 33.0), -25.0], [Vector2(15.25, 29.75), 40.0],
-		[Vector2(4.25, 40.5), 5.0]]
+		[Vector2(4.25, 40.5), 5.0], [Vector2(8.6, 36.6), 28.0], [Vector2(6.6, 38.7), -10.0], [Vector2(9.0, 41.4), 50.0],
+		[Vector2(13.3, 32.0), -35.0]]
+## Y las del sendero hasta el carro y en torno a él: pegadas a los bordes, fuera de la línea por la que se anda.
+const CAJAS_ORO_SENDERO := [[Vector2(19.1, 25.9), 15.0], [Vector2(19.55, 22.4), -30.0], [Vector2(21.55, 19.4), 42.0],
+		[Vector2(18.45, 17.0), 8.0], [Vector2(21.85, 16.5), -18.0], [Vector2(20.45, 11.9), 33.0], [Vector2(21.0, 10.3), -5.0]]
 const ORO_POR_CAJA := 2
 const LADO_CAJA := 0.6  ## m (Destructible, tipo CAJA)
 

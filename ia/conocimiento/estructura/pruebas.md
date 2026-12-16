@@ -89,6 +89,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `zoom` | Tres niveles de zoom |
 | `tutorial_atmosfera` | Atmósfera (F6a) |
 | `tutorial_combate1` | Presagio, umbral, combate 1, llamita |
+| `t2_atmosfera` | Santuario de noche: kit drazgo y Elandas puestas, haces y luces (sombras), niebla por altura, luz de conjuro, fogonazo, emisores y silencio; con `--capturas` (y ventana), una foto por beat y la luminancia del foso |
 | `t2_exploracion` | Santuario: «Observar» en las estatuas, vasijas con oro, llamitas y claro del bosque; con `--capturas`, fotos |
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |

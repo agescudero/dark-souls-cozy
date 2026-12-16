@@ -9,10 +9,12 @@ extends Node3D
 ##      0,3× durante 0,5 s reales) que manda a A atrás; A se desmorona y, aún con el brazo extendido, B le mata por la
 ##      espalda (A cae antes que el aliado, no a la vez: tarea mas-mejoras-tutorial). B se gira hacia el caballero, la cámara vuelve y B va a por él. Lección sin texto: el parry se aprende mirando, y después
 ##      de atacar quedas vendido.
-##   ⑭ Combate con B: un esqueleto de espada normal, sin cámara lenta, avisos ni ayudas (la lección de bloqueo guiada
-##      se quitó en la tarea curar-tutorial-esperanza-menus). Solo arranca despacio unos segundos, para dar margen.
+##   ⑭ Combate con B: un esqueleto de espada normal, sin cámara lenta. Arranca despacio unos segundos, para dar margen,
+##      y en cuanto lanza su primer tajo sale la lección del parry («tut_parry», sin parar el juego), que se queda hasta
+##      que el caballero hace uno o B cae.
 ##   ⑮ Salida: sin el memorial del aliado formado no se cruza el arco del norte; formado, se sigue andando hacia el
-##      tramo 2 (el «Continuará…» provisional está al final de su camino: FinProvisional).
+##      tramo 2 (el «Continuará…» provisional está al final de su camino: FinProvisional), con el rótulo «Ruinas
+##      Drazgas» la primera vez que se cruza.
 ##
 ## La secuencia es un guion con esperas («await») sobre temporizadores de este nodo: se congelan con la pausa y
 ## siguen la escala de tiempo. Los tiempos están en la tabla de abajo, ajustables desde el inspector.
@@ -47,6 +49,8 @@ const CENTRO_RUINAS := Vector2(84, 22)
 ## del caballero apenas la alcanza), de x = 83,8 a x = 88,2.
 const FIN_Z := 13.0
 const FIN_X := Vector2(83.8, 88.2)
+const ROTULO_Z := 14.0  ## al norte de esta línea ya se ha cruzado el arco (sus jambas están en z = 14,6)
+const AVISO_SIN_FIN := 3600.0  ## s: la lección del parry se queda hasta que se quita
 const EMISOR := POS_ALIADO + EJE_PELEA * 0.75  ## entre el aliado y A, donde chocan las armas
 const VISTA_B := 14.0  ## m: en la plaza, B ve al caballero desde cualquier punto (salvo cuando espera: dist_activar_b)
 
@@ -93,6 +97,7 @@ var en_cinematica := false
 var b_esperando := false  ## B espera en su puesto a tener al caballero cerca (escena ya vista, o tras morir)
 var memorial: Memorial  ## sobre el aliado, en cuanto queda tendido (tarea mecanica-memorial)
 var en_salida_cerrada := false  ## pasando la escena de «Presenta tus respetos a los caídos»
+var aviso_parry_visible := false
 
 var _jugador: Jugador
 var _interfaz: Interfaz
@@ -147,6 +152,7 @@ func _buscar() -> void:
 	a.objetivo = _jugador
 	b.objetivo = _jugador
 	_jugador.reaparecio.connect(_al_reaparecer_jugador)
+	_jugador.golpe_recibido.connect(_al_recibir_golpe)
 	if EstadoJuego.cinematica_ruinas_vista:
 		_ya_vista()
 		if EstadoJuego.memorial_formado(_escena(), ID_MEMORIAL):
@@ -190,6 +196,11 @@ func _physics_process(_delta: float) -> void:
 	if not _jugador:
 		return
 	var p := Vector2(_jugador.global_position.x, _jugador.global_position.z)
+	_vigilar_aviso_parry()
+	if not EstadoJuego.rotulo_drazgas_visto and memorial and memorial.esta_formado() and _jugador.con_control() \
+			and p.y <= ROTULO_Z and p.x >= FIN_X.x and p.x <= FIN_X.y:
+		EstadoJuego.rotulo_drazgas_visto = true
+		_interfaz.mostrar_rotulo_zona(tr(&"zona_ruinas_drazgas"))
 	if b_esperando and is_instance_valid(b) and _jugador.esta_vivo() \
 			and b.global_position.distance_to(_jugador.global_position) <= dist_activar_b:
 		b_esperando = false
@@ -320,6 +331,25 @@ func _al_morir_b() -> void:
 	emisor.apagar()
 	combate.soltar_llamita(Vector2(b.global_position.x, b.global_position.z)).name = "LlamitaRuinas"
 	b_murio.emit()  # (F6: aquí, 2,5 s de silencio del ambiente antes de que vuelva)
+
+
+## La lección del parry: sale con el primer tajo de B (ya muerto el aliado y con el control devuelto) y se quita si el
+## caballero muere o B cae. Tras morir vuelve con el siguiente tajo; hecho un parry, no vuelve.
+func _vigilar_aviso_parry() -> void:
+	var posible := not EstadoJuego.parry_visto and EstadoJuego.cinematica_ruinas_vista and not en_cinematica \
+			and is_instance_valid(b) and b.estado != Enemigo.Estado.MUERTO and _jugador.esta_vivo()
+	if aviso_parry_visible:
+		if not posible:
+			aviso_parry_visible = false
+			_interfaz.ocultar_aviso()
+	elif posible and not b_esperando and b.estado == Enemigo.Estado.ATAQUE and _jugador.con_control():
+		aviso_parry_visible = true
+		_interfaz.mostrar_aviso(tr(&"tut_parry"), AVISO_SIN_FIN)
+
+
+func _al_recibir_golpe(resultado: StringName) -> void:
+	if aviso_parry_visible and resultado == Golpe.PARRY:
+		EstadoJuego.parry_visto = true
 
 
 # --- ⑭b Memorial sobre el aliado (tarea mecanica-memorial) ----------------------------------------------------

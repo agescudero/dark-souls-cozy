@@ -82,11 +82,13 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `copa.gdshader` | Troncos y copas del bosque del tutorial (MultiMesh) |
   | `esparcido.gdshader` | Piedrecitas, hojas y matas esparcidas |
   | `raiz.gdshader` | Madera viva del poblado Rume: raíces y tablas (veta por UV), suelo con anillos de tocón y roca; venas de savia que laten (`a_la_vena()`, `brillo_savia()`) |
+  | `piedra_ruina.gdshader` | Piedra vieja del santuario (escalones y muro de contención): color por vértice, grietas y musgo en coordenadas de mundo |
   | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo; `musgo_pintado` y `grietas_extra` para las variantes (0 en la original) |
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
   | `sombra_foso.gdshader` | Pasada a pantalla completa que oscurece la sala del foso antes de entrar (`SombraFoso`) |
+  | `pared_foso.gdshader` | Paredes del foso del santuario: sillares en penumbra junto al borde que se funden a negro (`DecoradoRuinas._paredes_foso`) |
   | `cinta.gdshader` | Cinta del túmulo que ondea |
   | `desaturar.gdshader` | Desaturado de pantalla (cine) |
   | `vineta.gdshader` | Viñeta de los bordes |

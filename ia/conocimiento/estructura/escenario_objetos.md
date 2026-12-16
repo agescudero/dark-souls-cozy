@@ -39,7 +39,7 @@ mejor colocada de forma que la cámara la vea desde su derecha (desde la izquier
 - **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `estatua_rota.gd` — `EstatuaRota` (StaticBody3D; escena `escenas/estatua_elanda_rota.tscn`)
-Elanda partida por la cintura, con los trozos caídos. Decorativa. Aún sin colocar en el santuario.
+Elanda partida por la cintura, con los trozos caídos. Decorativa. Son E2 y E3 del santuario (`DesviosRuinas.ROTAS`).
 - **Entradas:** `con_trozos`; `trozo(nombre) -> Node3D` (copia suelta de `TROZOS`, con material y choque si es `SOLIDOS`).
 - **Pruebas:** unitaria `prueba_estatua_diosa`.
 

@@ -72,7 +72,11 @@ Las reglas del director sin motor. **Entrada:** `punto_de_mira(caballero, veloci
 
 ### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
 Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de
-`conjurar`). 2 de vida. Bajo un `DirectorDisparos` conjura cuando se lo piden. **Exports:** `dano_bola`, `vel_bola`. **Entrada:** `a_tiro()`, `tirar()`, `cancelar_tiro()`, `guion_conjurar()` (gesto de cinemática, sin bola), `punto_conjuro()`. **Señales:** `bola_lanzada(bola)`. **Pruebas:** guiones `arena`, `bloqueo_fuego`, `t2_foso_devolver`.
+`conjurar`). 2 de vida. Bajo un `DirectorDisparos` conjura cuando se lo piden. **Exports:** `dano_bola`, `vel_bola`. **Entrada:** `a_tiro()`, `tirar()`, `cancelar_tiro()`, `guion_conjurar()` (gesto de cinemática, sin bola), `conjurando()` (está cargando y no ha soltado), `punto_conjuro()`. **Señales:** `bola_lanzada(bola)`. **Pruebas:** guiones `arena`, `bloqueo_fuego`, `t2_foso_devolver`.
+
+### `luz_conjuro.gd` — `LuzConjuro` (OmniLight3D; componente de `EsqueletoMago`)
+Luz violeta que sube mientras el mago carga y se apaga al soltar, cortarse o morir. Solo la llevan M1–M4 del foso (la pone
+`SecuenciaFoso`). **Pruebas:** guion `t2_atmosfera`.
 
 ### `vigilancia.gd` — `Vigilancia` (RefCounted; componente de `Enemigo`)
 Sigilo de un enemigo: qué ve y oye estando desprevenido, cuándo se alerta (y alerta a su zona) y cuándo se calma.

@@ -63,6 +63,7 @@ const EVENTOS := {
 	&"memorial_acorde": ["Vuelve la imagen ante el memorial recién formado: acorde suave, grave y cálido (soft warm chord, low pad, solemn)", -7.0],
 	&"memorial_descanso": ["Descansar en el memorial: acorde corto y cálido (short warm chord, rest, soft chime low)", -8.0],
 	&"memorial_candil": ["Candil del memorial: llama pequeña que chisporrotea muy suave, continuo (small flame, candle crackle loop)", -18.0],
+	&"zona_nueva": ["Entrar en una zona con nombre, a la vez que su rótulo: un «shooon» grave y largo, barrido de aire que se abre en campana profunda con cola (area reveal, deep whoosh, low gong, boom reverb tail)", -5.0],
 	&"esqueleto_alerta": ["Un esqueleto te descubre: chasquido seco de huesos y silbido corto que sube (bone snap, alert sting, rattle)", -3.0],
 	&"esqueleto_vigia": ["El vigía va a girarse: crujido suave de huesos (bone creak soft, neck crack)", -8.0],
 	&"golpe_furtivo": ["Golpe crítico por sorpresa: impacto muy grave y contundente, crujido de huesos y un «shing» metálico brillante (critical hit, heavy impact, bone crunch, sword ring, backstab)", 3.0],
@@ -163,6 +164,22 @@ func reproducir(evento: StringName, pos: Variant = null, volumen_db := 0.0) -> v
 			db -= maxf(0.0, oyente.global_position.distance_to(pos) - 4.0) * 0.8
 	v.volume_db = db
 	v.play()
+
+
+## Un emisor 3D de «evento» sin bucle, parado: quien lo crea le da a play() cuando toque. Es hijo de «padre».
+func crear_emisor(evento: StringName, padre: Node3D, volumen_db := 0.0, distancia_max := 30.0) -> AudioStreamPlayer3D:
+	var e := AudioStreamPlayer3D.new()
+	var lista: Array = _bancos.get(evento, [])
+	if lista.is_empty():
+		push_warning("Sonidos: evento desconocido %s" % evento)
+	else:
+		e.stream = lista.pick_random()
+		e.volume_db = EVENTOS[evento][1] + volumen_db
+	e.max_distance = distancia_max
+	e.unit_size = 6.0
+	padre.add_child(e)
+	return e
+
 
 
 ## Un ambiente en bucle (grillos, viento, brasas, arroyo) que suena desde «padre»: un AudioStreamPlayer3D, el
@@ -272,6 +289,9 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"memorial_acorde": m = _mezclar(_metal(2.2, [130.8, 196.0, 261.6]), _retrasar(_metal(1.8, [329.6, 392.0]), 0.12))
 		&"memorial_descanso": m = _metal(1.1, [196.0, 293.7, 392.0])
 		&"memorial_candil": m = _mezclar(_ruido_continuo(3.0, 0.04, 0.08, 0.5), _chasquidos(3.0, 7))
+		# Zona con nombre: un soplo que se abre y, en su cresta, una campana muy grave con cola larga («shooon»).
+		&"zona_nueva": m = _mezclar(_soplido(1.5, 0.05, 0.55), _retrasar(_mezclar(_golpe_sordo(1.4, 58.0),
+				_metal(3.4, [65.4, 98.0, 130.8, 196.0])), 0.55))
 		# Sigilo: el chasquido de la alerta sube (cuerda que se tensa); el del vigía es un crujido suelto y bajo.
 		&"esqueleto_alerta": m = _mezclar(_chasquidos(0.18, 7), _cuerda(0.22, 196.0))
 		&"esqueleto_vigia": m = _chasquidos(0.25, 3)
