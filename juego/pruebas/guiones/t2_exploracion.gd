@@ -71,8 +71,8 @@ func _delante(n: int) -> Vector2:
 func _estatuas() -> void:
 	var m := interfaz.mensajes()
 	for n in 5:
-		var estatua := _desvios.get_node("E%d" % (n + 1)) as EstatuaDiosa
-		_comprobar(not estatua.encendida and estatua.find_child("Llama", true, false) == null
+		var estatua := _desvios.get_node("E%d" % (n + 1)) as StaticBody3D
+		_comprobar(estatua.get(&"encendida") != true and estatua.find_child("Llama", true, false) == null
 				and estatua.find_child("BrilloUsable*", true, false) == null,
 				"t2_exploracion: E%d apagada y sin destello" % (n + 1))
 		var frente := Vector2(estatua.global_basis.z.x, estatua.global_basis.z.z).normalized()
@@ -83,7 +83,7 @@ func _estatuas() -> void:
 	EstadoJuego.esperanza = 2
 	jugador.vida = 1
 	for n in 4:
-		var estatua := _desvios.get_node("E%d" % (n + 1)) as EstatuaDiosa
+		var estatua := _desvios.get_node("E%d" % (n + 1)) as StaticBody3D
 		_colocar(_en(_delante(n)))
 		await _esperar(0.3)
 		await _mirar_a(estatua.global_position)

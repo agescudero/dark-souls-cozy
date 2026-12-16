@@ -1,8 +1,8 @@
 class_name PuertaDrazga
 extends Node3D
-## La puerta-losa drazga de la salida del santuario (⑲, tarea t2-sala-foso), en greybox: una losa con colisión que, con
+## La puerta-losa drazga de la salida del santuario (⑲, tarea t2-sala-foso), la losa del kit drazgo, con colisión que, con
 ## abrir(), se hunde en el suelo con polvo, temblor y retumbo. El nodo va a ras de suelo, en el centro del vano; la losa
-## es fina en X y ancha en Z. Usa el sombreador «liso», que se desvanece si tapa al caballero (está del lado de la cámara).
+## es fina en X y ancha en Z. El acabado del kit se desvanece si tapa al caballero (está del lado de la cámara).
 
 signal abierta  ## terminó de hundirse: ya se pasa
 
@@ -11,7 +11,6 @@ signal abierta  ## terminó de hundirse: ya se pasa
 @export var t_abrir := 3.0  ## s que tarda en hundirse
 @export var temblor := 0.06  ## sacudida de cámara
 @export var t_entre_temblores := 0.5
-@export var color := Color("4a4a52")
 
 var esta_abierta := false
 var abriendose := false
@@ -21,16 +20,17 @@ var _colision: CollisionShape3D
 
 
 func _ready() -> void:
-	var malla := BoxMesh.new()
-	malla.size = tam
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://arte/shaders/liso.gdshader")
-	mat.set_shader_parameter(&"color", color)
+	# «losa» es el nodo que se hunde; a la vista lleva la losa del kit, estirada a su vano. El choque es el de aquí.
 	losa = MeshInstance3D.new()
 	losa.name = "Losa"
-	losa.mesh = malla
-	losa.material_override = mat
 	losa.position.y = tam.y * 0.5
+	var pieza := KitDrazgo.crear(&"puerta_losa")
+	var choque := pieza.get_node(^"Choque")
+	pieza.remove_child(choque)
+	choque.free()
+	pieza.transform = Transform3D(Basis(Vector3.UP, PI / 2.0) * Basis.from_scale(Vector3(tam.z / 4.0, tam.y / 2.6, 1.0)),
+			Vector3(0.0, -tam.y * 0.5, 0.0))
+	losa.add_child(pieza)
 	add_child(losa)
 	var cuerpo := StaticBody3D.new()
 	cuerpo.name = "Colision"
@@ -94,7 +94,7 @@ func _polvo() -> CPUParticles3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.55, 0.53, 0.5, 0.35)
+	mat.albedo_color = Color(0.62, 0.52, 0.4, 0.3)  # polvo cálido: lo alumbran los braseros
 	m.material = mat
 	p.mesh = m
 	p.amount = 40

@@ -28,6 +28,7 @@ uniform vec3 losa : source_color = vec3(0.35, 0.35, 0.37);
 uniform vec3 junta : source_color = vec3(0.13, 0.15, 0.13);
 uniform vec3 barro : source_color = vec3(0.14, 0.12, 0.10);
 uniform float relieve = 0.35;  // cuánto tuerce la luz el grano
+uniform float mas_musgo = 0.0;  // 0: el musgo de juntas del tramo 1; más, en más juntas y comiéndose más losa
 
 uniform vec4 surcos[12];  // tramos (a.xy, b.xy) de las dos huellas, cada una de lejos hacia el carro
 uniform int n_surcos = 0;
@@ -172,8 +173,8 @@ void fragment() {
 		piedra = mix(piedra, junta * 0.6, grieta);
 	}
 	// Musgo en las juntas (en ~60 % de ellas) y comiéndose el borde de algunas losas.
-	float hay_musgo = smoothstep(0.36, 0.44, texture(ruido, p * 0.35 + 0.21).r);
-	float come = hay_musgo * smoothstep(0.45, 0.8, texture(ruido, p * 1.3).g) * 0.13;
+	float hay_musgo = smoothstep(0.36 - 0.2 * mas_musgo, 0.44 - 0.2 * mas_musgo, texture(ruido, p * 0.35 + 0.21).r);
+	float come = hay_musgo * smoothstep(0.45, 0.8, texture(ruido, p * 1.3).g) * 0.13 * (1.0 + mas_musgo);
 	vec3 musgo_junta = mix(vec3(0.15, 0.21, 0.11), vec3(0.24, 0.31, 0.15), fino);
 	piedra = mix(piedra, musgo_junta, (1.0 - smoothstep(0.015, 0.035 + come, borde)) * hay_musgo);
 	vec3 junta_c = mix(junta, musgo_junta, hay_musgo);

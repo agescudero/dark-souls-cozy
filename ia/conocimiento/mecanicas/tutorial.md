@@ -10,16 +10,16 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | Beat | Qué pasa |
 |---|---|
 | ① | Despierta tendido; se levanta al moverse o a los 4 s («{mover} Moverse»). |
-| ② ②b | Recoge espada y escudo junto a un cuerpo (Y); 4 cajas con oro. |
+| ② ②b | Recoge espada y escudo junto a un cuerpo (Y); 8 cajas con oro en el campamento y 7 más por el sendero hasta el carro y en torno a él. |
 | ③ | Desarmado no puede salir; luciérnagas marcan la salida. |
 | ④ ⑤ | Sendero: caballeros sentados contra árboles y un carro volcado. |
-| ⑥ | Presagio: un esqueleto cruza a lo lejos. |
+| ⑥ | Presagio: un esqueleto cruza a lo lejos; se le ve por la arboleda muerta y su último tercio va tapado por abetos. |
 | ⑧ ⑨ | En el claro, un esqueleto (sin escudo, lento, aviso largo, con correa) se alza; sale «{atacar} Atacar» hasta el primer ataque; suelta una llamita. CP1 a la entrada. |
 | ⑩ | Desvío opcional al árbol hueco con otra llamita. |
 | ⑪ | Choques de espadas lejanos guían por la hondonada y el puente. CP2 al pie de la rampa. |
 | ⑫ ⑬ | Cinemática: el aliado azul hace un parry a A (fogonazo de cámara lenta) y B lo mata por la espalda. |
-| ⑭ | Combate con B sin ayudas; luego, memorial sobre el aliado. |
-| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco, se cruza el derrumbe y se sigue hacia el santuario ([mundo_continuo](mundo_continuo.md)); al cruzar su puerta sale «Continuará…» y carga la demo. |
+| ⑭ | Combate con B. Con su primer tajo sale la lección del parry (`tut_parry`, sin parar el juego) hasta hacer uno o que B caiga. Luego, memorial sobre el aliado. |
+| ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco (sale en grande «Ruinas Drazgas» con el sonido `zona_nueva`, una vez), se cruza el derrumbe y se sigue hacia el santuario ([mundo_continuo](mundo_continuo.md)); al cruzar su puerta sale «Continuará…» y carga la demo. |
 
 - Al morir se reaparece en el último checkpoint; los enemigos vivos de esa zona vuelven a su puesto.
 - Pendiente de validación de Álvaro: CA4, CA19, CA22 y CA23 del SPEC `tutorial-v1`.
@@ -50,6 +50,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   salva, sin adelanto y **en tiempo normal** (la cámara lenta se probó y confundía); el aviso «Pulsa {rodar} para rodar y
   esquivar.» se queda hasta la primera voltereta o 8 s. Una voltereta a tiempo la esquiva. Una sola vez (`salva_t2_vista`).
   Si se muere sin haber rodado (`rodar_visto`), el aviso vuelve al entrar en la escalinata.
+- **⑩ Pasaje** (del patio del arquero al pie de la escalinata): sin árboles entre la cámara y el camino (`MapaRuinas.tapa_pasaje`) y con rastro de luciérnagas (`MapaRuinasAtmosfera.RASTRO_ESCALINATA`).
 - **⑫ Escalinata:** 6 m de ancho (eje x = 86,64), con 2,64 m de muro hasta la galería. Salvas cada 3 s con el caballero en
   ella (1 s tras volver a entrar); el zoom queda **obligado a lejos** (`CamaraIso.forzar_lejos`) mientras quede un arquero,
   también en la galería. G1 (con escudo) baja de (86,64, 21,5) a (86,64, 29) al cruzar z = 34, pegado al suelo, y pelea; con

@@ -28,6 +28,8 @@ var _aviso: RichTextLabel
 var _t_aviso: Tween
 var _narrativo: RichTextLabel
 var _t_narrativo: Tween
+var _zona: RichTextLabel
+var _t_zona: Tween
 var _flotante: RichTextLabel
 var _objetivo: Interactuable
 var _panel_fondo: ColorRect
@@ -48,8 +50,9 @@ func _ready() -> void:
 	_aviso.anchor_right = 1.0
 	_aviso.anchor_top = 1.0
 	_aviso.anchor_bottom = 1.0
-	_aviso.offset_top = -190.0
+	_aviso.offset_top = -220.0  # caben dos líneas (la lección del parry); crece hacia arriba
 	_aviso.offset_bottom = -130.0
+	_aviso.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_aviso.offset_left = 0.0
 	_aviso.offset_right = 0.0
 
@@ -63,6 +66,17 @@ func _ready() -> void:
 	_narrativo.offset_bottom = 40.0
 	_narrativo.offset_left = 0.0
 	_narrativo.offset_right = 0.0
+
+	_zona = _rotulo(84)
+	_zona.add_theme_color_override(&"default_color", Color(0.98, 0.95, 0.88))
+	_zona.anchor_left = 0.0
+	_zona.anchor_right = 1.0
+	_zona.anchor_top = 0.3
+	_zona.anchor_bottom = 0.3
+	_zona.offset_top = -80.0
+	_zona.offset_bottom = 80.0
+	_zona.offset_left = 0.0
+	_zona.offset_right = 0.0
 
 	_flotante = _rotulo(22)
 	_flotante.modulate.a = 1.0  # se enseña y se oculta con visible
@@ -114,6 +128,23 @@ func mostrar_mensaje_narrativo(texto: String) -> void:
 	_t_narrativo.tween_property(_narrativo, "modulate:a", 1.0, N_ENTRA)
 	_t_narrativo.tween_interval(N_QUEDA)
 	_t_narrativo.tween_property(_narrativo, "modulate:a", 0.0, N_SALE)
+
+
+## El nombre de una zona, en grande, como al llegar a un sitio nuevo en Dark Souls: entra despacio, se queda y se va.
+func mostrar_rotulo_zona(texto: String) -> void:
+	_zona.text = "[center]%s[/center]" % texto
+	if _t_zona:
+		_t_zona.kill()
+	_t_zona = create_tween().set_ignore_time_scale(true)
+	_t_zona.tween_interval(0.35)  # entra con la campana del sonido «zona_nueva»
+	_t_zona.tween_property(_zona, "modulate:a", 1.0, 0.9)
+	_t_zona.tween_interval(2.8)
+	_t_zona.tween_property(_zona, "modulate:a", 0.0, 1.3)
+
+
+## Nombre de zona visible ahora mismo ("" si no hay). Lo usan las pruebas.
+func rotulo_zona_visible() -> String:
+	return _zona.text if _zona.modulate.a > 0.05 else ""
 
 
 # --- Aviso flotante de interacción -----------------------------------------------------------

@@ -9,7 +9,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
-| [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, paleta, agua, hierba, atardecer, piedra tallada, estatua, Elanda, ala, penumbra, raíces, setas, savia, venas, latido, copos |
+| [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, atmósfera, santuario, escaleras, peldaños, ruina, vegetación, hiedra, luciérnagas, fogonazo, paleta, agua, hierba, atardecer, piedra tallada, estatua, Elanda, ala, penumbra, raíces, setas, savia, venas, latido, copos |
 | [armas_guardadas](armas_guardadas.md) | Guardar y sacar espada y escudo a la espalda; zonas pobladas | funda, guardar, sacar, cruz baja, zona poblada, brazos sueltos, `*_libre` |
 | [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo, cinemáticas | cámara, zoom, fijar, objetivo, stick derecho, cine, enfocar, sacudir |
 | [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |
@@ -26,6 +26,6 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [objetos_y_oro](objetos_y_oro.md) | Objetos rompibles, oro y monedas, interactuables | vasija, caja, romper, oro, moneda, interactuar, recoger, observar, Elanda |
 | [proyectiles](proyectiles.md) | Flechas, bolas de fuego (bastón y mago), explosión y devolución | flecha, bola de fuego, explosión, proyectil, devolver, rebote, clavar, adelanto, presagio |
 | [sigilo](sigilo.md) | Enemigos desprevenidos, vista, oído, alerta y golpe furtivo | sigilo, desprevenido, alerta, ruido, cono de visión, furtivo, vistazos |
-| [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, bucle, pasos, pisada, aterrizaje |
+| [sonido](sonido.md) | Sonidos por evento, ambientes en bucle, pasos con los pies | sonido, audio, WAV, ambiente, emisor, explosiones, bucle, pasos, pisada, aterrizaje |
 | [tutorial](tutorial.md) | Nivel «El campamento caído»: fases, cinemática, checkpoints y decorado | caballero sentado, foco, haz de luna, tutorial, campamento, despertar, presagio, ruinas, cinemática, aliado, CP1, CP2, santuario, patio, plaza, emboscada, CP3, presagio, salva, rodar, escalinata, galería, CP4, sala del foso, K, magos, puerta drazga, CP5 |
 | [vida_muerte_reaparicion](vida_muerte_reaparicion.md) | Vida en rombos, herido, muerte, reaparición y reinicio | vida, rombo, herido, morir, reaparecer, checkpoint, reiniciar |

@@ -8,7 +8,8 @@
 - Sobre el cadáver de un caballero, Y / E (solo con su zona **sin enemigos vivos**) lanza el ritual: guarda las armas,
   anda al puesto, `respetos`, `arrodillarse`, `hurgar`, fundido a negro y queda un **túmulo** (piedras, la espada
   clavada, el escudo, una cinta del color de la capa del caído que ondea y un candil con luz cálida); `incorporarse` y
-  panel «Un recuerdo a los caídos.».
+  panel «Un recuerdo a los caídos.». Al acabar, las armas vuelven a como estaban: se sacan si iban en la mano (salvo en zona
+  poblada) y siguen a la espalda si ya lo estaban.
 - El escudo del túmulo mira hacia el lado desde el que se presentaron respetos, pero siempre hacia la mitad de abajo
   de la pantalla.
 - **Formarlo o descansar después** (Y / E de nuevo): llena la vida (no toca la esperanza), lo convierte en el punto de

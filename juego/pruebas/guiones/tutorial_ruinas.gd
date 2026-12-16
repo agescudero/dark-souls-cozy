@@ -221,14 +221,21 @@ func _cinematica() -> void:
 
 var _escala_alterada := 0.0  ## la escala base más lejos de 1 vista durante el combate
 var _desaturado_max := 0.0
-var _avisos := ""  ## avisos que han salido durante el combate
+var _avisos := ""  ## avisos que han salido durante el combate, fuera de la lección del parry
+var _leccion_vista := false
+var _leccion_antes_del_tajo := false
+var _b_ha_atacado := false
 
 
 func _vigilar_combate() -> void:
 	_escala_alterada = maxf(_escala_alterada, absf(Recursos.escala_tiempo - 1.0))
 	_desaturado_max = maxf(_desaturado_max, interfaz.cine().desaturado())
 	var aviso := m.aviso_visible()
-	if aviso != "" and not aviso in _avisos:
+	_b_ha_atacado = _b_ha_atacado or ruinas.b.estado == Enemigo.Estado.ATAQUE
+	if "Cúbrete con" in aviso and "para contraatacar" in aviso:
+		_leccion_vista = true
+		_leccion_antes_del_tajo = _leccion_antes_del_tajo or not _b_ha_atacado
+	elif aviso != "" and not aviso in _avisos:
 		_avisos += "«%s» " % aviso
 
 
@@ -260,11 +267,15 @@ func _leccion_y_combate() -> void:
 	_comprobar(_escala_alterada < 0.001, "tutorial_ruinas: en el combate con B el tiempo nunca se ralentiza",
 			"escala hasta %.2f" % (1.0 - _escala_alterada))
 	_comprobar(_desaturado_max < 0.01, "tutorial_ruinas: en el combate con B el mundo no se desatura", "%.2f" % _desaturado_max)
-	_comprobar(_avisos == "", "tutorial_ruinas: en el combate con B no sale ningún aviso", _avisos)
+	_comprobar(_avisos == "", "tutorial_ruinas: en el combate con B no sale más aviso que la lección del parry", _avisos)
+	_comprobar(_leccion_vista and not _leccion_antes_del_tajo,
+			"tutorial_ruinas: la lección del parry sale cuando B lanza su primer tajo")
 	_comprobar(jugador.esta_vivo(), "tutorial_ruinas: el caballero sigue vivo", "vida %d" % jugador.vida)
 	await _esperar(0.5)
 	var llama := ruinas.combate.get_node_or_null(^"LlamitaRuinas") as LlamaEsperanza
 	_comprobar(llama != null, "tutorial_ruinas: B suelta una llamita")
+	_comprobar(not "Cúbrete con" in m.aviso_visible(), "tutorial_ruinas: caído B, la lección del parry se quita",
+			m.aviso_visible())
 	if llama:
 		await _ir_a(llama.global_position, 0.3, 4.0)
 		await _esperar(1.5)
@@ -299,6 +310,11 @@ func _fin() -> void:
 		await _boton_mando(JOY_BUTTON_A)
 		await _esperar(0.3)
 		_comprobar(mem.esta_formado() and jugador.con_control(), "tutorial_ruinas: el memorial queda formado")
+	_comprobar(not EstadoJuego.rotulo_drazgas_visto and m.rotulo_zona_visible() == "",
+			"tutorial_ruinas: antes de cruzar el arco no sale «Ruinas Drazgas»")
+	var sonados: Array[StringName] = []
+	var oir := func(e: StringName) -> void: sonados.append(e)
+	Sonidos.reproducido.connect(oir)
 	await _ir_a(_en(Vector2(86.0, 14.0)), 0.25, 8.0)
 	_esperanza = EstadoJuego.esperanza
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
@@ -306,6 +322,11 @@ func _fin() -> void:
 	var fin := nivel.santuario.fin
 	_comprobar(not fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_ruinas: con el memorial formado, el arco del norte se cruza sin más")
+	await _esperar(1.6)
+	_comprobar(tr(&"zona_ruinas_drazgas") in m.rotulo_zona_visible(),
+			"tutorial_ruinas: tras el memorial, cruzar el arco saca «Ruinas Drazgas»", m.rotulo_zona_visible())
+	_comprobar(sonados.count(&"zona_nueva") == 1, "tutorial_ruinas: el rótulo suena, una vez", str(sonados.count(&"zona_nueva")))
+	Sonidos.reproducido.disconnect(oir)
 	# Por el derrumbe hasta el final del camino de entrada; el santuario lo anda t2_recorrido: de ahí, a su puerta.
 	await _ir_a(_en(Vector2(86.1, 8.0)), 0.3, 6.0)
 	await _ir_a(Vector3(86.3, 0.5, 2.0), 0.3, 6.0)

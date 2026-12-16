@@ -123,6 +123,8 @@ func usar() -> void:
 	en_ritual = true
 	interactuable.activo = false
 	var formar := not esta_formado()
+	var armas_fuera := _jugador.funda.estado.tiene_armas \
+			and _jugador.funda.estado.estado in [EstadoFunda.Estado.FUERA, EstadoFunda.Estado.SACANDO]
 	_jugador.tomar_control()
 	_jugador.invulnerable_guion = true
 	_jugador.fijado = null
@@ -196,6 +198,9 @@ func usar() -> void:
 	fase = &"panel"
 	if _interfaz:
 		await _interfaz.mostrar_panel(tr(&"memorial_recuerdo"), &"memorial")
+	# Las armas vuelven a como estaban: si las llevaba en la mano, las saca (en una zona poblada, no).
+	if armas_fuera and _jugador.funda.estado.guardadas() and not _jugador.funda.zona_poblada():
+		_jugador.funda.pedir(EstadoFunda.Entrada.GUARDAR, true)
 	fase = &""
 	_jugador.invulnerable_guion = false
 	if _interfaz:

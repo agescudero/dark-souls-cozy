@@ -301,8 +301,9 @@ func _cajas_oro() -> void:
 	var nodo := Node3D.new()
 	nodo.name = "CajasOro"
 	add_child(nodo)
-	for i in MapaTutorial.CAJAS_ORO.size():
-		var datos: Array = MapaTutorial.CAJAS_ORO[i]
+	var todas: Array = MapaTutorial.CAJAS_ORO + MapaTutorial.CAJAS_ORO_SENDERO
+	for i in todas.size():
+		var datos: Array = todas[i]
 		var c: Vector2 = datos[0]
 		var caja := Destructible.new()
 		caja.name = "CajaOro%d" % (i + 1)

@@ -96,6 +96,7 @@ func _ready() -> void:
 		m.dano_bola = dano_bola
 		m.vel_bola = vel_bola
 		m.guionizar(false)  # actores hasta que acabe la cinemática
+		m.add_child(LuzConjuro.new())
 		magos.append(m)
 	combate = TramoRuinasMagos.new()
 	combate.name = "Combate"

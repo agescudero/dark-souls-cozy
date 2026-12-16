@@ -235,7 +235,7 @@ func _copos() -> void:
 	p.lifetime = 12.0
 	p.preprocess = 12.0  # ya flotando al llegar
 	p.process_material = Recursos.obtener(&"poblado_copos_pm", _pm_copos)
-	p.draw_pass_1 = Recursos.obtener(&"poblado_copo", AtmosferaTutorial.quad.bind(0.07, color_setas, 1.5, 0.75))
+	p.draw_pass_1 = Recursos.obtener(&"poblado_copo", Atmosfera.quad.bind(0.07, color_setas, 1.5, 0.75))
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_aabb = AABB(Vector3(-6, -2, -6), Vector3(12, 5, 12))
 	p.position = Vector3(ORIGEN.x, 1.3, ORIGEN.y)

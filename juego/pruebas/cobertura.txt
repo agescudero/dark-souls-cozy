@@ -88,6 +88,7 @@ juego/scripts/escenario/mapa_tutorial | tutorial_recorrido tutorial_limites tuto
 juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento
 juego/scripts/escenario/tutorial_ | tutorial_inicio tutorial_combate1 tutorial_recorrido tutorial_muerte tutorial_reinicio
 juego/scripts/escenario/atmosfera_tutorial | tutorial_atmosfera tutorial_rendimiento
+juego/scripts/escenario/atmosfera.gd | tutorial_atmosfera tutorial_rendimiento poblado_rume
 juego/scripts/escenario/decorado_tutorial | tutorial_decorado tutorial_limites tutorial_rendimiento tutorial_cuerpos_solidos tutorial_puente
 juego/scripts/escenario/decorado_ruinas | t2_limites t2_recorrido t2_exploracion tutorial_ruinas tutorial_decorado
 juego/scripts/escenario/mapa_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t2_patio t2_emboscada t2_muerte_plaza
@@ -129,3 +130,14 @@ juego/scripts/escenario/llama_esperanza | t2_foso_devolver
 juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido
 juego/scripts/escenario/tramo_ruinas.gd | t2_foso_caida
 juego/scripts/escenario/sombra_foso | t2_foso_sorpresa t2_foso_cinematica t2_foso_muerte
+juego/scripts/escenario/atmosfera_ruinas | t2_atmosfera tutorial_rendimiento
+juego/scripts/escenario/vegetacion_ruinas | t2_atmosfera t2_recorrido t2_limites tutorial_rendimiento
+juego/scripts/escenario/mapa_ruinas_atmosfera | t2_atmosfera t2_recorrido t2_limites t2_exploracion tutorial_rendimiento
+juego/pruebas/guiones/t2_atmosfera | t2_atmosfera
+juego/scripts/personajes/luz_conjuro | t2_atmosfera t2_foso_cinematica t2_foso_devolver tutorial_rendimiento
+juego/scripts/escenario/escaleras_ruinas | t2_atmosfera t2_recorrido tutorial_rendimiento
+juego/scripts/escenario/muro_reten_ruinas | t2_atmosfera tutorial_rendimiento
+juego/arte/shaders/piedra_ruina | t2_atmosfera tutorial_rendimiento
+
+# --- Pared del foso ---
+juego/arte/shaders/pared_foso | t2_atmosfera t2_foso_caida tutorial_rendimiento

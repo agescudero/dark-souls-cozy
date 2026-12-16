@@ -15,13 +15,14 @@ const COLOR_HOGUERA := Color(1.0, 0.36, 0.12)  ## más rojiza
 @export var con_llama := true
 @export var color := COLOR
 @export var sombras := false
+@export var grupo := &"luces_calidas"  ## el tramo 2 pone el suyo: cada atmósfera cuenta sus luces
 
 var _t := 0.0
 var _ruido := FastNoiseLite.new()
 
 
 func _ready() -> void:
-	add_to_group(&"luces_calidas")
+	add_to_group(grupo)
 	light_color = color
 	shadow_enabled = sombras
 	omni_range = alcance
