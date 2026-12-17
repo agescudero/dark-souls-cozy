@@ -7,7 +7,9 @@ extends RefCounted
 ## no está aquí: la calcula CampoRuinas a partir de estos datos.
 
 const DESPLAZAMIENTO := Vector3(74.0, 0.0, -55.5)
-const MAPA := Rect2(0, 0, 127, 67)
+## Acaba en x = 125: lo que hay desde ahí (un metro de la forma «salida» y el pasillo) es del tramo 3, que empieza en su x = 11
+## (MapaCamara.MAPA). Si llegara más lejos, el suelo, la ladera y el bosque de este tramo pisarían la cámara.
+const MAPA := Rect2(0, 0, 125, 67)
 const MARGEN := 15.0
 
 # --- Lo pisable -------------------------------------------------------------------------------------
@@ -205,9 +207,6 @@ const CHECKPOINTS := [
 	[&"CP5", Vector2(101.2, 23), 6, Vector2(0, 1)],
 ]
 const RADIO_CHECKPOINT := 3.0
-## La línea donde sale «Continuará…» (⑳), tras la puerta.
-const FIN_A := Vector2(122, 25.5)
-const FIN_B := Vector2(122, 29.5)
 
 # --- Combates del patio y de la plaza (t2-emboscada) ------------------------------------------------
 
@@ -263,26 +262,13 @@ const GALERIA_G3_Z_MIN := 21.0
 
 ## Distancia con signo a una forma: > 0 dentro.
 static func distancia_forma(f: Array, p: Vector2) -> float:
-	var d := 0.0
-	match f[1]:
-		&"camino":
-			d = float(f[3]) * 0.5 - Geometria.distancia_polilinea(p, f[2])
-		&"claro":
-			d = float(f[3]) - p.distance_to(f[2])
-		_:
-			d = Geometria.distancia_poligono(p, f[2])
+	var d := Geometria.distancia_forma(f, p)
 	return minf(d, D3_HASTA_X - p.x) if f[0] == &"d3" else d
 
 
 ## El rectángulo que encierra una forma.
 static func caja_forma(f: Array) -> Rect2:
-	if f[1] == &"claro":
-		return Rect2(f[2] as Vector2, Vector2.ZERO).grow(float(f[3]))
-	var pts: PackedVector2Array = f[2]
-	var r := Rect2(pts[0], Vector2.ZERO)
-	for p in pts:
-		r = r.expand(p)
-	return r.grow(float(f[3]) * 0.5)
+	return Geometria.caja_forma(f)
 
 
 static func transitable(p: Vector2) -> float:

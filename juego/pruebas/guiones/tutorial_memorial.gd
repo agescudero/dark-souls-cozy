@@ -10,7 +10,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA7: en el tutorial formar y descansar no reinician a nadie (B y el del claro siguen muertos);
 ##   - CA6: tras formarlo, morir hace reaparecer junto a él, mirando lejos del túmulo; sigue formado;
 ##   - CA13: recargar el nivel sin Reiniciar enseña el túmulo y no el aliado;
-##   - CA8 (con memorial): la salida se cruza sin más y «Continuará…» sale tras la puerta del santuario (⑳).
+##   - CA8 (con memorial): la salida se cruza sin más y «Continuará…» sale al final del tramo 3 (⑩).
 
 static var _fase := 0
 
@@ -221,19 +221,19 @@ func _tras_recargar() -> void:
 	await _esperar(0.2)
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
 	await _esperar(0.4)
-	_comprobar(not nivel.santuario.fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
+	_comprobar(not nivel.camara.fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_memorial: con el memorial formado, la salida norte se cruza sin más")
 	_colocar(Vector3(86.3, 0.5, 2.0))
 	await _esperar(0.2)
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
-	# El santuario entero lo anda t2_recorrido: aquí, a su puerta.
-	var puerta := MapaRuinas.DESPLAZAMIENTO + Vector3((MapaRuinas.FIN_A.x), 0, (MapaRuinas.FIN_A.y + MapaRuinas.FIN_B.y) * 0.5)
+	# El santuario lo anda t2_recorrido y la cámara de la llama t3_recorrido: aquí, a la línea del «Continuará…» del tramo 3.
+	var linea := Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z) + (MapaCamara.FIN_A + MapaCamara.FIN_B) * 0.5
 	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
-	_colocar(_en_santuario(Vector2(puerta.x - 2.5, puerta.z)))
+	_colocar(_en_santuario(linea + Vector2(0, 2.5)))
 	await _esperar(0.2)
-	await _andar_hasta_perder_control(_en_santuario(Vector2(puerta.x + 2.0, puerta.z)))
+	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(0, -2.0)))
 	await _esperar(0.4)
-	_comprobar(nivel.santuario.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
+	_comprobar(nivel.camara.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
 			"tutorial_memorial: tras la puerta del santuario sale «Continuará…»", m.aviso_visible())
 	_fase = 0
 	_terminar()
@@ -254,7 +254,7 @@ func _salida_sin_memorial() -> void:
 		await get_tree().physics_frame
 		t0 += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
-	_comprobar(ruinas.en_salida_cerrada and not nivel.santuario.fin.cruzado and not jugador.con_control(),
+	_comprobar(ruinas.en_salida_cerrada and not nivel.camara.fin.cruzado and not jugador.con_control(),
 			"tutorial_memorial: sin memorial, cruzar la salida no acaba la sección: escena de los caídos")
 	_comprobar(b.process_mode == Node.PROCESS_MODE_DISABLED, "tutorial_memorial: con B vivo, los enemigos se congelan")
 	var caido := ruinas.memorial.global_position

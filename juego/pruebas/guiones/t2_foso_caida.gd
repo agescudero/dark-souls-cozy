@@ -32,7 +32,7 @@ func guion() -> void:
 	if nivel.santuario.get(&"foso") != null:
 		(nivel.santuario.get(&"foso") as Node).call(&"apagar")
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
-	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED
+	nivel.camara.apagar()
 	jugador.reaparecio.connect(func(revivido: bool) -> void: _apariciones.append(revivido))
 	await _esperar(0.8)  # CP5 queda guardado
 	await _con_vida()

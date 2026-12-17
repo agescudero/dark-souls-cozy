@@ -1,7 +1,7 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Mundo continuo (tarea t2-mundo-continuo): con el memorial del aliado formado, se sale por el arco roto, se cruza el
 ## derrumbe entre las rocas y se sigue andando por el camino del tramo 2 sin teletransporte, fundido, cambio de escena,
-## caída ni atasco, y el camino sigue hacia el santuario (el «Continuará…» está ahora en su puerta, ⑳: t2_recorrido).
+## caída ni atasco, y el camino sigue hacia el santuario (el «Continuará…» está ahora al final del tramo 3, ⑩: t3_recorrido).
 ## De paso: ningún tronco ni límite invisible dentro de lo que se pisa. Con --capturas, fotos de la costura.
 
 var nivel: NivelTutorial
@@ -58,7 +58,7 @@ func guion() -> void:
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	await _esperar(0.4)
 	var llega := Vector2(jugador.global_position.x, jugador.global_position.z).distance_to(Vector2(86.4, -0.8))
-	_comprobar(llega < 0.4 and not nivel.santuario.fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
+	_comprobar(llega < 0.4 and not nivel.camara.fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
 			"tutorial_costura: cruza el derrumbe y sigue hacia el santuario, sin fundido, carga ni «Continuará…»",
 			"le faltan %.2f m" % llega)
 	await _foto("santuario")

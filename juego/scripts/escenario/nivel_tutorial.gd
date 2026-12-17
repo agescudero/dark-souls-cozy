@@ -1,11 +1,12 @@
 class_name NivelTutorial
 extends NivelPorTramos
 ## El nivel tutorial, un único escenario hecho de tramos (NivelPorTramos): «El campamento caído» (TramoCampamento) y,
-## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas). Aquí solo se componen y se lleva la
+## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas) y, tras su puerta drazga, «La cámara de la llama» (TramoCamara). Aquí solo se componen y se lleva la
 ## muerte y la reaparición.
 
 var campamento: TramoCampamento
 var santuario: TramoRuinas
+var camara: TramoCamara
 
 ## Atajos a las secuencias y datos del tramo 1.
 var inicio: TutorialInicio:
@@ -30,6 +31,8 @@ func _init() -> void:
 	agregar_tramo(campamento, "Tramo1")
 	santuario = TramoRuinas.new()
 	agregar_tramo(santuario, "Tramo2", MapaRuinas.DESPLAZAMIENTO)
+	camara = TramoCamara.new()  # el último: sus celdas ganan en la costura (ver MapaRuinas.MAPA)
+	agregar_tramo(camara, "Tramo3", MapaCamara.DESPLAZAMIENTO)
 
 
 func _enter_tree() -> void:

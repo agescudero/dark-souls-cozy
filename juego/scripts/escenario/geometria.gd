@@ -181,3 +181,25 @@ static func distancia_polilinea(p: Vector2, linea: PackedVector2Array) -> float:
 	for i in linea.size() - 1:
 		d = minf(d, distancia_segmento(p, linea[i], linea[i + 1]))
 	return d
+
+
+## Distancia con signo (> 0 dentro) a una «forma» de los mapas de tramo: [id, tipo, datos, ancho o radio, suelo], con
+## tipo «camino» (polilínea con ancho), «claro» (disco) o polígono.
+static func distancia_forma(f: Array, p: Vector2) -> float:
+	match f[1]:
+		&"camino":
+			return float(f[3]) * 0.5 - distancia_polilinea(p, f[2])
+		&"claro":
+			return float(f[3]) - p.distance_to(f[2])
+	return distancia_poligono(p, f[2])
+
+
+## El rectángulo que encierra una forma.
+static func caja_forma(f: Array) -> Rect2:
+	if f[1] == &"claro":
+		return Rect2(f[2] as Vector2, Vector2.ZERO).grow(float(f[3]))
+	var pts: PackedVector2Array = f[2]
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		r = r.expand(p)
+	return r.grow(float(f[3]) * 0.5)

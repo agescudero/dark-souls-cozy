@@ -60,7 +60,7 @@ func guion() -> void:
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
-	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED
+	nivel.camara.apagar()
 	await _esperar(0.8)
 	foso = nivel.santuario.foso
 	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz

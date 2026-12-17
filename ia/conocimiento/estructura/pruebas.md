@@ -32,6 +32,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_devolucion` | `Devolucion` |
 | `prueba_equipo` | `Equipo` y `Pieza` |
 | `prueba_escenario` | `Geometria` y `Decorado` |
+| `prueba_mapa_camara` | `MapaCamara` y `CampoCamara`: alturas, beats, zona `t3_camara`, costura, muros, sin escalones ni cuestas, nada tapa |
 | `prueba_estado_juego` | `EstadoJuego` (también el contador del sorteo de esperanza) |
 | `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
 | `prueba_sorteo_esperanza` | `SorteoEsperanza`: premio por tirada, seguro a las 4, jefe, contador, racha máxima y semilla |
@@ -95,6 +96,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_exploracion` | Santuario: «Observar» en las estatuas, vasijas con oro, llamitas y claro del bosque; con `--capturas`, fotos |
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
+| `t3_recorrido` | Cámara de la llama: de la puerta del foso a ⑩ andando y al «Continuará…», sin carga ni atascos; diez marcadores; con `--capturas`, una foto por beat |
+| `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t2_patio` | Santuario ③: P1 de pie y P2 dormido, que se alza en 1,5 s al entrar en la zona (una vez); pelean, se les mata, sin llamitas ni zoom |
 | `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2 y F3 alzándose a los 0,6 s y yendo a su flanco, F4 a los 5 s por el pilar sur más lejano, zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
 | `t2_muerte_plaza` | Santuario ⑥: morir con F1 en su recorrido y F4 sin salir (CP3, vivos a su puesto, trigger una vez); el contador de F4 solo corre en la plaza; morir con F4 fuera: muertos siguen muertos, vivos de pie y con vida llena |

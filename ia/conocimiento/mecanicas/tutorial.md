@@ -83,7 +83,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   `t2_devolver_recordatorio` tras 4 bolas paradas o 3 recibidas. Las columnas cubren.
 - **⑲ Cierre:** 2,5 s de silencio, una llamita cruza el foso hasta el caballero (+1) y la puerta se hunde en 3 s. Sobre K,
   memorial de cinta burdeos (id `foso`, orden 7), que se ofrece cuando no quedan magos.
-- **⑳** «Continuará…», solo con la puerta abierta del todo.
+- **⑳** La puerta de salida de la sala del foso, solo se pasa abierta del todo. Tras ella sigue el tramo 3 (pasillo, escalinata y cámara de la llama, en greybox; ver [mundo_continuo](mundo_continuo.md)): el «Continuará…» está ahora en su salida (⑩, línea z = 5).
 - **Morir** devuelve a CP5 sin cinemática: los magos caídos siguen caídos.
 
 ## Reglas y números
