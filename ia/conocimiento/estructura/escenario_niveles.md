@@ -39,7 +39,7 @@ a `Nivel` (fuga por referencia cruzada): lo común va a `Geometria`.
 
 ### `geometria.gd` — `Geometria` (Object; funciones estáticas puras)
 Mallas por código compartidas: caja biselada, roca, mata, flor; marcas para el sombreador del escenario.
-- **Entrada:** `marcar()`, `caja_biselada()`, `roca()`, `mata()`, `flor()`, `con_grano()`. **Pruebas:** unitaria `prueba_escenario`.
+- **Entrada:** `marcar()`, `caja_biselada()`, `roca()`, `mata()`, `flor()`, `con_grano()`, `distancia_forma()` y `caja_forma()` (formas de los mapas de tramo), distancias a segmentos, polígonos y polilíneas. **Pruebas:** unitaria `prueba_escenario`.
 
 ### `camara_iso.gd` — `CamaraIso` (Camera3D)
 Cámara isométrica ortográfica (45° en Y, ~35° hacia abajo) que sigue al jugador; zoom en tres encuadres; tomas y

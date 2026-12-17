@@ -2,13 +2,12 @@ class_name TramoRuinas
 extends Tramo
 ## Tramo 2 del tutorial, «El santuario de Elanda», construido desde MapaRuinas: el suelo en terrazas con su ladera y su
 ## foso (CampoRuinas), muros y objetos (DecoradoRuinas), estatuas, vasijas y llamitas (DesviosRuinas), bosque, un
-## Marker3D por beat, los checkpoints y, en la salida, el «Continuará…» provisional.
+## Marker3D por beat y los checkpoints. El «Continuará…» está ahora en el tramo 3 (TramoCamara).
 
 const SEMILLA := 12
 
 @export var dano_caida_vacio := 1  ## rombos que quita caer al foso (en el resto del juego, 0)
 
-var fin: FinProvisional
 var combates: TramoRuinasCombates
 var arqueros: TramoRuinasArqueros
 var encuadre_foso: EncuadreZona  ## la sala del foso se ve de lejos; el combate de los magos la sostiene
@@ -47,11 +46,6 @@ func _ready() -> void:
 	arqueros = TramoRuinasArqueros.new()
 	arqueros.name = "Arqueros"
 	add_child(arqueros)
-	fin = FinProvisional.new()
-	fin.name = "FinProvisional"
-	fin.a = MapaRuinas.FIN_A
-	fin.b = MapaRuinas.FIN_B
-	add_child(fin)
 	encuadre_foso = EncuadreZona.new()
 	encuadre_foso.name = "EncuadreFoso"
 	encuadre_foso.zona = MapaRuinas.SALA_FOSO
@@ -63,7 +57,6 @@ func _ready() -> void:
 	var vano: Vector2 = (MapaRuinas.PUERTA[0] + MapaRuinas.PUERTA[1]) * 0.5
 	puerta.position = TramoRuinasCombates.en(vano)
 	add_child(puerta)
-	fin.puerta = puerta
 	foso = SecuenciaFoso.new()
 	foso.name = "Foso"
 	foso.puerta = puerta

@@ -1,9 +1,7 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Santuario en greybox (tarea t2-greybox): de la salida de las ruinas del vado a ⑳ andando, sin carga, fundido ni
-## atasco, pasando por los desvíos D1, D2 y D3; al final, «Continuará…» y la demo con la esperanza y el oro. Con
+## atasco, pasando por los desvíos D1, D2 y D3 (lo que hay tras la puerta lo anda t3_recorrido). Con
 ## --capturas, una foto desde la cámara de juego por beat.
-
-static var _fase := 0
 
 var nivel: NivelTutorial
 var _andado := 0.0  ## s
@@ -42,14 +40,11 @@ func limite_s() -> float:
 
 
 func inicio() -> Vector3:
-	return Vector3(86, 0.5, 14) if _fase == 0 else Vector3(0, 0, 3)
+	return Vector3(86, 0.5, 14)
 
 
 func guion() -> void:
 	Controles.forzado = true
-	if _fase == 1:
-		await _en_la_demo()
-		return
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
 	nivel.santuario.combates.apagar()
@@ -83,27 +78,7 @@ func guion() -> void:
 		await _foto("B18")
 		_colocar(antes)
 		await _esperar(0.3)
-	var fin := nivel.santuario.fin
-	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
-	_comprobar(not fin.cruzado and jugador.con_control(), "t2_recorrido: sin fundido ni carga hasta la puerta")
-	await _andar_hasta_perder_control(_mundo(Vector2(123, 27.5)))
-	await _esperar(0.4)
-	_comprobar(fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
-			"t2_recorrido: tras la puerta sale «Continuará…»", interfaz.mensajes().aviso_visible())
-	if not fin.cruzado:
-		_terminar()
-		return
-	await _foto("continuara")
-	_fase = 1
-	# Sin más esperas: al cambiar de escena este nodo desaparece y el guion sigue en la demo.
-
-
-func _en_la_demo() -> void:
-	await _esperar(0.5)
-	_fase = 0
-	_comprobar(get_tree().current_scene.scene_file_path == "res://escenas/demo.tscn", "t2_recorrido: se carga la demo")
-	_comprobar(EstadoJuego.esperanza == 4 and EstadoJuego.oro == 7, "t2_recorrido: con la esperanza (y las dos llamitas) y el oro",
-			"%d y %d" % [EstadoJuego.esperanza, EstadoJuego.oro])
+	_comprobar(not nivel.camara.fin.cruzado and jugador.con_control(), "t2_recorrido: sin fundido ni carga hasta la puerta")
 	_terminar()
 
 

@@ -78,6 +78,47 @@ func prueba_derrumbe_abierto() -> void:
 	iguales(rocas.size(), 2, "dos rocas, una a cada lado")
 	var paso: float = (rocas[0][0] as Vector2).distance_to(rocas[1][0]) - float(rocas[0][1]) - float(rocas[1][1])
 	comprobar(paso >= 2.4 and paso <= 2.9, "paso de unos 2,6 m entre ellas", "%.2f m" % paso)
-	var fin := (MapaRuinas.FIN_A + MapaRuinas.FIN_B) * 0.5
-	comprobar(MapaRuinas.transitable(fin) > 1.0, "la línea del «Continuará…» cruza el camino de salida")
-	comprobar(fin.x > MapaRuinas.PUERTA[0].x + 2.0, "y está en ⑳, tras la puerta del santuario")
+
+
+# --- La costura con el tramo 3 (t3-greybox) ---------------------------------------------------------------
+
+## El mundo en el que cada tramo local «p» es una celda.
+func _mundo_3(p: Vector2) -> Vector2:
+	return p + Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z)
+
+
+## Del final de la sala del foso, por la forma «salida» del tramo 2 y el pasillo del tramo 3: se camina de continuo.
+func prueba_costura_del_pasillo() -> void:
+	var n := NivelTutorial.new()
+	var peor_s := INF
+	var peor_h := 0.0
+	var x := 7.0
+	while x <= 16.0:
+		var m := n.muestra(_mundo_3(Vector2(x, 43)))
+		peor_s = minf(peor_s, m.x)
+		peor_h = maxf(peor_h, absf(m.y - 8.5))
+		x += 0.1
+	comprobar(peor_s > 1.4, "el pasillo del tramo 3 sigue a la salida del tramo 2, con holgura (≥ 1,4 m a cada lado)", "%.2f m" % peor_s)
+	comprobar(peor_h < 0.02, "y a Y +8,5, sin escalón", "%.3f m" % peor_h)
+	n.free()
+
+
+## Las celdas de la cámara, el pasillo (desde x = 11) y la salida son del tramo 3, no del 2 (que llega a x = 11).
+func prueba_dueno_de_la_camara() -> void:
+	var n := NivelTutorial.new()
+	for p: Vector2 in [Vector2(12.25, 18), Vector2(12.75, 20), Vector2(12.5, 14), Vector2(11.5, 43), Vector2(11.25, 41.5),
+			Vector2(20, 18), Vector2(27, 18), Vector2(20, 30), Vector2(20, 5), Vector2(20, 1)]:
+		iguales(n.dueno(_mundo_3(p)), n.camara, "la celda %s es del tramo 3" % p)
+	iguales(n.dueno(_mundo_3(Vector2(10.5, 43))), n.santuario, "y la de x = 10,5, del santuario")
+	n.free()
+
+
+## Ni el suelo ni la ladera del tramo 2 pisan la cámara: en lo pisable manda el tramo 3.
+func prueba_camara_sin_restos_del_tramo_2() -> void:
+	var n := NivelTutorial.new()
+	for p: Vector2 in [Vector2(12.5, 18), Vector2(13, 14), Vector2(12.5, 22), Vector2(14, 12), Vector2(20, 18)]:
+		var m := n.muestra(_mundo_3(p))
+		casi(m.y, 10.0, "la altura en %s es la de la cámara" % p, 0.05)
+		comprobar(m.x > 0.0, "y es pisable", "%s" % p)
+		iguales(n.zona_en(Vector3(_mundo_3(p).x, 10, _mundo_3(p).y)), &"t3_camara", "de la zona t3_camara en %s" % p)
+	n.free()

@@ -89,17 +89,17 @@ juego/escenas/ | trono aldea sigilo recorrido tutorial_combate1 tutorial_memoria
 
 # --- Nivel tutorial y santuario (t2) ---
 juego/scripts/escenario/mapa_tutorial | tutorial_recorrido tutorial_limites tutorial_puente tutorial_ruinas tutorial_costura tutorial_cuerpos_solidos tutorial_decorado
-juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento
+juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento t3_recorrido
 juego/scripts/escenario/tutorial_ | tutorial_inicio tutorial_combate1 tutorial_recorrido tutorial_muerte tutorial_reinicio
 juego/scripts/escenario/atmosfera_tutorial | tutorial_atmosfera tutorial_rendimiento
 juego/scripts/escenario/atmosfera.gd | tutorial_atmosfera tutorial_rendimiento poblado_rume
 juego/scripts/escenario/decorado_tutorial | tutorial_decorado tutorial_limites tutorial_rendimiento tutorial_cuerpos_solidos tutorial_puente
-juego/scripts/escenario/decorado_ruinas | t2_limites t2_recorrido t2_exploracion tutorial_ruinas tutorial_decorado
-juego/scripts/escenario/mapa_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t2_patio t2_emboscada t2_muerte_plaza
-juego/scripts/escenario/campo_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido
+juego/scripts/escenario/decorado_ruinas | t2_limites t2_recorrido t2_exploracion tutorial_ruinas tutorial_decorado t3_recorrido t3_limites
+juego/scripts/escenario/mapa_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t2_patio t2_emboscada t2_muerte_plaza t3_recorrido t3_limites
+juego/scripts/escenario/campo_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t3_recorrido t3_limites
 juego/scripts/escenario/desvios_ruinas | t2_recorrido t2_limites t2_exploracion
 juego/scripts/escenario/secuencia_ruinas | t2_recorrido tutorial_ruinas tutorial_costura
-juego/scripts/escenario/tramo | tutorial_costura tutorial_ruinas t2_recorrido t2_limites poblado_rume tutorial_memorial tutorial_recorrido
+juego/scripts/escenario/tramo | tutorial_costura tutorial_ruinas t2_recorrido t2_limites poblado_rume tutorial_memorial tutorial_recorrido t3_recorrido
 juego/scripts/escenario/checkpoint | tutorial_muerte tutorial_reinicio reinicio
 juego/scripts/escenario/cuerpo_caido | tutorial_cuerpos_solidos tutorial_combate1
 juego/scripts/escenario/memorial | memorial tutorial_memorial
@@ -112,13 +112,13 @@ juego/scripts/escenario/brillo_usable | tutorial_atmosfera t2_exploracion estatu
 juego/scripts/escenario/luz_parpadeo | tutorial_atmosfera tutorial_rendimiento
 juego/scripts/escenario/camara_iso | zoom zonas
 juego/scripts/escenario/encuadre_zona | zonas zoom
-juego/scripts/escenario/fin_provisional | tutorial_ruinas tutorial_reinicio
+juego/scripts/escenario/fin_provisional | tutorial_ruinas tutorial_reinicio t3_recorrido
 juego/scripts/escenario/kit_drazgo | muestra_drazgo
 juego/scripts/escenario/muestra_drazgo | muestra_drazgo
 juego/scripts/escenario/poblado_rume | poblado_rume
 juego/scripts/escenario/penumbra_rume | poblado_rume
 juego/scripts/escenario/tramo_campamento | poblado_rume tutorial_costura
-juego/scripts/escenario/tramo_ruinas | tutorial_ruinas tutorial_costura t2_recorrido t2_patio t2_emboscada t2_muerte_plaza t2_presagio t2_salvas t2_galeria
+juego/scripts/escenario/tramo_ruinas | tutorial_ruinas tutorial_costura t2_recorrido t2_patio t2_emboscada t2_muerte_plaza t2_presagio t2_salvas t2_galeria t3_recorrido
 
 # --- Cobertura explícita de los guiones que dependen sobre todo del motor (lo cubren por las filas de arriba) ---
 juego/scripts/nucleo/efectos | memoria recarga_efectos
@@ -131,7 +131,7 @@ juego/scripts/escenario/secuencia_foso | t2_foso_sorpresa t2_foso_cinematica t2_
 juego/scripts/escenario/tramo_ruinas_magos | t2_foso_devolver t2_foso_muerte t2_foso_cinematica t2_foso_caida
 juego/scripts/escenario/puerta_drazga | t2_foso_devolver t2_recorrido
 juego/scripts/escenario/llama_esperanza | t2_foso_devolver
-juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido
+juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido t3_recorrido
 juego/scripts/escenario/tramo_ruinas.gd | t2_foso_caida
 juego/scripts/escenario/sombra_foso | t2_foso_sorpresa t2_foso_cinematica t2_foso_muerte
 juego/scripts/escenario/atmosfera_ruinas | t2_atmosfera tutorial_rendimiento
@@ -145,3 +145,11 @@ juego/arte/shaders/piedra_ruina | t2_atmosfera tutorial_rendimiento
 
 # --- Pared del foso ---
 juego/arte/shaders/pared_foso | t2_atmosfera t2_foso_caida tutorial_rendimiento
+
+# --- Tramo 3, «La cámara de la llama» (t3-greybox) ---
+juego/scripts/escenario/campo_relieve | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t3_recorrido t3_limites
+juego/scripts/escenario/campo_camara | t3_recorrido t3_limites tutorial_costura
+juego/scripts/escenario/mapa_camara | t3_recorrido t3_limites tutorial_costura
+juego/scripts/escenario/tramo_camara | t3_recorrido t3_limites t2_foso_devolver tutorial_costura tutorial_memorial tutorial_ruinas
+juego/scripts/escenario/decorado_camara | t3_recorrido t3_limites
+juego/pruebas/guiones/t3_ | t3_recorrido t3_limites

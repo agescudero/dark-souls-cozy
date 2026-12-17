@@ -40,7 +40,7 @@ func guion() -> void:
 	nivel.santuario.arqueros.apagar()
 	nivel.santuario.foso.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
-	nivel.santuario.fin.process_mode = Node.PROCESS_MODE_DISABLED  # aquí no se prueba el final
+	nivel.camara.apagar()  # aquí no se prueba el final
 	await _esperar(0.3)
 	_nada_dentro()
 	await _bordes()

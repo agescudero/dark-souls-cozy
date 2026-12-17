@@ -2,7 +2,7 @@ class_name FinProvisional
 extends Node3D
 ## Hasta donde llega hoy el recorrido: al pisar la línea a–b (en locales del nodo que lo contiene), «Continuará…», fundido
 ## y se carga la demo (la esperanza y el oro viajan en EstadoJuego). Es una de las excepciones admitidas a la norma de
-## mundo continuo, y temporal: la línea se mueve según crezca el tutorial (lo último diseñado, ⑳ del tramo 2).
+## mundo continuo, y temporal: la línea se mueve según crezca el tutorial (hoy, ⑩ del tramo 3, tras la cámara de la llama).
 
 @export var a := Vector2.ZERO
 @export var b := Vector2.ZERO

@@ -45,7 +45,7 @@ El tutorial de `MapaTutorial`: puente, agua, bosque, rocas, objetos y un `Marker
 
 ### `tramo_ruinas.gd` — `TramoRuinas` (Tramo), «Tramo2», posición (74, 0, −55,5)
 El santuario de Elanda : suelo, `DecoradoRuinas`, `VegetacionRuinas`, `AtmosferaRuinas` (atajo `atmosfera`), bosque, esparcido, un `Marker3D` por beat (`T2_B01`…`T2_B20`), los combates (`TramoRuinasCombates`, atajo `combates`), los arqueros (`TramoRuinasArqueros`, atajo `arqueros`),
-la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puerta`), CP3–CP5 y `FinProvisional`; caer aquí quita `dano_caida_vacio`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
+la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puerta`) y CP3–CP5; ya no lleva el «Continuará…» (está en el tramo 3). Su dibujo (`MapaRuinas.MAPA`) mide 125 de ancho: acaba donde empieza el del tramo 3. Caer aquí quita `dano_caida_vacio`. Lo pisable y la altura salen de `campo()` (un `CampoRuinas`, calculado al primer uso).
 - **Entrada:** el contrato de `Tramo`.
 
 
@@ -81,10 +81,17 @@ combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`) y de los arqueros (`PRESAGIO_ORIGEN`
   `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.
 
-### `campo_ruinas.gd` — `CampoRuinas` (RefCounted)
-El relieve en una rejilla de 0,5 m: distancia a lo pisable y altura. Fuera de lo pisable es una ladera que cae y **nunca
-tapa** a quien está detrás (se recorre de noroeste a sureste, como mira la cámara). Las filas se miden en paralelo.
+### `campo_relieve.gd` — `CampoRelieve` (RefCounted)
+El relieve de un tramo en una rejilla de 0,5 m: distancia a lo pisable y altura. Fuera de lo pisable es una ladera que cae y **nunca
+tapa** a quien está detrás (se recorre de noroeste a sureste, como mira la cámara). Las filas se miden en paralelo. Es la parte común: cada
+subclase da sus formas y alturas (`_lista_formas()`, `_altura_forma()`, `_techo()`, `_es_pendiente()`, `_levanta_ladera()`, `_alto_ladera()`, `_es_costura()`, `_retocar()`) y llama a `calcular()`.
 - **Entrada:** `s()`, `h()`, `losas()`.
+
+### `campo_ruinas.gd` — `CampoRuinas` (CampoRelieve)
+El relieve del tramo 2 a partir de `MapaRuinas`: la costura «entrada» sin ladera, la rampa, el muro de contención de la escalinata y el borde del foso.
+
+### `campo_camara.gd` — `CampoCamara` (CampoRelieve)
+El relieve del tramo 3 a partir de `MapaCamara`.
 
 ### `encuadre_zona.gd` — `EncuadreZona` (Node)
 Zona en la que la cámara se pone de lejos y no deja acercarse (hoy, la sala del foso: `TramoRuinas.encuadre_foso`).
@@ -101,8 +108,8 @@ Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (con musgo, 
 - **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_exploracion`.
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
-Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`).
-En el santuario está en la puerta de salida (⑳) y no salta hasta que `puerta` está abierta.
+Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`; `puerta` opcional: si la hay, no salta hasta que esté abierta).
+Hoy está en la salida del tramo 3 (⑩, línea z = 5 de x = 18 a 22).
 
 ### `secuencia_foso.gd` — `SecuenciaFoso` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `foso`)
 La sala del foso: ⑯ trigger y encuadre, ⑰ la escena de K contra los magos (guion con esperas; todos los tiempos
@@ -129,6 +136,20 @@ La oscuridad sobre la sala del foso hasta que empieza la cinemática: pasada a p
 está de ese lado y taparía al caballero.
 - **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_sorpresa`.
 
+## El tramo 3, «La cámara de la llama» (greybox)
+
+### `tramo_camara.gd` — `TramoCamara` (Tramo), «Tramo3», posición (188, 0, −71)
+El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (octógono de 16 × 16 m) y la salida: suelo (`CampoCamara`), `DecoradoCamara`, bosque, esparcido, un `Marker3D` por beat (`T3_B01`…`T3_B10`) y el `FinProvisional` («Continuará…», línea z = 5). Es el último tramo de la lista: en la costura sus celdas ganan a las del tramo 2 (`MapaRuinas.MAPA` acaba en x = 11 de aquí). Zona de enemigos `t3_camara` (solo la cámara). Sin jefe, enemigos ni sellos todavía (`t3-ritual-fase1`…). Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`).
+- **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`.
+
+### `mapa_camara.gd` — `MapaCamara` (RefCounted; datos puros, coordenadas locales)
+Datos de `docs/niveles/tutorial_03_nivel.json`: `FORMAS` (pasillo, escalinata, cámara, salida), `MUROS` (línea, grosor, alto: 5 m al norte y al oeste, 1 m al sur y al este, 2,5 m junto al pasillo), pila, columnas, media columna, braseros, arco, antorcha, vasija, `BEATS`, `FIN_A`/`FIN_B`, `DESPLAZAMIENTO`, `MAPA`.
+- **Entrada:** `transitable()`, `altura()`, `altura_escalinata()`, `zona_en()`, `suelo_en()`, `losas()`, `admite_arbol()`.
+
+### `decorado_camara.gd` — `DecoradoCamara` (RefCounted)
+Lo que tiene colisión, en greybox: muros como cajas partidas en piezas de 2 m (siguen la escalinata), pila y media columna (prismas), columnas rotas, braseros, arco y panel de relieve del kit drazgo, antorcha, vasija vacía, luces de los fuegos y la llama blanca de la pila. Los muros monumentales y los grabados llegan con `kit-drazgo-camara`; la atmósfera, con `t3-atmosfera`.
+- **Entrada:** `construir()`, `solidos`.
+
 ## La noche del santuario
 
 ### `atmosfera_ruinas.gd` — `AtmosferaRuinas` (`Atmosfera`; hija de `Tramo2`)
@@ -154,8 +175,8 @@ Coronación en ruinas del muro de contención: sillares rotos, derrumbes (`DERRU
 Posiciones y valores de luces, fuegos, partículas, emisores y vegetación del santuario.
 
 ## Pruebas y mecánicas
-- Unitarias `prueba_tramos`, `prueba_mapa_ruinas`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`, `t2_atmosfera`.
+- Unitarias `prueba_tramos`, `prueba_mapa_ruinas`, `prueba_mapa_camara`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
+  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`, `t2_atmosfera`, `t3_recorrido`, `t3_limites`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).
 

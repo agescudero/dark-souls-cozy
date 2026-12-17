@@ -47,7 +47,7 @@ func guion() -> void:
 	tramo.arqueros.apagar()
 	tramo.foso.set_physics_process(false)  # sin cinemática: aquí se maneja a mano
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
-	tramo.fin.process_mode = Node.PROCESS_MODE_DISABLED
+	nivel.camara.apagar()
 	jugador._t_gracia = 999.0
 	await _esperar(0.5)
 	_decorado()
