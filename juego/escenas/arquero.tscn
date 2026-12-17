@@ -11,6 +11,7 @@ radius = 0.25
 collision_layer = 16
 collision_mask = 67
 script = ExtResource("1_esq")
+prob_esperanza = 0.3
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)

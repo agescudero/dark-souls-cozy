@@ -15,17 +15,33 @@ utilidades de dirección y esperas seguras al recargar la escena. Choca con **c�
 - **Entrada:** `zona_en(p)` (pregunta al nivel activo, grupo `mapa`), `orientar()`, `girar_hacia()`, `direccion_hacia()`,
   `cubre(p, grados)`, `empujar()`, `empujar_a()`, `esperar(segundos)`, `paso_libre()`, `punto_de_paseo()`, `andar()`.
 
-### `enemigo.gd` — `Enemigo` (extends `Personaje`; 531 l.)
+### `enemigo.gd` — `Enemigo` (extends `Personaje`; 578 l.)
 Base de los esqueletos: vida, marcador, ojos que brillan, aturdimiento, muerte, rearme y revivir. Estados `REPOSO,
 PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; conducta desprevenida `ESTATICO` o
 `VISTAZOS`. Las subclases sobrescriben `_clips_accion()`, `_vel_animacion()`, `_usa_guardia()`, `_comportamiento()`.
 - **Exports clave:** `vida_maxima`, `rearmarse` (false desde el memorial), `jefe`, `reinicio_memorial`, `sigilo`,
   `conducta`, `semiangulo_vista`, `alcance_vista`, tiempos de vistazos.
+- **Esperanza al morir (grupo «Esperanza»):** `suelta_esperanza` (false por defecto; la demo lo enciende por instancia),
+  `prob_esperanza` (la fija cada escena de tipo), `cantidad_esperanza` (1), `cantidad_esperanza_jefe` (3). `_morir(sortea := true)`
+  sortea en el acto con `EstadoJuego.sortear_esperanza()` y, con premio, crea `AparicionEsperanza`; `morir_ya()` llama a
+  `_morir(false)`. `ultimo_suelo` (último punto con suelo bajo su centro) y `ha_parado()` los usa la aparición.
 - **Señales:** `murio`, `alzado`, `alertado(motivo)`, `golpe_furtivo`.
 - **Secciones:** «Para sobrescribir», «Sigilo» (`alertar()`, `ruido_en()`), «Bucle común», «Contrato golpeable»
   (`recibir_golpe()`, `aturdir()`), «Dormido, alzarse y guion» (`dormir()`, `alzarse()`, `guionizar()`,
   `reiniciar()`, `morir_ya()`, `revivir()`, `en_mi_zona()`).
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [sigilo](../mecanicas/sigilo.md).
+
+### `sorteo_esperanza.gd` — `SorteoEsperanza` (RefCounted, clase pura)
+La regla del sorteo de esperanza al morir un enemigo: `hay_premio(sin_premio, probabilidad, tirada, jefe)` (premio si la
+tirada < probabilidad, si es jefe o si ya van `MAX_SIN_PREMIO` = 4 muertes sin premio) y `contador_tras(sin_premio, premio)`.
+- **Pruebas:** unitaria `prueba_sorteo_esperanza`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+
+### `aparicion_esperanza.gd` — `AparicionEsperanza` (Node3D; componente efímero de un enemigo con premio)
+Espera a que el cuerpo pare (≥ 0,8 s, como mucho 2,5 s), busca dónde pisar y suelta la `LlamaEsperanza` (grande si vale > 1).
+Cuelga del padre del enemigo, nunca del enemigo. Busca el suelo con rayos (no `is_on_floor()`); en foso o vacío, el punto
+pisable más cercano (suelo debajo, ≥ 0,3 m del borde, sin veto de `suelo_seguro()` del nivel).
+- **Entrada:** `iniciar(enemigo, valor)`; estáticas `punto_de_aparicion()`, `es_pisable()`, `suelo_bajo()`.
+- **Pruebas:** guion `esperanza_enemigos`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `esqueleto.gd` — `Esqueleto` (extends `Enemigo`; escenas `esqueleto.tscn`, `esqueleto_sin_escudo.tscn`)
 Esqueleto de espada: persigue, acecha con el escudo alzado rodeando al caballero y ataca cuando hay brecha (solo uno a

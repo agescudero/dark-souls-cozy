@@ -32,8 +32,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_devolucion` | `Devolucion` |
 | `prueba_equipo` | `Equipo` y `Pieza` |
 | `prueba_escenario` | `Geometria` y `Decorado` |
-| `prueba_estado_juego` | `EstadoJuego` |
+| `prueba_estado_juego` | `EstadoJuego` (también el contador del sorteo de esperanza) |
 | `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
+| `prueba_sorteo_esperanza` | `SorteoEsperanza`: premio por tirada, seguro a las 4, jefe, contador, racha máxima y semilla |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego` |
@@ -67,6 +68,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `combate` | Fijar, cambiar de fijado, parry, defensa perfecta y remate |
 | `contraparry` | Parry de los esqueletos al atacar |
 | `curar` | Curarse con esperanza |
+| `esperanza_enemigos` | Sorteo de esperanza al morir en la demo: los 13 enemigos, seguro, recogida, revivir, morir_ya, dos a la vez, foso, pilares, jefe, mensaje de la primera llamita |
 | `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
 | `estatua` | Estatua de la diosa: choque, salto, esperanza sin cambios |
 | `estrategia` | Golpe de frente que rebota, rodar a la espalda; pausa |

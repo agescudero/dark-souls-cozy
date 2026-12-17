@@ -9,7 +9,7 @@ extends Node3D
 ##      a su sitio y recupera la vida). Al morir suelta una llamita de esperanza. En cuanto se alza sale «{atacar}
 ##      Atacar», que se quita al primer ataque (y no vuelve: ya sabe atacar) o si el combate se corta.
 ##   ⑩ Desvío: una llamita oculta (vale 1, como las demás) junto al árbol hueco; su luz se ve desde el camino.
-## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez.
+## La primera llamita recogida enseña el contador (lo hace ContadorEsperanza) y el mensaje «esperanza_01», una vez (lo saca Interfaz).
 
 const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
 
@@ -61,7 +61,6 @@ var _tramo := 0
 func _ready() -> void:
 	esqueleto = _crear_esqueleto()
 	soltar_llamita(LLAMITA_DESVIO, VALOR_DESVIO, LUZ_DESVIO.x, LUZ_DESVIO.y).name = "LlamitaDesvio"
-	EstadoJuego.esperanza_cambiada.connect(_al_cambiar_esperanza)
 	_buscar.call_deferred()  # el jugador, la cámara y la interfaz aún no están listos
 
 
@@ -186,11 +185,3 @@ func _al_morir_esqueleto() -> void:
 	var p := Vector2(esqueleto.global_position.x, esqueleto.global_position.z)
 	soltar_llamita(p).name = "LlamitaClaro"
 
-
-# --- Esperanza -----------------------------------------------------------------------------------
-
-## La primera llamita: mensaje narrativo, una sola vez en toda la partida (el contador lo enseña ContadorEsperanza).
-func _al_cambiar_esperanza(total: int) -> void:
-	if total > 0 and not EstadoJuego.esperanza_vista:
-		EstadoJuego.esperanza_vista = true
-		_interfaz.mostrar_mensaje_narrativo(tr(&"esperanza_01"))

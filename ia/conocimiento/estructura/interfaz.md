@@ -6,10 +6,10 @@
 
 ## Archivos
 
-### `interfaz.gd` — `Interfaz` (CanvasLayer; 463 l.)
+### `interfaz.gd` — `Interfaz` (CanvasLayer; 492 l.)
 Vida y maná (con 2 rombos o menos, la primera vez, el aviso «Cúrate con Y»: `_avisar_curar`), chuleta de controles (oculta en el tutorial), fundido a negro, menú de pausa y menú de equipo. Crea los
 componentes `ContadorEsperanza`, `ContadorOro`, `Mensajes` y `Cine`, y delega en ellos. Escucha las señales del
-jugador (vida, maná, muerte, sin maná).
+jugador (vida, maná, muerte, sin maná). También escucha `EstadoJuego.esperanza_cambiada` para el mensaje de la primera llamita (`_al_cambiar_esperanza`, `esperanza_01`, una vez; vale en tutorial y demo).
 - **Entrada:** `mensaje()`, `poner_negro()`, `fundido()`, `mostrar_aviso()`, `mostrar_mensaje_narrativo()`,
   `mostrar_panel()`, `pausar(si)`, `abrir_equipo(si)`; accesos `mensajes()`, `contador_oro()`, `contador_esperanza()`, `cine()`.
 - **Secciones:** «# --- Textos del tutorial», «# --- Pausa», «# --- Equipo».

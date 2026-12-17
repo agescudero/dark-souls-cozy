@@ -46,6 +46,45 @@ func prueba_reiniciar_partida() -> void:
 	e.free()
 
 
+## Contador del seguro del sorteo de esperanza (tarea esperanza-enemigos, CA3): sube sin premio, vuelve a 0 con premio
+## y con «Reiniciar»; ni el checkpoint ni la esperanza lo tocan.
+func prueba_sorteo_esperanza() -> void:
+	var e: Node = SCRIPT.new()
+	iguales(e.muertes_sin_esperanza, 0, "la partida empieza con el contador a 0")
+	comprobar(not e.sortear_esperanza(0.0), "con probabilidad 0 no hay premio")
+	comprobar(not e.sortear_esperanza(0.0), "con probabilidad 0 no hay premio (2)")
+	iguales(e.muertes_sin_esperanza, 2, "dos fallos suben el contador a 2")
+	e.sumar_esperanza(1)
+	e.guardar_checkpoint(Transform3D.IDENTITY, 1, TUTORIAL)
+	iguales(e.muertes_sin_esperanza, 2, "recoger esperanza o guardar un checkpoint no tocan el contador")
+	comprobar(not e.sortear_esperanza(0.0), "tercer fallo")
+	comprobar(not e.sortear_esperanza(0.0), "cuarto fallo")
+	iguales(e.muertes_sin_esperanza, 4, "cuatro fallos: contador a 4")
+	comprobar(e.sortear_esperanza(0.0), "la quinta muerte cobra el seguro")
+	iguales(e.muertes_sin_esperanza, 0, "con premio el contador vuelve a 0")
+	comprobar(e.sortear_esperanza(1.0), "probabilidad 1: premio siempre")
+	e.sortear_esperanza(0.0)
+	e.sortear_esperanza(0.0)
+	iguales(e.muertes_sin_esperanza, 2, "dos fallos más")
+	comprobar(e.sortear_esperanza(0.0, true), "un jefe da siempre, también con probabilidad 0")
+	iguales(e.muertes_sin_esperanza, 0, "el premio de un jefe pone el contador a 0")
+	e.sortear_esperanza(0.0)
+	e.reiniciar_partida()
+	iguales(e.muertes_sin_esperanza, 0, "reiniciar_partida pone el contador a 0")
+	# Misma semilla, misma secuencia.
+	var a: Array[bool] = []
+	var b: Array[bool] = []
+	e.fijar_semilla(42)
+	for i in 50:
+		a.append(e.sortear_esperanza(0.3))
+	e.reiniciar_partida()
+	e.fijar_semilla(42)
+	for i in 50:
+		b.append(e.sortear_esperanza(0.3))
+	comprobar(a == b, "con la misma semilla el autoload da la misma secuencia")
+	e.free()
+
+
 ## Checkpoints (F5): en orden (volver a pasar por uno anterior no lo sustituye) y solo valen en su escena.
 func prueba_checkpoints() -> void:
 	var e: Node = SCRIPT.new()

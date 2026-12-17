@@ -5,7 +5,7 @@
 
 ## Qué hace (para el jugador)
 - **Llamitas de esperanza:** pequeñas llamas blancas que flotan; con el caballero cerca vuelan hacia él y se recogen
-  (tintineo, luz blanca, vibración). En el tutorial las sueltan algunos esqueletos al morir. Lo blanco puro es solo de
+  (tintineo, luz blanca, vibración). En el tutorial las sueltan a mano algunos esqueletos al morir; en la demo, los enemigos las sueltan al azar (ver «Sorteo»). Lo blanco puro es solo de
   la esperanza.
 - **Curarse** con Y (F en teclado; si hay un interactuable delante, Y interactúa): gasta 1 esperanza y cura 4 rombos
   (hoy, llena la vida). El gesto deja expuesto: se anda al 30 % y no se ataca, rueda, salta, corre ni alza la guardia.
@@ -28,11 +28,37 @@
 ## Cómo está hecho
 - `Curacion` (pura) decide; `Curarse` (componente) lleva el gesto; `EstadoJuego` guarda la esperanza
   (`sumar_esperanza()`, `gastar_esperanza()`, señal `esperanza_cambiada`) y `ContadorEsperanza` la escucha.
-- `TutorialCombate.soltar_llamita()` crea llamitas.
+- `LlamaEsperanza.soltar()` crea llamitas (`TutorialCombate.soltar_llamita()` la envuelve con sus coordenadas).
+- El mensaje de la primera llamita (`esperanza_01`, una vez: `EstadoJuego.esperanza_vista`) lo saca `Interfaz._al_cambiar_esperanza()`,
+  en el tutorial y en la demo.
 - Archivos: [jugador](../estructura/jugador.md), [escenario_objetos](../estructura/escenario_objetos.md) (`LlamaEsperanza`),
   [interfaz](../estructura/interfaz.md), [nucleo](../estructura/nucleo.md).
 
+## Sorteo de esperanza al morir (tarea `esperanza-enemigos`)
+- Cada enemigo con `suelta_esperanza = true` sortea al morir (golpe, daño a través del escudo o caída al vacío), también si ya
+  había muerto y lo revivieron. Las muertes de guion (`morir_ya()`) ni sortean ni cuentan. Hay premio si `tirada < prob_esperanza`,
+  si es `jefe` (siempre) o si ya van 4 muertes seguidas sin premio (seguro); con premio el contador vuelve a 0, sin él suma 1.
+- El sorteo es síncrono en `Enemigo._morir()`: con varias muertes a la vez (bola de fuego) cada una ve el contador que dejó la
+  anterior. La llamita aparece cuando el cuerpo ha parado (≥ 0,8 s, como mucho 2,5 s), en el suelo bajo el cuerpo (también
+  sobre un pilar) o, si cayó a un foso o al vacío, en el punto pisable más cercano (suelo, ≥ 0,3 m del borde, sin veto de `suelo_seguro`).
+- Activo en los 13 enemigos de la demo; apagado en el tutorial (sus llamitas fijas siguen a mano; el tramo 3 lo encenderá en su sala).
+  El piloto lo apaga en todos los guiones (azar); `esperanza_enemigos` lo enciende.
+
+| Regla | Valor | Dónde |
+|---|---|---|
+| Probabilidad: sin escudo / con escudo / arquero / mago / jefe | 25 % / 30 % / 30 % / 50 % / 100 % | `Enemigo.prob_esperanza` en cada escena; `jefe` |
+| Muertes sin premio antes del seguro | 4 | `SorteoEsperanza.MAX_SIN_PREMIO` |
+| Contador (global; solo «Reiniciar» lo pone a 0) | 0 | `EstadoJuego.muertes_sin_esperanza` |
+| Valor de la llamita / la de un jefe | 1 / 3 | `Enemigo.cantidad_esperanza`, `cantidad_esperanza_jefe` |
+| Espera hasta aparecer: mínima / máxima | 0,8 s / 2,5 s | `AparicionEsperanza.ESPERA_MIN`, `ESPERA_MAX` |
+| Margen al borde / radio de búsqueda | 0,3 m / 8 m | `AparicionEsperanza.MARGEN_BORDE`, `RADIO_BUSQUEDA` |
+| Llamita grande (jefe): escala, luz | ×1,7; 5 m / 1,8 | `LlamaEsperanza.ESCALA_GRANDE`, `ALCANCE_GRANDE`, `ENERGIA_GRANDE` |
+
+Con un solo tipo, el seguro sube la tasa real a ≈ 33 % (base 25 %), ≈ 36 % (30 %) y ≈ 52 % (50 %). Desde el pie de un pilar el
+imán no coge una llamita que está arriba: hay que subir.
+
 ## Pruebas
+- Unitarias `prueba_sorteo_esperanza`, `prueba_estado_juego`; guion `esperanza_enemigos`.
 - Guion `curar` (también el aviso «Cúrate»); unitarias `prueba_curacion`, `prueba_estado_juego`; guion `tutorial_combate1` (llamita).
 
 ## Relacionadas
@@ -41,3 +67,4 @@
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: curarse, menús del mando (Start equipo, Back pausa).
 - Tarea `t2-emboscada`: aviso «Cúrate con Y» con poca vida, una vez.
+- Tarea `esperanza-enemigos`: los enemigos de la demo sueltan esperanza al morir (sorteo con seguro); el mensaje de la primera llamita pasa a `Interfaz`.

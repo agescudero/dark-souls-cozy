@@ -13,7 +13,7 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 | [armas_guardadas](armas_guardadas.md) | Guardar y sacar espada y escudo a la espalda; zonas pobladas | funda, guardar, sacar, cruz baja, zona poblada, brazos sueltos, `*_libre` |
 | [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo, cinemáticas | cámara, zoom, fijar, objetivo, stick derecho, cine, enfocar, sacudir |
 | [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |
-| [curacion_y_esperanza](curacion_y_esperanza.md) | Curarse gastando esperanza; llamitas y contador | curar, esperanza, llamita, rombos, Y, F, contador |
+| [curacion_y_esperanza](curacion_y_esperanza.md) | Curarse gastando esperanza; llamitas, contador y sorteo al morir un enemigo | curar, esperanza, llamita, rombos, Y, F, contador, sorteo, drop, soltar esperanza, seguro |
 | [defensa](defensa.md) | Guardia, bloqueo, parry, defensa perfecta y parry de los esqueletos | escudo, guardia, bloquear, parry, defensa perfecta, aturdido, contraparry, rompe guardia |
 | [enemigos](enemigos.md) | Esqueletos de espada, sin escudo, arquero y mago: conducta, zonas, muerte y rearme | esqueleto, arquero, mago, IA, acecho, perseguir, correa, revivir, dormido, flanquear, flanco, emboscada, cadencia de grupo, director de disparos, salva, turnos, adelanto |
 | [equipo](equipo.md) | Piezas, menú de equipo, velocidad por equipo, vida extra y maná | equipo, coraza, túnica, espada, bastón, escudo, maná, velocidad, menú |
