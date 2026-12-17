@@ -1,0 +1,1245 @@
+{
+ "titulo": "TUTORIAL 03 — LA CÁMARA DE LA LLAMA",
+ "subtitulo": "Vista cenital · coordenadas LOCALES (x, z) en m · mundo = local + (188, −71) · cuadrícula 5 m · Godot: X = este, −Z = norte, Y = arriba · nombres provisionales",
+ "tamano": [
+  48,
+  48
+ ],
+ "semilla": 23,
+ "relleno": "bosque",
+ "escala_px": 21,
+ "transitable": [
+  {
+   "id": "Z13 pasillo",
+   "forma": "camino",
+   "puntos": [
+    [
+     11,
+     43
+    ],
+    [
+     20,
+     43
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "losas",
+   "flechas": {
+    "inicio": 2.5,
+    "cada": 4
+   }
+  },
+  {
+   "id": "Z13 escalinata",
+   "forma": "camino",
+   "puntos": [
+    [
+     20,
+     43
+    ],
+    [
+     20,
+     25.5
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": {
+    "inicio": 3.5,
+    "cada": 20
+   }
+  },
+  {
+   "id": "Z14 cámara",
+   "forma": "poligono",
+   "puntos": [
+    [
+     15,
+     10
+    ],
+    [
+     25,
+     10
+    ],
+    [
+     28,
+     13
+    ],
+    [
+     28,
+     23
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     15,
+     26
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "suelo": "losas"
+  },
+  {
+   "id": "Z15 salida",
+   "forma": "bloqueado",
+   "puntos": [
+    [
+     20,
+     10.5
+    ],
+    [
+     20,
+     2
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra"
+  },
+  {
+   "id": "tramo 2",
+   "forma": "poligono",
+   "puntos": [
+    [
+     0,
+     35.5
+    ],
+    [
+     5.5,
+     35.5
+    ],
+    [
+     5.5,
+     48
+    ],
+    [
+     0,
+     48
+    ]
+   ],
+   "suelo": "losas",
+   "prompt": false
+  },
+  {
+   "id": "salida tramo 2",
+   "forma": "camino",
+   "puntos": [
+    [
+     5.5,
+     43
+    ],
+    [
+     11.5,
+     43
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": false,
+   "prompt": false
+  }
+ ],
+ "puentes": [],
+ "muros": [
+  {
+   "puntos": [
+    [
+     11.5,
+     23
+    ],
+    [
+     11.5,
+     12.85
+    ],
+    [
+     14.85,
+     9.5
+    ],
+    [
+     17,
+     9.5
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     23,
+     9.5
+    ],
+    [
+     25.2,
+     9.5
+    ],
+    [
+     28.5,
+     12.85
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     28.5,
+     12.85
+    ],
+    [
+     28.5,
+     23.2
+    ],
+    [
+     25.2,
+     26.5
+    ],
+    [
+     22,
+     26.5
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     18,
+     26.5
+    ],
+    [
+     14.85,
+     26.5
+    ],
+    [
+     11.5,
+     23
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     6.4,
+     40.5
+    ],
+    [
+     17.5,
+     40.5
+    ],
+    [
+     17.5,
+     27
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     22.5,
+     27
+    ],
+    [
+     22.5,
+     45.5
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     6.4,
+     45.5
+    ],
+    [
+     22.5,
+     45.5
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     6,
+     35
+    ],
+    [
+     6,
+     41
+    ]
+   ],
+   "ancho": 0.9,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     6,
+     45
+    ],
+    [
+     6,
+     48
+    ]
+   ],
+   "ancho": 0.9,
+   "bajo": true
+  }
+ ],
+ "escaleras": [
+  {
+   "de": [
+    20,
+    35
+   ],
+   "a": [
+    20,
+    29
+   ],
+   "ancho": 4,
+   "texto": "Y +8,5 → +10",
+   "texto_desp": [
+    6,
+    0
+   ]
+  }
+ ],
+ "objetos": [
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    18.1,
+    19.1
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L4",
+   "etiqueta_desp": [
+    -1.5,
+    0.9
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    17.0,
+    17.5
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L1",
+   "etiqueta_desp": [
+    -1.5,
+    0.3
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    17.0,
+    15.5
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L6",
+   "etiqueta_desp": [
+    -1.6,
+    0
+   ]
+  },
+  {
+   "tipo": "mago",
+   "pos": [
+    18.1,
+    13.9
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L8",
+   "etiqueta_desp": [
+    -1.3,
+    -1.0
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    20.0,
+    13.3
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L3",
+   "etiqueta_desp": [
+    0,
+    -1.2
+   ]
+  },
+  {
+   "tipo": "mago",
+   "pos": [
+    21.9,
+    13.9
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L9",
+   "etiqueta_desp": [
+    1.3,
+    -1.0
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    23.0,
+    15.5
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L7",
+   "etiqueta_desp": [
+    1.6,
+    0
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    23.0,
+    17.5
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L2",
+   "etiqueta_desp": [
+    1.5,
+    0.3
+   ]
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    21.9,
+    19.1
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "etiqueta": "L5",
+   "etiqueta_desp": [
+    1.5,
+    0.9
+   ]
+  },
+  {
+   "tipo": "puerta",
+   "de": [
+    5.5,
+    41
+   ],
+   "a": [
+    5.5,
+    45
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    8.5,
+    40.9
+   ],
+   "a": [
+    14.5,
+    40.9
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    12.1,
+    22.4
+   ],
+   "a": [
+    12.1,
+    19.2
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    12.1,
+    16.8
+   ],
+   "a": [
+    12.1,
+    13.6
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    12.4,
+    12.6
+   ],
+   "a": [
+    14.6,
+    10.4
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    15.3,
+    10.1
+   ],
+   "a": [
+    16.7,
+    10.1
+   ]
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    23.3,
+    10.1
+   ],
+   "a": [
+    24.7,
+    10.1
+   ]
+  },
+  {
+   "tipo": "arco",
+   "de": [
+    17.5,
+    9.5
+   ],
+   "a": [
+    22.5,
+    9.5
+   ]
+  },
+  {
+   "tipo": "pilar",
+   "pos": [
+    12.3,
+    18
+   ],
+   "radio": 0.45
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    18.6,
+    41.6
+   ]
+  },
+  {
+   "tipo": "pila",
+   "pos": [
+    20,
+    16.5
+   ],
+   "radio": 0.8
+  },
+  {
+   "tipo": "columna",
+   "pos": [
+    15.5,
+    20.5
+   ],
+   "radio": 0.8
+  },
+  {
+   "tipo": "columna",
+   "pos": [
+    24.5,
+    20.5
+   ],
+   "radio": 0.8
+  },
+  {
+   "tipo": "percha",
+   "pos": [
+    14,
+    12
+   ],
+   "etiqueta": "P1",
+   "etiqueta_desp": [
+    -0.2,
+    1.5
+   ],
+   "etiqueta_color": "#d9bcff"
+  },
+  {
+   "tipo": "percha",
+   "pos": [
+    26,
+    12
+   ],
+   "etiqueta": "P2",
+   "etiqueta_desp": [
+    0.2,
+    1.5
+   ],
+   "etiqueta_color": "#d9bcff"
+  },
+  {
+   "tipo": "percha",
+   "pos": [
+    26,
+    24
+   ],
+   "etiqueta": "P3",
+   "etiqueta_desp": [
+    -0.2,
+    -1.2
+   ],
+   "etiqueta_color": "#d9bcff"
+  },
+  {
+   "tipo": "percha",
+   "pos": [
+    14,
+    24
+   ],
+   "etiqueta": "P4",
+   "etiqueta_desp": [
+    0.2,
+    -1.2
+   ],
+   "etiqueta_color": "#d9bcff"
+  },
+  {
+   "tipo": "sello",
+   "de": [
+    18,
+    26.3
+   ],
+   "a": [
+    22,
+    26.3
+   ]
+  },
+  {
+   "tipo": "sello",
+   "de": [
+    18,
+    9.9
+   ],
+   "a": [
+    22,
+    9.9
+   ]
+  },
+  {
+   "tipo": "sombrero",
+   "pos": [
+    15.4,
+    22.6
+   ]
+  },
+  {
+   "tipo": "mago_negro",
+   "pos": [
+    20,
+    19.7
+   ],
+   "mira": [
+    20,
+    16.5
+   ],
+   "tamano": 1.0
+  },
+  {
+   "tipo": "jugador",
+   "pos": [
+    20,
+    24
+   ],
+   "mira": [
+    20,
+    19.7
+   ]
+  }
+ ],
+ "luces": [
+  {
+   "tipo": "luna",
+   "pos": [
+    20,
+    16.5
+   ],
+   "radio": 3.4
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    20,
+    5
+   ],
+   "radio": 2.2
+  },
+  {
+   "tipo": "antorcha",
+   "pos": [
+    18.3,
+    40.9
+   ]
+  }
+ ],
+ "luciernagas": [
+  {
+   "centro": [
+    20,
+    4
+   ],
+   "radio": [
+    1.8,
+    1.6
+   ],
+   "n": 8
+  }
+ ],
+ "triggers": [
+  {
+   "de": [
+    18,
+    25
+   ],
+   "a": [
+    22,
+    25
+   ]
+  },
+  {
+   "de": [
+    18,
+    5
+   ],
+   "a": [
+    22,
+    5
+   ]
+  },
+  {
+   "de": [
+    18,
+    10.9
+   ],
+   "a": [
+    22,
+    10.9
+   ],
+   "tipo": "bloqueo"
+  }
+ ],
+ "rutas": [],
+ "encuadres": [
+  {
+   "rect": [
+    11,
+    8.6,
+    29,
+    27.4
+   ],
+   "texto": ""
+  }
+ ],
+ "audio": [
+  [
+   21.4,
+   17.9
+  ],
+  [
+   20,
+   31.6
+  ]
+ ],
+ "cotas": [
+  {
+   "pos": [
+    14,
+    44.6
+   ],
+   "texto": "Y +8,5"
+  },
+  {
+   "pos": [
+    17.2,
+    24.8
+   ],
+   "texto": "Y +10"
+  },
+  {
+   "pos": [
+    20,
+    3.4
+   ],
+   "texto": "Y +10"
+  }
+ ],
+ "notas": [
+  {
+   "pos": [
+    1.0,
+    43.2
+   ],
+   "texto": "sala del foso",
+   "ancla": "start",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    1.0,
+    44.5
+   ],
+   "texto": "(tramo 2)",
+   "ancla": "start",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    0.5,
+    38.2
+   ],
+   "texto": "← memorial de K:",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    0.5,
+    39.4
+   ],
+   "texto": "reaparición",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    30.0,
+    24.6
+   ],
+   "texto": "sello de entrada: arde al empezar",
+   "ancla": "start",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    30.0,
+    25.8
+   ],
+   "texto": "y se apaga con el de salida",
+   "ancla": "start",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    30.0,
+    9.4
+   ],
+   "texto": "sello de salida: se apaga al",
+   "ancla": "start",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    30.0,
+    10.6
+   ],
+   "texto": "inspeccionar el sombrero",
+   "ancla": "start",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    30.0,
+    20.6
+   ],
+   "texto": "columnas rotas: tapan el fuego",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    30.0,
+    14.4
+   ],
+   "texto": "perchas: por aquí vuela el jefe",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.4,
+    21.6
+   ],
+   "texto": "el sombrero cae 2 m",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.4,
+    22.8
+   ],
+   "texto": "hacia el centro",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.4,
+    13.2
+   ],
+   "texto": "muros de 5 m",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.4,
+    14.4
+   ],
+   "texto": "con grabados",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.4,
+    15.6
+   ],
+   "texto": "(solo norte y oeste)",
+   "ancla": "end",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    24.6,
+    6.4
+   ],
+   "texto": "«Continuará…» provisional",
+   "ancla": "start",
+   "estilo": "tenue"
+  }
+ ],
+ "zonas": [
+  {
+   "pos": [
+    9.5,
+    33.2
+   ],
+   "titulo": "13 · PASILLO",
+   "sub": "derecha y arriba · respiro"
+  },
+  {
+   "pos": [
+    38.6,
+    17.4
+   ],
+   "titulo": "14 · CÁMARA",
+   "sub": "de la llama · 16 × 16 m · jefe"
+  },
+  {
+   "pos": [
+    11.2,
+    4.4
+   ],
+   "titulo": "15 · SALIDA",
+   "sub": "cerrada por el sello"
+  }
+ ],
+ "beats": [
+  {
+   "n": 1,
+   "ancla": [
+    8,
+    43
+   ],
+   "desplazamiento": [
+    0.6,
+    -5.2
+   ],
+   "texto": "Tras la puerta drazga: pasillo hacia la derecha"
+  },
+  {
+   "n": 2,
+   "ancla": [
+    20,
+    36.6
+   ],
+   "desplazamiento": [
+    5.2,
+    -1
+   ],
+   "texto": "Escalinata: se oye el cántico"
+  },
+  {
+   "n": 3,
+   "ancla": [
+    21.4,
+    25
+   ],
+   "desplazamiento": [
+    4.4,
+    4.4
+   ],
+   "texto": "Umbral: salta la cinemática y la entrada se cierra"
+  },
+  {
+   "n": 4,
+   "ancla": [
+    20,
+    16.5
+   ],
+   "desplazamiento": [
+    5.8,
+    0.9
+   ],
+   "texto": "El ritual: se gira, molesto, y manda a sus lacayos"
+  },
+  {
+   "n": 5,
+   "ancla": [
+    20,
+    12.3
+   ],
+   "desplazamiento": [
+    -4.4,
+    -5
+   ],
+   "texto": "Fase 1 (100–75 %): retaguardia y resurrecciones"
+  },
+  {
+   "n": 6,
+   "ancla": [
+    26,
+    12
+   ],
+   "desplazamiento": [
+    5.2,
+    0.6
+   ],
+   "texto": "Fase 2 (75–50 %): vuela en orden, una bola por esquina"
+  },
+  {
+   "n": 7,
+   "ancla": [
+    26,
+    24
+   ],
+   "desplazamiento": [
+    5,
+    -1.4
+   ],
+   "texto": "Fase 3 (50–25 %): al azar y tres bolas seguidas"
+  },
+  {
+   "n": 8,
+   "ancla": [
+    14,
+    24
+   ],
+   "desplazamiento": [
+    -5,
+    2.4
+   ],
+   "texto": "Fase 4 (25–0 %): lo mismo, con los lacayos de vuelta"
+  },
+  {
+   "n": 9,
+   "ancla": [
+    15.4,
+    22.6
+   ],
+   "desplazamiento": [
+    -7,
+    -2.2
+   ],
+   "texto": "Derrota: cae el sombrero. Inspeccionarlo es obligatorio"
+  },
+  {
+   "n": 10,
+   "ancla": [
+    20,
+    7.6
+   ],
+   "desplazamiento": [
+    4,
+    0.2
+   ],
+   "texto": "Se apagan los sellos y se abre la salida"
+  }
+ ],
+ "curva": {
+  "puntos": [
+   [
+    0,
+    0.12,
+    1
+   ],
+   [
+    0.07,
+    0.1,
+    null
+   ],
+   [
+    0.14,
+    0.28,
+    2
+   ],
+   [
+    0.2,
+    0.45,
+    3
+   ],
+   [
+    0.26,
+    0.6,
+    4
+   ],
+   [
+    0.31,
+    0.7,
+    null
+   ],
+   [
+    0.4,
+    0.82,
+    5,
+    "fase 1"
+   ],
+   [
+    0.475,
+    0.5,
+    null
+   ],
+   [
+    0.55,
+    0.74,
+    6,
+    "fase 2"
+   ],
+   [
+    0.62,
+    0.52,
+    null
+   ],
+   [
+    0.7,
+    0.88,
+    7,
+    "fase 3"
+   ],
+   [
+    0.765,
+    0.6,
+    null
+   ],
+   [
+    0.85,
+    0.98,
+    8,
+    "fase 4"
+   ],
+   [
+    0.91,
+    0.25,
+    9
+   ],
+   [
+    1,
+    0.12,
+    10
+   ]
+  ],
+  "bandas": [
+   [
+    0,
+    0.17,
+    "Z13 pasillo"
+   ],
+   [
+    0.17,
+    0.29,
+    "cinemática"
+   ],
+   [
+    0.29,
+    0.48,
+    "fase 1"
+   ],
+   [
+    0.48,
+    0.625,
+    "fase 2"
+   ],
+   [
+    0.625,
+    0.77,
+    "fase 3"
+   ],
+   [
+    0.77,
+    0.88,
+    "fase 4"
+   ],
+   [
+    0.88,
+    1,
+    "cierre"
+   ]
+  ],
+  "subtitulo": "cada cambio de fase regala ~2,5 s sin ataques: hueco para curarse"
+ },
+ "notas_panel": [
+  "Coordenadas locales del tramo 3: mundo = local + (188, 0, −71). Desde el tramo 2: x₃ = x₂ − 114, z₃ = z₂ + 15,5. La puerta drazga queda en (5,5, 43).",
+  "Se sube hacia el norte, alejándose de la cámara. Altos, solo los muros norte y oeste; los del sur y el este, de 1 m como mucho.",
+  "Al morir se reaparece en el memorial de K, en la sala del foso (tramo 2), a unos 43 m andando. Aquí no hay checkpoint.",
+  "L1–L3 espada · L4–L5 con escudo · L6–L7 arco · L8–L9 mago. Aquí están en el corro del ritual; sus puestos de combate, en la lámina de fases.",
+  "Con el encuadre de combate (alto visible 14,3 m) se ven a la vez el caballero y el jefe desde casi cualquier punto."
+ ],
+ "brujula": [
+  45,
+  43.6
+ ],
+ "escala": [
+  31.5,
+  46
+ ]
+}
