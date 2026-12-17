@@ -46,6 +46,10 @@
 - `Enemigo` (base, estados `REPOSO, PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`) y
   subclases que sobrescriben `_comportamiento()` y compañía. `Vigilancia` es su componente de sigilo.
 - Zona: `Enemigo.en_mi_zona()` con `Personaje.zona_en()` (nivel activo, grupo `mapa`).
+- Muerte: todas pasan por `Enemigo._morir()` (golpe, daño a través del escudo, `morir_ya()` de los guiones y caer por
+  debajo de y = −6 m), que emite `murio` en ese instante: el cuerpo aún puede resbalar por el empuje, y en una caída
+  ya está en el vacío.
+- Esperanza: al morir sortean si `suelta_esperanza` (13 de la demo; `morir_ya()` no): [curacion_y_esperanza](curacion_y_esperanza.md).
 - Reinicio: `Enemigo.reiniciar()` (vivos a su puesto con vida llena) y `revivir()` (los muertos vuelven); lo llaman el
   nivel al reaparecer y `Memorial.reiniciar_enemigos()`.
 - Escenas: `esqueleto.tscn`, `esqueleto_sin_escudo.tscn` (`con_escudo = false`), `arquero.tscn`, `esqueleto_mago.tscn`.
@@ -65,6 +69,7 @@
 - Tarea `t2-emboscada`: táctica `FLANQUEAR` y cadencia de grupo (los combates del santuario: [tutorial](tutorial.md)).
 - Tarea `t2-arqueros`: `DirectorDisparos` (salva y turnos), E1/E2 (repisa), S1, G1, G2 y G3 (se alza detrás del caballero en la galería) del santuario ([tutorial](tutorial.md)).
 - Tarea `t2-sala-foso`: el director sirve a arqueros y magos (contrato de tirador en `Enemigo`); los magos de la sala del foso.
+- Tarea `esperanza-enemigos`: sorteo de esperanza al morir (`suelta_esperanza`, `prob_esperanza`; `morir_ya()` no sortea).
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».

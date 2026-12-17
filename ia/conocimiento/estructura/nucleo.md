@@ -47,6 +47,8 @@ Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro
 indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero.
 - **Entrada:** `sumar_esperanza()`, `gastar_esperanza()`, `sumar_oro()`, `gastar_oro()`, `guardar_checkpoint()`,
   `checkpoint_en()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.
+  Sorteo de esperanza: `muertes_sin_esperanza` (contador global del seguro; solo «Reiniciar» lo pone a 0),
+  `sortear_esperanza(probabilidad, jefe)` (síncrono, usa `SorteoEsperanza`) y `fijar_semilla(n)` (guiones).
 - **Señales:** `esperanza_cambiada(total)`, `oro_cambiado(total, cambio)`.
 - **Pruebas:** unitaria `prueba_estado_juego`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md), [objetos_y_oro](../mecanicas/objetos_y_oro.md),

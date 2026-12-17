@@ -19,8 +19,13 @@ signal recogida(valor: int)
 @export var alcance_luz := 3.2  ## m (la del desvío alumbra más: su brillo invita desde el camino)
 @export var t_aparecer := 0.6  ## s que tarda en subir a su altura al aparecer (cuando la suelta un esqueleto)
 @export var t_antes_iman := 0.8  ## s tras aparecer en que aún no vuela hacia el caballero: que se vea antes de cogerla
+@export var escala_base := 1.0  ## tamaño de la llama (el parpadeo se multiplica por él); ESCALA_GRANDE para la de un jefe
 
 const COLOR := Color(1, 1, 1)
+## Llamita grande (la de un jefe, tarea esperanza-enemigos): la misma llama, más grande y con más luz. A ojo.
+const ESCALA_GRANDE := 1.7
+const ALCANCE_GRANDE := 5.0  ## m
+const ENERGIA_GRANDE := 1.8
 
 var _llama: Node3D
 var _luz: OmniLight3D
@@ -106,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	# Vaivén suave (quieto mientras vuela) y parpadeo de la luz.
 	if not _volando:
 		_llama.position.y = _alto + 0.05 * sin(_t * 2.3)
-	_llama.scale = Vector3.ONE * (1.0 + 0.06 * sin(_t * 9.0) + 0.04 * sin(_t * 23.0))
+	_llama.scale = Vector3.ONE * escala_base * (1.0 + 0.06 * sin(_t * 9.0) + 0.04 * sin(_t * 23.0))
 	_luz.light_energy = energia_luz * (1.0 + 0.13 * sin(_t * 7.0))
 
 

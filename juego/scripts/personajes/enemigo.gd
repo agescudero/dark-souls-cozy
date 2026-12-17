@@ -42,6 +42,14 @@ var bajo_director := false
 @export var t_vistazo_alterno := 2.5  ## s mirando a la alterna
 @export var giro_vistazo := 6.0  ## rad/s al girar desprevenido (vistazos y vuelta a su orientación)
 
+@export_group("Esperanza")
+## Sorteo de esperanza al morir (tarea esperanza-enemigos; ver SorteoEsperanza). Apagado por defecto: la demo lo enciende por
+## instancia y el tutorial no (sus llamitas van a mano). Las muertes de guion (morir_ya) nunca sortean.
+@export var suelta_esperanza := false
+@export_range(0.0, 1.0, 0.01) var prob_esperanza := 0.25  ## probabilidad de soltar una llamita (un jefe: siempre)
+@export var cantidad_esperanza := 1  ## lo que vale la llamita
+@export var cantidad_esperanza_jefe := 3  ## lo que vale la llamita grande de un jefe
+
 const PARADA_FURTIVA := 0.14  ## s de parada de impacto del golpe furtivo
 const SACUDIDA_FURTIVA := 0.2
 ## Retroceso del golpe furtivo: una posición (un personaje, ver Medidas) en la dirección del golpe, en T_EMPUJE_FURTIVO s.
@@ -53,6 +61,7 @@ var zona: StringName  ## zona del escenario donde vive (ver Nivel): solo persigu
 var vigilancia: Vigilancia  ## sigilo: desprevenido, detección, alerta de grupo y calma
 
 var _casa: Vector3
+var ultimo_suelo := Vector3.INF  ## último punto con suelo bajo su centro (solo si suelta_esperanza)
 var _vida_n := 0  ## «generación» de su vida: revivir() la sube y la corrutina de _morir() que quede a medias se calla
 var _t_herido := 0.45
 var _ojos: Array[StandardMaterial3D] = []
@@ -198,8 +207,18 @@ func _physics_process(delta: float) -> void:
 			vida = 0
 			_morir()
 		velocity = Vector3.ZERO
+	if suelta_esperanza and estado != Estado.MUERTO and global_position.y > -6.0:
+		var s := AparicionEsperanza.suelo_bajo(get_world_3d(), global_position,
+				ultimo_suelo.y if ultimo_suelo.is_finite() else global_position.y)
+		if s.is_finite():
+			ultimo_suelo = s
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
 	_girar_modelo(delta, 10.0)
+
+
+## El cuerpo ha parado: en el suelo y sin empuje (lo mira AparicionEsperanza antes de soltar la llamita).
+func ha_parado() -> bool:
+	return is_on_floor() and _empuje.length() < 0.05 and velocity.length() < 0.1
 
 
 ## En pie y en la pelea: se le puede fijar y los demás lo tienen en cuenta. Dormido bajo tierra o actor de un guion,
@@ -408,10 +427,11 @@ func morir_ya() -> void:
 	vida = 0
 	_actualizar_marcador()
 	anim.ritmo_accion = 1.0
-	_morir()
+	_morir(false)
 
 
-func _morir() -> void:
+## «sortea»: false en las muertes de guion (no participan en el sorteo de esperanza).
+func _morir(sortea := true) -> void:
 	_cambiar(Estado.MUERTO)
 	collision_layer = 0  # ya no estorba ni recibe golpes
 	Sonidos.reproducir(&"esqueleto_muere", global_position)
@@ -420,6 +440,9 @@ func _morir() -> void:
 	_marcador.visible = false
 	_brillar(0.0, 0.6)
 	murio.emit()
+	# El sorteo es síncrono (con varias muertes a la vez, cada una ve el contador de la anterior); solo la aparición espera.
+	if sortea and suelta_esperanza and EstadoJuego.sortear_esperanza(prob_esperanza, jefe):
+		AparicionEsperanza.iniciar(self, cantidad_esperanza_jefe if jefe else cantidad_esperanza)
 	var n := _vida_n
 	await esperar(1.7)
 	if n != _vida_n:

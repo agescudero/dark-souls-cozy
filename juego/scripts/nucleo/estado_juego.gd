@@ -10,6 +10,8 @@ extends Node
 ##     repetirlos.
 ##   - oro: las monedas recogidas (tarea mas-mejoras-tutorial). Se conserva siempre, también al morir y al pasar a la
 ##     demo; gastar_oro() es para los comerciantes futuros.
+##   - muertes_sin_esperanza: el contador global del seguro del sorteo de esperanza (tarea esperanza-enemigos). No se
+##     toca al morir el caballero ni al descansar; sí con «Reiniciar».
 ## reiniciar_partida() lo pone todo a cero (lo llama «Reiniciar», desde la pausa o con R).
 
 signal esperanza_cambiada(total: int)
@@ -21,6 +23,7 @@ var hay_checkpoint := false
 var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
 var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
 var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
+var muertes_sin_esperanza := 0  ## muertes seguidas con sorteo encendido y sin premio (ver SorteoEsperanza)
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
 var cinematica_ruinas_vista := false
@@ -30,6 +33,7 @@ var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪)
 var rodar_visto := false  ## ya rodó en el tutorial 02 tras el aviso de rodar (⑪)
 var parry_visto := false  ## ya contraatacó con un parry en las ruinas: su lección no vuelve a salir
 var rotulo_drazgas_visto := false  ## ya salió «Ruinas Drazgas» al cruzar el arco: una sola vez
+var _azar := RandomNumberGenerator.new()  ## dado del sorteo de esperanza (se siembra solo; fijar_semilla() en guiones)
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
 
 
@@ -54,6 +58,19 @@ func sumar_esperanza(n: int) -> void:
 		return
 	esperanza += n
 	esperanza_cambiada.emit(esperanza)
+
+
+## Fija la semilla del dado del sorteo (guiones y pruebas: secuencia repetible).
+func fijar_semilla(semilla: int) -> void:
+	_azar.seed = semilla
+
+
+## Sortea una muerte que participa: tira el dado, aplica el seguro y actualiza el contador global. Devuelve true si hay
+## premio. Es síncrono: con varias muertes a la vez, cada una ve el contador que dejó la anterior.
+func sortear_esperanza(probabilidad: float, jefe := false) -> bool:
+	var premio := SorteoEsperanza.hay_premio(muertes_sin_esperanza, probabilidad, _azar.randf(), jefe)
+	muertes_sin_esperanza = SorteoEsperanza.contador_tras(muertes_sin_esperanza, premio)
+	return premio
 
 
 ## Gasta «n» de esperanza (curarse). Devuelve false y no cambia nada si no hay bastante: nunca baja de 0.
@@ -99,6 +116,7 @@ func reiniciar_partida() -> void:
 	memoriales.clear()
 	var habia := esperanza
 	esperanza = 0
+	muertes_sin_esperanza = 0
 	hay_checkpoint = false
 	checkpoint = Transform3D.IDENTITY
 	checkpoint_orden = 0

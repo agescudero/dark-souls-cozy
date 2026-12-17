@@ -104,6 +104,7 @@ func _ready() -> void:
 	_contador.name = "ContadorEsperanza"
 	add_child(_contador)
 	move_child(_contador, _mensajes.get_index())
+	EstadoJuego.esperanza_cambiada.connect(_al_cambiar_esperanza)
 
 	_cine = Cine.new()
 	_cine.name = "Cine"
@@ -144,6 +145,14 @@ func _on_vida(vida: int, maxima: int) -> void:
 			t.tween_property(p, "scale", Vector2.ONE, 0.15)
 		p.color = COLOR_LLENO if lleno else COLOR_VACIO
 	_avisar_curar(vida)
+
+
+## La primera llamita de la partida: mensaje narrativo, una sola vez (el contador lo enseña ContadorEsperanza). Vale en el
+## tutorial y en la demo (antes lo sacaba solo el tutorial; en la demo los enemigos sueltan llamitas: tarea esperanza-enemigos).
+func _al_cambiar_esperanza(total: int) -> void:
+	if total > 0 and not EstadoJuego.esperanza_vista:
+		EstadoJuego.esperanza_vista = true
+		mostrar_mensaje_narrativo(tr(&"esperanza_01"))
 
 
 ## Primera vez que quedan 2 rombos o menos: «Cúrate con Y» (la mecánica de la esperanza). Se quita al curarse.

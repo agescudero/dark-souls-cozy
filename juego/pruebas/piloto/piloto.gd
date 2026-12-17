@@ -19,6 +19,7 @@ static var _nombre_guion := "recorrido"
 static var _vigilando := false
 
 var _eventos_reales := {}  ## acción → eventos de teclado y mando que tenía antes de que el piloto los quitara
+var sorteo_de_escena := {}  ## Enemigo → si la escena lo traía con el sorteo de esperanza encendido (ver _arrancar)
 
 
 func _ready() -> void:
@@ -41,7 +42,24 @@ func _ready() -> void:
 		_vigilando = true
 		get_tree().create_timer(limite_s(), true, false, true).timeout.connect(_tiempo_agotado.bind(get_tree()))
 	_colocar(inicio())
-	guion.call_deferred()
+	_arrancar.call_deferred()
+
+
+## Apaga el sorteo de esperanza de los enemigos (con azar, los guiones serían intermitentes: matan esqueletos y algunos
+## afirman cuánta esperanza hay) y lanza el guion. «sorteo_de_escena» guarda cómo lo tenía cada enemigo la escena.
+func _arrancar() -> void:
+	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var e := n as Enemigo
+		sorteo_de_escena[e] = e.suelta_esperanza
+		e.suelta_esperanza = false
+	guion()
+
+
+## Enciende el sorteo de esperanza (los guiones que lo prueban): en todos los enemigos que la escena lo traía encendido.
+func _encender_sorteo() -> void:
+	for e: Enemigo in sorteo_de_escena:
+		if is_instance_valid(e) and sorteo_de_escena[e]:
+			e.suelta_esperanza = true
 
 
 ## Segundos tras los que el guion se da por colgado (un recorrido largo pide más).

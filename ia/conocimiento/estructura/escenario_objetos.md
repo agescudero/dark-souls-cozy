@@ -23,7 +23,7 @@ Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (su
 El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la diosa.
 - **Entrada:** `punto_llama()`, `esta_recogida()`; `crear_llama(energia, alcance)` (estática): solo el aspecto de la
   llama blanca, que comparte con `EstatuaDiosa`; `soltar(padre, pos, valor, alcance, energia)` (estática): la deja en el
-  suelo, hija de «padre» (la usan `TutorialCombate`, `TramoRuinasCombates` y `SecuenciaFoso`); `volar_a(objetivo, duracion, altura_arco)`: cruza en arco hasta el caballero y se recoge sola. **Señales:** `recogida(valor)`.
+  suelo, hija de «padre» (la usan `TutorialCombate`, `TramoRuinasCombates`, `SecuenciaFoso` y `AparicionEsperanza`); variante grande de los jefes: `escala_base` = `ESCALA_GRANDE` (1,7) con `ALCANCE_GRANDE` (5 m) y `ENERGIA_GRANDE` (1,8); `volar_a(objetivo, duracion, altura_arco)`: cruza en arco hasta el caballero y se recoge sola. **Señales:** `recogida(valor)`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `estatua_diosa.gd` — `EstatuaDiosa` (StaticBody3D; escena `escenas/estatua_diosa.tscn`)
