@@ -46,6 +46,22 @@ const PIEZAS := {
 			"cajas": [[Vector3(-2.25, 1.3, 0), Vector3(0.5, 2.6, 1)], [Vector3(2.25, 1.3, 0), Vector3(0.5, 2.6, 1)]]},
 	&"puerta_losa": {"planta": Vector2(4, 0.4), "alto": 2.6, "tris": 2500,
 			"cajas": [[Vector3(0, 1.3, 0), Vector3(4, 2.6, 0.4)]]},
+	# Cámara del jefe (kit-drazgo-camara). El grabado se cuelga del nodo «Hueco» del muro; no choca.
+	&"muro_monumental_4": {"planta": Vector2(4, 1), "alto": 5.0, "tris": 2500,
+			"cajas": [[Vector3(0, 2.5, 0), Vector3(4, 5, 1)]]},
+	&"contrafuerte_monumental": {"planta": Vector2(1, 1), "alto": 5.4, "tris": 2500,
+			"cajas": [[Vector3(0, 2.4, 0), Vector3(1, 4.8, 1)]]},
+	&"media_columna": {"planta": Vector2(0.9, 0.45), "alto": 3.6, "tris": 2500,
+			"cajas": [[Vector3(0, 1.8, 0), Vector3(0.9, 3.6, 0.45)]]},
+	&"pila_ritual": {"planta": Vector2(1.6, 1.6), "alto": 0.8, "tris": 2500, "prisma": [0.8, 0.8]},
+	&"muro_monumental_2": {"planta": Vector2(2, 1), "alto": 5.0, "tris": 2500,
+			"cajas": [[Vector3(0, 2.5, 0), Vector3(2, 5, 1)]]},
+	&"grabado_g1_ofrenda": {"planta": Vector2(3.2, 0.12), "alto": 2.0, "tris": 1500},
+	&"grabado_g2_vigilia": {"planta": Vector2(3.2, 0.12), "alto": 2.0, "tris": 1500},
+	&"grabado_g3_diosa_luna": {"planta": Vector2(3.2, 0.12), "alto": 2.0, "tris": 1500},
+	&"grabado_g4_sombra": {"planta": Vector2(1.4, 0.12), "alto": 2.4, "tris": 1500},
+	&"grabado_g5_ultima_llama": {"planta": Vector2(1.4, 0.12), "alto": 2.4, "tris": 1500},
+	&"circulo_ritual": {"planta": Vector2(6.4, 6.4), "alto": 0.02, "tris": 2500},
 }
 
 ## Piedra: [oscuro, claro] de cada material de Blender (las manchas van de uno a otro) y hasta dónde sube el musgo.
@@ -58,7 +74,7 @@ const PIEDRAS := {
 }
 const HIERRO := Color("3e2c24")
 ## Las que se pisan van sin musgo: a ras de suelo lo cubría todo y parecía camuflaje.
-const PISABLES: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c"]
+const PISABLES: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c", &"circulo_ritual"]
 
 
 ## Una pieza lista para colgar en el nivel: el modelo con su acabado y, si choca, un StaticBody3D «Choque».

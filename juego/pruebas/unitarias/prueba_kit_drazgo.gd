@@ -4,9 +4,23 @@ extends "res://pruebas/prueba.gd"
 
 const TODAS: Array[StringName] = [&"muro_alto_4", &"muro_alto_2", &"muro_bajo_4", &"muro_bajo_2", &"muro_roto",
 		&"contrafuerte", &"columna", &"columna_rota", &"columna_caida", &"arco", &"peldano_4", &"peldano_2", &"losa_a",
-		&"losa_b", &"losa_c", &"pretil_2", &"hornacina", &"panel_relieve", &"brasero", &"puerta_marco", &"puerta_losa"]
+		&"losa_b", &"losa_c", &"pretil_2", &"hornacina", &"panel_relieve", &"brasero", &"puerta_marco", &"puerta_losa",
+		&"muro_monumental_4", &"muro_monumental_2", &"grabado_g1_ofrenda", &"grabado_g2_vigilia",
+		&"grabado_g3_diosa_luna", &"grabado_g4_sombra", &"grabado_g5_ultima_llama", &"circulo_ritual",
+		&"contrafuerte_monumental", &"media_columna", &"pila_ritual"]
 ## Las que se pisan o van pintadas sobre una rampa.
-const SIN_CHOQUE: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c"]
+const SIN_CHOQUE: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c",
+		&"grabado_g1_ofrenda", &"grabado_g2_vigilia", &"grabado_g3_diosa_luna", &"grabado_g4_sombra",
+		&"grabado_g5_ultima_llama", &"circulo_ritual"]
+## Cada grabado: en qué muro encaja y el campo liso que lo recibe (ancho, alto, base), en metros.
+const GRABADO_EN := {
+	&"grabado_g1_ofrenda": [&"muro_monumental_4", Vector3(3.2, 2.0, 0.95)],
+	&"grabado_g2_vigilia": [&"muro_monumental_4", Vector3(3.2, 2.0, 0.95)],
+	&"grabado_g3_diosa_luna": [&"muro_monumental_4", Vector3(3.2, 2.0, 0.95)],
+	&"grabado_g4_sombra": [&"muro_monumental_2", Vector3(1.4, 2.4, 0.95)],
+	&"grabado_g5_ultima_llama": [&"muro_monumental_2", Vector3(1.4, 2.4, 0.95)],
+}
+const CARA_MURO := 0.43  ## m: hasta dónde llega por delante la piedra que rodea al campo
 ## Los colmillos, el hierro y los adornos claros pueden sobresalir de la planta; la piedra, no.
 const ADORNOS: Array[String] = ["drazgo_claro", "drazgo_hierro"]
 const HOLGURA := 0.1  ## m: lo que la piedra tosca puede salirse de su planta
@@ -75,8 +89,34 @@ func prueba_acabado() -> void:
 		pieza.free()
 
 
+func prueba_grabados_encajan() -> void:
+	for id: StringName in GRABADO_EN:
+		var muro_id: StringName = GRABADO_EN[id][0]
+		var campo: Vector3 = GRABADO_EN[id][1]
+		var muro := KitDrazgo.crear(muro_id)
+		var hueco := muro.find_child("Hueco", true, false) as Node3D
+		comprobar(hueco != null, "%s trae el nodo «Hueco»" % muro_id)
+		var grabado := KitDrazgo.crear(id)
+		var caja := AABB()
+		for mi in _mallas(grabado):
+			caja = mi.get_aabb() if caja.size == Vector3.ZERO else caja.merge(mi.get_aabb())
+		if hueco:
+			caja.position += hueco.position
+			casi(hueco.position.y, campo.z, "%s: el campo empieza a %.2f m del suelo" % [muro_id, campo.z])
+			casi(hueco.position.x, 0.0, "%s: el Hueco está centrado" % muro_id)
+		comprobar(caja.position.x >= -campo.x * 0.5 and caja.end.x <= campo.x * 0.5, "%s cabe a lo ancho del campo" % id,
+				str(caja))
+		comprobar(caja.position.y >= campo.z - 0.001 and caja.end.y <= campo.z + campo.y, "%s cabe a lo alto del campo" % id,
+				str(caja))
+		comprobar(hueco != null and caja.position.z >= hueco.position.z - 0.001 and caja.end.z <= CARA_MURO,
+				"%s sale del fondo del campo sin pasar de la cara del muro" % id, str(caja))
+		muro.free()
+		grabado.free()
+
+
 func prueba_nodos_para_el_nivel() -> void:
-	for par: Array in [[&"panel_relieve", "Hueco"], [&"brasero", "Fuego"]]:
+	for par: Array in [[&"panel_relieve", "Hueco"], [&"brasero", "Fuego"], [&"muro_monumental_4", "Hueco"],
+			[&"muro_monumental_2", "Hueco"], [&"pila_ritual", "Fuego"]]:
 		var pieza := KitDrazgo.crear(par[0])
 		comprobar(pieza.find_child(par[1], true, false) is Node3D, "%s trae el nodo «%s»" % par)
 		pieza.free()

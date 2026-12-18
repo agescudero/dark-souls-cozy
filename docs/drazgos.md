@@ -31,7 +31,7 @@ cálida.
 Los muros llevan musgo abajo; lo que se pisa (losas y peldaños), no.
 
 ## Piezas
-Rejilla de 1 m, giros de 90°. El origen es el centro de la planta, a ras de suelo; el frente mira a +Z. Medidas y choque:
+Rejilla de 1 m, giros de 90° (las piezas monumentales de la cámara también a 45°, para la diagonal del octógono). El origen es el centro de la planta, a ras de suelo; el frente mira a +Z. Medidas y choque:
 `KitDrazgo.PIEZAS`. Hoja de vistas: `arte/previews/drazgo/hoja_kit.png`.
 
 - Muros: `muro_alto_4`, `muro_alto_2` (2,5 m), `muro_bajo_4`, `muro_bajo_2` (1 m), `muro_roto`, `contrafuerte`,
@@ -41,6 +41,11 @@ Rejilla de 1 m, giros de 90°. El origen es el centro de la planta, a ras de sue
 - Suelo: `losa_a`, `losa_b`, `losa_c` (2 × 2 m), `peldano_4`, `peldano_2` (se inclinan con la rampa; la colisión es la
   rampa), `pretil_2`.
 - `brasero`.
+- **Monumentales** (cámara del jefe, tutorial 03): `muro_monumental_4` y `_2` (5 m, remate roto; campo liso de
+  3,2 × 2,0 y 1,4 × 2,4 m con la base a 0,95 m), los grabados `grabado_g1_ofrenda`, `g2_vigilia`, `g3_diosa_luna`,
+  `g4_sombra`, `g5_ultima_llama` (desde `docs/niveles/tutorial_03_grabados.json`, 4–12 cm de relieve; se cuelgan del
+  nodo `Hueco` del muro), `contrafuerte_monumental` (5,4 m, con su cuerno), `media_columna` (adosada, 3,6 m),
+  `pila_ritual` (radio 0,8, nodo `Fuego`) y `circulo_ritual` (suelo de 6,4 m con diez lunas, pisable).
 
 **Panel de relieve:** el campo liso mide 4,4 × 1,2 m y su centro es el nodo `Hueco`. El motivo lo decide Álvaro
 (pendiente). **Brasero:** el nodo `Fuego` marca dónde va la llama; la pone el nivel.

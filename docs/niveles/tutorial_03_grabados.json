@@ -1,5 +1,5 @@
 {
-"nota": "Motivos PROVISIONALES de los grabados de la cámara. Metros; origen abajo a la izquierda del campo liso, x a la derecha, y hacia arriba, visto de frente. Cada forma se extruye «saliente_cm» desde el fondo del campo. Sin autointersecciones.",
+"nota": "Motivos PROVISIONALES de los grabados de la cámara. Metros; origen abajo a la izquierda del campo liso, x a la derecha, y hacia arriba, visto de frente. Cada forma se extruye «saliente_cm» desde el fondo del campo (valores de la fase 1 de kit-drazgo-camara: el doble de los de la maqueta, para que se lean a 14 m). Sin autointersecciones.",
 "motivos": [
 {
 "id": "g1_ofrenda",
@@ -9,7 +9,7 @@
 "alto": 2.0,
 "capas": [
 {
-"saliente_cm": 2,
+"saliente_cm": 4,
 "formas": [
 {
 "borde": [
@@ -98,7 +98,7 @@
 ]
 },
 {
-"saliente_cm": 4,
+"saliente_cm": 8,
 "formas": [
 {
 "borde": [
@@ -723,7 +723,7 @@
 ]
 },
 {
-"saliente_cm": 6,
+"saliente_cm": 12,
 "formas": [
 {
 "borde": [
@@ -1292,7 +1292,7 @@
 "alto": 2.0,
 "capas": [
 {
-"saliente_cm": 2,
+"saliente_cm": 4,
 "formas": [
 {
 "borde": [
@@ -1347,7 +1347,7 @@
 ]
 },
 {
-"saliente_cm": 4,
+"saliente_cm": 8,
 "formas": [
 {
 "borde": [
@@ -1855,7 +1855,7 @@
 ]
 },
 {
-"saliente_cm": 6,
+"saliente_cm": 12,
 "formas": [
 {
 "borde": [
@@ -2012,7 +2012,7 @@
 "alto": 2.0,
 "capas": [
 {
-"saliente_cm": 2,
+"saliente_cm": 4,
 "formas": [
 {
 "borde": [
@@ -2259,7 +2259,7 @@
 ]
 },
 {
-"saliente_cm": 3,
+"saliente_cm": 6,
 "formas": [
 {
 "borde": [
@@ -2390,7 +2390,7 @@
 ]
 },
 {
-"saliente_cm": 5,
+"saliente_cm": 10,
 "formas": [
 {
 "borde": [
@@ -2532,7 +2532,7 @@
 ]
 },
 {
-"saliente_cm": 6,
+"saliente_cm": 12,
 "formas": [
 {
 "borde": [
@@ -3212,7 +3212,7 @@
 "alto": 2.4,
 "capas": [
 {
-"saliente_cm": 2,
+"saliente_cm": 4,
 "formas": [
 {
 "borde": [
@@ -3238,7 +3238,7 @@
 ]
 },
 {
-"saliente_cm": 3,
+"saliente_cm": 6,
 "formas": [
 {
 "borde": [
@@ -3395,7 +3395,7 @@
 ]
 },
 {
-"saliente_cm": 5,
+"saliente_cm": 10,
 "formas": [
 {
 "borde": [
@@ -3449,7 +3449,7 @@
 ]
 },
 {
-"saliente_cm": 6,
+"saliente_cm": 12,
 "formas": [
 {
 "borde": [
@@ -3582,7 +3582,7 @@
 "alto": 2.4,
 "capas": [
 {
-"saliente_cm": 2,
+"saliente_cm": 4,
 "formas": [
 {
 "borde": [
@@ -3669,7 +3669,7 @@
 ]
 },
 {
-"saliente_cm": 4,
+"saliente_cm": 8,
 "formas": [
 {
 "borde": [
@@ -3859,7 +3859,7 @@
 ]
 },
 {
-"saliente_cm": 6,
+"saliente_cm": 12,
 "formas": [
 {
 "borde": [
