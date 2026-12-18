@@ -16,6 +16,7 @@ PROYECTO = AQUI.parents[2]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(AQUI), str(PROYECTO / "arte" / "escenario" / "poblado_rume")]
 
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
@@ -284,6 +285,124 @@ def brasero():
                  d * 0.44 + Vector((0, 0, 1.12))], 0.08, M["claro"])
 
 
+# --- Piezas monumentales de la cámara del jefe (tarea kit-drazgo-camara) -------------------------------------------------
+ALTO_MONUMENTAL, BASE_CAMPO, FONDO_CAMPO = 5.0, 0.95, 0.2  # el campo está rehundido: su cara queda a 0,2 m del eje
+ESCALA_SALIENTE = 1.0  # factor sobre los «saliente_cm» del JSON. Álvaro aprobó ×2 en la fase 1: ya está escrito en el JSON (4–12 cm)
+# id → motivo del JSON, ancho del campo y alto del campo
+GRABADOS = {"grabado_g1_ofrenda": "g1_ofrenda", "grabado_g2_vigilia": "g2_vigilia", "grabado_g3_diosa_luna": "g3_diosa",
+            "grabado_g4_sombra": "g4_sombra", "grabado_g5_ultima_llama": "g5_ultima"}
+# remate roto de cada muro: (x0, x1, altura a la que acaba) por tramo. Lo más alto, 5 m, nunca se pasa.
+REMATES = {4: ((-2.0, -0.9, 5.0), (-0.9, 0.3, 4.45), (0.3, 1.3, 4.85), (1.3, 2.0, 4.2)),
+           2: ((-1.0, 0.0, 5.0), (0.0, 1.0, 4.35))}
+
+
+def muro_monumental(largo, ancho_campo, alto_campo, con_emblema=False):
+    """Muro de 5 m con un campo liso rehundido (con la base a 0,95 m) para un grabado. Viejo: remate roto e irregular."""
+    x0, x1 = -largo / 2, largo / 2
+    cx0, cx1 = -ancho_campo / 2, ancho_campo / 2
+    z0, z1 = BASE_CAMPO, BASE_CAMPO + alto_campo
+    remates = REMATES[largo]
+    nucleo(x0, x1, min(r[2] for r in remates) - 0.08)
+    hilada(x0, x1, 0, 0.3, 1.0, M["verde_osc"])
+    hilada(x0, x1, 0.3, z0 - 0.3, 0.86)
+    for a, b in ((x0, cx0), (cx1, x1)):  # las jambas del campo, de dos sillares cada una
+        hilada(a, b, z0, (z1 - z0) / 2, 0.86, traba=a < 0)
+        hilada(a, b, z0 + (z1 - z0) / 2, (z1 - z0) / 2, 0.86, traba=a >= 0)
+    kit.box("campo", (ancho_campo + 0.04, 2 * FONDO_CAMPO, alto_campo + 0.02), M["verde"], loc=(0, 0, (z0 + z1) / 2))
+    fila = 0.8 if z1 < 3.0 else 0.5  # el campo alto (G4, G5) deja menos muro encima
+    hilada(x0, x1, z1, fila, 0.86, traba=True)
+    t.friso(x0 + 0.15, x1 - 0.15, -0.47, z1 + fila / 2)
+    base = z1 + fila  # arriba del friso: la última hilada y el alba, rotas
+    for a, b, tope in remates:
+        h = min(tope, base + 0.9) - base
+        t.sillar((b - a - 0.04, 0.8, h - 0.03), ((a + b) / 2, 0, base + h / 2), tosco=0.03)
+        if tope > base + 0.9:
+            t.sillar((b - a - 0.04, 0.94, tope - base - 0.9 - 0.02), ((a + b) / 2, 0, (base + 0.9 + tope) / 2),
+                     M["ocre"], tosco=0.025)
+        else:  # roto: un sillar caído y ladeado sobre el corte
+            t.sillar((0.5, 0.45, 0.3), ((a + b) / 2 + RNG.uniform(-0.2, 0.2), -0.05, tope + 0.1), tosco=0.05,
+                     rot=(RNG.uniform(-10, 10), RNG.uniform(10, 25), RNG.uniform(-20, 20)))
+    if con_emblema:
+        t.emblema(x0 + 0.65, -0.49, base + 0.08, 0.6)
+
+
+def contrafuerte_monumental():
+    """Como el contrafuerte, pero de 5,4 m: cinco sillares que se estrechan hasta un remate ocre, y el cuerno. Va pegado
+    al muro (su espalda, a Y = +0,5), para las juntas y las esquinas de los muros monumentales."""
+    for i, (ancho, fondo) in enumerate(((0.98, 1.0), (0.92, 0.9), (0.86, 0.8), (0.8, 0.7), (0.74, 0.6))):
+        t.sillar((ancho, fondo, 0.9), (0, 0.5 - fondo / 2, 0.45 + i * 0.9), M["verde_osc"], tosco=0.02)
+    t.sillar((0.84, 0.7, 0.32), (0, 0.15, 4.66), M["ocre"], tosco=0.02)
+    t.curva([(0, 0.05, 4.7), (0, -0.3, 4.95), (0, -0.34, 5.2), (0, -0.12, 5.38)], 0.2, M["claro"])
+
+
+def media_columna():
+    """Mitad de una columna estriada adosada al muro, de 3,6 m, con capitel de carnero. El origen es el centro de la planta
+    (0,9 × 0,45): la espalda, cortada a ras, queda en Y = +0,225 (la cara del muro) y el fuste sale hacia el frente."""
+    t.sillar((0.9, 0.9, 0.3), (0, 0, 0.15), M["verde_osc"], tosco=0.012)
+    kit.cylinder("basa", 0.5, 0.42, 0.2, M["ocre"], segments=8, loc=(0, 0, 0.4))
+    t.fuste(0.5, 3.0, 0.4, 0.33, estrias=10, fondo=0.06, giro=40, aros=9)
+    kit.cylinder("cincho", 0.42, 0.42, 0.16, M["hierro"], segments=8, loc=(0, 0, 0.85))
+    t.pinchos(0.85, 0.41, n=8)
+    kit.cylinder("equino", 0.34, 0.5, 0.24, M["verde_osc"], segments=8, loc=(0, 0, 3.12))
+    t.sillar((0.9, 0.9, 0.28), (0, 0, 3.26), M["ocre"], tosco=0.012)
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:  # la mitad de atrás está dentro del muro
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0),
+                               plane_no=(0, 1, 0), clear_outer=True)
+        bm.to_mesh(o.data)
+        bm.free()
+    for s in (-1, 1):
+        t.carnero(s, z=3.32)
+    for o in bpy.data.objects:
+        if o.parent is None:
+            o.location.y += 0.225
+
+
+def pila_ritual():
+    """La pila del centro de la cámara: baja y ancha (radio 0,8, alto 0,8), con la boca hundida. La llama la pone el nivel
+    en el nodo «Fuego»."""
+    kit.cylinder("pie", 0.8, 0.74, 0.3, M["verde_osc"], segments=8, loc=(0, 0, 0.15))
+    kit.cylinder("cuerpo", 0.7, 0.66, 0.3, M["verde"], segments=8, loc=(0, 0, 0.45))
+    kit.cylinder("cincho", 0.71, 0.71, 0.1, M["hierro"], segments=8, loc=(0, 0, 0.42))
+    t.pinchos(0.42, 0.68, n=12)
+    kit.cylinder("borde", 0.8, 0.78, 0.16, M["ocre"], segments=8, loc=(0, 0, 0.68))
+    kit.cylinder("brasas", 0.56, 0.56, 0.04, M["junta"], segments=8, loc=(0, 0, 0.76))
+    for i in range(8):
+        a = math.tau * (i + 0.5) / 8
+        d = Vector((math.cos(a), math.sin(a), 0))
+        t.curva([d * 0.66 + Vector((0, 0, 0.74)), d * 0.7 + Vector((0, 0, 0.78)), d * 0.62 + Vector((0, 0, 0.79))], 0.05,
+                M["claro"])
+
+
+def grabado(id_json):
+    """Un grabado de docs/niveles/tutorial_03_grabados.json. El origen es el centro de la base del campo y el motivo sale
+    hacia el frente (-Y): se cuelga del nodo «Hueco» del muro. Cada capa, de otro tono: más claro cuanto más sale."""
+    motivo = t.leer_motivo(id_json)
+    capas = sorted(motivo["capas"], key=lambda c: c["saliente_cm"])
+    n = len(capas)
+    tonos = ["ocre"] if n == 1 else ["ocre", "claro"] if n == 2 else ["verde"] + ["ocre"] * (n - 2) + ["claro"]
+    for capa, tono in zip(capas, tonos):
+        for forma in capa["formas"]:
+            t.relieve(forma["borde"], forma["huecos"], capa["saliente_cm"] / 100 * ESCALA_SALIENTE, M[tono],
+                      motivo["ancho"])
+
+
+def circulo_ritual():
+    """El corro: un círculo de 6,4 m inciso en el suelo, con diez lunas crecientes que miran a la pila. Casi plano
+    (1–2 cm): el contraste de color, claro sobre oscuro, es lo que lo lee."""
+    t.anillo_plano(2.88, 3.2, 0.0, 0.008, M["junta"])
+    t.anillo_plano(2.98, 3.1, 0.008, 0.02, M["claro"])
+    t.anillo_plano(1.3, 1.37, 0.008, 0.02, M["claro"])
+    for i in range(10):
+        a = math.tau * (i + 0.5) / 10
+        c, s = math.cos(a), math.sin(a)
+        for radio, z0, z1, mat in ((0.5, 0.0, 0.008, M["junta"]), (0.4, 0.008, 0.02, M["claro"])):
+            # la luna se abre hacia +X: se gira para que lo haga hacia el centro (−dirección radial) y se aleja de él
+            giro = [(-(x * c - y * s) + 2.15 * c, -(x * s + y * c) + 2.15 * s) for x, y in t.contorno_luna(radio)]
+            t.prisma_plano(giro, z0, z1, mat, nombre="luna")
+
+
 # id → (cómo se hace, planta (ancho X, fondo Y), alto máximo, triángulos máximos, nodos vacíos {nombre: sitio})
 PIEZAS = {
     "muro_alto_4": (lambda: muro(4, 2.5, True), (4, 1), 2.56, 2500, {}),
@@ -307,13 +426,28 @@ PIEZAS = {
     "brasero": (brasero, (1, 1), 1.15, 2500, {"Fuego": (0, 0, 0.96)}),
     "puerta_marco": (puerta_marco, (5, 1), 3.35, 2500, {}),
     "puerta_losa": (puerta_losa, (4, 0.4), 2.6, 2500, {}),
+    "muro_monumental_4": (lambda: muro_monumental(4, 3.2, 2.0, True), (4, 1), ALTO_MONUMENTAL, 2500,
+                          {"Hueco": (0, -FONDO_CAMPO, BASE_CAMPO)}),
+    "circulo_ritual": (circulo_ritual, (6.4, 6.4), 0.02, 2500, {}),
 }
+PIEZAS["contrafuerte_monumental"] = (contrafuerte_monumental, (1, 1), 5.4, 2500, {})
+PIEZAS["media_columna"] = (media_columna, (0.9, 0.45), 3.6, 2500, {})
+PIEZAS["pila_ritual"] = (pila_ritual, (1.6, 1.6), 0.8, 2500, {"Fuego": (0, 0, 0.8)})
+PIEZAS["muro_monumental_2"] = (lambda: muro_monumental(2, 1.4, 2.4), (2, 1), ALTO_MONUMENTAL, 2500,
+                               {"Hueco": (0, -FONDO_CAMPO, BASE_CAMPO)})
+for _id, _json in GRABADOS.items():
+    _m = t.leer_motivo(_json)
+    PIEZAS[_id] = (lambda j=_json: grabado(j), (_m["ancho"], 0.12), _m["alto"], 1500, {})
 ROTULOS = {"muro_alto_4": "muro alto 4", "muro_alto_2": "muro alto 2", "muro_bajo_4": "muro bajo 4",
            "muro_bajo_2": "muro bajo 2", "muro_roto": "muro roto", "contrafuerte": "contrafuerte", "columna": "columna",
            "columna_rota": "columna rota", "columna_caida": "columna caída", "arco": "arco", "peldano_4": "peldaño 4",
            "peldano_2": "peldaño 2", "losa_a": "losa a", "losa_b": "losa b", "losa_c": "losa c", "pretil_2": "pretil",
            "hornacina": "hornacina", "panel_relieve": "panel de relieve", "brasero": "brasero",
-           "puerta_marco": "puerta: marco", "puerta_losa": "puerta: losa"}
+           "puerta_marco": "puerta: marco", "puerta_losa": "puerta: losa",
+           "muro_monumental_4": "muro monumental 4", "muro_monumental_2": "muro monumental 2", "contrafuerte_monumental": "contrafuerte 5,4",
+           "media_columna": "media columna", "pila_ritual": "pila ritual", "grabado_g1_ofrenda": "grabado G1",
+           "grabado_g2_vigilia": "grabado G2", "grabado_g3_diosa_luna": "grabado G3", "grabado_g4_sombra": "grabado G4",
+           "grabado_g5_ultima_llama": "grabado G5", "circulo_ritual": "círculo ritual"}
 
 
 # --- Salida ------------------------------------------------------------------------------------------------------------
@@ -386,13 +520,13 @@ def rotulo(texto, pos, az, el, tam):
     ob.rotation_euler = (math.radians(90 - el), 0, math.radians(az - 270))
 
 
-def importar(nombre, x=0.0, y=0.0):
+def importar(nombre, x=0.0, y=0.0, z=0.0):
     antes = set(bpy.data.objects)
     ruta = EXPORTADOS / f"drazgo_{nombre}_v1.glb" if nombre else PROYECTO / "arte/exportados/caballero/caballero_v3.glb"
     bpy.ops.import_scene.gltf(filepath=str(ruta))
     for o in set(bpy.data.objects) - antes:
         if o.parent is None:
-            o.location = (x, y, 0)
+            o.location = (x, y, z)
 
 
 def foto(ruta, az, el, centro, orto, ancho, alto):
@@ -406,16 +540,21 @@ def ficha(nombres, ruta, orto, ancho_px, alto_px, az=315.0, el=35.264):
     kit.reset()
     kit.setup_preview(res=800, samples=16, sun=4.2, ambient=1.1)
     derecha = Vector((-math.sin(math.radians(az)), math.cos(math.radians(az)), 0))  # la derecha de la cámara
-    anchos = [max(PIEZAS[n][1][0] * 0.82 + PIEZAS[n][1][1] * 0.3, 1.9) if n else 1.4 for n in nombres]
+    # «muro+grabado»: el grabado colgado del «Hueco» del muro
+    anchos = [max(PIEZAS[n.split("+")[0]][1][0] * 0.82 + PIEZAS[n.split("+")[0]][1][1] * 0.3, 1.9) if n else 1.4
+              for n in nombres]
     total = sum(anchos) + 0.5 * (len(nombres) - 1)
     u = -total / 2
     for n, a in zip(nombres, anchos):
         p = derecha * (u + a / 2)
-        importar(n, p.x, p.y)
+        partes = n.split("+") if n else [None]
+        importar(partes[0], p.x, p.y)
+        for g in partes[1:]:
+            importar(g, p.x, p.y - FONDO_CAMPO, BASE_CAMPO)
         abajo = Vector((math.cos(math.radians(az)), math.sin(math.radians(az)), 0))  # hacia la cámara
-        rotulo(ROTULOS.get(n, "caballero"), p + abajo * 2.3, az, el, orto * 0.017)
+        rotulo(ROTULOS.get(partes[-1], "caballero"), p + abajo * (PIEZAS[partes[0]][1][1] / 2 + 1.4 if n and PIEZAS[partes[0]][1][1] > 3 else 2.3), az, el, orto * 0.017)
         u += a + 0.5
-    alto_centro = max(PIEZAS[n][2] for n in nombres if n) * 0.33
+    alto_centro = max(PIEZAS[n.split("+")[0]][2] for n in nombres if n) * 0.33
     return foto(ruta, az, el, (0, 0, alto_centro), orto, ancho_px, alto_px)
 
 
@@ -427,6 +566,12 @@ def hoja():
         ficha([None, "columna", "columna_rota", "columna_caida", "arco"], PREVIEWS / "f3.png", 19, 2400, 1150),
         ficha([None, "puerta_marco", "puerta_losa", "panel_relieve"], PREVIEWS / "f4.png", 19, 2400, 800),
         ficha([None, "peldano_4", "peldano_2", "losa_a", "losa_b", "losa_c"], PREVIEWS / "f5.png", 17, 2400, 560),
+        # La cámara del jefe: los muros con sus grabados, el contrafuerte, la media columna, la pila y el círculo.
+        ficha([None, "muro_monumental_4+grabado_g1_ofrenda", "muro_monumental_4+grabado_g2_vigilia",
+               "muro_monumental_4+grabado_g3_diosa_luna"], PREVIEWS / "f6.png", 21, 2400, 1250),
+        ficha([None, "muro_monumental_2+grabado_g4_sombra", "muro_monumental_2+grabado_g5_ultima_llama",
+               "contrafuerte_monumental", "media_columna", "pila_ritual"], PREVIEWS / "f7.png", 21, 2400, 1250),
+        ficha([None, "circulo_ritual"], PREVIEWS / "f8.png", 11, 2400, 800),
     ]
     # Detalles de cerca: capitel, emblema de la clave y puerta.
     detalles = []

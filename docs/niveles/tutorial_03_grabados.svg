@@ -104,7 +104,7 @@
 <line x1="1111.8" y1="925.8" x2="995.5" y2="809.5" stroke="#5fd3e6" stroke-width="3" marker-end="url(#c)"/>
 <text x="1119.8" y="929.8" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#9ce9f5" text-anchor="start">cámara del juego</text>
 <text x="933.5" y="752.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#a9b8b2" text-anchor="middle">cámara</text>
-<text x="1142.8" y="618.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#c7cfcb" text-anchor="start">En la piedra, no pintados: cada forma sale de 2 a 6 cm del campo liso.</text>
+<text x="1142.8" y="618.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#c7cfcb" text-anchor="start">En la piedra, no pintados: cada forma sale de 4 a 12 cm del campo liso.</text>
 <text x="1142.8" y="641.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#c7cfcb" text-anchor="start">Los vértices están en tutorial_03_grabados.json, en metros: el script de</text>
 <text x="1142.8" y="664.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#c7cfcb" text-anchor="start">Blender los lee y los extruye tal cual.</text>
 <text x="1142.8" y="687.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#c7cfcb" text-anchor="start"></text>
