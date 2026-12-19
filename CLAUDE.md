@@ -105,6 +105,9 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 
 ## Arte
 
+- **Presupuesto de triángulos por categoría** (protagonista 20.000 · jefe 18.000 · realeza 16.000 · común 12.000, tope
+  duro y suelo del 85 %): tabla en `docs/biblia_arte.md`, datos en `juego/arte/presupuesto_triangulos.gd`, lo hace
+  cumplir `prueba_presupuesto_triangulos`. Manos con dedos solo los Rumes.
 - **Antes de modelar, animar o regenerar un `.glb`: `ia/conocimiento/estructura/arte_reglas.md`** (control de calidad
   y lecciones aprendidas). La fuente de verdad son los scripts de Python, nunca los `.glb`.
 - Comandos de Blender y Godot: `ia/conocimiento/estructura/arte.md` y `herramientas.md`.

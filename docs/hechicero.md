@@ -26,7 +26,7 @@
   el cristal a la izquierda (`fundas.py`, ver `docs/caballero.md`). Holgura con el ala ≥ 6 cm.
 - Mangas sin ribete en el puño (no compensa: tendría que seguir a la tela).
 
-Triángulos visibles con la túnica (piezas `mago_*` + bastón): **5.312** (< 6.000).
+Triángulos visibles con la túnica (piezas `mago_*` + bastón): **17.822** (categoría protagonista: tope 20.000, suelo 17.000). Antes 5.312. Tarea `mejora-modelos-triangulos`: `DETALLE = 3`, capa de 13 × 33 (misma forma), faldón de 12 filas × 55 columnas, ala de 12 × 48, copa de 18 lados, mangas y cuello más finos, y lamas de plata (solapas, cinturón, cinta del sombrero, hombros) y botas con puño, correas y puntera.
 
 ## Tela con muelles (`animaciones_v3.py`)
 

@@ -11,8 +11,8 @@ no el archivo entero.
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
-| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, Elanda, rume, poblado, raíz |
-| [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos |
+| [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, Elanda, rume, poblado, raíz, presupuesto, triángulos |
+| [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos, presupuesto, tope |
 | [combate](combate.md) | `scripts/combate/`: `Golpe`, `BolaFuego`, `Flecha`, `Devolucion`, `Percepcion` | golpe, golpeable, proyectil, flecha, bola, devolver, percepción |
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
 | [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas |

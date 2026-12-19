@@ -104,9 +104,18 @@ Las caras van tapadas por defecto. Cuando un personaje necesite enseñar el rost
   con movimiento simulado y horneado.
 - Esqueletos compartidos entre personajes del mismo tipo para reutilizar animaciones.
 - Escenario por piezas modulares sobre una cuadrícula fija.
-- Presupuesto orientativo: protagonista < 6.000 triángulos por vestimenta visible; enemigos comunes y aldeanos
-  < 4.000. Se dobló con el suavizado: para Godot sigue siendo muy poco (una escena llena de personajes no llega
-  a 100.000).
+- **Presupuesto de triángulos (directriz permanente, `juego/arte/presupuesto_triangulos.gd`):** tope duro y suelo del
+  85 % por categoría; la prueba `prueba_presupuesto_triangulos` lo hace cumplir.
+
+  | Categoría | Tope | Suelo | Quién |
+  |---|---|---|---|
+  | Protagonista | 20.000 | 17.000 | El caballero y sus variantes (cada vestimenta con sus armas: coraza, túnica) |
+  | Jefe | 18.000 | 15.300 | Mago negro (y los jefes futuros) |
+  | Realeza e importantes | 16.000 | 13.600 | Reyes y sus variantes, capitán, sacerdote, curandero y todo personaje importante nuevo |
+  | Común | 12.000 | 10.200 | Enemigos comunes, aldeanos y Rumes |
+
+  Los triángulos extra se gastan en silueta y volumen, accesorios y utensilios y suavidad de curvas. Manos con dedos solo
+  los Rumes; el resto, «muñón». Un modelo que no llegue al suelo o supere el tope no se da por bueno.
 
 ## Maderas (tarea `juguetes`; fuente: `juego/arte/maderas.gd`)
 
