@@ -21,7 +21,7 @@ Tarea `mejorar-aldeanos`. Doce tipos de vecino que viven en el poblado de la zon
 - **Cuerpo y cara:** `arte/personajes/aldeano/aldeano_v2.py` (`VARIANTES`, `TOCADOS`, `UTENSILIOS`). Las mismas proporciones
   y el mismo rostro humano que el rey, la reina, el curandero y el sacerdote (elipsoide, pinceladas, pelo en tiras), piel
   de madera y telas con trama (estándar de tejido, `arte_reglas.md`). Torso redondeado, faldón y mangas con muelles,
-  manos con dedos. 7.400–9.200 triángulos cada uno. Vistas: `blender --background --python aldeano_v2.py -- <tipo>`;
+  manos de muñón sin dedos (mitón, puño cerrado si empuñan algo y pulgar de tocón). 10.686–11.864 triángulos cada uno (común, 12.000); `-- contar` imprime los doce. Cada oficio añade su detalle en `_x_<oficio>` (`OFICIOS`). Vistas: `blender --background --python aldeano_v2.py -- <tipo>`;
   hojas en `arte/previews/aldeano/` (`hoja_plantel_v2.png`, `con_realeza.png`).
 - **Clips:** `clips_aldeano.py`. Todos tienen reposo, caminar, correr, reacciones (`reverencia`, `asustarse`, `saludar`,
   `asombro`), sociales (`hablar`, `escuchar`, `reir`, `senalar`), descanso (`sentarse`, `sentado`, `levantarse`,

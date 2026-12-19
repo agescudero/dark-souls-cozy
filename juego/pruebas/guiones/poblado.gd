@@ -133,4 +133,21 @@ func guion() -> void:
 			_colocar(lugar[1])
 			await _esperar(2.5)
 			await _foto(lugar[0])
+	if DisplayServer.get_name() != "headless":  # solo con ventana: fps con los 21 vecinos a la vista (tarea mejora-modelos-comunes, CA4)
+		await _rendimiento()
 	_terminar()
+
+
+## 5 s en el centro de la aldea, con los 21 vecinos cerca; el fotograma más lento también cuenta.
+func _rendimiento() -> void:
+	_colocar(Vector3(0.0, 0, -22.0))
+	await _esperar(1.0)
+	var fotogramas := 0
+	var t0 := Time.get_ticks_usec()
+	while Time.get_ticks_usec() - t0 < 5000000:
+		await get_tree().process_frame
+		fotogramas += 1
+	var medios := fotogramas * 1e6 / (Time.get_ticks_usec() - t0)
+	var detalle := "%.0f fps de media, ventana de %s" % [medios, DisplayServer.window_get_size()]
+	print("poblado · rendimiento: ", detalle)
+	_comprobar(medios >= 59.5, "poblado: ≥ 60 fps en la aldea con los 21 vecinos", detalle)

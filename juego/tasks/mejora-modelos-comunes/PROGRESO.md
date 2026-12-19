@@ -30,3 +30,8 @@
 ## Estado al guardar (intermedio)
 - Fases 1–5 modeladas, exportadas y reimportadas; `PENDIENTES` ya sin ninguno de los 20 modelos. Rumes: 11.102 / 11.256 / 11.514.
 - Pendiente: CA4 (fps y arranque del poblado con 21 vecinos; LOD solo si falla), actualizar fichas y `docs/` (aldeano, rumes, mago negro, esqueleto, hechicero, `arte.md`, `arte_reglas.md`), `pruebas.bat cambios`, SPEC a `implementada`.
+
+## Cierre
+- CA4: 80 fps con los 21 vecinos (guion `poblado`, ahora con medida de fps en ventana); arranque 5,3–6,0 s frente a 5,2–5,9 s antes. Sin LOD.
+- Fichas y `docs/` al día; SPEC `implementada`.
+- `pruebas.bat cambios`: 1 fallo, `tutorial_combate1` («en cuanto está de pie sale «Atacar»»). Falla igual con los `.glb` de `main` (670b62d) puestos: no viene de esta tarea.

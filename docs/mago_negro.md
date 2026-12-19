@@ -24,7 +24,7 @@ como un NPC más (escenarios, cinemáticas) y flota cuando pelea. Sustituye como
 
 ## Medidas
 
-- Tamaño del caballero (mismos pivotes); gana 20 cm de altura al flotar. 7.194 triángulos (límite 8.000).
+- Tamaño del caballero (mismos pivotes); gana 20 cm de altura al flotar. 15.816 triángulos (jefe: 15.300–18.000; tarea `mejora-modelos-comunes`: `DETALLE = 3.0`, runas de latón en la túnica, collar de huesecillos, engarces en el bastón, suelo del faldón `suelo_faldon` 0,065).
 - Andando se ven las piernas; en vuelo, sus pivotes bajan a escala 0,05. Va todo en los clips: el juego no oculta nada.
 - Holguras (`comprobar_choques.py -- personaje mago_negro <clips>`): todas ≥ 0 en los 16 clips. Las más justas: túnica–suelo
   0,0 cm (`posarse`), bastón–suelo 0,3 (`posarse`), tela–piernas 0,4 (`correr`), sombrero–suelo 0,4 (`derrota`),

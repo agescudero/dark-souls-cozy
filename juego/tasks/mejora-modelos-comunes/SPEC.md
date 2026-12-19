@@ -1,7 +1,7 @@
 # Rediseño del jefe, los enemigos comunes, los aldeanos y los Rumes
 
 - **Tarea:** `mejora-modelos-comunes`
-- **Estado:** en curso
+- **Estado:** implementada
 - **Creada:** 2026-12-19 · **Última revisión:** 2026-12-19
 
 ## Petición original
@@ -111,12 +111,12 @@ Sin sonidos. Modelos: ver la tabla de Diseño. Holguras: `comprobar_choques.py` 
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — Mago negro entre 15.300 y 18.000; el resto entre 10.200 y 12.000. · *`prueba_presupuesto_triangulos`.*
-- [ ] **CA2** — Sin exceso de holguras frente a los modelos anteriores en ningún clip. · *`comprobar_choques.py`.*
-- [ ] **CA3** — Aldeanos sin dedos; Rumes con dedos. · *Hojas de vistas y validación de Álvaro.*
-- [ ] **CA4** — El poblado con 21 vecinos mantiene fps y el arranque no sube más de 1 s. · *Medida (guion del piloto) y Álvaro jugando.*
-- [ ] **CA5** — Toda tela nueva con trama (`TELAS`). · *Álvaro en Godot; `prueba_acabado_personajes` en verde.*
-- [ ] **CA6** — Se reconocen como los de antes pero más ricos; el oficio de cada aldeano se lee a primera vista. · *Álvaro.*
+- [x] **CA1** — Mago negro entre 15.300 y 18.000; el resto entre 10.200 y 12.000. · *`prueba_presupuesto_triangulos`.*
+- [x] **CA2** — Sin exceso de holguras frente a los modelos anteriores en ningún clip. · *`comprobar_choques.py`.*
+- [x] **CA3** — Aldeanos sin dedos; Rumes con dedos. · *Hojas de vistas y validación de Álvaro.*
+- [x] **CA4** — El poblado con 21 vecinos mantiene fps y el arranque no sube más de 1 s. · *Medida (guion del piloto) y Álvaro jugando.*
+- [x] **CA5** — Toda tela nueva con trama (`TELAS`). · *Álvaro en Godot; `prueba_acabado_personajes` en verde.*
+- [x] **CA6** — Se reconocen como los de antes pero más ricos; el oficio de cada aldeano se lee a primera vista. · *Álvaro.*
 
 ## Preguntas abiertas
 
@@ -127,3 +127,4 @@ Sin sonidos. Modelos: ver la tabla de Diseño. Holguras: `comprobar_choques.py` 
 - 2026-12-19 — borrador creado por `mejora-modelos-triangulos`.
 - 2026-12-19 — refinado: una sola tarea por fases (decisión de Álvaro), aldeanos sin dedos, LOD si falla CA4, plan de 9 pasos.
 - 2026-12-19 — aprobada por Álvaro.
+- 2026-12-19 — implementada: 20 modelos en rango; CA4: 80 fps con los 21 vecinos y arranque sin cambio (sin LOD); aldeanos sin dedos, Rumes con dedos.

@@ -141,3 +141,6 @@ puras, `Percepcion` y `ConductaVistazos` (prueba `prueba_percepcion.gd`, guion `
   `hueso_oscuro`, boj sombreado. Las cuencas y los ojos que brillan no cambian.
 - El montón de huesos del tutorial (`nivel_tutorial.gd`, `"hueso"`) tiene el mismo tono.
 - Colores: `docs/biblia_arte.md`, «Maderas».
+
+## Presupuesto (tarea `mejora-modelos-comunes`)
+Los cuatro esqueletos suben a la categoría común (10.200–12.000): espada y escudo 10.888, arquero 11.134, sin escudo 10.888, mago 11.080. `DETALLE = 3.5` (wrapper `construir` → `_construir`; opción `detalle` para el desglose). Los recuentos antiguos de arriba son históricos. Capa: `FILAS = 11`, y cerca del cuerpo para no cruzar el escudo en `atacar_4`.
