@@ -52,7 +52,7 @@ demo.tscn (escena principal)
 ├─ Esqueleto, 2, 3   instancias de esqueleto.tscn: esqueletos de espada de las ruinas (personajes/esqueleto.gd)
 ├─ Arquero           instancia de arquero.tscn, en lo alto del pilar del fondo (personajes/arquero.gd; dispara flecha.tscn)
 ├─ Cripta            Quieto y Vigia (esqueleto.tscn; el vigía con conducta VISTAZOS): el anexo de sigilo, al oeste de las ruinas
-├─ Aldeanos          cinco instancias de aldeano_sombrero/aldeano_bufanda.tscn (personajes/aldeano.gd)
+├─ Aldeanos          21 vecinos de las doce escenas aldeano_<tipo>.tscn (personajes/aldeano.gd; docs/aldeano.md)
 ├─ Arena             SinEscudo1..5 (esqueleto_sin_escudo.tscn) y MagoIzq/MagoDer (esqueleto_mago.tscn) en sus pilares
 ├─ Realeza           Rey, Reina, ReyOscuro, ReinaOscura (rey.tscn...; personajes/deambulante.gd): pasean por la sala del trono
 ├─ Guardia           Capitan (capitan.tscn; personajes/deambulante.gd, escala 1,08): pasea junto a la entrada de la sala del trono

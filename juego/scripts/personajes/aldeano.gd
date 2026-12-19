@@ -14,7 +14,9 @@ extends Personaje
 ##   MUERTO      2 golpes de vida. Cae bocabajo y el cuerpo se queda ahí (no estorba ni recibe más golpes).
 ## Contrato «golpeable» (ver Golpe). No está en el grupo «enemigos»: no se le puede fijar.
 
-enum Estado { RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO }
+## Con un `PerfilAldeano`, la RUTINA se reparte en actividades por fases (ver PlanRutina): va a su puesto (IR_A_PUESTO), trabaja
+## o descansa (TRABAJANDO), charla con un vecino (CHARLANDO) o saluda al caballero (SALUDANDO). Una reacción cancela la actividad.
+enum Estado { RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO }
 
 const RADIO_SALUDO := 3.0  ## en personajes (Medidas): 1,75 m
 const RADIO_ALARMA := 6.0  ## m: los vecinos a esta distancia de un ataque también huyen
@@ -22,10 +24,19 @@ const DIST_A_SALVO := 5.5  ## m: hostil, huye si el caballero está más cerca q
 const F_FIN_REVERENCIA := 40.0
 const F_FIN_SUSTO := 36.0
 const CLIPS: Array[StringName] = [&"reverencia", &"asustarse", &"recibir_dano", &"caer_bocabajo"]
+const CLIPS_BUCLE: Array[StringName] = [&"hablar", &"escuchar", &"sentado", &"comer", &"azadonar", &"sembrar", &"regar", &"talar", &"apilar",
+		&"amasar", &"martillar", &"fuelle", &"pescar", &"apoyarse", &"tejer", &"corretear", &"dar_vueltas", &"comba", &"pregonar",
+		&"contar", &"barrer", &"limpiar", &"vigilar"]  ## clips en bucle (los .glb no traen el bucle)
+const VUELTA_PUESTO := 1.6  ## la marcha hacia un puesto, más viva que el paseo
+const DIST_CHARLA := 1.1  ## m entre quienes charlan
+const TURNO_CHARLA := 4.0  ## s por turno de palabra
+const SIGUE_DIST := 2.0  ## m a los que los niños siguen al caballero
+const SIGUE_TIEMPO := 8.0  ## s
 
 @export var objetivo: Jugador
+@export var perfil: PerfilAldeano  ## el tipo de aldeano (si lo tiene, fija paseo y zancadas)
 @export var vida_maxima := 2
-@export var color_ropa := Color("8A6A44")  ## tiñe el material «ropa» del modelo (cada vecino, el suyo)
+@export var color_ropa := Color(0, 0, 0, 0)  ## tiñe el material «ropa» del modelo (cada vecino, el suyo); transparente = el del modelo
 @export var radio_paseo := 1.3  ## m alrededor de su sitio
 @export var vel_paseo := 0.55
 @export var vel_huida := 2.4
@@ -39,6 +50,22 @@ var _destino: Vector3
 var _t_pausa := 0.0
 var _cerca := false  ## el caballero está dentro del radio de saludo (ya ha reaccionado a este encuentro)
 var _t_herido := 0.45
+var _ap: AnimationPlayer
+var _vida: VidaAldea
+var _fase := PlanRutina.Fase.TRABAJO
+var _t_fase := 0.0
+var _t_siguiente := 0.0  ## s hasta pensar la próxima actividad
+var _actividad: ActividadAldeano
+var _ultima: StringName = &""
+var _puesto: Puesto
+var _pareja: Aldeano
+var _inicia_charla := false
+var _etapa := 0  ## 0 clip de entrada, 1 principal, 2 clip de salida
+var _t_actividad := 0.0
+var _t_camino := 0.0
+var _volver := false  ## tras SALUDANDO, retoma su actividad
+var _t_sigue := 0.0
+var _turno_actual := -1
 
 
 func _ready() -> void:
@@ -52,11 +79,28 @@ func _ready() -> void:
 	mirada = rotation.y
 	rotation.y = 0.0
 	modelo.rotation.y = mirada
-	anim = Animador.new(modelo, CLIPS, 0.6, vel_huida)
+	_ap = modelo.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	anim = Animador.new(modelo, _clips_del_modelo() if perfil else CLIPS, 0.6, vel_huida)
 	if not objetivo:
 		objetivo = get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if perfil:
+		vel_paseo = perfil.vel_paseo
+		radio_paseo = perfil.radio_paseo
+		anim.zancadas = perfil.zancadas
+		for c: StringName in CLIPS_BUCLE:
+			if _ap.has_animation(c):
+				_ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		_vida = get_tree().get_first_node_in_group(&"vida_aldea") as VidaAldea
+		_fase = randi() % PlanRutina.Fase.size()  # cada vecino, en su fase: no hacen todos lo mismo a la vez
+		_t_fase = PlanRutina.duracion_fase(_fase, randf())
+		_t_siguiente = randf_range(0.5, 6.0)
 	_tenir_ropa()
 	_t_pausa = randf_range(0.5, 3.0)
+
+
+func _exit_tree() -> void:
+	if _vida:
+		_vida.liberar(self)
 
 
 func esta_vivo() -> bool:
@@ -70,8 +114,12 @@ func _physics_process(delta: float) -> void:
 		_cerca = false
 	match estado:
 		Estado.RUTINA: _rutina(delta)
-		Estado.REVERENCIA: _reaccionando(delta, F_FIN_REVERENCIA)
+		Estado.REVERENCIA: _reaccionando(delta, _fin_clip(anim.accion, F_FIN_REVERENCIA))
 		Estado.SUSTO: _reaccionando(delta, F_FIN_SUSTO)
+		Estado.SALUDANDO: _reaccionando(delta, _fin_clip(anim.accion, 36.0))
+		Estado.IR_A_PUESTO: _ir_a_puesto(delta)
+		Estado.TRABAJANDO: _trabajando(delta)
+		Estado.CHARLANDO: _charlando(delta)
 		Estado.HUIDA: _huir(delta)
 		Estado.HERIDO:
 			_aplicar_empuje(delta)
@@ -88,6 +136,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _cambiar(nuevo: Estado) -> void:
+	if nuevo in [Estado.REVERENCIA, Estado.SUSTO, Estado.HUIDA, Estado.HERIDO, Estado.MUERTO]:
+		_abandonar_actividad()
 	estado = nuevo
 	t_estado = 0.0
 
@@ -98,7 +148,17 @@ func _rutina(delta: float) -> void:
 	_vigilar()
 	if estado != Estado.RUTINA:
 		return
+	if perfil and _pensar_actividad(delta):
+		return
 	var v := Vector3.ZERO
+	if _t_sigue > 0.0 and objetivo:  # los niños: siguen al caballero con curiosidad, a su distancia
+		_t_sigue -= delta
+		var hacia := (objetivo.global_position - global_position) * Vector3(1, 0, 1)
+		girar_hacia(hacia, 5.0, delta)
+		if hacia.length() > SIGUE_DIST + 0.4 and paso_libre(hacia.normalized(), zona):
+			v = hacia.normalized() * vel_paseo * 1.5
+		andar(v, delta)
+		return
 	var d := (_destino - global_position) * Vector3(1, 0, 1)
 	if _t_pausa > 0.0:
 		_t_pausa -= delta
@@ -128,9 +188,22 @@ func _vigilar() -> void:
 	var mismo_nivel := absf(objetivo.global_position.y - global_position.y) < 1.0
 	if dist < r and mismo_nivel and not _cerca:
 		_cerca = true
+		var ocupado := estado in [Estado.TRABAJANDO, Estado.CHARLANDO]
 		match objetivo.equipo.vestimenta:
-			Equipo.CORAZA: _reaccionar(Estado.REVERENCIA, &"reverencia", &"aldeano_reverencia", hacia)
+			Equipo.CORAZA:
+				var cuadra := perfil != null and perfil.se_cuadra and _ap.has_animation(&"firmes")
+				_reaccionar(Estado.REVERENCIA, &"firmes" if cuadra else &"reverencia", &"aldeano_reverencia", hacia)
 			Equipo.TUNICA: _reaccionar(Estado.SUSTO, &"asustarse", &"aldeano_susto", hacia)
+			_:
+				if perfil == null or ocupado and estado != Estado.TRABAJANDO:
+					return
+				# Otro equipo: un saludo con la mano; quien trabaja solo levanta la vista y sigue; los niños, lo siguen
+				if estado == Estado.IR_A_PUESTO:
+					_abandonar_actividad()
+				_volver = estado == Estado.TRABAJANDO and _etapa == 1
+				_reaccionar(Estado.SALUDANDO, &"asombro" if _volver or perfil.sigue_al_caballero else &"saludar", &"", hacia)
+				if perfil.sigue_al_caballero:
+					_t_sigue = SIGUE_TIEMPO
 
 
 func _distancia_al_objetivo() -> float:
@@ -141,7 +214,8 @@ func _reaccionar(nuevo: Estado, clip: StringName, sonido: StringName, hacia: Vec
 	_cambiar(nuevo)
 	orientar(hacia)
 	anim.poner(clip, 0.0, 0.12)
-	Sonidos.reproducir(sonido, global_position)
+	if sonido != &"":
+		Sonidos.reproducir(sonido, global_position)
 
 
 func _reaccionando(delta: float, fin: float) -> void:
@@ -149,7 +223,14 @@ func _reaccionando(delta: float, fin: float) -> void:
 	if objetivo:
 		girar_hacia(objetivo.global_position - global_position, 4.0, delta)
 	if anim.fotograma() >= fin:
-		_cambiar(Estado.RUTINA)
+		if estado == Estado.SALUDANDO and _volver and _actividad and _puesto_vigente():
+			_volver = false
+			_cambiar(Estado.TRABAJANDO)  # levantó la vista y sigue con lo suyo
+			_poner(_actividad.clip)
+			return
+		_volver = false
+		var corre := estado == Estado.SUSTO and perfil != null and perfil.se_esconde
+		_cambiar(Estado.HUIDA if corre else Estado.RUTINA)  # los niños, con la túnica, se esconden corriendo
 		anim.soltar(0.25)
 		_t_pausa = randf_range(0.8, 2.0)
 
@@ -217,6 +298,8 @@ func _morir() -> void:
 
 ## Cada vecino con su color: copia (compartida por color, en Recursos) del material «ropa» del modelo.
 func _tenir_ropa() -> void:
+	if color_ropa.a <= 0.0:
+		return
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
@@ -228,3 +311,222 @@ func _tenir_ropa() -> void:
 					copia.albedo_color = color
 					return copia)
 				mi.set_surface_override_material(i, tenido)
+
+
+## ¿Puede unirse ahora a una charla? (lo pregunta VidaAldea al emparejar)
+func puede_charlar() -> bool:
+	return estado == Estado.RUTINA and not hostil
+
+
+# --- Oficio, descanso y charla (solo con perfil) ------------------------------------------
+
+## Todos los clips del modelo menos los de la marcha: los que puede pedir una actividad o una reacción.
+func _clips_del_modelo() -> Array[StringName]:
+	var lista: Array[StringName] = []
+	for c: StringName in _ap.get_animation_list():
+		if c not in [&"reposo", &"caminar", &"correr", &"RESET"]:
+			lista.append(c)
+	return lista
+
+
+## Fotograma en que acaba un clip (su largo a 24 fps).
+func _fin_clip(clip: StringName, por_defecto: float) -> float:
+	if _ap and _ap.has_animation(clip):
+		return _ap.get_animation(clip).length * 24.0
+	return por_defecto
+
+
+func _poner(clip: StringName) -> void:
+	anim.poner(clip, 0.0, 0.2)
+
+
+func _puesto_vigente() -> bool:
+	return _puesto == null or is_instance_valid(_puesto)
+
+
+## Cuenta la fase y, cuando toca, elige y empieza la siguiente actividad. true si ha cambiado de estado.
+func _pensar_actividad(delta: float) -> bool:
+	_t_fase -= delta
+	if _t_fase <= 0.0:
+		_fase = PlanRutina.fase_siguiente(_fase)
+		_t_fase = PlanRutina.duracion_fase(_fase, randf())
+		_ultima = &""
+	_t_siguiente -= delta
+	if _t_siguiente > 0.0 or hostil:
+		return false
+	_t_siguiente = randf_range(2.0, 5.0)
+	var libres: Dictionary = _vida.libres_por_tipo() if _vida else {}
+	var a := PlanRutina.elegir(perfil.actividades, _fase, libres, _ultima, randf())
+	if a == null:
+		return false
+	_ultima = a.nombre
+	_actividad = a
+	if a.nombre == &"charla":
+		return _empezar_charla()
+	if a.puesto == &"":
+		_empezar_trabajo()
+		return true
+	_puesto = _vida.reservar(a.puesto, self) if _vida else null
+	if _puesto == null:
+		_actividad = null
+		return false
+	var dist := (_puesto.punto_de_uso() - global_position).length()
+	_t_camino = maxf(6.0, dist / (vel_paseo * VUELTA_PUESTO) * 1.5)  # tiempo máximo: si no llega, desiste
+	_cambiar(Estado.IR_A_PUESTO)
+	return true
+
+
+func _empezar_trabajo() -> void:
+	_cambiar(Estado.TRABAJANDO)
+	_t_actividad = PlanRutina.duracion_actividad(_actividad, randf())
+	_etapa = 0
+	if _actividad.clip_entrada != &"" and _ap.has_animation(_actividad.clip_entrada):
+		_poner(_actividad.clip_entrada)
+	else:
+		_etapa = 1
+		_poner(_actividad.clip)
+
+
+func _ir_a_puesto(delta: float) -> void:
+	_vigilar()
+	if estado != Estado.IR_A_PUESTO:
+		return
+	var meta: Vector3
+	var llega := 0.12
+	if _pareja:
+		if not _pareja_valida():
+			_terminar()
+			return
+		var hacia_ella := (_pareja.global_position - global_position) * Vector3(1, 0, 1)
+		meta = _pareja.global_position - hacia_ella.normalized() * DIST_CHARLA
+		llega = 0.25
+	else:
+		if not _puesto_vigente() or _puesto == null:
+			_terminar()
+			return
+		meta = _puesto.punto_de_uso()
+	var d := (meta - global_position) * Vector3(1, 0, 1)
+	if d.length() < llega:
+		if _pareja:
+			_cambiar(Estado.CHARLANDO)
+			_t_actividad = PlanRutina.duracion_actividad(_actividad, randf())
+			_turno_actual = -1
+			_pareja.orientar(global_position - _pareja.global_position)
+		else:
+			global_position.x = meta.x
+			global_position.z = meta.z
+			orientar(_puesto.direccion_de_uso())
+			_empezar_trabajo()
+		return
+	if t_estado > _t_camino or not paso_libre(d.normalized(), zona):
+		_terminar()  # camino cortado o demasiado largo: desiste
+		return
+	girar_hacia(d, 6.0, delta)
+	andar(d.normalized() * vel_paseo * VUELTA_PUESTO, delta)
+
+
+func _trabajando(delta: float) -> void:
+	andar(Vector3.ZERO, delta)
+	_vigilar()
+	if estado != Estado.TRABAJANDO:
+		return
+	match _etapa:
+		0:
+			if anim.fotograma() >= _fin_clip(_actividad.clip_entrada, 24.0):
+				_etapa = 1
+				_poner(_actividad.clip)
+		1:
+			_t_actividad -= delta
+			if _t_actividad <= 0.0:
+				if _actividad.clip_salida != &"" and _ap.has_animation(_actividad.clip_salida):
+					_etapa = 2
+					_poner(_actividad.clip_salida)
+				else:
+					_terminar()
+		2:
+			if anim.fotograma() >= _fin_clip(_actividad.clip_salida, 24.0):
+				_terminar()
+
+
+## Busca compañero; si lo hay, camina hacia él y él la espera. false si no hay nadie libre.
+func _empezar_charla() -> bool:
+	var otro := _vida.buscar_pareja(self) if _vida else null
+	if otro == null:
+		_actividad = null
+		return false
+	_pareja = otro
+	_inicia_charla = true
+	otro._aceptar_charla(self, _actividad)
+	_cambiar(Estado.IR_A_PUESTO)
+	_t_camino = 10.0
+	return true
+
+
+func _aceptar_charla(con: Aldeano, actividad: ActividadAldeano) -> void:
+	_pareja = con
+	_inicia_charla = false
+	_actividad = actividad
+	_ultima = actividad.nombre
+	_cambiar(Estado.CHARLANDO)
+	anim.soltar(0.25)
+
+
+func _pareja_valida() -> bool:
+	return is_instance_valid(_pareja) and _pareja.esta_vivo() and not _pareja.hostil and _pareja._pareja == self \
+			and _pareja.estado in [Estado.IR_A_PUESTO, Estado.CHARLANDO]
+
+
+func _charlando(delta: float) -> void:
+	andar(Vector3.ZERO, delta)
+	_vigilar()
+	if estado != Estado.CHARLANDO:
+		return
+	if not _pareja_valida():
+		_terminar()
+		return
+	girar_hacia(_pareja.global_position - global_position, 6.0, delta)
+	var cerca := (_pareja.global_position - global_position).length() < DIST_CHARLA + 0.6
+	if not cerca:
+		anim.soltar(0.25)  # el otro aún viene
+		_turno_actual = -1
+		return
+	if _inicia_charla:
+		_t_actividad -= delta
+		if _t_actividad <= 0.0:
+			_terminar()
+			return
+	var habla := PlanRutina.quien_habla(t_estado if _inicia_charla else _pareja.t_estado, TURNO_CHARLA, 0)
+	var yo := 0 if _inicia_charla else 1
+	var turno := habla * 2 + yo  # cambia cuando cambia quien habla o cuando acaba de llegar
+	if turno != _turno_actual:
+		_turno_actual = turno
+		if habla == yo:
+			_poner(&"hablar")
+		elif randf() < 0.25 and _ap.has_animation(&"reir"):
+			_poner(&"reir")
+		else:
+			_poner(&"escuchar")
+
+
+## Suelta el puesto y la charla y vuelve a pasear.
+func _terminar() -> void:
+	_abandonar_actividad()
+	if estado in [Estado.IR_A_PUESTO, Estado.TRABAJANDO, Estado.CHARLANDO, Estado.SALUDANDO]:
+		_cambiar(Estado.RUTINA)
+		anim.soltar(0.25)
+		_t_pausa = randf_range(0.5, 2.0)
+	_t_siguiente = randf_range(2.0, 6.0)
+
+
+## Libera lo que tenía reservado (puesto, charla) sin tocar el estado: lo usa cualquier reacción o muerte.
+func _abandonar_actividad() -> void:
+	if _vida:
+		_vida.liberar(self)
+	_puesto = null
+	_actividad = null
+	var otra := _pareja
+	_pareja = null
+	if is_instance_valid(otra) and otra._pareja == self:
+		otra._terminar()  # quien charlaba con él, también acaba
+	_inicia_charla = false
+	_volver = false

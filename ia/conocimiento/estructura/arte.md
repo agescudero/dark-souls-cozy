@@ -31,8 +31,10 @@
 
 ### Otros personajes (`arte/personajes/<nombre>/<nombre>_v1.py`)
 Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `animaciones_v3.py -- personaje <nombre>`.
-- `esqueleto/esqueleto_v1.py` (variantes: espada, `arquero`, sin escudo, mago), `aldeano/aldeano_v1.py` (`sombrero`,
-  `bufanda`), `realeza/realeza_v1.py` (`rey`, `rey_oscuro`, `reina`, `reina_oscura`), `capitan/capitan_v1.py`,
+- `aldeano/aldeano_v2.py` (tarea `mejorar-aldeanos`): los 12 tipos del poblado (`VARIANTES`, `TOCADOS`, `UTENSILIOS`); vistas con `-- <tipo>` en `arte/previews/aldeano/` (`hoja_plantel_v2.png`, `con_realeza.png`). Sustituirá a `aldeano_v1.py`.
+- `aldeano/clips_aldeano.py` (tarea `mejorar-aldeanos`): clips propios de los 12 tipos (`anims(A)`; `OFICIO` = los de cada tipo, `COMUNES`, `F_GOLPE`); los carga `animaciones_v3.py -- personaje aldeano_<tipo>` (`ALDEANOS_V2`) y exporta `aldeano_<tipo>_v1_animado.glb`.
+- `esqueleto/esqueleto_v1.py` (variantes: espada, `arquero`, sin escudo, mago),
+  `realeza/realeza_v1.py` (`rey`, `rey_oscuro`, `reina`, `reina_oscura`), `capitan/capitan_v1.py`,
   `sacerdote/sacerdote_v1.py`, `curandero/curandero_v1.py`, `hechicero_oscuro/hechicero_oscuro_v1.py`.
 - `mago_negro/mago_negro_v1.py` (modelo del mago negro v2, minijefe; `docs/mago_negro.md`) y
   `mago_negro/clips_mago_negro.py` (sus 16 clips propios, `anims()`; `tras_claves()` fija el sombrero de la derrota en el
@@ -106,15 +108,15 @@ blender --background --python arte/personajes/caballero/animaciones_v3.py -- ren
 blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago lanzar      # con la túnica
 AZIMUT=190 blender --background --python arte/personajes/caballero/animaciones_v3.py -- render mago correr   # desde otro lado
 blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje <nombre>      # .glb de otro personaje
-#   <nombre>: esqueleto, arquero, esqueleto_sin_escudo, esqueleto_mago (+ conjurar), mago_enemigo, aldeano_sombrero,
-#   aldeano_bufanda, rey, rey_oscuro, reina, reina_oscura, capitan, sacerdote, curandero, hechicero_oscuro, mago_negro,
+#   <nombre>: esqueleto, arquero, esqueleto_sin_escudo, esqueleto_mago (+ conjurar), mago_enemigo, aldeano_<tipo> (granjero, lenador, panadera, herrero, pescador, pastora, anciana, nino, nina, mercader, tabernera, guardia),
+#   rey, rey_oscuro, reina, reina_oscura, capitan, sacerdote, curandero, hechicero_oscuro, mago_negro,
 #   rume_anciano, rume_mujer, rume_artesano
 blender --background --python arte/personajes/caballero/comprobar_choques.py -- defender rodar            # holguras del caballero
 blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje <nombre> <clips>  # holguras de otro
 blender --background --python arte/personajes/caballero/hechicero_v2.py          # vistas del hechicero (v2)
 blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemigo   # vistas del mago enemigo (v1)
 blender --background --python arte/personajes/caballero/fundas.py                # vistas con las armas a la espalda
-blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v1.py -- bufanda,
+blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v2.py -- granjero,
                                                                                       # realeza_v1.py rey reina, capitan_v1.py…)
 blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
 blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?

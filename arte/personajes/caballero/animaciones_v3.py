@@ -33,7 +33,8 @@ if ARGS[:1] == ["personaje"]:
 TELA = None
 HECH = None  # módulo del hechicero: hechicero_v2 (protagonista) o hechicero_v1 (mago_enemigo); ver más abajo
 RUMES = ("rume_anciano", "rume_mujer", "rume_artesano")  # una raza, un solo script (rume_v1.py) con variantes
-CORTE = ("sacerdote", "curandero", "hechicero_oscuro", "mago_negro", *RUMES)  # la corte de la sala del trono (ropa larga, como la realeza)
+ALDEANOS_V2 = tuple("aldeano_" + t for t in ("granjero", "herrero", "lenador", "panadera", "pescador", "pastora", "anciana", "nino", "nina", "mercader", "tabernera", "guardia"))  # aldeano_v2.py con variantes
+CORTE = ("sacerdote", "curandero", "hechicero_oscuro", "mago_negro", *RUMES, *ALDEANOS_V2)  # la corte de la sala del trono (ropa larga, como la realeza)
 if PERSONAJE in ("esqueleto", "arquero", "esqueleto_sin_escudo", "esqueleto_mago"):
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "esqueleto"))
     from esqueleto_v1 import PIVOTES  # noqa: E402
@@ -44,23 +45,15 @@ if PERSONAJE in ("esqueleto", "arquero", "esqueleto_sin_escudo", "esqueleto_mago
     def construir():
         return _construir_esqueleto(VARIANTE)
     ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
-elif PERSONAJE.startswith("aldeano"):
-    sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "aldeano"))
-    from aldeano_v1 import PIVOTES  # noqa: E402
-    from aldeano_v1 import construir as _construir_aldeano  # noqa: E402
-
-    def construir():
-        return _construir_aldeano(PERSONAJE.split("_", 1)[1])
-    ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
 elif PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE:
     # Personajes «de tela» (ropa larga con muelles): la realeza y la corte (tarea sacerdote-curandero-oscuro). Su
     # script da pivotes(), medidas() (lo que leen las colisiones), construir(), CLIPS y, si los tiene, MUELLES
     # (cadenas propias: ver cadenas()). Las medidas pueden pedir «zancada» (giro de las piernas; 0,45 por defecto),
     # «brazos» (balanceo de los brazos) y «flota» (alto y vaivén, sin pies).
     import importlib
-    _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else "rume" if PERSONAJE in RUMES else PERSONAJE
+    _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else "rume" if PERSONAJE in RUMES else "aldeano" if PERSONAJE in ALDEANOS_V2 else PERSONAJE
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / _carpeta))
-    TELA = importlib.import_module(f"{_carpeta}_v1")
+    TELA = importlib.import_module("aldeano_v2" if PERSONAJE in ALDEANOS_V2 else f"{_carpeta}_v1")
     PIVOTES = TELA.pivotes(PERSONAJE)
     MEDIDAS = TELA.medidas(PERSONAJE)
 
@@ -1226,33 +1219,6 @@ def conjurar():
     return [(1, {}, {}), (6, junta, {}), (10, carga, {}), (12, empuja, {}), (17, empuja, {}), (24, {}, {})]
 
 
-def reverencia():
-    """Aldeano: saludo de respeto al caballero. Se lleva la mano derecha al corazón, inclina la cabeza (y un poco
-    el torso) y vuelve a su pose. La mano va a la altura del pecho y por delante de la ropa."""
-    mano = {"BR": br(0.3, -0.94, -0.26), R: rot(0, 0, 0), L: rot(-4)}
-    llevar = {**mano, T: rot(2), C: rot(2)}
-    inclina = {**mano, "BR": br(0.3, -0.93, -0.19), T: rot(7), C: rot(14), RAIZ: loc(0, -0.005, -0.005)}
-    sostiene = {**inclina, C: rot(15), T: rot(8)}
-    baja = {"BR": br(-0.05, -0.85, -0.52), L: rot(-2)}  # la mano baja por delante, sin rozar la ropa
-    return [(1, {}, {}), (7, llevar, {}), (14, inclina, {}), (24, sostiene, {}), (31, llevar, {}), (35, baja, {}),
-            (40, {}, {})]
-
-
-def asustarse():
-    """Aldeano: susto ante el hechicero. Da un respingo, alza los antebrazos por delante de la cara, aparta la
-    cabeza hacia un lado y la agacha (el sombrero o el pañuelo la tapan: con estos brazos cortos, las manos solo
-    llegan a la barbilla), se ladea y se recupera."""
-    M = "mundo"
-    respingo = {RAIZ: {"loc": (0, 0.02, 0.03), "scale": (0.95, 0.95, 1.06)}, T: rot(-10), C: rot(-8),
-                "BR": br(-0.6, -0.5, -0.35), "BL": br(0.6, -0.5, -0.35)}
-    cubre = {RAIZ: {"rot": (0, -6, 16), "loc": (0, 0.04, -0.01), "scale": (1.03, 1.03, 0.95)},
-             T: rot(4, 8, 14), C: rot(6, -10, 30), PR: rot(10, 0, 0), PL: rot(-8, 0, 0),
-             "BR": br(0.08, -0.94, 0.36, M), "BL": br(0.18, -0.95, 0.3, M)}
-    tiembla = {**cubre, T: rot(5, 10, 16), C: rot(6, -10, 32)}
-    return [(1, {}, {}), (4, respingo, {}), (8, cubre, {}), (13, tiembla, {}), (17, cubre, {}), (21, tiembla, {}),
-            (26, cubre, {}), (36, {}, {})]
-
-
 def curar():
     """Curarse con esperanza (tarea curar-tutorial-esperanza-menus): un gesto de recogimiento. Se inclina un poco con la
     cabeza gacha y los brazos bajan y se abren (1–6); en el 8 (cuando el motor cura) el pecho se abre, la cabeza se alza
@@ -1384,7 +1350,6 @@ def incorporarse():
     return claves
 
 
-CLIPS_ALDEANO = ("reposo", "caminar", "correr", "recibir_dano", "caer_bocabajo", "reverencia", "asustarse")
 
 
 def _solo_claves(fn):
@@ -1413,8 +1378,6 @@ ANIMS = {
     "bloquear": (14, False, (272, 14, 2.0, (-0.1, 0, 0.45)), bloquear, True),
     "disparar": (24, False, (195, 12, 1.9, (0, -0.15, 0.45)), disparar, PERSONAJE == "arquero"),
     "conjurar": (24, False, (305, 12, 1.5, (0, -0.15, 0.45)), conjurar, PERSONAJE == "esqueleto_mago"),
-    "reverencia": (40, False, (300, 10, 1.6, (0, -0.1, 0.45)), reverencia, PERSONAJE.startswith("aldeano")),
-    "asustarse": (36, False, (300, 10, 1.6, (0, -0.1, 0.45)), asustarse, PERSONAJE.startswith("aldeano")),
     "lanzar": (24, False, (185, 10, 2.4, (0, -0.25, 0.5)), lanzar, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_carrera": (20, False, (250, 12, 2.4, (0, -0.25, 0.45)), ataque_carrera, PERSONAJE == "caballero"),
@@ -1442,7 +1405,7 @@ ANIMS = {
 }
 
 
-if PERSONAJE == "mago_negro" or PERSONAJE in RUMES:  # sus clips son propios: clips_<carpeta>.py, junto a su modelo
+if PERSONAJE == "mago_negro" or PERSONAJE in RUMES or PERSONAJE in ALDEANOS_V2:  # sus clips son propios: clips_<carpeta>.py, junto a su modelo
     import types  # noqa: E402
     CLIPS_PROPIOS = importlib.import_module(f"clips_{_carpeta}")
     AYUDAS = types.SimpleNamespace(**globals(), EXPORTAR=__name__ == "__main__")  # (no al medir holguras)
@@ -1558,9 +1521,7 @@ if __name__ == "__main__":
                      segments=18, face_front=False, loc=(0, -0.2, -0.02))
         kit.setup_preview(res=320, samples=10, sun=3.8, ambient=1.0)
     for nombre, (_, _, _, _, exportar) in ANIMS.items():
-        if PERSONAJE.startswith("aldeano") and nombre not in CLIPS_ALDEANO:
-            continue  # los aldeanos no pelean: solo sus clips
-        if TELA_SI and nombre not in TELA.CLIPS:
+        if TELA_SI and CLIPS_PROPIOS is None and nombre not in TELA.CLIPS:
             continue  # la realeza (de momento) solo se pasea
         n = grabar(nombre)
         if nombre in a_renderizar:

@@ -9,7 +9,7 @@ código (`Nivel`, `NivelTutorial`); en la `.tscn` solo van los nodos que se colo
 ## Niveles
 
 ### `demo.tscn` — la demo con todo lo hecho
-Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `Nivel` (`nivel.gd`), `PobladoRume` (`poblado_rume.gd`), `PenumbraRume` (`penumbra_rume.gd`), `Destructibles`
+Raíz `Demo`. Nodos: `Entorno` (WorldEnvironment), `Sol` y `Relleno` (luces), `Nivel` (`nivel.gd`), `PobladoAldea` (`poblado_aldea.gd`), `Aldeanos` (21 vecinos), `PobladoRume` (`poblado_rume.gd`), `PenumbraRume` (`penumbra_rume.gd`), `Destructibles`
 (vasijas y cajas por zona: `Vasija1…`, `VasijaInicio1…`, `VasijaAldea1…`), `Reaparicion` (Marker3D: `Comienzo`,
 `EntradaRuinas`, `AntesDelFoso`, `TrasElFoso`, `Cima`, `Aldea`, `AntesDeLaArena`, `SalaDelTrono`, `Cripta`, `PobladoRume`),
 `Jugador`, `Esqueleto`, `Esqueleto2`, `Esqueleto3`, `Arquero`, `Cripta/Quieto`, `Cripta/Vigia`, `Aldeanos/…`,
@@ -37,7 +37,7 @@ Botones con metadato `escena` (tutorial o demo).
 | `esqueleto_sin_escudo.tscn` | `esqueleto.gd` (`con_escudo = false`) | `esqueleto_sin_escudo/` |
 | `arquero.tscn` | `arquero.gd` | `arquero/` |
 | `esqueleto_mago.tscn` | `esqueleto_mago.gd` | `esqueleto_mago/` |
-| `aldeano_sombrero.tscn`, `aldeano_bufanda.tscn` | `aldeano.gd` | `aldeano/` |
+| `aldeano_granjero.tscn`, `aldeano_lenador.tscn`, `aldeano_panadera.tscn`, `aldeano_herrero.tscn`, `aldeano_pescador.tscn`, `aldeano_pastora.tscn`, `aldeano_anciana.tscn`, `aldeano_nino.tscn`, `aldeano_nina.tscn`, `aldeano_mercader.tscn`, `aldeano_tabernera.tscn`, `aldeano_guardia.tscn` (cada una con su perfil de `datos/aldeanos/<tipo>.tres`) | `aldeano.gd` | `aldeano/` |
 | `rey.tscn`, `reina.tscn`, `rey_oscuro.tscn`, `reina_oscura.tscn` | `deambulante.gd` | `realeza/` |
 | `capitan.tscn` | `deambulante.gd` | `capitan/` |
 | `sacerdote.tscn`, `curandero.tscn`, `hechicero_oscuro.tscn` | `deambulante.gd` (el hechicero, con `LuzLlama`) | `sacerdote/`, `curandero/`, `hechicero_oscuro/` |

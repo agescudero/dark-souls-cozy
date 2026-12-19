@@ -29,7 +29,7 @@ const ISLOTES := [
 ]
 ## Árboles dentro de las zonas, en rincones: [posición (x, z), tipo (1 otoño, 2 seco)].
 const ARBOLES := [
-	[Vector2(-5.15, -27.65), 1],
+	[Vector2(20.15, -27.65), 1],
 	[Vector2(4.15, -43.15), 2],
 ]
 ## Huecos donde no crece nada: el foso de las ruinas, el pozo y el pedestal de la diosa en el inicio (rectángulos x, z, ancho, fondo).

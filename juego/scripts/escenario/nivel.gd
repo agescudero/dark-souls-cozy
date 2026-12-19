@@ -11,7 +11,7 @@ extends Node3D
 ##   RUINAS  (z 6 → -13)     la sala original: zona A, FOSO de 1,6 m, zona B con cuatro pilares escalonados
 ##                           (0,45 · 0,95 · 1,5 · 2,05 m); tres esqueletos de escudo y el arquero
 ##   pasillo (z -13 → -16,5)
-##   ALDEA   (z -16,5 → -28,5) cuatro casas, un pozo y cinco aldeanos
+##   ALDEA   (z -16,5 → -28,5, x ±21) ocho casas, un pozo, el poblado (PobladoAldea) y unos veinte vecinos
 ##   pasillo (z -28,5 → -32)
 ##   ARENA   (z -32 → -44)   dos pilares con un esqueleto mago encima (y escalón para subir); abajo, cinco
 ##                           esqueletos sin escudo
@@ -46,7 +46,7 @@ const CUBIERTAS := {"": 0.0, "musgo": 1.0, "tierra": 2.0, "musgo_claro": 3.0}
 const ZONAS := {
 	&"inicio": Rect2(-4, 9.5, 8, 7.5),
 	&"ruinas": Rect2(-4, -13, 8, 19),
-	&"aldea": Rect2(-6, -28.5, 12, 12),
+	&"aldea": Rect2(-21, -28.5, 42, 12),
 	&"arena": Rect2(-5, -44, 10, 12),
 	&"trono": Rect2(5.6, -3.4, 6, 19.8),
 	&"cripta": Rect2(-11, 1, 6.6, 9),
@@ -149,13 +149,13 @@ const BLOQUES := [
 	["muro_pasillo_2_izq", Vector3(-2.8, 0, -16.5), Vector3(-2.4, 0.5, -13), "piedra_clara", ""],
 	["muro_pasillo_2_der", Vector3(-0.6, 0, -16.5), Vector3(-0.2, 0.5, -13), "piedra_clara", ""],
 	# --- ALDEA ---------------------------------------------------------------------------------------------
-	["suelo_aldea", Vector3(-6, -4, -28.5), Vector3(6, 0, -16.5), "piedra", "tierra"],
-	["muro_aldea_izq", Vector3(-6, 0, -28.5), Vector3(-5.6, 0.5, -16.5), "piedra_clara", ""],
-	["muro_aldea_der", Vector3(5.6, 0, -28.5), Vector3(6, 0.5, -16.5), "piedra_clara", ""],
-	["muro_aldea_frente_izq", Vector3(-5.6, 0, -16.9), Vector3(-2.4, 0.5, -16.5), "piedra_clara", ""],
-	["muro_aldea_frente_der", Vector3(-0.6, 0, -16.9), Vector3(5.6, 0.5, -16.5), "piedra_clara", ""],
-	["muro_aldea_fondo_izq", Vector3(-5.6, 0, -28.5), Vector3(-0.9, 0.5, -28.1), "piedra_clara", ""],
-	["muro_aldea_fondo_der", Vector3(0.9, 0, -28.5), Vector3(5.6, 0.5, -28.1), "piedra_clara", ""],
+	["suelo_aldea", Vector3(-21, -4, -28.5), Vector3(21, 0, -16.5), "piedra", "tierra"],
+	["muro_aldea_izq", Vector3(-21, 0, -28.5), Vector3(-20.6, 0.5, -16.5), "piedra_clara", ""],
+	["muro_aldea_der", Vector3(20.6, 0, -28.5), Vector3(21, 0.5, -16.5), "piedra_clara", ""],
+	["muro_aldea_frente_izq", Vector3(-20.6, 0, -16.9), Vector3(-2.4, 0.5, -16.5), "piedra_clara", ""],
+	["muro_aldea_frente_der", Vector3(-0.6, 0, -16.9), Vector3(20.6, 0.5, -16.5), "piedra_clara", ""],
+	["muro_aldea_fondo_izq", Vector3(-20.6, 0, -28.5), Vector3(-0.9, 0.5, -28.1), "piedra_clara", ""],
+	["muro_aldea_fondo_der", Vector3(0.9, 0, -28.5), Vector3(20.6, 0.5, -28.1), "piedra_clara", ""],
 	# Vallas de madera junto a las casas
 	["valla_1", Vector3(-5.5, 0, -22.4), Vector3(-2.9, 0.35, -22.25), "madera", ""],
 	["valla_2", Vector3(2.9, 0, -22.6), Vector3(5.5, 0.35, -22.45), "madera", ""],
@@ -185,6 +185,10 @@ const CASAS := [
 	["casa_2", Vector2(4.25, -19.8), Vector2(2.2, 2.2), 1.2, -1],
 	["casa_3", Vector2(-4.25, -25.2), Vector2(2.2, 2.4), 1.4, 1],
 	["casa_4", Vector2(4.25, -25.0), Vector2(2.2, 2.0), 1.25, -1],
+	["casa_5", Vector2(-9.5, -19.3), Vector2(2.4, 2.1), 1.3, 1],
+	["casa_6", Vector2(9.5, -19.5), Vector2(2.4, 2.2), 1.25, -1],
+	["casa_7", Vector2(-9.0, -25.5), Vector2(2.2, 2.3), 1.35, 1],
+	["casa_8", Vector2(19.0, -19.5), Vector2(2.2, 2.2), 1.3, -1],
 ]
 const POZO := Vector2(0.0, -22.5)
 

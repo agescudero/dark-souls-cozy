@@ -57,7 +57,14 @@ juego/scripts/personajes/plan_disparos | t2_salvas t2_galeria t2_foso_devolver
 juego/scripts/personajes/vigilancia | sigilo acoso
 juego/scripts/personajes/conducta_vistazos | sigilo
 juego/scripts/personajes/aliado | tutorial_memorial tutorial_inicio tutorial_combate1 memorial t2_foso_cinematica
-juego/scripts/personajes/aldeano | aldea trono poblado_rume
+juego/scripts/personajes/aldeano | aldea poblado trono poblado_rume
+juego/scripts/personajes/perfil_aldeano | aldea poblado
+juego/scripts/personajes/actividad_aldeano | aldea poblado
+juego/scripts/personajes/plan_rutina | poblado
+juego/scripts/personajes/puesto | poblado
+juego/scripts/personajes/vida_aldea | poblado
+juego/scripts/escenario/poblado_aldea | poblado aldea
+juego/datos/aldeanos | aldea poblado
 juego/scripts/personajes/figurante | aldea trono poblado_rume
 juego/scripts/personajes/deambulante | aldea trono poblado_rume zonas
 juego/scripts/personajes/interaccion | tutorial_inicio tutorial_memorial tutorial_oro estatua t2_exploracion memorial
@@ -79,7 +86,7 @@ juego/scripts/interfaz/ | ajustes reinicio equipo zoom tutorial_inicio tutorial_
 juego/escenas/esqueleto | arena acoso contraparry sigilo trono tutorial_combate1 t2_patio t2_emboscada t2_muerte_plaza
 juego/escenas/arquero | arquero t2_limites sigilo
 juego/escenas/flecha | arquero bloqueo_fuego
-juego/escenas/aldeano | aldea poblado_rume
+juego/escenas/aldeano | aldea poblado poblado_rume
 juego/escenas/rume | poblado_rume
 juego/escenas/estatua | estatua t2_exploracion
 juego/escenas/muestra_drazgo | muestra_drazgo

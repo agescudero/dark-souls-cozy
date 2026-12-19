@@ -5,7 +5,7 @@
 > hechicero oscuro, corte, pasear, deambular, aliado, neutral, rume, raza, anciano, artesano, orejas, barba, trenzas, gesto.
 
 ## Qué hace (para el jugador)
-- **Aldeanos** (aldea; variantes con sombrero y con bufanda): pasean despacio alrededor de su sitio.
+- **Aldeanos** (aldea; 12 tipos, 21 vecinos): cada uno con su oficio y sus puestos, charlan por parejas, descansan y comen según fases «de pega»; reaccionan al caballero según lo que lleve puesto (`docs/aldeano.md`).
   - Con la **coraza**, si el caballero se acerca, hacen una reverencia con un «hum»; con la **túnica**, se asustan con
     un «uoooh». Una vez por encuentro.
   - Al primer golpe huyen, y los vecinos cercanos con ellos. Con 2 golpes mueren y el cuerpo se queda.
@@ -30,14 +30,14 @@
 | Capa de colisión | `NEUTRALES` | `Capas` |
 
 ## Cómo está hecho
-- `Aldeano` (estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO`; contrato golpeable), `Deambulante`
+- `Aldeano` (estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO`; `PerfilAldeano`, `PlanRutina`, `Puesto`, `VidaAldea`; contrato golpeable), `Deambulante`
   (`PARADO`, `CAMINANDO`, `CORRIENDO`, `GESTO`; sin contrato golpeable), `Figurante` (quieto, `reposo` en bucle), `Aliado` (lo mueve `SecuenciaRuinas`), `LuzLlama`.
 - Todos usan el mismo muñeco y clips del caballero (la realeza y la corte, solo `reposo`, `caminar`, `correr`; los
   aldeanos añaden `reverencia` y `asustarse`); los Rumes tienen otras proporciones y clips propios (`clips_rume.py`). Caras: rostro estándar; pieles de madera.
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Guiones `aldea`, `trono`, `poblado_rume` (los Rumes), `juguetes`. Unitaria `prueba_rumes`.
+- Guiones `aldea`, `poblado`, `trono`, `poblado_rume` (los Rumes), `juguetes`. Unitaria `prueba_rumes`.
 
 ## Relacionadas
 - [armas_guardadas](armas_guardadas.md) (zonas pobladas), [niveles_demo](niveles_demo.md), [acabado_visual](acabado_visual.md).

@@ -26,6 +26,10 @@ Anexo subterráneo de la zona de inicio: todo menos los suelos (que son `Nivel.B
 - **Entrada:** `_pasarela()`, `_pieza()`, `_material()`, `_viva()` (savia), `_suelo()`, `_luz()`, `_copos()`; `LUCES` y los colores en sus `@export`. **Pruebas:** guion `poblado_rume`.
 - **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
+### `poblado_aldea.gd` — `PobladoAldea` (Node3D; en `escenas/demo.tscn`)
+El poblado de la zona `aldea` (x ±21): con primitivas pone huerto, leñera, fragua, horno, estanque, corral, taberna, mercadillo y farolillos, los `Puesto` que ocupan los vecinos (`PUESTOS`: tipo, x, z, a dónde mira, aforo) y el nodo `VidaAldea`. Solo choca lo grande. Las casas y el pozo siguen en `Nivel` (`CASAS`, `POZO`).
+- **Entrada:** `_ready()`, `_puesto()`, `_banco()`, un método por zona (`_huerto()`, `_fragua_y_horno()`…); materiales por clave en `Recursos`. **Pruebas:** guion `poblado`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+
 ### `penumbra_rume.gd` — `PenumbraRume` (Node; en `escenas/demo.tscn`)
 Apaga el sol, el relleno y el ambiente de la demo según dónde esté el caballero en el túnel del poblado Rume.
 - **Entrada:** `cantidad(p)` (pura), `aplicada`; valores de dentro en sus `@export`.
