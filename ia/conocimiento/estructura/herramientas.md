@@ -19,7 +19,7 @@
 ```bash
 godot --headless --path juego --import                                   # importar tras copiar un .glb a juego/arte/
 godot --headless --path juego -- --piloto --guion=<nombre>               # un guion del piloto (o pruebas.bat <nombre>)
-godot --headless --path juego --script utilidades/generar_texturas.gd [-- tejido]   # texturas de ruido
+godot --headless --path juego --script utilidades/generar_texturas.gd [-- tejido|hebras]   # texturas de ruido
 godot --headless --path juego -s res://utilidades/generar_iconos.gd      # iconos de botón (ui/iconos/xbox/)
 godot --path juego --script utilidades/hoja_fotogramas.gd -- <salida.png> <lado> <carpeta>:<f1,f2...>
 godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <hasta> <paso> <salida.png> [recorte]

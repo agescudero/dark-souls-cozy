@@ -20,13 +20,13 @@ const TOPES := {
 const ASIGNACION := {
 	"caballero_v3_animado": &"protagonista",
 	"mago_negro_v1_animado": &"jefe",
-	"rey_v1_animado": &"realeza",
-	"rey_oscuro_v1_animado": &"realeza",
-	"reina_v1_animado": &"realeza",
-	"reina_oscura_v1_animado": &"realeza",
-	"capitan_v1_animado": &"realeza",
-	"sacerdote_v1_animado": &"realeza",
-	"curandero_v1_animado": &"realeza",
+	"rey_v2_animado": &"realeza",
+	"rey_oscuro_v2_animado": &"realeza",
+	"reina_v2_animado": &"realeza",
+	"reina_oscura_v2_animado": &"realeza",
+	"capitan_v2_animado": &"realeza",
+	"sacerdote_v2_animado": &"realeza",
+	"curandero_v2_animado": &"realeza",
 	"esqueleto_v1_animado": &"comun",
 	"arquero_v1_animado": &"comun",
 	"esqueleto_sin_escudo_v1_animado": &"comun",
@@ -53,13 +53,6 @@ const ASIGNACION := {
 ## Cada tarea de rediseño saca de aquí a su grupo (pasa a tope + suelo). Cuando quede vacía, se borra.
 ## Un glb con varios conjuntos (el protagonista: coraza y túnica) se pendientea por «glb:conjunto».
 const PENDIENTES := {
-	"capitan_v1_animado": 6400,
-	"curandero_v1_animado": 6800,
-	"reina_oscura_v1_animado": 6800,
-	"reina_v1_animado": 6800,
-	"rey_oscuro_v1_animado": 6700,
-	"rey_v1_animado": 7000,
-	"sacerdote_v1_animado": 7500,
 }
 
 static func categoria_de(glb: String) -> StringName:
