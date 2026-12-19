@@ -2,7 +2,7 @@ class_name TramoCamara
 extends Tramo
 ## Tramo 3 del tutorial, «La cámara de la llama», construido desde MapaCamara: el pasillo tras la puerta drazga del foso,
 ## la escalinata, la cámara del jefe y la salida (CampoCamara), el decorado en greybox (DecoradoCamara), bosque, un
-## Marker3D por beat y, en la salida, el «Continuará…» provisional. De momento sin jefe ni sellos (t3-ritual-fase1…).
+## Marker3D por beat y, en la salida, el «Continuará…» provisional. Con el combate del jefe (`CombateMagoNegro`) y sus dos sellos de brasas.
 
 const SEMILLA := 23
 const VISTA := 35.264  ## grados: lo que baja la cámara
@@ -10,6 +10,9 @@ const ALTO_ARBOL := 7.5  ## m: lo más alto que llega un árbol (copa incluida)
 const ALCANCE_TAPA := 12.0  ## m: más lejos de lo pisable que esto, un árbol no tapa nada
 
 var fin: FinProvisional
+var combate: CombateMagoNegro  ## el jefe, los nueve y los sellos (t3-ritual-fase1)
+var sello_entrada: SelloBrasas
+var sello_salida: SelloBrasas
 
 var _relieve: CampoCamara  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoCamara
@@ -31,11 +34,27 @@ func _ready() -> void:
 	fin.a = MapaCamara.FIN_A
 	fin.b = MapaCamara.FIN_B
 	add_child(fin)
+	sello_entrada = _sello("SelloEntrada", MapaCamara.SELLO_ENTRADA, MapaCamara.ALTO_SELLO_ENTRADA, Vector3(0, 0, -1))
+	sello_salida = _sello("SelloSalida", MapaCamara.SELLO_SALIDA, MapaCamara.ALTO_SELLO_SALIDA, Vector3(0, 0, 1))
+	sello_salida.encender(0.0)  # arde desde antes de que llegue el caballero
+	combate = CombateMagoNegro.new()
+	combate.name = "Combate"
+	combate.sello_entrada = sello_entrada
+	combate.sello_salida = sello_salida
+	add_child(combate)
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
+	apagar_combate()
+
+
+## Sin jefe, sin esqueletos, sin sellos y sin trigger (los guiones que recorren la cámara probando otra cosa).
+func apagar_combate() -> void:
+	combate.apagar()
+	sello_entrada.apagar(0.0)
+	sello_salida.apagar(0.0)
 
 
 func mapa() -> Rect2:
@@ -121,6 +140,17 @@ func material_suelo() -> ShaderMaterial:
 	m.set_shader_parameter(&"mas_musgo", 0.3)
 	return m
 
+
+## Un sello de brasas entre dos puntos locales (a ras del suelo de la cámara), empujando hacia «hacia».
+func _sello(nombre: String, extremos: Array[Vector2], alto: float, hacia: Vector3) -> SelloBrasas:
+	var s := SelloBrasas.new()
+	s.name = nombre
+	s.ancho = extremos[0].distance_to(extremos[1])
+	s.alto_visible = alto
+	s.hacia = hacia
+	s.position = Vector3((extremos[0].x + extremos[1].x) / 2.0, MapaCamara.ALTURA_CAMARA, extremos[0].y)
+	add_child(s)
+	return s
 
 # --- Marcadores ------------------------------------------------------------------------------------------
 

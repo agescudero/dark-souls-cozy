@@ -59,3 +59,4 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 
 ## Más detalle
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.
+- Tarea `t3-ritual-fase1`: la cámara del jefe es un tramo con sellos de brasas (`Capas.LIMITES`) que cierran entrada y salida; sigue sin cambio de escena ([jefe_mago_negro](jefe_mago_negro.md)).

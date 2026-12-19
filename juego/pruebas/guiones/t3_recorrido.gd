@@ -42,6 +42,7 @@ func guion() -> void:
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
 	nivel.santuario.foso.apagar()  # sin actores y con la puerta abierta
+	nivel.camara.apagar_combate()  # sin jefe ni sellos: aquí solo se prueba el recorrido
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	jugador._t_gracia = 999.0
 	EstadoJuego.sumar_esperanza(ESPERANZA)

@@ -118,3 +118,4 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),
   `juego/README.md`, «El nivel tutorial».
+- Tarea `t3-ritual-fase1`: la cámara de la llama ya tiene ritual y fase 1 del mago negro (corro de nueve, cinemática, resurrecciones; sellos de fuego de entrada y salida): [jefe_mago_negro](jefe_mago_negro.md). Sin carga ni fundidos.

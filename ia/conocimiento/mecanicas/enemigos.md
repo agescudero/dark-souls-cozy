@@ -71,6 +71,7 @@
 - Tarea `t2-arqueros`: `DirectorDisparos` (salva y turnos), E1/E2 (repisa), S1, G1, G2 y G3 (se alza detrás del caballero en la galería) del santuario ([tutorial](tutorial.md)).
 - Tarea `t2-sala-foso`: el director sirve a arqueros y magos (contrato de tirador en `Enemigo`); los magos de la sala del foso.
 - Tarea `esperanza-enemigos`: sorteo de esperanza al morir (`suelta_esperanza`, `prob_esperanza`; `morir_ya()` no sortea).
+- Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».
