@@ -338,7 +338,7 @@ al morir el caballero. Las reglas sin motor (puesto ante el cuerpo, quién se re
   `cp arte/exportados/caballero/caballero_v3_animado.glb juego/arte/caballero/` y
   `cp arte/exportados/esqueleto/esqueleto_v1_animado.glb juego/arte/esqueleto/` y
   `cp arte/exportados/arquero/arquero_v1_animado.glb juego/arte/arquero/` (y así con los demás, p. ej.
-  `cp arte/exportados/capitan/capitan_v1_animado.glb juego/arte/capitan/`; también `sacerdote`, `curandero` y
+  `cp arte/exportados/capitan/capitan_v2_animado.glb juego/arte/capitan/`; también `sacerdote`, `curandero` y
   `hechicero_oscuro`)
 - Vídeo de prueba con el piloto automático (escribe un AVI; no se versiona):
   `Godot_v4.7.2-stable_win64_console.exe --path juego --resolution 1280x720 --write-movie ../arte/previews/demo/demo_piloto.avi --fixed-fps 30 -- --piloto`

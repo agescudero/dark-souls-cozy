@@ -32,12 +32,12 @@ const ESPECIES := {
 
 ## Archivo .glb → material → [especie, oscurecer].
 const PERSONAJES := {
-	"reina_v1_animado": {"piel_reina": [&"arce", 1.0], "rostro_sombra": [&"arce", 0.7]},
-	"rey_v1_animado": {"piel_rey": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
-	"reina_oscura_v1_animado": {"piel_reina": [&"blanqueada", 1.0], "rostro_sombra": [&"blanqueada", 0.45]},
-	"rey_oscuro_v1_animado": {"piel_rey": [&"gris_envejecida", 1.0], "rostro_sombra": [&"gris_envejecida", 0.45]},
-	"sacerdote_v1_animado": {"piel_sacerdote": [&"cedro", 1.0], "rostro_sombra": [&"cedro", 0.7]},
-	"curandero_v1_animado": {"piel_curandero": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
+	"reina_v2_animado": {"piel_reina": [&"arce", 1.0], "rostro_sombra": [&"arce", 0.7]},
+	"rey_v2_animado": {"piel_rey": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
+	"reina_oscura_v2_animado": {"piel_reina": [&"blanqueada", 1.0], "rostro_sombra": [&"blanqueada", 0.45]},
+	"rey_oscuro_v2_animado": {"piel_rey": [&"gris_envejecida", 1.0], "rostro_sombra": [&"gris_envejecida", 0.45]},
+	"sacerdote_v2_animado": {"piel_sacerdote": [&"cedro", 1.0], "rostro_sombra": [&"cedro", 0.7]},
+	"curandero_v2_animado": {"piel_curandero": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
 	"aldeano_granjero_v1_animado": {"piel": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
 	"aldeano_herrero_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.7]},
 	"aldeano_guardia_v1_animado": {"piel": [&"tejo", 1.0], "rostro_sombra": [&"tejo", 0.7]},
@@ -94,6 +94,14 @@ static func madera(archivo: String, material: String) -> Dictionary:
 	r["especie"] = especie
 	r["oscurecer"] = entrada[1]
 	return r
+
+
+## Materiales de pelo: llevan la textura de hebras (hebras.png; tarea mejora-modelos-realeza) en vez del poro.
+const PELOS: Array[String] = ["pelo_rey", "pelo_reina", "curandero_barba"]
+
+
+static func es_pelo(material: String) -> bool:
+	return material in PELOS
 
 
 static func es_tela(material: String) -> bool:

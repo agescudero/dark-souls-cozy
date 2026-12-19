@@ -25,11 +25,15 @@ const PORO := preload("res://arte/texturas/poro.png")
 const RELIEVE := preload("res://arte/texturas/relieve_n.png")
 const TEJIDO := preload("res://arte/texturas/tejido.png")
 const TEJIDO_N := preload("res://arte/texturas/tejido_n.png")
+const HEBRAS := preload("res://arte/texturas/hebras.png")
+const HEBRAS_N := preload("res://arte/texturas/hebras_n.png")
 const MADERA := preload("res://arte/shaders/madera.gdshader")
 const ESCALA := 3.0  ## repeticiones por metro de la capa base
 const ESCALA_DETALLE := 14.0  ## repeticiones por metro de la capa de detalle
 const PASO_HILO := 0.006  ## m entre hilos de la trama de las telas
 const HILOS := 32  ## tejido.png lleva 32 hilos por lado (generar_texturas.gd)
+const PASO_HEBRA := 0.006  ## m por hebra del pelo (hebras.png lleva 24 por lado)
+const HEBRAS_LADO := 24
 
 
 func _post_import(escena: Node) -> Object:
@@ -82,6 +86,7 @@ static func acabar(mat: StandardMaterial3D) -> void:
 		return
 	var metal := mat.metallic > 0.3
 	var tela := Maderas.es_tela(mat.resource_name)
+	var pelo := Maderas.es_pelo(mat.resource_name)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3.ONE * ESCALA
@@ -95,10 +100,14 @@ static func acabar(mat: StandardMaterial3D) -> void:
 	mat.detail_enabled = true
 	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
 	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
-	mat.detail_albedo = TEJIDO if tela else PORO
-	mat.detail_normal = TEJIDO_N if tela else RELIEVE
+	mat.detail_albedo = HEBRAS if pelo else (TEJIDO if tela else PORO)
+	mat.detail_normal = HEBRAS_N if pelo else (TEJIDO_N if tela else RELIEVE)
 	mat.uv2_triplanar = true
-	mat.uv2_scale = Vector3.ONE * (1.0 / (Maderas.paso_hilo(mat.resource_name, PASO_HILO) * HILOS) if tela else ESCALA_DETALLE)
+	if pelo:
+		mat.uv2_scale = Vector3.ONE * (1.0 / (PASO_HEBRA * HEBRAS_LADO))
+		mat.normal_scale = 0.9
+	else:
+		mat.uv2_scale = Vector3.ONE * (1.0 / (Maderas.paso_hilo(mat.resource_name, PASO_HILO) * HILOS) if tela else ESCALA_DETALLE)
 	mat.uv2_triplanar_sharpness = 2.0
 	mat.rim_enabled = true
 	mat.rim = 0.3 if metal else 0.2

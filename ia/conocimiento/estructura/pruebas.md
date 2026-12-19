@@ -25,6 +25,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 ## Unitarias (`unitarias/`)
 | Prueba | Qué cubre |
 |---|---|
+| `prueba_presupuesto_triangulos` | `PresupuestoTriangulos`: tabla de topes, cada `.glb` de personaje asignado, dentro de su tope y suelo (o de su cota en `PENDIENTES`) |
 | `prueba_acabado_personajes` | Tabla `Maderas` y lo que hace `importar_personaje.gd` |
 | `prueba_cobertura` | Selección de guiones por cambios (`seleccion.gd`) y que `cobertura.txt` no deje guiones sueltos ni nombre inexistentes |
 | `prueba_conocimiento` | Que cada archivo del juego y del arte aparece en su ficha de `ia/conocimiento/estructura/` |
