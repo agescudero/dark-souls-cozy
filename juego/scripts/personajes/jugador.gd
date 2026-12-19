@@ -566,6 +566,7 @@ func _golpe_espada(fuerza: float, dano := 1) -> Golpe:
 	var g := Golpe.new(global_position, fuerza, dano)
 	g.cuerpo_a_cuerpo = true
 	g.atacante = self
+	g.tipo = Golpe.TIPO_TAJO
 	return g
 
 
@@ -651,6 +652,7 @@ func _onda_caida() -> void:
 func _golpe_caida() -> Golpe:
 	var g := _golpe_espada(Golpe.ROMPE_DE_UNA + 0.5, CAIDA_DANO)
 	g.imbloqueable = true
+	g.tipo = Golpe.TIPO_CAIDA
 	return g
 
 
@@ -786,6 +788,7 @@ func _parry(enemigo: Enemigo, hacia: Vector3) -> void:
 	Sonidos.reproducir(&"bloqueo_espada", global_position, 2.0)
 	var g := _golpe_espada(2.0, 2)
 	g.imbloqueable = true  # su escudo está abierto: acaba de atacar
+	g.tipo = Golpe.TIPO_OTRO  # el contraataque del parry no es un tajo del combo
 	g.empuje_m = 1.1  # traspié de 1,1 m en 0,7 s, no salir despedido
 	g.duracion_empuje = 0.7
 	enemigo.recibir_golpe(g)

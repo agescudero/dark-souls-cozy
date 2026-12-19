@@ -29,7 +29,7 @@ Caché de mallas, materiales y formas repetidas. Existe para no tener estado en 
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
-La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, y abierta suelta (F6) no salta al menú
+La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*` y la del mago negro (`ESCENA_MUESTRA_MAGO`), los `muestra_mago_*`; abiertas sueltas (F6) no saltan al menú
 (`se_queda()`).
 Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
 añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
@@ -49,6 +49,7 @@ indicadores de lo ya visto (también el presagio, la primera salva y la primera 
   `checkpoint_en()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.
   Sorteo de esperanza: `muertes_sin_esperanza` (contador global del seguro; solo «Reiniciar» lo pone a 0),
   `sortear_esperanza(probabilidad, jefe)` (síncrono, usa `SorteoEsperanza`) y `fijar_semilla(n)` (guiones).
+  `avance` (punto al que salta el tutorial desde la opción «Avanzar» del menú; `NivelTutorial.aplicar_avance()` lo consume).
 - **Señales:** `esperanza_cambiada(total)`, `oro_cambiado(total, cambio)`.
 - **Pruebas:** unitaria `prueba_estado_juego`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md), [objetos_y_oro](../mecanicas/objetos_y_oro.md),

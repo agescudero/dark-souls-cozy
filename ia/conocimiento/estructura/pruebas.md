@@ -39,6 +39,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, y que cada grabado cabe en el campo de su muro (`grabados_encajan`) |
+| `prueba_fases_jefe` | `FasesJefe`: umbrales 30/20/10, daño por tipo, tope de 5 por aturdimiento, daño sobrante perdido |
+| `prueba_barra_jefe` | `BarraJefe`: llenado, rastro, marcas y latidos, ocultar |
+| `prueba_plan_vuelo` | `PlanVuelo`: suavizado, arco del vuelo y elección del clip con histéresis |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
 | `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, seto de la repisa, nada tapa, foso, zonas, puestos de los combates en su zona |
 | `prueba_tactica_flanqueo` | `TacticaFlanqueo`: punto de flanco (lado, distancia, perpendicular al eje) y cadencia de grupo |
@@ -81,6 +84,11 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
 | `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo); con `--capturas`, fotos |
+| `muestra_mago_vuelo` | Muestra del mago negro (fase 2): vuelo sin saltos ni parpadeos de clip, mira al caballero, aro en el suelo, fijado a 20 m (9 m el resto); con `--capturas`, fotos del vuelo |
+| `muestra_mago_devolver` | Bolas del mago negro: la devuelta le persigue aunque se mueva (−2), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto |
+| `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |
+| `muestra_mago_fases` | Cambios de fase a 30/20/10 (2,5 s, latido, braseros violetas), derrota, sombrero caído y barra oculta; con `--capturas`, fotos de la caída |
+| `tutorial_avance` | Botón «Avanzar» del menú y `NivelTutorial.aplicar_avance()`: arriba de la escalinata del tramo 3, equipo, 5 de esperanza y checkpoint |
 | `pasos` | Pasos con los pies |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |

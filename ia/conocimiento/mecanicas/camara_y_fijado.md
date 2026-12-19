@@ -22,7 +22,7 @@
 | Inclinación / giro | 35,264° / 45° | `CamaraIso.inclinacion`, `azimut` |
 | Zoom cerca / lejos (alto visible, inclinación) | (6,5 m, 28°) / (11 m, 40°) | `CamaraIso.ZOOM_CERCA`, `ZOOM_LEJOS` |
 | Peso del fijado en el encuadre | 0,4 | `CamaraIso.peso_fijado` |
-| Alcance para fijar | 9 m | `Jugador.alcance_fijar` |
+| Alcance para fijar | 9 m (20 m el jefe: `Enemigo.alcance_fijado`; 0 = el del caballero) | `Jugador.alcance_fijar`, `Fijador.alcance_de()` |
 | Penalización por estar a la espalda | × 1,6 | `Fijador.PENALIZA_ESPALDA` |
 
 ## Cómo está hecho

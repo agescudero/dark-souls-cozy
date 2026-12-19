@@ -16,6 +16,7 @@ const ESCENA_TUTORIAL := "res://escenas/tutorial.tscn"
 const ESCENA_MENU := "res://escenas/menu_inicio.tscn"
 const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_", "t3_"]  ## guiones que se juegan en el tutorial
 const ESCENA_MUESTRA := "res://escenas/muestra_drazgo.tscn"  ## la de los guiones «muestra_»
+const ESCENA_MUESTRA_MAGO := "res://escenas/muestra_mago_negro.tscn"  ## la de los guiones «muestra_mago_»
 
 var _guion := ""
 
@@ -44,9 +45,9 @@ func _decidir_escena(escena: String, piloto: bool) -> void:
 		_poner_piloto()
 
 
-## La muestra del kit drazgo se prueba suelta (F6): sin opciones no se cambia por el menú.
+## Las muestras (kit drazgo, mago negro) se prueban sueltas (F6): sin opciones no se cambia por el menú.
 static func se_queda(actual: String, destino: String) -> bool:
-	return actual == ESCENA_MUESTRA and destino == ESCENA_MENU
+	return (actual == ESCENA_MUESTRA or actual == ESCENA_MUESTRA_MAGO) and destino == ESCENA_MENU
 
 
 ## La escena con la que empieza el juego según las opciones (--demo, --tutorial, o el guion del piloto).
@@ -60,6 +61,8 @@ static func escena_inicial(args: PackedStringArray) -> String:
 		for a: String in args:
 			if a.begins_with("--guion="):
 				guion = a.trim_prefix("--guion=")
+		if guion.begins_with("muestra_mago_"):
+			return ESCENA_MUESTRA_MAGO
 		if guion.begins_with("muestra_"):
 			return ESCENA_MUESTRA
 		var del_tutorial := PREFIJOS_TUTORIAL.any(func(p: String) -> bool: return guion.begins_with(p))

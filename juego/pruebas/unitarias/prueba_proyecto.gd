@@ -100,7 +100,7 @@ func prueba_escena_inicial() -> void:
 			"res://escenas/tutorial.tscn", "los guiones «tutorial_*», en el tutorial")
 
 
-## Menú de inicio: dos botones, Tutorial (con el foco, para el mando) y Demo, cada uno hacia su escena, y con texto.
+## Menú de inicio: tres botones, Tutorial (con el foco, para el mando), Demo y Avanzar (tutorial con avance), cada uno hacia su escena.
 func prueba_menu_inicio() -> void:
 	var escena := load("res://escenas/menu_inicio.tscn") as PackedScene
 	comprobar(escena != null, "existe el menú de inicio")
@@ -110,10 +110,10 @@ func prueba_menu_inicio() -> void:
 	var botones: Array[Button] = []
 	for n: Node in menu.find_children("*", "Button", true, false):
 		botones.append(n as Button)
-	iguales(botones.size(), 2, "el menú tiene dos botones")
+	iguales(botones.size(), 3, "el menú tiene tres botones")
 	var destinos: Array[String] = []
 	for b: Button in botones:
 		destinos.append(String(b.get_meta(&"escena", "")))
-	iguales(destinos, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn"],
-			"el primero lleva al tutorial y el segundo a la demo")
+	iguales(destinos, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn"],
+			"el primero lleva al tutorial, el segundo a la demo y el tercero (Avanzar) otra vez al tutorial")
 	menu.free()

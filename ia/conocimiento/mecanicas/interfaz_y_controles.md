@@ -54,6 +54,7 @@
 
 ## Relacionadas
 - [camara_y_fijado](camara_y_fijado.md), [curacion_y_esperanza](curacion_y_esperanza.md), [objetos_y_oro](objetos_y_oro.md).
+- [jefe_mago_negro](jefe_mago_negro.md): la barra del jefe (`BarraJefe`) y el botón «Avanzar» del menú de inicio.
 
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.

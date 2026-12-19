@@ -62,6 +62,7 @@
 ## Relacionadas
 - [defensa](defensa.md), [sigilo](sigilo.md), [proyectiles](proyectiles.md), [niveles_demo](niveles_demo.md) (dónde está cada uno),
   [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md).
+- [jefe_mago_negro](jefe_mago_negro.md): el primer jefe (extiende `Enemigo` pero vuela); fijado a 20 m con `Enemigo.alcance_fijado`.
 
 ## Historia
 - Tarea `mejora-esqueletos`: parry al atacar y entradas por la espalda. Tarea `sigilo`: desprevenidos.
