@@ -3,6 +3,7 @@
 Uso: python comprobar_choques.py defender [otra_animacion ...]
      blender --background --python comprobar_choques.py -- defender
 """
+import os
 import sys
 from pathlib import Path
 
@@ -131,7 +132,8 @@ if oscuro:
 #  - abalorios–suelo: lo que un abalorio baja MÁS que el cuerpo del caballero en ese fotograma.
 capitan = A.PERSONAJE == "capitan"
 if capitan:
-    import capitan_v1 as CAP  # noqa: E402
+    import importlib  # noqa: E402
+    CAP = importlib.import_module("capitan_v1" if os.environ.get("ARTE_V1") else "capitan_v2")
     abalorios = CAP.piezas_nuevas()
     armas = [o for o in A.P[A.MR].children_recursive + A.P[A.ML].children_recursive if o.type == "MESH"]
     charreteras = [o for o in abalorios if o.name.startswith("charretera_")]

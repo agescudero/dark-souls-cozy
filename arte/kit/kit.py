@@ -466,12 +466,14 @@ def pincelada(nombre, centro, radio, escala, trazo, ancho, perfil, mat, parent, 
     return band(nombre, filas, 0.006, mat, loc=(centro[0], centro[1], 0), parent=parent)
 
 
-def rostro(cabeza, centro, radio, escala, piel, sombra, ojo=None, barbilla=True):
+def rostro(cabeza, centro, radio, escala, piel, sombra, ojo=None, barbilla=True, ceno=False, ojos_baja=0.0):
     """El rostro estándar: elipsoide de piel y las sombras que lo perfilan, pintadas como pinceladas. Una L invertida
     a cada lado (bajo la ceja, de la sien hacia la nariz, y baja por el lado de la nariz; la nariz es la piel que
     queda entre las dos) y una más baja, casi recta, que marca la barbilla. Sin ojos ni boca.
     «sombra»: la piel oscurecida (≈ ×0,7; ×0,4 en corrompidos). «ojo»: material de unas rendijas que brillan dentro
-    de la sombra (solo corrompidos o criaturas). «barbilla»: False quita la pincelada de la barbilla (con la frente
+    de la sombra (solo corrompidos o criaturas). «ceno»: la boca (la pincelada de la barbilla) se curva hacia abajo
+    (amenazador) en vez de hacia arriba. «ojos_baja»: m que bajan las dos L de las cejas (el sacerdote, con la frente
+    tapada por la tiara). «barbilla»: False quita la pincelada de la barbilla (con la frente
     tapada, sola, se lee como una boca). Medidas pensadas para un radio de ≈ 0,18–0,19 m."""
     cz = centro[2]
     sphere("cara", radio, piel, u=9, v=7, loc=centro, scale=escala, parent=cabeza)
@@ -479,7 +481,7 @@ def rostro(cabeza, centro, radio, escala, piel, sombra, ojo=None, barbilla=True)
         trazo = [(46, 0.024), (37, 0.03), (28, 0.033), (19, 0.031), (12.5, 0.024), (10.5, 0.008), (10.5, -0.012),
                  (11.5, -0.034), (13, -0.048)]
         perfil = [0.35, 0.8, 1.0, 0.95, 0.9, 0.78, 0.72, 0.6, 0.3]
-        pincelada(f"sombra_ojo_{s}", centro, radio, escala, [(s * a, cz + z) for a, z in trazo], 0.034, perfil,
+        pincelada(f"sombra_ojo_{s}", centro, radio, escala, [(s * a, cz + z - ojos_baja) for a, z in trazo], 0.034, perfil,
                   sombra, cabeza)
         if ojo is not None:
             ao = [s * x for x in (18, 25, 32)]
@@ -490,6 +492,8 @@ def rostro(cabeza, centro, radio, escala, piel, sombra, ojo=None, barbilla=True)
     if not barbilla:
         return
     trazo = [(-18, -0.101), (-9, -0.104), (0, -0.105), (9, -0.104), (18, -0.101)]
+    if ceno:  # espejo vertical respecto a la altura media (-0,103): de sonrisa a ceño
+        trazo = [(a, -0.206 - z) for a, z in trazo]
     pincelada("sombra_barbilla", centro, radio, escala, [(a, cz + z) for a, z in trazo], 0.022,
               [0.3, 0.85, 1.0, 0.85, 0.3], sombra, cabeza)
 
@@ -534,7 +538,7 @@ def cabellera(nombre, c, M, mat, nuca=125, patillas=104, flequillo=50, ancho_car
 
 
 def tiras_pelo(c, M, mat, n, ph0, bajo, abre=0.03, nombre="pelo", arco=(38, 58, 78, 98), frente=False,
-               rig="rig_pelo", pref="pelo", grosor=0.01):
+               rig="rig_pelo", pref="pelo", grosor=0.01, mechones=False):
     """El pelo en tiras finas, paralelas y pegadas unas a otras: nacen bajo la corona, bajan pegadas al cráneo
     (abultando un poco más abajo) y cuelgan. Van de un flanco de la cara (ángulo «ph0» desde el frente) al otro,
     por detrás; las de los flancos tapan parte de la cara.
@@ -544,7 +548,9 @@ def tiras_pelo(c, M, mat, n, ph0, bajo, abre=0.03, nombre="pelo", arco=(38, 58, 
     Todas van en una sola malla (una sola llamada de dibujo en el juego).
     «arco»: los 4 ángulos (grados desde lo alto de la cabeza) por los que la tira va pegada al cráneo antes de colgar.
     «frente»: las tiras van por delante (de -ph0 a ph0: una barba) en vez de por detrás. «rig»/«pref»: nombre del
-    esqueleto y de sus huesos (<pref><k>_<i>), para tener varios juegos de tiras en un personaje."""
+    esqueleto y de sus huesos (<pref><k>_<i>), para tener varios juegos de tiras en un personaje.
+    «mechones»: las tiras acaban en punta y cuelgan con una onda suave (pelo listo, no tiras de goma): tarea
+    mejora-modelos-realeza."""
     import bmesh
     from mathutils import Vector
     C, R = M["cara_c"], M["pelo_r"]
@@ -572,11 +578,12 @@ def tiras_pelo(c, M, mat, n, ph0, bajo, abre=0.03, nombre="pelo", arco=(38, 58, 
         sal = eje[-1]
         for j in (1, 2, 3):
             f = j / 3
-            eje.append(Vector((sal.x, sal.y, sal.z + (zb - sal.z) * f)) + rad * abre * f ** 1.3)
+            onda = tan * (0.006 * math.sin(k * 1.9 + j * 1.7) * f) if mechones else Vector((0.0, 0.0, 0.0))
+            eje.append(Vector((sal.x, sal.y, sal.z + (zb - sal.z) * f)) + rad * abre * f ** 1.3 + onda)
         # anchura: lo que le toca de vuelta, con solape; más estrecha en la raíz y en la punta
         r_ecu = R * (sx + sy) / 2
         ancho = r_ecu * math.radians(paso) * 1.35
-        perfil = [0.62, 0.8, 0.95, 1.0, 1.0, 0.9, 0.55]
+        perfil = [0.62, 0.8, 0.95, 1.0, 0.95, 0.7, 0.16] if mechones else [0.62, 0.8, 0.95, 1.0, 1.0, 0.9, 0.55]
         s_eje = [0, 1 / 3, 2 / 3, 1, 5 / 3, 7 / 3, 3]
         fuera, dentro = [], []
         for i, p in enumerate(eje):

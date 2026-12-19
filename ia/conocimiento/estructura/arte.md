@@ -34,8 +34,8 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `aldeano/aldeano_v2.py` (tarea `mejorar-aldeanos`): los 12 tipos del poblado (`VARIANTES`, `TOCADOS`, `UTENSILIOS`); vistas con `-- <tipo>` en `arte/previews/aldeano/` (`hoja_plantel_v2.png`, `con_realeza.png`). Sustituirá a `aldeano_v1.py`.
 - `aldeano/clips_aldeano.py` (tarea `mejorar-aldeanos`): clips propios de los 12 tipos (`anims(A)`; `OFICIO` = los de cada tipo, `COMUNES`, `F_GOLPE`); los carga `animaciones_v3.py -- personaje aldeano_<tipo>` (`ALDEANOS_V2`) y exporta `aldeano_<tipo>_v1_animado.glb`.
 - `esqueleto/esqueleto_v1.py` (variantes: espada, `arquero`, sin escudo, mago),
-  `realeza/realeza_v1.py` (`rey`, `rey_oscuro`, `reina`, `reina_oscura`), `capitan/capitan_v1.py`,
-  `sacerdote/sacerdote_v1.py`, `curandero/curandero_v1.py`, `hechicero_oscuro/hechicero_oscuro_v1.py`.
+  `realeza/realeza_v2.py` (`rey`, `rey_oscuro`, `reina`, `reina_oscura`; v2 de `mejora-modelos-realeza`, 15.000 triángulos, `DETALLE` 4; `realeza_v1.py` queda de referencia: `ARTE_V1=1` en `animaciones_v3.py`/`comprobar_choques.py` construye la v1 para comparar holguras), `capitan/capitan_v2.py` (v2 de `mejora-modelos-realeza`: el cuerpo heredado del caballero se construye con `DETALLE_CUERPO` 2,0 para caber en 16.000; `capitan_v1.py` queda de referencia),
+  `sacerdote/sacerdote_v2.py`, `curandero/curandero_v2.py` (v2 de `mejora-modelos-realeza`; de referencia quedan `sacerdote/sacerdote_v1.py` y `curandero/curandero_v1.py`), `hechicero_oscuro/hechicero_oscuro_v1.py`.
 - `mago_negro/mago_negro_v1.py` (modelo del mago negro v2, minijefe; `docs/mago_negro.md`) y
   `mago_negro/clips_mago_negro.py` (sus 16 clips propios, `anims()`; `tras_claves()` fija el sombrero de la derrota en el
   mundo y `tras_hornear()` saca `sombrero_caido_v1.glb`). Aún sin escena ni IA.
@@ -77,7 +77,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
   qué materiales son tela (`TELAS`) y cuáles de trama gorda (`TELAS_BASTAS`). Cambiarla no reimporta
   los `.glb` por sí solo. Pruebas: unitaria `prueba_acabado_personajes`.
-- `texturas/`: `grano`, `poro`, `ruido`, `relieve_n`, `tejido` (las genera `utilidades/generar_texturas.gd`).
+- `texturas/`: `grano`, `poro`, `ruido`, `relieve_n`, `tejido`, `hebras` (pelo de rey y reina: `Maderas.PELOS`; las genera `utilidades/generar_texturas.gd`).
 - `shaders/`:
   | Sombreador | Para qué |
   |---|---|
@@ -118,9 +118,9 @@ blender --background --python arte/personajes/caballero/hechicero_v2.py         
 blender --background --python arte/personajes/caballero/hechicero_v1.py -- enemigo   # vistas del mago enemigo (v1)
 blender --background --python arte/personajes/caballero/fundas.py                # vistas con las armas a la espalda
 blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v2.py -- granjero,
-                                                                                      # realeza_v1.py rey reina, capitan_v1.py…)
+                                                                                      # realeza_v2.py rey reina, capitan_v1.py…)
 blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
-blender --background --python arte/kit/huella.py -- realeza/realeza_v1 rey reina # huella: ¿cambió el modelo?
+blender --background --python arte/kit/huella.py -- realeza/realeza_v2 rey reina # huella: ¿cambió el modelo?
 blender --background --python arte/escenario/estatua_diosa/estatua_diosa_v1.py -- variante rota   # o musgo (Elanda)
 ```
 Tras regenerar un `.glb`: copiarlo a `juego/arte/<personaje>/` y lanzar Godot con `--import`

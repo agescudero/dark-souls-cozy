@@ -10,8 +10,8 @@ func prueba_tabla() -> void:
 	iguales(PresupuestoTriangulos.TOPES[&"realeza"], 16000, "realeza: 16.000")
 	iguales(PresupuestoTriangulos.TOPES[&"jefe"], 18000, "jefe: 18.000")
 	iguales(PresupuestoTriangulos.TOPES[&"comun"], 12000, "común: 12.000")
-	iguales(PresupuestoTriangulos.suelo("rey_v1_animado.glb"), 13600, "suelo de la realeza: 85 %")
-	iguales(PresupuestoTriangulos.categoria_de("res://arte/realeza/capitan_v1_animado.glb"), &"realeza", "el capitán es realeza")
+	iguales(PresupuestoTriangulos.suelo("rey_v2_animado.glb"), 13600, "suelo de la realeza: 85 %")
+	iguales(PresupuestoTriangulos.categoria_de("res://arte/realeza/capitan_v2_animado.glb"), &"realeza", "el capitán es realeza")
 	iguales(PresupuestoTriangulos.categoria_de("mago_negro_v1_animado"), &"jefe", "el mago negro es jefe")
 	comprobar(PresupuestoTriangulos.categoria_de("inventado") == &"", "un glb desconocido no tiene categoría")
 	comprobar(PresupuestoTriangulos.TOPES[&"protagonista"] > PresupuestoTriangulos.TOPES[&"jefe"]
