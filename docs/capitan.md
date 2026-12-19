@@ -1,15 +1,15 @@
-# Ficha: el capitán de la guardia (v1)
+# Ficha: el capitán de la guardia (v2)
 
 El caballero v3 con uniforme de oficial. Mismo muñeco, mismas medidas, misma espada y armadura, y los mismos clips
 que el protagonista. Tarea: `juego/tasks/capitan/SPEC.md`.
 
-- Modelo: `arte/personajes/capitan/capitan_v1.py` (llama a `caballero_v3.construir()` y después recolorea y añade
+- Modelo: `arte/personajes/capitan/capitan_v2.py` (la v1 queda de referencia; llama a `caballero_v3.construir()` y después recolorea y añade
   piezas). Vistas: `blender --background --python arte/personajes/capitan/capitan_v1.py` (con `-- solo`, sin la
   comparativa).
 - Animado: `blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje capitan` →
-  `arte/exportados/capitan/capitan_v1_animado.glb`, copiado a `juego/arte/capitan/` (con `import_script/path` =
+  `arte/exportados/capitan/capitan_v2_animado.glb`, copiado a `juego/arte/capitan/` (con `import_script/path` =
   `arte/importar_personaje.gd`, como todos los personajes).
-- Vistas previas: `arte/previews/capitan/`: `capitan_frente|juego|espalda|cerca.png`, `comparativa_caballero.png`,
+- Vistas previas (v2: `arte/previews/capitan/v2/`; las de la v1, en `arte/previews/capitan/`): `capitan_frente|juego|espalda|cerca.png`, `comparativa_caballero.png`,
   hojas `hoja_correr_guardia.png`, `hoja_ataque_rodar.png`, `hoja_charreteras.png`; en el juego, `juego/05_capitan.png`
   (junto al caballero) y `juego/01_sala.png`.
 - En el juego: `juego/escenas/capitan.tscn` (`Deambulante`, escala 1,08, cilindro de 1,03 × 0,26 m, capa `NEUTRALES`),
@@ -35,7 +35,7 @@ Paleta propia (`docs/biblia_arte.md`): `capitan_ocre` `#A88437`, `capitan_ocre_o
 `#5C1A1F`; el resto, la del caballero. Los nombres llevan el prefijo `capitan_` porque el juego tiñe algunos
 materiales por su nombre (`granate`, el de la túnica del hechicero).
 
-**Triángulos: 6.324** (tope 6.500; objetivo 6.000, no alcanzado: las piezas pequeñas ya van con el mínimo de lados).
+**Triángulos (v2, tarea `mejora-modelos-realeza`): 15.690** (realeza: tope 16.000, suelo 13.600). Con el caballero v3 rediseñado (`DETALLE` 3, 18.776 al sumar el uniforme) el capitán pasaba el tope: `capitan_v2.py` construye el cuerpo heredado con `DETALLE_CUERPO` = 2,0 (el uniforme, aparte). Las holguras del cuerpo (escudo–yelmo −0,4 cm al correr, hoja–suelo −7,9 cm en `caer_bocabajo`) son las del propio caballero. Antes (v1): 6.324.
 El caballero sigue con 4.904: el penacho pasó a una función, `caballero_v3.penacho()`, y con sus valores por defecto
 el caballero sale idéntico (mismo hash de todos los vértices).
 

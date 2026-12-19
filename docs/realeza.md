@@ -1,10 +1,10 @@
-# La realeza — ficha (v1.2)
+# La realeza — ficha (v2)
 
 El rey y la reina, cada uno en dos versiones: **antes de la corrupción** (sabio y justo) y **corrompido**. Las dos
 versiones de cada uno comparten toda la base (formas, medidas, piezas) y solo cambian el color y el estado de las
 piezas, para que se lea que es el mismo personaje.
 
-- Script: `arte/personajes/realeza/realeza_v1.py` (fuente de verdad). Variantes: `rey`, `rey_oscuro`, `reina`,
+- Script: `arte/personajes/realeza/realeza_v2.py` (fuente de verdad; la v1 queda de referencia). Variantes: `rey`, `rey_oscuro`, `reina`,
   `reina_oscura`.
 - Exportados: `arte/exportados/<variante>/<variante>_v1_animado.glb`, copiados a `juego/arte/realeza/`.
 - En el juego: `juego/escenas/rey.tscn` (y `rey_oscuro`, `reina`, `reina_oscura`), con `personajes/deambulante.gd`.
@@ -60,7 +60,7 @@ El pelo choca con el elipsoide de la cabeza (`cara_s`, `pelo_r`) y con el tronco
 
 ## Medidas y control
 
-- Triángulos (presupuesto de la realeza: 7.000): rey 6.960, rey corrompido 6.636, reina y reina corrompida 6.748.
+- Triángulos (presupuesto de la realeza: 16.000, suelo 13.600; tarea `mejora-modelos-realeza`): rey 15.584, rey corrompido 14.612, reina 15.308, reina corrompida 15.372. v2 = mismo diseño más rico: `DETALLE` 4, peto de 5 lamas y gorjal (rey), lamas bajo las hombreras, pliegues de manto/falda doblados, más pelo, collares (5 vueltas), ballenas y gemas en el corpiño, puños de encaje, más puntas y gemas en la corona. Vistas v2: `arte/previews/realeza/v2/`.
 - Holguras (`comprobar_choques.py -- personaje <variante> reposo caminar correr`), todas ≥ 0:
 
   | | reposo | caminar | correr |
@@ -97,3 +97,12 @@ nodo `Tronos` de `demo.tscn`.
   gris envejecida** (con más contraste), las dos con la sombra a ×0,45.
 - El color de piel de los scripts de Blender ya solo cuenta para las vistas.
 - Colores: `docs/biblia_arte.md`, «Maderas».
+
+## v2: pelo, barba y ojos (tarea `mejora-modelos-realeza`)
+
+- **Pelo:** mechones con la punta afilada y una onda suave (`kit.tiras_pelo(..., mechones=True)`), y en el juego la
+  textura de hebras (`hebras.png`, `Maderas.PELOS`) para que se lea hilo y no goma eva. Los renders de Blender no la
+  llevan: se ve en Godot.
+- **Rey corrompido:** barba corta como la del rey sabio (algo más puntiaguda) y la boca en ceño (`kit.rostro(...,
+  ceno=True)`: la pincelada de la barbilla, invertida en vertical).
+- **Reina corrompida:** ojos que brillan, como los del rey corrompido (material `ojo_reina`).

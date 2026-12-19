@@ -19,6 +19,7 @@ const CARPETA := "res://arte/texturas/"
 const LADO := 1024
 const HILOS_TEJIDO := 32  ## hilos por lado de tejido.png (par: el cruce casa al repetirse)
 const LADO_TEJIDO := 512
+const FIBRAS_PELO := 24  ## hebras por lado de hebras.png
 
 
 func _init() -> void:
@@ -33,6 +34,8 @@ func _init() -> void:
 		_relieve()
 	if todas or "tejido" in solo:
 		_tejido()
+	if todas or "hebras" in solo:
+		_hebras()
 	if todas or "ruido" in solo:
 		_ruido_escenario()
 	print("TEXTURAS OK")
@@ -134,3 +137,27 @@ func _ruido_escenario() -> void:
 		for x in lado:
 			img.set_pixel(x, y, Color(r.get_pixel(x, y).r, g.get_pixel(x, y).r, b.get_pixel(x, y).r, a.get_pixel(x, y).r))
 	img.save_png(CARPETA + "ruido.png")
+
+
+## Hebras de pelo: fibras redondeadas casi verticales (con una ondulación suave y un hilo que se afina a ratos), cada
+## una con su tono: a distancia se lee un mechón de hilos, no una lámina lisa. Se repite sin costuras en los dos ejes.
+func _hebras() -> void:
+	var lado := LADO_TEJIDO
+	var fibras := _imagen(_ruido(FastNoiseLite.TYPE_VALUE, 0.05, 2, 77), lado)
+	var alto := Image.create(lado, lado, false, Image.FORMAT_RGB8)
+	var color := Image.create(lado, lado, false, Image.FORMAT_RGB8)
+	for y in lado:
+		var t := float(y) / lado
+		for x in lado:
+			var u := float(x) / lado * FIBRAS_PELO
+			var i := int(floor(u + 0.25 * sin(TAU * 3.0 * t + int(u) * 1.7)))
+			var f := fposmod(u + 0.25 * sin(TAU * 3.0 * t + float(int(u)) * 1.7), 1.0)
+			var tono := fposmod(sin(float(posmod(i, FIBRAS_PELO)) * 12.9898) * 43758.5453, 1.0)
+			var h := pow(sin(PI * f), 0.7) * (0.85 + 0.15 * sin(TAU * 2.0 * t + tono * 6.0))
+			h = clampf(h + 0.1 * (fibras.get_pixel(x, y).r - 0.5), 0.0, 1.0)
+			alto.set_pixel(x, y, Color(h, h, h))
+			var c := (0.5 + 0.5 * h) * (0.72 + 0.28 * tono)
+			color.set_pixel(x, y, Color(c, c, c))
+	color.save_png(CARPETA + "hebras.png")
+	alto.bump_map_to_normal_map(5.0)
+	alto.save_png(CARPETA + "hebras_n.png")

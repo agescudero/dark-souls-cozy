@@ -1,13 +1,13 @@
-# Ficha: el alto sacerdote (v1)
+# Ficha: el alto sacerdote (v2)
 
 Pontífice del reino, de sotana rojo oscuro, con la cara medio tapada por una tiara de tres coronas. Personaje de
 paseo (sin combate). Tarea: `juego/tasks/sacerdote-curandero-oscuro/SPEC.md`.
 
-- Modelo: `arte/personajes/sacerdote/sacerdote_v1.py` (mismo muñeco que el caballero; raíz `Sacerdote`). Vistas:
-  `blender --background --python arte/personajes/sacerdote/sacerdote_v1.py` → `arte/previews/sacerdote/`
+- Modelo: `arte/personajes/sacerdote/sacerdote_v2.py` (mismo muñeco que el caballero; raíz `Sacerdote`). Vistas:
+  `blender --background --python arte/personajes/sacerdote/sacerdote_v2.py` → `arte/previews/sacerdote/v2/`
   (`sacerdote_frente|juego|cara|espalda.png`, `hoja_clips.png`; en el juego, `juego/06_corte.png`).
 - Animado: `blender --background --python arte/personajes/caballero/animaciones_v3.py -- personaje sacerdote` →
-  `arte/exportados/sacerdote/sacerdote_v1_animado.glb` con `reposo`, `caminar` y `correr`; copiado a
+  `arte/exportados/sacerdote/sacerdote_v2_animado.glb` con `reposo`, `caminar` y `correr`; copiado a
   `juego/arte/sacerdote/` (con `import_script/path`).
 - Holguras: `blender --background --python arte/personajes/caballero/comprobar_choques.py -- personaje sacerdote
   reposo caminar correr`.
@@ -30,7 +30,7 @@ paseo (sin combate). Tarea: `juego/tasks/sacerdote-curandero-oscuro/SPEC.md`.
 
 ## Medidas
 
-- 7.482 triángulos: por encima del objetivo de 7.000 y justo dentro del tope de 7.500 (coronas, florones y báculo). No queda margen para añadir nada sin quitar algo.
+- **15.572 triángulos** (realeza: tope 16.000, suelo 13.600; v2 de `mejora-modelos-realeza`, antes 7.482): `DETALLE` 4, sotana con 26 pliegues, tiara de 40 lados con más gemas, esclavina con segundo ribete, rosario en la faja, ribetes de oro en las mangas, botones y anillos del báculo más finos. Holguras iguales a la v1 (±0,1 cm).
 - Holguras (cm; reposo / caminar / correr): manos y báculo–cabeza/tronco 0,4 / 0,4 / 0,4; tela–piernas 5,3 / 5,2 / 4,0;
   mangas–manos y báculo 1,1 / 1,1 / 0,2.
 - Paleta: `docs/biblia_arte.md`, «Paleta de la corte».
@@ -39,3 +39,8 @@ paseo (sin combate). Tarea: `juego/tasks/sacerdote-curandero-oscuro/SPEC.md`.
 
 - La cara y el cuello son de **cedro** barnizado (rojizo); las sombras, el mismo cedro ×0,7. Colores:
   `docs/biblia_arte.md`, «Maderas».
+
+**Rostro (v2):** con la tiara hasta las cejas solo asomaban dos rendijas; ahora las dos L de las cejas bajan 3 cm
+(`kit.rostro(..., ojos_baja=0.03)`) y lleva la pincelada de la barbilla (antes `barbilla=False`).
+
+**Báculo (v2):** la vara (`BACULO_X`) pasa de 7,8 a 6,8 cm de la mano, justo en el límite con la manga izquierda (que se estrecha: boca de 5,4 cm): más cerca atravesaba la manga (holgura −0,7 cm); así queda en +0,1 cm al correr. En reposo el guante roza la vara.

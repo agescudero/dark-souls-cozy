@@ -53,20 +53,24 @@ elif PERSONAJE.startswith(("rey", "reina")) or PERSONAJE in CORTE:
     import importlib
     _carpeta = "realeza" if PERSONAJE.startswith(("rey", "reina")) else "rume" if PERSONAJE in RUMES else "aldeano" if PERSONAJE in ALDEANOS_V2 else PERSONAJE
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / _carpeta))
-    TELA = importlib.import_module("aldeano_v2" if PERSONAJE in ALDEANOS_V2 else f"{_carpeta}_v1")
+    # tarea mejora-modelos-realeza: la realeza va por la v2; con ARTE_V1=1 se construye la v1 (para comparar holguras)
+    _v = 1 if os.environ.get("ARTE_V1") or _carpeta not in ("realeza", "sacerdote", "curandero") else 2
+    TELA = importlib.import_module("aldeano_v2" if PERSONAJE in ALDEANOS_V2 else f"{_carpeta}_v{_v}")
     PIVOTES = TELA.pivotes(PERSONAJE)
     MEDIDAS = TELA.medidas(PERSONAJE)
 
     def construir():
         return TELA.construir(PERSONAJE)
-    ARCHIVO = f"{PERSONAJE}_v1_animado.glb"
+    ARCHIVO = f"{PERSONAJE}_v{_v}_animado.glb"
     if hasattr(TELA, "ALA_CADENAS"):  # ropa larga Y sombrero (mago negro): las medidas del sombrero también son suyas
         HECH = TELA
 elif PERSONAJE == "capitan":  # el caballero con uniforme de capitán; todos sus clips (tarea capitan)
     sys.path.insert(0, str(PROYECTO / "arte" / "personajes" / "capitan"))
-    from capitan_v1 import PIVOTES  # noqa: E402
-    from capitan_v1 import construir  # noqa: E402
-    ARCHIVO = "capitan_v1_animado.glb"
+    import importlib  # tarea mejora-modelos-realeza: v2 (ARTE_V1=1 construye la v1, para comparar holguras)
+    _vc = 1 if os.environ.get("ARTE_V1") else 2
+    _cap = importlib.import_module(f"capitan_v{_vc}")
+    PIVOTES, construir = _cap.PIVOTES, _cap.construir
+    ARCHIVO = f"capitan_v{_vc}_animado.glb"
 elif PERSONAJE == "mago_enemigo":
     # El mago v1 (tarea mago-v2): el caballero con la túnica v1 y SIN lo que no es del mago (coraza, yelmo, penacho,
     # espada, escudo). Queda para una futura tarea de enemigo; no va al juego todavía. Los 20 clips del protagonista.
