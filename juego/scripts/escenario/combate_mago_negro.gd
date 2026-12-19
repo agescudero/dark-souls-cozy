@@ -1,16 +1,16 @@
 class_name CombateMagoNegro
 extends Node3D
-## El combate de la cámara de la llama (tutorial 03, ③–⑤; tarea t3-ritual-fase1; SPEC en juego/tasks/t3-ritual-fase1/).
+## El combate de la cámara de la llama (tutorial 03, ③–⑧; tareas t3-ritual-fase1 y t3-fases-vuelo; SPEC en juego/tasks/).
 ## Hijo de `TramoCamara`, en su origen: todo en coordenadas locales del tramo. Gobierna al mago negro, a los nueve
 ## esqueletos (`LacayosMago`), los dos sellos, la barra del jefe, el aviso y la cámara.
 ##   ESPERA     el corro en marcha, de espaldas al caballero, hasta que cruza el umbral (z = 25, de x = 18 a 22).
 ##   CINEMATICA la primera vez (`CinematicaMago.reproducir`); ENTRADA la corta de 1,0 s tras morir.
 ##   FASE1      el mago a ras de suelo en B1/B2/B3, una bola cada 8 s; los lacayos pelean y se levantan a los 7 s.
-##   TOPE       a 30 de vida: invulnerable en el centro, los lacayos se desmoronan y ahí acaba (la fase 2, en
-##              `t3-fases-vuelo`).
+##   CAMBIO     2,5 s entre fases con el jefe invulnerable (`FasesVueloMago.cambiar`); FASE2…FASE4 el vuelo (`FasesVueloMago`);
+##   DERROTA    vida 0: clip de derrota y los esqueletos desmoronados (lo demás, en `t3-derrota-sombrero`).
 ## Al morir el caballero la sala vuelve a empezar de cero con la pantalla en negro (§5.9).
 
-enum Estado { ESPERA, CINEMATICA, ENTRADA, FASE1, TOPE }
+enum Estado { ESPERA, CINEMATICA, ENTRADA, FASE1, CAMBIO, FASE2, FASE3, FASE4, DERROTA }
 
 const ESCENA_MAGO := "res://escenas/mago_negro.tscn"
 const MARCAS: Array[float] = [0.25, 0.5, 0.75]
@@ -28,6 +28,8 @@ const BANDA_UMBRAL := 1.5  ## m al norte de la línea z = 25 que cuentan como cr
 @export var resurrecciones_aviso := 3
 @export var segundos_sin_herirle := 25.0
 @export var duracion_aviso := 5.0
+@export_group("Recordatorio de devolver (fases 2–4)")
+@export var t_recordatorio := 4.0  ## s que se queda «t2_devolver_recordatorio»
 
 var estado := Estado.ESPERA
 var apagado := false
@@ -42,6 +44,9 @@ var camara: CamaraIso
 var puesto_actual := 0  ## índice en MapaCamara.PUESTOS_MAGO
 var bolas_lanzadas := 0
 var avisos := 0  ## veces que ha salido «ve a por él» (lo cuenta el piloto)
+var vuelo: FasesVueloMago  ## cambios de fase y vuelos (fases 2–4)
+var recordatorio := RecordatorioDevolucion.new()
+var recordatorios := 0  ## veces que ha salido el recordatorio (lo cuenta el piloto)
 
 var _llama_pila: Node3D
 var _farolillo: Node3D
@@ -51,6 +56,7 @@ var _espera_fuego := 0.0
 var _t_sin_herir := 0.0
 var _resus := 0
 var _t_aviso := 0.0
+var _t_recordatorio := 0.0
 var _activo_al_morir := false
 var _bolas_jefe: Array = []  ## las suyas que siguen en el aire
 
@@ -66,6 +72,9 @@ func _ready() -> void:
 	lacayos = LacayosMago.new()
 	lacayos.name = "Lacayos"
 	add_child(lacayos)
+	vuelo = FasesVueloMago.new()
+	vuelo.name = "FasesVuelo"
+	add_child(vuelo)
 	_buscar.call_deferred()
 
 
@@ -82,6 +91,9 @@ func _buscar() -> void:
 	mago.bola_lanzada.connect(_al_lanzar_el_jefe)
 	lacayos.construir(get_parent() as Node3D, mago, jugador)
 	lacayos.levantado.connect(func(_e: Enemigo) -> void: _resus += 1)
+	vuelo.construir(self)
+	vuelo.cambio_terminado.connect(_al_terminar_cambio)
+	mago.derrotado.connect(_al_derrotar)
 	_crear_farolillo()
 	if jugador:
 		jugador.murio.connect(_al_morir_caballero)
@@ -92,6 +104,8 @@ func _buscar() -> void:
 ## Para los guiones que cruzan el tramo probando otra cosa: sin jefe, sin esqueletos, sin sellos y sin trigger.
 func apagar() -> void:
 	apagado = true
+	if is_instance_valid(vuelo):
+		vuelo.parar()
 	if is_instance_valid(mago):
 		mago.queue_free()
 	if is_instance_valid(lacayos):
@@ -139,6 +153,8 @@ func _physics_process(delta: float) -> void:
 			_vigilar_umbral()
 		Estado.FASE1:
 			_bucle_fase1(delta)
+		Estado.CAMBIO, Estado.FASE2, Estado.FASE3, Estado.FASE4:
+			_bucle_vuelo(delta)
 
 
 func _vigilar_umbral() -> void:
@@ -172,6 +188,7 @@ func _empezar_fase1() -> void:
 	mago.invulnerable = false
 	mago.aturdible = true
 	camara.forzar_lejos(ZONA, true)
+	camara.duelo(mago, to_global(punto(MapaCamara.CENTRO_SALA)))
 	lacayos.empezar(espera_primeros_tiros)
 	puesto_actual = 0
 	mago.volar_a(to_global(punto(MapaCamara.PUESTOS_MAGO[0])), 0.0, t_vuelo_a_retaguardia)
@@ -184,9 +201,7 @@ func _empezar_fase1() -> void:
 
 
 func _bucle_fase1(delta: float) -> void:
-	for i in range(_bolas_jefe.size() - 1, -1, -1):
-		if not is_instance_valid(_bolas_jefe[i]):
-			_bolas_jefe.remove_at(i)
+	_limpiar_bolas()
 	lacayos.director.bloqueado = not _bolas_jefe.is_empty()
 	_vigilar_aviso(delta)
 	if mago.invulnerable or mago.en_vuelo or mago.aturdido():
@@ -194,7 +209,7 @@ func _bucle_fase1(delta: float) -> void:
 	_t_bola += delta
 	if _t_bola < _siguiente_bola:
 		return
-	if not _fuego_libre():
+	if not fuego_libre():
 		_espera_fuego += delta
 		if _espera_fuego < espera_fuego_max:
 			return
@@ -206,8 +221,36 @@ func _bucle_fase1(delta: float) -> void:
 	mago.lanzar_bola()
 
 
+## Cambio de fase y vuelo (fases 2–4): el jefe manda en el fuego. En el cambio, nadie tira; en la fase 4, L6–L9 solo en el hueco
+## que abre `FasesVueloMago` (cuando ya no queda ninguna bola suya en el aire); en la 2 y la 3 no queda ninguno en pie.
+func _bucle_vuelo(delta: float) -> void:
+	_limpiar_bolas()
+	lacayos.director.bloqueado = estado == Estado.CAMBIO or not _bolas_jefe.is_empty() \
+			or (estado == Estado.FASE4 and not vuelo.hueco_de_tiro)
+	if _t_recordatorio > 0.0:
+		_t_recordatorio -= delta
+		return
+	if estado != Estado.CAMBIO and recordatorio.toca():
+		recordatorio.reiniciar()
+		recordatorios += 1
+		_t_recordatorio = t_recordatorio
+		interfaz.mostrar_aviso(tr(&"t2_devolver_recordatorio"), t_recordatorio)
+
+
+func _limpiar_bolas() -> void:
+	for i in range(_bolas_jefe.size() - 1, -1, -1):
+		if not is_instance_valid(_bolas_jefe[i]):
+			_bolas_jefe.remove_at(i)
+
+
+## Ya no queda en el aire ninguna bola del jefe (se paró, se devolvió, esquivó o explotó).
+func bolas_del_jefe_resueltas() -> bool:
+	_limpiar_bolas()
+	return _bolas_jefe.is_empty()
+
+
 ## «Un solo fuego a la vez»: ni hay un tirador preparando el tiro ni queda un proyectil en el aire.
-func _fuego_libre() -> bool:
+func fuego_libre() -> bool:
 	for a: Enemigo in lacayos.director.tiradores:
 		if is_instance_valid(a) and a.tirando():
 			return false
@@ -231,10 +274,16 @@ func proyectiles_en_vuelo() -> int:
 ## Su bola: el director espera a que se resuelva (un solo fuego a la vez).
 func _al_lanzar_el_jefe(bola: BolaFuego) -> void:
 	_bolas_jefe.append(bola)
-	lacayos.director.retrasar(pausa_director)
+	if estado == Estado.FASE2 or estado == Estado.FASE3 or estado == Estado.FASE4:
+		bola.resuelta.connect(recordatorio.anotar)
+	if estado == Estado.FASE1:  # en la fase 4 manda el hueco (`bloqueado`), no este retraso
+		lacayos.director.retrasar(pausa_director)
 
 
 func _al_herir_mago(_dano: int) -> void:
+	if estado == Estado.FASE2 or estado == Estado.FASE3 or estado == Estado.FASE4:
+		lacayos.herir_jefe()  # le devuelven una bola: las cuentas de resurrección vuelven a cero
+		return
 	if estado != Estado.FASE1:
 		return
 	lacayos.herir_jefe()
@@ -274,30 +323,63 @@ func _vigilar_aviso(delta: float) -> void:
 		interfaz.mostrar_aviso(tr(&"t3_ve_a_por_el"), duracion_aviso)
 
 
-# --- A 30 de vida: el tope de esta tarea ---------------------------------------------------------------
+# --- Cambios de fase, vuelo y derrota (t3-fases-vuelo) --------------------------------------------------
 
-func _al_cambiar_fase(_fase: int) -> void:
-	if estado != Estado.FASE1:
+## Cruza 30, 20 o 10 de vida: 2,5 s de cambio (el jefe invulnerable y sin fuego) y empieza la fase siguiente.
+func _al_cambiar_fase(fase: int) -> void:
+	if estado != Estado.FASE1 and estado != Estado.FASE2 and estado != Estado.FASE3:
 		return
-	estado = Estado.TOPE
-	mago.cancelar()
-	mago.invulnerable = true  # y `fases.en_cambio()` sigue puesto: no entra nada más hasta la fase 2
-	lacayos.desmoronar_todos()
+	estado = Estado.CAMBIO
 	if _t_aviso > 0.0:
 		interfaz.ocultar_aviso()
 		_t_aviso = 0.0
-	mago.volar_a(to_global(punto(MapaCamara.CENTRO_SALA)), 0.0, 1.0)
-	await mago.ha_llegado
-	if estado == Estado.TOPE and mago.esta_vivo():
-		mago.conjurar_grande()
+	vuelo.cambiar(fase)
+
+
+func _al_terminar_cambio(fase: int) -> void:
+	if estado == Estado.CAMBIO:
+		estado = (Estado.FASE2 + fase - 2) as Estado
+
+
+## Vida 0: clip de derrota (84 fotogramas) y los esqueletos se desmoronan sin soltar esperanza. El caballero no puede ser
+## herido mientras tanto. Lo demás (cámara lenta, llamitas, sombrero, sellos, barra) llega en `t3-derrota-sombrero`.
+func _al_derrotar() -> void:
+	if estado == Estado.DERROTA or estado == Estado.ESPERA:
+		return
+	estado = Estado.DERROTA
+	vuelo.detener()
+	lacayos.desmoronar_todos()
+	for n: Node in get_tree().get_nodes_in_group(&"proyectiles"):
+		n.queue_free()
+	_bolas_jefe.clear()
+	interfaz.ocultar_aviso()
+	camara.terminar_duelo()
+	jugador.invulnerable_guion = true
+	mago.derrotar(punto_de_caida())
+
+
+## «2 m hacia el centro desde la esquina más cercana» al jefe, en mundo (§⑨): (15,4, 13,4), (24,6, 13,4), (24,6, 22,6) o (15,4, 22,6).
+func punto_de_caida() -> Vector3:
+	var yo := to_local(mago.global_position)
+	var mejor := Vector2.ZERO
+	var mejor_d := INF
+	for esquina: Vector2 in MapaCamara.BRASEROS:
+		var d := esquina.distance_to(Vector2(yo.x, yo.z))
+		if d < mejor_d:
+			mejor_d = d
+			mejor = esquina
+	var centro := MapaCamara.CENTRO_SALA
+	var p := mejor.move_toward(centro, 2.0)
+	return to_global(punto(p))
 
 
 # --- Muerte del caballero (§5.9) ----------------------------------------------------------------------
 
 func _al_morir_caballero() -> void:
-	_activo_al_morir = estado != Estado.ESPERA
+	_activo_al_morir = estado != Estado.ESPERA and estado != Estado.DERROTA
 	if not _activo_al_morir:
 		return
+	vuelo.parar()
 	lacayos.director.pausar()
 	sello_entrada.apagar(0.3)  # la entrada queda abierta hasta volver a cruzar el umbral
 	mago.cancelar()
@@ -312,12 +394,16 @@ func _al_reaparecer(revivido: bool) -> void:
 
 ## Con la pantalla en negro: todo desde el principio, los nueve en pie en el corro, el jefe de espaldas con la vida llena.
 func _reiniciar_todo() -> void:
+	vuelo.parar()
+	recordatorio.reiniciar()
+	_t_recordatorio = 0.0
 	for n: Node in get_tree().get_nodes_in_group(&"proyectiles"):
 		n.queue_free()
 	_bolas_jefe.clear()
 	interfaz.ocultar_aviso()
 	interfaz.barra_jefe().ocultar()
 	camara.forzar_lejos(ZONA, false)
+	camara.terminar_duelo()
 	_t_aviso = 0.0
 	_t_bola = 0.0
 	bolas_lanzadas = 0

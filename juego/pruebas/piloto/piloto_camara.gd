@@ -97,3 +97,63 @@ func _matar(e: Enemigo) -> void:
 ## Espera a que el mago se pueda herir (a ras de suelo, sin aturdir ni retirarse).
 func _mago_herible() -> bool:
 	return await _hasta(func() -> bool: return not combate.mago.invulnerable and not combate.mago.aturdido() and not combate.mago.en_vuelo, 10.0)
+
+
+## Lleva la vida del jefe a justo encima de la marca de «fase» (2: 31, 3: 21, 4: 11) y le da el golpe que la cruza: empieza
+## el cambio a esa fase. (El tajo se da directo, sin pasar por la espada: a 2,2 m no llegaría.)
+func _cruzar_a(fase: int) -> void:
+	var v := 41 - 10 * (fase - 1)
+	var mago := combate.mago
+	await _hasta(func() -> bool: return not mago.invulnerable and not mago.aturdido() and not mago.en_vuelo, 8.0)
+	mago.fases.restaurar(v)
+	mago.vida = v
+	await _golpear_al_mago(1)
+
+
+## Hasta que el combate esté en ese estado.
+func _hasta_estado(estado: CombateMagoNegro.Estado, limite: float) -> bool:
+	return await _hasta(func() -> bool: return combate.estado == estado, limite)
+
+
+func _viva(b: Variant) -> bool:
+	return is_instance_valid(b) and not (b as Node).is_queued_for_deletion()
+
+
+## Espera a que la bola, aún hostil, esté a «d» m del caballero en horizontal.
+func _esperar_cerca(b: Variant, d: float, limite := 6.0) -> void:
+	var t := 0.0
+	while t < limite and _viva(b) and not b.devuelta:
+		var v: Vector3 = b.global_position - jugador.global_position
+		v.y = 0.0
+		if v.length() <= d:
+			return
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+
+
+## La bola devuelta ya no persigue al jefe: para que le llegue hay que estar cerca de él. El piloto se coloca a «d» m de la
+## esquina a la que va el jefe (hacia el centro) y se recoloca cada vez que elige otra; d = 0 lo deja de hacer.
+var _pegado := 0.0
+var _pegado_conectado := false
+
+
+func _pegarse_al_jefe(d: float) -> void:
+	_pegado = d
+	var vuelo := combate.vuelo
+	if not _pegado_conectado:
+		_pegado_conectado = true
+		vuelo.esquina_elegida.connect(func(i: int) -> void: _ir_junto_a(i))
+	if d > 0.0 and vuelo.esquina >= 0:
+		_ir_junto_a(vuelo.esquina)
+
+
+func _ir_junto_a(i: int) -> void:
+	if _pegado > 0.0:
+		_colocar(_mundo(MapaCamara.BRASEROS[i].move_toward(MapaCamara.CENTRO_SALA, _pegado)))
+
+
+## El caballero mira al jefe y levanta el escudo (para parar sus bolas); se le deja la vida llena.
+func _guardia_contra_el_jefe() -> void:
+	Input.action_press(&"defender")
+	jugador.fijador.objetivo = combate.mago
+	jugador.vida = jugador.vida_max()

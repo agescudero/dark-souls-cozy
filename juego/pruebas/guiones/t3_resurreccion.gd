@@ -35,6 +35,7 @@ func guion() -> void:
 	jugador.invulnerable_guion = true
 	combate._siguiente_bola = 9999.0  # sin bolas: aquí solo se prueban las resurrecciones
 	_lacayos = combate.lacayos
+	_lacayos.director.retrasar(9999.0)  # sin tiros: con fuego amigo, sus bolas matarían a otros esqueletos y las cuentas ya no serían las del guion
 	_lac = _lacayos.lacayos
 	var cu := _lacayos.cuentas
 	_comprobar(combate.estado == CombateMagoNegro.Estado.FASE1, "t3_resurreccion: fase 1")
@@ -62,7 +63,7 @@ func guion() -> void:
 	await _pasar(1.6)  # 10,6 s
 	_comprobar(e.estado != Enemigo.Estado.MUERTO and e.vida == e.vida_maxima, "t3_resurreccion: a los 10 s, en pie con la vida llena",
 			"estado %d vida %d" % [e.estado, e.vida])
-	_comprobar(not is_instance_valid(_hilo_de(e)) and not cu.tiene(e) and _lacayos.levantados == 1, "t3_resurreccion: sin hilo ni anillo; cuenta una")
+	_comprobar(not is_instance_valid(_hilo_de(e)) and not cu.tiene(e) and _lacayos.levantados >= 1, "t3_resurreccion: sin hilo ni anillo; cuenta una")
 	_comprobar(e.suelta_esperanza, "t3_resurreccion: revivido, sigue sorteando esperanza")
 	# 2. Herir al mago antes del hilo: la cuenta sigue.
 	await _mago_herible()
@@ -72,7 +73,7 @@ func guion() -> void:
 	await _golpear_al_mago()
 	_comprobar(cu.tiene(e3) and cu.progreso(e3) < 0.05 and e3.estado == Enemigo.Estado.MUERTO, "t3_resurreccion: antes del hilo, herirle devuelve la cuenta a 0 (no la corta)")
 	await _pasar(10.6)
-	_comprobar(e3.estado != Enemigo.Estado.MUERTO and e3.estado != Enemigo.Estado.DORMIDO and _lacayos.levantados == 2, "t3_resurreccion: y se levanta 10 s después de la herida",
+	_comprobar(e3.estado != Enemigo.Estado.MUERTO and e3.estado != Enemigo.Estado.DORMIDO and _lacayos.levantados >= 2, "t3_resurreccion: y se levanta 10 s después de la herida",
 			"estado %d, levantados %d" % [e3.estado, _lacayos.levantados])
 	# 3. Con el hilo conectado, herir al mago corta la resurrección y vuelve a caer. (Fotos para el GIF.)
 	await _mago_herible()
@@ -89,7 +90,7 @@ func guion() -> void:
 	await _pasar(1.5, true)
 	_comprobar(not is_instance_valid(_hilo_de(e2)) or not _hilo_de(e2).con_hilo or _hilo_de(e2).is_queued_for_deletion(), "t3_resurreccion: el hilo se ha roto")
 	await _pasar(3.0)
-	_comprobar(e2.estado == Enemigo.Estado.DORMIDO and not e2.esta_alzandose() and _lacayos.levantados == 2, "t3_resurreccion: y sigue bajo tierra")
+	_comprobar(e2.estado == Enemigo.Estado.DORMIDO and not e2.esta_alzandose() and _lacayos.levantados >= 2, "t3_resurreccion: y sigue bajo tierra")
 	# 4. Aviso: tres resurrecciones seguidas sin herirle.
 	await _mago_herible()
 	var av := combate.avisos

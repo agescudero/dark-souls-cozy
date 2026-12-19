@@ -12,6 +12,7 @@
 - **Fijar enemigo:** fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
   se anda de lado mirándole y los ataques apuntan a él. Se cambia con la cruceta o el stick derecho a un lado; se
   suelta al morir el fijado o alejarse.
+- **Duelo contra el jefe** (cámara de la llama): el encuadre se abre ×1,35 y el foco es 35 % caballero + 45 % jefe + 20 % centro de la sala; sustituye al peso del fijado (no se suman) y se apaga en la derrota o al morir. Es lo que mantiene al jefe (a 2,2 m) y al caballero a la vista en cualquier esquina.
 - Sacudidas al golpear, recibir o aterrizar fuerte.
 - **Cinemáticas:** tomas desde un punto, enfocar un punto y volver, barras negras y desaturado ([interfaz_y_controles](interfaz_y_controles.md)).
 
@@ -22,6 +23,7 @@
 | Inclinación / giro | 35,264° / 45° | `CamaraIso.inclinacion`, `azimut` |
 | Zoom cerca / lejos (alto visible, inclinación) | (6,5 m, 28°) / (11 m, 40°) | `CamaraIso.ZOOM_CERCA`, `ZOOM_LEJOS` |
 | Peso del fijado en el encuadre | 0,4 | `CamaraIso.peso_fijado` |
+| Duelo: pesos caballero / jefe / centro, factor | 0,35 / 0,45 / 0,2, ×1,35 | `CamaraIso.peso_duelo_*`, `factor_duelo` |
 | Alcance para fijar | 9 m (20 m el jefe: `Enemigo.alcance_fijado`; 0 = el del caballero) | `Jugador.alcance_fijar`, `Fijador.alcance_de()` |
 | Penalización por estar a la espalda | × 1,6 | `Fijador.PENALIZA_ESPALDA` |
 
@@ -32,7 +34,8 @@
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
 
 ## Pruebas
-- Guiones `zoom`, `combate`, `lateral`, `ajustes`.
+- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `t3_camara_duelo`.
 
 ## Historia
 - Tarea `zoom`: tres niveles con el stick derecho.
+- Tarea `t3-fases-vuelo`: cámara de duelo (`CamaraIso.duelo`, `foco_meta`). Con la cámara real no cabían los extremos con 0,4 / 0,4 / 0,2 y ×1,3: salió 0,35 / 0,45 / 0,2 y ×1,35.

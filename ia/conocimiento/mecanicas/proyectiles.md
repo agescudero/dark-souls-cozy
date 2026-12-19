@@ -9,7 +9,7 @@
 - **Bola del esqueleto mago:** más lenta, se ve venir; quita 2 si acierta (también si estalla a los pies). El escudo la
   para de frente y rodar la esquiva. Parada con **parry o defensa perfecta, sale devuelta**: al fijado si está en el
   cono; si no, al enemigo más cercano en ±60° y ≤ 15 m a la vista; si no, rebota a 45°. Devuelta ya es del caballero
-  (blanco dorada, 9 m/s, 2 de daño: mata a su mago).
+  (blanco dorada, 20,25 m/s = 9 × 2,25 — la bola del bastón normal sigue a 9 m/s —, 2 de daño: mata a su mago).
 - **Flecha del arquero:** parábola. Con adelanto, apunta a donde estará el caballero (`PlanDisparos`); rodando se esquiva y la flecha sigue hasta clavarse en el escenario. La del presagio del tutorial es inofensiva y no se desvanece. Si hiere, se queda clavada en el torso 10 s; bloqueada, la mitad de las veces se
   clava en el escudo y si no cae partida. Las flechas solo se bloquean (no hay parry).
 
@@ -17,7 +17,7 @@
 | Regla | Valor | Dónde |
 |---|---|---|
 | Bola del bastón: velocidad, alcance, radio, daño | 9 m/s, 14 m, radio 2,5 (1,5 m), 2 (1 si escudo) | `BolaFuego.VEL`, `ALCANCE`, `RADIO`, `DANO`, `DANO_BLOQUEADA` |
-| Bola del mago: velocidad, radio, daño | 6 m/s, radio 1 (0,75 m), 2 | `BolaFuego.VEL_HOSTIL`, `RADIO_HOSTIL`, `DANO_HOSTIL` |
+| Bola del mago: velocidad, radio, daño | 9 m/s, radio 1 (0,75 m), 2 | `BolaFuego.VEL_HOSTIL`, `RADIO_HOSTIL`, `DANO_HOSTIL` |
 | Devolución: cono, alcance, rebote | ±60°, 15 m, 45° | `Devolucion.ANGULO_CONO`, `ALCANCE_BUSQUEDA`, `ANGULO_REBOTE` |
 | Mago: cadencia, salida | 3 s, fotograma 12 de `conjurar` | `EsqueletoMago.cadencia`, `F_SOLTAR` |
 | Arquero: cadencia, velocidad, gravedad, alcance de tiro | 2 s, 13 m/s, 4, sin límite (0; A1–A3 26 m) | `Arquero.cadencia`, `vel_flecha`, `gravedad_flecha`, `alcance` |
@@ -34,9 +34,13 @@
 
 ## Relacionadas
 - [defensa](defensa.md), [equipo](equipo.md) (maná), [sigilo](sigilo.md) (la explosión hace ruido), [enemigos](enemigos.md).
-- [jefe_mago_negro](jefe_mago_negro.md): la bola del jefe (alcance, daño y velocidad propios) y su devolución, que persigue al jefe y atraviesa esqueletos.
+- [jefe_mago_negro](jefe_mago_negro.md): la bola del jefe (alcance, daño y velocidad propios) y su devolución, que sale recta hacia el jefe (no le persigue) y atraviesa esqueletos.
 
 ## Historia
 - Tarea `bloqueo-fuego`: devolver bolas.
 - Tarea `t2-arqueros`: flecha inofensiva y permanente (presagio) y puntería con adelanto.
 - Tarea `mago-negro-jefe`: bolas de jefe con alcance, daño y velocidad propios; la devuelta persigue al jefe y atraviesa a los esqueletos.
+- Tarea `t3-fases-vuelo` (ajuste tras jugarla): la devuelta ya NO persigue al jefe (sale recta hacia donde estaba); tras devolver una bola, el escudo se recobra en 0,12 s y baja en 0,07 s (`Jugador.recobro_devolucion`, `bajada_devolucion`) para poder devolver una ráfaga levantando y bajando el escudo.
+- Tarea `t3-fases-vuelo`: las bolas del jefe en las fases 2–4 alimentan un `RecordatorioDevolucion` (4 paradas o 3 impactos sin devolver: aviso `t2_devolver_recordatorio`); la bola devuelta le llega aunque eche a volar (probado con parry real en `t3_fase2` y `t3_fase3`).
+- Tarea `t3-fases-vuelo` (2.º ajuste): la bola devuelta va un 50 % más rápida (`FACTOR_DEVUELTA`); **fuego amigo**: la bola hostil (de un mago esqueleto o del jefe) estalla al rozar a un esqueleto (`_roza_a_un_esqueleto`, porque son bajos y ella vuela alta) y le quita 2 (`DANO_AMIGO`; 1 en el 2.º ajuste) a cada esqueleto de su explosión; no hiere a quien la lanzó ni al jefe. Prueba: `muestra_mago_devolver` (parte 5).
+- Tarea `t3-fases-vuelo` (3.er ajuste): la bola hostil va un 50 % más rápida (`VEL_HOSTIL` 9; el jefe, 9 en fases 1–2 y 10,5 en 3–4), la devuelta otro 50 % sobre la anterior (`FACTOR_DEVUELTA` 2,25 → 20,25 m/s) y el fuego amigo quita 2 (`DANO_AMIGO`).

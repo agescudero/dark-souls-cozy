@@ -25,6 +25,12 @@ const RAPIDEZ_ZOOM := 7.5  ## 1/s; con 7,5 la transición está al 95 % en 0,4 s
 @export var suavizado_vertical := 3.0
 @export var adelanto := 0.3  ## s de velocidad que la cámara se adelanta en la dirección de la marcha
 @export var peso_fijado := 0.4  ## con un enemigo fijado, el encuadre se desplaza hacia él (0 = nada, 0.5 = punto medio)
+@export_group("Duelo")
+@export var peso_duelo_caballero := 0.35  ## foco del duelo: caballero, jefe y centro de la sala (suman 1)
+@export var peso_duelo_jefe := 0.45
+@export var peso_duelo_centro := 0.2
+@export var factor_duelo := 1.35  ## cuánto se abre el encuadre durante el duelo
+@export_group("")
 
 var nivel := Zoom.NORMAL  ## nivel de zoom pedido (la cámara va hacia él)
 var _bloqueos := {}  ## quién obliga ahora a verlo de lejos (ver forzar_lejos)
@@ -34,6 +40,8 @@ var foco_transparencias := Vector3.ZERO  ## lo último que se dijo a los sombrea
 ## Multiplica el alto visible del nivel de zoom (1 = el encuadre del nivel; 1,15 = un 15 % más abierto). Lo cambia
 ## ajustar_zoom() (el combate del claro del tutorial abre el encuadre). Se combina con los tres niveles.
 var factor_zoom := 1.0
+var _jefe_duelo: Node3D  ## con jefe, el foco es la mezcla del duelo y el peso del fijado no se aplica
+var _centro_duelo := Vector3.ZERO
 var _t_factor: Tween
 ## Enfoque de una cinemática (enfocar / volver_al_jugador): el encuadre va del caballero a «_enfoque» según
 ## «peso_enfoque» (0 = el caballero, 1 = el punto). Mismo ángulo: es un desplazamiento, no una cámara libre.
@@ -76,11 +84,7 @@ func _process(delta: float) -> void:
 		_altura = clampf(p.y, -1.5, 100.0)
 	var v := objetivo.velocity
 	_adelanto = _adelanto.lerp(Vector3(v.x, 0.0, v.z) * adelanto, 1.0 - exp(-2.5 * delta))
-	var meta := Vector3(p.x, 0.0, p.z) + _adelanto
-	var fijado: Node3D = objetivo.get(&"fijado")
-	if fijado:  # encuadra al caballero y al enemigo fijado a la vez
-		var e := fijado.global_position
-		meta = meta.lerp(Vector3(e.x, 0.0, e.z), peso_fijado)
+	var meta := foco_meta()
 	_foco.x = lerpf(_foco.x, meta.x, 1.0 - exp(-suavizado * delta))
 	_foco.z = lerpf(_foco.z, meta.z, 1.0 - exp(-suavizado * delta))
 	_foco.y = lerpf(_foco.y, _altura + 0.45, 1.0 - exp(-suavizado_vertical * delta))
@@ -161,6 +165,41 @@ func enfocar(punto: Vector3, duracion: float) -> void:
 ## Devuelve el encuadre al caballero en «duracion» s.
 func volver_al_jugador(duracion: float) -> void:
 	_mover_enfoque(0.0, duracion)
+
+
+## Encuadre de duelo (cámara de la llama, §5.7): el foco pasa a ser la mezcla de caballero, «jefe» y «centro» (en planta) y el
+## encuadre se abre `factor_duelo`. Sustituye al peso del fijado. `terminar_duelo()` lo deshace.
+func duelo(jefe: Node3D, centro: Vector3) -> void:
+	_jefe_duelo = jefe
+	_centro_duelo = Vector3(centro.x, 0.0, centro.z)
+	ajustar_zoom(factor_duelo, 0.8)
+
+
+func terminar_duelo() -> void:
+	if _jefe_duelo == null:
+		return
+	_jefe_duelo = null
+	ajustar_zoom(1.0, 0.8)
+
+
+func en_duelo() -> bool:
+	return is_instance_valid(_jefe_duelo)
+
+
+## Hacia dónde tira el foco (en planta): el caballero con su adelanto y, si hay duelo, la mezcla de caballero, jefe y centro;
+## si no, desplazado hacia el enemigo fijado (`peso_fijado`). Es lo que persigue `_process`; las pruebas lo leen.
+func foco_meta() -> Vector3:
+	var p := objetivo.get_global_transform_interpolated().origin
+	var meta := Vector3(p.x, 0.0, p.z) + _adelanto
+	var fijado: Node3D = objetivo.get(&"fijado")
+	if is_instance_valid(_jefe_duelo):  # duelo: 40 % caballero + 40 % jefe + 20 % centro (no se suma el peso del fijado)
+		var j := _jefe_duelo.get_global_transform_interpolated().origin
+		var suma := peso_duelo_caballero + peso_duelo_jefe + peso_duelo_centro
+		return (meta * peso_duelo_caballero + Vector3(j.x, 0.0, j.z) * peso_duelo_jefe + _centro_duelo * peso_duelo_centro) / suma
+	if fijado:  # encuadra al caballero y al enemigo fijado a la vez
+		var e := fijado.global_position
+		meta = meta.lerp(Vector3(e.x, 0.0, e.z), peso_fijado)
+	return meta
 
 
 func enfocando() -> bool:

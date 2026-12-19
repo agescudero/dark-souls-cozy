@@ -34,8 +34,8 @@ const LOSAS: Array[StringName] = [&"losa_a", &"losa_a", &"losa_a", &"losa_b", &"
 @export var quieto_f4 := 2.0
 @export var salto_esquina := 4.0  ## m: si el caballero está más cerca de la esquina que toca, se la salta
 @export var t_cambio_fase := 2.5
-@export var vel_bola_f12 := 6.0
-@export var vel_bola_f34 := 7.0
+@export var vel_bola_f12 := 9.0
+@export var vel_bola_f34 := 10.5
 
 var mago: MagoNegro
 var _esquinas: Array[Vector3] = []
@@ -43,7 +43,8 @@ var _braseros: Array[Dictionary] = []  ## {luz, ascua, material}
 var _luna: SpotLight3D
 var _token := 0  ## cada vez que cambia la fase o se reinicia, el ciclo en curso se cancela
 var _indice := 0  ## esquina en la que está (o a la que vuela)
-var _ultima := -1
+var _plan: PlanEsquinas
+var _azar := RandomNumberGenerator.new()
 var _brasero_violeta := false
 
 @onready var jugador: Jugador = $Jugador
@@ -53,6 +54,8 @@ var _brasero_violeta := false
 func _ready() -> void:
 	_esquinas = [Vector3(-ESQUINA, 0, -ESQUINA), Vector3(ESQUINA, 0, -ESQUINA), Vector3(ESQUINA, 0, ESQUINA),
 			Vector3(-ESQUINA, 0, ESQUINA)]
+	_plan = PlanEsquinas.new([Vector2(-ESQUINA, -ESQUINA), Vector2(ESQUINA, -ESQUINA), Vector2(ESQUINA, ESQUINA),
+			Vector2(-ESQUINA, ESQUINA)], salto_esquina)
 	_sala()
 	_luces()
 	mago = (load("res://escenas/mago_negro.tscn") as PackedScene).instantiate() as MagoNegro
@@ -160,47 +163,16 @@ func _ciclo_34(token: int) -> void:
 	await _esperar(quieto_f4 if fase4 else quieto_f3, token)
 
 
-## Qué esquina toca: en orden (la primera, la más alejada del caballero) o al azar sin repetir; si el caballero está a
-## menos de `salto_esquina` m de la que toca, se la salta (así una bola tarda siempre más de medio segundo en llegar).
+## Qué esquina toca (`PlanEsquinas`): en orden (la primera, la más alejada del caballero) o al azar sin repetir, saltándose
+## la que tenga al caballero a menos de `salto_esquina` m.
 func _siguiente_esquina(en_orden: bool) -> int:
-	var candidata: int
-	if en_orden:
-		candidata = _mas_lejana() if _ultima < 0 else (_ultima + 1) % 4
-	else:
-		var opciones := [0, 1, 2, 3]
-		opciones.erase(_ultima)
-		candidata = opciones[randi() % opciones.size()]
-	for i in 4:
-		var e := _esquinas[candidata]
-		var d := Vector2(jugador.global_position.x - e.x, jugador.global_position.z - e.z).length()
-		if d >= salto_esquina:
-			break
-		candidata = (candidata + 1) % 4 if en_orden else _otra(candidata)
-	return candidata
-
-
-func _otra(excepto: int) -> int:
-	var opciones := [0, 1, 2, 3]
-	opciones.erase(excepto)
-	opciones.erase(_ultima)
-	return opciones[randi() % opciones.size()]
-
-
-func _mas_lejana() -> int:
-	var mejor := 0
-	var mejor_d := -1.0
-	for i in 4:
-		var d := Vector2(jugador.global_position.x - _esquinas[i].x, jugador.global_position.z - _esquinas[i].z).length()
-		if d > mejor_d:
-			mejor_d = d
-			mejor = i
-	return mejor
+	_plan.salto = salto_esquina
+	return _plan.siguiente(en_orden, Vector2(jugador.global_position.x, jugador.global_position.z), _azar)
 
 
 ## Vuela a la esquina «i» a la altura de vuelo y llamea su brasero 0,5 s antes de llegar.
 func _volar_a_esquina(i: int, segundos: float, token: int) -> void:
 	_indice = i
-	_ultima = i
 	mago.volar_a(_esquinas[i], mago.altura_vuelo, segundos)
 	_llamear(i, maxf(segundos - 0.5, 0.0))
 	await mago.ha_llegado

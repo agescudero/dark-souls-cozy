@@ -36,7 +36,7 @@ const EMPUJE_QUINTO_GOLPE := 3.0  ## m que le despide el golpe que completa el a
 
 @export_group("Jefe")
 @export var dano_bola := 1  ## rombos que quita su bola
-@export var vel_bola := 6.0  ## m/s (las fases 3 y 4 la suben a 7)
+@export var vel_bola := 9.0  ## m/s (las fases 3 y 4 la suben a 7)
 @export var alcance_bola := 24.0  ## m antes de que la bola explote sola
 @export var separacion_rafaga := 0.65  ## s entre una bola y la siguiente de una ráfaga
 @export var altura_vuelo := 2.2  ## m sobre el suelo en las fases de vuelo
@@ -399,6 +399,11 @@ func punto_conjuro() -> Vector3:
 	if mano:
 		return mano.global_position + frente_visual() * 0.15
 	return global_position + Vector3.UP * 0.8 + frente_visual() * 0.3
+
+
+## Quita del aire las bolas que él lanzó (al cambiar de fase y al reiniciarse).
+func quitar_bolas() -> void:
+	_borrar_bolas()
 
 
 func _borrar_bolas() -> void:

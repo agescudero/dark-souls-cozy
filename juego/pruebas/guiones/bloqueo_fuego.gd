@@ -8,7 +8,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - sin nadie delante: rebota a 45° del frente, en horizontal, a 9 m/s, y rompe una vasija en esa línea (CA4, CA6);
 ##   - por la espalda hiere; sin escudo (túnica) hiere (CA7).
 
-const VEL_ESPERADA := 9.0
+const VEL_ESPERADA := 20.25  ## la devuelta va un 50 % más rápida que los 13,5 m/s de antes (9 × 2,25)
 
 var _arena: Node
 var _mago: EsqueletoMago
@@ -75,10 +75,10 @@ func _esperar_fin(b: Variant, limite := 4.0) -> Dictionary:
 		info[&"ataco"] = info[&"ataco"] or jugador.estado == Jugador.Estado.ATAQUE
 		if b.devuelta:
 			info[&"devuelta"] = true
-			if t_dev >= 0.1 and p0 == Vector3.INF:
+			if t_dev >= 0.04 and p0 == Vector3.INF:
 				p0 = p
 				t0 = t_dev
-			elif t_dev >= 0.25 and p1 == Vector3.INF:
+			elif t_dev >= 0.12 and p1 == Vector3.INF:
 				p1 = p
 				t1 = t_dev
 		await get_tree().physics_frame
@@ -214,12 +214,12 @@ func guion() -> void:
 	var esperado := (f - der).normalized()
 	var vasija := Destructible.new()
 	_arena.add_child(vasija)
-	vasija.global_position = jugador.global_position + esperado * 2.5
+	vasija.global_position = jugador.global_position + esperado * 3.5
 	_preparar()
 	_devueltas = 0
 	vida = jugador.vida
 	b = _bola(jugador.global_position + f * 4.0 + der * 1.2 + Vector3.UP * 0.5, null)
-	await _esperar_cerca(b, 1.0)
+	await _esperar_cerca(b, 1.5)
 	Input.action_press(&"defender")
 	await get_tree().create_timer(0.15, true, true).timeout
 	await _foto("rebote")
@@ -233,7 +233,7 @@ func guion() -> void:
 	_comprobar(info[&"devuelta"] and angulo <= 2.0 and absf(angulo_frente - 45.0) <= 2.0,
 			"bloqueo_fuego: sin nadie delante, rebota a 45° del frente hacia el lado del reflejo",
 			"%.1f° del esperado, %.1f° del frente" % [angulo, angulo_frente])
-	_comprobar(absf(float(info[&"vel"]) - VEL_ESPERADA) < 0.5, "bloqueo_fuego: la bola devuelta va a 9 m/s",
+	_comprobar(absf(float(info[&"vel"]) - VEL_ESPERADA) < 0.5, "bloqueo_fuego: la bola devuelta va a 20,25 m/s",
 			"%.2f m/s" % info[&"vel"])
 	_comprobar(not _viva_vasija(vasija), "bloqueo_fuego: la bola rebotada rompe la vasija que hay en su línea",
 			"fin en %s" % info[&"fin"])

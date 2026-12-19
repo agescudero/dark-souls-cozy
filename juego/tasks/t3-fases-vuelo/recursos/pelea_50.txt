@@ -1,0 +1,2 @@
+t3_pelea · devuelve 50 % de las bolas (25 de 39), 10 tajos
+duración por fase (s): fase 1 11.3 · fase 2 21.4 · fase 3 11.7 · fase 4 44.3 · total 96

@@ -143,11 +143,20 @@ El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (o
 - **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`. Crea también los dos `SelloBrasas` y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`); `apagar_combate()` lo desconecta (guiones de recorrido).
 
 ### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
-El director del ritual y la fase 1: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `TOPE` (30 de vida). Reloj de la bola (8 s; espera a un solo fuego), aviso `t3_ve_a_por_el`, retirada tras herir, reinicio absoluto al reaparecer. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_al_cambiar_fase`, `_reiniciar_todo`. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_resurreccion`, `t3_muerte_jefe`.
+El director de toda la pelea: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos` y `FasesVuelo`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `_reiniciar_todo`. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_camara_duelo`.
 
 ### `lacayos_mago.gd` — `LacayosMago` (Node)
-Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo, arqueros y magos): corro, marcha a los puestos, `DirectorDisparos` por turnos, dos `EscoltaMago`, cuentas y `HiloResurreccion` de cada caído, `herir_jefe`, `desmoronar_todos`. **Pruebas:** `t3_resurreccion`, `t3_fase1`.
+Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo y magos; sin arqueros): corro, marcha a los puestos, `DirectorDisparos` por turnos, dos `EscoltaMago`, cuentas y `HiloResurreccion` de cada caído, `herir_jefe`, `desmoronar_todos`. `t3-fases-vuelo`: `pausar_combate()` (cambio de fase), `alzar_en_corro()` (los nueve se alzan a la vez en el corro y al terminar `empezar(espera_tiros_f4, false)`: L4 y L5 acosan, intervalo de tiro `intervalo_tiro_f4`; señal `alzados_en_corro`). **Pruebas:** `t3_resurreccion`, `t3_fase1`, `t3_fase4`.
 
+
+### `fases_vuelo_mago.gd` — `FasesVueloMago` (Node; hijo de `CombateMagoNegro`)
+Los cambios de fase y los ciclos de vuelo de las fases 2–4 (`t3-fases-vuelo`). `cambiar(fase)`: 2,5 s con el jefe invulnerable y sin fuego (vuela a la pila, `conjuro_grande`; al soltarlo, → 2: los esqueletos se desmoronan y sube a 2,2 m; → 3: braseros violeta y temblor; → 4: los nueve se alzan en el corro). Ciclos: fase 2 en orden con una bola por esquina; fases 3 y 4 al azar sin repetir con ráfaga de tres; en la 4, `hueco_de_tiro` (L6–L9 solo tiran ahí). Las esquinas son los braseros (`MapaCamara.BRASEROS`) y las elige `PlanEsquinas`. Todo con un «token» que cancela lo viejo (`parar()`, `detener()`). Tiempos y velocidades, todos `@export` por grupo.
+- **Entrada:** `construir(combate)`, `cambiar(fase)`, `parar()`, `detener()`. **Estado público:** `fase`, `hueco_de_tiro`, `esquina`, `historial`, `disparos`, `azar` (semilla para los guiones), `braseros`. **Señales:** `cambio_empezado`, `cambio_terminado`, `esquina_elegida`, `bola_soltada`.
+- **Pruebas:** `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_muerte_jefe`.
+
+### `braseros_camara.gd` — `BraserosCamara` (RefCounted)
+Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` de `DecoradoCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe) y `reiniciar()`. Greybox: `t3-atmosfera` tendrá que conservar la interfaz.
+- **Pruebas:** `t3_fase2` (llamear), `t3_fase3` (violeta), `t3_muerte_jefe` (vuelven a naranja).
 ### `cinematica_mago.gd` — `CinematicaMago` (Node)
 La cinemática de ④ (tiempos exportados, 6,6 s) y la `entrada_corta()`. **Pruebas:** `t3_ritual`.
 

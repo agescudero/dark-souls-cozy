@@ -18,7 +18,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 - `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
-- `piloto/piloto_camara.gd`: base de los guiones `t3_ritual`, `t3_fase1`, `t3_resurreccion` y `t3_muerte_jefe` (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`).
+- `piloto/piloto_camara.gd`: base de los guiones `t3_*` (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`, `_cruzar_a(fase)`, `_esperar_cerca`, `_guardia_contra_el_jefe`).
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
 - Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
@@ -43,6 +43,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_fases_jefe` | `FasesJefe`: umbrales 30/20/10, daño por tipo, tope de 5 por aturdimiento, daño sobrante perdido |
 | `prueba_barra_jefe` | `BarraJefe`: llenado, rastro, marcas y latidos, ocultar |
 | `prueba_plan_vuelo` | `PlanVuelo`: suavizado, arco del vuelo y elección del clip con histéresis |
+| `prueba_plan_esquinas` | `PlanEsquinas`: orden con la primera más lejana, azar sin repetir con diagonales, salto a < 4 m |
 | `prueba_cuentas_resurreccion` | `CuentasResurreccion`: cuenta de 10 s (hilo a los 8,5 s), herir al jefe las pone a 0 y devuelve las que tenían hilo, cuentas independientes, pausa |
 | `prueba_plan_escolta` | `PlanEscolta`: punto de cada escolta junto al mago (1,4 lateral, 1,7 delante del caballero) y radio de pelea de 4,5 m |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
@@ -90,7 +91,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `memorial` | Memorial en la demo |
 | `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo); con `--capturas`, fotos |
 | `muestra_mago_vuelo` | Muestra del mago negro (fase 2): vuelo sin saltos ni parpadeos de clip, mira al caballero, aro en el suelo, fijado a 20 m (9 m el resto); con `--capturas`, fotos del vuelo |
-| `muestra_mago_devolver` | Bolas del mago negro: la devuelta le persigue aunque se mueva (−2), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto |
+| `muestra_mago_devolver` | Bolas del mago negro: la devuelta NO le persigue (si se mueve, falla), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto, el escudo baja en < 0,3 s tras devolver, la devuelta va a 13,5 m/s y fuego amigo (la bola del jefe quita 1 al esqueleto que se cruza) |
 | `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |
 | `muestra_mago_fases` | Cambios de fase a 30/20/10 (2,5 s, latido, braseros violetas), derrota, sombrero caído y barra oculta; con `--capturas`, fotos de la caída |
 | `tutorial_avance` | Botón «Avanzar» del menú y `NivelTutorial.aplicar_avance()`: arriba de la escalinata del tramo 3, equipo, 5 de esperanza y checkpoint |
@@ -112,9 +113,14 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t3_recorrido` | Cámara de la llama: de la puerta del foso a ⑩ andando y al «Continuará…», sin carga ni atascos; diez marcadores; con `--capturas`, una foto por beat |
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t3_ritual` | Cámara de la llama, ritual (`t3-ritual-fase1`): los nueve y el mago quietos en el corro, sello de salida ardiendo; cruzar z = 25 lanza la cinemática (6,6 s: pila apagada, giro, elevación, barra, sello de entrada), sin control ni menú; después fase 1, entrada cerrada y cada uno en su puesto. Con `--capturas`, un fotograma cada 0,2 s |
-| `t3_fase1` | fase 1: bola cada 8 s, nunca dos tajos ni dos proyectiles en vuelo, tiran por turnos, L1–L3 acosan y L4–L5 escoltan, herir al mago (aturdido, retirada a B3 con escoltas) y tope a 30 (nueve desmoronados, mago invulnerable al centro) |
+| `t3_fase1` | fase 1: bola cada 8 s, nunca dos tajos ni dos proyectiles en vuelo, tiran por turnos, L1–L3 acosan y L4–L5 escoltan, herir al mago (aturdido, retirada a B3 con escoltas) y cambio a la fase 2 a 30 (invulnerable 2,5 s, nueve desmoronados al soltar el conjuro, vuelo) |
 | `t3_resurreccion` | anillo, huesos (6 s), hilo (8,5 s) y alzado a los 10 s; herir al mago corta el alzado y reinicia la cuenta; aviso «ve a por él»; esperanza. Con `--capturas`, la resurrección cortada |
-| `t3_muerte_jefe` | morir en fase 1 y con el tope a 30: reaparece fuera y la sala vuelve entera al corro (jefe lleno de espaldas, sin barra); al volver, entrada corta sin cinemática |
+| `t3_muerte_jefe` | morir en fase 1, en pleno cambio a 30 y en las fases de vuelo 2, 3 y 4: reaparece fuera y la sala vuelve entera al corro (jefe lleno de espaldas, sin barra, sin duelo de cámara, braseros naranja); al volver, entrada corta sin cinemática |
+| `t3_fase2` | fase 2 (`t3-fases-vuelo`): cambio de 2,5 s (invulnerable, sin fuego, los nueve se desmoronan, sube a 2,2 m), esquinas en orden (la primera, la más lejana), una bola cada 3,6 s, salto a < 4 m, el brasero llamea 0,5 s antes, recordatorio de devolver y una bola devuelta de verdad que le llega y quita 2 |
+| `t3_fase3` | fase 3: cambio con temblor y braseros violeta, esquinas al azar sin repetir y con diagonales, ráfagas de tres a 10,5 m/s con 0,65 s, ciclo de 4 s y las tres devueltas seguidas (2 + 1 + 1) |
+| `t3_fase4` | fase 4 y derrota: los nueve se alzan en el corro, L1–L5 acosan, L6–L9 solo tiran en el hueco entre ráfagas (nunca dos fuegos), cuentas de resurrección, y a 0 de vida clip de derrota, esqueletos desmoronados y fin del duelo |
+| `t3_camara_duelo` | cámara de duelo real: ×factor, foco 35 / 45 / 20, sin sumar el fijado, y caballero y jefe (con sombrero, a 2,2 m) siempre en pantalla con el 10 % de abajo libre, con el jefe en las cuatro esquinas y el centro |
+| `t3_pelea` | la pelea entera de la fase 1 a la derrota jugada por el piloto (`T3_DEVUELVE` = fracción de bolas que devuelve) y cronometrada por fase; vuelca los tiempos en `juego/tasks/t3-fases-vuelo/recursos/pelea_<%>.txt` |
 | `t2_patio` | Santuario ③: P1 de pie y P2 dormido, que se alza en 1,5 s al entrar en la zona (una vez); pelean, se les mata, sin llamitas ni zoom |
 | `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2 y F3 alzándose a los 0,6 s y yendo a su flanco, F4 a los 5 s por el pilar sur más lejano, zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
 | `t2_muerte_plaza` | Santuario ⑥: morir con F1 en su recorrido y F4 sin salir (CP3, vivos a su puesto, trigger una vez); el contador de F4 solo corre en la plaza; morir con F4 fuera: muertos siguen muertos, vivos de pie y con vida llena |
