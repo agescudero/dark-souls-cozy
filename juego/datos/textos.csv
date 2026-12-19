@@ -11,6 +11,7 @@ fin_seccion,Continuará…
 menu_titulo,¿Qué quieres probar?
 menu_tutorial,Tutorial
 menu_demo,Demo
+menu_avanzar,Avanzar
 memorial_respetos,{interactuar} Presentar respetos
 memorial_recuerdo,Un recuerdo a los caídos.
 memorial_aviso,Presenta tus respetos a los caídos
@@ -22,3 +23,4 @@ t2_devolver_recordatorio,Baja el escudo y álzalo con {bloquear} justo antes del
 tut_parry,"Cúbrete con {bloquear}.
 Mientras te proteges, pulsa {atacar} en el momento justo para contraatacar"
 zona_ruinas_drazgas,Ruinas Drazgas
+t3_jefe,El mago negro

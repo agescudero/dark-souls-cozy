@@ -55,3 +55,9 @@ ruido va en «personajes» (`Medidas`); `RUIDO_NADA` es silencio, no radio 0.
 - **Lo usan:** `Vigilancia` y `Enemigo` (detección), `Jugador.ruido_radio()`, `BolaFuego` (ruido de la explosión).
 - **Pruebas:** unitaria `prueba_percepcion`.
 - **Mecánicas:** [sigilo](../mecanicas/sigilo.md).
+
+### Cambios de la tarea mago-negro-jefe
+- `Golpe`: `tipo` (`TIPO_TAJO`, `TIPO_CAIDA`, `TIPO_BOLA_DEVUELTA`, `TIPO_OTRO`) e `id_rafaga`; `Jugador` marca tajo, caída y parry.
+- `BolaFuego`: `alcance`, `giro_persecucion`, `dano_hostil`, `vel_hostil` por bola; `persigue_a_origen` (la devuelta de un jefe persigue a quien la
+  lanzó, `devolver()`/`_tocar_jugador()`) y atraviesa a los enemigos hiriéndoles (`_herir_de_paso`, `DANO_DE_PASO` 2). La bola de un jefe rayo a rayo ve a los
+  enemigos por `Capas.ENEMIGOS` y vuela hacia el pecho del jefe (sube si está en el aire). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).

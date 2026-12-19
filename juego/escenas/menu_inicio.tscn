@@ -58,3 +58,12 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "menu_demo"
 metadata/escena = "res://escenas/demo.tscn"
+
+[node name="Avanzar" type="Button" parent="Caja"]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avanzar"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "camara"

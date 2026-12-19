@@ -58,6 +58,7 @@
 - [enemigos](enemigos.md): cuándo se cubren y atacan los esqueletos.
 - [proyectiles](proyectiles.md): qué pasa con flechas y bolas paradas.
 - [armas_guardadas](armas_guardadas.md): con las armas guardadas no hay guardia.
+- [jefe_mago_negro](jefe_mago_negro.md): devolver las bolas del jefe (parry o defensa perfecta; las tres de una ráfaga seguidas).
 
 ## Historia
 - Tarea `revisa-parry`: ventana de parry, enfriamiento y «tac» al fallar.

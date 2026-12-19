@@ -29,6 +29,7 @@ var _contador: ContadorEsperanza
 var _aviso_curar := false  ## el aviso «Cúrate» está en pantalla
 var _oro: ContadorOro
 var _cine: Cine
+var _barra_jefe: BarraJefe
 var _t_negro: Tween
 
 const COLOR_LLENO := Color(0.86, 0.25, 0.2)
@@ -105,6 +106,11 @@ func _ready() -> void:
 	add_child(_contador)
 	move_child(_contador, _mensajes.get_index())
 	EstadoJuego.esperanza_cambiada.connect(_al_cambiar_esperanza)
+
+	_barra_jefe = BarraJefe.new()
+	_barra_jefe.name = "BarraJefe"
+	add_child(_barra_jefe)
+	move_child(_barra_jefe, _mensajes.get_index())  # por debajo de los textos y del fundido
 
 	_cine = Cine.new()
 	_cine.name = "Cine"
@@ -246,6 +252,11 @@ func contador_oro() -> ContadorOro:
 
 func contador_esperanza() -> ContadorEsperanza:
 	return _contador
+
+
+## La barra de vida de un jefe (componente BarraJefe): `mostrar()`, `poner()`, `ocultar()` o `vincular()`.
+func barra_jefe() -> BarraJefe:
+	return _barra_jefe
 
 
 ## Barras de cine y desaturado (componente Cine).

@@ -2,7 +2,7 @@
 
 Hechicero de sombrero enorme y cara de madera negra con dos ojos de brasa (Orko, black mage): travieso y siniestro. Anda
 como un NPC más (escenarios, cinemáticas) y flota cuando pelea. Sustituye como diseño a la v1 (`docs/mago_enemigo.md`).
-**Aún no está en el juego:** modelo y clips, sin escena, IA ni pelea. El porqué: `juego/tasks/diseno-mago-negro/SPEC.md`.
+**Estado:** ya está en el juego como jefe suelto en una escena de muestra (`MagoNegro`, `muestra_mago_negro.tscn`; ver `ia/conocimiento/mecanicas/jefe_mago_negro.md`). El combate completo en la cámara de la llama es otra tarea. El porqué: `juego/tasks/diseno-mago-negro/SPEC.md`.
 
 - Modelo: `arte/personajes/mago_negro/mago_negro_v1.py` (raíz `MagoNegro`, mallas `negro_*`). Vistas:
   `blender --background --python arte/personajes/mago_negro/mago_negro_v1.py` (`-- comparativa`: junto a los otros magos).
@@ -60,7 +60,7 @@ y giro): los restos con los que se interactúa.
 | `derrota` | 66 | Golpe del sombrero en el suelo |
 | `derrota` | 84 | Cambiar por `sombrero_caido_v1.glb`, interactuable |
 
-- La colisión no sube al flotar: se queda en el suelo y la espada lo alcanza.
+- La colisión sube con él al volar (el cuerpo entero está a 2,2 m): en las fases de vuelo no se le alcanza con la espada desde el suelo, solo devolviendo sus bolas (el tajo desde el suelo no llega, comprobado; el ataque en caída está por probar jugando); a ras de suelo (fase 1) sí se le pega.
 - Si tras `derrota` se reutiliza el mismo muñeco, llamar a `reset_physics_interpolation()` al cambiar de clip. Godot
   interpola por separado la escala del cuerpo (×0,08) y la del sombrero (×12,5) y, en un salto, este sale gigante.
 - Idea sin decidir: al derrotarlo, la esperanza del farolillo vuelve al caballero.

@@ -27,6 +27,7 @@ var bajo_director := false
 @export var rearmarse := false
 @export var jefe := false  ## los jefes nunca se reinician (ni al descansar ni al morir el caballero)
 @export var reinicio_memorial := true  ## false: el memorial no lo reinicia (los del tutorial)
+@export var alcance_fijado := 0.0  ## m a los que se le puede fijar; 0 = el del caballero (9 m). El jefe: 20
 @export var t_alzarse := 1.5  ## s que tarda en salir del suelo
 @export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
 

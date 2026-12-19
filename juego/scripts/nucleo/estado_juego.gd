@@ -18,6 +18,7 @@ signal esperanza_cambiada(total: int)
 signal oro_cambiado(total: int, cambio: int)
 
 var esperanza := 0
+var avance: StringName = &""  ## punto al que saltar al empezar el tutorial (opción «Avanzar» del menú); NivelTutorial lo consume
 var oro := 0
 var hay_checkpoint := false
 var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer

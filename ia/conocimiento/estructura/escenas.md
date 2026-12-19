@@ -53,3 +53,4 @@ Botones con metadato `escena` (tutorial o demo).
   colisión hasta arriba; se instancia en cualquier nivel.
 - `trono_rey.tscn`, `trono_reina.tscn`: `StaticBody3D` con el modelo (`juego/arte/trono/`) y dos cajas de colisión, sin script.
 - `node_3d.tscn`: escena vacía que nadie usa (sobrante; se puede borrar).
+- `mago_negro.tscn`: el jefe (`MagoNegro`, capa de enemigos, cápsula, `alcance_fijado` 20, modelo `juego/arte/mago_negro/`). `muestra_mago_negro.tscn`: la muestra del jefe (`muestra_mago_negro.gd`, jugador e `Interfaz`).
