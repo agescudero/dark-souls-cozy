@@ -41,8 +41,8 @@ ALA_Z = 0.35  # arranque del ala (centro del pivote «sombrero»)
 ALA_RI = 0.2
 ALA_DELANTE, ALA_DETRAS = 0.40, 0.46  # radio exterior (v1: 0,31 y 0,42)
 ALA_GROSOR = 0.022
-ALA_PUNTOS = 24
-ALA_AROS = 7
+ALA_PUNTOS = 48  # presupuesto 20.000 (antes 24 × 7): ala con más malla
+ALA_AROS = 12
 ALA_CADENAS = 10
 ESCALA_COPA = 1.2
 # Copa: sube y en el último tercio se dobla hacia atrás y a su izquierda (+X) y se enrosca (unos 120° de giro).
@@ -61,6 +61,8 @@ FALDON_R = (0.205, 0.27)
 FALDON_CADENAS = 16
 FALDON_HUESOS = 3
 FALDON_PLIEGUES = 9
+FALDON_COLS_POR_PLIEGUE = 6  # columnas de malla por cada pliegue (antes 3)
+FALDON_AROS = 12  # filas de malla del faldón (antes 6)
 FALDON_RODILLA = 0.4  # t (0 cintura, 1 bajo) donde empieza la abertura delantera
 FALDON_ABRE = 24  # grados a cada lado del frente que abre en el bajo
 CAIDA = 0.11  # largo de la caída del cinturón
@@ -148,8 +150,20 @@ def capa_radio(z):
     return CAPA_PERFIL[-1][1]
 
 
+DETALLE = 3.0  # kit.DETALLE mientras se añade la túnica (presupuesto de 20.000 triángulos)
+
+
 def anadir_hechicero():
     """Añade las piezas de la v2 al caballero ya construido (llamar después de caballero_v3.construir())."""
+    anterior = kit.DETALLE
+    kit.DETALLE = DETALLE
+    try:
+        _anadir_hechicero()
+    finally:
+        kit.DETALLE = anterior
+
+
+def _anadir_hechicero():
     O = bpy.data.objects
     GRANATE = kit.material("mago_granate", "#7E1C27", rough=0.85)
     FORRO = kit.material("mago_granate_forro", "#4A1018", rough=0.9)
@@ -171,15 +185,26 @@ def anadir_hechicero():
         kit.cylinder(f"mago_pantalon_{lado}", 0.056, 0.05, 0.12, NEGRO, loc=(0, 0, -0.06), parent=p)
         kit.cylinder(f"mago_bota_cana_{lado}", 0.054, 0.054, 0.06, CUERO, loc=(0, 0, -0.125), parent=p)
         kit.box(f"mago_bota_{lado}", (0.10, 0.165, 0.065), CUERO, bevel=0.02, loc=(0, -0.022, -0.168), parent=p)
+        kit.cylinder(f"mago_bota_puno_{lado}", 0.056, 0.054, 0.022, CUERO, face_front=False, loc=(0, 0, -0.098), parent=p)
+        for k, z in enumerate((-0.132, -0.152)):
+            kit.cylinder(f"mago_bota_correa{k}_{lado}", 0.0545, 0.0545, 0.01, PLATA, face_front=False, loc=(0, 0, z), parent=p)
+        kit.box(f"mago_bota_puntera_{lado}", (0.07, 0.04, 0.05), CUERO, bevel=0.015, loc=(0, -0.085, -0.17), parent=p)
 
     # --- Torso: túnica negra cruzada, faldón con abertura, cinturón, zurrón, colgante -----------------
     t = O["torso"]
     kit.cylinder("mago_tunica", 0.175, 0.19, 0.25, NEGRO, segments=12, loc=(0, 0.005, 0.125), parent=t)
     for s, dz in ((-1, 0.0), (1, 0.004)):  # solapas del cuello en V: la izquierda (+X) monta sobre la derecha
-        kit.box(f"mago_solapa_{s}", (0.035, 0.012, 0.2), RIBETE, loc=(0.045 * s, -0.177 - 0.004 * (s + 1), 0.15 + dz),
-                rot=(0, 22 * s, 0), parent=t)
+        sol = kit.box(f"mago_solapa_{s}", (0.035, 0.012, 0.2), RIBETE, loc=(0.045 * s, -0.177 - 0.004 * (s + 1), 0.15 + dz),
+                      rot=(0, 22 * s, 0), parent=t)
+        for k in range(5):  # lamas de plata bordadas en la solapa
+            kit.box(f"mago_solapa_lama{k}_{s}", (0.026, 0.006, 0.016), PLATA, bevel=0.003,
+                    loc=(0, -0.008, -0.08 + 0.04 * k), parent=sol)
     _faldon(t, NEGRO)
     kit.cylinder("mago_cinturon", 0.208, 0.208, 0.035, CUERO, segments=14, loc=(0, 0.005, 0.02), parent=t)
+    for k, a in enumerate((-165, -140, -115, 115, 140, 165, 40, -45)):  # placas de plata del cinturón
+        ar = math.radians(a)
+        kit.box(f"mago_cinto_lama{k}", (0.045, 0.01, 0.03), PLATA, bevel=0.004,
+                loc=(0.213 * math.sin(ar), 0.005 - 0.213 * math.cos(ar), 0.02), rot=(0, 0, a), parent=t)
     kit.box("mago_hebilla", (0.045, 0.014, 0.04), PLATA, bevel=0.006, loc=(0, -0.21, 0.02), parent=t)
     kit.box("mago_hebilla_hueco", (0.025, 0.016, 0.02), CUERO, loc=(0, -0.211, 0.02), parent=t)
     _caida(t, CUERO)
@@ -193,15 +218,18 @@ def anadir_hechicero():
     # --- Capa granate con forro, abierta por delante, y cuello alto ----------------------------------
     _capa(t, GRANATE, FORRO)
     z0, z1, rc, abre = CUELLO
-    filas = [kit.beak_row(z, rc + 0.02 * (z - z0) / (z1 - z0), 0.0, 180 - abre, n=7, center_deg=180)
-             for z in (z0, (z0 + z1) / 2, z1)]
+    filas = [kit.beak_row(z, rc + 0.02 * (z - z0) / (z1 - z0), 0.0, 180 - abre, n=14, center_deg=180)
+             for z in (z0 + (z1 - z0) * i / 4 for i in range(5))]
     kit.band("mago_cuello", [[(x, y + 0.01, z) for x, y, z in f] for f in filas], 0.014, GRANATE, parent=t)
 
     # --- Brazos: hombros, mangas anchas, guantes negros ------------------------------------------------
     for lado, s in (("R", -1), ("L", 1)):
         h = O[f"hombro_{lado}"]
         kit.sphere(f"mago_hombro_{lado}", 0.064, NEGRO, u=6, v=5, loc=(0.01 * s, 0, 0), scale=(1.1, 1, 0.85), parent=h)
-        kit.manga(h, lado, NEGRO, 0.068, 0.098, 0.14, -0.01, radio_min=0.062, pliegues=6, amplitud=0.007, puntos=16)
+        for k, (z, rr) in enumerate(((-0.02, 0.066), (-0.045, 0.062))):  # hombrera de láminas de tela rígida y plata
+            kit.cylinder(f"mago_hombrera_lama{k}_{lado}", rr, rr, 0.012, PLATA if k == 0 else RIBETE, face_front=False,
+                         loc=(0.01 * s, 0, z), parent=h)
+        kit.manga(h, lado, NEGRO, 0.068, 0.098, 0.14, -0.01, radio_min=0.062, pliegues=8, amplitud=0.007, puntos=36)
         O[f"manga_{lado}"].name = f"mago_manga_{lado}"  # el juego reconoce la túnica por el prefijo
         kit.box(f"mago_guante_{lado}", (0.072, 0.072, 0.068), GUANTE, bevel=0.018, loc=(0.02 * s, 0, -0.17),
                 parent=h)
@@ -217,6 +245,13 @@ def anadir_hechicero():
                  parent=som)
     kit.box("mago_cinta_hebilla", (0.04, 0.012, 0.036 * E), PLATA, bevel=0.005, loc=(0.09, -0.21, 0.03 * E),
             rot=(0, 0, -25), parent=som)
+    for k in range(12):  # runas de plata alrededor de la cinta
+        a = k * 30.0
+        if abs(a - 23) < 20 or abs(a - 360 - 23) < 20:
+            continue
+        ar = math.radians(a)
+        kit.box(f"mago_cinta_lama{k}", (0.04, 0.006, 0.03 * E), PLATA, bevel=0.004,
+                loc=(0.208 * E * math.sin(ar), 0.002 - 0.208 * E * math.cos(ar), 0.03 * E), rot=(0, 0, a), parent=som)
 
     baston(O["mano_R"], MADERA, LATON, CRISTAL)
     # en las vistas quietas, orientado como en los clips (BAST_REPOSO, marco del torso), no como en la v1
@@ -235,12 +270,12 @@ def _copa(som, mat):
     """Copa del sombrero: tubo de fieltro con piel sobre una cadena de COPA_HUESOS huesos (rig_copa); la forma
     doblada es la de reposo de los muelles: se cimbrea y cabecea, y vuelve a doblarse."""
     E = ESCALA_COPA
-    sub = 2
+    sub = 3  # (antes 2: presupuesto 20.000)
     ruta = kit.suavizar([(x * E, y * E, z * E) for x, y, z in COPA_RUTA], sub=sub)
     radios = kit.interpolar([r * E for r in COPA_RADIOS], sub=sub)
     juntas = [ruta[j * sub] for j in COPA_JUNTAS]
     rig, _ = kit.armadura("rig_copa", {"copa": juntas}, parent=som)
-    copa = kit.tube("mago_copa", ruta, radios, mat, sides=8, parent=som)
+    copa = kit.tube("mago_copa", ruta, radios, mat, sides=18, parent=som)
     nb = len(juntas) - 1
     tramos = [j * sub for j in COPA_JUNTAS]
 
@@ -283,7 +318,7 @@ def _faldon(t, mat):
     faldon_abre(t) a cada lado y las piernas salen entre ellos. 16 cadenas de 3 huesos (rig_faldon), centradas en
     (k + 0,5)·360/16: ninguna cae justo en el frente. Por debajo de la rodilla, cada borde sigue solo a la cadena de
     su lado (si mezclara las dos, la abertura se cerraría); por encima, a las dos (si no, se abriría una raja)."""
-    NC, AROS, COLS = FALDON_CADENAS, 6, 3 * FALDON_PLIEGUES + 1
+    NC, AROS, COLS = FALDON_CADENAS, FALDON_AROS, FALDON_COLS_POR_PLIEGUE * FALDON_PLIEGUES + 1
     ts = [r / (AROS - 1) for r in range(AROS)]
 
     def fila(tt):
@@ -374,7 +409,7 @@ def _capa(t, mat, forro):
     suelo, con 6–8 ondas grandes. CAPA_CADENAS cadenas de 3 huesos (rig_mago_capa, huesos mcapa<k>_<i>). Forro: la misma malla
     4 mm hacia dentro, con los mismos pesos (como el del capitán)."""
     piv = kit.empty("mago_capa", loc=(0, 0.0, 0.0), parent=t)
-    FILAS, N = 7, 8  # filas de abajo arriba; 2N+1 columnas de un borde al otro por la espalda
+    FILAS, N = 13, 16  # (antes 7 y 8: presupuesto 20.000) filas de abajo arriba; 2N+1 columnas de un borde al otro por la espalda
     zb, za = CAPA_Z
     filas = []
     for i in range(FILAS):
@@ -385,7 +420,7 @@ def _capa(t, mat, forro):
         fila = []
         for k in range(-N, N + 1):
             ang = math.radians(180 + abre * k / N)
-            onda = 0.022 * (1 - tt) ** 1.3 * math.cos(7 * math.pi * k / N)  # ondas grandes, más marcadas abajo
+            onda = 0.022 * (1 - tt) ** 1.3 * math.cos(math.pi * k / N)  # ondas grandes, más marcadas abajo (con N = 8 era 7πk/N, que se solapa con πk/N: esa es la forma de siempre)
             rr = r + onda
             fila.append((rr * math.sin(ang), 0.02 - rr * math.cos(ang), z))
         filas.append(fila)
@@ -396,7 +431,7 @@ def _capa(t, mat, forro):
         rr = math.hypot(x, y - 0.02)
         f = (capa_radio(z) - CAPA_HUESOS_DENTRO) / max(rr, 1e-6)
         return (x * f, 0.02 + (y - 0.02) * f, z)
-    cad = {f"mcapa{k}": [dentro_de(filas[r][round(k * (C - 1) / (NC - 1))]) for r in (FILAS - 1, 4, 2, 0)]
+    cad = {f"mcapa{k}": [dentro_de(filas[r][round(k * (C - 1) / (NC - 1))]) for r in (FILAS - 1, 2 * (FILAS - 1) // 3, (FILAS - 1) // 3, 0)]
            for k in range(NC)}
     rig, _ = kit.armadura("rig_mago_capa", cad, parent=piv)
     tela = kit.band("mago_capa_tela", filas, 0.014, mat, parent=piv)

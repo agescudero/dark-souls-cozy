@@ -28,7 +28,7 @@ Reposo: espada hacia fuera, algo adelantada y ligeramente caída; escudo al cost
 | `mano_R` | espada (hoja con acanaladura, guarda, pomo) |
 | `mano_L` | escudo (borde, campo, estrella) |
 
-4.904 triángulos desde el suavizado de diciembre de 2026 (antes, 2.958; ver `docs/biblia_arte.md`).
+**18.066 triángulos** (coraza, espada y escudo; categoría protagonista, tope 20.000, suelo 17.000: `docs/biblia_arte.md`). Antes: 4.904 (2.958 antes del suavizado). Tarea `mejora-modelos-triangulos`: `DETALLE = 3` mientras se construye; faldón de placas en tres hileras (delantero y trasero), espaldar, gorguera, lamas en el peto, bolsas, yelmo con corona, aros y orejeras, hombrera de 4 láminas, brazal con aros, guantelete con placas (mano «muñón»), muslera, rodillera con placa, greba con arista, escarpe de láminas con puntera, espada con cordel, nervio y filo, escudo con umbo, lamas y refuerzos, capa de 13 filas × 17 columnas, penacho de 10 lados con dos pares de mechones. Preferencia de Álvaro: lamas antes que remaches.
 
 ## Clips (24 fps, en el sitio)
 
