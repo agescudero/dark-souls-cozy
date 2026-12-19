@@ -34,11 +34,11 @@ es obra suya: por eso llevan bordada su llama. Tarea: `juego/tasks/diseno-rumes/
 | | Anciano | Mujer | Artesano |
 |---|---|---|---|
 | Altura (sin cayado) | 1,34 m | 1,34 m | 1,24 m |
-| Triángulos (límite) | 8.894 (9.000) | 7.978 (8.000) | 7.692 (8.000) |
+| Triángulos (común: 10.200–12.000) | 11.102 | 11.256 | 11.514 |
 | Madera | olivo viejo | olivo | tejo |
 | Cápsula (alto × radio) | 1,3 × 0,30 m | 1,28 × 0,30 m | 1,18 × 0,30 m |
 
-No queda margen de triángulos: las caras que nunca se ven ya están borradas (`_borrar_tapado`, `_sin_reverso`, `_placa`).
+Tarea `mejora-modelos-comunes`: `DETALLE = 3.0` (wrapper `construir` → `_construir`), raíces en las botas, hojas de musgo y liquen en el hombro y la cintura, collar tejido y cuentas en el bajo (mujer y artesano). `rume_v1.py -- contar [detalle]` imprime los tres. Las caras que nunca se ven siguen borradas (`_borrar_tapado`, `_sin_reverso`, `_placa`).
 Holguras: `comprobar_choques.py -- personaje rume_<variante> <clips>` (`medir_rume()`), todas ≥ 0; las más justas, 3 mm
 (falda-botas al correr, barba-ropa al saludar). Paleta y maderas: `docs/biblia_arte.md`.
 

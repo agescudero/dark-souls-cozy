@@ -889,7 +889,19 @@ def _cayado(v, m):
                                enumerate(2 * math.pi * k / 7 for k in range(10))], [0.008] * 10, m["cuero"], sides=4, estable=True, parent=b)
 
 
+DETALLE = 3.0  # kit.DETALLE mientras se construye un Rume (presupuesto común: 12.000 triángulos)
+
+
 def construir(variante=None):
+    anterior = kit.DETALLE
+    kit.DETALLE = DETALLE
+    try:
+        return _construir(variante)
+    finally:
+        kit.DETALLE = anterior
+
+
+def _construir(variante=None):
     kit.reset()
     v = VARIANTES[_clave(variante)]
     M = medidas(variante)
@@ -934,8 +946,69 @@ def construir(variante=None):
         _seta("hombro_seta_1", t, p + Vector((0.062 * e, 0.012, 0.056 * e)), (0.7, 0.1, 1), 0.03, 0.025, m)
     if v["cayado"]:
         _cayado(v, m)
+    _raices_botas(v, root, m)
+    _hojas(v, t, m)
+    if v["ropa"] != "tunica_larga":  # el anciano ya lleva estola
+        _collar_tejido(v, t, m)
+        _cuentas_bajo(ropa, t, m)
     bpy.context.view_layer.update()
     return {n: bpy.data.objects[n] for n in pivotes(variante) + rigs(variante)}
+
+
+# --- Detalle añadido (tarea mejora-modelos-comunes): raíces en las botas, hojas, collar tejido y cuentas en el bajo --------
+
+def _raices_botas(v, root, m):
+    """Raíces finas que trepan por las botas desde la puntera (misma geometría que la bota: elipsoide de la función _piernas)."""
+    corta = v["ropa"] == "tunica_corta"
+    g = 1.18 if corta else 1.0
+    z = -v["cadera"]
+    centro = Vector((0.0, -0.045, z + 0.045 * g))
+    radios = Vector((0.064 * g, 0.109 * g, 0.045 * g))
+    for lado, s in (("R", -1), ("L", 1)):
+        p = bpy.data.objects[f"pierna_{lado}"]
+        for k in range(3):
+            az0 = math.radians(s * (20 + 24 * k))
+            ruta = []
+            for i in range(7):
+                f = i / 6
+                az, el = az0 + s * 0.35 * f + 0.12 * math.sin(f * 7 + k), math.radians(10 + 70 * f)
+                ruta.append(tuple(centro + Vector((radios.x * math.cos(el) * math.sin(az), -radios.y * math.cos(el) * math.cos(az),
+                                                  radios.z * math.sin(el))) * 1.07))
+            kit.tube(f"raiz_bota_{lado}_{k}", ruta, [0.011 - 0.006 * i / 6 for i in range(7)], m["raiz"], sides=5, estable=True, parent=p)
+
+
+HOJA_CONTORNO = [(0.0, 0.0), (0.02, 0.022), (0.026, 0.052), (0.0, 0.09), (-0.026, 0.052), (-0.02, 0.022)]
+
+
+def _hojas(v, t, m):
+    """Dos racimos de hojas de musgo y liquen sobre el hombro (el otro lleva las setas) y una ristra junto al cinturón."""
+    hx, hy, hz = v["hombro"]
+    e = v["hombrera"] / 0.1
+    lado = 1 if v["ropa"] == "vestido" else -1  # las setas van en el hombro izquierdo; las hojas, en el contrario
+    for k, (dx, dy, dz, giro, incl) in enumerate(((0.0, 0.03, 0.082, 0, 20), (0.034, 0.0, 0.07, -50, 35), (-0.03, 0.01, 0.072, 55, 30))):
+        kit.prism(f"hoja_hombro_{k}", HOJA_CONTORNO, 0.006, m["liquen"] if k % 2 else m["musgo"],
+                  loc=(hx * lado + dx * e * lado, hy + dy, hz + dz * e), rot=(incl, 0, giro), parent=t)
+    for k in range(4):
+        a = math.radians(-28 - 15 * k)
+        kit.prism(f"hoja_cintura_{k}", HOJA_CONTORNO, 0.006, m["musgo_osc"] if k % 2 else m["liquen"],
+                  loc=(0.2 * math.sin(a), -0.2 * math.cos(a) + 0.03, v["faldon_z"][0] - 0.07), rot=(70, 0, math.degrees(a)), parent=t)
+
+
+def _collar_tejido(v, t, m):
+    """Collar de cordón tejido alrededor del cuello, con volumen (un tubo grueso sobre el borde del tronco)."""
+    z, rx, ry = v["tronco"][-1]
+    n = 30
+    ruta = [((rx + 0.014) * math.sin(2 * math.pi * k / n), -(ry + 0.014) * math.cos(2 * math.pi * k / n), z - 0.012) for k in range(n + 1)]
+    kit.tube("collar_tejido", ruta, [0.012 + 0.002 * math.sin(k * 1.7) for k in range(n + 1)], m["hilo_crema"], sides=6, estable=True, parent=t)
+
+
+def _cuentas_bajo(ropa, t, m):
+    """Cuentas de madera colgando del bajo, un poco por encima del ribete."""
+    n = 18
+    for k in range(n):
+        phi = 2 * math.pi * (k + 0.5) / n
+        p = ropa.punto(phi, ropa.zb + 0.05, 0.012)
+        kit.sphere(f"cuenta_bajo_{k}", 0.013, m["cobre"] if k % 3 == 0 else m["seta"], u=6, v=4, loc=(p.x, p.y, p.z), parent=t)
 
 
 # --- Vistas -------------------------------------------------------------------------------------------------------------
@@ -1018,7 +1091,15 @@ def comparativa():
 if __name__ == "__main__":
     PREVIEWS.mkdir(parents=True, exist_ok=True)
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if "comparativa" in args:
+    if "contar" in args:  # triángulos de los tres (y, con «detalle», el desglose)
+        for n in VARIANTES:
+            piv = construir(n)
+            print("CUENTA", n, kit.tri_count(piv["Rume"]))
+            if "detalle" in args:
+                mallas = sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name)
+                                 for o in piv["Rume"].children_recursive if o.type == "MESH"), reverse=True)
+                print("   ", ", ".join(f"{k} {c}" for c, k in mallas[:30]))
+    elif "comparativa" in args:
         comparativa()
     elif "trio" in args:
         trio()

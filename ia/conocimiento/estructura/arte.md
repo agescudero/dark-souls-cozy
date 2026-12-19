@@ -39,7 +39,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `mago_negro/mago_negro_v1.py` (modelo del mago negro v2, minijefe; `docs/mago_negro.md`) y
   `mago_negro/clips_mago_negro.py` (sus 16 clips propios, `anims()`; `tras_claves()` fija el sombrero de la derrota en el
   mundo y `tras_hornear()` saca `sombrero_caido_v1.glb`). Aún sin escena ni IA.
-- `rume/rume_v1.py` (molde de la raza Rume: tabla `VARIANTES`, `construir()`, `medidas()`, `MUELLES`; `docs/rumes.md`) y
+- `rume/rume_v1.py` (molde de la raza Rume; `DETALLE` y modo `-- contar`: tabla `VARIANTES`, `construir()`, `medidas()`, `MUELLES`; `docs/rumes.md`) y
   `rume/clips_rume.py` (sus clips propios, `anims()`; `tras_claves()` apoya las botas y lleva el cayado por su contera).
   Cuerpo con otras medidas que el del caballero.
 - Su ficha de diseño está en `docs/<nombre>.md` (ver [documentacion](documentacion.md)).

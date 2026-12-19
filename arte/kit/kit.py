@@ -635,7 +635,7 @@ def pesos_banda(malla, rig, pref, filas, columnas, cadenas=3):
 
 
 def faldon(t, M, mat, ribete=None, harapos=False, nombre="faldon", pliegues=12, amplitud=0.012, cadenas=16,
-           franjas=()):
+           franjas=(), aros=7):
     """Falda / faldones: campana con piel sobre «cadenas» muelles verticales de 3 huesos (rig_faldon). El bajo
     tiene «pliegues» ondas (de 0 en la cintura a «amplitud» m en el bajo): quieta ya se lee como tela.
     «ribete»: material de una franja en el bajo (misma piel). «harapos»: bajo desigual, deshilachado.
@@ -645,7 +645,7 @@ def faldon(t, M, mat, ribete=None, harapos=False, nombre="faldon", pliegues=12, 
     En el objeto quedan «aros» y «puntos» (los usa comprobar_choques.py para medir la tela contra las piernas).
     Devuelve (malla, rig): para colgar de la tela otras piezas con piel (faldon_peso() da los pesos de un punto)."""
     (za, zb), (ra, rb) = M["faldon_z"], M["faldon_r"]
-    PUNTOS, AROS, NC = 3 * pliegues, 7, cadenas
+    PUNTOS, AROS, NC = 3 * pliegues, aros, cadenas
 
     def punto(phi, tt, extra=0.0):
         r = ra + (rb - ra) * tt ** 1.2 + extra + amplitud * tt ** 1.5 * math.cos(pliegues * phi)
@@ -707,12 +707,12 @@ def faldon_peso(phi, tt, cadenas=16):
     return d
 
 
-def manga(h, lado, mat, r_arriba, r_abajo, largo, z0, radio_min, pliegues=6, amplitud=0.006, puntos=18):
+def manga(h, lado, mat, r_arriba, r_abajo, largo, z0, radio_min, pliegues=6, amplitud=0.006, puntos=18, aros=4):
     """Manga de tela con muelles (marco del hombro): campana de z0 a z0 - largo alrededor del eje del brazo
     (x = 0,02·s), con «pliegues» ondas en el bajo. 6 cadenas de 2 huesos (rig_manga_<lado>, huesos
     manga<lado><k>_<i>), colgadas del hombro: se balancea con el brazo. «radio_min»: lo que la tela no puede
     acercarse al eje del brazo (no se mete en la mano); lo lee la colisión de animaciones_v3."""
-    PUNTOS, AROS, NC = puntos, 4, 6
+    PUNTOS, AROS, NC = puntos, aros, 6
     s = -1 if lado == "R" else 1
     cx = 0.02 * s
 

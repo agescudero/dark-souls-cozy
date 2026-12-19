@@ -41,10 +41,10 @@ ALA_Z = 0.345
 ALA_RI = 0.2
 ALA_GROSOR = 0.02
 MORDISCO = 64  # grados desde el frente, hacia su izquierda
-ALA_PHIS = sorted([math.radians(g) for g in range(0, 360, 10) if abs(g - MORDISCO) > 20]
+ALA_PHIS = sorted([math.radians(g) for g in range(0, 360, 5) if abs(g - MORDISCO) > 20]
                   + [math.radians(MORDISCO + e) for e in (-18.5, -13, -9, -5, 0, 4, 8, 13, 18.5)])
 ALA_PUNTOS = len(ALA_PHIS)  # más juntos en el mordisco
-ALA_AROS = 5
+ALA_AROS = 9
 ALA_CADENAS = 10
 SOMBRERO_GIRO = (-5, 8, 0)  # echado hacia atrás (se ven los ojos) y torcido
 COPA_RUTA = [(0, 0, 0.0), (0.005, 0.0, 0.12), (0.03, 0.02, 0.235), (0.065, 0.045, 0.315), (0.035, 0.085, 0.385),
@@ -53,7 +53,7 @@ COPA_RADIOS = (0.235, 0.2, 0.15, 0.128, 0.074, 0.084, 0.04, 0.008)  # se estrech
 COPA_JUNTAS = (0, 2, 3, 5, 6, 7)  # puntos de COPA_RUTA donde empiezan y acaban los huesos de rig_copa
 COPA_HUESOS = len(COPA_JUNTAS) - 1
 COPA_RIGIDEZ = [0, 0.5, 0.35, 0.22, 0.14, 0.08]
-SUB = 2
+SUB = 3
 
 CLIPS = ("caminar", "correr", "reir", "elevarse", "flotar", "flotar_avanzar", "flotar_atras", "flotar_der", "flotar_izq",
          "lanzar", "conjuro_grande", "recibir_dano", "aturdido", "posarse", "derrota", "reposo")  # clips_mago_negro.py
@@ -64,7 +64,10 @@ MUELLES = {
     "rig_farol": {"pref": "farol", "rigidez": [0, 0.6, 0.1], "amort": 0.05, "grav": 0.6, "arrastre": 0.25},
 }
 FALDON_CADENAS = 16
-PLIEGUES = 10
+PLIEGUES = 16
+FALDON_AROS = 11
+MANGA_PUNTOS = 24
+MANGA_AROS = 6
 
 
 def pivotes(variante=None):
@@ -86,6 +89,7 @@ def medidas(variante=None):
         "bast_reposo": (-0.38, -0.12, 1),
         "zancada": 0.42,
         # en vuelo los jirones se juntan: la tela puede entrar hasta esta fracción de su forma de reposo
+        "suelo_faldon": 0.065,  # los muelles no bajan los huesos del bajo de aquí (con 48 columnas el bajo asoma 2,5 cm más)
         "faldon_min": 0.6, "faldon_min_salvo": ("reposo", "caminar", "correr", "reir"),
     }
 
@@ -228,7 +232,19 @@ def _remiendo(nombre, punto, peso, rig, padre, tela, hilo, u0, u1, v0, v1):
 
 # --- Personaje --------------------------------------------------------------------------------------
 
+DETALLE = 3.0  # kit.DETALLE mientras se construye el mago negro (presupuesto de jefe: 18.000 triángulos)
+
+
 def construir(variante=None):
+    anterior = kit.DETALLE
+    kit.DETALLE = DETALLE
+    try:
+        return _construir(variante)
+    finally:
+        kit.DETALLE = anterior
+
+
+def _construir(variante=None):
     kit.reset()
     CARBON = kit.material("negro_carbon", "#33313A", rough=0.9)
     CARBON_OSC = kit.material("negro_carbon_osc", "#211F26", rough=0.95)
@@ -259,7 +275,7 @@ def construir(variante=None):
     t = kit.empty("torso", loc=(0, 0, 0.20), rot=(7, 0, 0), parent=root)  # encorvado
     kit.cylinder("negro_cuerpo", 0.165, 0.15, 0.23, CARBON, segments=12, loc=(0, 0.005, 0.115), parent=t)
     (za, zb), (ra, rb) = M["faldon_z"], M["faldon_r"]
-    fal, rig_f = kit.faldon(t, M, CARBON, nombre="negro_tunica", pliegues=PLIEGUES, amplitud=0.014,
+    fal, rig_f = kit.faldon(t, M, CARBON, nombre="negro_tunica", pliegues=PLIEGUES, amplitud=0.014, aros=FALDON_AROS,
                             cadenas=FALDON_CADENAS)
     puntos = fal["puntos"]
     for v in fal.data.vertices:  # los jirones: se recorta el bajo en picos de largo desigual
@@ -267,9 +283,9 @@ def construir(variante=None):
         corte = (0.0, 0.07, 0.02, 0.095, 0.0, 0.045, 0.08)[(c * 4) % 7]
         corte = max(corte, 0.125 * max(0.0, 1 - abs(_grados(2 * math.pi * c / puntos)) / 50))  # delante asoman las botas
         if r == fal["aros"] - 1:
-            v.co.z += corte
+            v.co.z += corte + 0.02  # 0,02: con más columnas los muelles bajan más el bajo (túnica–suelo)
         elif r == fal["aros"] - 2:
-            v.co.z += corte * 0.45
+            v.co.z += corte * 0.45 + 0.009
 
     def en_tunica(phi, tt, sobre=0.0):
         r = ra + (rb - ra) * tt ** 1.2 + 0.014 * tt ** 1.5 * math.cos(PLIEGUES * phi) + sobre
@@ -277,10 +293,10 @@ def construir(variante=None):
 
     def peso_tunica(phi, tt):
         return kit.faldon_peso(phi, tt, FALDON_CADENAS)
-    nf, tf = 24, (0.5, 0.78, 1.0)  # el forro asoma entre los jirones
+    nf, tf = 40, (0.4, 0.55, 0.7, 0.85, 1.0)  # el forro asoma entre los jirones
 
     def sube_forro(c):
-        return 0.014 * ((c * 5) % 3) + 0.11 * max(0.0, 1 - abs(_grados(2 * math.pi * c / nf)) / 50)
+        return 0.03 + 0.014 * ((c * 5) % 3) + 0.11 * max(0.0, 1 - abs(_grados(2 * math.pi * c / nf)) / 50)
     forro = kit.anillo("negro_forro", [[tuple(en_tunica(2 * math.pi * c / nf, tt, -0.02)
                                               + Vector((0, 0, sube_forro(c) if tt == 1.0 else 0)))
                                         for c in range(nf)] for tt in tf], 0.008, GRANATE, radial=True, parent=t)
@@ -288,6 +304,8 @@ def construir(variante=None):
                             for v in range(len(forro.data.vertices))])
     _remiendo("negro_remiendo_tunica", en_tunica, peso_tunica, rig_f, t, GRANATE, HILO,
               math.radians(-76), math.radians(-106), 0.3, 0.62)
+    _runas(t, en_tunica, peso_tunica, rig_f, LATON)
+    _collar(t, HUESO, CUERO)
     for s, z0 in ((1, 0.19), (-1, 0.175)):  # solapas cruzadas, la izquierda por encima
         kit.tube(f"negro_solapa_{s}", [(0.085 * s, -0.128, z0), (0.03 * s, -0.166, 0.1), (-0.035 * s, -0.168, 0.02)],
                  [0.016, 0.018, 0.014], GRANATE if s > 0 else CARBON_OSC, sides=6, squash=(1.0, 0.45), parent=t)
@@ -312,11 +330,11 @@ def construir(variante=None):
     for lado, s, rr in (("R", -1, (-12, 10, 0)), ("L", 1, (-14, -12, 0))):
         h = kit.empty(f"hombro_{lado}", loc=(0.168 * s, -0.012, 0.212), rot=rr, parent=t)
         kit.sphere(f"negro_hombro_{lado}", 0.066, CARBON, u=6, v=4, loc=(0, 0, 0), scale=(1, 1, 0.85), parent=h)
-        manga = kit.manga(h, lado, CARBON, 0.058, 0.1, 0.135, -0.015, radio_min=0.05, pliegues=4, amplitud=0.011, puntos=12)
+        manga = kit.manga(h, lado, CARBON, 0.058, 0.1, 0.135, -0.015, radio_min=0.05, pliegues=4, amplitud=0.011, puntos=MANGA_PUNTOS, aros=MANGA_AROS)
         manga.name = f"negro_manga_{lado}"
         for v in manga.data.vertices:  # puño deshilachado
-            r, c = divmod(v.index // 2, 12)
-            if r == 3:
+            r, c = divmod(v.index // 2, MANGA_PUNTOS)
+            if r == MANGA_AROS - 1:
                 v.co.z += (0.0, 0.03, 0.012)[(c * 2 + (s > 0)) % 3]
         m = kit.empty(f"mano_{lado}", loc=(0.02 * s, 0, -0.172), parent=h)
         _mano(m, lado, s, GUANTE, HUESO)
@@ -350,9 +368,46 @@ def construir(variante=None):
         borde = Vector(ala_punto(a, 0.96)) + Vector((0, 0, -ALA_GROSOR))
         _amuleto(f"negro_amuleto_ala_{k}", borde, largo, k + 2, som, rig_a, _peso_ala(a, 1.0), HUESO, CUERO)
 
-    _baston(RAIZ, BRASA)
+    _baston(RAIZ, BRASA, LATON)
     bpy.context.view_layer.update()
     return {n: bpy.data.objects[n] for n in pivotes() + rigs()}
+
+
+# Runas bordadas en relieve en el bajo de la túnica: (phi en grados, t de 0 cintura a 1 bajo, trazo (u, z) en metros).
+RUNAS = (
+    (-150, 0.8, ((-0.012, 0.022), (0.0, 0.006), (-0.01, -0.01), (0.012, -0.024), (0.0, -0.034))),
+    (-112, 0.74, ((0.0, 0.026), (0.0, 0.0), (0.014, -0.012), (-0.014, -0.012), (0.0, -0.03))),
+    (-40, 0.78, ((-0.014, 0.02), (0.012, 0.014), (-0.01, -0.004), (0.014, -0.014), (-0.012, -0.03))),
+    (12, 0.8, ((0.0, 0.03), (-0.014, 0.008), (0.012, -0.004), (-0.012, -0.018), (0.0, -0.032))),
+    (60, 0.74, ((0.012, 0.024), (-0.012, 0.012), (0.0, -0.004), (0.014, -0.02), (-0.012, -0.03))),
+    (108, 0.78, ((-0.012, 0.026), (0.012, 0.012), (0.012, -0.008), (-0.012, -0.012), (0.0, -0.03))),
+    (152, 0.8, ((0.0, 0.03), (0.0, 0.008), (-0.014, -0.006), (0.0, 0.008), (0.014, -0.006), (0.0, -0.03))),
+)
+
+
+def _runas(t, en_tunica, peso_tunica, rig_f, laton):
+    """Runas de latón en relieve sobre la túnica: trazos de tubo que siguen la tela (misma piel que el faldón)."""
+    for k, (g, tt, trazo) in enumerate(RUNAS):
+        phi = math.radians(g)
+        base = en_tunica(phi, tt, 0.004)
+        tang = Vector((math.cos(phi), math.sin(phi), 0.0))
+        ruta = [tuple(base + tang * u + Vector((0, 0, z))) for u, z in trazo]
+        runa = kit.tube(f"negro_runa_{k}", ruta, [0.0042] * len(ruta), laton, sides=6, estable=True, parent=t)
+        kit.piel(runa, rig_f, [peso_tunica(phi, tt)] * len(runa.data.vertices))
+
+
+def _collar(t, hueso, cuerda):
+    """Collar de huesecillos sobre el pecho, bajo la bufanda."""
+    n = 9
+    for k in range(n):
+        a = math.radians(-64 + 128 * k / (n - 1))
+        z = 0.168 - 0.058 * math.cos(a * 1.4)
+        r = 0.174
+        kit.sphere(f"negro_collar_{k}", 0.0105 if k % 2 == 0 else 0.0085, hueso, u=7, v=5,
+                   loc=(r * math.sin(a), 0.005 - r * math.cos(a), z), scale=(1, 1, 1.5), parent=t)
+    ruta = [(0.172 * math.sin(math.radians(a)), 0.005 - 0.172 * math.cos(math.radians(a)),
+             0.168 - 0.058 * math.cos(math.radians(a) * 1.4)) for a in range(-70, 71, 14)]
+    kit.tube("negro_collar_cordel", ruta, [0.0035] * len(ruta), cuerda, sides=5, estable=True, parent=t)
 
 
 def en_copa_uv(en_copa):
@@ -431,14 +486,14 @@ def _dedo(nombre, ruta, guante, una, m):
 
 def _bufanda(t, c, granate):
     """Dos vueltas gruesas y torcidas (la de arriba, con la cabeza, tapa la boca) y dos puntas sueltas con muelles."""
-    def vuelta(nombre, padre, r, z, grueso, ladeo, alto, n=16):
+    def vuelta(nombre, padre, r, z, grueso, ladeo, alto, n=28):
         ruta = []
         for i in range(n + 2):  # los dos últimos aros se montan sobre los primeros: sin rendija
             a = 2 * math.pi * i / n + math.pi
             ruta.append((r * math.sin(a), 0.004 - r * 1.02 * math.cos(a),
                          z + ladeo * math.sin(a) + 0.006 * math.sin(3 * a)))
         radios = [grueso * (1 + 0.1 * math.sin(i * 2.1)) for i in range(n + 2)]
-        return kit.tube(nombre, ruta, radios, granate, sides=5, squash=(1.0, alto), estable=True, parent=padre)
+        return kit.tube(nombre, ruta, radios, granate, sides=8, squash=(1.0, alto), estable=True, parent=padre)
     vuelta("negro_bufanda_alta", c, 0.168, 0.068, 0.044, 0.012, 1.0)
     vuelta("negro_bufanda_baja", t, 0.152, 0.222, 0.048, -0.014, 0.9)
     kit.sphere("negro_bufanda_nudo", 0.044, granate, u=6, v=4, loc=(0.135, 0.125, 0.215), scale=(1, 0.8, 1), parent=t)
@@ -459,7 +514,7 @@ def _bufanda(t, c, granate):
                              for v in range(len(tira.data.vertices))])
 
 
-def _baston(raiz, brasa):
+def _baston(raiz, brasa, laton):
     """Raíz nudosa y retorcida; arriba, cuatro raíces se cierran como una garra sobre la brasa."""
     b = kit.empty("baston", parent=bpy.data.objects["mano_R"])
     kit.orient(b, z_dir=medidas()["bast_reposo"], y_hint=(0.0, 1.0, 0.0))
@@ -472,7 +527,15 @@ def _baston(raiz, brasa):
         onda = lejos * (0.4 + 0.6 * f)
         ruta.append((0.026 * onda * math.sin(f * 11), cy + 0.02 * onda * math.cos(f * 8.3), z0 + (z1 - z0) * f))
         radios.append(0.012 + 0.012 * f + (0.006 if i in (3, 10, 14) else 0))
-    kit.tube("negro_baston_vara", ruta, radios, raiz, sides=6, estable=True, parent=b)
+    kit.tube("negro_baston_vara", ruta, radios, raiz, sides=8, estable=True, parent=b)
+    for i in (3, 10, 14):  # engarces de latón en los nudos de la vara
+        x, y, z = ruta[i]
+        kit.cylinder(f"negro_baston_engarce_{i}", radios[i] + 0.007, radios[i] + 0.005, 0.018, laton, segments=10,
+                     loc=(x, y, z), parent=b)
+        for q in range(3):
+            a = 2 * math.pi * q / 3 + i
+            kit.sphere(f"negro_baston_remache_{i}_{q}", 0.0062, laton, u=5, v=4,
+                       loc=(x + (radios[i] + 0.008) * math.cos(a), y + (radios[i] + 0.008) * math.sin(a), z), parent=b)
     hebra = []
     for i in range(7, n + 1):  # una raíz fina que trepa por la vara
         x, y, z = ruta[i]

@@ -34,7 +34,7 @@ Referencia: `juego/tasks/sacerdote-curandero-oscuro/recursos/hechicero_oscuro_re
 
 ## Medidas
 
-- 6.848 triángulos.
+- 11.446 triángulos (común: 10.200–12.000; `DETALLE = 3.0`, borlas y anillos dorados). El bastón se agarra desplazado hacia fuera y adelante (`AGARRE`, `AGARRE_MANO`) para no atravesar la manga.
 - Holguras (cm; reposo / caminar / correr): manos–cabeza/tronco 1,0 / 1,0 / 1,3; mangas–manos 3,0 / 1,7 / 1,5;
   bastón–capucha 6,7 / 6,7 / 6,4; bastón–suelo 5,0 / 4,5 / 1,6; túnica–suelo 3,8 / 2,8 / 0,1. En la carrera el clip
   baja el cuerpo ~5 cm y el bajo casi roza: no bajar más la túnica sin subir el vuelo.

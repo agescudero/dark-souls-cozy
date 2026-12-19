@@ -39,7 +39,7 @@ VARIANTES = {
     "granjero": {"ancho": 1.0, "falda": 1.0, "ropa": "#8A6A44", "ropa2": "#5C4630", "parche": "#5E7A5A", "parche2": "#9C5A3A",
                  "pelo": "#4A3626", "tocado": "sombrero_paja", "utensilio": "azada", "espalda": "zurron", "cejas": 1.0,
                  "tiras": (12, 88, 0.15, 0.12)},
-    "herrero": {"ancho": 1.22, "falda": 0.85, "ropa": "#6E7480", "ropa2": "#3E4048", "parche": "#8A6A44", "parche2": "#5A3A2A",
+    "herrero": {"ancho": 1.22, "aros": 9, "falda": 0.85, "ropa": "#6E7480", "ropa2": "#3E4048", "parche": "#8A6A44", "parche2": "#5A3A2A",
                 "pelo": "#2E2622", "tocado": "calvo", "utensilio": "mazo", "cejas": 1.4, "barba": "cuadrada", "delantal": "cuero"},
     "lenador": {"ancho": 1.12, "falda": 0.9, "ropa": "#7A4A3A", "ropa2": "#3A2E28", "parche": "#6E7480", "parche2": "#B59A6A",
                 "pelo": "#5A3A24", "tocado": "gorro_lana", "utensilio": "hacha", "cejas": 1.3, "barba": "larga",
@@ -49,19 +49,19 @@ VARIANTES = {
     "pescador": {"ancho": 0.9, "falda": 1.0, "ropa": "#4E6A78", "ropa2": "#2E3E48", "parche": "#9C7A4A", "parche2": "#B59A6A",
                  "pelo": "#6A6A64", "tocado": "sombrero_flexible", "utensilio": "cana", "cejas": 1.0, "botas_altas": True,
                  "chaleco": True, "tiras": (10, 88, 0.16, 0.12)},
-    "pastora": {"ancho": 0.9, "falda": 1.3, "vuelo": 1.05, "ropa": "#7A8A5E", "ropa2": "#4A5238", "parche": "#9C5A3A",
+    "pastora": {"ancho": 0.9, "aros": 11, "falda": 1.3, "vuelo": 1.05, "ropa": "#7A8A5E", "ropa2": "#4A5238", "parche": "#9C5A3A",
                 "parche2": "#C9B27A", "pelo": "#5A3A24", "tocado": "panuelo", "utensilio": "cayado", "cejas": 0.45,
                 "panuelo": "#A8503C", "bufanda": True},
     "anciana": {"ancho": 0.98, "falda": 1.45, "vuelo": 1.1, "ropa": "#6A5A7A", "ropa2": "#3E3448", "parche": "#9C8A6A",
                 "parche2": "#7A5A4A", "pelo": BLANCO, "tocado": "mono", "utensilio": "baston", "cejas": 0.6, "chal": "#8A7A6A",
                 "escala": 0.95},
-    "nino": {"ancho": 0.95, "falda": 0.55, "ropa": "#6A8AA8", "ropa2": "#4A3A2A", "parche": "#B8806A", "parche2": "#7A9A5A",
+    "nino": {"ancho": 0.95, "aros": 9, "falda": 0.55, "ropa": "#6A8AA8", "ropa2": "#4A3A2A", "parche": "#B8806A", "parche2": "#7A9A5A",
              "pelo": "#8A5A30", "tocado": "revuelto", "utensilio": "", "cejas": 0.0, "escala": 0.74, "tirantes": True,
              "tiras": (16, 88, 0.2, 0.17)},
     "nina": {"ancho": 0.92, "falda": 1.1, "vuelo": 1.25, "ropa": "#C9806A", "ropa2": "#6A3A3A", "parche": "#E9D9A0",
              "parche2": "#6A8AA8", "pelo": "#2E2622", "tocado": "coletas", "utensilio": "flor", "cejas": 0.0, "escala": 0.74,
              "delantal": "lino_corto", "tiras": (14, 88, 0.13, 0.1)},
-    "mercader": {"ancho": 1.3, "falda": 1.1, "ropa": "#8A3E50", "ropa2": "#4A2A38", "parche": "#C9B27A", "parche2": "#6E8A6A",
+    "mercader": {"ancho": 1.3, "aros": 5, "falda": 1.1, "ropa": "#8A3E50", "ropa2": "#4A2A38", "parche": "#C9B27A", "parche2": "#6E8A6A",
                  "pelo": "#2E2622", "tocado": "sombrero_pluma", "utensilio": "bolsa", "espalda": "fardo", "cejas": 1.0,
                  "bigote": True, "chaleco": True, "tiras": (12, 88, 0.13, 0.1)},
     "tabernera": {"ancho": 1.15, "falda": 1.3, "vuelo": 1.15, "ropa": "#6A8A6E", "ropa2": "#3E5A44", "parche": "#C9B27A",
@@ -175,7 +175,19 @@ def _parche(nombre, padre, mat, borde, centro, tam, rot=(0, 0, 0)):
                     rot=rot, parent=padre)
 
 
+DETALLE = 3.0  # kit.DETALLE mientras se construye un aldeano (presupuesto común: 12.000 triángulos)
+
+
 def construir(variante=None):
+    anterior = kit.DETALLE
+    kit.DETALLE = DETALLE
+    try:
+        return _construir(variante)
+    finally:
+        kit.DETALLE = anterior
+
+
+def _construir(variante=None):
     key = _clave(variante)
     v = VARIANTES[key]
     kit.reset()
@@ -192,7 +204,8 @@ def construir(variante=None):
     t = kit.empty("torso", loc=(0, 0, 0.20), parent=root)
     kit.sphere("pecho", 1.0, M["ropa"], u=8, v=6, loc=(0, 0, 0.115), scale=(0.168 * a, 0.152 * a, 0.14), parent=t)
     kit.cylinder("cuello", 0.075, 0.085, 0.07, M["piel"], segments=10, loc=(0, 0, 0.27), parent=t)
-    kit.faldon(t, med, M["ropa"], ribete=M["ropa2"], nombre="falda", pliegues=16, amplitud=0.006, cadenas=FALDON_CADENAS)
+    kit.faldon(t, med, M["ropa"], ribete=M["ropa2"], nombre="falda", pliegues=16, amplitud=0.006, cadenas=FALDON_CADENAS,
+               aros=v.get("aros", 7))
     _delantal_y_parche(t, v, M, med, a)
     _cordel("cinturon", t, 0.0, 0.172 * a, 0.168 * a, M["cordel"])
     kit.prism("escote", [(-0.055, 0.2), (0.055, 0.2), (0.0, 0.13)], 0.012, M["lino"], loc=(0, -0.15 * a, 0.03), parent=t)
@@ -240,6 +253,7 @@ def construir(variante=None):
             kit.tube(f"bigote_{s}", ruta, [0.012, 0.018, 0.015, 0.006], M["pelo"], sides=8, squash=(1.0, 0.75), parent=c)
     TOCADOS[v["tocado"]](c, M, med)
 
+    OFICIOS[key](t, M, med, a)
     # --- Utensilio y cosas en la espalda --------------------------------------------------------------------
     if v.get("utensilio"):
         lado = "mano_L" if v["utensilio"] == "bolsa" else "mano_R"
@@ -248,7 +262,7 @@ def construir(variante=None):
         kit.box("zurron", (0.11, 0.055, 0.09), M["cuero"], bevel=0.012, loc=(-0.05, 0.178 * a, 0.0), rot=(0, 0, 8), parent=t)
         kit.box("zurron_solapa", (0.115, 0.058, 0.035), M["cuero_osc"], bevel=0.008, loc=(-0.05, 0.178 * a, 0.04), rot=(0, 0, 8), parent=t)
     elif v.get("espalda") == "fardo":
-        kit.sphere("fardo", 0.11, M["lino"], u=10, v=7, loc=(0, 0.2 * a, 0.1), scale=(1.1, 0.8, 1.0), parent=t)
+        kit.sphere("fardo", 0.11, M["lino"], u=8, v=5, loc=(0, 0.2 * a, 0.1), scale=(1.1, 0.8, 1.0), parent=t)
         kit.tube("fardo_cuerda", [(-0.1, 0.19 * a, 0.2), (0, 0.3 * a, 0.12), (0.1, 0.19 * a, 0.0)], [0.01] * 3, M["cordel"], sides=5, parent=t)
         kit.box("fardo_manta", (0.16, 0.05, 0.05), M["parche"], bevel=0.01, loc=(0, 0.24 * a, 0.22), parent=t)
     if v.get("escala"):
@@ -273,27 +287,18 @@ def _piernas(root, M, v, a):
 
 
 def _mano(p, lado, s, mat, cierra):
-    """Mano de madera tallada, en bloques biselados como las de la realeza y el curandero: muñeca, palma achaflanada, tres
-    dedos de dos falanges y un pulgar de dos piezas. «cierra»: el puño rodea un mango que va por delante de la palma
-    (y = -0,065)."""
-    B = 0.009
+    """Mano «muñón» de madera tallada (la directriz de presupuesto solo da dedos a los Rumes): muñeca, palma achaflanada
+    y un mitón de una pieza; el pulgar, un tocón. «cierra»: el mitón es un puño que rodea un mango que va por delante
+    de la palma (y = -0,065)."""
     kit.cylinder(f"muneca_{lado}", 0.032, 0.036, 0.06, mat, segments=8, loc=(0, 0, 0.045), parent=p)
-    kit.box(f"palma_{lado}", (0.092, 0.05, 0.08), mat, bevel=0.016, loc=(0, 0, -0.008), parent=p)
-    for k in range(3):
-        x = (k - 1) * 0.031
-        if cierra:
-            kit.box(f"dedo_{lado}_{k}", (0.0295, 0.052, 0.028), mat, bevel=B, loc=(x, -0.05, -0.034), parent=p)
-            kit.box(f"dedo_{lado}_{k}b", (0.0295, 0.028, 0.052), mat, bevel=B, loc=(x, -0.082, -0.01), parent=p)
-            kit.box(f"dedo_{lado}_{k}c", (0.0295, 0.05, 0.024), mat, bevel=B, loc=(x, -0.063, 0.022), parent=p)
-        else:
-            kit.box(f"dedo_{lado}_{k}", (0.0295, 0.03, 0.054), mat, bevel=B, loc=(x, -0.006, -0.068), parent=p)
-            kit.box(f"dedo_{lado}_{k}b", (0.0275, 0.028, 0.036), mat, bevel=B, loc=(x * 1.05, -0.02, -0.105), rot=(-30, 0, 0), parent=p)
+    kit.box(f"palma_{lado}", (0.092, 0.05, 0.08), mat, bevel=0.02, loc=(0, 0, -0.008), parent=p)
     if cierra:
-        kit.box(f"pulgar_{lado}", (0.028, 0.05, 0.028), mat, bevel=B, loc=(0.056 * 1.0, -0.03, 0.008), parent=p)
-        kit.box(f"pulgar_{lado}b", (0.05, 0.026, 0.026), mat, bevel=B, loc=(0.03, -0.078, 0.018), parent=p)
+        kit.box(f"puno_cerrado_{lado}", (0.072, 0.066, 0.058), mat, bevel=0.022, loc=(0, -0.058, -0.03), parent=p)
+        kit.box(f"pulgar_{lado}", (0.034, 0.05, 0.032), mat, bevel=0.012, loc=(0.04, -0.082, 0.024), parent=p)
     else:
-        kit.box(f"pulgar_{lado}", (0.03, 0.032, 0.05), mat, bevel=B, loc=(-0.058 * s, -0.012, -0.02), rot=(0, 0, 18 * s), parent=p)
-        kit.box(f"pulgar_{lado}b", (0.0295, 0.028, 0.03), mat, bevel=B, loc=(-0.064 * s, -0.026, -0.052), rot=(-25, 0, 18 * s), parent=p)
+        kit.box(f"miton_{lado}", (0.084, 0.044, 0.072), mat, bevel=0.022, loc=(0, -0.004, -0.076), parent=p)
+        kit.box(f"pulgar_{lado}", (0.034, 0.036, 0.05), mat, bevel=0.012, loc=(-0.058 * s, -0.012, -0.03), rot=(0, 0, 18 * s),
+                parent=p)
 
 
 def _delantal_y_parche(t, v, M, med, a):
@@ -357,6 +362,178 @@ def _prendas(t, v, M, a, vuelo, niño):
         kit.cylinder("bufanda", 0.2 * a, 0.19 * a, 0.065, M["panuelo"], segments=12, loc=(0, 0, 0.245), parent=t)
         kit.box("bufanda_cabo", (0.06, 0.03, 0.2), M["panuelo"], bevel=0.008, loc=(-0.09 * a, -0.16 * a, 0.17), rot=(0, 0, -8), parent=t)
         kit.box("bufanda_cabo2", (0.06, 0.03, 0.17), M["panuelo"], bevel=0.008, loc=(-0.06 * a, 0.16 * a, 0.15), parent=t)
+
+
+# --- Detalle por oficio (tarea mejora-modelos-comunes): cosas colgadas del cinto y del cuerpo, rígidas sobre el torso ---
+
+def _rf(med, z):
+    """Radio de la falda a la altura z (marco del torso), con 1,2 cm de margen para que lo colgado no se meta en la tela."""
+    za, zb = med["faldon_z"]
+    ra, rb = med["faldon_r"]
+    tt = min(max((za - z) / (za - zb), 0.0), 1.0)
+    return ra + (rb - ra) * tt ** 1.2 + 0.012
+
+
+def _en_falda(med, z, grados):
+    """Punto junto a la falda a la altura z; grados desde el frente (positivo hacia su izquierda)."""
+    r, g = _rf(med, z), math.radians(grados)
+    return (r * math.sin(g), 0.005 - r * math.cos(g), z)
+
+
+def _colgante(nombre, p, largo, mat, radio=0.006):
+    """Cordel corto que cuelga de un punto del cinto."""
+    kit.tube(nombre, [p, (p[0], p[1] - 0.004, p[2] - largo * 0.5), (p[0], p[1] - 0.006, p[2] - largo)], [radio] * 3, mat, sides=5,
+             parent=bpy.data.objects["torso"])
+
+
+def _x_granjero(t, M, med, a):
+    for k in range(5):  # espigas de trigo en la cinta del sombrero: no, en el cinto (el sombrero ya va cargado)
+        x, y, z = _en_falda(med, -0.005, -40 + 9 * k)
+        kit.tube(f"espiga_{k}", [(x, y, z), (x * 1.02, y - 0.01, z - 0.04), (x * 1.04, y - 0.012, z - 0.085)], [0.004, 0.005, 0.003],
+                 M["paja2"], sides=5, parent=t)
+    p = _en_falda(med, -0.01, 62)
+    kit.box("granjero_cuchillo_vaina", (0.026, 0.02, 0.1), M["cuero_osc"], bevel=0.006, loc=(p[0], p[1], p[2] - 0.05), rot=(0, 0, 62), parent=t)
+    kit.sphere("granjero_cuchillo_mango", 0.014, M["madera"], u=6, v=4, loc=(p[0], p[1], p[2] + 0.012), parent=t)
+
+
+def _x_herrero(t, M, med, a):
+    for s in (-1, 1):  # las dos mitades de las tenazas
+        x, y, z = _en_falda(med, -0.01, 26)
+        kit.tube(f"tenaza_{s}", [(x + 0.006 * s, y, z), (x + 0.014 * s, y - 0.012, z - 0.07), (x + 0.03 * s, y - 0.016, z - 0.135)],
+                 [0.008, 0.007, 0.007], M["hierro"], sides=5, parent=t)
+    x, y, z = _en_falda(med, -0.01, -30)
+    kit.cylinder("martillo_mango", 0.011, 0.011, 0.12, M["madera"], segments=8, loc=(x, y - 0.01, z - 0.07), parent=t)
+    kit.box("martillo_cabeza", (0.06, 0.032, 0.036), M["hierro"], bevel=0.006, loc=(x, y - 0.01, z - 0.14), parent=t)
+    for k, g in enumerate((125, 152)):  # bolsas de cuero atrás (a los lados las manos las rozan)
+        bx, by, bz = _en_falda(med, -0.03, g)
+        kit.box(f"herrero_bolsa_{k}", (0.05, 0.03, 0.06), M["cuero"], bevel=0.009, loc=(bx, by + 0.012, bz - 0.02), parent=t)
+    for lado, s in (("R", -1), ("L", 1)):  # manguitos de cuero
+        kit.cylinder(f"manguito_{lado}", 0.07, 0.072, 0.05, M["cuero"], segments=12, loc=(0.02 * s, 0, -0.118),
+                     parent=bpy.data.objects[f"hombro_{lado}"])
+
+
+def _x_lenador(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, 30)
+    kit.cylinder("hachuela_mango", 0.012, 0.012, 0.12, M["madera"], segments=8, loc=(x, y - 0.012, z - 0.06), parent=t)
+    kit.box("hachuela_hoja", (0.05, 0.018, 0.05), M["hierro"], bevel=0.005, loc=(x + 0.02, y - 0.012, z - 0.12), parent=t)
+    for k in range(3):  # leños atados a la espalda
+        kit.cylinder(f"lena_{k}", 0.03, 0.03, 0.2, M["madera"], segments=8, loc=(-0.045 + 0.045 * k, 0.2 * a, 0.0 + 0.012 * (k % 2)),
+                     rot=(0, 90 if k == 1 else 0, 0) if False else (0, 0, 0), parent=t)
+    kit.tube("lena_atadura", [(-0.08, 0.2 * a, 0.09), (0.0, 0.22 * a, 0.09), (0.08, 0.2 * a, 0.09)], [0.007] * 3, M["cordel"], sides=5, parent=t)
+
+
+def _x_panadera(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, -28)
+    kit.cylinder("rodillo", 0.014, 0.014, 0.11, M["madera"], segments=8, loc=(x, y - 0.02, z - 0.04), rot=(0, 90, 20), parent=t)
+    for s in (-1, 1):
+        kit.sphere(f"rodillo_mango_{s}", 0.012, M["madera"], u=6, v=4, loc=(x + 0.058 * s, y - 0.02 - 0.02 * s, z - 0.04), parent=t)
+    for k in range(3):  # manchas de harina en el delantal
+        kit.prism(f"harina_{k}", [(-0.018, -0.01), (0.016, -0.012), (0.01, 0.014), (-0.012, 0.012)], 0.004, M["blanco"],
+                  loc=(0.05 * (k - 1), -0.158 * a, 0.01 - 0.03 * (k % 2)), parent=t)
+    kit.box("panadera_paño", (0.05, 0.016, 0.1), M["parche"], bevel=0.006, loc=(0.09 * a, -0.178 * a, -0.05), parent=t)
+
+
+def _x_pescador(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, 32)
+    kit.prism("pez", [(-0.045, 0.0), (-0.01, 0.022), (0.03, 0.01), (0.055, 0.03), (0.055, -0.03), (0.03, -0.01), (-0.01, -0.022)],
+              0.016, M["hierro"], loc=(x, y - 0.014, z - 0.075), rot=(0, 0, 90), parent=t)
+    kit.sphere("pez_ojo", 0.005, M["cuero_osc"], u=5, v=4, loc=(x - 0.01, y - 0.026, z - 0.045), parent=t)
+    for k in range(3):  # red enrollada al hombro
+        r = 0.09 + 0.012 * k
+        aro = [(r * math.sin(2 * math.pi * i / 12), 0.17 * a + 0.03 * math.cos(2 * math.pi * i / 12), 0.12 + r * math.cos(2 * math.pi * i / 12) * 0.5)
+               for i in range(13)]
+        kit.tube(f"red_{k}", aro, [0.007] * len(aro), M["cordel"], sides=5, parent=t)
+
+
+def _x_pastora(t, M, med, a):
+    for k in range(3):  # cuerda enrollada en bandolera
+        d = 0.012 * (k - 1)
+        ruta = kit.suavizar([(-0.12 * a, -0.1 * a - d, 0.27), (-0.06 * a, -0.15 * a - d, 0.19), (0.04 * a, -0.158 * a - d, 0.1),
+                             (0.13 * a, -0.115 * a - d, 0.0)], sub=3)
+        kit.tube(f"cuerda_{k}", ruta, [0.008] * len(ruta), M["cordel"], sides=5, parent=t)
+    x, y, z = _en_falda(med, -0.01, -35)
+    _colgante("cencerro_cordel", (x, y, z), 0.04, M["cuero"])
+    kit.cylinder("cencerro", 0.026, 0.034, 0.05, M["hierro"], segments=10, loc=(x, y - 0.006, z - 0.065), parent=t)
+    kit.sphere("cencerro_badajo", 0.01, M["madera"], u=5, v=4, loc=(x, y - 0.006, z - 0.095), parent=t)
+    for k in range(3):  # ramillete en el pecho
+        kit.cylinder(f"ramillete_{k}", 0.017, 0.017, 0.008, M["flor"] if k != 1 else M["pluma"], segments=8,
+                     loc=(-0.07 + 0.016 * k, -0.16 * a, 0.2 - 0.012 * (k % 2)), rot=(90, 0, 0), parent=t)
+    kit.box("pastora_zurron", (0.07, 0.04, 0.06), M["cuero"], bevel=0.01, loc=(0.1 * a, -0.175 * a, -0.03), parent=t)
+
+
+def _x_anciana(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, 32)
+    kit.sphere("ovillo", 0.036, M["pluma"], u=9, v=6, loc=(x, y - 0.03, z - 0.05), parent=t)
+    for k in range(3):
+        kit.tube(f"ovillo_hebra_{k}", [(x - 0.03, y - 0.03, z - 0.05 + 0.012 * k), (x, y - 0.066, z - 0.05 + 0.014 * k),
+                                      (x + 0.03, y - 0.03, z - 0.05 + 0.012 * k)], [0.0035] * 3, M["cordel"], sides=4, parent=t)
+    for s in (-1, 1):  # agujas de punto
+        kit.tube(f"aguja_{s}", [(x + 0.012 * s, y - 0.045, z + 0.01), (x + 0.03 * s, y - 0.06, z - 0.12)], [0.004, 0.004], M["madera"],
+                 sides=4, parent=t)
+    kit.box("anciana_bolsillo", (0.06, 0.016, 0.07), M["parche"], bevel=0.006, loc=(-0.07 * a, -0.18 * a, -0.04), parent=t)
+
+
+def _x_nino(t, M, med, a):
+    x, y, z = _en_falda(med, 0.0, 30)
+    for s in (-1, 1):  # tirachinas
+        kit.tube(f"tirachinas_{s}", [(x, y, z), (x + 0.018 * s, y - 0.012, z - 0.04), (x + 0.03 * s, y - 0.014, z - 0.075)], [0.007] * 3,
+                 M["madera"], sides=5, parent=t)
+    kit.tube("tirachinas_mango", [(x, y, z), (x, y - 0.006, z + 0.05)], [0.008, 0.008], M["madera"], sides=5, parent=t)
+    for k in range(4):  # piedras en el bolsillo
+        kit.sphere(f"piedra_{k}", 0.012, M["hierro"], u=5, v=4, loc=(-0.08 + 0.018 * k, -0.2 * a, -0.02 + 0.006 * (k % 2)), parent=t)
+    kit.box("nino_bolsillo", (0.09, 0.02, 0.05), M["ropa2"], bevel=0.007, loc=(-0.045, -0.2 * a, -0.04), parent=t)
+    for s in (-1, 1):  # rodilleras remendadas
+        _parche(f"rodillera_{s}", bpy.data.objects[f"pierna_{'R' if s < 0 else 'L'}"], M["parche"], M["cordel"], (0.0, -0.052, -0.098),
+                (0.065, 0.06))
+
+
+def _x_nina(t, M, med, a):
+    for k in range(7):  # guirnalda de florecillas en el cuello
+        ang = math.radians(-72 + 24 * k)
+        p = (0.15 * a * math.sin(ang), -0.15 * a * math.cos(ang), 0.215)
+        kit.cylinder(f"guirnalda_{k}", 0.018, 0.018, 0.008, M["flor"] if k % 2 else M["pluma"], segments=8, loc=p,
+                     rot=(75, 0, -math.degrees(ang)), parent=t)
+        kit.sphere(f"guirnalda_hoja_{k}", 0.009, M["hoja"], u=5, v=4, loc=(p[0], p[1] + 0.004, p[2] - 0.014), parent=t)
+    x, y, z = _en_falda(med, 0.0, -30)
+    kit.prism("lazo_a", [(0, 0), (0.04, 0.025), (0.04, -0.025)], 0.01, M["parche2"], loc=(x + 0.02, y - 0.01, z), parent=t)
+    kit.prism("lazo_b", [(0, 0), (-0.04, 0.025), (-0.04, -0.025)], 0.01, M["parche2"], loc=(x - 0.02, y - 0.01, z), parent=t)
+    kit.sphere("lazo_nudo", 0.013, M["parche2"], u=6, v=4, loc=(x, y - 0.012, z), parent=t)
+    kit.box("nina_bolsillo", (0.06, 0.02, 0.06), M["parche"], bevel=0.007, loc=(0.08, -0.2 * a, -0.05), parent=t)
+
+
+def _x_mercader(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, -35)
+    kit.sphere("monedero", 0.034, M["cuero"], u=8, v=5, loc=(x, y - 0.02, z - 0.045), scale=(1.0, 0.8, 1.15), parent=t)
+    kit.cylinder("monedero_cierre", 0.014, 0.01, 0.014, M["cordel"], segments=8, loc=(x, y - 0.02, z - 0.008), parent=t)
+    for k in range(3):  # monedas colgadas del cinto
+        kit.cylinder(f"moneda_{k}", 0.016, 0.016, 0.005, M["flor"], segments=10, loc=(x + 0.045 + 0.02 * k, y - 0.006, z - 0.03 - 0.012 * k),
+                     rot=(90, 0, 0), parent=t)
+    p = _en_falda(med, -0.01, 40)
+    kit.cylinder("pergamino", 0.016, 0.016, 0.12, M["lino"], segments=8, loc=(p[0], p[1] - 0.016, p[2] - 0.06), rot=(0, 0, 12), parent=t)
+    kit.cylinder("pergamino_lazo", 0.019, 0.019, 0.012, M["pluma"], segments=8, loc=(p[0], p[1] - 0.016, p[2] - 0.03), rot=(0, 0, 12), parent=t)
+
+
+def _x_tabernera(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, -40)
+    kit.tube("llavero_anillo", [(x + 0.02 * math.cos(2 * math.pi * i / 10), y - 0.008, z - 0.012 + 0.02 * math.sin(2 * math.pi * i / 10))
+                                for i in range(11)], [0.003] * 11, M["hierro"], sides=4, parent=t)
+    for k in range(3):
+        kit.prism(f"llave_{k}", [(-0.006, 0.0), (0.006, 0.0), (0.006, -0.05), (0.014, -0.05), (0.014, -0.06), (-0.006, -0.06)], 0.006,
+                  M["hierro"], loc=(x - 0.012 + 0.012 * k, y - 0.012, z - 0.03), parent=t)
+    kit.box("trapo", (0.06, 0.014, 0.12), M["blanco"], bevel=0.006, loc=(0.1 * a, -0.19 * a, -0.04), rot=(0, 0, -8), parent=t)
+    kit.box("trapo_raya", (0.062, 0.016, 0.014), M["parche"], loc=(0.1 * a, -0.19 * a, -0.075), rot=(0, 0, -8), parent=t)
+    kit.sphere("tabernera_bolsa", 0.04, M["cuero"], u=8, v=5, loc=(-0.09 * a, -0.19 * a, -0.05), scale=(1.0, 0.7, 1.1), parent=t)
+
+
+def _x_guardia(t, M, med, a):
+    x, y, z = _en_falda(med, -0.01, -34)
+    kit.cylinder("porra_mango", 0.012, 0.016, 0.1, M["madera"], segments=8, loc=(x, y - 0.014, z - 0.06), parent=t)
+    kit.sphere("porra_cabeza", 0.022, M["madera"], u=7, v=5, loc=(x, y - 0.014, z - 0.12), parent=t)
+
+
+OFICIOS = {"granjero": _x_granjero, "herrero": _x_herrero, "lenador": _x_lenador, "panadera": _x_panadera, "pescador": _x_pescador,
+           "pastora": _x_pastora, "anciana": _x_anciana, "nino": _x_nino, "nina": _x_nina, "mercader": _x_mercader,
+           "tabernera": _x_tabernera, "guardia": _x_guardia}
 
 
 # --- Tocados (marco del pivote «cabeza»; la coronilla está a z ≈ 0,41 y las cejas a z ≈ 0,26) -----------------------
@@ -551,7 +728,7 @@ def _u_flor(mano, M):
 
 def _u_bolsa(mano, M):
     pv = kit.empty("bolsa", loc=(0, GRIP_Y, 0), parent=mano)
-    kit.sphere("bolsa_cuerpo", 0.06, M["cuero"], u=9, v=7, loc=(0, 0, -0.09), scale=(1, 1, 1.15), parent=pv)
+    kit.sphere("bolsa_cuerpo", 0.06, M["cuero"], u=7, v=5, loc=(0, 0, -0.09), scale=(1, 1, 1.15), parent=pv)
     kit.cylinder("bolsa_cuello", 0.02, 0.03, 0.03, M["cuero_osc"], segments=8, loc=(0, 0, -0.02), parent=pv)
     kit.tube("bolsa_cordel", [(0.03, 0, 0.0), (0, 0.015, -0.005), (-0.03, 0, 0.0)], [0.006] * 3, M["cordel"], sides=4, parent=pv)
 
@@ -593,5 +770,14 @@ def vistas(variante):
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if args and args[0] == "contar":  # triángulos de los 12 tipos (y, con «detalle», el desglose del primero)
+        for nombre in VARIANTES:
+            piv = construir(nombre)
+            print("CUENTA", nombre, kit.tri_count(piv["Aldeano"]))
+            if "detalle" in args:
+                mallas = sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name)
+                                 for o in piv["Aldeano"].children_recursive if o.type == "MESH"), reverse=True)
+                print("   ", ", ".join(f"{n} {c}" for c, n in mallas[:24]))
+        sys.exit(0)
     vistas(args[0] if args else "granjero")
     print("RENDER OK")
