@@ -53,33 +53,12 @@ const ASIGNACION := {
 ## Cada tarea de rediseño saca de aquí a su grupo (pasa a tope + suelo). Cuando quede vacía, se borra.
 ## Un glb con varios conjuntos (el protagonista: coraza y túnica) se pendientea por «glb:conjunto».
 const PENDIENTES := {
-	"aldeano_anciana_v1_animado": 8600,
-	"aldeano_granjero_v1_animado": 9300,
-	"aldeano_guardia_v1_animado": 9700,
-	"aldeano_herrero_v1_animado": 8600,
-	"aldeano_lenador_v1_animado": 9500,
-	"aldeano_mercader_v1_animado": 10000,
-	"aldeano_nina_v1_animado": 9100,
-	"aldeano_nino_v1_animado": 8300,
-	"aldeano_panadera_v1_animado": 9100,
-	"aldeano_pastora_v1_animado": 8200,
-	"aldeano_pescador_v1_animado": 8900,
-	"aldeano_tabernera_v1_animado": 8800,
-	"arquero_v1_animado": 3300,
 	"capitan_v1_animado": 6400,
 	"curandero_v1_animado": 6800,
-	"esqueleto_v1_animado": 3300,
-	"esqueleto_mago_v1_animado": 4000,
-	"esqueleto_sin_escudo_v1_animado": 3200,
-	"hechicero_oscuro_v1_animado": 6900,
-	"mago_negro_v1_animado": 7200,
 	"reina_oscura_v1_animado": 6800,
 	"reina_v1_animado": 6800,
 	"rey_oscuro_v1_animado": 6700,
 	"rey_v1_animado": 7000,
-	"rume_anciano_v1_animado": 8900,
-	"rume_artesano_v1_animado": 7700,
-	"rume_mujer_v1_animado": 8000,
 	"sacerdote_v1_animado": 7500,
 }
 

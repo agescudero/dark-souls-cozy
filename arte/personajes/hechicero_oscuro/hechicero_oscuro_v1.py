@@ -37,6 +37,8 @@ import kit  # noqa: E402
 PREVIEWS = PROYECTO / "arte" / "previews" / "hechicero_oscuro"
 CLIPS = ("reposo", "caminar", "correr")  # los que exporta (ver animaciones_v3.py)
 FALDON_CADENAS = 16
+AGARRE = (-0.035, -0.012)  # desplazamiento (x, y) del bastón respecto a la mano derecha, hacia fuera y adelante
+AGARRE_MANO = (-0.012, -0.004)  # y el del guante (menos: el puño no se mete bajo la esclavina); el bastón queda en su borde
 CARA_S = (0.86, 0.92, 1.07)
 CAPUCHA_R = 0.235  # radio de la capucha (elipsoide CARA_S alrededor del centro de la cabeza)
 ESCLAVINA = ((0.13, 0.28), (0.2, 0.25), (0.255, 0.2), (0.28, 0.15))  # (radio, altura) marco del torso
@@ -74,11 +76,23 @@ def medidas(variante=None):
         "zancada": 0.0,  # ni piernas que muevan: se desliza
         "brazos": 0.4,  # los brazos se balancean al 40 %
         "flota": (0.06, 0.02),  # m más alto, y vaivén arriba y abajo
-        "bast_reposo": (-0.2, -0.06, 1),  # bastón casi vertical, junto al cuerpo
+        "bast_reposo": (-0.4, -0.1, 1),  # bastón abierto hacia fuera: así sale de la manga y no la atraviesa
     }
 
 
+DETALLE = 3.0  # kit.DETALLE mientras se construye el hechicero oscuro (presupuesto común: 12.000 triángulos)
+
+
 def construir(variante=None):
+    anterior = kit.DETALLE
+    kit.DETALLE = DETALLE
+    try:
+        return _construir(variante)
+    finally:
+        kit.DETALLE = anterior
+
+
+def _construir(variante=None):
     kit.reset()
     NOCHE = kit.material("oscuro_noche", "#141B33", rough=0.85)
     BANDA = kit.material("oscuro_banda", "#1E2747", rough=0.8)
@@ -100,8 +114,8 @@ def construir(variante=None):
     kit.cylinder("tunica_cuerpo", 0.162, 0.155, 0.24, NOCHE, segments=12, loc=(0, 0.005, 0.12), parent=t)
     franjas = [("banda", BANDA, -0.13, 0.13, 0.0, 1.0),
                ("banda_filo_d", ORO, -0.16, -0.13, 0.0, 1.0), ("banda_filo_i", ORO, 0.13, 0.16, 0.0, 1.0)]
-    fal, rig = kit.faldon(t, M, NOCHE, nombre="tunica", pliegues=14, amplitud=0.014, cadenas=FALDON_CADENAS,
-                          franjas=franjas)
+    fal, rig = kit.faldon(t, M, NOCHE, nombre="tunica", pliegues=20, amplitud=0.014, cadenas=FALDON_CADENAS,
+                          franjas=franjas, aros=11)
     # la banda sigue por el pecho (rígida), bajo la esclavina
     kit.box("banda_pecho", (0.07, 0.008, 0.16), BANDA, loc=(0, -0.156, 0.08), parent=t)
     for s in (-1, 1):
@@ -136,7 +150,7 @@ def construir(variante=None):
     def tri(a):  # 1 en los picos (±30°, ±90°, ±150°), 0 entre ellos
         return abs(((math.degrees(a) - 30) % 60) - 30) / 30
 
-    N = 36
+    N = 60
     angs = [2 * math.pi * k / N for k in range(N)]
     aros = []
     for i, (r, z) in enumerate(ESCLAVINA):
@@ -148,6 +162,13 @@ def construir(variante=None):
                                     [(x * 1.02, y * 1.02, z + 0.026) for x, y, z in bajo]], 0.014, ORO,
                radial=True, parent=t)
     r_bajo = ESCLAVINA[-1][0]
+    for k in (0, 2, 3, 5):  # borlas doradas en los picos delanteros y traseros (en los de los lados las manos las rozan)
+        a = math.radians(30 + 60 * k - 180)
+        x, y, z = r_bajo * 1.03 * math.sin(a), 0.005 - r_bajo * 1.07 * math.cos(a), ESCLAVINA[-1][1] - PICOS
+        kit.tube(f"esclavina_borla_cordel_{k}", [(x, y, z + 0.01), (x * 1.02, y * 1.02, z - 0.03)], [0.004, 0.004], ORO,
+                 sides=4, parent=t)
+        kit.sphere(f"esclavina_borla_{k}", 0.014, ORO, u=6, v=4, loc=(x * 1.02, y * 1.02, z - 0.045), scale=(1, 1, 1.4),
+                   parent=t)
     runas_ribete = []
     for k in range(12):
         a = math.radians(15 + 30 * k)
@@ -175,10 +196,11 @@ def construir(variante=None):
     for lado, s, rr in (("R", -1, (-10, 8, 0)), ("L", 1, (-10, -8, 0))):
         h = kit.empty(f"hombro_{lado}", loc=(0.17 * s, 0, 0.2), rot=rr, parent=t)
         kit.sphere(f"hombro_tela_{lado}", 0.05, NOCHE, u=8, v=6, loc=(0, 0, -0.005), parent=h)
-        kit.manga(h, lado, NOCHE, 0.055, 0.1, 0.165, -0.02, radio_min=0.05, pliegues=6, amplitud=0.008)
+        kit.manga(h, lado, NOCHE, 0.055, 0.1, 0.165, -0.02, radio_min=0.05, pliegues=6, amplitud=0.008, puntos=30, aros=6)
         m = kit.empty(f"mano_{lado}", loc=(0.02 * s, 0, -0.17), parent=h)
-        kit.cylinder(f"puno_{lado}", 0.04, 0.04, 0.026, ORO, segments=10, loc=(0, 0, 0.036), parent=m)
-        kit.box(f"guante_{lado}", (0.05, 0.05, 0.062), GUANTE, bevel=0.016, parent=m)
+        ox, oy = AGARRE_MANO if lado == "R" else (0.0, 0.0)  # la mano que lleva el bastón se corre un poco hacia él
+        kit.cylinder(f"puno_{lado}", 0.04, 0.04, 0.026, ORO, segments=10, loc=(ox, oy, 0.036), parent=m)
+        kit.box(f"guante_{lado}", (0.05, 0.05, 0.062), GUANTE, bevel=0.016, loc=(ox, oy, 0.0), parent=m)
 
     # --- Cabeza: capucha honda con el hueco negro, ribete dorado, adorno en la frente y punta flexible -
     c = kit.empty("cabeza", loc=(0, 0, 0.22), parent=t)
@@ -278,7 +300,8 @@ def _baston(madera, oro, llama, nucleo):
     violeta de cinco lenguas con muelles. Cuelga del pivote «baston» (hijo de la mano derecha)."""
     mano = bpy.data.objects["mano_R"]
     b = kit.empty("baston", parent=mano)
-    kit.orient(b, z_dir=(-0.2, -0.06, 1.0), y_hint=(0.0, 1.0, 0.0))
+    b.location = (AGARRE[0], AGARRE[1], 0.0)
+    kit.orient(b, z_dir=(-0.4, -0.1, 1.0), y_hint=(0.0, 1.0, 0.0))
     z0, z1 = -0.2, 0.74
     for h in range(3):
         ruta = []
@@ -286,17 +309,19 @@ def _baston(madera, oro, llama, nucleo):
             f = i / 18
             a = 2 * math.pi * (3 * f + h / 3)
             ruta.append((0.011 * math.cos(a), 0.011 * math.sin(a), z0 + (z1 - z0) * f))
-        kit.tube(f"baston_hebra_{h}", ruta, [0.009] * len(ruta), madera, sides=4, parent=b)
+        kit.tube(f"baston_hebra_{h}", ruta, [0.009] * len(ruta), madera, sides=6, parent=b)
     kit.cylinder("baston_contera", 0.018, 0.008, 0.035, oro, segments=6, face_front=False, loc=(0, 0, z0 - 0.015),
                  parent=b)
     kit.cylinder("baston_anillo", 0.022, 0.022, 0.02, oro, segments=8, face_front=False, loc=(0, 0, z1 - 0.01),
                  parent=b)
+    for k, z in enumerate((0.0, 0.22, 0.44, 0.62)):  # anillos dorados a lo largo del bastón
+        kit.cylinder(f"baston_aro_{k}", 0.019, 0.019, 0.012, oro, segments=8, face_front=False, loc=(0, 0, z), parent=b)
     for k in range(5):  # garras
         a = 2 * math.pi * k / 5
         ca, sa = math.cos(a), math.sin(a)
         ruta = [(0.012 * ca, 0.012 * sa, z1), (0.04 * ca, 0.04 * sa, z1 + 0.04), (0.05 * ca, 0.05 * sa, z1 + 0.09),
                 (0.032 * ca, 0.032 * sa, z1 + 0.125)]
-        kit.tube(f"baston_garra_{k}", ruta, [0.009, 0.008, 0.006, 0.002], oro, sides=4, parent=b)
+        kit.tube(f"baston_garra_{k}", ruta, [0.009, 0.008, 0.006, 0.002], oro, sides=6, parent=b)
     piv = kit.empty("llama", loc=(0, 0, z1 + 0.06), parent=b)
     kit.sphere("baston_llama_nucleo", 0.026, nucleo, u=6, v=5, loc=(0, 0, 0.0), parent=piv)
     cad, tubos = {}, []
@@ -305,7 +330,7 @@ def _baston(madera, oro, llama, nucleo):
         alto = 0.1 + 0.035 * ((k * 3) % 4) / 3
         ruta = [(0.014 * math.cos(a), 0.014 * math.sin(a), -0.03), (0.02 * math.cos(a), 0.02 * math.sin(a), 0.02),
                 (0.008 * math.cos(a), 0.008 * math.sin(a), alto * 0.6), (0.0, 0.0, alto)]
-        tubos.append(kit.tube(f"baston_llama_{k}", ruta, [0.02, 0.018, 0.01, 0.002], llama, sides=5, parent=piv))
+        tubos.append(kit.tube(f"baston_llama_{k}", ruta, [0.02, 0.018, 0.01, 0.002], llama, sides=8, parent=piv))
         cad[f"llama{k}"] = [ruta[0], ruta[2], ruta[3]]
     rig, _ = kit.armadura("rig_llama", cad, parent=piv)
     for k, tubo in enumerate(tubos):
@@ -317,6 +342,10 @@ def _baston(madera, oro, llama, nucleo):
 if __name__ == "__main__":
     piv = construir()
     print("TRIANGULOS hechicero_oscuro", kit.tri_count(piv["HechiceroOscuro"]))
+    if "detalle" in sys.argv:  # en qué se van los triángulos
+        mallas = sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name)
+                         for o in piv["HechiceroOscuro"].children_recursive if o.type == "MESH"), reverse=True)
+        print("  ", ", ".join(f"{n} {c}" for c, n in mallas[:26]))
     PREVIEWS.mkdir(parents=True, exist_ok=True)
     SUELO = kit.material("suelo", "#5E6857", rough=0.95)
     kit.cylinder("suelo", 0.9, 0.9, 0.04, SUELO, segments=16, face_front=False, loc=(0, 0, -0.02))
