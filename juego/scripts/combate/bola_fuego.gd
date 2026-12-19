@@ -28,6 +28,8 @@ const DANO_BLOQUEADA := 1  ## vida que quita aunque la pare un escudo
 const VEL_HOSTIL := 6.0  ## m/s: se ve venir y da tiempo a cubrirse o rodar
 const RADIO_HOSTIL := 1.0  ## en personajes: 0,75 m (también hiere si estalla a los pies)
 const DANO_HOSTIL := 2
+const GIRO_DEVUELTA_JEFE := 6.0  ## la devuelta de un jefe le persigue con este giro (le llega aunque se mueva)
+const DANO_DE_PASO := 2  ## lo que quita a cada enemigo que atraviesa la devuelta de un jefe
 const MASCARA_HOSTIL := Capas.ESCENARIO | Capas.JUGADOR
 
 var _dir := Vector3.FORWARD
@@ -60,6 +62,16 @@ signal llego
 ## Bola hostil: rombos que quita y m/s a los que vuela (cada mago pone los suyos antes de lanzarla).
 var dano_hostil := DANO_HOSTIL
 var vel_hostil := VEL_HOSTIL
+## Por bola (tarea mago-negro-jefe): m antes de explotar sola y rapidez de giro al perseguir. Por defecto, las de siempre.
+var alcance := ALCANCE
+var giro_persecucion := GIRO_PERSECUCION
+## Bola de un jefe: devuelta, persigue siempre a quien la lanzó, atraviesa y hiere a los demás enemigos, y lleva el
+## id de su ráfaga (el jefe cuenta las devueltas de cada una).
+var persigue_a_origen := false
+var id_rafaga := -1
+var _origen: Enemigo  ## quien la lanzó de verdad (el lanzador pasa a ser el caballero al devolverla)
+var _atraviesa := false
+var _atravesados: Array[RID] = []
 var _guion_desde := Vector3.ZERO
 var _guion_hasta := Vector3.ZERO
 var _guion_dura := 0.0  ## > 0: bola de guion en vuelo (ver lanzar_guion)
@@ -88,6 +100,7 @@ func lanzar_hostil(desde: Vector3, dir: Vector3, lanzador: Node3D) -> void:
 	_hostil = true
 	rebotable = true
 	_lanzador = lanzador
+	_origen = lanzador as Enemigo
 	lanzar(desde, dir, null)
 
 
@@ -132,6 +145,10 @@ func devolver(dir: Vector3, altura: float) -> void:
 	rebotable = false
 	devuelta = true
 	_objetivo = null
+	if persigue_a_origen and _origen_valido():
+		_objetivo = _origen  # la bola de un jefe vuelve siempre a él
+		_atraviesa = true
+		giro_persecucion = GIRO_DEVUELTA_JEFE
 	_dir = dir.normalized()
 	_altura = altura
 	_recorrido = 0.0
@@ -200,13 +217,17 @@ func _physics_process(delta: float) -> void:
 		return
 	if _objetivo and is_instance_valid(_objetivo) and _objetivo.esta_vivo():
 		var hacia := (_objetivo.punto_fijado() - global_position).normalized()
-		_dir = _dir.slerp(hacia, clampf(GIRO_PERSECUCION * delta, 0.0, 1.0)).normalized()
+		_dir = _dir.slerp(hacia, clampf(giro_persecucion * delta, 0.0, 1.0)).normalized()
 	var desde := _desde_rayo
 	var hasta := global_position + _dir * _velocidad() * delta
 	if not is_nan(_altura):  # baja hasta la altura de vasijas y esqueletos sin perder la dirección
 		hasta.y = lerpf(hasta.y, _altura, clampf(8.0 * delta, 0.0, 1.0))
-	var q := PhysicsRayQueryParameters3D.create(desde, hasta, MASCARA_HOSTIL if _hostil else MASCARA)
-	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	var r := _rayo(desde, hasta)
+	# La devuelta de un jefe atraviesa a los demás enemigos: hiere a cada uno una vez y sigue.
+	while _atraviesa and not r.is_empty() and r["collider"] is Enemigo and r["collider"] != _origen:
+		_herir_de_paso(r["collider"] as Enemigo)
+		_atravesados.append(r["rid"] as RID)
+		r = _rayo(desde, hasta)
 	if not r.is_empty():
 		global_position = (r["position"] as Vector3) - _dir * 0.05
 		var j := r["collider"] as Jugador
@@ -218,8 +239,29 @@ func _physics_process(delta: float) -> void:
 	global_position = hasta
 	_desde_rayo = hasta
 	_recorrido += _velocidad() * delta
-	if _recorrido >= ALCANCE:
+	if _recorrido >= alcance:
 		_explotar()
+
+
+func _rayo(desde: Vector3, hasta: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, MASCARA_HOSTIL if _hostil else MASCARA)
+	q.exclude = _atravesados
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+func _origen_valido() -> bool:
+	return is_instance_valid(_origen) and _origen.esta_vivo()
+
+
+## La devuelta de un jefe pasa por un enemigo: le quita DANO_DE_PASO (imbloqueable: el escudo no la para) y sigue.
+func _herir_de_paso(e: Enemigo) -> void:
+	var golpe := Golpe.new(e.global_position - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO_DE_PASO)
+	golpe.imbloqueable = true
+	golpe.tipo = Golpe.TIPO_OTRO
+	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
+	var res := e.recibir_golpe(golpe)
+	_anotar("%s:%s" % [e.name, res])
+	Efectos.parada(get_tree(), 0.04)
 
 
 func _explotar() -> void:
@@ -233,6 +275,9 @@ func _explotar() -> void:
 	var golpe := Golpe.new(centro - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO)  # rompe vasijas y cajas de una vez
 	golpe.dano_bloqueado = DANO_BLOQUEADA
 	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
+	if devuelta:  # un jefe reparte el daño por tipo de golpe (FasesJefe) y cuenta las de cada ráfaga
+		golpe.tipo = Golpe.TIPO_BOLA_DEVUELTA
+		golpe.id_rafaga = id_rafaga
 	var acierto := false
 	for c in Golpe.golpeables_en(get_world_3d(), centro, Medidas.radio(RADIO)):
 		var r: StringName = c.recibir_golpe(golpe)
@@ -258,7 +303,11 @@ func _tocar_jugador(j: Jugador) -> void:
 	resuelta.emit(res)
 	if res == Golpe.PARRY and rebotable:
 		_lanzador = j  # desde ahora es una bola del caballero
-		var salida := j.devolver_proyectil(global_position, _dir)
+		var salida: Dictionary
+		if persigue_a_origen and _origen_valido():  # la de un jefe vuelve a él, sin cono ni rebote
+			salida = {&"dir": _origen.punto_fijado() - global_position, &"altura": NAN}
+		else:
+			salida = j.devolver_proyectil(global_position, _dir)
 		devolver(salida[&"dir"] as Vector3, salida[&"altura"] as float)
 		return
 	_vivo = false
@@ -368,3 +417,8 @@ static func _material(color: Color, _brillo: float) -> StandardMaterial3D:
 	if color.a < 1.0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return mat
+
+
+## ¿La lanzó «e»? (Un jefe borra sus bolas al caer.)
+func es_de(e: Enemigo) -> bool:
+	return _origen == e

@@ -83,13 +83,13 @@ juego/escenas/aldeano | aldea poblado_rume
 juego/escenas/rume | poblado_rume
 juego/escenas/estatua | estatua t2_exploracion
 juego/escenas/muestra_drazgo | muestra_drazgo
-juego/escenas/menu_inicio | ajustes reinicio
+juego/escenas/menu_inicio | ajustes reinicio tutorial_avance
 juego/escenas/aliado | tutorial_memorial tutorial_inicio
 juego/escenas/ | trono aldea sigilo recorrido tutorial_combate1 tutorial_memorial poblado_rume
 
 # --- Nivel tutorial y santuario (t2) ---
 juego/scripts/escenario/mapa_tutorial | tutorial_recorrido tutorial_limites tutorial_puente tutorial_ruinas tutorial_costura tutorial_cuerpos_solidos tutorial_decorado
-juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento t3_recorrido
+juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento t3_recorrido tutorial_avance
 juego/scripts/escenario/tutorial_ | tutorial_inicio tutorial_combate1 tutorial_recorrido tutorial_muerte tutorial_reinicio
 juego/scripts/escenario/atmosfera_tutorial | tutorial_atmosfera tutorial_rendimiento
 juego/scripts/escenario/atmosfera.gd | tutorial_atmosfera tutorial_rendimiento poblado_rume
@@ -153,3 +153,20 @@ juego/scripts/escenario/mapa_camara | t3_recorrido t3_limites tutorial_costura
 juego/scripts/escenario/tramo_camara | t3_recorrido t3_limites t2_foso_devolver tutorial_costura tutorial_memorial tutorial_ruinas
 juego/scripts/escenario/decorado_camara | t3_recorrido t3_limites
 juego/pruebas/guiones/t3_ | t3_recorrido t3_limites
+
+# --- El mago negro como jefe (mago-negro-jefe) ---
+juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
+juego/scripts/personajes/fases_jefe | muestra_mago_aturdir muestra_mago_fases
+juego/scripts/personajes/plan_vuelo | muestra_mago_vuelo
+juego/scripts/interfaz/barra_jefe | muestra_mago_vuelo muestra_mago_fases
+juego/scripts/combate/bola_fuego | arena bloqueo_fuego muestra_mago_devolver
+juego/scripts/combate/golpe | arena bloqueo_fuego combate muestra_mago_devolver muestra_mago_aturdir
+juego/scripts/personajes/fijador | muestra_mago_vuelo combate
+juego/escenas/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
+juego/escenas/muestra_mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
+juego/scripts/escenario/muestra_mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
+juego/pruebas/guiones/muestra_mago | muestra_mago_vuelo
+juego/pruebas/unitarias/prueba_fases_jefe | -
+juego/pruebas/unitarias/prueba_barra_jefe | -
+juego/pruebas/unitarias/prueba_plan_vuelo | -
+juego/pruebas/guiones/tutorial_avance | tutorial_avance

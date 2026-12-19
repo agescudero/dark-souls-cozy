@@ -80,3 +80,8 @@ El kit de arquitectura drazga (`docs/drazgos.md`): 21 piezas en rejilla de 1 m, 
 ### `muestra_drazgo.gd` (escena `escenas/muestra_drazgo.tscn`)
 Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit.
 - **Entrada:** `PIEZAS` (dónde va cada una), `_rampa()`, `_fuego()` (luz provisional del brasero), `_luces()`.
+
+### `muestra_mago_negro.gd` — `MuestraMagoNegro` (escena `escenas/muestra_mago_negro.tscn`)
+Muestra del mago negro (F6): sala de 16 × 16 m con 4 braseros recoloreables, luz y zoom «lejos» forzado (`forzar_lejos`). `@export ciclo` (`FASE_1`…`FASE_4`) elige el ciclo que
+repite (`_ciclo_1`, `_ciclo_2`, `_ciclo_34`); gobierna los cambios de fase (`_al_cambiar_fase`), la retirada (`_al_recuperarse`) y la derrota (`_al_derrotar`). La barra se vincula con `BarraJefe.vincular`.
+`Arranque` la elige para los guiones `muestra_mago_*`. **Pruebas:** guiones `muestra_mago_vuelo`, `muestra_mago_devolver`, `muestra_mago_aturdir`, `muestra_mago_fases`.

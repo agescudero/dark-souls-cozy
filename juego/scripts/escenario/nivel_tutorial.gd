@@ -42,7 +42,44 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_conectar_jugador.call_deferred()  # el jugador aún no está listo
+	if EstadoJuego.avance != &"":
+		aplicar_avance.call_deferred()  # tras TutorialInicio._empezar, que también va aplazado
 	print_verbose("NivelTutorial: construido en %d ms" % (Time.get_ticks_msec() - _t0))
+
+
+# --- «Avanzar» del menú ----------------------------------------------------------------------------------
+
+## Puntos a los que se salta desde el menú: {id: [posición local en el tramo, tramo, dirección de mirada]}.
+const AVANCES := {
+	&"camara": [Vector2(20, 29.5), MapaCamara.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # arriba de la escalinata, ante la cámara
+}
+const AVANCE_ESPERANZA := 5  ## esperanza con la que se llega a un avance
+const AVANCE_ORDEN_CHECKPOINT := 7  ## por encima de CP5 (el del foso): morir devuelve aquí
+
+
+## Salta a un punto del tutorial sin jugarlo entero: sin el despertar, con el equipo que se recoge al inicio (espada y
+## escudo), 5 de esperanza y el punto como checkpoint. Lo pide el menú con «EstadoJuego.avance»; se consume.
+func aplicar_avance() -> void:
+	var id := EstadoJuego.avance
+	EstadoJuego.avance = &""
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if not AVANCES.has(id) or not j:
+		return
+	inicio.omitir()
+	var datos: Array = AVANCES[id]
+	var local: Vector2 = datos[0]
+	var desp: Vector3 = datos[1]
+	var p := Vector3(local.x + desp.x, MapaCamara.altura(local) + desp.y + 0.1, local.y + desp.z)
+	j.global_position = p
+	j.punto_seguro = p
+	j.orientar(datos[2])
+	j.modelo.rotation.y = j.mirada
+	j.reset_physics_interpolation()
+	if j.camara:
+		j.camara.saltar_a_objetivo()
+	EstadoJuego.sumar_esperanza(AVANCE_ESPERANZA)
+	EstadoJuego.guardar_checkpoint(Transform3D(Basis.looking_at(datos[2]), p), AVANCE_ORDEN_CHECKPOINT,
+			get_tree().current_scene.scene_file_path, true)
 
 
 # --- Muerte y reaparición (F5) -----------------------------------------------------------------------

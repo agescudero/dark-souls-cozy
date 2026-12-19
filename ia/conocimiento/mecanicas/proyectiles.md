@@ -34,7 +34,9 @@
 
 ## Relacionadas
 - [defensa](defensa.md), [equipo](equipo.md) (maná), [sigilo](sigilo.md) (la explosión hace ruido), [enemigos](enemigos.md).
+- [jefe_mago_negro](jefe_mago_negro.md): la bola del jefe (alcance, daño y velocidad propios) y su devolución, que persigue al jefe y atraviesa esqueletos.
 
 ## Historia
 - Tarea `bloqueo-fuego`: devolver bolas.
 - Tarea `t2-arqueros`: flecha inofensiva y permanente (presagio) y puntería con adelanto.
+- Tarea `mago-negro-jefe`: bolas de jefe con alcance, daño y velocidad propios; la devuelta persigue al jefe y atraviesa a los esqueletos.

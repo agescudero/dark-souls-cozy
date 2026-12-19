@@ -134,3 +134,20 @@ fijado; `zancadas`, metros por ciclo), marcha libre, capa de guardia, capa de br
 
 ### `luz_llama.gd` — `LuzLlama` (OmniLight3D)
 Luz violeta que sigue al nodo `llama` del bastón del hechicero oscuro y oscila. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### `mago_negro.gd` — `MagoNegro` (extiende `Enemigo`; escena `escenas/mago_negro.tscn`)
+El jefe. Vuelo propio (`volar_a`, `despegar`, `posarse`, `retirarse_a`; `PlanVuelo`), bolas (`lanzar_bola`, `lanzar_rafaga`), `conjurar_grande`,
+aturdimiento de la fase 1 (`aturdir_jefe`, `aturdido`), `derrotar(punto)`, `cancelar`, `reiniciar_jefe`. Su `recibir_golpe` reparte el daño con `FasesJefe`.
+Aro naranja en el suelo (`AroSuelo`). **Entrar por:** `recibir_golpe`, `derrotar`, `_physics_process`. **Señales:** `herido`, `recuperado`, `ha_llegado`,
+`bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `muestra_mago_*`.
+**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).
+
+### `fases_jefe.gd` — `FasesJefe` (RefCounted, pura)
+Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tipo, id_rafaga, dano_otro)`), tope de 5 por aturdimiento, `restaurar`, `reiniciar`.
+**Pruebas:** unitaria `prueba_fases_jefe` (el archivo `juego/pruebas/unitarias/prueba_fases_jefe.gd`).
+
+### `plan_vuelo.gd` — `PlanVuelo` (pura, estática)
+`suavizado(s)`, `posicion(desde, hasta, s, lado)` (arco lateral y subida) y `clip_para(dir, vel, actual)` (qué clip `flotar_*` toca, con histéresis).
+**Pruebas:** unitaria `prueba_plan_vuelo`.
+
+El campo `Enemigo.alcance_fijado` (0 = el del caballero) lo usa `Fijador.alcance_de(e)`.

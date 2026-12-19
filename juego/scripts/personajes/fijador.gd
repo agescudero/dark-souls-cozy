@@ -31,7 +31,7 @@ func actualizar(puede_fijar: bool) -> void:
 		objetivo = null
 	elif objetivo and (not is_instance_valid(objetivo) or not objetivo.esta_vivo()):
 		objetivo = mas_cercano(radio_refijar())  # muerto: el foco salta al más cercano, si lo hay
-	elif objetivo and objetivo.global_position.distance_to(_jugador.global_position) > alcance * 1.4:
+	elif objetivo and objetivo.global_position.distance_to(_jugador.global_position) > alcance_de(objetivo) * 1.4:
 		objetivo = null
 	if not puede_fijar:
 		pass
@@ -57,7 +57,7 @@ func a_tiro() -> Array[Enemigo]:
 	var lista: Array[Enemigo] = []
 	for n: Node in _jugador.get_tree().get_nodes_in_group(&"enemigos"):
 		var e := n as Enemigo
-		if e and e.esta_vivo() and e.global_position.distance_to(_jugador.global_position) <= alcance:
+		if e and e.esta_vivo() and e.global_position.distance_to(_jugador.global_position) <= alcance_de(e):
 			lista.append(e)
 	return lista
 
@@ -93,3 +93,9 @@ func siguiente(sentido: int) -> Enemigo:
 			mejor_dx = dx
 			mejor = e
 	return mejor
+
+
+## A cuántos metros se puede fijar a «e»: el suyo (`Enemigo.alcance_fijado`, p. ej. 20 m el jefe) o, si no lo tiene,
+## el del caballero.
+func alcance_de(e: Enemigo) -> float:
+	return e.alcance_fijado if e.alcance_fijado > 0.0 else alcance

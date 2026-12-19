@@ -45,3 +45,10 @@ Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador
 Elige tutorial o demo; cada botón lleva en su metadato `escena` adónde va.
 
 El nombre de una zona en grande («Ruinas Drazgas»): `Interfaz.mostrar_rotulo_zona()`, que pinta `Mensajes.mostrar_rotulo_zona()` y suena `zona_nueva`.
+
+### `barra_jefe.gd` — `BarraJefe` (Control; la crea `Interfaz`, `Interfaz.barra_jefe()`)
+La barra de un jefe, genérica: `mostrar(nombre, maxima, marcas)`, `poner(vida)`, `ocultar(tras)`, `vincular(fuente, nombre, marcas)` (escucha `vida_cambiada` y `derrotado`).
+Se dibuja con `_draw`; relleno de 0,8 s, rastro dorado, latido al cruzar una marca. `avanzar(delta)` es el paso que prueban las unitarias (`prueba_barra_jefe`).
+El texto del nombre sale de `textos.csv` (`t3_jefe`). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).
+
+`menu_inicio.gd`: tercer botón «Avanzar» (`menu_avanzar`): su metadato `avance` se guarda en `EstadoJuego.avance` y `NivelTutorial.aplicar_avance()` lo aplica.
