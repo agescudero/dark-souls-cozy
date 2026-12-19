@@ -29,7 +29,7 @@ const M4 := 3
 
 @export_group("Magos")
 @export var dano_bola := 1
-@export var vel_bola := 6.0  ## m/s
+@export var vel_bola := 9.0  ## m/s
 
 @export_group("⑯ Encuadre")
 @export var t_encuadre := 1.2

@@ -108,25 +108,26 @@ func guion() -> void:
 		if _local(lac[3 + i]).distance_to(_local(mago)) > 3.8:
 			van = false
 	_comprobar(van, "t3_fase1: sus escoltas van con él")
-	# A 30 de vida: invulnerable en el centro, los esqueletos desmoronados y la barra puesta.
+	# A 30 de vida empieza el cambio a la fase 2 (2,5 s, invulnerable), los nueve se desmoronan al soltar el conjuro y el
+	# mago sube a vuelo; la barra y los sellos siguen puestos. (La fase 2 en sí, en `t3_fase2`.)
 	mago.fases.restaurar(31)
 	mago.vida = 31
 	await _hasta(func() -> bool: return not mago.invulnerable and not mago.aturdido() and not mago.en_vuelo, 6.0)
 	await _golpear_al_mago(2)
 	await _esperar(0.5)
-	_comprobar(combate.estado == CombateMagoNegro.Estado.TOPE and mago.vida <= 30, "t3_fase1: a 30 de vida se detiene la pelea",
-			"estado %d, vida %d" % [combate.estado, mago.vida])
-	await _esperar(2.0)
+	_comprobar(combate.estado == CombateMagoNegro.Estado.CAMBIO and mago.vida <= 30 and mago.invulnerable,
+			"t3_fase1: a 30 de vida empieza el cambio de fase, con el jefe invulnerable", "estado %d, vida %d" % [combate.estado, mago.vida])
+	var vida_cambio := mago.vida
+	await _golpear_al_mago(3)
+	_comprobar(mago.vida == vida_cambio, "t3_fase1: durante el cambio no entra ningún golpe")
+	await _esperar(2.6)
 	var todos_caidos := true
 	for e in lac:
 		if e.estado != Enemigo.Estado.MUERTO:
 			todos_caidos = false
 	_comprobar(todos_caidos, "t3_fase1: los nueve se desmoronan")
 	_comprobar(combate.lacayos.cuentas.cuantas() == 0 and not director.activo, "t3_fase1: sin cuentas ni turnos")
-	_comprobar(_local(mago).distance_to(MapaCamara.CENTRO_SALA) < 1.2 and mago.invulnerable, "t3_fase1: el mago, invulnerable en el centro",
-			str(_local(mago).snappedf(0.1)))
-	var vida_tope := mago.vida
-	await _golpear_al_mago(3)
-	_comprobar(mago.vida == vida_tope, "t3_fase1: ya no entra ningún golpe")
+	_comprobar(combate.estado == CombateMagoNegro.Estado.FASE2 and not mago.invulnerable, "t3_fase1: tras los 2,5 s empieza la fase 2",
+			"estado %d" % combate.estado)
 	_comprobar(interfaz.barra_jefe().visible and combate.sello_entrada.esta_bloqueando(), "t3_fase1: barra y sellos siguen puestos")
 	_terminar()

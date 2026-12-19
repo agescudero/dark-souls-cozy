@@ -70,7 +70,7 @@ Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo de
 No se mueve; si el caballero entra en su mitad (o, con `usar_mitad = false`, en su zona y dentro de su `alcance` si lo tiene, y con línea de tiro libre contra el escenario: `_linea_libre()`), se encara y dispara (`Flecha`) con
 aviso (de perfil, ojos encendidos, suelta en el fotograma 15 de `disparar`). **Entrada:** `a_tiro()`, `disparar_a(punto)`
 (el tiro de guion del presagio: flecha inofensiva y permanente), `tirar(adelanto, retardo)` (lo pide un
-`DirectorDisparos`), `cancelar_tiro()`, `tirando()`. **Exports:** `usar_mitad`, `cadencia`, `alcance`, `vel_flecha`. **Estado:**
+`DirectorDisparos`), `cancelar_tiro()` (también deshace el tiro que se está tensando y aún no ha soltado la flecha), `tirando()`. **Exports:** `usar_mitad`, `cadencia`, `alcance`, `vel_flecha`. **Estado:**
 `bajo_director` (no dispara por su cuenta), `ultimo_t_vuelo`. **Señal:** `flecha_soltada(t_vuelo)`.
 **Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
 
@@ -147,7 +147,7 @@ El jefe. Vuelo propio (`volar_a`, `despegar`, `posarse`, `retirarse_a`; `PlanVue
 aturdimiento de la fase 1 (`aturdir_jefe`, `aturdido`), `derrotar(punto)`, `cancelar`, `reiniciar_jefe`. Su `recibir_golpe` reparte el daño con `FasesJefe`.
 Aro naranja en el suelo (`AroSuelo`). **Entrar por:** `recibir_golpe`, `derrotar`, `_physics_process`. **Señales:** `herido`, `recuperado`, `ha_llegado`,
 `bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `muestra_mago_*`.
-**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección).
+**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección); (`t3-fases-vuelo`): `quitar_bolas()` (las suyas, al cambiar de fase).
 
 ### `fases_jefe.gd` — `FasesJefe` (RefCounted, pura)
 Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tipo, id_rafaga, dano_otro)`), tope de 5 por aturdimiento, `restaurar`, `reiniciar`.
@@ -166,5 +166,10 @@ Componente de un `Esqueleto` escolta del jefe: cada fotograma le cambia el puest
 ### `plan_vuelo.gd` — `PlanVuelo` (pura, estática)
 `suavizado(s)`, `posicion(desde, hasta, s, lado)` (arco lateral y subida) y `clip_para(dir, vel, actual)` (qué clip `flotar_*` toca, con histéresis).
 **Pruebas:** unitaria `prueba_plan_vuelo`.
+
+### `plan_esquinas.gd` — `PlanEsquinas` (RefCounted, sin motor)
+Qué esquina toca al jefe en las fases de vuelo: `siguiente(en_orden, caballero, azar)` (en orden —la primera, la más alejada— o al
+azar sin repetir; se salta la que tenga al caballero a menos de `salto` = 4 m), `mas_lejana()`, `es_diagonal(a, b)`.
+**Pruebas:** unitaria `prueba_plan_esquinas`; la usan `MuestraMagoNegro` y `FasesVueloMago`.
 
 El campo `Enemigo.alcance_fijado` (0 = el del caballero) lo usa `Fijador.alcance_de(e)`.

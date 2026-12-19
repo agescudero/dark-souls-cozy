@@ -99,6 +99,10 @@ var vel_correr := Equipo.VELOCIDAD_BASE
 ## s que tarda el escudo en bajar al soltar defender (sigue cubriendo mientras baja). Machacando defender no llega a
 ## bajar: todo se bloquea normal, sin defensas perfectas. Atacar, rodar o correr cortan la bajada al instante.
 @export var bajada_guardia := 0.25
+## Tras devolver una bola de fuego el escudo se recobra y baja más deprisa (levantar-bajar-levantar ágil, para devolver
+## una ráfaga entera): s que dura el bloqueo de la devolución y s que tarda luego el escudo en bajar al soltar defender.
+@export var recobro_devolucion := 0.12
+@export var bajada_devolucion := 0.07
 @export var alcance_fijar := 9.0  ## m a los que se puede fijar un enemigo
 
 @export_group("Cámara y efectos")
@@ -139,6 +143,8 @@ var _t_desde_guardia := 99.0  ## s desde que se alzó el escudo (desde abajo del
 ## s que le quedan al escudo alzado si se suelta defender: lleno (bajada_guardia) mientras se mantiene o se para un
 ## golpe; al soltar, cuenta atrás (la bajada). 0: el escudo baja ya.
 var _t_bajada := 0.0
+var _bajada_total := 0.0  ## s que dura esta bajada del escudo (bajada_guardia; menos tras devolver una bola de fuego)
+var _devolviendo := false  ## el bloqueo en curso es el de una bola devuelta (recobro corto)
 var _defendia := false  ## defender estaba pulsado en el fotograma anterior (flanco de la defensa perfecta)
 ## Enemigo fijado (lo leen la cámara, la bola de fuego y el piloto). Lo gestiona el componente Fijador.
 var fijado: Enemigo:
@@ -235,9 +241,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_tras_mover(estaba_en_suelo, delta)
 	# El escudo bajando (defender suelto en LIBRE) se ve bajar en bajada_guardia; cortado o en alto, como siempre.
-	var bajando := guardia_alta and estado == Estado.LIBRE and _t_bajada < bajada_guardia
+	var bajando := guardia_alta and estado == Estado.LIBRE and _t_bajada < _bajada_total
 	anim.guardia_obj = 1.0 if guardia_alta and not bajando else 0.0
-	anim.t_bajar_guardia = bajada_guardia if bajando else Animador.T_SUBIR_GUARDIA
+	anim.t_bajar_guardia = _bajada_total if bajando else Animador.T_SUBIR_GUARDIA
 	anim.libre_obj = 1.0 if funda.estado.marcha_libre() else 0.0  # brazos sueltos con las armas guardadas
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
 	_girar_modelo(delta, giro)
@@ -307,6 +313,7 @@ func _estado_libre(delta: float, dir: Vector3) -> void:
 	var defiende := Input.is_action_pressed(&"defender") and puede_guardia
 	if defiende:
 		_t_bajada = bajada_guardia
+		_bajada_total = bajada_guardia
 	elif not puede_guardia or carrera.pedida(dir):
 		_t_bajada = 0.0
 	else:
@@ -394,6 +401,8 @@ func _cambiar(nuevo: Estado) -> void:
 		funda.cancelar()  # otra acción corta el guardar o sacar las armas (lo resuelve el fotograma de cambio)
 	if nuevo == Estado.BLOQUEO:
 		_t_bajada = bajada_guardia  # el escudo está en alto: al volver a LIBRE sin defender, bajará despacio
+		_bajada_total = bajada_guardia
+		_devolviendo = false
 	elif nuevo != Estado.LIBRE:
 		guardia_alta = false
 		_t_bajada = 0.0  # atacar, rodar, herido...: la bajada se corta
@@ -819,6 +828,9 @@ func _devolver_proyectil(hacia: Vector3) -> void:
 	_t_parry = 0.0  # éxito: la ventana se cierra sin enfriamiento ni «tac»
 	_cambiar(Estado.BLOQUEO)
 	guardia_alta = true
+	_devolviendo = true  # recobro corto y bajada rápida: la siguiente bola de la ráfaga se puede devolver
+	_t_bajada = bajada_devolucion
+	_bajada_total = bajada_devolucion
 	_empuje = Vector3.ZERO
 	anim.poner(&"bloquear", 0.0, 0.04)
 	Sonidos.reproducir(&"bloqueo_espada", global_position, 2.0)
@@ -859,7 +871,7 @@ func _estado_bloqueo(delta: float, dir: Vector3) -> void:
 		_intentar_parry()  # sigue con la guardia alzada: atacar no ataca
 	elif t_estado > 0.3 and is_on_floor() and _t_buffer_ataque > 0.0:
 		_empezar_ataque(0, dir)
-	elif t_estado >= 13.0 / FPS or (t_estado > 0.3 and dir.length() > 0.2):
+	elif t_estado >= (recobro_devolucion if _devolviendo else 13.0 / FPS) or (t_estado > 0.3 and dir.length() > 0.2):
 		_cambiar(Estado.LIBRE)
 		anim.soltar(0.12)  # debajo sigue la capa de guardia si el botón continúa pulsado
 

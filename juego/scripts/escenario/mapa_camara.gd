@@ -106,8 +106,8 @@ const LACAYOS := [
 	[&"L3", &"espada", Vector2(20, 13.3), Vector2.ZERO],
 	[&"L4", &"escudo", Vector2(18.1, 19.1), Vector2.ZERO],
 	[&"L5", &"escudo", Vector2(21.9, 19.1), Vector2.ZERO],
-	[&"L6", &"arquero", Vector2(17, 15.5), Vector2(16.2, 11.6)],
-	[&"L7", &"arquero", Vector2(23, 15.5), Vector2(23.8, 11.6)],
+	[&"L6", &"mago", Vector2(17, 15.5), Vector2(16.2, 11.6)],
+	[&"L7", &"mago", Vector2(23, 15.5), Vector2(23.8, 11.6)],
 	[&"L8", &"mago", Vector2(18.1, 13.9), Vector2(13.2, 16.6)],
 	[&"L9", &"mago", Vector2(21.9, 13.9), Vector2(26.8, 16.6)],
 ]

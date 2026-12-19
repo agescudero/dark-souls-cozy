@@ -7,6 +7,7 @@ extends Node
 
 signal levantado(e: Enemigo)  ## ha terminado de alzarse y vuelve a pelear
 signal cayo(e: Enemigo)  ## ha muerto en el combate (empieza su cuenta)
+signal alzados_en_corro  ## los nueve están en pie tras el cambio a la fase 4
 
 const ESCENAS := {
 	&"espada": "res://escenas/esqueleto_sin_escudo.tscn", &"escudo": "res://escenas/esqueleto.tscn",
@@ -21,11 +22,18 @@ const L_ACOSO := [0, 1, 2]  ## L1–L3
 @export var t_en_pie := 10.0  ## s desde que cae hasta que está en pie
 @export var t_hilo := 8.5  ## s desde que cae hasta que sale el hilo
 @export var t_huesos := 6.0  ## s tras caer en que aparece el montón de huesos (el cuerpo ya se ha hundido)
+## En la fase 4 (los nueve alzados en el corro) tardan el doble en volver: da tiempo a limpiar la sala antes de encarar al jefe.
+@export var t_en_pie_f4 := 16.0
+@export var t_hilo_f4 := 14.5
+@export var t_huesos_f4 := 9.5
+var _t_huesos_act := 6.0
 @export var vel_puestos := 2.4  ## m/s de la marcha de arqueros y magos a su puesto
 @export var vista_acoso := 20.0  ## m: vista y correa de L1–L3 (toda la sala)
 @export var intervalo_tiro := 3.0  ## s entre tiros con 3–4 tiradores vivos
 @export var intervalo_tiro_pocos := 3.5  ## s con 1–2
 @export var cadencia_tajo := 0.9  ## s entre dos tajos de los cinco de espada
+@export var espera_tiros_f4 := 3.0  ## s hasta el primer tiro de L6–L9 tras alzarse en la fase 4
+@export var intervalo_tiro_f4 := 1.5  ## s de hueco acumulado entre un tiro y el siguiente en la fase 4 (el reloj solo corre en el hueco)
 
 var lacayos: Array[Enemigo] = []  ## L1…L9, en ese orden
 var director: DirectorDisparos
@@ -41,6 +49,7 @@ var _hilos := {}  ## Enemigo → HiloResurreccion
 var _huesos_en := {}  ## Enemigo → punto donde alzarse
 var _marchando := {}  ## Enemigo → puesto al que anda (arqueros y magos)
 var _t_pulso := 0.0
+var _pendientes_corro := 0  ## los que aún se alzan en el corro (fase 4)
 var _en_corro := false
 
 
@@ -154,8 +163,17 @@ func girar_cabezas() -> void:
 
 # --- La fase 1 ---------------------------------------------------------------------------------------
 
-## Empieza a pelear: los de a pie, de golpe; los arqueros y magos, andando a su puesto (2,4 m/s) y luego a tirar.
-func empezar(espera_tiros := 2.0) -> void:
+## Empieza a pelear: los de a pie, de golpe; los arqueros y magos, andando a su puesto (2,4 m/s) y luego a tirar. En la
+## fase 1, L4 y L5 escoltan al mago; en la 4 (`escoltan` = false) acosan como L1–L3.
+func empezar(espera_tiros := 2.0, escoltan := true) -> void:
+	# Tiempos de resurrección: los de siempre en la fase 1; más largos en la 4 (escoltan = false).
+	var en_pie := t_en_pie if escoltan else t_en_pie_f4
+	var hilo := t_hilo if escoltan else t_hilo_f4
+	_t_huesos_act = t_huesos if escoltan else t_huesos_f4
+	cuentas.t_en_pie = en_pie
+	cuentas.t_hilo = hilo
+	for e in lacayos:
+		e.t_alzarse = maxf(en_pie - hilo, 0.1)
 	_en_corro = false
 	activo = true
 	set_physics_process(true)
@@ -164,12 +182,27 @@ func empezar(espera_tiros := 2.0) -> void:
 		e.brillar(1.0, 0.2)
 		if i in L_TIRADORES:
 			var p: Vector2 = MapaCamara.LACAYOS[i][3]
+			if e.estado != Enemigo.Estado.GUION:
+				e.guionizar(false)  # (en la fase 4 vienen de alzarse, no del corro)
 			_marchando[e] = _tramo.to_global(_a3(p))
 		else:
 			e.cambiar_puesto(e.global_position)
 			e.desguionizar()
-	for esc in escoltas:
-		esc.activo = true
+	for i in escoltas.size():
+		escoltas[i].activo = escoltan
+		var s := lacayos[L_ESCOLTAS[i]] as Esqueleto
+		if escoltan:
+			s.correa = PlanEscolta.RADIO_PELEA
+		else:  # acosa como L1–L3: toda la sala
+			s.correa = vista_acoso
+			s.ancla_correa = _tramo.to_global(_a3(MapaCamara.CENTRO_SALA))
+			s.cambiar_puesto(s.global_position)
+	if escoltan:  # los intervalos de la fase 1; en la 4 el reloj del director solo corre en el hueco de tiro: más cortos
+		director.intervalo = intervalo_tiro
+		director.intervalos_por_vivos = PackedFloat32Array([intervalo_tiro_pocos, intervalo_tiro_pocos, intervalo_tiro, intervalo_tiro])
+	else:
+		director.intervalo = intervalo_tiro_f4
+		director.intervalos_por_vivos = PackedFloat32Array([intervalo_tiro_f4, intervalo_tiro_f4, intervalo_tiro_f4, intervalo_tiro_f4])
 	director.activar(DirectorDisparos.Modo.TURNOS, espera_tiros)  # el primero sale tras «espera_tiros» s
 
 
@@ -190,7 +223,7 @@ func _physics_process(delta: float) -> void:
 		h.poner_progreso(cuentas.progreso(e))
 		if cuentas.tiene_hilo(e):
 			h.conectar_hilo(baston)
-		elif cuentas.progreso(e) * cuentas.t_en_pie >= t_huesos and e.estado == Enemigo.Estado.MUERTO:
+		elif cuentas.progreso(e) * cuentas.t_en_pie >= _t_huesos_act and e.estado == Enemigo.Estado.MUERTO:
 			h.mostrar_huesos(true)
 
 
@@ -306,6 +339,44 @@ func desmoronar_todos() -> void:
 			e.restablecer(e.global_position)
 			e.morir_ya()
 	set_physics_process(false)
+
+
+## Cambio de fase: sin tiros ni resurrecciones mientras dura (los que sigan en pie siguen peleando hasta desmoronarse).
+func pausar_combate() -> void:
+	activo = false
+	director.pausar()
+	detener_cuentas()
+
+
+## Cambio a la fase 4: los nueve se alzan a la vez en el corro del ritual (1,5 s, como los resucitados); al estar todos en
+## pie, L1–L5 acosan, L6–L9 andan a su puesto y el director reparte turnos. Emite `alzados_en_corro`.
+func alzar_en_corro() -> void:
+	activo = false
+	set_physics_process(true)
+	director.pausar()
+	cuentas.vaciar()
+	cuentas.reanudar()
+	_pendientes_corro = lacayos.size()
+	var pila := MapaCamara.PILA
+	for i in lacayos.size():
+		var e := lacayos[i]
+		var corro: Vector2 = MapaCamara.LACAYOS[i][2]
+		var donde := _tramo.to_global(_a3(corro))
+		e.mirada = atan2(pila.x - corro.x, pila.y - corro.y)
+		if e.estado != Enemigo.Estado.MUERTO:
+			e.restablecer(donde)
+			e.morir_ya()
+		e.alzado.connect(_al_alzarse_en_corro.bind(e), CONNECT_ONE_SHOT)
+		e.alzarse_de_huesos(donde)
+
+
+func _al_alzarse_en_corro(e: Enemigo) -> void:
+	e.modelo.rotation.y = e.mirada
+	_pendientes_corro -= 1
+	if _pendientes_corro > 0:
+		return
+	empezar(espera_tiros_f4, false)
+	alzados_en_corro.emit()
 
 
 ## Si el director se paró (no quedaba ningún tirador en pie) y ya hay alguno, vuelve a repartir turnos.

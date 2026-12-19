@@ -2,13 +2,13 @@ extends "res://pruebas/piloto/piloto_camara.gd"
 ## Morir contra el mago negro (tarea t3-ritual-fase1): al reaparecer, la cámara de la llama vuelve entera al principio
 ## (los nueve en pie en el corro, el jefe de espaldas con la vida llena, sin barra, sin aviso, sin proyectiles, sin cuentas,
 ## el sello de entrada abierto y el de salida ardiendo) y al volver a cruzar el umbral solo hay entrada corta (sin
-## cinemática). Vale tanto en plena fase 1 como con el combate detenido a 30 de vida.
+## cinemática). Vale en plena fase 1, en pleno cambio de fase y en las fases 2, 3 y 4 (vuelo).
 
 var _reapariciones := 0
 
 
 func limite_s() -> float:
-	return 180.0
+	return 330.0
 
 
 func _morir_y_reaparecer() -> void:
@@ -42,6 +42,13 @@ func _comprobar_reinicio(cual: String) -> void:
 	_comprobar(not combate.lacayos.director.activo, "t3_muerte_jefe (%s): el director de tiros, parado" % cual)
 	_comprobar(_local(jugador).y > 27.0, "t3_muerte_jefe (%s): el caballero reaparece fuera de la sala" % cual)
 	_comprobar(EstadoJuego.cinematica_mago_vista, "t3_muerte_jefe (%s): la cinemática sigue contando como vista" % cual)
+	var vuelo := combate.vuelo
+	_comprobar(not jugador.camara.en_duelo() and vuelo.fase == 0 and not vuelo.braseros.violeta and is_equal_approx(mago.vel_bola, 9.0),
+			"t3_muerte_jefe (%s): sin cámara de duelo, braseros naranja y bolas a 9 m/s" % cual)
+	var naranja := true
+	for l in vuelo.braseros.luces:
+		naranja = naranja and absf(l.light_color.r - LuzParpadeo.COLOR.r) + absf(l.light_color.g - LuzParpadeo.COLOR.g) + absf(l.light_color.b - LuzParpadeo.COLOR.b) < 0.1
+	_comprobar(naranja, "t3_muerte_jefe (%s): las luces de los braseros, otra vez naranjas" % cual)
 
 
 func guion() -> void:
@@ -70,15 +77,29 @@ func guion() -> void:
 	_comprobar(combate.estado == CombateMagoNegro.Estado.FASE1 and jugador.con_control(), "t3_muerte_jefe: la fase 1 arranca enseguida, con control")
 	_comprobar(mago.vida == mago.vida_maxima and interfaz.barra_jefe().visible and combate.sello_entrada.esta_bloqueando(),
 			"t3_muerte_jefe: barra llena y sello de entrada ardiendo otra vez")
-	# 3. Morir con el combate detenido a 30 de vida.
+	# 3. Morir en pleno cambio de fase (a 30 de vida).
 	jugador.invulnerable_guion = true
 	await _mago_herible()
 	mago.vida = 31
 	mago.fases.restaurar(31)
 	await _golpear_al_mago(2)
 	await _esperar(1.0)
-	_comprobar(combate.estado == CombateMagoNegro.Estado.TOPE, "t3_muerte_jefe: (preparación) combate detenido a 30", "estado %d" % combate.estado)
+	_comprobar(combate.estado == CombateMagoNegro.Estado.CAMBIO, "t3_muerte_jefe: (preparación) en pleno cambio a la fase 2 (a 30)", "estado %d" % combate.estado)
 	jugador.invulnerable_guion = false
 	await _morir_y_reaparecer()
-	await _comprobar_reinicio("tope a 30")
+	await _comprobar_reinicio("cambio a 30")
+	# 4–6. Morir en las fases de vuelo: la cámara de duelo se acaba, los braseros vuelven a naranja y el jefe, al suelo y a 9 m/s.
+	for f: int in [2, 3, 4]:
+		jugador.invulnerable_guion = false
+		await _andar_local(Vector2(20, 24.2), 10.0)
+		await _hasta_estado(CombateMagoNegro.Estado.FASE1, 6.0)
+		jugador.invulnerable_guion = true
+		await _cruzar_a(f)
+		await _hasta_estado((CombateMagoNegro.Estado.FASE2 + f - 2) as CombateMagoNegro.Estado, 8.0)
+		await _esperar(1.5)
+		_comprobar(combate.estado == (CombateMagoNegro.Estado.FASE2 + f - 2) and combate.vuelo.fase == f,
+				"t3_muerte_jefe: (preparación) en pleno vuelo de la fase %d" % f, "estado %d" % combate.estado)
+		jugador.invulnerable_guion = false
+		await _morir_y_reaparecer()
+		await _comprobar_reinicio("fase %d" % f)
 	_terminar()

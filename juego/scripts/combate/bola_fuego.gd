@@ -25,12 +25,13 @@ const GIRO_PERSECUCION := 3.0  ## rapidez con que corrige hacia el fijado (no es
 const MASCARA := Capas.ESCENARIO | Capas.GOLPEABLES  ## con qué choca en vuelo
 const DANO := 2  ## vida que quita a cada enemigo alcanzado
 const DANO_BLOQUEADA := 1  ## vida que quita aunque la pare un escudo
-const VEL_HOSTIL := 6.0  ## m/s: se ve venir y da tiempo a cubrirse o rodar
+const VEL_HOSTIL := 9.0  ## m/s: se ve venir y da tiempo a cubrirse o rodar
+const FACTOR_DEVUELTA := 2.25  ## la devuelta sale a 20,25 m/s (un 50 % más que los 13,5 de antes): agresiva, le da tiempo a llegar al jefe
 const RADIO_HOSTIL := 1.0  ## en personajes: 0,75 m (también hiere si estalla a los pies)
 const DANO_HOSTIL := 2
-const GIRO_DEVUELTA_JEFE := 6.0  ## la devuelta de un jefe le persigue con este giro (le llega aunque se mueva)
 const DANO_DE_PASO := 2  ## lo que quita a cada enemigo que atraviesa la devuelta de un jefe
-const MASCARA_HOSTIL := Capas.ESCENARIO | Capas.JUGADOR
+const DANO_AMIGO := 2  ## fuego amigo: lo que quita a un esqueleto la bola hostil (de un mago o del jefe) que le alcanza
+const MASCARA_HOSTIL := Capas.ESCENARIO | Capas.JUGADOR | Capas.ENEMIGOS  ## los esqueletos también la paran (fuego amigo)
 
 var _dir := Vector3.FORWARD
 var _objetivo: Enemigo
@@ -65,7 +66,7 @@ var vel_hostil := VEL_HOSTIL
 ## Por bola (tarea mago-negro-jefe): m antes de explotar sola y rapidez de giro al perseguir. Por defecto, las de siempre.
 var alcance := ALCANCE
 var giro_persecucion := GIRO_PERSECUCION
-## Bola de un jefe: devuelta, persigue siempre a quien la lanzó, atraviesa y hiere a los demás enemigos, y lleva el
+## Bola de un jefe: devuelta, sale recta hacia quien la lanzó (sin perseguirle), atraviesa y hiere a los demás enemigos, y lleva el
 ## id de su ráfaga (el jefe cuenta las devueltas de cada una).
 var persigue_a_origen := false
 var id_rafaga := -1
@@ -146,9 +147,9 @@ func devolver(dir: Vector3, altura: float) -> void:
 	devuelta = true
 	_objetivo = null
 	if persigue_a_origen and _origen_valido():
-		_objetivo = _origen  # la bola de un jefe vuelve siempre a él
+		# Sale recta hacia donde está el jefe AHORA y no le persigue: si se mueve, la bola falla y hay que estar cerca
+		# (y a tiempo) para devolverla. Atraviesa a los esqueletos.
 		_atraviesa = true
-		giro_persecucion = GIRO_DEVUELTA_JEFE
 	_dir = dir.normalized()
 	_altura = altura
 	_recorrido = 0.0
@@ -159,7 +160,9 @@ func devolver(dir: Vector3, altura: float) -> void:
 
 
 func _velocidad() -> float:
-	return vel_hostil if _hostil else VEL
+	if _hostil:
+		return vel_hostil
+	return VEL * (FACTOR_DEVUELTA if devuelta else 1.0)
 
 
 func _radio_m() -> float:
@@ -223,6 +226,10 @@ func _physics_process(delta: float) -> void:
 	if not is_nan(_altura):  # baja hasta la altura de vasijas y esqueletos sin perder la dirección
 		hasta.y = lerpf(hasta.y, _altura, clampf(8.0 * delta, 0.0, 1.0))
 	var r := _rayo(desde, hasta)
+	# Fuego amigo: la bola hostil la paran los esqueletos (menos quien la lanza y el jefe, que no se hiere con ella).
+	while _hostil and not r.is_empty() and r["collider"] is Enemigo and (r["collider"] == _origen or r["collider"] is MagoNegro):
+		_atravesados.append(r["rid"] as RID)
+		r = _rayo(desde, hasta)
 	# La devuelta de un jefe atraviesa a los demás enemigos: hiere a cada uno una vez y sigue.
 	while _atraviesa and not r.is_empty() and r["collider"] is Enemigo and r["collider"] != _origen:
 		_herir_de_paso(r["collider"] as Enemigo)
@@ -235,6 +242,10 @@ func _physics_process(delta: float) -> void:
 			_tocar_jugador(j)
 		else:
 			_explotar()
+		return
+	if _hostil and _roza_a_un_esqueleto(hasta):  # los esqueletos son bajos y la bola vuela alta: estalla al rozarlos
+		global_position = hasta
+		_explotar()
 		return
 	global_position = hasta
 	_desde_rayo = hasta
@@ -323,11 +334,24 @@ func _golpe_hostil(centro: Vector3) -> Golpe:
 ## excluido: quien ya recibió el golpe por contacto (no se le golpea dos veces); acierto: si ese golpe hirió.
 func _explotar_hostil(centro: Vector3, excluido: Node = null, acierto := false) -> void:
 	var golpe := _golpe_hostil(centro)
-	for c in Golpe.golpeables_en(get_world_3d(), centro, _radio_m(), Capas.JUGADOR):
-		if c != excluido:
-			var res: StringName = c.recibir_golpe(golpe)
-			resuelta.emit(res)
-			acierto = res == Golpe.HERIDO or acierto
+	var amigo: Golpe = null
+	for c in Golpe.golpeables_en(get_world_3d(), centro, _radio_m(), Capas.JUGADOR | Capas.ENEMIGOS):
+		if c == excluido:
+			continue
+		if c is Enemigo:
+			# Fuego amigo: 1 de vida a cada esqueleto que pille la explosión (no a quien la lanzó ni al jefe).
+			if c == _origen or c is MagoNegro:
+				continue
+			if not amigo:
+				amigo = Golpe.new(centro - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO_AMIGO)
+				amigo.imbloqueable = true
+				amigo.tipo = Golpe.TIPO_OTRO
+			var ra: StringName = c.recibir_golpe(amigo)
+			_anotar("amigo %s:%s" % [c.name, ra])
+			continue
+		var res: StringName = c.recibir_golpe(golpe)
+		resuelta.emit(res)
+		acierto = res == Golpe.HERIDO or acierto
 	Sonidos.reproducir(&"fuego_explota", centro)
 	Efectos.sacudir(get_tree(), 0.1 if acierto else 0.05)
 	_destello(centro)
@@ -422,3 +446,11 @@ static func _material(color: Color, _brillo: float) -> StandardMaterial3D:
 ## ¿La lanzó «e»? (Un jefe borra sus bolas al caer.)
 func es_de(e: Enemigo) -> bool:
 	return _origen == e
+
+
+## Fuego amigo: ¿hay un esqueleto (que no sea quien la lanzó ni el jefe) al alcance de la bola hostil en «punto»?
+func _roza_a_un_esqueleto(punto: Vector3) -> bool:
+	for c in Golpe.golpeables_en(get_world_3d(), punto, Medidas.radio(RADIO_HOSTIL), Capas.ENEMIGOS):
+		if c is Enemigo and c != _origen and not c is MagoNegro:
+			return true
+	return false

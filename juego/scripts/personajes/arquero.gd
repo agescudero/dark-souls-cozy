@@ -123,9 +123,12 @@ func disparar_a(punto: Vector3) -> void:
 	_empezar_tiro()
 
 
-## Cancela un tiro pedido que aún no ha empezado (el caballero murió o salió de la zona).
+## Cancela un tiro pedido que aún no ha empezado (el caballero murió o salió de la zona) o que se está tensando y aún no ha
+## soltado la flecha (una de guion no: la cinemática manda).
 func cancelar_tiro() -> void:
 	_retardo = -1.0
+	if estado == Estado.ATAQUE and not _disparada and not _de_guion:
+		volver_a_reposo(0.15)
 
 
 ## ¿Está a media acción de tiro (pedido, tensando o soltando)?
