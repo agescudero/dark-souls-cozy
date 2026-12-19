@@ -1,7 +1,7 @@
 # El mago negro, jefe — mecánica
 
 > El primer jefe: vuela, lanza bolas que se devuelven, se aturda y cae. Vive suelto en una escena de muestra
-> (`muestra_mago_negro.tscn`); el combate completo en la cámara de la llama es otra tarea.
+> (`muestra_mago_negro.tscn`) y, desde `t3-ritual-fase1`, en la cámara de la llama del tramo 3 (ritual y fase 1).
 > **Palabras clave:** jefe, mago negro, fases, barra de jefe, vuelo, ráfaga, aturdir, derrota, sombrero, avanzar.
 
 ## Qué hace (para el jugador)
@@ -27,6 +27,14 @@
 - **Menú «Avanzar»:** abre el tutorial ya arriba de la escalinata del tramo 3 (ante la cámara de la llama), con espada y escudo,
   5 de esperanza y ese punto como checkpoint (orden 7). Los demás puntos se añaden a `NivelTutorial.AVANCES`.
 
+## El ritual y la fase 1 en la cámara de la llama (`t3-ritual-fase1`)
+- **Corro:** al entrar, nueve esqueletos (L1–L3 de a pie, L4–L5 escoltas, L6–L7 arqueros, L8–L9 magos) rodean al mago, de espaldas y quietos, mientras la pila arde; el sello de salida arde desde el principio. No reaccionan hasta cruzar el umbral (z = 25).
+- **Cinemática (6,6 s, solo la primera vez):** el mago apaga la pila con un hilo hasta su farolillo, se gira, se eleva y los nueve giran la cabeza; se llena la barra y arde el sello de entrada (no se puede salir). Las veces siguientes, entrada corta de 1 s con control.
+- **Fase 1:** L1–L3 acosan, L4–L5 escoltan al mago (pelean si el caballero está a menos de 4,5 m de él), L6–L9 tiran por turnos desde sus puestos. Un solo fuego a la vez: la bola del jefe espera (máx. 3 s) a que no haya tirador tirando ni proyectiles en el aire. Primeros tiros de los tiradores a los 7 s.
+- **Resurrección:** cada caído deja un anillo de cuenta; a los 6 s sus huesos, a los 8,5 s un rayo violeta fino del bastón y a los 10 s se alza con la vida llena (sortea esperanza otra vez). **Herir al mago pone todas las cuentas a 0**: rompe los hilos y hunde al que se estaba alzando. Tras 3 resurrecciones o 25 s sin herirle sale el aviso «ve a por él».
+- **A 30 de vida:** los esqueletos en pie se desmoronan (sin esperanza), el mago queda invulnerable en el centro y el jugador, encerrado (Reiniciar o morir).
+- **Morir:** al reaparecer, la sala vuelve entera al corro (jefe de espaldas con la vida llena); al volver a cruzar, entrada corta.
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -48,6 +56,7 @@
   [escenario_objetos](../estructura/escenario_objetos.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
+- Unitarias `prueba_cuentas_resurreccion`, `prueba_plan_escolta`; guiones `t3_ritual`, `t3_fase1`, `t3_resurreccion`, `t3_muerte_jefe`.
 - Unitarias `prueba_fases_jefe`, `prueba_barra_jefe`, `prueba_plan_vuelo`; guiones `muestra_mago_vuelo` (vuelo suave, clips, fijado a 20 m),
   `muestra_mago_devolver` (persecución, ráfaga seguida, atraviesa esqueletos), `muestra_mago_aturdir` (fase 1), `muestra_mago_fases`
   (cambios de fase, derrota, sombrero) y `tutorial_avance`.
@@ -59,3 +68,4 @@
 ## Historia
 - Tarea `mago-negro-jefe` (2026-12): el jefe suelto en la muestra, sin el combate completo del tramo 3. Tiempos de vuelo aprobados
   por Álvaro viendo el GIF. El encuadre no se toca: salirse de plano al alejarse es parte de la mecánica.
+- Tarea `t3-ritual-fase1` (2026-12): ritual interrumpido y fase 1 en la cámara de la llama; tiempos de la cinemática y resurrección cortada aprobados por Álvaro viendo los GIF (hilo como rayo fino e inestable). Falta (otra tarea): fases 2–4 en la sala y la derrota.

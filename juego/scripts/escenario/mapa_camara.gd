@@ -83,6 +83,38 @@ const FIN_B := Vector2(22, 5)
 const ENTRADA := Vector2(8, 43)
 
 
+
+# --- El ritual y la fase 1 (④, ⑤; tarea t3-ritual-fase1) ----------------------------------------------
+
+const MAGO_CORRO := Vector2(20, 19.7)  ## el mago de espaldas al caballero, antes de la cinemática
+const UMBRAL_A := Vector2(18, 25)  ## trigger de ③
+const UMBRAL_B := Vector2(22, 25)
+const PARADA_CINEMATICA := Vector2(20, 24)  ## hasta aquí anda el caballero en la cinemática
+const ENCUADRE_CINEMATICA := Vector2(19.5, 16.5)
+const CENTRO_SALA := Vector2(20, 18)
+## Sellos de brasas: extremos, alto a la vista.
+const SELLO_ENTRADA: Array[Vector2] = [Vector2(18, 26.3), Vector2(22, 26.3)]
+const SELLO_SALIDA: Array[Vector2] = [Vector2(18, 9.9), Vector2(22, 9.9)]
+const ALTO_SELLO_ENTRADA := 1.0
+const ALTO_SELLO_SALIDA := 2.4
+## Puestos del mago en la fase 1 (B1, B2, B3).
+const PUESTOS_MAGO: PackedVector2Array = [Vector2(20, 12.3), Vector2(15, 14.4), Vector2(25, 14.4)]
+## Los nueve esqueletos: id, escena, sitio en el corro, puesto de combate (Vector2.ZERO = libre o escolta, no tiene fijo).
+const LACAYOS := [
+	[&"L1", &"espada", Vector2(17, 17.5), Vector2.ZERO],
+	[&"L2", &"espada", Vector2(23, 17.5), Vector2.ZERO],
+	[&"L3", &"espada", Vector2(20, 13.3), Vector2.ZERO],
+	[&"L4", &"escudo", Vector2(18.1, 19.1), Vector2.ZERO],
+	[&"L5", &"escudo", Vector2(21.9, 19.1), Vector2.ZERO],
+	[&"L6", &"arquero", Vector2(17, 15.5), Vector2(16.2, 11.6)],
+	[&"L7", &"arquero", Vector2(23, 15.5), Vector2(23.8, 11.6)],
+	[&"L8", &"mago", Vector2(18.1, 13.9), Vector2(13.2, 16.6)],
+	[&"L9", &"mago", Vector2(21.9, 13.9), Vector2(26.8, 16.6)],
+]
+## Escoltas L4 y L5: lateral (− izquierda, + derecha, mirando al caballero que está al sur) y adelante respecto al mago.
+const ESCOLTA_LATERAL := 1.4
+const ESCOLTA_ADELANTE := 1.7
+
 # --- Consultas ---------------------------------------------------------------------------------------
 
 static func distancia_forma(f: Array, p: Vector2) -> float:

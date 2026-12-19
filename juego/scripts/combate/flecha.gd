@@ -44,6 +44,11 @@ func lanzar(inicio: Vector3, vel: Vector3, gravedad: float, tirador: Node3D, ino
 	reset_physics_interpolation()
 
 
+## ¿Sigue en el aire? (clavada o rota, ya no es un fuego que esquivar).
+func en_vuelo() -> bool:
+	return _volando
+
+
 func _physics_process(delta: float) -> void:
 	if not _volando:
 		return

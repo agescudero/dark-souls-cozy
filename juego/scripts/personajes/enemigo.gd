@@ -64,6 +64,9 @@ var vigilancia: Vigilancia  ## sigilo: desprevenido, detección, alerta de grupo
 var _casa: Vector3
 var ultimo_suelo := Vector3.INF  ## último punto con suelo bajo su centro (solo si suelta_esperanza)
 var _vida_n := 0  ## «generación» de su vida: revivir() la sube y la corrutina de _morir() que quede a medias se calla
+var _alzar_n := 0  ## «generación» del alzarse: cancelar_alzarse() la sube y el alzarse a medias se calla
+var _alzando := false  ## está saliendo del suelo (DORMIDO, con el modelo subiendo)
+var _tween_alzar: Tween
 var _t_herido := 0.45
 var _ojos: Array[StandardMaterial3D] = []
 var _brillo_base := 1.0
@@ -349,18 +352,67 @@ func esta_dormido() -> bool:
 func alzarse() -> void:
 	if estado != Estado.DORMIDO:
 		return
+	var n := _alzar_n
 	modelo.visible = true
 	Efectos.polvo(get_parent(), global_position + Vector3.UP * 0.1)
 	Sonidos.reproducir(&"huesos", global_position)
-	var t := create_tween()
-	t.tween_property(modelo, "position:y", 0.0, t_alzarse).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	await t.finished
+	_alzando = true
+	_tween_alzar = create_tween()
+	_tween_alzar.tween_property(modelo, "position:y", 0.0, t_alzarse).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await esperar(t_alzarse)
+	if n != _alzar_n:
+		return  # cancelar_alzarse() lo ha vuelto a hundir
+	_alzando = false
 	Efectos.polvo(get_parent(), global_position + Vector3.UP * 0.1)
 	_brillar(1.0, 0.25)
 	collision_layer = Capas.ENEMIGOS
 	_marcador.visible = true
 	_cambiar(Estado.REPOSO)
 	alzado.emit()
+
+
+
+
+## ¿Está saliendo del suelo ahora mismo (entre `alzarse()` y `alzado`)?
+func esta_alzandose() -> bool:
+	return _alzando
+
+
+## Resurrección (tarea t3-ritual-fase1): el caído, ya bajo tierra o aún cayendo, se alza de sus huesos en «donde», con
+## la vida llena. Pasa por DORMIDO (no ataca ni se le puede golpear mientras sube) y termina como `alzarse()`. Se puede
+## cortar a medias con `cancelar_alzarse()`. Con await, espera a que esté de pie (o a que lo corten).
+func alzarse_de_huesos(donde: Vector3) -> void:
+	_vida_n += 1  # la corrutina de _morir() que siga esperando ya no hace nada
+	_alzar_n += 1
+	set_physics_process(true)
+	global_position = donde
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	vida = vida_maxima
+	_actualizar_marcador()
+	_estrellas.visible = false
+	anim.ritmo_accion = 1.0
+	anim.soltar(0.01)
+	dormir()
+	await alzarse()
+
+
+## Corta el alzarse a medias: el esqueleto vuelve a hundirse (0,3 s) y queda DORMIDO bajo tierra, listo para
+## `alzarse_de_huesos()` otra vez. Sin efecto si no se estaba alzando.
+func cancelar_alzarse() -> void:
+	if not _alzando:
+		return
+	_alzando = false
+	_alzar_n += 1
+	if _tween_alzar:
+		_tween_alzar.kill()
+	var n := _alzar_n
+	var t := create_tween()
+	t.tween_property(modelo, "position:y", -hondo_dormido, 0.3).set_ease(Tween.EASE_IN)
+	await t.finished
+	if n == _alzar_n and estado == Estado.DORMIDO:
+		modelo.visible = false
 
 
 ## Actor de un guion: sin IA y sin que nadie choque con él; se mueve con la velocity que le pongan (ver Estado.GUION).
@@ -503,19 +555,13 @@ func brillar(factor: float, duracion: float) -> void:
 	_brillar(factor, duracion)
 
 
-## Memorial (descansar, o morir el caballero en la demo): vuelve a su puesto con la vida llena y en reposo, esté vivo o
-## muerto (también a medio desmoronarse o ya bajo tierra). Dormido o actor de un guion, no se toca.
-func revivir() -> void:
-	if estado == Estado.DORMIDO or estado == Estado.GUION:
-		return
-	if estado != Estado.MUERTO:
-		reiniciar()
-		return
-	_vida_n += 1  # la corrutina de _morir() que siga esperando ya no hace nada
+## De golpe, en «donde» y con la vida llena, en pie y en reposo; la corrutina de `_morir()` que quedara a medias se calla.
+func _poner_en_pie(donde: Vector3) -> void:
+	_vida_n += 1
 	set_physics_process(true)
 	modelo.visible = true
 	modelo.position.y = 0.0
-	global_position = _casa
+	global_position = donde
 	velocity = Vector3.ZERO
 	_empuje = Vector3.ZERO
 	reset_physics_interpolation()
@@ -526,6 +572,29 @@ func revivir() -> void:
 	collision_layer = Capas.ENEMIGOS
 	anim.ritmo_accion = 1.0
 	volver_a_reposo(0.01)
+
+
+## Vuelve a la vida en «donde» desde cualquier estado (muerto, dormido, alzándose o actor de un guion): corta lo que
+## hiciera y queda en reposo con la vida llena. Para quien lo reinicia todo por su cuenta (la cámara del jefe).
+func restablecer(donde: Vector3) -> void:
+	_alzar_n += 1
+	_alzando = false
+	if _tween_alzar:
+		_tween_alzar.kill()
+	_poner_en_pie(donde)
+	_brillar(1.0, 0.01)
+	_al_revivir()
+
+
+## Memorial (descansar, o morir el caballero en la demo): vuelve a su puesto con la vida llena y en reposo, esté vivo o
+## muerto (también a medio desmoronarse o ya bajo tierra). Dormido o actor de un guion, no se toca.
+func revivir() -> void:
+	if estado == Estado.DORMIDO or estado == Estado.GUION:
+		return
+	if estado != Estado.MUERTO:
+		reiniciar()
+		return
+	_poner_en_pie(_casa)
 	if sigilo:  # como al empezar: desprevenido y mirando hacia donde miraba
 		_volver_a_mirada_inicial()
 		if esta_desprevenido():

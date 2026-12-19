@@ -128,3 +128,28 @@ func prueba_ladera() -> void:
 	comprobar(campo.h(Vector2(31, 18)) < 10.0 and campo.h(Vector2(31, 18)) > 5.0, "pasado el pretil hay ladera, no un cortado",
 			"Y %.1f" % campo.h(Vector2(31, 18)))
 	casi(campo.h(Vector2(45, 18)), 0.0, "y lejos está a ras", 0.3)
+
+
+func prueba_corro_y_puestos() -> void:
+	iguales(MapaCamara.LACAYOS.size(), 9, "nueve esqueletos")
+	var pila := MapaCamara.PILA
+	for l: Array in MapaCamara.LACAYOS:
+		var corro: Vector2 = l[2]
+		comprobar(MapaCamara.zona_en(corro) == &"t3_camara" and MapaCamara.transitable(corro) > 0.3,
+				"%s está en su sitio del corro, en la cámara" % l[0], "%s" % corro)
+		comprobar(corro.distance_to(pila) < 4.2 and corro.distance_to(pila) > 2.5, "%s está en torno a la pila" % l[0],
+				"a %.2f m" % corro.distance_to(pila))
+		var puesto: Vector2 = l[3]
+		if puesto != Vector2.ZERO:
+			comprobar(MapaCamara.zona_en(puesto) == &"t3_camara" and MapaCamara.transitable(puesto) > 0.3,
+					"%s tiene su puesto en lo pisable" % l[0], "%s" % puesto)
+	for p: Vector2 in MapaCamara.PUESTOS_MAGO:
+		comprobar(MapaCamara.transitable(p) > 0.3, "el puesto %s del mago es pisable" % p)
+	comprobar(MapaCamara.transitable(MapaCamara.MAGO_CORRO) > 0.3, "el mago empieza en la cámara")
+	for p: Vector2 in [MapaCamara.UMBRAL_A, MapaCamara.UMBRAL_B, MapaCamara.PARADA_CINEMATICA]:
+		comprobar(MapaCamara.transitable(p) > 0.0, "%s está en lo pisable" % p)
+	for s: Array[Vector2] in [MapaCamara.SELLO_ENTRADA, MapaCamara.SELLO_SALIDA]:
+		iguales(s[0].y, s[1].y, "el sello es horizontal")
+		casi(absf(s[1].x - s[0].x), 4.0, "el sello cierra los 4 m del camino", 0.01)
+	comprobar(MapaCamara.SELLO_ENTRADA[0].y > MapaCamara.UMBRAL_A.y, "el sello de entrada queda a la espalda del umbral")
+	comprobar(MapaCamara.SELLO_SALIDA[0].y < MapaCamara.PUESTOS_MAGO[0].y, "el de salida queda al norte de la sala")

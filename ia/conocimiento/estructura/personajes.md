@@ -140,11 +140,21 @@ El jefe. Vuelo propio (`volar_a`, `despegar`, `posarse`, `retirarse_a`; `PlanVue
 aturdimiento de la fase 1 (`aturdir_jefe`, `aturdido`), `derrotar(punto)`, `cancelar`, `reiniciar_jefe`. Su `recibir_golpe` reparte el daño con `FasesJefe`.
 Aro naranja en el suelo (`AroSuelo`). **Entrar por:** `recibir_golpe`, `derrotar`, `_physics_process`. **Señales:** `herido`, `recuperado`, `ha_llegado`,
 `bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `muestra_mago_*`.
-**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).
+**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección).
 
 ### `fases_jefe.gd` — `FasesJefe` (RefCounted, pura)
 Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tipo, id_rafaga, dano_otro)`), tope de 5 por aturdimiento, `restaurar`, `reiniciar`.
 **Pruebas:** unitaria `prueba_fases_jefe` (el archivo `juego/pruebas/unitarias/prueba_fases_jefe.gd`).
+
+### `cuentas_resurreccion.gd` — `CuentasResurreccion` (RefCounted, pura)
+Las cuentas de los esqueletos caídos del jefe: `alta`, `avanzar(delta)` (devuelve quién saca el hilo y quién se pone en pie), `herir_jefe()` (todo a 0), `pausar`, `vaciar`. `t_en_pie` 10 s, `t_hilo` 8,5 s.
+**Pruebas:** unitaria `prueba_cuentas_resurreccion`.
+
+### `plan_escolta.gd` — `PlanEscolta` (pura, estática)
+`punto(mago, caballero, lado)` (dónde se pone cada escolta) y `pelea(mago, caballero)` (¿a menos de 4,5 m?). **Pruebas:** unitaria `prueba_plan_escolta`.
+
+### `escolta_mago.gd` — `EscoltaMago` (Node)
+Componente de un `Esqueleto` escolta del jefe: cada fotograma le cambia el puesto al de `PlanEscolta` y le ancla la correa al mago (`vel_regreso`, `correa` 4,5 m). **Pruebas:** `t3_fase1`.
 
 ### `plan_vuelo.gd` — `PlanVuelo` (pura, estática)
 `suavizado(s)`, `posicion(desde, hasta, s, lado)` (arco lateral y subida) y `clip_para(dir, vel, actual)` (qué clip `flotar_*` toca, con histéresis).

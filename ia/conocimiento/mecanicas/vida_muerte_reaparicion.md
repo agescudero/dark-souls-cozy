@@ -48,3 +48,4 @@
 - Tarea `tutorial-v1` (fase 5): checkpoints y muerte. Tarea `mecanica-memorial`: el memorial como punto de reaparición
   y el reinicio en la demo.
   Tarea `t2-mundo-continuo`: orden por punto y «descansar manda».
+- Tarea `t3-ritual-fase1`: morir contra el mago negro reinicia la sala entera al reaparecer (`CombateMagoNegro._reiniciar_todo`; vale también con el tope a 30); la cinemática no se repite (`EstadoJuego.cinematica_mago_vista`).

@@ -24,6 +24,7 @@ const ALTURA_LINEA := 0.5  ## m sobre los pies a los que se traza la línea de t
 
 var modo := Modo.SALVA
 var activo := false
+var bloqueado := false  ## true: no avanza el reloj ni da turnos (alguien más tiene el fuego); no cancela un tiro ya pedido
 var tiradores: Array[Enemigo] = []
 var salvas := 0  ## salvas empezadas desde que se activó (las cuenta el piloto)
 var turnos := 0  ## disparos de turno pedidos
@@ -86,7 +87,7 @@ func vivos() -> int:
 
 
 func _physics_process(delta: float) -> void:
-	if not activo:
+	if not activo or bloqueado:
 		return
 	_t += delta
 	if modo == Modo.SALVA:

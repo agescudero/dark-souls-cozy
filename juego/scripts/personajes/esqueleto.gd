@@ -49,6 +49,7 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 @export var vista := 7.0  ## m a los que empieza a perseguir
 @export var correa := 10.0  ## m máximos que se aleja de su puesto
 @export var vel_persecucion := 2.3  ## el caballero corre a 3,8: se le puede dejar atrás
+@export var vel_regreso := 1.0  ## m/s al volver a su puesto cuando no persigue (los escoltas del mago, más deprisa)
 @export var dist_acecho := 1.4  ## m a los que rodea al caballero con el escudo alzado
 @export var vel_acecho := 0.8
 @export var alcance_ataque := 1.9  ## m desde los que se lanza (se acerca mientras prepara el tajo)
@@ -189,7 +190,7 @@ func _moverse(delta: float) -> void:
 		anim.guardia_obj = 0.0
 		_olvidar_flanco()
 		if a_casa.length() > 0.3:
-			deseada = a_casa.normalized() * 1.0  # vuelve andando a su puesto
+			deseada = a_casa.normalized() * vel_regreso  # vuelve andando a su puesto
 			girar_hacia(deseada, 8.0, delta)
 		else:
 			if recupera_vida and vida < vida_maxima:

@@ -140,7 +140,22 @@ está de ese lado y taparía al caballero.
 
 ### `tramo_camara.gd` — `TramoCamara` (Tramo), «Tramo3», posición (188, 0, −71)
 El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (octógono de 16 × 16 m) y la salida: suelo (`CampoCamara`), `DecoradoCamara`, bosque, esparcido, un `Marker3D` por beat (`T3_B01`…`T3_B10`) y el `FinProvisional` («Continuará…», línea z = 5). Es el último tramo de la lista: en la costura sus celdas ganan a las del tramo 2 (`MapaRuinas.MAPA` acaba en x = 11 de aquí). Zona de enemigos `t3_camara` (solo la cámara). Sin jefe, enemigos ni sellos todavía (`t3-ritual-fase1`…). Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`).
-- **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`.
+- **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`. Crea también los dos `SelloBrasas` y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`); `apagar_combate()` lo desconecta (guiones de recorrido).
+
+### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
+El director del ritual y la fase 1: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `TOPE` (30 de vida). Reloj de la bola (8 s; espera a un solo fuego), aviso `t3_ve_a_por_el`, retirada tras herir, reinicio absoluto al reaparecer. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_al_cambiar_fase`, `_reiniciar_todo`. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_resurreccion`, `t3_muerte_jefe`.
+
+### `lacayos_mago.gd` — `LacayosMago` (Node)
+Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo, arqueros y magos): corro, marcha a los puestos, `DirectorDisparos` por turnos, dos `EscoltaMago`, cuentas y `HiloResurreccion` de cada caído, `herir_jefe`, `desmoronar_todos`. **Pruebas:** `t3_resurreccion`, `t3_fase1`.
+
+### `cinematica_mago.gd` — `CinematicaMago` (Node)
+La cinemática de ④ (tiempos exportados, 6,6 s) y la `entrada_corta()`. **Pruebas:** `t3_ritual`.
+
+### `sello_brasas.gd` — `SelloBrasas` (Node3D)
+Pared de fuego que bloquea a los personajes (`Capas.LIMITES`) y no a los proyectiles: `encender`, `apagar`, `esta_bloqueando`. **Pruebas:** `t3_ritual`, `t3_muerte_jefe`.
+
+### `hilo_resurreccion.gd` — `HiloResurreccion` (Node3D)
+Anillo de cuenta, montón de huesos y rayo violeta fino e inestable (tres hebras que se rehacen cada 0,055 s) del bastón al caído: `poner_progreso`, `conectar_hilo`, `romper`, `quitar`. **Pruebas:** `t3_resurreccion`.
 
 ### `mapa_camara.gd` — `MapaCamara` (RefCounted; datos puros, coordenadas locales)
 Datos de `docs/niveles/tutorial_03_nivel.json`: `FORMAS` (pasillo, escalinata, cámara, salida), `MUROS` (línea, grosor, alto: 5 m al norte y al oeste, 1 m al sur y al este, 2,5 m junto al pasillo), pila, columnas, media columna, braseros, arco, antorcha, vasija, `BEATS`, `FIN_A`/`FIN_B`, `DESPLAZAMIENTO`, `MAPA`.

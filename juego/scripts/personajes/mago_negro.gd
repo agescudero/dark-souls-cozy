@@ -186,6 +186,30 @@ func reiniciar_jefe(puesto: Vector3) -> void:
 	vida_cambiada.emit(vida, vida_maxima)
 
 
+## En el suelo y de pie con el clip `reposo` (el corro del ritual): no flota ni elige clips de vuelo. Cualquier acción
+## (`despegar`, `lanzar_bola`, `cancelar`) lo saca de ahí.
+func reposar() -> void:
+	_n_accion += 1
+	_bucle_libre = false
+	_bucle = &""
+	anim.soltar(0.2)
+
+
+## Un manotazo hacia delante: el clip `lanzar` sin bola (la cinemática del ritual manda a los lacayos con él).
+func manotazo() -> void:
+	var n := _empezar_accion(&"lanzar", 0.1)
+	await esperar(F_LANZAR_FIN / FPS)
+	_terminar_accion(n)
+
+
+## La punta del bastón (va en la mano derecha, vertical): de ahí sale el hilo de las resurrecciones.
+func punto_baston() -> Vector3:
+	var mano := modelo.find_child("mano_R", true, false) as Node3D
+	if mano:
+		return mano.global_position + Vector3.UP * 0.7
+	return punto_conjuro() + Vector3.UP * 0.5
+
+
 ## Carga en la brasa del bastón y suelta (60 fotogramas): lo que hace al cambiar de fase.
 func conjurar_grande() -> void:
 	var n := _empezar_accion(&"conjuro_grande", 0.15)
