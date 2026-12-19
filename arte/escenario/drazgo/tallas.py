@@ -3,6 +3,7 @@ luna y llama, friso de hojas, fuste en espiral y capitel de carnero). Lenguaje v
 
 Todo en el marco de Blender: el frente de una pieza es -Y; arriba, +Z.
 """
+import json
 import math
 import random
 import sys
@@ -12,6 +13,7 @@ PROYECTO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(PROYECTO / "arte" / "kit"), str(PROYECTO / "arte" / "escenario" / "estatua_diosa")]
 
 import bmesh  # noqa: E402
+from mathutils.geometry import tessellate_polygon  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import kit  # noqa: E402
@@ -166,3 +168,108 @@ def carnero(s, z=3.15):
     curva([p(0.3, 0.05, 3.2), p(0.8, 0.08, 3.42), p(1.14, 0.02, 3.14), p(1.12, -0.1, 2.68), p(0.82, -0.26, 2.48),
            p(0.64, -0.4, 2.7), p(0.8, -0.5, 2.92), p(0.98, -0.55, 2.82)], 0.19, M["claro"], lados=6,
           anillos=0.16, afilado=0.88)
+
+
+# --- Grabados y suelo (tarea kit-drazgo-camara) ----------------------------------------------------------------------
+GRABADOS_JSON = PROYECTO / "docs" / "niveles" / "tutorial_03_grabados.json"
+
+
+def leer_motivo(id_json):
+    """Un motivo de docs/niveles/tutorial_03_grabados.json: la fuente de los grabados (no se redibujan aquí)."""
+    for m in json.loads(GRABADOS_JSON.read_text(encoding="utf-8"))["motivos"]:
+        if m["id"] == id_json:
+            return m
+    raise ValueError(f"no hay motivo «{id_json}» en {GRABADOS_JSON.name}")
+
+
+def _area(lazo):
+    """Área con signo de un contorno (x, y): positiva si va a izquierdas."""
+    return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(lazo, lazo[1:] + lazo[:1]))
+
+
+def relieve(borde, huecos, saliente, mat, ancho, bisel=0.005):
+    """Una forma del JSON extruida «saliente» metros hacia el frente (-Y) desde el fondo del campo (Y = 0).
+    Los vértices (x, y) del JSON van tal cual: x desde la izquierda del campo (aquí, centrado en X) e y hacia arriba (Z).
+    Sin cara trasera (queda pegada al campo) y con un bisel pequeño solo en el contorno de la cara delantera."""
+    lazos = [borde] + list(huecos)
+    for lazo in lazos:
+        if len(lazo) < 3:
+            raise ValueError("un contorno de un grabado necesita al menos 3 vértices")
+        if abs(_area(lazo)) < 1e-6:
+            raise ValueError("un contorno de un grabado no puede ser plano")
+    bm = bmesh.new()
+    delante, detras = [], []
+    for lazo in lazos:
+        delante.append([bm.verts.new((x - ancho / 2, -saliente, y)) for x, y in lazo])
+        detras.append([bm.verts.new((x - ancho / 2, 0.0, y)) for x, y in lazo])
+    todos = [v for f in delante for v in f]
+    for a, b, c in tessellate_polygon([[Vector(v.co) for v in f] for f in delante]):
+        p, q, r = todos[a], todos[b], todos[c]
+        if (q.co - p.co).cross(r.co - p.co).y > 0:  # la tapa mira al frente (-Y)
+            q, r = r, q
+        try:
+            bm.faces.new((p, q, r))
+        except ValueError:
+            pass  # triángulo repetido o sin área
+    for lazo, f, b in zip(lazos, delante, detras):
+        n = len(f)
+        for i in range(n):
+            j = (i + 1) % n
+            quad = [f[i], b[i], b[j], f[j]] if _area(lazo) > 0 else [f[i], f[j], b[j], b[i]]
+            try:
+                bm.faces.new(quad)
+            except ValueError:
+                pass
+    cantos = [e for e in bm.edges if len(e.link_faces) == 2 and {len(f.verts) for f in e.link_faces} == {3, 4}
+              and all(abs(v.co.y + saliente) < 1e-9 for v in e.verts)]
+    if cantos and bisel > 0:
+        bmesh.ops.bevel(bm, geom=cantos, offset=min(bisel, saliente * 0.4), segments=1, affect="EDGES",
+                        clamp_overlap=True)
+    return plano(kit._obj("relieve", bm, mat))
+
+
+def prisma_plano(contorno, z0, z1, mat, nombre="losa", loc=(0, 0, 0)):
+    """Prisma recto sin bisel de un contorno (x, y) visto desde arriba, de la altura z0 a la z1. Lo que se pisa:
+    pocos triángulos, nada que se enganche."""
+    bm = bmesh.new()
+    abajo = [bm.verts.new((x, y, z0)) for x, y in contorno]
+    arriba = [bm.verts.new((x, y, z1)) for x, y in contorno]
+    bm.faces.new(arriba if _area(contorno) > 0 else list(reversed(arriba)))
+    bm.faces.new(list(reversed(abajo)) if _area(contorno) > 0 else abajo)
+    n = len(contorno)
+    for i in range(n):
+        j = (i + 1) % n
+        q = [abajo[i], abajo[j], arriba[j], arriba[i]]
+        bm.faces.new(q if _area(contorno) > 0 else list(reversed(q)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return plano(kit._obj(nombre, bm, mat, loc=loc))
+
+
+def anillo_plano(r0, r1, z0, z1, mat, lados=40, nombre="anillo"):
+    """Corona circular de radio interior r0 y exterior r1, cerrada, de la altura z0 a la z1."""
+    bm = bmesh.new()
+    cs = [(math.cos(math.tau * i / lados), math.sin(math.tau * i / lados)) for i in range(lados)]
+    v = {(r, z): [bm.verts.new((r * c, r * s, z)) for c, s in cs] for r in (r0, r1) for z in (z0, z1)}
+    for i in range(lados):
+        j = (i + 1) % lados
+        bm.faces.new([v[(r0, z1)][i], v[(r1, z1)][i], v[(r1, z1)][j], v[(r0, z1)][j]])
+        bm.faces.new([v[(r0, z0)][j], v[(r1, z0)][j], v[(r1, z0)][i], v[(r0, z0)][i]])
+        bm.faces.new([v[(r1, z0)][i], v[(r1, z0)][j], v[(r1, z1)][j], v[(r1, z1)][i]])
+        bm.faces.new([v[(r0, z0)][j], v[(r0, z0)][i], v[(r0, z1)][i], v[(r0, z1)][j]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return plano(kit._obj(nombre, bm, mat))
+
+
+def contorno_luna(radio, hueco=0.8, desplazo=0.38, puntos=8):
+    """Contorno (x, y) de una media luna creciente que se abre hacia +X: el círculo de «radio» menos otro, más pequeño
+    («hueco» × radio) y desplazado «desplazo» × radio. Los cuernos son los dos cruces de los círculos."""
+    d, r2 = radio * desplazo, radio * hueco
+    x = (radio ** 2 - r2 ** 2 + d ** 2) / (2 * d)
+    y = math.sqrt(max(radio ** 2 - x ** 2, 1e-9))
+    fuera0 = math.atan2(y, x)
+    fuera = [fuera0 + (math.tau - 2 * fuera0) * i / puntos for i in range(puntos + 1)]
+    dentro0 = math.atan2(y, x - d)
+    dentro = [dentro0 + (math.tau - 2 * dentro0) * i / puntos for i in range(puntos + 1)]
+    exterior = [(radio * math.cos(a), radio * math.sin(a)) for a in fuera]
+    interior = [(d + r2 * math.cos(a), r2 * math.sin(a)) for a in reversed(dentro)]
+    return exterior + interior[1:-1]

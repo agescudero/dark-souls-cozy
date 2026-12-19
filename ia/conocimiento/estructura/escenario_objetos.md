@@ -1,7 +1,7 @@
 # Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
 
 > Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
-> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna.
+> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna, monumental, grabado, círculo ritual, pila ritual, media columna.
 
 Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
 
@@ -73,13 +73,22 @@ apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESC
 - **Pruebas:** guiones `tutorial_cuerpos_solidos`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
-El kit de arquitectura drazga (`docs/drazgos.md`): 21 piezas en rejilla de 1 m, con el acabado y un choque simple.
+El kit de arquitectura drazga (`docs/drazgos.md`): 32 piezas en rejilla de 1 m, con el acabado y un choque simple. Las 11
+  últimas son las **monumentales** de la cámara del jefe (`kit-drazgo-camara`): `muro_monumental_4/2` (5 m, campo liso
+  rehundido con la base a 0,95 m y nodo `Hueco` en el centro de su base), cinco grabados `grabado_g1_ofrenda`,
+  `g2_vigilia`, `g3_diosa_luna`, `g4_sombra`, `g5_ultima_llama` (sin choque; origen en el centro de la base del campo:
+  se cuelgan del `Hueco`), `contrafuerte_monumental` (5,4 m), `media_columna` (origen en el centro de su planta de
+  0,9 × 0,45: la espalda, a ras de muro) y `pila_ritual` (nodo `Fuego`); y `circulo_ritual`, el suelo (pisable, sin
+  choque, 2 cm).
 - **Entrada:** `crear(id)` (estática: modelo + `Choque`), `material(nombre, pisable)`, `PIEZAS` (planta, alto,
   triángulos y choque), `PIEDRAS` (colores). **Pruebas:** unitaria `prueba_kit_drazgo`; guion `muestra_drazgo`.
 
 ### `muestra_drazgo.gd` (escena `escenas/muestra_drazgo.tscn`)
-Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit.
-- **Entrada:** `PIEZAS` (dónde va cada una), `_rampa()`, `_fuego()` (luz provisional del brasero), `_luces()`.
+Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit. Al este, andando,
+  el **rincón de la cámara**: la esquina noroeste del jefe a escala real (muros de 5 m con los cinco grabados, media
+  columna, contrafuertes, pila, círculo y un brasero delante).
+- **Entrada:** `PIEZAS` (dónde va cada una), `CAMARA_PIEZAS` / `CAMARA_GRABADOS` (el rincón; `CAMARA_C` = centro de la pila),
+  `_rincon_camara()`, `_rampa()`, `_fuego()` (luz provisional del brasero y de la pila), `_luces()`.
 
 ### `muestra_mago_negro.gd` — `MuestraMagoNegro` (escena `escenas/muestra_mago_negro.tscn`)
 Muestra del mago negro (F6): sala de 16 × 16 m con 4 braseros recoloreables, luz y zoom «lejos» forzado (`forzar_lejos`). `@export ciclo` (`FASE_1`…`FASE_4`) elige el ciclo que

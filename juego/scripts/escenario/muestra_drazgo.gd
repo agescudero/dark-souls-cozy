@@ -26,6 +26,26 @@ const PIEZAS := [
 	[&"columna_rota", Vector3(-4, 0, 1), 0.0], [&"columna_caida", Vector3(2.8, 0, 0.8), 0.0],
 	[&"brasero", Vector3(-2, 0, -6.5), 0.0], [&"brasero", Vector3(2, 0, -6.5), 0.0],
 ]
+## El rincón de la cámara (kit-drazgo-camara): la esquina noroeste de la cámara del jefe a escala real, al este del
+## santuario (se llega andando por donde estaba el muro este). Cada pieza, relativa al centro de la pila (CAMARA_C).
+## El muro de G3 es la diagonal noroeste del octógono: gira 45° para que su frente mire a la cámara (sureste).
+const CAMARA_C := Vector3(30, 0, 0)
+const CAMARA_PIEZAS := [
+	[&"muro_monumental_4", Vector3(-6.854, 0, -5.354), 45.0],
+	[&"brasero", Vector3(-6.0, 0, -4.5), 0.0],
+	[&"circulo_ritual", Vector3(0, 0, 0), 0.0], [&"pila_ritual", Vector3(0, 0, 0), 0.0],
+	# Muro oeste (frente al este): G1 y G2, con el hueco de la media columna entre los dos.
+	# (4 + 2 + 4 m, como los 10 m del muro oeste de la cámara)
+	[&"muro_monumental_4", Vector3(-8.5, 0, 4.5), 90.0], [&"muro_monumental_4", Vector3(-8.5, 0, -1.5), 90.0],
+	[&"muro_monumental_2", Vector3(-8.5, 0, 1.5), 90.0], [&"media_columna", Vector3(-7.775, 0, 1.5), 90.0],
+	# Las esquinas del octógono.
+	[&"contrafuerte_monumental", Vector3(-8.0, 0, -3.9), 45.0], [&"contrafuerte_monumental", Vector3(-5.5, 0, -6.4), 45.0],
+	# Muro norte, a los lados de la salida: G4 y G5.
+	[&"muro_monumental_2", Vector3(-4, 0, -7), 0.0], [&"muro_monumental_2", Vector3(4, 0, -7), 0.0],
+]
+## Grabados que se cuelgan del «Hueco» de un muro del rincón: [grabado, índice en CAMARA_PIEZAS del muro].
+const CAMARA_GRABADOS := [[&"grabado_g3_diosa_luna", 0], [&"grabado_g1_ofrenda", 4], [&"grabado_g2_vigilia", 5],
+		[&"grabado_g4_sombra", 10], [&"grabado_g5_ultima_llama", 11]]
 const LOSAS: Array[StringName] = [&"losa_a", &"losa_a", &"losa_a", &"losa_b", &"losa_a", &"losa_c"]
 ## La rampa sube 1 m hacia el norte, del suelo (z = 1) a la puerta (z = -3): unos 14°.
 const RAMPA_X := 7.5
@@ -49,7 +69,24 @@ func _ready() -> void:
 		add_child(pieza, true)
 		if p[0] == &"brasero":
 			_fuego(pieza.find_child("Fuego", true, false) as Node3D)
+	_rincon_camara()
 	_luces()
+
+
+## Las piezas del rincón y, colgados de los «Hueco» de sus muros, los grabados.
+func _rincon_camara() -> void:
+	var puestas: Array[Node3D] = []
+	for p: Array in CAMARA_PIEZAS:
+		var pieza := KitDrazgo.crear(p[0])
+		pieza.position = CAMARA_C + (p[1] as Vector3)
+		pieza.rotation_degrees.y = p[2]
+		add_child(pieza, true)
+		puestas.append(pieza)
+		if p[0] == &"brasero" or p[0] == &"pila_ritual":
+			_fuego(pieza.find_child("Fuego", true, false) as Node3D)
+	for g: Array in CAMARA_GRABADOS:
+		var hueco := puestas[g[1]].find_child("Hueco", true, false) as Node3D
+		hueco.add_child(KitDrazgo.crear(g[0]))
 
 
 func _process(_delta: float) -> void:
@@ -61,8 +98,10 @@ func _process(_delta: float) -> void:
 func _suelo() -> void:
 	_bloque("Suelo", Transform3D(Basis.IDENTITY, Vector3(0, -0.5, 0)), Vector3(28, 1, 22), Capas.ESCENARIO, -0.04)
 	for lado: Array in [[Vector3(0, 1, 11.5), Vector3(28, 2, 1)], [Vector3(0, 1, -11.5), Vector3(28, 2, 1)],
-			[Vector3(14.5, 1, 0), Vector3(1, 2, 22)], [Vector3(-14.5, 1, 0), Vector3(1, 2, 22)]]:
+			[Vector3(-14.5, 1, 0), Vector3(1, 2, 22)], [Vector3(28, 1, 11.5), Vector3(28, 2, 1)],
+			[Vector3(28, 1, -11.5), Vector3(28, 2, 1)], [Vector3(42.5, 1, 0), Vector3(1, 2, 22)]]:
 		_bloque("Limite", Transform3D(Basis.IDENTITY, lado[0]), lado[1], Capas.LIMITES)
+	_bloque("SueloCamara", Transform3D(Basis.IDENTITY, Vector3(28, -0.5, 0)), Vector3(28, 1, 22), Capas.ESCENARIO, -0.04)
 	for i in 12:
 		for j in 10:
 			var losa := KitDrazgo.crear(LOSAS[(i * 7 + j * 3) % LOSAS.size()])

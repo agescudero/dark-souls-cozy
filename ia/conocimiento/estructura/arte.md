@@ -53,7 +53,11 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
 - `drazgo/drazgo_v1.py` (kit drazgo, `docs/drazgos.md`: `PIEZAS`, una función por pieza, `construir()`, `medir()`, `hoja()`;
   admite ids o `hoja` como argumentos) y `drazgo/tallas.py` (las formas compartidas: `sillar()`, `dovela()`, `fuste()`,
-  `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`.
+  `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`. Los **grabados** salen de
+  `docs/niveles/tutorial_03_grabados.json` (`tallas.leer_motivo()`, `tallas.relieve()`): cambiar el JSON y regenerar
+  (`-- grabado_g3_diosa_luna`) cambia el `.glb`; los `saliente_cm` del JSON son los definitivos (`ESCALA_SALIENTE` = 1).
+  Piezas monumentales: `muro_monumental()`, `contrafuerte_monumental()`, `media_columna()`, `pila_ritual()`,
+  `circulo_ritual()` (con `anillo_plano()`, `prisma_plano()`, `contorno_luna()`). `hoja()` acepta `muro+grabado`.
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 

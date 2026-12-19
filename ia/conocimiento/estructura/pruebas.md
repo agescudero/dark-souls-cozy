@@ -38,7 +38,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_sorteo_esperanza` | `SorteoEsperanza`: premio por tirada, seguro a las 4, jefe, contador, racha máxima y semilla |
 | `prueba_funda` | `EstadoFunda` |
 | `prueba_iconos` | `IconosEntrada` |
-| `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego` |
+| `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, y que cada grabado cabe en el campo de su muro (`grabados_encajan`) |
 | `prueba_fases_jefe` | `FasesJefe`: umbrales 30/20/10, daño por tipo, tope de 5 por aturdimiento, daño sobrante perdido |
 | `prueba_barra_jefe` | `BarraJefe`: llenado, rastro, marcas y latidos, ocultar |
 | `prueba_plan_vuelo` | `PlanVuelo`: suavizado, arco del vuelo y elección del clip con histéresis |
@@ -83,7 +83,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `lateral` | Rodear de lado a un fijado |
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
-| `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada y columna; con `--capturas`, fotos |
+| `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo); con `--capturas`, fotos |
 | `muestra_mago_vuelo` | Muestra del mago negro (fase 2): vuelo sin saltos ni parpadeos de clip, mira al caballero, aro en el suelo, fijado a 20 m (9 m el resto); con `--capturas`, fotos del vuelo |
 | `muestra_mago_devolver` | Bolas del mago negro: la devuelta le persigue aunque se mueva (−2), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto |
 | `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |

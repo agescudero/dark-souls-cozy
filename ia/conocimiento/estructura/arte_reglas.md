@@ -57,4 +57,10 @@
   (`clips_<carpeta>.py`) y las colisiones de los muelles leen `medidas()` (`pierna`, `pie`, `tronco_perfil`). El
   `Animador` estira la marcha según los metros por ciclo: si el paso no mide 1 m, hay que dárselo (`zancadas`) o los
   pies patinan. Un bastón que se apoya se anima por la contera, no por la mano.
+- **Grabados en piedra (kit drazgo monumental).** A 14,3 m de alto visible, 2–6 cm de relieve no se leen: se duplicaron
+  (4–12 cm, escritos en el JSON, no escondidos en el script) y cada capa lleva un tono más claro cuanto más sale. Sin
+  cara trasera y con bisel solo delante, un grabado de ~260 vértices queda en ~840 triángulos. Un suelo inciso
+  (`circulo_ritual`, 1–2 cm) solo se lee con **color de contraste** (lunas claras sobre una banda oscura), no con el relieve.
+- Un `.glb` del kit nuevo lleva `import_script/path="res://arte/importar_personaje.gd"` en su `.import`, o fallan
+  `prueba_escenario` y `prueba_acabado_personajes`; si Godot no lo aplica, toca el `.glb` y reimporta.
 - Los renders de Blender no llevan la veta ni la trama que pone `importar_personaje.gd`: los materiales se valoran en Godot.
