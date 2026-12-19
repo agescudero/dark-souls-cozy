@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4t4epti1rkmj"
-path="res://.godot/imported/grano.png-25f21c4b24f4eae6b653e2950515ebda.ctex"
+uid="uid://qq5wbbusu1mk"
+path.s3tc="res://.godot/imported/grano.png-25f21c4b24f4eae6b653e2950515ebda.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://arte/texturas/grano.png"
-dest_files=["res://.godot/imported/grano.png-25f21c4b24f4eae6b653e2950515ebda.ctex"]
+dest_files=["res://.godot/imported/grano.png-25f21c4b24f4eae6b653e2950515ebda.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
