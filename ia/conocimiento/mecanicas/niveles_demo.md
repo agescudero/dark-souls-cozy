@@ -10,7 +10,7 @@ Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la derecha e
 |---|---|
 | **inicio** | Tranquila, sin enemigos; vasijas y cajas; un caído para el memorial; la estatua de la diosa, encendida, junto al muro oeste (decorativa). Aquí empieza el caballero. |
 | **ruinas** | La sala original: foso de 1,6 m, cuatro pilares escalonados (0,45 · 0,95 · 1,5 · 2,05 m), tres esqueletos de escudo y el arquero. |
-| **aldea** | Cuatro casas, un pozo (interior negro) y cinco aldeanos. Zona poblada; suelo de tierra. |
+| **aldea** | Poblado de 42 × 12 m (x ±21): ocho casas, un pozo (interior negro), huerto, leñera, fragua, horno, estanque, corral, taberna, mercadillo, bancos y 21 vecinos con oficios (`PobladoAldea`, `docs/aldeano.md`). Zona poblada; suelo de tierra. |
 | **arena** | Dos pilares con un esqueleto mago encima (con escalón) y cinco esqueletos sin escudo abajo. |
 | **cripta** | Anexo de sigilo al oeste de las ruinas (entrada por el pasillo inicio → ruinas): columnas, un esqueleto quieto de espaldas y un vigía. |
 | **trono** | Sala del trono anexa a inicio (pasillo en su muro derecho): columnas, estrado, dos tronos; pasean la realeza, el capitán y la corte (el «probador» de personajes). Zona poblada. |
@@ -29,7 +29,7 @@ Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la derecha e
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `estatua`, `zonas`, `recorrido`, `foso`, `trono`, `aldea`, `arena`, `sigilo`, `poblado_rume`.
+- Guiones `estatua`, `zonas`, `recorrido`, `foso`, `trono`, `aldea`, `poblado`, `arena`, `sigilo`, `poblado_rume`.
 
 ## Relacionadas
 - [enemigos](enemigos.md), [npc](npc.md), [sigilo](sigilo.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).

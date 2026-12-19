@@ -59,6 +59,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_proyecto` | Todos los scripts compilan con tipos obligatorios |
 | `prueba_pulsacion_esquivar` | `PulsacionEsquivar` |
 | `prueba_rumes` | Clips y duraciones de cada variante, gestos que enlazan con `reposo`, alturas |
+| `prueba_plan_rutina` | `PlanRutina`: fases, elección de actividad por peso y puestos, reservas con aforo, parejas de charla |
 | `prueba_textos` | `datos/textos.csv`: claves, traducciones y marcas de botón |
 
 ## Guiones (`guiones/`)
@@ -66,7 +67,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 |---|---|
 | `acoso` | Quieto con el escudo alzado mientras le acosan dos esqueletos |
 | `ajustes` | Menú de pausa con teclado, foco al morir el fijado, machacar parry |
-| `aldea` | Reverencia y susto de los aldeanos |
+| `aldea` | Reverencia, susto, hostilidad, huida y muerte de los aldeanos (sin oficios) y el oro en la aldea |
+| `poblado` | Los 21 vecinos con oficios: clips y puestos de cada perfil, reparto con aforo, charlas por parejas, reacciones y muerte sueltan el puesto, nadie sale de la aldea |
 | `arena` | Esqueleto sin escudo y esqueleto mago |
 | `arquero` | Flecha clavada y flechas paradas con el escudo |
 | `bloqueo_fuego` | Devolver bolas de fuego |

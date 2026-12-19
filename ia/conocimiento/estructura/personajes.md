@@ -103,7 +103,7 @@ Sigilo de un enemigo: qué ve y oye estando desprevenido, cuándo se alerta (y a
 Reloj del vigía: BASE → AVISO → IDA → ALTERNA → VUELTA. **Entrada:** `avanzar()`, `mirada()`, `reiniciar()`.
 **Pruebas:** unitaria `prueba_percepcion`.
 
-### `aldeano.gd` — `Aldeano` (extends `Personaje`; escenas `aldeano_sombrero.tscn`, `aldeano_bufanda.tscn`)
+### `aldeano.gd` — `Aldeano` (extends `Personaje`; doce escenas `aldeano_<tipo>.tscn`)
 Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO`. Reverencia con coraza y susto con túnica (radio 3), huye al
 primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
@@ -118,6 +118,13 @@ fijar. Lo usan la realeza, la corte, el capitán (sala del trono) y el anciano R
 ### `figurante.gd` — `Figurante` (extends `StaticBody3D`)
 Personaje quieto que respira (`reposo` en bucle, con desfase al azar), para modelos sin clips de marcha: la mujer y el
 artesano Rumes. **Pruebas:** guion `poblado_rume`. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### Vida del poblado (tarea `mejorar-aldeanos`, en curso)
+- `actividad_aldeano.gd` — `ActividadAldeano` (Resource): una cosa que se puede hacer (clip, fase, puesto que pide, duración, peso, fotograma del golpe).
+- `perfil_aldeano.gd` — `PerfilAldeano` (Resource): un tipo de aldeano como dato (actividades, paseo, zancadas, rasgos de reacción); `de_fase()`.
+- `plan_rutina.gd` — `PlanRutina` (RefCounted, puro): fases `TRABAJO → DESCANSO → COMIDA → CHARLA`, `elegir()` por peso, `reservar()`/`liberar()`/`libres_de()`, `buscar_pareja()`, `quien_habla()`. **Pruebas:** unitaria `prueba_plan_rutina`.
+- `puesto.gd` — `Puesto` (Node3D, grupo `puestos`): marcador de escenario con `tipo` y `aforo`.
+- `vida_aldea.gd` — `VidaAldea` (Node, grupo `vida_aldea`): reparte los puestos y empareja charlas. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `aliado.gd` — `Aliado` (extends `Personaje`; escena `aliado.tscn`)
 El caballero aliado del tutorial (capa y penacho de `color_capa`, por override: azul noche en las ruinas, burdeos en K). Actor sin IA que mueven `SecuenciaRuinas` y `SecuenciaFoso`.

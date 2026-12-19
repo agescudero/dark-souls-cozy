@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/personajes/aldeano.gd" id="1_scr"]
+[ext_resource type="PackedScene" path="res://arte/aldeano/aldeano_nino_v1_animado.glb" id="2_mod"]
+[ext_resource type="Resource" path="res://datos/aldeanos/nino.tres" id="3_per"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+height = 0.7
+radius = 0.19
+
+[node name="Aldeano" type="CharacterBody3D"]
+collision_layer = 32
+collision_mask = 67
+script = ExtResource("1_scr")
+perfil = ExtResource("3_per")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("forma")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="modelo" parent="Modelo" instance=ExtResource("2_mod")]

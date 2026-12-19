@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="PerfilAldeano" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/personajes/perfil_aldeano.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/personajes/actividad_aldeano.gd" id="2"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nombre = &"saltar"
+clip = &"saltar"
+fase = 0
+puesto = &""
+duracion = Vector2(3, 6)
+peso = 2
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nombre = &"dar_vueltas"
+clip = &"dar_vueltas"
+fase = 0
+puesto = &""
+duracion = Vector2(4, 8)
+peso = 2
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nombre = &"comba"
+clip = &"comba"
+fase = 0
+puesto = &""
+duracion = Vector2(8, 16)
+peso = 3
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a4"]
+script = ExtResource("2")
+nombre = &"estirarse"
+clip = &"estirarse"
+fase = 1
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a5"]
+script = ExtResource("2")
+nombre = &"bostezar"
+clip = &"bostezar"
+fase = 1
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a6"]
+script = ExtResource("2")
+nombre = &"comer"
+clip = &"comer"
+fase = 2
+puesto = &""
+duracion = Vector2(8, 14)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a7"]
+script = ExtResource("2")
+nombre = &"charla"
+clip = &"hablar"
+fase = 3
+puesto = &""
+duracion = Vector2(15, 40)
+peso = 3
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a8"]
+script = ExtResource("2")
+nombre = &"senalar"
+clip = &"senalar"
+fase = 3
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 0.4
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a9"]
+script = ExtResource("2")
+nombre = &"reir"
+clip = &"reir"
+fase = 3
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 0.6
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[resource]
+script = ExtResource("1")
+tipo = &"nina"
+actividades = Array[ExtResource("2")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9")])
+vel_paseo = 0.8
+radio_paseo = 2.5
+zancadas = Vector2(0.75, 1.5)
+sigue_al_caballero = true
+se_cuadra = false
+se_esconde = true

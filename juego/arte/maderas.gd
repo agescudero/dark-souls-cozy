@@ -38,8 +38,18 @@ const PERSONAJES := {
 	"rey_oscuro_v1_animado": {"piel_rey": [&"gris_envejecida", 1.0], "rostro_sombra": [&"gris_envejecida", 0.45]},
 	"sacerdote_v1_animado": {"piel_sacerdote": [&"cedro", 1.0], "rostro_sombra": [&"cedro", 0.7]},
 	"curandero_v1_animado": {"piel_curandero": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
-	"aldeano_sombrero_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.3]},
-	"aldeano_bufanda_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.3]},
+	"aldeano_granjero_v1_animado": {"piel": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
+	"aldeano_herrero_v1_animado": {"piel": [&"nogal", 1.0], "rostro_sombra": [&"nogal", 0.7]},
+	"aldeano_guardia_v1_animado": {"piel": [&"tejo", 1.0], "rostro_sombra": [&"tejo", 0.7]},
+	"aldeano_tabernera_v1_animado": {"piel": [&"roble", 1.0], "rostro_sombra": [&"roble", 0.7]},
+	"aldeano_mercader_v1_animado": {"piel": [&"olivo_viejo", 1.0], "rostro_sombra": [&"olivo_viejo", 0.7]},
+	"aldeano_nina_v1_animado": {"piel": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
+	"aldeano_nino_v1_animado": {"piel": [&"arce", 1.0], "rostro_sombra": [&"arce", 0.7]},
+	"aldeano_anciana_v1_animado": {"piel": [&"boj_oscuro", 1.0], "rostro_sombra": [&"boj_oscuro", 0.7]},
+	"aldeano_pastora_v1_animado": {"piel": [&"olivo", 1.0], "rostro_sombra": [&"olivo", 0.7]},
+	"aldeano_pescador_v1_animado": {"piel": [&"haya", 1.0], "rostro_sombra": [&"haya", 0.7]},
+	"aldeano_panadera_v1_animado": {"piel": [&"arce", 1.0], "rostro_sombra": [&"arce", 0.7]},
+	"aldeano_lenador_v1_animado": {"piel": [&"cedro", 1.0], "rostro_sombra": [&"cedro", 0.7]},
 	"esqueleto_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
 	"arquero_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
 	"esqueleto_sin_escudo_v1_animado": {"hueso": [&"boj", 1.0], "hueso_oscuro": [&"boj_oscuro", 1.0]},
@@ -57,7 +67,8 @@ const TELAS: Array[String] = [
 	"panuelo", "capa_rey", "manto", "manto_osc", "vestido", "vestido_osc", "camisa_pizarra", "tabardo", "rojo",
 	"capitan_ocre", "capitan_granate", "mago_granate", "mago_granate_forro", "mago_negro", "mago_ribete",
 	"sacerdote_rojo", "sacerdote_rojo_osc", "sacerdote_granate", "sacerdote_vino", "curandero_pardo",
-	"curandero_gris", "curandero_tunica", "curandero_tunica_osc", "oscuro_noche", "oscuro_banda",
+	"curandero_gris", "curandero_tunica", "curandero_tunica_osc", "aldea_ropa_oscura", "aldea_lino", "aldea_lino_blanco",
+	"aldea_parche", "aldea_parche2", "aldea_tabardo", "aldea_panuelo", "aldea_chal", "oscuro_noche", "oscuro_banda",
 	"negro_carbon", "negro_carbon_osc", "negro_granate", "rume_musgo", "rume_musgo_osc", "rume_crema", "rume_liquen",
 ]
 
@@ -66,6 +77,8 @@ const TELAS: Array[String] = [
 const TELAS_BASTAS := {
 	"negro_carbon": 0.011, "negro_carbon_osc": 0.011, "negro_granate": 0.014,
 	"rume_musgo": 0.008, "rume_musgo_osc": 0.008, "rume_crema": 0.008, "rume_liquen": 0.008,  # lana fina
+	"ropa": 0.008, "aldea_ropa_oscura": 0.008, "aldea_lino": 0.008, "aldea_lino_blanco": 0.008, "aldea_parche": 0.01, "aldea_parche2": 0.01,
+	"aldea_tabardo": 0.01, "aldea_panuelo": 0.01, "aldea_chal": 0.012,  # lana de aldeanos (tarea mejorar-aldeanos)
 }
 
 

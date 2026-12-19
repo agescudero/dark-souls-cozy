@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="PerfilAldeano" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/personajes/perfil_aldeano.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/personajes/actividad_aldeano.gd" id="2"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+nombre = &"vigilar"
+clip = &"vigilar"
+fase = 0
+puesto = &"guardia"
+duracion = Vector2(20, 40)
+peso = 3
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+nombre = &"firmes"
+clip = &"firmes"
+fase = 0
+puesto = &"guardia"
+duracion = Vector2(4, 6)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+nombre = &"estirarse"
+clip = &"estirarse"
+fase = 1
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a4"]
+script = ExtResource("2")
+nombre = &"bostezar"
+clip = &"bostezar"
+fase = 1
+puesto = &""
+duracion = Vector2(2, 3)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a5"]
+script = ExtResource("2")
+nombre = &"comer"
+clip = &"comer"
+fase = 2
+puesto = &""
+duracion = Vector2(8, 14)
+peso = 1
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[sub_resource type="Resource" id="a6"]
+script = ExtResource("2")
+nombre = &"charla"
+clip = &"hablar"
+fase = 3
+puesto = &""
+duracion = Vector2(15, 40)
+peso = 2
+golpe_en = -1
+clip_entrada = &""
+clip_salida = &""
+
+[resource]
+script = ExtResource("1")
+tipo = &"guardia"
+actividades = Array[ExtResource("2")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6")])
+vel_paseo = 0.6
+radio_paseo = 3.0
+zancadas = Vector2(1.0, 2.0)
+sigue_al_caballero = false
+se_cuadra = true
+se_esconde = false

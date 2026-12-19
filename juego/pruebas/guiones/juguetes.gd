@@ -7,8 +7,8 @@ extends "res://pruebas/piloto/piloto.gd"
 
 const RETRATADOS: Array[NodePath] = [
 	^"Realeza/Rey", ^"Realeza/Reina", ^"Realeza/ReyOscuro", ^"Realeza/ReinaOscura", ^"Corte/Sacerdote",
-	^"Corte/Curandero", ^"Corte/HechiceroOscuro", ^"Guardia/Capitan", ^"Aldeanos/AldeanoSombrero1",
-	^"Aldeanos/AldeanaBufanda1", ^"Esqueleto", ^"Arquero", ^"Arena/SinEscudo1", ^"Arena/MagoIzq",
+	^"Corte/Curandero", ^"Corte/HechiceroOscuro", ^"Guardia/Capitan", ^"Aldeanos/Granjero1",
+	^"Aldeanos/Pastora7", ^"Esqueleto", ^"Arquero", ^"Arena/SinEscudo1", ^"Arena/MagoIzq",
 ]
 const SHADER := "res://arte/shaders/madera.gdshader"
 

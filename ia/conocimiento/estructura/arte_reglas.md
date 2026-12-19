@@ -64,3 +64,4 @@
 - Un `.glb` del kit nuevo lleva `import_script/path="res://arte/importar_personaje.gd"` en su `.import`, o fallan
   `prueba_escenario` y `prueba_acabado_personajes`; si Godot no lo aplica, toca el `.glb` y reimporta.
 - Los renders de Blender no llevan la veta ni la trama que pone `importar_personaje.gd`: los materiales se valoran en Godot.
+- **Estándar de tejido (decidido por Álvaro el 2026-12-19):** toda prenda de tela de cualquier personaje (túnicas, capas, mangas, bufandas, chales, pañuelos, delantales, remiendos) lleva la trama de lana de `Maderas.TELAS`, y en `TELAS_BASTAS` si es una lana gorda (separación 8–12 mm, visible a la cámara del juego). El material de Blender lleva un nombre propio (`<personaje>_<prenda>`) y se da de alta en ambas listas; cuero, cordel y paja quedan lisos a propósito. Un personaje nuevo no se da por bueno con las telas lisas. Referencia: el granjero y el herrero (`arte/previews/aldeano/godot/dos_en_godot.png`).

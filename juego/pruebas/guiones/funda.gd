@@ -65,7 +65,8 @@ func guion() -> void:
 	Controles.forzado = true
 	Sonidos.reproducido.connect(_al_sonar)
 	var aldeanos := get_parent().get_node(^"Aldeanos")
-	var a := aldeanos.get_node(^"AldeanoSombrero1") as Aldeano
+	var a := aldeanos.get_node(^"Granjero19") as Aldeano
+	a.perfil = null  # sin oficios: que no se mueva del sitio
 	a.radio_paseo = 0.01
 	a._destino = a.global_position
 	await _esperar(0.3)

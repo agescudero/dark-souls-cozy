@@ -2,6 +2,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ## Aldea: con la coraza, un aldeano hace la reverencia al acercarse (radio 3) y vuelve a lo suyo, una vez por
 ## encuentro; con la túnica, se asusta. Al primer golpe se vuelve hostil y huye (y los vecinos cercanos también);
 ## con 2 golpes muere y el cuerpo se queda en el suelo.
+## (Sin oficios: a todos se les quita el perfil. Los oficios, las charlas y los puestos van en el guion «poblado».)
 
 
 func inicio() -> Vector3:
@@ -11,10 +12,12 @@ func inicio() -> Vector3:
 func guion() -> void:
 	Controles.forzado = true
 	var aldeanos := get_parent().get_node(^"Aldeanos")
-	var a := aldeanos.get_node(^"AldeanoSombrero1") as Aldeano
-	var vecina := aldeanos.get_node(^"AldeanaBufanda1") as Aldeano
-	var lejano := aldeanos.get_node(^"AldeanoSombrero3") as Aldeano
-	_comprobar(aldeanos.get_child_count() == 5, "aldea: hay cinco aldeanos", "%d" % aldeanos.get_child_count())
+	for n: Node in aldeanos.get_children():  # esta prueba es de las reacciones: sin oficios que los muevan (ver guion «poblado»)
+		(n as Aldeano).perfil = null
+	var a := aldeanos.get_node(^"Granjero19") as Aldeano
+	var vecina := aldeanos.get_node(^"Nino9") as Aldeano
+	var lejano := aldeanos.get_node(^"Lenador21") as Aldeano
+	_comprobar(aldeanos.get_child_count() == 21, "aldea: hay veintiún vecinos", "%d" % aldeanos.get_child_count())
 	_comprobar(not a.is_in_group(&"enemigos"), "aldea: los aldeanos no son enemigos (no se les fija)")
 	# Que no pasee mientras se prueba: se le fija el sitio
 	a.radio_paseo = 0.01
