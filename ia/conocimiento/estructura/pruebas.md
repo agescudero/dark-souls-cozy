@@ -35,6 +35,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_equipo` | `Equipo` y `Pieza` |
 | `prueba_escenario` | `Geometria` y `Decorado` |
 | `prueba_mapa_camara` | `MapaCamara` y `CampoCamara`: alturas, beats, zona `t3_camara`, costura, muros, sin escalones ni cuestas, nada tapa |
+| `prueba_mapa_camara_atmosfera` | `MapaCamaraAtmosfera`: suelo de la pelea limpio, nada sobre los grabados, derrumbe fuera del camino de salida, nombres de las luces, un solo brasero con sombra y emisores con nombre único |
 | `prueba_estado_juego` | `EstadoJuego` (también el contador del sorteo de esperanza) |
 | `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
 | `prueba_sorteo_esperanza` | `SorteoEsperanza`: premio por tirada, seguro a las 4, jefe, contador, racha máxima y semilla |
@@ -111,6 +112,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_exploracion` | Santuario: «Observar» en las estatuas, vasijas con oro, llamitas y claro del bosque; con `--capturas`, fotos |
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
+| `t3_atmosfera` | Cámara de la llama de noche (`t3-atmosfera`): muros del kit sin cajas, cinco grabados en su `Hueco`, vegetación, ≤ 2 luces con sombra, pila y resplandor que se apagan con la llama, emisores con nombre (cántico mudo), derrota (braseros bajos, ambiente callado, haz de la salida). Con `--capturas`, una foto por beat y fase |
 | `t3_recorrido` | Cámara de la llama: de la puerta del foso a ⑩ andando y al «Continuará…», sin carga ni atascos; diez marcadores; con `--capturas`, una foto por beat |
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t3_ritual` | Cámara de la llama, ritual (`t3-ritual-fase1`): los nueve y el mago quietos en el corro, sello de salida ardiendo; cruzar z = 25 lanza la cinemática (6,6 s: pila apagada, giro, elevación, barra, sello de entrada), sin control ni menú; después fase 1, entrada cerrada y cada uno en su puesto. Con `--capturas`, un fotograma cada 0,2 s |
@@ -147,5 +149,5 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `tutorial_puente` | Sin atascos al bajar del puente ni en la rampa |
 | `tutorial_recorrido` | Recorrido de referencia de ① a ⑮ |
 | `tutorial_reinicio` | Reiniciar con la partida avanzada |
-| `tutorial_rendimiento` | ≥ 60 fps a 1080p (con ventana) |
+| `tutorial_rendimiento` | ≥ 60 fps a 1080p (con ventana): tramo 1, santuario, foso y cámara de la llama (cinco sitios y la pelea en sus cuatro fases, con los diez en pie en la 1 y la 4) |
 | `tutorial_ruinas` | De las ruinas al final del camino nuevo |

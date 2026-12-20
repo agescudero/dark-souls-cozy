@@ -90,7 +90,7 @@ func _al_caer_el_sombrero() -> void:
 		inspeccion.preparar(sombrero)
 	sombrero_listo = true
 	bloqueo_activo = not EstadoJuego.sombrero_inspeccionado
-	combate.vuelo.braseros.reiniciar(t_braseros)
+	combate.vuelo.braseros.bajar(t_braseros, MapaCamaraAtmosfera.ENERGIA_BAJA)  # t3-atmosfera: naranja débil, no del todo vivo
 	_camara_al_caballero()
 	if combate.jugador:
 		combate.jugador.invulnerable_guion = false

@@ -136,11 +136,11 @@ La oscuridad sobre la sala del foso hasta que empieza la cinemática: pasada a p
 está de ese lado y taparía al caballero.
 - **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_sorpresa`.
 
-## El tramo 3, «La cámara de la llama» (greybox)
+## El tramo 3, «La cámara de la llama»
 
 ### `tramo_camara.gd` — `TramoCamara` (Tramo), «Tramo3», posición (188, 0, −71)
-El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (octógono de 16 × 16 m) y la salida: suelo (`CampoCamara`), `DecoradoCamara`, bosque, esparcido, un `Marker3D` por beat (`T3_B01`…`T3_B10`) y el `FinProvisional` («Continuará…», línea z = 5). Es el último tramo de la lista: en la costura sus celdas ganan a las del tramo 2 (`MapaRuinas.MAPA` acaba en x = 11 de aquí). Zona de enemigos `t3_camara` (solo la cámara). Sin jefe, enemigos ni sellos todavía (`t3-ritual-fase1`…). Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`).
-- **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`. Crea también los dos `SelloBrasas` y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`); `apagar_combate()` lo desconecta (guiones de recorrido).
+El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (octógono de 16 × 16 m) y la salida: suelo (`CampoCamara`), `DecoradoCamara`, bosque, esparcido, un `Marker3D` por beat (`T3_B01`…`T3_B10`) y el `FinProvisional` («Continuará…», línea z = 5). Es el último tramo de la lista: en la costura sus celdas ganan a las del tramo 2 (`MapaRuinas.MAPA` acaba en x = 11 de aquí). Zona de enemigos `t3_camara` (solo la cámara). Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`).
+- **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`. Crea también los dos `SelloBrasas`, la noche (`atmosfera`: `AtmosferaCamara`, antes que el combate; y `VegetacionCamara`) y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`; `atmosfera.vincular()` los enlaza); `apagar_combate()` lo desconecta (guiones de recorrido).
 
 ### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
 El director de toda la pelea: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos`, `FasesVuelo` y `Derrota`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `_recargar_vencido`, `_reiniciar_todo`. Con `mago_negro_vencido` la recarga no repite nada (`_recargar_vencido`: sin jefe ni esqueletos, la sala como la dejó la derrota). Ayudantes de la derrota: `farolillo_global()`, `ocultar_farolillo()`, `llama_a_la_pila()` (señal `llama_encendida`); el hijo `Derrota` (`DerrotaMago`) lleva el resto. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_camara_duelo`, `t3_derrota`, `t3_sombrero`, `t3_recarga`.
@@ -152,11 +152,12 @@ Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo y magos; sin arqueros
 ### `fases_vuelo_mago.gd` — `FasesVueloMago` (Node; hijo de `CombateMagoNegro`)
 Los cambios de fase y los ciclos de vuelo de las fases 2–4 (`t3-fases-vuelo`). `cambiar(fase)`: 2,5 s con el jefe invulnerable y sin fuego (vuela a la pila, `conjuro_grande`; al soltarlo, → 2: los esqueletos se desmoronan y sube a 2,2 m; → 3: braseros violeta y temblor; → 4: los nueve se alzan en el corro). Ciclos: fase 2 en orden con una bola por esquina; fases 3 y 4 al azar sin repetir con ráfaga de tres; en la 4, `hueco_de_tiro` (L6–L9 solo tiran ahí). Las esquinas son los braseros (`MapaCamara.BRASEROS`) y las elige `PlanEsquinas`. Todo con un «token» que cancela lo viejo (`parar()`, `detener()`). Tiempos y velocidades, todos `@export` por grupo.
 - **Entrada:** `construir(combate)`, `cambiar(fase)`, `parar()`, `detener()`. **Estado público:** `fase`, `hueco_de_tiro`, `esquina`, `historial`, `disparos`, `azar` (semilla para los guiones), `braseros`. **Señales:** `cambio_empezado`, `cambio_terminado`, `esquina_elegida`, `bola_soltada`.
-- **Pruebas:** `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_muerte_jefe`.
+- **Pruebas:** `t3_atmosfera`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_muerte_jefe`.
 
 ### `braseros_camara.gd` — `BraserosCamara` (RefCounted)
-Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` de `DecoradoCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe) y `reiniciar(segundos := 0)` (también lo usa la derrota para volver a naranja). Greybox: `t3-atmosfera` tendrá que conservar la interfaz.
-- **Pruebas:** `t3_fase2` (llamear), `t3_fase3` (violeta), `t3_muerte_jefe` (vuelven a naranja).
+Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` que pone `AtmosferaCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe), `bajar(segundos, fracción)` (el final: naranja débil; `bajo`) y `reiniciar(segundos := 0)` (también lo usa la derrota para volver a naranja).
+- **Pruebas:** `t3_fase2` (llamear), `t3_fase3` (violeta), `t3_muerte_jefe` (vuelven a naranja), `t3_atmosfera` (bajar).
+
 ### `cinematica_mago.gd` — `CinematicaMago` (Node)
 La cinemática de ④ (tiempos exportados, 6,6 s) y la `entrada_corta()`. **Pruebas:** `t3_ritual`.
 
@@ -171,8 +172,21 @@ Datos de `docs/niveles/tutorial_03_nivel.json`: `FORMAS` (pasillo, escalinata, c
 - **Entrada:** `transitable()`, `altura()`, `altura_escalinata()`, `zona_en()`, `suelo_en()`, `losas()`, `admite_arbol()`.
 
 ### `decorado_camara.gd` — `DecoradoCamara` (RefCounted)
-Lo que tiene colisión, en greybox: muros como cajas partidas en piezas de 2 m (siguen la escalinata), pila y media columna (prismas), columnas rotas, braseros, arco y panel de relieve del kit drazgo, antorcha, vasija vacía, luces de los fuegos y la llama blanca de la pila. Los muros monumentales y los grabados llegan con `kit-drazgo-camara`; la atmósfera, con `t3-atmosfera`.
+Los muros del pasillo, donde el suelo es llano, son piezas del kit (`muro_alto_2`, una `hornacina` en `NICHOS`); en la rampa quedan en caja. Lo que tiene colisión: muros como cajas partidas en piezas de 2 m (siguen la escalinata), pila y media columna (prismas), columnas rotas, braseros, arco y panel de relieve del kit drazgo, mástil de la antorcha y vasija vacía. `t3-atmosfera`: los muros de 5 m no llevan malla de caja, los viste `_monumental()` con el kit (`MONUMENTALES`: muros, contrafuertes; `GRABADOS`: los cinco, colgados del `Hueco`; media columna, `pila_ritual`, `circulo_ritual`); la colisión es la de siempre. Los pretiles y los muros del pasillo siguen en caja con `_pretil()`, aislado para cambiarlo por una pieza propia del kit (tarea pendiente). La luz y la llama de la pila son de `AtmosferaCamara`.
 - **Entrada:** `construir()`, `solidos`.
+
+### `atmosfera_camara.gd` — `AtmosferaCamara` (`Atmosfera`; hija de `Tramo3`, antes que el combate)
+La noche de la cámara y de su pasillo (`t3-atmosfera`): dos lunas sin sombra en el pasillo y la escalinata, polvo en la luna (`PolvoPasillo`), chispas de la antorcha (`ChispasAntorcha`) y luciérnagas fuera del pretil; haz de luna sobre la pila (la única luz con sombra; el brasero P3 la perdió para llegar a 60 fps) y haz de la salida (apagado hasta que cae el sello de salida), braseros `LuzBrasero1…4` y `LuzAntorcha` (`LuzParpadeo`), la llama blanca `LlamaPila` (la mueve y esconde `CombateMagoNegro`, que la busca por nombre), `LuzPila` y `ResplandorPila` (en lo alto de la escalinata) que laten cada 4 s y se apagan con la llama, `MotasPila`, luciérnagas tras el arco y los emisores (`brasas`, `viento`; `CantoRitual` mudo). Al caer el jefe (`mago.derrotado`, enlazado en `vincular()`) calla el ambiente y baja los braseros (`BraserosCamara.bajar`). No toca la niebla volumétrica: `AtmosferaRuinas` ya la deja en 0,006 a esa altura.
+- **Entrada:** `vincular(sello_salida, combate)`, `callar_ambiente()` (heredada); estado público `luz_pila`, `luz_escalinata`, `llama_pila`, `motas`, `haz_pila`, `haz_salida`.
+- **Pruebas:** guion `t3_atmosfera`, `tutorial_rendimiento`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `vegetacion.gd` — `Vegetacion` (Node3D; base) y `vegetacion_camara.gd` — `VegetacionCamara` (hija de `Tramo3`)
+`VegetacionCamara` también viste el pasillo y la escalinata (`RAICES_PASILLO`, `HIEDRA_PASILLO`, `LOSAS_PASILLO`, `SILLARES_PASILLO`, `Musgo`: sillares bajos en el borde del camino, nunca tapan el panel de relieve). `Vegetacion` reúne lo común de `VegetacionRuinas` y `VegetacionCamara`: `_tubo` (raíces y ramas), `_mata`, `_multi` (`MultiMeshInstance3D`), materiales (`madera_decorado`, `copa`) y mallas. `VegetacionCamara`: `Raices`, `Hiedra`, `Losas` (levantadas junto a los muros) y `Derrumbe` (junto al arco, por fuera), todo sin colisión y fuera del suelo de la pelea. **Ojo:** tipa a su padre como `Tramo`, nunca `TramoCamara` (el ciclo entre scripts deja fugas al cerrar).
+- **Pruebas:** `t3_atmosfera`; unitaria `prueba_mapa_camara_atmosfera`.
+
+### `mapa_camara_atmosfera.gd` — `MapaCamaraAtmosfera` (RefCounted; datos puros)
+Haces, fuegos (cuál lleva sombra), pila y resplandor, partículas, emisores (con y sin grabación), raíces, hiedra, losas y derrumbe de la cámara. `admite_estorbo(p)`: dentro de la sala solo a menos de 1 m del borde.
+- **Pruebas:** `prueba_mapa_camara_atmosfera`.
 
 ## La noche del santuario
 
@@ -183,7 +197,7 @@ mago, `TramoRuinas` la manda callar.
 - **Entrada:** `callar_ambiente()`, `densidad_en()` (estática), estado público `fogonazos`, `fogonazo`, `explosiones`, `entorno`; valores exportados.
 - **Secciones:** «Luz», «Partículas y nieblas locales», «Sonido». **Pruebas:** guiones `t2_atmosfera`, `tutorial_rendimiento`.
 
-### `vegetacion_ruinas.gd` — `VegetacionRuinas` (Node3D; hija de `Tramo2`)
+### `vegetacion_ruinas.gd` — `VegetacionRuinas` (`Vegetacion`; hija de `Tramo2`)
 Raíces, hiedra, arbustos y árboles entre losas: mallas por código en `MultiMesh`, sin colisión.
 
 ### `escaleras_ruinas.gd` — `EscalerasRuinas` (RefCounted)

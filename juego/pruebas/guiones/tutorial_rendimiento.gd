@@ -1,10 +1,12 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Tutorial: rendimiento (≥ 60 fps a 1080p, del campamento a ⑳). Con ventana (sin --headless) mide 5 s en cada sitio del
-## tramo 1 y del santuario, y al final el combate del foso con los magos conjurando: fps medios y el fotograma más lento.
+## tramo 1 y del santuario, el combate del foso con los magos conjurando y la cámara de la llama (cinco sitios y la pelea
+## del mago negro en sus cuatro fases, con los diez en pie en la 1 y la 4): fps medios y el fotograma más lento.
 ## En la batería (sin ventana, sin tarjeta gráfica) solo comprueba que el guion llega al final: el número de verdad sale
 ## con ventana:
 ##   Godot_..._console.exe --path juego --resolution 1920x1080 res://escenas/tutorial.tscn -- --piloto --guion=tutorial_rendimiento
 ## Con vsync, el máximo es el refresco del monitor: lo que importa es que no baje de 60.
+## Con `--solo_t3` (tras `--piloto --guion=tutorial_rendimiento`) mide solo la cámara de la llama (≈ 1 min).
 
 const SEGUNDOS := 5.0
 ## En coordenadas del mundo.
@@ -15,6 +17,13 @@ const SITIOS_SANTUARIO := [[&"atrio", Vector2(12.8, 48)], [&"hornacina", Vector2
 		[&"patio_arquero", Vector2(57, 17)], [&"pasaje", Vector2(71.5, 43.5)], [&"galeria", Vector2(79, 28)],
 		[&"terraza", Vector2(88, 13)], [&"antesala", Vector2(100, 20)]]
 const COMBATE_MAGOS := Vector2(111.5, 25)
+## En coordenadas locales del tramo 3 (la cámara de la llama).
+const SITIOS_CAMARA := [[&"pasillo", Vector2(8, 43)], [&"escalinata", Vector2(20, 36.6)], [&"umbral", Vector2(21.4, 25.6)],
+		[&"sala", Vector2(20, 19)], [&"salida", Vector2(20, 9)]]
+
+
+func limite_s() -> float:
+	return 420.0  # el tramo 1, el santuario, el foso y la cámara de la llama, uno tras otro
 
 
 func inicio() -> Vector3:
@@ -37,6 +46,11 @@ func guion() -> void:
 	EstadoJuego.cinematica_ruinas_vista = true  # medir el sitio, no la cinemática
 	nivel.santuario.foso.set_physics_process(false)
 	jugador.invulnerable_guion = true
+	if "--solo_t3" in OS.get_cmdline_user_args():  # para iterar: solo la cámara de la llama
+		EstadoJuego.cinematica_foso_vista = true
+		await _camara_de_la_llama()
+		_terminar()
+		return
 	for sitio: Array in SITIOS:
 		await _medir(sitio[0], _en(sitio[1]))
 	for sitio: Array in SITIOS_SANTUARIO:
@@ -55,7 +69,69 @@ func guion() -> void:
 	await _medir(&"combate_magos", _local(COMBATE_MAGOS), 10.0)
 	get_tree().process_frame.disconnect(contar)
 	_comprobar(cargas[0] > 0, "tutorial_rendimiento: durante la medida del foso, los magos conjuran", str(cargas[0]))
+	await _camara_de_la_llama()
 	_terminar()
+
+
+## Tramo 3 (tarea t3-atmosfera): cinco sitios andando y la pelea entera, con los diez en pie (fase 1 y fase 4) y en las
+## fases de vuelo, siempre con toda la luz puesta (luna con sombra, un brasero con sombra, pila, vegetación y partículas).
+func _camara_de_la_llama() -> void:
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	var tramo := nivel.camara
+	var combate := tramo.combate
+	for sitio: Array in SITIOS_CAMARA:
+		await _medir(StringName("t3_" + String(sitio[0])), _camara(sitio[1]))
+	jugador.invulnerable_guion = true
+	EstadoJuego.cinematica_mago_vista = true  # la entrada corta de 1 s: se mide la pelea, no la cinemática
+	_colocar(_camara(Vector2(20, 28)))
+	await _esperar(0.5)
+	_colocar(_camara(Vector2(21, 24.3)))
+	var t := 0.0
+	while combate.estado != CombateMagoNegro.Estado.FASE1 and t < 10.0:
+		await _esperar(0.1)
+		t += 0.1
+	_comprobar(combate.estado == CombateMagoNegro.Estado.FASE1, "tutorial_rendimiento: empieza la fase 1 de la cámara", "estado %d" % combate.estado)
+	await _esperar(1.0)
+	var vivos := 0
+	for e: Enemigo in combate.lacayos.lacayos:
+		if is_instance_valid(e) and e.estado != Enemigo.Estado.MUERTO:
+			vivos += 1
+	_comprobar(vivos == 9, "tutorial_rendimiento: los nueve esqueletos y el jefe, en pie", "%d" % vivos)
+	await _medir(&"t3_pelea_fase1", _camara(Vector2(20, 21)), 8.0)
+	for fase: int in [2, 3, 4]:
+		await _cruzar_t3(combate, fase)
+		await _esperar(2.0)
+		await _medir(StringName("t3_pelea_fase%d" % fase), _camara(Vector2(20, 21)), 8.0)
+	vivos = 0
+	for e: Enemigo in combate.lacayos.lacayos:
+		if is_instance_valid(e) and e.estado != Enemigo.Estado.MUERTO:
+			vivos += 1
+	_comprobar(vivos == 9, "tutorial_rendimiento: en la fase 4 vuelven los nueve", "%d" % vivos)
+
+
+## Lleva la vida del jefe justo debajo de la marca de la fase «fase» y le da el tajo que la cruza.
+func _cruzar_t3(combate: CombateMagoNegro, fase: int) -> void:
+	var mago := combate.mago
+	var t := 0.0
+	while (mago.invulnerable or mago.aturdido() or mago.en_vuelo) and t < 8.0:
+		await _esperar(0.1)
+		t += 0.1
+	var v := 41 - 10 * (fase - 1)
+	mago.fases.restaurar(v)
+	mago.vida = v
+	var g := Golpe.new(mago.global_position + Vector3(0, 0, 1), 1.0, 1)
+	g.tipo = Golpe.TIPO_TAJO
+	mago.recibir_golpe(g)
+	var estado := (CombateMagoNegro.Estado.FASE2 + fase - 2) as CombateMagoNegro.Estado
+	t = 0.0
+	while combate.estado != estado and t < 10.0:
+		await _esperar(0.1)
+		t += 0.1
+
+
+func _camara(p: Vector2) -> Vector3:
+	var w := p + Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z)
+	return _en(w)
 
 
 func _medir(nombre: StringName, sitio: Vector3, segundos := SEGUNDOS) -> void:

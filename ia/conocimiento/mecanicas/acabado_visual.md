@@ -19,6 +19,8 @@
 - **Santuario de noche (tramo 2):** kit drazgo, Elandas con musgo y rotas, raíces, hiedra y árboles entre losas; la luz guía
   (haces sobre las Elandas, braseros hacia delante, luciérnagas por el camino principal tras la plaza; la cornisa de D2 no lleva). Cuanto más se sube, menos niebla. Antes de
   entrar en la sala del foso se ve cada 3 s un fogonazo naranja o violeta; los magos se iluminan de violeta al conjurar.
+- **Pasillo y escalinata del tramo 3:** muros del kit con una hornacina, raíces, hiedra y musgo por los bordes, losas levantadas, sillares caídos, polvo en dos lunas sin sombra, chispas en la antorcha y luciérnagas fuera del pretil.
+- **Cámara de la llama de noche (tramo 3):** muros de 5 m del kit con los cinco grabados, contrafuertes, media columna, pila y círculo de diez lunas en el suelo; un haz de luna con sombra sobre la pila, cuatro braseros sin sombra (naranja, violeta en las fases 3 y 4, naranja débil al caer el jefe), antorcha del recodo y un resplandor blanco azulado que late en lo alto de la escalinata y se apaga con la llama de la pila. Raíces sobre los muros, hiedra en los bordes de G1 y G4 (nunca sobre el grabado), losas levantadas junto a los muros y un derrumbe fuera del arco; el suelo de la pelea, limpio. Motas blancas sobre la pila y luciérnagas tras el arco.
 - **Escaleras del santuario:** las rampas se ven como escalones de piedra (`EscalerasRuinas`) y se pisan como rampas. El muro de contención es una ruina (`MuroRetenRuinas`).
 - **Poblado Rume:** penumbra según por dónde va el caballero por el túnel (si se para, la luz también), setas verde azuladas y
   ventanas ámbar; una niebla negra tapa el agua de alrededor. Al salir, la luz queda exactamente igual. Por raíces, casas y suelo
@@ -43,6 +45,10 @@
 | Fogonazo de presagio | cada 3 s, 0,5 s, energía 3, 13 m | `AtmosferaRuinas.periodo_fogonazo`, `t_fogonazo`, `energia_fogonazo`, `alcance_fogonazo` |
 | Luz de conjuro | `#9A6BFF`, energía 1,2, 3,5 m, se apaga en 0,3 s | `LuzConjuro.energia`, `alcance`, `t_apagar` |
 | Blanco puro | solo esperanza: llamitas, farolillo del mago negro y antorchas de la diosa | regla de color de `docs/biblia_arte.md` |
+| Cámara de la llama: haz de luna / braseros / antorcha | 3,4 m con sombra / 1,8 a 7 m sin sombra / 1,2 a 5 m | `MapaCamaraAtmosfera.HAZ_PILA`, `FUEGOS` |
+| Pila: latido / resplandor de la escalinata | 4 s, 1,2 a 9 m / 0,9 a 7,5 m, `#BDD6FF` | `MapaCamaraAtmosfera.LATIDO_PILA`, `ENERGIA_PILA`, `RESPLANDOR_ESCALINATA` |
+| Braseros al caer el jefe | 35 % de su energía en 2,5 s | `MapaCamaraAtmosfera.ENERGIA_BAJA`, `T_BAJAR`; `BraserosCamara.bajar()` |
+| Suelo de la pelea limpio | nada que sobresalga a más de 1 m del borde de la sala | `MapaCamaraAtmosfera.admite_estorbo()` |
 
 ## Cómo está hecho
 - Al importar cada `.glb` de personaje, `importar_personaje.gd` da el acabado y aplica `Maderas`. **Cambiar la tabla o
@@ -58,13 +64,14 @@
   raíces, anillos del suelo y roca).
 - Santuario: `AtmosferaRuinas`, `VegetacionRuinas`, `DecoradoRuinas`, datos en `MapaRuinasAtmosfera`; comparte la base `Atmosfera`
   con el tramo 1.
+- Cámara de la llama: `AtmosferaCamara`, `VegetacionCamara` (base común `Vegetacion`, también de `VegetacionRuinas`), `DecoradoCamara._monumental()` y datos en `MapaCamaraAtmosfera`.
 - Tutorial: `AtmosferaTutorial`, `LuzParpadeo`, `suelo_tutorial.gdshader`, `copa.gdshader`, `madera_decorado.gdshader`,
   `Esparcido`, `DecoradoTutorial`.
 - Las vistas de Blender no llevan madera: solo existe en Godot.
 - Archivos: [arte](../estructura/arte.md) (sombreadores, texturas, importación), [escenario_niveles](../estructura/escenario_niveles.md).
 
 ## Pruebas
-- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`, `prueba_penumbra_rume`; guiones `estatua`, `poblado_rume`, `juguetes`, `tutorial_atmosfera`, `t2_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
+- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`, `prueba_penumbra_rume`, `prueba_mapa_camara_atmosfera`; guiones `estatua`, `poblado_rume`, `juguetes`, `tutorial_atmosfera`, `t2_atmosfera`, `t3_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
 
 ## Historia
 - Prueba del acabado final y versión sombría; tarea `juguetes` (madera y tejido); tareas `tutorial-v1` (F6) y `mejora-tutorial`.
@@ -73,6 +80,7 @@
 - Tarea `estatua-elanda-variantes`: variantes con musgo y rota de Elanda.
 - Tarea `poblado-rume`: la penumbra y la madera viva.
 - Tarea `t2-atmosfera`: el santuario de noche.
+- Tarea `t3-atmosfera`: la cámara de la llama de noche (piedra monumental, luz, paso del tiempo, partículas y sonido).
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.

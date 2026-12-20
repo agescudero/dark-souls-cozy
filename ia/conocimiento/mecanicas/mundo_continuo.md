@@ -8,7 +8,7 @@
 - En el tutorial: con el memorial del aliado formado, el derrumbe tras el arco roto deja un paso entre dos rocas hacia
   el **santuario de Elanda** (de momento en greybox; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
   y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras la
-  puerta. Tras ella, el pasillo, la escalinata y la **cámara de la llama** (tramo 3, con el mago negro como jefe) y, al
+  puerta. Tras ella, el pasillo, la escalinata y la **cámara de la llama** (tramo 3: piedra monumental y noche de `t3-atmosfera`, con el mago negro como jefe) y, al
   cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), «Continuará…» y la demo (provisional).
 - Caer al foso devuelve a la plataforma, lejos del borde, con un rombo menos.
 
@@ -56,6 +56,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - Tarea `t2-greybox`: el santuario entero en greybox.
 - Tarea `t2-desvios-estatuas`: estatuas, vasijas, llamitas y arbustos; claro del bosque delante de ellos.
 - Tarea `t3-greybox`: el tramo 3 (cámara de la llama) en greybox; el «Continuará…» pasa a su salida; `MapaRuinas.MAPA` se recorta a 125 y el relieve se comparte (`CampoRelieve`).
+- Tarea `t3-atmosfera`: la cámara de la llama pasa de greybox a piedra monumental con luz, vegetación, partículas y sonido (`AtmosferaCamara`, `VegetacionCamara`).
 
 ## Más detalle
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.
