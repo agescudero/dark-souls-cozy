@@ -1,0 +1,853 @@
+{
+ "titulo": "TUTORIAL 04 — EL SELLO DRAZGO · 1/2: LA CÁMARA TRAS LA DERROTA",
+ "subtitulo": "Vista cenital · coordenadas LOCALES del TRAMO 3 (x, z) en m · mundo = local + (188, −71) · cuadrícula 5 m · Godot: X = este, −Z = norte, Y = arriba · nombres provisionales",
+ "tamano": [
+  48,
+  32
+ ],
+ "semilla": 41,
+ "relleno": "bosque",
+ "escala_px": 26,
+ "barrancos": [
+  {
+   "puntos": [
+    [
+     29.4,
+     7
+    ],
+    [
+     48,
+     7
+    ],
+    [
+     48,
+     30
+    ],
+    [
+     29.4,
+     30
+    ],
+    [
+     29.4,
+     23.6
+    ],
+    [
+     29.4,
+     12.4
+    ]
+   ],
+   "texto": "la ladera cae",
+   "texto_pos": [
+    44.0,
+    29.0
+   ]
+  }
+ ],
+ "transitable": [
+  {
+   "id": "Z14 cámara",
+   "forma": "poligono",
+   "puntos": [
+    [
+     15,
+     10
+    ],
+    [
+     25,
+     10
+    ],
+    [
+     28,
+     13
+    ],
+    [
+     28,
+     23
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     15,
+     26
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "suelo": "losas",
+   "prompt": false
+  },
+  {
+   "id": "Z15 salida",
+   "forma": "camino",
+   "puntos": [
+    [
+     20,
+     10.5
+    ],
+    [
+     20,
+     2
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": {
+    "inicio": 2.5,
+    "cada": 4
+   },
+   "prompt": false
+  },
+  {
+   "id": "Z13 escalinata",
+   "forma": "camino",
+   "puntos": [
+    [
+     20,
+     32
+    ],
+    [
+     20,
+     25.5
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra",
+   "flechas": false,
+   "prompt": false
+  },
+  {
+   "id": "Z16 puente arcano",
+   "forma": "camino",
+   "puntos": [
+    [
+     28.5,
+     18
+    ],
+    [
+     33.5,
+     18
+    ]
+   ],
+   "ancho": 2.5,
+   "suelo": "arcano",
+   "flechas": false
+  },
+  {
+   "id": "Z16 oratorio arcano",
+   "forma": "poligono",
+   "puntos": [
+    [
+     35,
+     14.5
+    ],
+    [
+     39,
+     14.5
+    ],
+    [
+     40.5,
+     16
+    ],
+    [
+     40.5,
+     20
+    ],
+    [
+     39,
+     21.5
+    ],
+    [
+     35,
+     21.5
+    ],
+    [
+     33.5,
+     20
+    ],
+    [
+     33.5,
+     16
+    ]
+   ],
+   "suelo": "arcano"
+  }
+ ],
+ "puentes": [],
+ "muros": [
+  {
+   "puntos": [
+    [
+     11.5,
+     23
+    ],
+    [
+     11.5,
+     12.85
+    ],
+    [
+     14.85,
+     9.5
+    ],
+    [
+     17,
+     9.5
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     23,
+     9.5
+    ],
+    [
+     25.2,
+     9.5
+    ],
+    [
+     28.5,
+     12.85
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     28.5,
+     12.85
+    ],
+    [
+     28.5,
+     16.75
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     28.5,
+     16.75
+    ],
+    [
+     28.5,
+     19.25
+    ]
+   ],
+   "ancho": 0.8,
+   "arcano": true
+  },
+  {
+   "puntos": [
+    [
+     28.5,
+     19.25
+    ],
+    [
+     28.5,
+     23.2
+    ],
+    [
+     25.2,
+     26.5
+    ],
+    [
+     22,
+     26.5
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     18,
+     26.5
+    ],
+    [
+     14.85,
+     26.5
+    ],
+    [
+     11.5,
+     23
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  },
+  {
+   "puntos": [
+    [
+     17.5,
+     32
+    ],
+    [
+     17.5,
+     27
+    ]
+   ],
+   "ancho": 1
+  },
+  {
+   "puntos": [
+    [
+     22.5,
+     27
+    ],
+    [
+     22.5,
+     32
+    ]
+   ],
+   "ancho": 0.8,
+   "bajo": true
+  }
+ ],
+ "objetos": [
+  {
+   "tipo": "relieve",
+   "de": [
+    12.1,
+    22.4
+   ],
+   "a": [
+    12.1,
+    19.2
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    12.1,
+    16.8
+   ],
+   "a": [
+    12.1,
+    13.6
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    12.4,
+    12.6
+   ],
+   "a": [
+    14.6,
+    10.4
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    15.3,
+    10.1
+   ],
+   "a": [
+    16.7,
+    10.1
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "relieve",
+   "de": [
+    23.3,
+    10.1
+   ],
+   "a": [
+    24.7,
+    10.1
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "arco",
+   "de": [
+    17.5,
+    9.5
+   ],
+   "a": [
+    22.5,
+    9.5
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "pilar",
+   "pos": [
+    12.3,
+    18
+   ],
+   "radio": 0.45,
+   "prompt": false
+  },
+  {
+   "tipo": "columna",
+   "pos": [
+    15.5,
+    20.5
+   ],
+   "radio": 0.8,
+   "prompt": false
+  },
+  {
+   "tipo": "columna",
+   "pos": [
+    24.5,
+    20.5
+   ],
+   "radio": 0.8,
+   "prompt": false
+  },
+  {
+   "tipo": "pila",
+   "pos": [
+    20,
+    16.5
+   ],
+   "radio": 0.8,
+   "prompt": false
+  },
+  {
+   "tipo": "sello",
+   "de": [
+    18,
+    26.3
+   ],
+   "a": [
+    22,
+    26.3
+   ]
+  },
+  {
+   "tipo": "sello",
+   "de": [
+    18,
+    9.9
+   ],
+   "a": [
+    22,
+    9.9
+   ]
+  },
+  {
+   "tipo": "cristal",
+   "pos": [
+    20,
+    16.5
+   ],
+   "tamano": 1.25
+  },
+  {
+   "tipo": "sombrero",
+   "pos": [
+    15.4,
+    22.6
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    35.2,
+    15.3
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    36.6,
+    15.2
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    38.9,
+    15.4
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    39.8,
+    16.9
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    39.8,
+    19.1
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    38.8,
+    20.7
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    37.2,
+    20.8
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    35.3,
+    20.7
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    34.4,
+    20.3
+   ]
+  },
+  {
+   "tipo": "llamita",
+   "pos": [
+    37,
+    18
+   ],
+   "tamano": 1.1
+  },
+  {
+   "tipo": "jugador",
+   "pos": [
+    17.2,
+    21.6
+   ],
+   "mira": [
+    15.4,
+    22.6
+   ],
+   "prompt": false
+  }
+ ],
+ "luces": [
+  {
+   "tipo": "luna",
+   "pos": [
+    20,
+    16.5
+   ],
+   "radio": 3.4,
+   "prompt": false
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    20,
+    5
+   ],
+   "radio": 2.2,
+   "prompt": false
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    14,
+    12
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    26,
+    12
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    26,
+    24
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    14,
+    24
+   ],
+   "prompt": false
+  }
+ ],
+ "luciernagas": [
+  {
+   "centro": [
+    20,
+    4
+   ],
+   "radio": [
+    1.8,
+    1.6
+   ],
+   "n": 8,
+   "prompt": false
+  }
+ ],
+ "triggers": [
+  {
+   "de": [
+    18,
+    10.9
+   ],
+   "a": [
+    22,
+    10.9
+   ],
+   "tipo": "bloqueo"
+  },
+  {
+   "de": [
+    18,
+    25.7
+   ],
+   "a": [
+    22,
+    25.7
+   ],
+   "tipo": "bloqueo"
+  }
+ ],
+ "audio": [
+  [
+   20,
+   16.5
+  ],
+  [
+   28.5,
+   18
+  ]
+ ],
+ "cotas": [
+  {
+   "pos": [
+    17.4,
+    24.9
+   ],
+   "texto": "Y +10"
+  },
+  {
+   "pos": [
+    37,
+    23.1
+   ],
+   "texto": "Y +10 (flota)",
+   "color": "#9ff5e8"
+  }
+ ],
+ "notas": [
+  {
+   "pos": [
+    38.4,
+    25.2
+   ],
+   "texto": "zumbido arcano: suena siempre tras la derrota,",
+   "ancla": "middle",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    38.4,
+    26.4
+   ],
+   "texto": "con o sin túnica; lo demás solo existe con ella",
+   "ancla": "middle",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    10.6,
+    15.2
+   ],
+   "texto": "cristal sobre la pila:",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.6,
+    16.4
+   ],
+   "texto": "la espada no lo daña;",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.6,
+    17.6
+   ],
+   "texto": "una bola lo rompe",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    10.6,
+    24.6
+   ],
+   "texto": "el sombrero cae en una",
+   "ancla": "end",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    10.6,
+    25.8
+   ],
+   "texto": "de cuatro esquinas",
+   "ancla": "end",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    24.4,
+    6.4
+   ],
+   "texto": "→ tramo 4 (hoja 2/2)",
+   "ancla": "start",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    30.2,
+    12.0
+   ],
+   "texto": "pretil que se esfuma",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    30.2,
+    13.2
+   ],
+   "texto": "con la túnica",
+   "ancla": "start",
+   "estilo": "normal"
+  }
+ ],
+ "zonas": [
+  {
+   "pos": [
+    6.0,
+    5.5
+   ],
+   "titulo": "14 · CÁMARA",
+   "sub": "de la llama · tras la derrota"
+  },
+  {
+   "pos": [
+    42.0,
+    10.0
+   ],
+   "titulo": "16 · ORATORIO",
+   "sub": "etéreo · solo con la túnica"
+  }
+ ],
+ "beats": [
+  {
+   "n": 1,
+   "ancla": [
+    20,
+    16.5
+   ],
+   "desplazamiento": [
+    -4.6,
+    -4.2
+   ],
+   "texto": "La llamita vuelve a la pila y resurge el cristal drazgo; empiezan los dos zumbidos"
+  },
+  {
+   "n": 2,
+   "ancla": [
+    15.4,
+    22.6
+   ],
+   "desplazamiento": [
+    -2.6,
+    4.0
+   ],
+   "texto": "El sombrero: túnica, bastón y aviso de cambio de atuendo"
+  },
+  {
+   "n": 3,
+   "ancla": [
+    20,
+    16.5
+   ],
+   "desplazamiento": [
+    3.4,
+    -4.6
+   ],
+   "texto": "El cristal: el acero no lo daña; una bola lo hace estallar y caen los dos sellos"
+  },
+  {
+   "n": 4,
+   "ancla": [
+    28.5,
+    18
+   ],
+   "desplazamiento": [
+    1.6,
+    4.6
+   ],
+   "texto": "Con la túnica puesta aparece el puente etéreo que delataba el zumbido"
+  },
+  {
+   "n": 5,
+   "ancla": [
+    37,
+    18
+   ],
+   "desplazamiento": [
+    5.4,
+    -1.2
+   ],
+   "texto": "El oratorio: vasijas con oro y una llama de esperanza"
+  }
+ ],
+ "notas_panel": [
+  "Coordenadas locales del TRAMO 3, las mismas que en tutorial_03_mapa.png. Esta hoja solo dibuja lo que cambia o se añade en la cámara.",
+  "Los sellos ya no se apagan al cerrar el panel del sombrero: se apagan cuando estalla el cristal (primero el de salida, 0,5 s después el de entrada).",
+  "El puente y el oratorio son la primera «vista arcana»: existen (se ven y se pisan) solo con la túnica puesta. Sobre ellos no se puede cambiar de atuendo.",
+  "Sin enemigos ni checkpoint nuevos: si se muere, se reaparece en el memorial de K, como en el tutorial 03."
+ ],
+ "brujula": [
+  45.0,
+  4.0
+ ],
+ "escala": [
+  33.0,
+  30.6
+ ]
+}
