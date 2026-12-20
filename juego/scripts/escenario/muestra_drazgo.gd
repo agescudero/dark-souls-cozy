@@ -46,6 +46,20 @@ const CAMARA_PIEZAS := [
 ## Grabados que se cuelgan del «Hueco» de un muro del rincón: [grabado, índice en CAMARA_PIEZAS del muro].
 const CAMARA_GRABADOS := [[&"grabado_g3_diosa_luna", 0], [&"grabado_g1_ofrenda", 4], [&"grabado_g2_vigilia", 5],
 		[&"grabado_g4_sombra", 10], [&"grabado_g5_ultima_llama", 11]]
+## El rincón del sello (kit-drazgo-sello, tutorial 04), andando al este del rincón de la cámara. Posiciones relativas a
+## SELLO_C. Un muro de 4 m girado 45° (su frente mira al sureste, a la cámara) con el relieve del bastón colgado; dos
+## pedestales altos con su cristal y, entre ellos y al fondo, la puerta grande; y la balaustrada del mirador.
+const SELLO_C := Vector3(58, 0, 0)
+const SELLO_PIEZAS := [
+	[&"muro_alto_2", Vector3(-8.707, 0, -5.293), 45.0], [&"muro_alto_2", Vector3(-7.293, 0, -6.707), 45.0],
+	[&"pedestal_alto", Vector3(4.5, 0, -5.5), 0.0], [&"pedestal_alto", Vector3(15.5, 0, -5.5), 0.0],
+	[&"puerta_losa_grande", Vector3(10, 0, -9.5), 0.0],
+	[&"balaustrada_entera_2", Vector3(1, 0, 9), 0.0], [&"balaustrada_huecos_2", Vector3(3, 0, 9), 0.0],
+	[&"balaustrada_caida_2", Vector3(5, 0, 9), 0.0], [&"balaustrada_entera_2", Vector3(7, 0, 9), 0.0],
+]
+## El relieve: el centro del muro, su cara hacia el sureste y la altura de la base del campo (0,6 m).
+const RELIEVE_MURO := Vector3(-8, 0, -6)
+const RELIEVE_BASE := 0.6
 const LOSAS: Array[StringName] = [&"losa_a", &"losa_a", &"losa_a", &"losa_b", &"losa_a", &"losa_c"]
 ## La rampa sube 1 m hacia el norte, del suelo (z = 1) a la puerta (z = -3): unos 14°.
 const RAMPA_X := 7.5
@@ -70,6 +84,7 @@ func _ready() -> void:
 		if p[0] == &"brasero":
 			_fuego(pieza.find_child("Fuego", true, false) as Node3D)
 	_rincon_camara()
+	_rincon_sello()
 	_luces()
 
 
@@ -89,6 +104,45 @@ func _rincon_camara() -> void:
 		hueco.add_child(KitDrazgo.crear(g[0]))
 
 
+## El rincón del sello: las piezas, el relieve colgado del muro, los cristales en sus pedestales y un cristal a ×1,25 para
+## comparar. Las luces cobalto son provisionales (los cristales y el sello del tutorial las ponen en su nivel); el
+## relieve no lleva luz propia.
+func _rincon_sello() -> void:
+	var pedestales: Array[Node3D] = []
+	for p: Array in SELLO_PIEZAS:
+		var pieza := KitDrazgo.crear(p[0])
+		pieza.position = SELLO_C + (p[1] as Vector3)
+		pieza.rotation_degrees.y = p[2]
+		add_child(pieza, true)
+		if p[0] == &"pedestal_alto":
+			pedestales.append(pieza)
+		elif p[0] == &"puerta_losa_grande":
+			_luz_cobalto(pieza.find_child("CentroSello", true, false) as Node3D, 1.2, 5.0, Vector3(0, 0, 1.2))
+	for pedestal in pedestales:
+		var sitio := pedestal.find_child("Cristal", true, false) as Node3D
+		sitio.add_child(KitDrazgo.crear(&"cristal_drazgo"))
+		_luz_cobalto(sitio, 1.4, 4.0)
+	var grande := KitDrazgo.crear(&"cristal_drazgo")
+	grande.position = SELLO_C + Vector3(2, 1.3, 5)
+	grande.scale = Vector3.ONE * 1.25
+	add_child(grande, true)
+	_luz_cobalto(grande, 1.2, 4.0)
+	var normal := Vector3(1, 0, 1).normalized()
+	var relieve := KitDrazgo.crear(&"relieve_baston")
+	relieve.position = SELLO_C + RELIEVE_MURO + normal * 0.62 + Vector3(0, RELIEVE_BASE, 0)
+	relieve.rotation_degrees.y = 45.0
+	add_child(relieve, true)
+
+
+func _luz_cobalto(donde: Node3D, energia: float, alcance: float, desplazo := Vector3.ZERO) -> void:
+	var luz := OmniLight3D.new()
+	luz.light_color = Color("2a55ff")
+	luz.light_energy = energia
+	luz.omni_range = alcance
+	luz.position = desplazo
+	donde.add_child(luz)
+
+
 func _process(_delta: float) -> void:
 	# Como en el tutorial: un foco pálido que acompaña al caballero, desde el noroeste.
 	_luna.global_position = jugador.global_position + Vector3(-0.45, 1.0, -0.45).normalized() * 14.0
@@ -99,9 +153,11 @@ func _suelo() -> void:
 	_bloque("Suelo", Transform3D(Basis.IDENTITY, Vector3(0, -0.5, 0)), Vector3(28, 1, 22), Capas.ESCENARIO, -0.04)
 	for lado: Array in [[Vector3(0, 1, 11.5), Vector3(28, 2, 1)], [Vector3(0, 1, -11.5), Vector3(28, 2, 1)],
 			[Vector3(-14.5, 1, 0), Vector3(1, 2, 22)], [Vector3(28, 1, 11.5), Vector3(28, 2, 1)],
-			[Vector3(28, 1, -11.5), Vector3(28, 2, 1)], [Vector3(42.5, 1, 0), Vector3(1, 2, 22)]]:
+			[Vector3(28, 1, -11.5), Vector3(28, 2, 1)], [Vector3(58, 1, 11.5), Vector3(32, 2, 1)],
+			[Vector3(58, 1, -11.5), Vector3(32, 2, 1)], [Vector3(74.5, 1, 0), Vector3(1, 2, 22)]]:
 		_bloque("Limite", Transform3D(Basis.IDENTITY, lado[0]), lado[1], Capas.LIMITES)
 	_bloque("SueloCamara", Transform3D(Basis.IDENTITY, Vector3(28, -0.5, 0)), Vector3(28, 1, 22), Capas.ESCENARIO, -0.04)
+	_bloque("SueloSello", Transform3D(Basis.IDENTITY, Vector3(58, -0.5, 0)), Vector3(32, 1, 22), Capas.ESCENARIO, -0.04)
 	for i in 12:
 		for j in 10:
 			var losa := KitDrazgo.crear(LOSAS[(i * 7 + j * 3) % LOSAS.size()])

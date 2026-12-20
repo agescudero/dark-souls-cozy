@@ -174,12 +174,13 @@ def carnero(s, z=3.15):
 GRABADOS_JSON = PROYECTO / "docs" / "niveles" / "tutorial_03_grabados.json"
 
 
-def leer_motivo(id_json):
-    """Un motivo de docs/niveles/tutorial_03_grabados.json: la fuente de los grabados (no se redibujan aquí)."""
-    for m in json.loads(GRABADOS_JSON.read_text(encoding="utf-8"))["motivos"]:
+def leer_motivo(id_json, fichero=GRABADOS_JSON):
+    """Un motivo de un JSON de docs/niveles (por defecto tutorial_03_grabados.json): la fuente de los grabados y del
+    relieve del bastón (no se redibujan aquí)."""
+    for m in json.loads(fichero.read_text(encoding="utf-8"))["motivos"]:
         if m["id"] == id_json:
             return m
-    raise ValueError(f"no hay motivo «{id_json}» en {GRABADOS_JSON.name}")
+    raise ValueError(f"no hay motivo «{id_json}» en {fichero.name}")
 
 
 def _area(lazo):
