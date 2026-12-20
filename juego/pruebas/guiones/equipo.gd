@@ -104,7 +104,7 @@ func guion() -> void:
 	# 4. Fijado: la bola va al fijado aunque se mire a otro lado
 	await _pulsar(&"fijar")
 	await _esperar(0.2)
-	var f := jugador.fijado
+	var f := jugador.fijado as Enemigo
 	var vf := f.vida if f else -1
 	_mover(Vector3(0, 0, 1) * 0.15)
 	await _pulsar(&"atacar")
@@ -191,7 +191,7 @@ func guion() -> void:
 	jugador.vida = 2
 	jugador.equipar(Equipo.Ranura.VESTIMENTA, Equipo.CORAZA)
 	_eq("coraza con 2/3")
-	_comprobar(jugador.vida == 2 and jugador.vida_max() == 4, "equipo: la coraza con 2/3 no cura (2/4)")
+	_comprobar(jugador.vida == 3 and jugador.vida_max() == 4, "equipo: la coraza con 2/3 conserva el daño (3/4)")
 	jugador.equipar(Equipo.Ranura.ARMA, Equipo.ESPADA)
 	Input.action_press(&"defender")
 	await _esperar(0.3)
@@ -208,6 +208,7 @@ func guion() -> void:
 	const SITIO := Vector3(-1.0, 0, 2.2)  # suelo despejado: cada medida empieza aquí y recorre ~1,5 m
 	e1.visible = true
 	e1.add_to_group(&"enemigos")
+	e1.add_to_group(&"fijables")
 	e1.global_position = SITIO + Vector3(0, 0, -4.0)
 	e1.reset_physics_interpolation()
 	jugador.global_position = SITIO

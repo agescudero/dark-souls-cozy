@@ -10,6 +10,9 @@ juego/scripts/personajes/personaje | *
 juego/scripts/personajes/jugador | *
 juego/scripts/personajes/enemigo | *
 juego/scripts/escenario/nivel.gd | *
+juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zoom lateral muestra_mago_vuelo
+juego/scripts/escenario/muestra_cristal | fijar_cristal
+juego/pruebas/guiones/fijar_cristal | fijar_cristal
 juego/scripts/escenario/nivel_por_tramos | *
 juego/scripts/escenario/geometria | *
 juego/scripts/escenario/decorado.gd | *
@@ -42,11 +45,11 @@ juego/ui/ | -
 juego/datos/ | -
 
 # --- Combate ---
-juego/scripts/combate/ | combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
+juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
 juego/scripts/combate/percepcion | sigilo acoso arena arquero
 juego/scripts/personajes/aturdimiento | combate contraparry estrategia
 juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
-juego/scripts/personajes/fijador | combate lateral estrategia
+juego/scripts/personajes/fijador | combate lateral estrategia fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida recorrido
 juego/scripts/personajes/pulsacion_esquivar | carrera combate estrategia
 juego/scripts/personajes/guion_jugador | combate guardia_bajada
@@ -70,6 +73,7 @@ juego/scripts/personajes/deambulante | aldea trono poblado_rume zonas
 juego/scripts/personajes/interaccion | tutorial_inicio tutorial_memorial tutorial_oro estatua t2_exploracion memorial
 juego/scripts/personajes/luz_llama | tutorial_combate1 tutorial_atmosfera
 juego/scripts/personajes/curarse | curar
+juego/scripts/personajes/cambio_atuendo | atuendo_rapido tutorial_atuendo
 juego/scripts/personajes/tactica_flanqueo | t2_patio t2_emboscada t2_muerte_plaza
 juego/scripts/personajes/curacion | curar
 juego/pruebas/guiones/esperanza_enemigos | esperanza_enemigos
@@ -81,7 +85,7 @@ juego/scripts/personajes/estado_funda | funda
 juego/scripts/personajes/animador | pasos juguetes carrera poblado_rume
 juego/scripts/personajes/pasos_jugador | pasos
 juego/scripts/personajes/apariencia_jugador | juguetes funda equipo
-juego/scripts/equipo/ | equipo funda foso curar bloqueo_fuego
+juego/scripts/equipo/ | equipo funda foso curar bloqueo_fuego atuendo_rapido tutorial_atuendo
 juego/scripts/interfaz/ | ajustes reinicio equipo zoom tutorial_inicio tutorial_reinicio tutorial_muerte tutorial_oro curar
 juego/escenas/esqueleto | arena acoso contraparry sigilo trono tutorial_combate1 t2_patio t2_emboscada t2_muerte_plaza
 juego/escenas/arquero | arquero t2_limites sigilo
@@ -180,6 +184,8 @@ juego/pruebas/unitarias/prueba_barra_jefe | -
 juego/pruebas/unitarias/prueba_plan_vuelo | -
 juego/pruebas/unitarias/prueba_plan_esquinas | -
 juego/pruebas/guiones/tutorial_avance | tutorial_avance
+juego/pruebas/guiones/atuendo_rapido | atuendo_rapido
+juego/pruebas/guiones/tutorial_atuendo | tutorial_atuendo
 
 # --- t3-ritual-fase1: el ritual y la fase 1 del mago negro ---
 juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe t3_recorrido t3_derrota t3_sombrero t3_recarga
@@ -210,3 +216,13 @@ juego/pruebas/guiones/t3_atmosfera | t3_atmosfera
 # --- t3-derrota-sombrero: la derrota del mago negro, el sombrero y la salida ---
 juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga
 juego/scripts/escenario/inspeccion_sombrero | t3_sombrero t3_recarga
+
+# --- El sello drazgo (tramo 4, t4-greybox) ---
+juego/scripts/escenario/mapa_sello | t4_recorrido t4_limites tutorial_costura tutorial_avance
+juego/scripts/escenario/campo_sello | t4_recorrido t4_limites tutorial_costura
+juego/scripts/escenario/tramo_sello | t4_recorrido t4_limites tutorial_costura tutorial_ruinas tutorial_memorial t3_recorrido
+juego/scripts/escenario/decorado_sello | t4_recorrido t4_limites
+juego/scripts/escenario/nivel_tutorial | t4_recorrido t4_limites
+juego/scripts/escenario/tramo_camara | t4_recorrido t4_limites
+juego/pruebas/guiones/t4_recorrido | t4_recorrido
+juego/pruebas/guiones/t4_limites | t4_limites

@@ -1197,14 +1197,32 @@ def disparar():
             (19, soltar, {}), (24, {}, {})]
 
 
+# Pose «recoge» de `lanzar` (fotograma 6): también es la pose final de `mirar_baston`, para que el disparo salga sin salto.
+RECOGE_LANZAR = {T: rot(2, 0, 14), C: rot(4, 0, -8), PR: rot(10), PL: rot(-8), RAIZ: loc(0, 0, -0.01),
+                 "BR": br(-0.75, 0.25, -0.62), "BAST": bast((-0.25, 0.35, 1), (0, 1, 0)),
+                 "BL": br(0.6, -0.35, -0.72)}
+# Fotograma de `mirar_baston` en que el cristal queda delante de la cara (el código lo enciende ahí).
+F_MIRAR_BASTON = 8
+
+
+def mirar_baston():
+    """Hechicero, primer fuego: sube el bastón por delante del pecho hasta tener el cristal ante la cara (fotograma 8),
+    lo mira con la cabeza inclinada (8–15, con un balanceo leve) y lo baja a la pose «recoge» de `lanzar`, de modo
+    que el disparo enlaza sin salto. Por debajo del ala del sombrero, nunca por encima del hombro."""
+    mira = {T: rot(-3, 0, 0), C: rot(14, 0, 0), RAIZ: loc(0, 0, -0.01),
+            "BR": br(-0.12, -0.94, 0.14), "BAST": bast((0.3, -0.84, 0.44), (0, 0, 1)),
+            "BL": br(0.6, -0.35, -0.72)}
+    ladea = {**mira, T: rot(-2, 0, 3), C: rot(11, 0, -5), "BR": br(-0.1, -0.95, 0.12),
+             "BAST": bast((0.34, -0.82, 0.42), (0, 0, 1))}
+    return [(1, {}, {}), (F_MIRAR_BASTON, mira, {}), (12, ladea, {}), (15, mira, {}), (22, RECOGE_LANZAR, {})]
+
+
 def lanzar():
     """Hechicero: lanza una bola de fuego con el bastón. Recoge el bastón junto a la cadera, empuja hacia
     delante a la altura del pecho (nada por encima del hombro: el ala del sombrero es ancha) y vuelve.
     El motor suelta la bola de fuego en el fotograma 9, desde el cristal del bastón.
     """
-    recoge = {T: rot(2, 0, 14), C: rot(4, 0, -8), PR: rot(10), PL: rot(-8), RAIZ: loc(0, 0, -0.01),
-              "BR": br(-0.75, 0.25, -0.62), "BAST": bast((-0.25, 0.35, 1), (0, 1, 0)),
-              "BL": br(0.6, -0.35, -0.72)}
+    recoge = RECOGE_LANZAR
     lanza = {T: rot(10, 0, -12), C: rot(-6, 0, 8), PR: rot(-16), PL: rot(14), RAIZ: loc(0, 0, -0.02),
              "BR": br(-0.25, -0.95, -0.28), "BAST": bast((-0.05, -1, 0.42), (0, 0, 1)),
              "BL": br(0.7, 0.2, -0.68)}
@@ -1383,6 +1401,7 @@ ANIMS = {
     "disparar": (24, False, (195, 12, 1.9, (0, -0.15, 0.45)), disparar, PERSONAJE == "arquero"),
     "conjurar": (24, False, (305, 12, 1.5, (0, -0.15, 0.45)), conjurar, PERSONAJE == "esqueleto_mago"),
     "lanzar": (24, False, (185, 10, 2.4, (0, -0.25, 0.5)), lanzar, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
+    "mirar_baston": (22, False, (185, 10, 2.4, (0, -0.25, 0.5)), mirar_baston, PERSONAJE == "caballero"),
     "ataque_caida": (28, False, (195, 8, 2.4, (0, -0.2, 0.55)), ataque_caida, PERSONAJE in ("caballero", "capitan", "mago_enemigo")),
     "ataque_carrera": (20, False, (250, 12, 2.4, (0, -0.25, 0.45)), ataque_carrera, PERSONAJE == "caballero"),
     "curar": (17, False, (250, 12, 2.0, (-0.1, 0, 0.45)), curar, PERSONAJE == "caballero"),

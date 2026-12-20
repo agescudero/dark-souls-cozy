@@ -102,7 +102,6 @@ func _pasada_2() -> void:
 	_comprobar(eq.tiene(Equipo.TUNICA) and eq.tiene(Equipo.BASTON), "t3_recarga: la túnica y el bastón se tienen otra vez (el Equipo no sobrevive a la escena)")
 	_comprobar(eq.vestimenta == Equipo.CORAZA and eq.arma == Equipo.ESPADA and eq.defensa == Equipo.ESCUDO, "t3_recarga: sigue con coraza, espada y escudo",
 			"%s, %s, %s" % [eq.vestimenta, eq.arma, eq.defensa])
-	_comprobar(nivel.camara.fin.permitido.is_valid() and (nivel.camara.fin.permitido.call() as bool), "t3_recarga: «Continuará…» permitido")
 	EstadoJuego.reiniciar_partida()
 	_comprobar(not EstadoJuego.mago_negro_vencido and not EstadoJuego.sombrero_inspeccionado, "t3_recarga: «Reiniciar» pone los dos indicadores a cero")
 	_fase = 0

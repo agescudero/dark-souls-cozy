@@ -37,6 +37,13 @@ const OPCIONES := {
 	Ranura.ARMA: [NADA, ESPADA, BASTON],
 	Ranura.DEFENSA: [NADA, ESCUDO],
 }
+## Atuendos: conjuntos completos que se alternan con la cruceta (ver RuletaAtuendos). Datos: añadir uno es añadir
+## una entrada. El orden es el de la ruleta. «piezas» son las piezas del conjunto; una ranura de arma o defensa
+## que no nombre se queda vacía.
+const ATUENDOS := [
+	{"id": &"caballero", "piezas": [CORAZA, ESPADA, ESCUDO]},
+	{"id": &"hechicero", "piezas": [TUNICA, BASTON]},
+]
 const NOMBRE_RANURA := {Ranura.VESTIMENTA: "Vestimenta", Ranura.ARMA: "Arma", Ranura.DEFENSA: "Defensa"}
 
 ## id → Pieza. Estático: se crea una vez al cargar la clase y lo comparten todos.

@@ -26,8 +26,11 @@ Raíz `Tutorial`: `Entorno`, `Luna`, `Nivel` (`nivel_tutorial.gd`, que construye
 ### `muestra_drazgo.tscn` — muestra del kit drazgo (`muestra_drazgo.gd`)
 Raíz `MuestraDrazgo`: `Entorno`, `Luna`, `Jugador`, `Camara`; las piezas se ponen por código. Nada del juego lleva aquí. Abierta suelta (F6) no salta al menú: `Arranque.se_queda()`.
 
+### `cristal_drazgo.tscn` y `muestra_cristal.tscn` — el cristal y su muestra
+`cristal_drazgo.tscn`: un `StaticBody3D` con `cristal_drazgo.gd` (todo lo demás se construye por código). `muestra_cristal.tscn`: `Entorno`, `Luna`, `Jugador`, `Camara`, `Interfaz` y `muestra_cristal.gd`; abierta suelta (F6) no salta al menú.
+
 ### `menu_inicio.tscn` — menú de inicio (`menu_inicio.gd`)
-Botones con metadato `escena` (tutorial o demo).
+Botones con metadato `escena` (tutorial o demo) y el submenú `Avances` (oculto), con un botón por salto.
 
 ## Personajes (una escena por personaje, instanciada en los niveles)
 | Escena | Script | Modelo (`juego/arte/…`) |

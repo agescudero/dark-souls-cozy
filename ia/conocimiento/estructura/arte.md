@@ -20,7 +20,7 @@
 
 ### `arte/personajes/caballero/` (el muñeco base que comparten casi todos)
 - `caballero_v3.py`: el caballero (modelo, penacho `penacho()`, capa con esqueleto).
-- `animaciones_v3.py` (1585 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
+- `animaciones_v3.py` (1600 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
   (el orden importa: ver lecciones), muelles por personaje (`MUELLES`), medidas (`medidas()`), modos `render` y
   `personaje <nombre>`.
 - `comprobar_choques.py` (743 l.): holguras fotograma a fotograma (control de calidad obligatorio).

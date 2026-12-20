@@ -4,7 +4,7 @@
 > evento, WAV, provisional, sintetizado, ambiente, bucle, pasos, pisada, suelo, aterrizaje, choques.
 
 ## Qué hace (para el jugador)
-- Cada acción suena con su evento (espadazo, impacto, bloqueo, flecha, fuego, aldeanos, esperanza, esperanza_recuperada (alivio al recoger el montón de la muerte), moneda, curar,
+- Cada acción suena con su evento (espadazo, impacto, bloqueo, flecha, fuego, aldeanos, esperanza, esperanza_recuperada (alivio al recoger el montón de la muerte), moneda, curar, atuendo_cambio (el cambio rápido de atuendo),
   alerta de esqueleto, parry fallido, aturdido…). Si no hay grabación, suena un provisional sintetizado.
 - **Ambientes en bucle** en el tutorial (grillos, viento, brasas, arroyo, búho) que suenan desde un punto y bajan con
   la distancia.
@@ -44,3 +44,5 @@
 
 ## Más detalle
 - `juego/audio/LEEME.md` (paquete Sonniss GDC 2026 y eventos); `docs/niveles/tutorial_01_audio.md`.
+
+- Tarea `fijar-blancos`: dos eventos del cristal drazgo: `cristal_zumbido` (bucle, `reproducir_bucle`; sube 3 dB al fijarlo) y `cristal_rompe`; el rebote del acero reutiliza `bloqueo_espada`.
