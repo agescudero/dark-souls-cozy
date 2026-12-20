@@ -5,7 +5,7 @@
 
 ## Qué hace (para el jugador)
 - **Bola de fuego del bastón** (1 de maná): vuela recta o persigue con suavidad al fijado; explota al chocar o a los
-  14 m. Quita 2 a cada enemigo en su radio (1 si la para un escudo, sin tambalearlo) y rompe vasijas y cajas de una vez.
+  14 m. Quita 2 a cada enemigo en su radio (1 si la para un escudo, sin tambalearlo), rompe vasijas y cajas de una vez y es lo único que rompe un cristal drazgo ([cristal_drazgo](cristal_drazgo.md)); si apunta a un fijado que no es enemigo, también le llega.
 - **Bola del esqueleto mago:** más lenta, se ve venir; quita 2 si acierta (también si estalla a los pies). El escudo la
   para de frente y rodar la esquiva. Parada con **parry o defensa perfecta, sale devuelta**: al fijado si está en el
   cono; si no, al enemigo más cercano en ±60° y ≤ 15 m a la vista; si no, rebota a 45°. Devuelta ya es del caballero
@@ -38,6 +38,7 @@
 
 ## Historia
 - Tarea `bloqueo-fuego`: devolver bolas.
+- Tarea `fijar-blancos`: `BolaFuego._objetivo` es un `Node3D` fijable (cristal o enemigo); su golpe lleva `Golpe.TIPO_BOLA`; los fijables cercanos que no alcanza (`eco_explosion`, ≤ 6 m) parpadean. `Devolucion` no cambia.
 - Tarea `t2-arqueros`: flecha inofensiva y permanente (presagio) y puntería con adelanto.
 - Tarea `mago-negro-jefe`: bolas de jefe con alcance, daño y velocidad propios; la devuelta persigue al jefe y atraviesa a los esqueletos.
 - Tarea `t3-fases-vuelo` (ajuste tras jugarla): la devuelta ya NO persigue al jefe (sale recta hacia donde estaba); tras devolver una bola, el escudo se recobra en 0,12 s y baja en 0,07 s (`Jugador.recobro_devolucion`, `bajada_devolucion`) para poder devolver una ráfaga levantando y bajando el escudo.

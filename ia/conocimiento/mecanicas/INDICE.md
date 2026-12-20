@@ -11,8 +11,9 @@ Aquí solo está lo **implementado en `main`**. Lo diseñado pero no hecho: `jue
 |---|---|---|
 | [acabado_visual](acabado_visual.md) | Sombreadores, texturas de ruido, maderas, iluminación y viñeta | madera, shader, textura, luz, niebla, atmósfera, santuario, escaleras, peldaños, ruina, vegetación, hiedra, luciérnagas, fogonazo, paleta, agua, hierba, atardecer, piedra tallada, estatua, Elanda, ala, penumbra, raíces, setas, savia, venas, latido, copos, cámara de la llama, grabados, braseros |
 | [armas_guardadas](armas_guardadas.md) | Guardar y sacar espada y escudo a la espalda; zonas pobladas | funda, guardar, sacar, cruz baja, zona poblada, brazos sueltos, `*_libre` |
-| [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo, cinemáticas | cámara, zoom, fijar, objetivo, stick derecho, cine, enfocar, sacudir |
+| [camara_y_fijado](camara_y_fijado.md) | Cámara isométrica, zoom, fijar y cambiar de enemigo o de cristal, cinemáticas | cámara, zoom, fijar, fijable, blanco, objetivo, stick derecho, cine, enfocar, sacudir |
 | [combate_ataque](combate_ataque.md) | Combo de 5, ataque en caída, estocada en carrera, daño y contrato golpeable | atacar, combo, tajo, caída, estocada, daño, golpe, golpeable, empuje |
+| [cristal_drazgo](cristal_drazgo.md) | El cristal drazgo (solo fuego, hay que fijarlo) y el contrato «fijable» | cristal, drazgo, fijable, blanco, fijar cristal, plinto, sello |
 | [curacion_y_esperanza](curacion_y_esperanza.md) | Curarse gastando esperanza; llamitas, contador y sorteo al morir un enemigo | curar, esperanza, llamita, rombos, Y, F, contador, sorteo, drop, soltar esperanza, seguro |
 | [defensa](defensa.md) | Guardia, bloqueo, parry, defensa perfecta y parry de los esqueletos | escudo, guardia, bloquear, parry, defensa perfecta, aturdido, contraparry, rompe guardia |
 | [enemigos](enemigos.md) | Esqueletos de espada, sin escudo, arquero y mago: conducta, zonas, muerte y rearme | esqueleto, arquero, mago, IA, acecho, perseguir, correa, revivir, dormido, flanquear, flanco, emboscada, cadencia de grupo, director de disparos, salva, turnos, adelanto |

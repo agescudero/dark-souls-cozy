@@ -9,7 +9,7 @@
 - **Zoom** en tres niveles: cerca (más a nivel), normal y lejos (más cenital). Solo cambia la vista.
 - **Sala del foso** (santuario): la cámara pasa sola a lejos y no deja acercarse; al salir vuelve el zoom que había.
   Un combate puede sostenerlo (`EncuadreZona.sostener`, `CamaraIso.forzar_lejos`); lo usará `t2-sala-foso`.
-- **Fijar enemigo:** fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
+- **Fijar enemigo o cristal:** también se fijan los «fijables» que no son enemigos ([cristal_drazgo](cristal_drazgo.md)), cada uno con su alcance; fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
   se anda de lado mirándole y los ataques apuntan a él. Se cambia con la cruceta o el stick derecho a un lado; se
   suelta al morir el fijado o alejarse.
 - **Duelo contra el jefe** (cámara de la llama): el encuadre se abre ×1,35 y el foco es 35 % caballero + 45 % jefe + 20 % centro de la sala; sustituye al peso del fijado (no se suman) y se apaga en la derrota o al morir. **En la derrota** (`t3-derrota-sombrero`): la cámara se centra en el mago con el zoom más cercano (`CamaraIso.forzar_nivel`) durante la caída y, en el fotograma 84, vuelve suave al caballero en zoom normal y libre. Es lo que mantiene al jefe (a 2,2 m) y al caballero a la vista en cualquier esquina.
@@ -24,7 +24,7 @@
 | Zoom cerca / lejos (alto visible, inclinación) | (6,5 m, 28°) / (11 m, 40°) | `CamaraIso.ZOOM_CERCA`, `ZOOM_LEJOS` |
 | Peso del fijado en el encuadre | 0,4 | `CamaraIso.peso_fijado` |
 | Duelo: pesos caballero / jefe / centro, factor | 0,35 / 0,45 / 0,2, ×1,35 | `CamaraIso.peso_duelo_*`, `factor_duelo` |
-| Alcance para fijar | 9 m (20 m el jefe: `Enemigo.alcance_fijado`; 0 = el del caballero) | `Jugador.alcance_fijar`, `Fijador.alcance_de()` |
+| Alcance para fijar | 9 m (20 m el jefe: `Enemigo.alcance_fijado`; 12 y 14 m los cristales; 0 = el del caballero) | `Jugador.alcance_fijar`, `Fijador.alcance_de()` |
 | Penalización por estar a la espalda | × 1,6 | `Fijador.PENALIZA_ESPALDA` |
 
 ## Cómo está hecho
@@ -34,8 +34,9 @@
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
 
 ## Pruebas
-- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `t3_camara_duelo`., `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
+- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `fijar_cristal`, `t3_camara_duelo`, `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
 
 ## Historia
 - Tarea `zoom`: tres niveles con el stick derecho.
+- Tarea `fijar-blancos`: el fijado pasa a un contrato «fijable» (`punto_fijado()`, `se_puede_fijar()`, `alcance_fijado`, grupo `fijables`): sirve para enemigos y para el cristal drazgo; `Fijador.objetivo` y `Jugador.fijado` son `Node3D`.
 - Tarea `t3-fases-vuelo`: cámara de duelo (`CamaraIso.duelo`, `foco_meta`). Con la cámara real no cabían los extremos con 0,4 / 0,4 / 0,2 y ×1,3: salió 0,35 / 0,45 / 0,2 y ×1,35.

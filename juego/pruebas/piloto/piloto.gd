@@ -253,6 +253,7 @@ func _apartar(e: Enemigo) -> void:
 	e.visible = false
 	e.collision_layer = 0
 	e.remove_from_group(&"enemigos")
+	e.remove_from_group(&"fijables")
 
 
 func _pulsar(accion: StringName) -> void:

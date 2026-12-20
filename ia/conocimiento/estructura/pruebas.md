@@ -91,6 +91,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `funda` | Guardar y sacar las armas |
 | `guardia_bajada` | El escudo baja despacio; machacar defender no da perfectas |
 | `juguetes` | Piel de madera de los personajes |
+| `fijar_cristal` | Fijar blancos que no son enemigos (muestra de los cristales): jefe 20 m y resto 9 m, espalda cuenta más lejos, el cristal alto se fija y se rompe desde 6 puntos (hasta 13,4 m), sin fijar la bola revienta contra el plinto y solo parpadea, la espada rebota en el bajo, el bajo se rompe sin fijar, latido, aro y zumbido, romperse una sola vez, esquirlas borradas, anillo vedado |
 | `lateral` | Rodear de lado a un fijado |
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
