@@ -48,6 +48,8 @@ func guion() -> void:
 	var mago := combate.mago
 	var vuelo := combate.vuelo
 	var lac := combate.lacayos
+	lac.t_en_pie_min = 10.0  # duración fija (el juego la sortea entre 6 y 14 s; en la fase 4, ×1,6 = 16 s)
+	lac.t_en_pie_max = 10.0
 	jugador.invulnerable_guion = true
 	_colocar(_mundo(Vector2(20, 22)))
 	await _esperar(0.3)

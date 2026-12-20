@@ -45,7 +45,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_barra_jefe` | `BarraJefe`: llenado, rastro, marcas y latidos, ocultar |
 | `prueba_plan_vuelo` | `PlanVuelo`: suavizado, arco del vuelo y elección del clip con histéresis |
 | `prueba_plan_esquinas` | `PlanEsquinas`: orden con la primera más lejana, azar sin repetir con diagonales, salto a < 4 m |
-| `prueba_cuentas_resurreccion` | `CuentasResurreccion`: cuenta de 10 s (hilo a los 8,5 s), herir al jefe las pone a 0 y devuelve las que tenían hilo, cuentas independientes, pausa |
+| `prueba_cuentas_resurreccion` | `CuentasResurreccion`: cuenta de 10 s (hilo a los 8,5 s), duración propia por esqueleto, sorteo en rango y separado, herir al jefe las pone a 0 y devuelve las que tenían hilo, cuentas independientes, pausa |
 | `prueba_plan_escolta` | `PlanEscolta`: punto de cada escolta junto al mago (1,4 lateral, 1,7 delante del caballero) y radio de pelea de 4,5 m |
 | `prueba_mago_negro` | Clips y duraciones, piernas recogidas en vuelo, enlaces entre clips y final de `derrota` = `sombrero_caido_v1.glb` |
 | `prueba_mapa_ruinas` | `MapaRuinas` y `CampoRuinas`: beats, alturas, pendientes, rampa, seto de la repisa, nada tapa, foso, zonas, puestos de los combates en su zona |
@@ -115,7 +115,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t3_ritual` | Cámara de la llama, ritual (`t3-ritual-fase1`): los nueve y el mago quietos en el corro, sello de salida ardiendo; cruzar z = 25 lanza la cinemática (6,6 s: pila apagada, giro, elevación, barra, sello de entrada), sin control ni menú; después fase 1, entrada cerrada y cada uno en su puesto. Con `--capturas`, un fotograma cada 0,2 s |
 | `t3_fase1` | fase 1: bola cada 8 s, nunca dos tajos ni dos proyectiles en vuelo, tiran por turnos, L1–L3 acosan y L4–L5 escoltan, herir al mago (aturdido, retirada a B3 con escoltas) y cambio a la fase 2 a 30 (invulnerable 2,5 s, nueve desmoronados al soltar el conjuro, vuelo) |
-| `t3_resurreccion` | anillo, huesos (6 s), hilo (8,5 s) y alzado a los 10 s; herir al mago corta el alzado y reinicia la cuenta; aviso «ve a por él»; esperanza. Con `--capturas`, la resurrección cortada |
+| `t3_resurreccion` | anillo, huesos (6 s), hilo (8,5 s) y alzado a los 10 s (guion con duración fijada a 10 s); herir al mago corta el alzado y reinicia la cuenta; aviso «ve a por él»; esperanza. Con `--capturas`, la resurrección cortada |
 | `t3_muerte_jefe` | morir en fase 1, en pleno cambio a 30 y en las fases de vuelo 2, 3 y 4: reaparece fuera y la sala vuelve entera al corro (jefe lleno de espaldas, sin barra, sin duelo de cámara, braseros naranja); al volver, entrada corta sin cinemática |
 | `t3_fase2` | fase 2 (`t3-fases-vuelo`): cambio de 2,5 s (invulnerable, sin fuego, los nueve se desmoronan, sube a 2,2 m), esquinas en orden (la primera, la más lejana), una bola cada 3,6 s, salto a < 4 m, el brasero llamea 0,5 s antes, recordatorio de devolver y una bola devuelta de verdad que le llega y quita 2 |
 | `t3_fase3` | fase 3: cambio con temblor y braseros violeta, esquinas al azar sin repetir y con diagonales, ráfagas de tres a 10,5 m/s con 0,65 s, ciclo de 4 s y las tres devueltas seguidas (2 + 1 + 1) |
