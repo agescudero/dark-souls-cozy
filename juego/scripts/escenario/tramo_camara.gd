@@ -13,6 +13,7 @@ var fin: FinProvisional
 var combate: CombateMagoNegro  ## el jefe, los nueve y los sellos (t3-ritual-fase1)
 var sello_entrada: SelloBrasas
 var sello_salida: SelloBrasas
+var atmosfera: AtmosferaCamara  ## luz, partículas y sonido (t3-atmosfera)
 
 var _relieve: CampoCamara  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoCamara
@@ -37,11 +38,18 @@ func _ready() -> void:
 	sello_entrada = _sello("SelloEntrada", MapaCamara.SELLO_ENTRADA, MapaCamara.ALTO_SELLO_ENTRADA, Vector3(0, 0, -1))
 	sello_salida = _sello("SelloSalida", MapaCamara.SELLO_SALIDA, MapaCamara.ALTO_SELLO_SALIDA, Vector3(0, 0, 1))
 	sello_salida.encender(0.0)  # arde desde antes de que llegue el caballero
+	atmosfera = AtmosferaCamara.new()  # antes del combate: crea las luces de los braseros y la llama de la pila que él busca
+	atmosfera.name = "Atmosfera"
+	add_child(atmosfera)
+	var vegetacion := VegetacionCamara.new()
+	vegetacion.name = "Vegetacion"
+	add_child(vegetacion)
 	combate = CombateMagoNegro.new()
 	combate.name = "Combate"
 	combate.sello_entrada = sello_entrada
 	combate.sello_salida = sello_salida
 	add_child(combate)
+	atmosfera.vincular(sello_salida, combate)
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».

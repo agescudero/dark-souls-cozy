@@ -227,7 +227,7 @@ Comprobado en el código a 16-12-2026:
 
 - **Haces de luna:** pila en (20, 16,5), 3,4 m (el techo se hundió: entra la luna entera); salida en (20, 5), 2,2 m, apagado hasta ⑩.
 - **Luces cálidas:** antorcha del recodo en (18,3, 40,9) y los braseros P1–P4. Sombras solo en la luna y, como mucho, en un brasero. En las fases 3 y 4, violetas.
-- **El tiempo ha pasado:** raíces por encima de los muros, hiedra en los grabados G1 y G4, losas levantadas, musgo en las juntas y un derrumbe pequeño junto al arco. Nada de eso en el suelo de la pelea.
+- **El tiempo ha pasado:** raíces por encima de los muros, hiedra en los bordes de los grabados G1 y G4 (nunca sobre el campo grabado, para que se lean de noche), losas levantadas, musgo en las juntas y un derrumbe pequeño junto al arco. Nada de eso en el suelo de la pelea.
 - **Suelo:** un círculo inciso de 6,4 m de diámetro alrededor de la pila, con diez lunas crecientes: los sitios del corro.
 - **Partículas:** motas blancas sobre la pila, brasas en los sellos, luciérnagas en (20, 4).
 - **Audio:** `docs/niveles/tutorial_03_audio.md`. **No descargues nada sin preguntarme.**

@@ -2,11 +2,13 @@
 
 Lista de lo que debería sonar, para buscar grabaciones **CC0** (dominio público: sin atribución ni regalías) o del paquete Sonniss GDC (ver `juego/audio/LEEME.md`). **No se ha descargado nada.** Mismo formato que `tutorial_02_audio.md`. Coordenadas locales del tramo 3 (x, z).
 
+**Estado tras `t3-atmosfera`:** los emisores de lo que ya tiene sonido están puestos en `AtmosferaCamara` (nodo `Sonido`, datos en `MapaCamaraAtmosfera.EMISORES`) y suenan con eventos existentes; `CantoRitual` y `GoteoPasillo` (el pasillo, mudo hasta tener un goteo lejano) están puestos y mudos (`EMISORES_MUDOS`) esperando grabación. El resto de eventos de abajo son de actores (el mago, los esqueletos, el sombrero, el farolillo) y los reproducirá cada tarea cuando haya grabación: no tienen emisor propio.
+
 ## Falta por grabar
 
 | Evento propuesto | Cuándo suena | Cómo tiene que sonar | Palabras clave |
 |---|---|---|---|
-| `canto_ritual` | En bucle desde la pila, (20, 16,5), audible desde el pie de la escalinata, (20, 36,6). Se corta en seco cuando el farolillo se traga la llama | Voces graves sin palabras, muy lentas, casi un zumbido | dark chant drone loop, low choir hum, ritual |
+| `canto_ritual` | **Emisor `CantoRitual`, puesto y mudo.** En bucle desde la pila, (20, 16,5), audible desde el pie de la escalinata, (20, 36,6). Se corta en seco cuando el farolillo se traga la llama | Voces graves sin palabras, muy lentas, casi un zumbido | dark chant drone loop, low choir hum, ritual |
 | `llama_robada` | La llama de la pila entra en el farolillo (④) | Un soplo hacia dentro que acaba en un cristal | reverse whoosh, flame sucked, glass seal |
 | `mago_negro_fastidio` | Se gira hacia el caballero (④) | Gruñido corto, más molesto que feroz | creature annoyed grunt, small goblin growl |
 | `mago_negro_vuelo` | En bucle mientras vuela; el tono sube con la velocidad | Tela y aire, con algo de brasa | cloth flutter loop, magic hover |
@@ -20,7 +22,7 @@ Lista de lo que debería sonar, para buscar grabaciones **CC0** (dominio públic
 | `farolillo_rompe` | Fotograma 54: se rompe y salen las llamitas | Cristal pequeño y, detrás, la campanilla de la esperanza | small glass break, chime |
 | `equipo_nuevo` | Panel de la túnica y el bastón | Breve y cálido; pariente de `esperanza` | item acquired, warm chime |
 
-## Ya existen y se reutilizan
+## Ya existen y se reutilizan (lo que suena ya, en negrita)
 
 | Evento | Para qué |
 |---|---|
@@ -28,8 +30,8 @@ Lista de lo que debería sonar, para buscar grabaciones **CC0** (dominio públic
 | `huesos`, `esqueleto_muere`, `esqueleto_herido`, `esqueleto_dispara`, `aviso_ataque` | Los nueve esqueletos |
 | `bloqueo_espada` | Golpe que rebota en el jefe invulnerable |
 | `esperanza` | Las llamitas |
-| `brasas` | P1–P4 y la antorcha del recodo, en bucle |
-| `viento` | Detrás del arco de salida, (20, 4) |
+| `brasas` | **Suena ya:** emisores `BrasasBrasero1…4` (2 dB, 16 m) en P1–P4 y `BrasasAntorcha` (−4 dB, 10 m) en el recodo, en bucle |
+| `viento` | **Suena ya:** emisor `VientoArco` detrás del arco de salida, (20, 4), a 3 m, 30 m de alcance |
 | `pasos_piedra`, `aterrizaje_piedra` | Las losas |
 
 ## Silencios que importan

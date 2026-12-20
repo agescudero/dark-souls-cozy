@@ -196,3 +196,12 @@ juego/pruebas/piloto/piloto_camara | t3_ritual t3_fase1 t3_camara_duelo t3_resur
 juego/scripts/personajes/plan_esquinas | muestra_mago_fases t3_fase2 t3_fase3 t3_fase4
 juego/scripts/escenario/braseros_camara | t3_camara_duelo t3_fase2 t3_fase3 t3_fase4
 juego/scripts/escenario/fases_vuelo_mago | t3_pelea
+
+# --- t3-atmosfera: la noche de la cámara de la llama ---
+juego/scripts/escenario/atmosfera_camara | t3_atmosfera t3_fase2 t3_fase3 t3_ritual t3_muerte_jefe tutorial_rendimiento
+juego/scripts/escenario/vegetacion_camara | t3_atmosfera t3_recorrido t3_limites tutorial_rendimiento
+juego/scripts/escenario/mapa_camara_atmosfera | t3_atmosfera
+juego/scripts/escenario/decorado_camara | t3_atmosfera t3_ritual
+juego/scripts/escenario/braseros_camara | t3_atmosfera
+juego/scripts/escenario/tramo_camara | t3_atmosfera tutorial_rendimiento
+juego/pruebas/guiones/t3_atmosfera | t3_atmosfera

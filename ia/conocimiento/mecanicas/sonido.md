@@ -15,6 +15,7 @@
   (`Interfaz.mostrar_rotulo_zona()`).
 - En el santuario: viento en la terraza, brasas en braseros y antorchas, y explosiones apagadas con cada fogonazo hasta la
   cinemática del foso. Al caer el último mago, los bucles callan 2,5 s. Lo que aún no tiene grabación está puesto y mudo.
+- En la cámara de la llama: brasas en los cuatro braseros y en la antorcha del recodo, viento tras el arco y `CantoRitual` (mudo) sobre la pila. Al caer el jefe, los bucles callan 2,5 s. El resto de lo que falta (cántico, vuelo, herido…) lo pondrá cada actor cuando haya grabación: `docs/niveles/tutorial_03_audio.md`.
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -24,6 +25,7 @@
 | Apoyos del ciclo de marcha | 0 y 0,5 (de lado, 4 por ciclo) | `Animador.APOYOS_*` |
 | Aire mínimo para sonar al aterrizar | 0,2 s | `Jugador.T_AIRE_RUIDOSO` |
 | Emisores del santuario (los mudos, con `stream` nulo y sin evento) | tabla de `docs/niveles/tutorial_02_audio.md` | `MapaRuinasAtmosfera.EMISORES_MUDOS`, `EXPLOSIONES` |
+| Emisores de la cámara de la llama (los que suenan y el mudo) | tabla de `docs/niveles/tutorial_03_audio.md` | `MapaCamaraAtmosfera.EMISORES`, `EMISORES_MUDOS` |
 
 ## Cómo está hecho
 - Autoload `Sonidos`: `reproducir(evento, pos)`, `reproducir_bucle()`, `salir()` (espera a soltar los bucles: evita una
@@ -38,6 +40,7 @@
 ## Historia
 - Tarea `pasos`: pasos con los pies (sustituyó a `PasosTutorial`).
 - Tarea `t2-atmosfera`: emisores del santuario.
+- Tarea `t3-atmosfera`: emisores de la cámara de la llama.
 
 ## Más detalle
 - `juego/audio/LEEME.md` (paquete Sonniss GDC 2026 y eventos); `docs/niveles/tutorial_01_audio.md`.

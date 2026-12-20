@@ -1,8 +1,8 @@
 class_name BraserosCamara
 extends RefCounted
-## Los cuatro braseros de la cámara de la llama (tarea t3-fases-vuelo): pasan de naranja a violeta en el cambio 2→3 y el de
-## destino llamea 0,5 s antes de que llegue el jefe. Son las luces `LuzBrasero1…4` que pone `DecoradoCamara` (greybox: la
-## atmósfera de verdad es de `t3-atmosfera`, que tendrá que conservar `pintar()` y `llamear()`).
+## Los cuatro braseros de la cámara de la llama (tareas t3-fases-vuelo y t3-atmosfera): pasan de naranja a violeta en el cambio
+## 2→3, el de destino llamea 0,5 s antes de que llegue el jefe y al caer el jefe bajan a un naranja débil. Son las luces
+## `LuzBrasero1…4` que pone AtmosferaCamara (con su `Llama`).
 ## El brasero «i» es el de `MapaCamara.BRASEROS[i]` (P1 NO, P2 NE, P3 SE, P4 SO).
 
 const VIOLETA := Color("a65cff")
@@ -10,6 +10,7 @@ const LLAMEO := 2.2  ## veces la energía de reposo al llamear
 
 var luces: Array[LuzParpadeo] = []
 var violeta := false
+var bajo := false  ## los braseros están bajos (final de la pelea)
 var llameos := 0  ## veces que ha llameado alguno (lo cuenta el piloto)
 var ultimo_llameo := -1  ## el brasero que llameó la última vez
 
@@ -75,6 +76,21 @@ func llamear(i: int, tras: float) -> void:
 	t.tween_property(luz, "energia_base", _reposo[i], 0.6)
 
 
+## El final (tarea t3-atmosfera): los cuatro bajan en «segundos» s a la fracción «fraccion» de su energía y se quedan así hasta
+## `reiniciar()`. Sin el violeta: al caer el jefe vuelven al naranja.
+func bajar(segundos: float, fraccion: float) -> void:
+	bajo = true
+	pintar(false, segundos)
+	for i in luces.size():
+		if _tween[i]:
+			_tween[i].kill()
+		if not is_instance_valid(luces[i]):
+			continue
+		var t := luces[i].create_tween()
+		_tween[i] = t
+		t.tween_property(luces[i], "energia_base", _reposo[i] * fraccion, segundos)
+
+
 ## Vuelta a empezar: naranja y en reposo, sin llameos a medias.
 func reiniciar() -> void:
 	for i in luces.size():
@@ -85,3 +101,4 @@ func reiniciar() -> void:
 			luces[i].energia_base = _reposo[i]
 	pintar(false, 0.0)
 	ultimo_llameo = -1
+	bajo = false
