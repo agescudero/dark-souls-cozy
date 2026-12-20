@@ -29,7 +29,7 @@ Caché de mallas, materiales y formas repetidas. Existe para no tener estado en 
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
-La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*` y la del mago negro (`ESCENA_MUESTRA_MAGO`), los `muestra_mago_*`; abiertas sueltas (F6) no saltan al menú
+La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, la del mago negro (`ESCENA_MUESTRA_MAGO`), los `muestra_mago_*`, y la de los cristales (`ESCENA_MUESTRA_CRISTAL`), el guion `fijar_cristal`; abiertas sueltas (F6) no saltan al menú
 (`se_queda()`).
 Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
 añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
@@ -58,7 +58,7 @@ indicadores de lo ya visto (también el presagio, la primera salva y la primera 
 
 ### `capas.gd` — `Capas` (constantes)
 Capas de colisión con nombre: `ESCENARIO` (1), `JUGADOR` (2), `DESTRUCTIBLES` (4), `ESCOMBROS` (8), `ENEMIGOS` (16),
-`NEUTRALES` (32), `LIMITES` (64, las paredes invisibles); combinadas, `GOLPEABLES`, `SUELO` y `ANDAR` (escenario y
+`NEUTRALES` (32), `LIMITES` (64, las paredes invisibles), `CRISTALES` (128, los cristales drazgos); combinadas, `GOLPEABLES` (con los cristales), `SUELO` y `ANDAR` (escenario y
 límites: la máscara de quien camina). Los mismos nombres están en `project.godot`. Nunca números sueltos.
 
 ### `medidas.gd` — `Medidas` (constantes y función estática)
@@ -67,6 +67,6 @@ Radios en «personajes»: `Medidas.radio(n)` = 0,25 + 0,5·n m.
 ### `efectos.gd` — `Efectos` (Object; funciones estáticas)
 Efectos compartidos. **Único sitio que toca la escala de tiempo.** Todo lo que crea se borra solo.
 - **Entrada:** `parada()` (congelación de impacto), `poner_escala()`, `camara_lenta()`, `sacudir()`, `destello()`,
-  `brillo()`, `estrellas()`, `luz_esperanza()`, `chispas()`, `polvo()`, `humo()`, `onda()`, `halo_critico()`,
+  `brillo()`, `estrellas()`, `luz_esperanza()`, `chispas()`, `chispas_cobalto()`, `polvo()`, `humo()`, `onda()`, `halo_critico()`,
   `etiqueta()`.
 - **Pruebas:** guiones `memoria` y `recarga_efectos`.

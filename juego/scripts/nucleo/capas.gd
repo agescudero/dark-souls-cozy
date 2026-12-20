@@ -13,11 +13,12 @@ const ESCOMBROS := 8  ## capa 4: trozos con física (solo chocan con el escenari
 const ENEMIGOS := 16  ## capa 5: esqueletos
 const NEUTRALES := 32  ## capa 6: aldeanos (no atacan, pero se les puede golpear)
 const LIMITES := 64  ## capa 7: paredes invisibles del borde de lo pisable (los proyectiles las atraviesan)
+const CRISTALES := 128  ## capa 8: cristales drazgos (golpeables, no bloquean el paso)
 
 ## Contra lo que choca quien anda (o rueda por el suelo).
 const ANDAR := ESCENARIO | LIMITES
 
 ## Lo que se puede golpear con la espada o el fuego.
-const GOLPEABLES := DESTRUCTIBLES | ENEMIGOS | NEUTRALES
+const GOLPEABLES := DESTRUCTIBLES | ENEMIGOS | NEUTRALES | CRISTALES
 ## Lo que cuenta como suelo bajo los pies.
 const SUELO := ESCENARIO | DESTRUCTIBLES

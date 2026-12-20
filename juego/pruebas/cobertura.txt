@@ -10,6 +10,9 @@ juego/scripts/personajes/personaje | *
 juego/scripts/personajes/jugador | *
 juego/scripts/personajes/enemigo | *
 juego/scripts/escenario/nivel.gd | *
+juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zoom lateral muestra_mago_vuelo
+juego/scripts/escenario/muestra_cristal | fijar_cristal
+juego/pruebas/guiones/fijar_cristal | fijar_cristal
 juego/scripts/escenario/nivel_por_tramos | *
 juego/scripts/escenario/geometria | *
 juego/scripts/escenario/decorado.gd | *
@@ -42,11 +45,11 @@ juego/ui/ | -
 juego/datos/ | -
 
 # --- Combate ---
-juego/scripts/combate/ | combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
+juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
 juego/scripts/combate/percepcion | sigilo acoso arena arquero
 juego/scripts/personajes/aturdimiento | combate contraparry estrategia
 juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
-juego/scripts/personajes/fijador | combate lateral estrategia
+juego/scripts/personajes/fijador | combate lateral estrategia fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida recorrido
 juego/scripts/personajes/pulsacion_esquivar | carrera combate estrategia
 juego/scripts/personajes/guion_jugador | combate guardia_bajada

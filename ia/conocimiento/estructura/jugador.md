@@ -33,10 +33,10 @@ Combate) al principio del archivo.
 ## Componentes (RefCounted salvo que se diga; los crea `Jugador`)
 
 ### `fijador.gd` — `Fijador`
-Fijar enemigo: a quién, cambiar con la cruceta o el stick derecho (`fijar_izq`, `fijar_der`), soltar al morir o
+Fijar enemigo o cualquier blanco «fijable» (contrato: `punto_fijado()`, `se_puede_fijar()`, `alcance_fijado`, grupo `&"fijables"`; opcionales `altura_marca` y `marcar_fijado(bool)`): a quién, cambiar con la cruceta o el stick derecho (`fijar_izq`, `fijar_der`), soltar al morir, borrarse o
 alejarse, marca ▼.
-- **Entrada:** `actualizar(puede_fijar)`, `a_tiro()`, `mas_cercano()`, `siguiente(sentido)`, `radio_refijar()`.
-- **Pruebas:** guiones `combate`, `lateral`, `ajustes`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
+- **Entrada:** `actualizar(puede_fijar)`, `a_tiro()` (recorre el grupo `fijables`), `mas_cercano()`, `siguiente(sentido)`, `alcance_de(blanco)`, `radio_refijar()`; `objetivo` es un `Node3D` (el setter llama a `marcar_fijado` del anterior y del nuevo; un blanco borrado cuenta como nada). `Jugador.fijado` es ese mismo `Node3D`.
+- **Pruebas:** guiones `combate`, `lateral`, `ajustes`, `fijar_cristal`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
 
 ### `apariencia_jugador.gd` — `AparienciaJugador`
 Solo lo visual: enseña u oculta piezas del equipo, armas a la espalda (nodos `funda_*`), sombra bajo los pies y

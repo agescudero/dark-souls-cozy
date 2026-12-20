@@ -21,6 +21,7 @@ extends Node3D
 const VEL := 9.0  ## m/s
 const ALCANCE := 14.0  ## m antes de explotar sola
 const RADIO := 2.5  ## en personajes (ver Medidas): 2,5 = 1,5 m
+const ALCANCE_ECO := 6.0  ## m: los fijables con `eco_explosion()` (el cristal) que no han recibido el golpe reaccionan si estalla más cerca
 const GIRO_PERSECUCION := 3.0  ## rapidez con que corrige hacia el fijado (no es un misil: se puede esquivar)
 const MASCARA := Capas.ESCENARIO | Capas.GOLPEABLES  ## con qué choca en vuelo
 const DANO := 2  ## vida que quita a cada enemigo alcanzado
@@ -34,7 +35,7 @@ const DANO_AMIGO := 2  ## fuego amigo: lo que quita a un esqueleto la bola hosti
 const MASCARA_HOSTIL := Capas.ESCENARIO | Capas.JUGADOR | Capas.ENEMIGOS  ## los esqueletos también la paran (fuego amigo)
 
 var _dir := Vector3.FORWARD
-var _objetivo: Enemigo
+var _objetivo: Node3D  ## blanco fijable (contrato de Fijador: punto_fijado y se_puede_fijar)
 var _recorrido := 0.0
 var _vivo := true
 var _desde_rayo := Vector3.ZERO  ## el primer rayo sale del cuerpo del lanzador (la bola nace ya a medio metro)
@@ -83,7 +84,7 @@ var _guion_t := 0.0
 ## origen_rayo: punto dentro del lanzador desde el que se comprueba el primer tramo (si un enemigo está
 ## pegado, la bola nacería dentro de él y el rayo no lo vería). altura: ver _altura.
 ## lanzador: quien la lanza (el caballero, para que el golpe lo lleve de atacante: golpe furtivo de la tarea sigilo).
-func lanzar(desde: Vector3, dir: Vector3, objetivo: Enemigo, origen_rayo := desde, altura := NAN,
+func lanzar(desde: Vector3, dir: Vector3, objetivo: Node3D, origen_rayo := desde, altura := NAN,
 		lanzador: Node3D = null) -> void:
 	if lanzador:
 		_lanzador = lanzador
@@ -218,8 +219,8 @@ func _physics_process(delta: float) -> void:
 	if _guion_dura > 0.0:
 		_volar_guion(delta)
 		return
-	if _objetivo and is_instance_valid(_objetivo) and _objetivo.esta_vivo():
-		var hacia := (_objetivo.punto_fijado() - global_position).normalized()
+	if _objetivo and is_instance_valid(_objetivo) and _objetivo.se_puede_fijar():
+		var hacia := ((_objetivo.punto_fijado() as Vector3) - global_position).normalized()
 		_dir = _dir.slerp(hacia, clampf(giro_persecucion * delta, 0.0, 1.0)).normalized()
 	var desde := _desde_rayo
 	var hasta := global_position + _dir * _velocidad() * delta
@@ -286,15 +287,22 @@ func _explotar() -> void:
 	var golpe := Golpe.new(centro - _dir * 0.6, Golpe.ROMPE_DE_UNA, DANO)  # rompe vasijas y cajas de una vez
 	golpe.dano_bloqueado = DANO_BLOQUEADA
 	golpe.atacante = _lanzador if is_instance_valid(_lanzador) else null
+	golpe.tipo = Golpe.TIPO_BOLA
 	if devuelta:  # un jefe reparte el daño por tipo de golpe (FasesJefe) y cuenta las de cada ráfaga
 		golpe.tipo = Golpe.TIPO_BOLA_DEVUELTA
 		golpe.id_rafaga = id_rafaga
 	var acierto := false
+	var alcanzados: Array[Node] = []
 	for c in Golpe.golpeables_en(get_world_3d(), centro, Medidas.radio(RADIO)):
+		alcanzados.append(c)
 		var r: StringName = c.recibir_golpe(golpe)
 		if c is Enemigo:
 			_anotar("%s:%s" % [c.name, r])
 			acierto = acierto or r == Golpe.HERIDO or r == Golpe.BLOQUEADO
+	# Un fijable que la explosión no ha alcanzado, pero está cerca, lo nota (el cristal parpadea).
+	for n: Node in get_tree().get_nodes_in_group(&"fijables"):
+		if n not in alcanzados and n.has_method(&"eco_explosion") and (n as Node3D).punto_fijado().distance_to(centro) <= ALCANCE_ECO:
+			n.call(&"eco_explosion")
 	# Sigilo: la explosión se oye (después de los golpes, para que el de un desprevenido aún sea furtivo).
 	Enemigo.ruido_en(get_tree(), centro, Percepcion.RUIDO_EXPLOSION)
 	Sonidos.reproducir(&"fuego_explota", centro)

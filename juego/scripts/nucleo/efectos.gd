@@ -316,3 +316,9 @@ static func _soltar(padre: Node, p: CPUParticles3D, pos: Vector3) -> void:
 	p.global_position = pos
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+
+
+## Chispas cobalto (un cristal drazgo que rebota el acero).
+static func chispas_cobalto(padre: Node, pos: Vector3) -> void:
+	var p := _particulas(_caja(&"efecto_chispa_cobalto", 0.03, Color(0.56, 0.69, 1.0)), 12, 0.35, 70.0, Vector2(1.5, 3.0), -9.0)
+	_soltar(padre, p, pos)
