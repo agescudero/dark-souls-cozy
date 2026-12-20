@@ -96,6 +96,7 @@ const PIEDRAS := {
 	"drazgo_verde_osc": [Color("555d49"), Color("666f57"), 0.45],
 	"drazgo_ocre": [Color("947e4c"), Color("a58e59"), 0.3],
 	"drazgo_claro": [Color("c0a872"), Color("dcc48c"), 0.0],  # remates: dibujan la silueta de noche
+	"drazgo_hueso": [Color("d2c18a"), Color("eadba8"), 0.0],  # la capa más alta del relieve
 	"drazgo_junta": [Color("23261e"), Color("333829"), 0.0],
 }
 const HIERRO := Color("3e2c24")

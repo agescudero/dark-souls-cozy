@@ -203,7 +203,7 @@ def relieve_baston():
         kit.box("marco_lado", (0.15, 0.2, alto), M["verde_osc"], loc=(s * (ancho / 2 + 0.075), 0, alto / 2))
     capas = sorted(motivo["capas"], key=lambda c: c["saliente_cm"])
     n = len(capas)
-    tonos = ["ocre"] if n == 1 else ["ocre", "claro"] if n == 2 else ["verde"] + ["ocre"] * (n - 2) + ["claro"]
+    tonos = ["ocre"] if n == 1 else ["ocre", "claro"] if n == 2 else ["ocre"] + ["claro"] * (n - 2) + ["hueso"]
     for capa, tono in zip(capas, tonos):
         for forma in capa["formas"]:
             t.relieve(forma["borde"], forma["huecos"], capa["saliente_cm"] / 100, M[tono], ancho)
