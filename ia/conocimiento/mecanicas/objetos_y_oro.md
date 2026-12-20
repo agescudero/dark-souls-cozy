@@ -34,7 +34,7 @@
 - Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [interfaz](../estructura/interfaz.md), [jugador](../estructura/jugador.md), [nucleo](../estructura/nucleo.md).
 
 ## Pruebas
-- Guiones `recorrido` (vasijas), `t2_exploracion` (santuario), `tutorial_oro`, `tutorial_inicio` (recoger las armas), `memoria`.
+- Guiones `recorrido` (vasijas), `t2_exploracion` (santuario), `tutorial_oro`, `tutorial_inicio` (recoger las armas), `memoria`. `t3_sombrero` (el sombrero del mago negro, interactuable con `BrilloUsable`).
 
 ## Relacionadas
 - [combate_ataque](combate_ataque.md), [curacion_y_esperanza](curacion_y_esperanza.md) (llamitas), [memorial](memorial.md).

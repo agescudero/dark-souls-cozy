@@ -15,6 +15,8 @@ signal rafaga_terminada
 signal derrotado  ## se queda sin vida (empieza a caer cuando se llame a `derrotar()`)
 signal vida_cambiada(vida: int, maxima: int)  ## la barra del jefe escucha esta
 signal fase_cambiada(fase: int)  ## cruza 30, 20 o 10 de vida: el que gobierna decide la pausa del cambio
+signal efecto_derrota(fotograma: int)  ## cada rayo o golpe de la derrota (fotogramas 6, 14, 22, 32, 54 y 66)
+signal explosion_final  ## fotograma 54 de la derrota: la última explosión (aquí se rompe el farolillo)
 signal sombrero_caido  ## fotograma 84 de la derrota: el cuerpo se ha cambiado por el sombrero
 
 const CLIPS: Array[StringName] = [&"reir", &"elevarse", &"posarse", &"flotar", &"flotar_avanzar", &"flotar_atras",
@@ -246,7 +248,7 @@ func retirarse_a(punto: Vector3) -> void:
 
 
 ## Cae derrotado: se desliza a «punto_caida», cuatro rayos lo sacuden, el sombrero se traga el cuerpo y cae; en el
-## fotograma 84 se cambia por `sombrero_caido_v1.glb` (sin interacción: de momento no se inspecciona).
+## fotograma 84 se cambia por `sombrero_caido_v1.glb` (`DerrotaMago` le pone el aviso y el brillo para inspeccionarlo).
 func derrotar(punto_caida: Vector3) -> void:
 	if _derrotado:
 		return
@@ -267,6 +269,7 @@ func derrotar(punto_caida: Vector3) -> void:
 	var desde := global_position
 	var y0 := desde.y
 	var hasta := Vector3(punto_caida.x, y0, punto_caida.z)
+	_suelo = _suelo_en(hasta)  # el del punto de caída: donde estaba (sobre un barril o un pilar) no vale
 	var hecho: Array[int] = []
 	var t := 0.0
 	while t < F_DERROTA_FIN / FPS:
@@ -454,6 +457,14 @@ func _paso_libre(delta: float) -> void:
 	global_position.y = _suelo + maxf(altura, 0.0)
 
 
+## La y del suelo bajo «punto», sin contar los destructibles (barriles, vasijas): el sombrero cae al suelo de verdad.
+func _suelo_en(punto: Vector3) -> float:
+	var desde := punto + Vector3.UP * 0.5
+	var q := PhysicsRayQueryParameters3D.create(desde, desde + Vector3.DOWN * 40.0, Capas.ESCENARIO)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	return (r["position"] as Vector3).y if not r.is_empty() else _suelo
+
+
 func _buscar_suelo() -> float:
 	var desde := global_position + Vector3.UP * 0.5
 	var q := PhysicsRayQueryParameters3D.create(desde, desde + Vector3.DOWN * 40.0, Capas.SUELO)
@@ -551,6 +562,7 @@ func _actualizar_aro() -> void:
 func _efecto_derrota(f: int) -> void:
 	var centro := global_position + Vector3.UP * 0.7
 	var idx := F_EFECTOS_DERROTA.find(f)
+	efecto_derrota.emit(f)
 	if f == F_GOLPE_SOMBRERO:
 		Efectos.polvo(get_parent(), Vector3(global_position.x, _suelo, global_position.z))
 		Sonidos.reproducir(&"impacto", global_position, 0.0)
@@ -564,6 +576,7 @@ func _efecto_derrota(f: int) -> void:
 	Efectos.sacudir(get_tree(), 0.06 * fuerza)
 	if f == F_ULTIMA_EXPLOSION:  # tapa que el cuerpo ya no está
 		Efectos.humo(get_parent(), centro)
+		explosion_final.emit()
 
 
 ## Fotograma 84: el cuerpo desaparece y queda el sombrero rígido, en el mismo sitio y giro.
@@ -578,6 +591,11 @@ func _cambiar_por_sombrero() -> void:
 	modelo.visible = false
 	_aro.visible = false
 	_marcador.visible = false
+
+
+## El sombrero caído (null hasta el fotograma 84 de la derrota).
+func sombrero() -> Node3D:
+	return _sombrero if is_instance_valid(_sombrero) else null
 
 
 ## ¿Está aturdido (fase 1)?

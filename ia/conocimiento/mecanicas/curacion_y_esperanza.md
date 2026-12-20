@@ -68,4 +68,5 @@ imán no coge una llamita que está arriba: hay que subir.
 - Tarea `curar-tutorial-esperanza-menus`: curarse, menús del mando (Start equipo, Back pausa).
 - Tarea `t2-emboscada`: aviso «Cúrate con Y» con poca vida, una vez.
 - Tarea `esperanza-enemigos`: los enemigos de la demo sueltan esperanza al morir (sorteo con seguro); el mensaje de la primera llamita pasa a `Interfaz`.
+- Tarea `t3-derrota-sombrero`: el farolillo del mago negro suelta dos llamitas de valor 1 al caballero (`volar_a`, 1,8 s) y la tercera vuelve a la pila; la derrota no sortea ([jefe_mago_negro](jefe_mago_negro.md)).
 - Tarea `t3-ritual-fase1`: los nueve esqueletos del mago negro sortean esperanza al morir y de nuevo tras resucitar (`suelta_esperanza`, 0,25–0,5 según tipo).

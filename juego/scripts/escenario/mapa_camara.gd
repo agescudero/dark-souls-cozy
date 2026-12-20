@@ -92,6 +92,9 @@ const UMBRAL_B := Vector2(22, 25)
 const PARADA_CINEMATICA := Vector2(20, 24)  ## hasta aquí anda el caballero en la cinemática
 const ENCUADRE_CINEMATICA := Vector2(19.5, 16.5)
 const CENTRO_SALA := Vector2(20, 18)
+const SOMBRERO_RECARGA := Vector2(20, 19.7)  ## dónde está el sombrero si se recarga con el jefe vencido y sin inspeccionar (§5.9)
+const BLOQUEO_SALIDA_A := Vector2(18, 10.9)  ## línea del bloqueo suave ante la salida (⑨), 1 m antes del sello de salida
+const BLOQUEO_SALIDA_B := Vector2(22, 10.9)
 ## Sellos de brasas: extremos, alto a la vista.
 const SELLO_ENTRADA: Array[Vector2] = [Vector2(18, 26.3), Vector2(22, 26.3)]
 const SELLO_SALIDA: Array[Vector2] = [Vector2(18, 9.9), Vector2(22, 9.9)]

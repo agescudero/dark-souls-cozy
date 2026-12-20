@@ -33,6 +33,7 @@ var _luz: OmniLight3D
 var _brasas: CPUParticles3D
 var _tween: Tween
 var _t := 0.0
+var _hacia_el_centro := 0.0  ## 0…1: cuánto ha avanzado `apagar_al_centro` (0 = todas las lenguas en pie)
 
 
 func _ready() -> void:
@@ -98,6 +99,7 @@ func encender(segundos: float) -> void:
 	if arde and intensidad >= 1.0:
 		return
 	arde = true
+	_hacia_el_centro = 0.0
 	_colision.set_deferred(&"disabled", false)
 	_empujar_a_los_que_pille()
 	_fundir(1.0, segundos)
@@ -113,6 +115,28 @@ func apagar(segundos: float) -> void:
 	_colision.set_deferred(&"disabled", true)
 	_fundir(0.0, segundos)
 	_brasas.emitting = false
+
+
+## Apaga el sello en «segundos» s **de los extremos al centro** (las lenguas de las puntas se rinden primero y las del medio
+## las últimas): el cierre de la cámara de la llama (⑩). La colisión se quita al empezar. Emite `apagado` al terminar.
+func apagar_al_centro(segundos: float) -> void:
+	if not arde and intensidad <= 0.0:
+		return
+	arde = false
+	_colision.set_deferred(&"disabled", true)
+	_brasas.emitting = false
+	if _tween:
+		_tween.kill()
+	_hacia_el_centro = 0.0
+	if segundos <= 0.0:
+		_hacia_el_centro = 1.0
+		intensidad = 0.0
+		_terminar_fundido()
+		return
+	_tween = create_tween()
+	_tween.tween_property(self, "_hacia_el_centro", 1.0, segundos)
+	_tween.tween_callback(func() -> void: intensidad = 0.0)
+	_tween.finished.connect(_terminar_fundido)
 
 
 func esta_bloqueando() -> bool:
@@ -144,12 +168,14 @@ func _aplicar() -> void:
 	var visible_ := intensidad > 0.001
 	for i in _lenguas.size():
 		var ondea := 0.75 + 0.25 * sin(_t * 7.0 + _fases[i]) * sin(_t * 3.1 + _fases[i] * 1.7)
-		var alto := maxf(alto_visible * intensidad * ondea, 0.001)
-		_lenguas[i].visible = visible_
+		var d := absf(_lenguas[i].position.x) / (ancho / 2.0)  # 0 en el centro, 1 en las puntas
+		var resto := 1.0 - clampf((_hacia_el_centro - (1.0 - d) * 0.7) / 0.3, 0.0, 1.0)  # las puntas se rinden primero
+		var alto := maxf(alto_visible * intensidad * ondea * resto, 0.001)
+		_lenguas[i].visible = visible_ and resto > 0.0
 		_lenguas[i].scale = Vector3(1.0, alto, 1.0)
-		_corazones[i].visible = visible_
+		_corazones[i].visible = visible_ and resto > 0.0
 		_corazones[i].scale = Vector3(1.0, alto * 0.62, 1.0)
-	_luz.light_energy = 1.8 * intensidad
+	_luz.light_energy = 1.8 * intensidad * (1.0 - _hacia_el_centro)
 	_luz.visible = visible_
 
 
