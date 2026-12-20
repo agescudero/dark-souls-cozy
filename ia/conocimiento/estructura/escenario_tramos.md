@@ -109,7 +109,7 @@ Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (con musgo, 
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`; `puerta` opcional: si la hay, no salta hasta que esté abierta).
-Hoy está en la salida del tramo 3 (⑩, línea z = 5 de x = 18 a 22).
+Hoy está en la salida del tramo 3 (⑩, línea z = 5 de x = 18 a 22). `permitido` (`Callable` opcional, `() -> bool`): si da falso no salta; `TramoCamara` lo pone a «el sello de salida no bloquea» (`t3-derrota-sombrero`).
 
 ### `secuencia_foso.gd` — `SecuenciaFoso` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `foso`)
 La sala del foso: ⑯ trigger y encuadre, ⑰ la escena de K contra los magos (guion con esperas; todos los tiempos
@@ -143,7 +143,7 @@ El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (o
 - **Entrada:** el contrato de `Tramo`; `apagar()` (desactiva el `FinProvisional`: los guiones que cruzan el tramo probando otra cosa), `fin`, `campo()`. Crea también los dos `SelloBrasas` y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`); `apagar_combate()` lo desconecta (guiones de recorrido).
 
 ### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
-El director de toda la pelea: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos` y `FasesVuelo`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `_reiniciar_todo`. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_camara_duelo`.
+El director de toda la pelea: estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos`, `FasesVuelo` y `Derrota`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `_recargar_vencido`, `_reiniciar_todo`. Con `mago_negro_vencido` la recarga no repite nada (`_recargar_vencido`: sin jefe ni esqueletos, la sala como la dejó la derrota). Ayudantes de la derrota: `farolillo_global()`, `ocultar_farolillo()`, `llama_a_la_pila()` (señal `llama_encendida`); el hijo `Derrota` (`DerrotaMago`) lleva el resto. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_camara_duelo`, `t3_derrota`, `t3_sombrero`, `t3_recarga`.
 
 ### `lacayos_mago.gd` — `LacayosMago` (Node)
 Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo y magos; sin arqueros): corro, marcha a los puestos, `DirectorDisparos` por turnos, dos `EscoltaMago`, cuentas y `HiloResurreccion` de cada caído, `herir_jefe`, `desmoronar_todos`. `t3-fases-vuelo`: `pausar_combate()` (cambio de fase), `alzar_en_corro()` (los nueve se alzan a la vez en el corro y al terminar `empezar(espera_tiros_f4, false)`: L4 y L5 acosan, intervalo de tiro `intervalo_tiro_f4`; señal `alzados_en_corro`). **Pruebas:** `t3_resurreccion`, `t3_fase1`, `t3_fase4`.
@@ -155,13 +155,13 @@ Los cambios de fase y los ciclos de vuelo de las fases 2–4 (`t3-fases-vuelo`).
 - **Pruebas:** `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_muerte_jefe`.
 
 ### `braseros_camara.gd` — `BraserosCamara` (RefCounted)
-Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` de `DecoradoCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe) y `reiniciar()`. Greybox: `t3-atmosfera` tendrá que conservar la interfaz.
+Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` de `DecoradoCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe) y `reiniciar(segundos := 0)` (también lo usa la derrota para volver a naranja). Greybox: `t3-atmosfera` tendrá que conservar la interfaz.
 - **Pruebas:** `t3_fase2` (llamear), `t3_fase3` (violeta), `t3_muerte_jefe` (vuelven a naranja).
 ### `cinematica_mago.gd` — `CinematicaMago` (Node)
 La cinemática de ④ (tiempos exportados, 6,6 s) y la `entrada_corta()`. **Pruebas:** `t3_ritual`.
 
 ### `sello_brasas.gd` — `SelloBrasas` (Node3D)
-Pared de fuego que bloquea a los personajes (`Capas.LIMITES`) y no a los proyectiles: `encender`, `apagar`, `esta_bloqueando`. **Pruebas:** `t3_ritual`, `t3_muerte_jefe`.
+Pared de fuego que bloquea a los personajes (`Capas.LIMITES`) y no a los proyectiles: `encender`, `apagar`, `apagar_al_centro(segundos)` (de las puntas al centro: el cierre de ⑩), `esta_bloqueando`. **Pruebas:** `t3_ritual`, `t3_muerte_jefe`, `t3_sombrero`.
 
 ### `hilo_resurreccion.gd` — `HiloResurreccion` (Node3D)
 Anillo de cuenta, montón de huesos y rayo violeta fino e inestable (tres hebras que se rehacen cada 0,055 s) del bastón al caído: `poner_progreso`, `conectar_hilo`, `romper`, `quitar`. **Pruebas:** `t3_resurreccion`.
@@ -204,3 +204,12 @@ Posiciones y valores de luces, fuegos, partículas, emisores y vegetación del s
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).
 
+
+### `derrota_mago.gd` — `DerrotaMago` (Node; hijo de `CombateMagoNegro`)
+El final del combate (⑨ y ⑩, `t3-derrota-sombrero`). `empezar(punto_caida)`: `mago_negro_vencido`, cámara lenta (`Efectos.camara_lenta`), cámara al mago con zoom `CERCA` (`forzar_nivel`, `enfocar`); `_romper_farolillo` (fotograma 54: dos `LlamaEsperanza` de valor 1 con `volar_a` al caballero y la tercera a la pila con `combate.llama_a_la_pila`); `_al_caer_el_sombrero` (fotograma 84: `InspeccionSombrero.preparar`, braseros a naranja, cámara de vuelta al caballero en zoom normal, el caballero ya puede ser herido); `_al_cerrar_panel` (los dos sellos se apagan con `apagar_al_centro`); `_physics_process` (bloqueo suave de z = 10,9: aviso `t3_bloqueo_salida` y `_paso_atras`); `al_morir_caballero` (tras vencer, abre la entrada); `al_recargar()` (monta la sala según los indicadores). Todos los tiempos, `@export`.
+- **Entrada:** `empezar`, `al_recargar`, `inspeccion`, `llamitas`, `bloqueo_activo`, `bloqueos`, `sombrero_listo`. **Señal:** `sellos_apagados`.
+- **Pruebas:** `t3_derrota`, `t3_sombrero`, `t3_recarga`.
+
+### `inspeccion_sombrero.gd` — `InspeccionSombrero` (Node; hijo de `DerrotaMago`)
+El ritual de inspeccionar el sombrero: `preparar(sombrero)` le pone `Interactuable` (`t3_inspeccionar`) y `BrilloUsable`; `usar()` guarda las armas, anda al puesto (`ReglasMemorial.puesto_formar`), `arrodillarse`, `hurgar`, `incorporarse` y el panel `t3_tunica`; al cerrarlo `equipo.obtener(TUNICA/BASTON)` (no equipa), `EstadoJuego.sombrero_inspeccionado` y `panel_cerrado`. Patrón de `Memorial.usar()` sin túmulo ni fundido.
+- **Entrada:** `preparar()`, `quitar()`, `usar()`; `fase` y `en_ritual` (los lee el piloto). **Señales:** `panel_cerrado`, `terminada`. **Pruebas:** `t3_sombrero`, `t3_recarga`.

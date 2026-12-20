@@ -12,7 +12,7 @@
 - **Fijar enemigo:** fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
   se anda de lado mirándole y los ataques apuntan a él. Se cambia con la cruceta o el stick derecho a un lado; se
   suelta al morir el fijado o alejarse.
-- **Duelo contra el jefe** (cámara de la llama): el encuadre se abre ×1,35 y el foco es 35 % caballero + 45 % jefe + 20 % centro de la sala; sustituye al peso del fijado (no se suman) y se apaga en la derrota o al morir. Es lo que mantiene al jefe (a 2,2 m) y al caballero a la vista en cualquier esquina.
+- **Duelo contra el jefe** (cámara de la llama): el encuadre se abre ×1,35 y el foco es 35 % caballero + 45 % jefe + 20 % centro de la sala; sustituye al peso del fijado (no se suman) y se apaga en la derrota o al morir. **En la derrota** (`t3-derrota-sombrero`): la cámara se centra en el mago con el zoom más cercano (`CamaraIso.forzar_nivel`) durante la caída y, en el fotograma 84, vuelve suave al caballero en zoom normal y libre. Es lo que mantiene al jefe (a 2,2 m) y al caballero a la vista en cualquier esquina.
 - Sacudidas al golpear, recibir o aterrizar fuerte.
 - **Cinemáticas:** tomas desde un punto, enfocar un punto y volver, barras negras y desaturado ([interfaz_y_controles](interfaz_y_controles.md)).
 
@@ -34,7 +34,7 @@
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
 
 ## Pruebas
-- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `t3_camara_duelo`.
+- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `t3_camara_duelo`., `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
 
 ## Historia
 - Tarea `zoom`: tres niveles con el stick derecho.

@@ -157,3 +157,19 @@ func _guardia_contra_el_jefe() -> void:
 	Input.action_press(&"defender")
 	jugador.fijador.objetivo = combate.mago
 	jugador.vida = jugador.vida_max()
+
+
+## Entra en la sala, lleva al jefe a 1 de vida y le da el último golpe; espera a que caiga el sombrero (fotograma 84) y a que
+## la cámara vuelva al caballero (tarea t3-derrota-sombrero). El caballero queda en (20, 22) y sin poder ser herido hasta el 84.
+func _vencer_al_mago() -> void:
+	await _empezar_combate()
+	jugador.invulnerable_guion = true
+	_colocar(_mundo(Vector2(20, 22)))
+	await _esperar(0.3)
+	await _mago_herible()
+	combate.mago.fases.restaurar(1)
+	combate.mago.vida = 1
+	await _esperar(0.2)
+	await _golpear_al_mago(1)
+	await _hasta(func() -> bool: return combate.derrota.sombrero_listo, 8.0)
+	await _esperar(2.5)

@@ -117,7 +117,7 @@ juego/scripts/escenario/estatua_ | estatua t2_exploracion t2_limites
 juego/scripts/escenario/llama_esperanza | curar tutorial_combate1 t2_exploracion t2_emboscada esperanza_enemigos
 juego/scripts/escenario/brillo_usable | tutorial_atmosfera t2_exploracion estatua
 juego/scripts/escenario/luz_parpadeo | tutorial_atmosfera tutorial_rendimiento
-juego/scripts/escenario/camara_iso | zoom zonas t3_camara_duelo
+juego/scripts/escenario/camara_iso | zoom zonas t3_camara_duelo t3_derrota
 juego/scripts/escenario/encuadre_zona | zonas zoom
 juego/scripts/escenario/fin_provisional | tutorial_ruinas tutorial_reinicio t3_recorrido
 juego/scripts/escenario/kit_drazgo | muestra_drazgo
@@ -138,7 +138,7 @@ juego/scripts/escenario/secuencia_foso | t2_foso_sorpresa t2_foso_cinematica t2_
 juego/scripts/escenario/tramo_ruinas_magos | t2_foso_devolver t2_foso_muerte t2_foso_cinematica t2_foso_caida
 juego/scripts/escenario/puerta_drazga | t2_foso_devolver t2_recorrido
 juego/scripts/escenario/llama_esperanza | t2_foso_devolver
-juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido t3_recorrido
+juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido t3_recorrido t3_sombrero
 juego/scripts/escenario/tramo_ruinas.gd | t2_foso_caida
 juego/scripts/escenario/sombra_foso | t2_foso_sorpresa t2_foso_cinematica t2_foso_muerte
 juego/scripts/escenario/atmosfera_ruinas | t2_atmosfera tutorial_rendimiento
@@ -159,10 +159,10 @@ juego/scripts/escenario/campo_camara | t3_recorrido t3_limites tutorial_costura
 juego/scripts/escenario/mapa_camara | t3_recorrido t3_limites tutorial_costura
 juego/scripts/escenario/tramo_camara | t3_recorrido t3_limites t2_foso_devolver tutorial_costura tutorial_memorial tutorial_ruinas
 juego/scripts/escenario/decorado_camara | t3_recorrido t3_limites
-juego/pruebas/guiones/t3_ | t3_recorrido t3_limites
+juego/pruebas/guiones/t3_ | t3_recorrido t3_limites t3_derrota t3_sombrero t3_recarga
 
 # --- El mago negro como jefe (mago-negro-jefe) ---
-juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
+juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases t3_derrota
 juego/scripts/personajes/fases_jefe | muestra_mago_aturdir muestra_mago_fases
 juego/scripts/personajes/plan_vuelo | muestra_mago_vuelo
 juego/scripts/interfaz/barra_jefe | muestra_mago_vuelo muestra_mago_fases
@@ -180,19 +180,23 @@ juego/pruebas/unitarias/prueba_plan_esquinas | -
 juego/pruebas/guiones/tutorial_avance | tutorial_avance
 
 # --- t3-ritual-fase1: el ritual y la fase 1 del mago negro ---
-juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe t3_recorrido
+juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe t3_recorrido t3_derrota t3_sombrero t3_recarga
 juego/scripts/escenario/cinematica_mago | t3_ritual t3_muerte_jefe
 juego/scripts/escenario/lacayos_mago | t3_ritual t3_fase1 t3_resurreccion t3_muerte_jefe
 juego/scripts/escenario/hilo_resurreccion | t3_resurreccion
-juego/scripts/escenario/sello_brasas | t3_ritual t3_muerte_jefe
+juego/scripts/escenario/sello_brasas | t3_ritual t3_muerte_jefe t3_sombrero
 juego/scripts/escenario/tramo_camara | t3_ritual t3_recorrido t3_limites
 juego/scripts/escenario/mapa_camara | t3_ritual t3_recorrido t3_limites
 juego/scripts/personajes/cuentas_resurreccion | t3_resurreccion
 juego/scripts/personajes/escolta_mago | t3_fase1
 juego/scripts/personajes/plan_escolta | t3_fase1
-juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_aturdir muestra_mago_fases t3_ritual t3_fase1
+juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_aturdir muestra_mago_fases t3_ritual t3_fase1 t3_derrota
 juego/scripts/personajes/enemigo | t3_resurreccion t3_muerte_jefe esperanza_enemigos t2_emboscada
 juego/pruebas/piloto/piloto_camara | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe
 juego/scripts/personajes/plan_esquinas | muestra_mago_fases t3_fase2 t3_fase3 t3_fase4
-juego/scripts/escenario/braseros_camara | t3_camara_duelo t3_fase2 t3_fase3 t3_fase4
+juego/scripts/escenario/braseros_camara | t3_camara_duelo t3_fase2 t3_fase3 t3_fase4 t3_derrota
 juego/scripts/escenario/fases_vuelo_mago | t3_pelea
+
+# --- t3-derrota-sombrero: la derrota del mago negro, el sombrero y la salida ---
+juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga
+juego/scripts/escenario/inspeccion_sombrero | t3_sombrero t3_recarga

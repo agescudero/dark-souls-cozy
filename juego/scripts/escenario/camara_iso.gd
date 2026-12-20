@@ -34,6 +34,7 @@ const RAPIDEZ_ZOOM := 7.5  ## 1/s; con 7,5 la transición está al 95 % en 0,4 s
 
 var nivel := Zoom.NORMAL  ## nivel de zoom pedido (la cámara va hacia él)
 var _bloqueos := {}  ## quién obliga ahora a verlo de lejos (ver forzar_lejos)
+var _nivel_forzado := -1  ## ≥ 0: nivel de zoom impuesto (ver forzar_nivel); −1 = ninguno
 var manual := false  ## las pruebas que fijan size a mano para sus fotos lo activan: el zoom deja de aplicarse
 var inclinacion_actual := 0.0  ## grados, en transición hacia la del nivel
 var foco_transparencias := Vector3.ZERO  ## lo último que se dijo a los sombreadores como posición del caballero
@@ -223,11 +224,23 @@ func forzar_lejos(motivo: StringName, activo: bool) -> void:
 		_bloqueos.erase(motivo)
 
 
+## Obliga a ver con ese nivel de zoom (p. ej. `Zoom.CERCA` en la caída del mago negro) sin que el jugador lo cambie, hasta
+## `soltar_nivel()`. Manda sobre `forzar_lejos`. El nivel que eligió el jugador (`nivel`) no se toca.
+func forzar_nivel(forzado: Zoom) -> void:
+	_nivel_forzado = forzado
+
+
+func soltar_nivel() -> void:
+	_nivel_forzado = -1
+
+
 func zoom_bloqueado() -> bool:
-	return not _bloqueos.is_empty()
+	return _nivel_forzado >= 0 or not _bloqueos.is_empty()
 
 
 func nivel_efectivo() -> Zoom:
+	if _nivel_forzado >= 0:
+		return _nivel_forzado as Zoom
 	return Zoom.LEJOS if zoom_bloqueado() else nivel
 
 

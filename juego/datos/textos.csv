@@ -25,3 +25,6 @@ Mientras te proteges, pulsa {atacar} en el momento justo para contraatacar"
 zona_ruinas_drazgas,Ruinas Drazgas
 t3_jefe,El mago negro
 t3_ve_a_por_el,El mago negro los levanta. Ve a por él.
+t3_inspeccionar,{interactuar} Inspeccionar
+t3_tunica,Has obtenido la túnica y el bastón de mago.
+t3_bloqueo_salida,Algo arde todavía bajo el sombrero.

@@ -48,6 +48,7 @@
 
 ## Historia
 - Tarea `mecanica-memorial`. Tarea `t2-mundo-continuo`: orden propio y «descansar manda».
+- Tarea `t3-derrota-sombrero`: el ritual de inspeccionar el sombrero del mago negro (`InspeccionSombrero`) copia este patrón (armas, puesto, `arrodillarse`, `hurgar`, `incorporarse`, panel) sin túmulo ni fundido.
 
 ## Más detalle
 - `juego/README.md`, «El memorial».
