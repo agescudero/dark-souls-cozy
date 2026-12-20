@@ -9,7 +9,7 @@
 - Todo se genera por código, sin pintar a mano ni UV.
 - **Personajes:** manchas suaves y poro fino, bultos en la luz y algo de contorno. La piel visible (realeza, corte,
   aldeanos) y las sombras de la cara son **madera tallada y barnizada**, cada personaje de su especie; los huesos de
-  los esqueletos son boj; las telas llevan una trama de tejido y el pelo de rey, reina y la barba del curandero, hebras (`hebras.png`).
+  los esqueletos son boj; las telas llevan una trama de tejido (también la lona de las tiendas de campaña y el paño del estandarte, sombreador `lona`, con costuras) y el pelo de rey, reina y la barba del curandero, hebras (`hebras.png`).
 - **Escenario de la demo:** sillares con juntas, musgo, humedad, hierba, adobe, tablas con veta, tejas con verdín;
   agua oscura con espuma, islotes, árboles, matas que se mecen.
 - **Luz «más Dark Souls»:** atardecer con un sol cálido bajo como única nota cálida; ambiente gris azulado, SSAO

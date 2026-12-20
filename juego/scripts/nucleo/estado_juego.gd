@@ -24,6 +24,7 @@ var hay_checkpoint := false
 var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
 var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
 var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
+var checkpoint_es_memorial := false  ## el punto guardado es el de un memorial (al reaparecer en él sale «Siempre queda un rayo de esperanza»)
 var muertes_sin_esperanza := 0  ## muertes seguidas con sorteo encendido y sin premio (ver SorteoEsperanza)
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
@@ -36,6 +37,7 @@ var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02,
 var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
 var rodar_visto := false  ## ya rodó en el tutorial 02 tras el aviso de rodar (⑪)
 var parry_visto := false  ## ya contraatacó con un parry en las ruinas: su lección no vuelve a salir
+var fijar_visto := false  ## ya fijó a un enemigo en el combate del claro: su aviso «Fija al enemigo» no vuelve a salir
 var rotulo_drazgas_visto := false  ## ya salió «Ruinas Drazgas» al cruzar el arco: una sola vez
 var _azar := RandomNumberGenerator.new()  ## dado del sorteo de esperanza (se siembra solo; fijar_semilla() en guiones)
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
@@ -88,9 +90,10 @@ func gastar_esperanza(n: int) -> bool:
 
 ## Guarda dónde reaparecer, si «orden» no es anterior al último guardado. «escena», la ruta de la escena activa.
 ## «a_proposito» (descansar en un memorial): se guarda aunque sea anterior, y el avance vuelve a contar desde él.
-func guardar_checkpoint(t: Transform3D, orden := 1, escena := "", a_proposito := false) -> void:
+func guardar_checkpoint(t: Transform3D, orden := 1, escena := "", a_proposito := false, es_memorial := false) -> void:
 	if not a_proposito and checkpoint_en(escena) and orden < checkpoint_orden:
 		return
+	checkpoint_es_memorial = es_memorial
 	checkpoint = t
 	checkpoint_orden = orden
 	checkpoint_escena = escena
@@ -125,6 +128,7 @@ func reiniciar_partida() -> void:
 	checkpoint = Transform3D.IDENTITY
 	checkpoint_orden = 0
 	checkpoint_escena = ""
+	checkpoint_es_memorial = false
 	esperanza_vista = false
 	curar_visto = false
 	cinematica_ruinas_vista = false
@@ -136,6 +140,7 @@ func reiniciar_partida() -> void:
 	salva_t2_vista = false
 	rodar_visto = false
 	parry_visto = false
+	fijar_visto = false
 	rotulo_drazgas_visto = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)

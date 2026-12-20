@@ -32,6 +32,7 @@
   en `EstadoJuego` o el marcador del grupo `reaparicion` más cercano), vida llena, señal `reaparecio(revivido)` aún en
   negro para que el nivel recoloque a los enemigos.
 - Tutorial: `NivelTutorial._al_reaparecer()` → `Enemigo.reiniciar()` en la zona de la muerte.
+- **Memorial:** si el punto de reaparición es un memorial (`EstadoJuego.checkpoint_es_memorial`), al volver del negro sale el mensaje narrativo «Siempre queda un rayo de esperanza» (`esperanza_rayo`), cada vez.
   Demo: `Nivel._al_reaparecer()` → `Memorial.reiniciar_enemigos()`.
 - `EstadoJuego.reiniciar_partida()` lo pone todo a cero.
 - Archivos: [jugador](../estructura/jugador.md), [escenario_objetos](../estructura/escenario_objetos.md) (`Checkpoint`),

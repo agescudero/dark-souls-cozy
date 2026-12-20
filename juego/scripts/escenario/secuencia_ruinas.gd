@@ -98,6 +98,7 @@ var b_esperando := false  ## B espera en su puesto a tener al caballero cerca (e
 var memorial: Memorial  ## sobre el aliado, en cuanto queda tendido (tarea mecanica-memorial)
 var en_salida_cerrada := false  ## pasando la escena de «Presenta tus respetos a los caídos»
 var aviso_parry_visible := false
+var _t_parry_oculto := 0.0  ## s seguidos sin ningún aviso en pantalla con la lección activa
 
 var _jugador: Jugador
 var _interfaz: Interfaz
@@ -333,8 +334,9 @@ func _al_morir_b() -> void:
 	b_murio.emit()  # (F6: aquí, 2,5 s de silencio del ambiente antes de que vuelva)
 
 
-## La lección del parry: sale con el primer tajo de B (ya muerto el aliado y con el control devuelto) y se quita si el
-## caballero muere o B cae. Tras morir vuelve con el siguiente tajo; hecho un parry, no vuelve.
+## La lección del parry: sale en cuanto termina la secuencia (el control devuelto y B suelto) y se queda mientras B siga en
+## pie: golpes, rodar o atacar no la quitan. Se va cuando B cae, el caballero muere o hace un parry (no vuelve). Tras morir
+## vuelve en cuanto el caballero recupera el control y B ha vuelto a activarse.
 func _vigilar_aviso_parry() -> void:
 	var posible := not EstadoJuego.parry_visto and EstadoJuego.cinematica_ruinas_vista and not en_cinematica \
 			and is_instance_valid(b) and b.estado != Enemigo.Estado.MUERTO and _jugador.esta_vivo()
@@ -342,7 +344,15 @@ func _vigilar_aviso_parry() -> void:
 		if not posible:
 			aviso_parry_visible = false
 			_interfaz.ocultar_aviso()
-	elif posible and not b_esperando and b.estado == Enemigo.Estado.ATAQUE and _jugador.con_control():
+		elif _interfaz.aviso_visible() == "":
+			# Otro aviso (p. ej. «Cúrate») lo ha pisado y ya se ha ido: la lección vuelve (tras 0,6 s, para no pelear con su fundido).
+			_t_parry_oculto += get_physics_process_delta_time()
+			if _t_parry_oculto >= 0.6:
+				_t_parry_oculto = 0.0
+				_interfaz.mostrar_aviso(tr(&"tut_parry"), AVISO_SIN_FIN)
+		else:
+			_t_parry_oculto = 0.0
+	elif posible and not b_esperando and _jugador.con_control():
 		aviso_parry_visible = true
 		_interfaz.mostrar_aviso(tr(&"tut_parry"), AVISO_SIN_FIN)
 

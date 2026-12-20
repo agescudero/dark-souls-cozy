@@ -7,6 +7,7 @@
 ## Qué hace (para el jugador)
 - **Barra del jefe** abajo al centro («El mago negro»): 40 de vida, marcas en 30, 20 y 10, latido al cruzarlas, rastro
   dorado al bajar; al vaciarse se oculta 1 s después.
+- **Herido flotando:** un golpe que no aturde ni mata, con el mago en vuelo, reproduce `recibir_dano` (18 fotogramas) y sigue volando; los golpes durante el clip no lo reinician.
 - **Fase 1** (40–31): a ras de suelo, una bola cada 8 s (la primera a los 4 s). Un tajo le **aturde 3 s**: le entra todo
   hasta **5 golpes**; el quinto le despide 3 m y corta el aturdimiento. Al recuperarse es invulnerable y **se retira en
   1,2 s** al puesto (B1, B2, B3) más alejado del caballero.

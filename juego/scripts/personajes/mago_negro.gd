@@ -27,6 +27,7 @@ const BUCLES := {&"flotar": 48.0, &"flotar_avanzar": 24.0, &"flotar_atras": 24.0
 const F_SOLTAR := 12.0  ## fotograma de `lanzar` en que sale la bola
 const F_LANZAR_FIN := 28.0
 const F_CONJURO_FIN := 60.0
+const F_ENCAJAR_FIN := 18.0  ## fotogramas de `recibir_dano`
 const F_DERROTA_FIN := 84.0
 const F_DESLIZ_DERROTA := 40.0  ## durante los primeros, se desliza a su punto de caída
 const F_EFECTOS_DERROTA: Array[int] = [6, 14, 22, 32]  ## rayo y explosión sobre el cuerpo, cada vez mayores
@@ -330,7 +331,19 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 		_recuperarse()
 	elif fases.aturdido() and not _aturdiendo:
 		aturdir_jefe()
+	else:
+		_encajar()
 	return Golpe.HERIDO
+
+
+## Reacción al daño (tarea pulido-tutorial): mientras flota, el clip `recibir_dano` (18 fotogramas) sin parar el vuelo, y vuelve
+## a flotar. No entra si hace otra cosa (lanzar, conjurar, aturdido, derrota) ni si ya está encajando un golpe.
+func _encajar() -> void:
+	if not _bucle_libre or _derrotado or _aturdiendo:
+		return
+	var n := _empezar_accion(&"recibir_dano", 0.05)
+	await esperar(F_ENCAJAR_FIN / FPS)
+	_terminar_accion(n)
 
 
 func esta_vivo() -> bool:

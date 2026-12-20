@@ -51,9 +51,9 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 - **Entrada:** `fotograma_ataque()`, `en_ventana_parry()`, `en_recuperacion()`, `guion_atacar()`, `reiniciar()`;
   «# --- Defensa»: `recibir_golpe()`.
 - **Señales:** `ataque_empezado`, `golpe_resuelto(resultado)`, `parry_hecho`.
-- **Flanqueo y grupo** (grupo de exports «Flanqueo y grupo»): `tactica` (`Esqueleto.Tactica`: `NINGUNA`, `FLANQUEAR`),
-  `frontal`, `lado`, `dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `grupo_ataque`, `cadencia_grupo`; entrada en
-  `_moverse()` (rama `_flanqueando()` → `_moverse_a_flanco()`) y `_puede_atacar()` (`_grupo_permite()`). Apagados por
+- **Flanqueo y grupo** (grupo de exports «Flanqueo y grupo»): `tactica` (`Esqueleto.Tactica`: `NINGUNA`, `FLANQUEAR`, `ACORRALAR`),
+  `frontal`, `lado`, `dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `vel_acorralar`, `radio_cerco`, `grupo_ataque`, `cadencia_grupo`; entrada en
+  `_moverse()` (rama `_flanqueando()` → `_moverse_a_flanco()`; `ACORRALAR` cambia la velocidad de la rama de perseguir con `_avance_cerco()`) y `_puede_atacar()` (`_grupo_permite()`). Apagados por
   defecto: sin ellos, igual que antes.
 - **Pruebas:** guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`; unitaria `prueba_tactica_flanqueo`;
   guiones `t2_emboscada`, `t2_muerte_plaza`.
@@ -147,7 +147,7 @@ El jefe. Vuelo propio (`volar_a`, `despegar`, `posarse`, `retirarse_a`; `PlanVue
 aturdimiento de la fase 1 (`aturdir_jefe`, `aturdido`), `derrotar(punto)`, `cancelar`, `reiniciar_jefe`. Su `recibir_golpe` reparte el daño con `FasesJefe`.
 Aro naranja en el suelo (`AroSuelo`). **Entrar por:** `recibir_golpe`, `derrotar`, `_physics_process`. **Señales:** `herido`, `recuperado`, `ha_llegado`,
 `bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `muestra_mago_*`.
-**Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección); (`t3-fases-vuelo`): `quitar_bolas()` (las suyas, al cambiar de fase).
+**Herido flotando** (`pulido-tutorial`): `recibir_golpe` llama a `_encajar()` (clip `recibir_dano`, 18 fotogramas; solo con `_bucle_libre`, no aturdido ni derrotado). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección); (`t3-fases-vuelo`): `quitar_bolas()` (las suyas, al cambiar de fase).
 
 ### `fases_jefe.gd` — `FasesJefe` (RefCounted, pura)
 Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tipo, id_rafaga, dano_otro)`), tope de 5 por aturdimiento, `restaurar`, `reiniciar`.

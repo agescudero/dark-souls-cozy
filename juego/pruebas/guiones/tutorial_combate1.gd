@@ -4,7 +4,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##     pantalla (medido con un encuadre de 16:9), no se le puede fijar ni choca, y desaparece al final.
 ##   - ⑧ Cruzar el umbral alza al esqueleto del claro en 1,5 s; mientras sube no ataca. El encuadre se abre un 15 %.
 ##   - ⑨ Su tajo se anuncia: preparación como en la demo (≈ 0,4 s), ojos más brillantes y el sonido «aviso_ataque». En cuanto se
-##     alza (no antes) sale «{atacar} Atacar», que se va al primer ataque y no vuelve. Si el caballero se va del claro, vuelve a su sitio con
+##     alza (no antes) sale «Fija al enemigo con {fijar}» hasta que lo fija; entonces «{atacar} Atacar», que se va al primer ataque y no vuelve. Si el caballero se va del claro, vuelve a su sitio con
 ##     la vida llena. Al matarlo suelta una llamita: con el caballero a menos de 2,5 m vuela hacia él; recogerla suma 1,
 ##     enseña el contador arriba a la derecha (simétrico a la vida) y el mensaje de la primera vez. No se rearma.
 ##   - ⑩ La llamita del desvío suma 1 y no repite el mensaje.
@@ -122,7 +122,7 @@ func _alzarse(esq: Esqueleto) -> void:
 	var foto := false
 	while esq.esta_dormido() and t < 3.0:
 		ataco = ataco or esq.estado == Enemigo.Estado.ATAQUE
-		aviso_pronto = aviso_pronto or _aviso_atacar()
+		aviso_pronto = aviso_pronto or _aviso_atacar() or _aviso_fijar()
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		if not foto and t > 0.8:
@@ -135,9 +135,18 @@ func _alzarse(esq: Esqueleto) -> void:
 	_comprobar(combate.combate_activo and is_equal_approx(jugador.camara.factor_zoom, combate.zoom_combate),
 			"tutorial_combate1: durante el combate el encuadre se abre un 15 %", "factor %.3f" % jugador.camara.factor_zoom)
 	await get_tree().physics_frame
-	_comprobar(not aviso_pronto and _aviso_atacar(),
-			"tutorial_combate1: en cuanto está de pie (no antes) sale «{atacar} Atacar»", m.aviso_visible())
+	_comprobar(not aviso_pronto and _aviso_fijar() and not _aviso_atacar(),
+			"tutorial_combate1: en cuanto está de pie (no antes) sale «Fija al enemigo con {fijar}» (R3), y todavía no «Atacar»", m.aviso_visible())
+	esq.ataca = false  # que no ataque mientras se prueba el aviso de fijar (el telegrafiado se mide en el paso siguiente)
+	await _foto("aviso_fijar")
+	await _esperar(1.0)
+	_comprobar(_aviso_fijar() and jugador.fijado == null, "tutorial_combate1: sin fijarlo, el aviso de fijar se queda")
+	await _pulsar(&"fijar")
+	await _esperar(0.7)
+	_comprobar(jugador.fijado == esq and not _aviso_fijar() and _aviso_atacar() and EstadoJuego.fijar_visto,
+			"tutorial_combate1: en cuanto lo fija, se va el aviso de fijar y sale «{atacar} Atacar»", m.aviso_visible())
 	await _foto("aviso_atacar")
+	esq.ataca = true
 
 
 # --- ⑨ Telegrafiado y aviso de atacar ---------------------------------------------------------------
@@ -163,6 +172,11 @@ func _aviso_y_telegrafiado(esq: Esqueleto) -> void:
 	_comprobar(brillo > 5.0, "tutorial_combate1: los ojos se encienden más que en los demás esqueletos (×6)",
 			"×%.1f" % brillo)
 	_comprobar(_aviso_atacar(), "tutorial_combate1: sin haber atacado, el aviso sigue a la vista", m.aviso_visible())
+
+
+## El aviso «Fija al enemigo con {fijar}» a la vista (con el icono de R3 de Xbox).
+func _aviso_fijar() -> bool:
+	return tr(&"tut_fijar").get_slice(" con ", 0) in m.aviso_visible() and "xbox/r3.svg" in m.aviso_visible()
 
 
 ## El aviso «{atacar} Atacar» a la vista (con el icono de X de Xbox).

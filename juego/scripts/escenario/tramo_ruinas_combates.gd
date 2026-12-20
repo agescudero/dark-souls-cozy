@@ -4,9 +4,9 @@ extends Node3D
 ## sus coordenadas son las locales del tramo.
 ##   ③ Patio de las raíces: P1 (con escudo, de pie) y P2 (sin escudo, dormido: se alza la primera vez que el caballero
 ##      entra en t2_patio).
-##   ⑥ Plaza: al cruzar la línea z = 27, F1 (con escudo) rodea la estatua hacia el caballero; a los 0,6 s se alzan F2 y F3
-##      (sin escudo) y buscan sus flancos (Esqueleto.FLANQUEAR); y tras 5 s de tiempo en la plaza se alza F4 (sin escudo)
-##      junto al pilar sur más lejano al caballero, para cerrarle la retirada. Cámara a ×1,15 mientras dura. F1 suelta
+##   ⑥ Plaza: al cruzar la línea z = 27, F1 (con escudo) rodea la estatua hacia el caballero; a los 0,6 s se alzan a la vez
+##      F2, F3 y F4 (sin escudo) en las bocas de las tres salidas (oeste, este y sur) y avanzan despacio hacia el centro
+##      (Esqueleto.ACORRALAR, tarea pulido-tutorial), cerrando la plaza. Cámara a ×1,15 mientras dura. F1 suelta
 ##      una llamita. Todos respetan la cadencia de grupo (0,9 s) y solo ataca uno a la vez (Esqueleto._turno).
 ## Muerte (SPEC «Reglas de muerte»): los vivos vuelven a su puesto de pie (lo hace NivelTutorial por zona); aquí se
 ## cancela el recorrido de F1 si lo había. Los muertos siguen muertos y el trigger no se repite.
@@ -19,8 +19,7 @@ const TAM_HUESOS := Vector3(1.2, 0.2, 1.2)
 @export var vista_patio := 14.0  ## m: toda la zona (la entrada está a 13 m de P1)
 @export var vista_plaza := 10.0  ## m: más que los 7 de siempre; F1 (a 11 m de la línea del trigger) no se activa antes de tiempo
 @export var correa := 14.0  ## m desde el centro de su zona
-@export var retardo_flancos := 0.6  ## s tras el trigger hasta que se alzan F2 y F3
-@export var retardo_f4 := 5.0  ## s de tiempo en la plaza (desde el trigger) hasta que se alza F4
+@export var retardo_flancos := 0.6  ## s tras el trigger hasta que se alzan F2, F3 y F4 (a la vez, en las tres salidas)
 @export var zoom_emboscada := 1.15
 @export var t_zoom := 0.6
 @export var distancia_traspaso := 2.5  ## m del caballero a los que F1 deja su recorrido y pelea
@@ -33,7 +32,6 @@ var f3: Esqueleto
 var f4: Esqueleto
 var patio_activado := false
 var plaza_activada := false
-var f4_salio := false
 var combate_activo := false  ## el zoom de la emboscada está puesto
 var apagado := false
 
@@ -41,7 +39,6 @@ var _jugador: Jugador
 var _camara: CamaraIso
 var _t_plaza := -1.0  ## s desde el trigger (-1: sin disparar)
 var _flancos_alzados := false
-var _t_en_plaza := 0.0
 var _ruta := -1  ## punto de la ruta de F1 al que va (-1: no recorre nada)
 var _huesos: Array[Node3D] = []
 
@@ -117,26 +114,17 @@ func _crear_patio() -> void:
 func _crear_plaza() -> void:
 	var c := MapaRuinas.PLAZA
 	f1 = _crear(ESQUELETO, "F1", MapaRuinas.PLAZA_F1, MapaRuinas.PLAZA_F1 + Vector2(0, 1), c, vista_plaza)
-	f2 = _crear(ESQUELETO_SIN_ESCUDO, "F2", MapaRuinas.PLAZA_F2, c, c, vista_plaza)
-	f3 = _crear(ESQUELETO_SIN_ESCUDO, "F3", MapaRuinas.PLAZA_F3, c, c, vista_plaza)
-	f4 = _crear(ESQUELETO_SIN_ESCUDO, "F4", MapaRuinas.PLAZA_F4[0], MapaRuinas.PLAZA_F4[0] + Vector2(0, -1), c, vista_plaza)
+	var s := MapaRuinas.PLAZA_SALIDAS  # oeste, este, sur
+	f2 = _crear(ESQUELETO_SIN_ESCUDO, "F2", s[0], c, c, vista_plaza)
+	f3 = _crear(ESQUELETO_SIN_ESCUDO, "F3", s[1], c, c, vista_plaza)
+	f4 = _crear(ESQUELETO_SIN_ESCUDO, "F4", s[2], c, c, vista_plaza)
 	for e: Esqueleto in [f1, f2, f3, f4]:
 		e.grupo_ataque = GRUPO_PLAZA
-	for e: Esqueleto in [f2, f3]:
-		e.tactica = Esqueleto.Tactica.FLANQUEAR
-		e.frontal = f1
-	f2.lado = -1.0  # el flanco oeste
-	f3.lado = 1.0  # el flanco este
+	for e: Esqueleto in [f2, f3, f4]:
+		e.tactica = Esqueleto.Tactica.ACORRALAR  # cierran la salida y se estrechan hacia el centro
 	_dormido(f2)
 	_dormido(f3)
 	_dormido(f4)
-	for p: Vector2 in MapaRuinas.PLAZA_F4:  # los dos sitios posibles de F4 llevan su montón de huesos
-		if p != MapaRuinas.PLAZA_F4[0]:
-			var h := DecoradoTutorial.huesos(TAM_HUESOS)
-			h.name = "HuesosF4b"
-			h.position = en(p)
-			add_child(h)
-			_huesos.append(h)
 	f1.murio.connect(_al_morir_f1)
 
 
@@ -173,10 +161,7 @@ func _physics_process(delta: float) -> void:
 			_flancos_alzados = true
 			f2.alzarse()
 			f3.alzarse()
-		if vivo and not f4_salio and zona == &"t2_plaza":
-			_t_en_plaza += delta
-			if _t_en_plaza >= retardo_f4:
-				_sacar_f4(p)
+			f4.alzarse()
 	_mover_ruta(delta)
 	_vigilar_zoom(vivo and zona == &"t2_plaza")
 
@@ -224,26 +209,12 @@ func _terminar_ruta() -> void:
 	f1.desguionizar()
 
 
-## F4 se alza en el puesto sur más lejano al caballero: se une a los demás como si hubiera estado allí desde el principio.
-func _sacar_f4(caballero: Vector2) -> void:
-	f4_salio = true
-	var lejos := MapaRuinas.PLAZA_F4[0]
-	for c: Vector2 in MapaRuinas.PLAZA_F4:
-		if c.distance_to(caballero) > lejos.distance_to(caballero):
-			lejos = c
-	var sitio := to_global(en(lejos))
-	f4.cambiar_puesto(sitio)
-	f4.global_position = sitio
-	f4.reset_physics_interpolation()
-	f4.alzarse()
-
-
 ## ¿Queda algo de la emboscada por vencer o por salir?
 func _queda_combate() -> bool:
-	for e: Esqueleto in [f1, f2, f3]:
+	for e: Esqueleto in [f1, f2, f3, f4]:
 		if e.estado != Enemigo.Estado.MUERTO:
 			return true
-	return not f4_salio or f4.estado != Enemigo.Estado.MUERTO
+	return false
 
 
 func _vigilar_zoom(en_plaza: bool) -> void:

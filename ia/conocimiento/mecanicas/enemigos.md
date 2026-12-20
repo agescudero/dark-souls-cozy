@@ -11,6 +11,7 @@
   una voltereta, le da la espalda o se le acaba la paciencia. Solo ataca uno a la vez. Gira despacio en guardia: rodar
   a su espalda funciona. No salta (se para en los bordes). Con escudo, hace parry al empezar a atacar ([defensa](defensa.md)).
 - **Sin escudo:** igual, pero nunca se cubre; tras atacar queda quieto un momento (la ventana para castigarle).
+- **Acorralar (`pulido-tutorial`, plaza):** `tactica = ACORRALAR`: perseguir a `vel_acorralar` (0,8 m/s) y, a ≤ `radio_cerco` (3 m) de su `ancla_correa`, no avanzar hacia dentro; así tres esqueletos en las salidas cierran el cerco despacio.
 - **Flanqueo y grupo (tutorial, plaza):** un esqueleto con `tactica = FLANQUEAR` y un compañero `frontal` va a un punto a
   2,2 m del caballero y ±90° del eje caballero–frontal (uno a cada lado) y acecha desde ahí; el punto se recalcula cada
   fotograma y sale de él a 2,3 m/s, así que si el caballero retrocede se quedan atrás y acaban delante. Los del mismo

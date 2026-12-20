@@ -21,6 +21,7 @@ const LETRAS := {
 	"L": "M0.5,0 L0.5,14 L9,14",
 	"R": "M0,14 L0,0 L5.5,0 Q10,0 10,3.6 Q10,7.2 5.5,7.2 L0,7.2 M5,7.2 L10,14",
 	"T": "M0,0 L10,0 M5,0 L5,14",
+	"3": "M0,1 Q2,0 5,0 Q10,0 10,3.4 Q10,6.8 4.5,6.8 Q10,6.8 10,10.4 Q10,14 5,14 Q2,14 0,13",
 }
 const COLOR_LETRA := {"A": "#6dbf5b", "B": "#e0604f", "X": "#5592e0", "Y": "#e8c547"}
 
@@ -49,6 +50,10 @@ func _init() -> void:
 		flechas += '<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f Z" fill="%s"/>' % [p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, CLARO]
 	_guardar("stick", '<circle cx="32" cy="32" r="28" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
 			+ '<circle cx="32" cy="32" r="13" fill="#4a4550" stroke="%s" stroke-width="2.5"/>' % CLARO + flechas)
+	# R3: pulsar el stick derecho (fijar enemigo): el disco del mando, un aro de puntos y «R3» en medio.
+	_guardar("r3", '<circle cx="32" cy="32" r="28" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
+			+ '<circle cx="32" cy="32" r="21" fill="none" stroke="#4a4550" stroke-width="2.5" stroke-dasharray="3 4"/>'
+			+ _texto("R3", 32.0, 32.0, 1.2, CLARO))
 	# Start y Back: botones pequeños del centro del mando (círculo más chico, con su símbolo).
 	var boton_centro := '<circle cx="32" cy="32" r="22" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
 	var rayas := ""

@@ -27,6 +27,10 @@ const LISO: Shader =preload("res://arte/shaders/liso.gdshader")
 const MADERA_SOMBREADOR: Shader = preload("res://arte/shaders/madera_decorado.gdshader")
 const PIEDRA_SOMBREADOR: Shader = preload("res://arte/shaders/escenario.gdshader")  ## piedra vieja de las ruinas (tipo 0)
 const RUIDO: Texture2D = preload("res://arte/texturas/ruido.png")
+const LONA: Shader = preload("res://arte/shaders/lona.gdshader")  ## telas: trama de tafetán (tejido.png) en triplanar
+const TEJIDO: Texture2D = preload("res://arte/texturas/tejido.png")
+const LADO_TRAMA_LONA := 1.4  ## m por textura de 32 hilos: lona gorda, un hilo cada 44 mm (4-5 px a la cámara del juego)
+const LADO_TRAMA_PANO := 0.9  ## m: un paño (estandarte) es más fino, un hilo cada 28 mm
 
 
 ## La pieza de un objeto de MapaTutorial.OBJETOS (nombre, tipo, tamaño de su caja), o null si no tiene malla propia
@@ -111,7 +115,7 @@ static func tienda(tam: Vector3, semilla: int) -> Node3D:
 	var lona := MeshInstance3D.new()
 	lona.name = "Lona"
 	lona.mesh = st.commit()
-	lona.material_override = _mat(TELA)
+	lona.material_override = _mat_lona(TELA, TELA_OSCURA, LADO_TRAMA_LONA, 0.45)
 	var n := _nodo("Tienda")
 	n.add_child(lona)
 	var palos := [[_cilindro(0.035, h, 5), Transform3D(Basis(), Vector3(-l + 0.05, h * 0.5, 0))],
@@ -139,7 +143,7 @@ static func tienda_en_pie(tam: Vector3) -> Node3D:
 	var lona := MeshInstance3D.new()
 	lona.name = "Lona"
 	lona.mesh = st.commit()
-	lona.material_override = _mat(TELA)
+	lona.material_override = _mat_lona(TELA, TELA_OSCURA, LADO_TRAMA_LONA, 0.45)
 	var n := _nodo("Tienda")
 	n.add_child(lona)
 	var dentro := SurfaceTool.new()  # el hueco: un triángulo oscuro un poco hacia dentro de la punta abierta
@@ -293,7 +297,9 @@ static func estandarte(tam: Vector3) -> Node3D:
 	var estrella := [[_prisma(_estrella(0.22, 0.09, 5), 0.01), Transform3D(Basis(), Vector3(0.38, 0.022, -largo * 0.5 + 0.7))]]
 	var n := _nodo("Estandarte")
 	n.add_child(_pieza("Asta", asta, MADERA_OSCURA))
-	n.add_child(_pieza("Pano", pano, ROJO))
+	var tela_pano := _pieza("Pano", pano, ROJO)
+	tela_pano.material_override = _mat_lona(ROJO.lightened(0.1), ROJO.darkened(0.4), LADO_TRAMA_PANO, 0.0)
+	n.add_child(tela_pano)
 	n.add_child(_pieza("Estrella", estrella, ORO))
 	return n
 
@@ -659,6 +665,21 @@ static func _mat_madera(color: Color, modo := 0, quemado := 0.0) -> ShaderMateri
 		m.set_shader_parameter(&"oscuro", base.darkened(0.35))
 		m.set_shader_parameter(&"corteza", CORTEZA)
 		m.set_shader_parameter(&"quemado", quemado)
+		return m)
+
+
+## Material de tela con trama de tafetán (lona.gdshader), compartido entre piezas iguales (Recursos). «lado»: metros por
+## textura de 32 hilos; «rozadura»: cuánto oscurece el pie (0 en un paño tendido).
+static func _mat_lona(claro: Color, oscuro: Color, lado: float, rozadura: float) -> ShaderMaterial:
+	return Recursos.obtener(StringName("deco_lona_%s_%s_%.2f_%.2f" % [claro.to_html(), oscuro.to_html(), lado, rozadura]), func() -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = LONA
+		m.set_shader_parameter(&"tejido", TEJIDO)
+		m.set_shader_parameter(&"ruido", RUIDO)
+		m.set_shader_parameter(&"color", claro)
+		m.set_shader_parameter(&"color_oscuro", oscuro)
+		m.set_shader_parameter(&"lado_trama", lado)
+		m.set_shader_parameter(&"rozadura", rozadura)
 		return m)
 
 
