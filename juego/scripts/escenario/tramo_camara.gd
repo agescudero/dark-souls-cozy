@@ -42,6 +42,7 @@ func _ready() -> void:
 	combate.sello_entrada = sello_entrada
 	combate.sello_salida = sello_salida
 	add_child(combate)
+	fin.permitido = func() -> bool: return not sello_salida.esta_bloqueando()  # «Continuará…» solo con la salida abierta
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».

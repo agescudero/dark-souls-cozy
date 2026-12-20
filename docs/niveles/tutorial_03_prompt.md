@@ -142,7 +142,7 @@ Tono «dark souls cozy»: travieso y siniestro, nunca gore. **El blanco puro es 
 - Vuelven las resurrecciones a los 7 s y la esperanza. Devolverle una bola pone las cuentas a 7.
 
 ### ⑨ La derrota y el sombrero, en (15,4, 22,6)
-- Con el último golpe: cámara lenta 0,3× durante 0,6 s, el caballero deja de poder ser herido, se borran los proyectiles y **todos los esqueletos se desmoronan a la vez**, sin soltar esperanza.
+- Con el último golpe: cámara lenta 0,3× durante 0,6 s, **la cámara se centra en el mago con el zoom más cercano y vuelve suave al caballero en zoom normal en el fotograma 84 (decidido por Álvaro, 20-12-2026)**, el caballero deja de poder ser herido, se borran los proyectiles y **todos los esqueletos se desmoronan a la vez**, sin soltar esperanza.
 - Clip `derrota` (84 fotogramas). Durante los 40 primeros, el mago se desliza a su **punto de caída**, 2 m hacia el centro desde la esquina más cercana: (15,4, 13,4), (24,6, 13,4), (24,6, 22,6) o (15,4, 22,6).
 
   | Fotograma | Qué se dispara |
@@ -305,5 +305,5 @@ Propuestas por defecto, pendientes de su visto bueno (cada una, en su `/game-ref
 | Qué | Propuesta | Alternativa |
 |---|---|---|
 | La bola devuelta al jefe | Le persigue siempre, sin tener que fijarle (fijar se enseña después) | Solo si le tienes fijado o delante |
-| El farolillo | Dos llamitas para el caballero y la tercera vuelve a la pila | Las tres para el caballero |
+| El farolillo | **Decidido (20-12-2026):** dos llamitas para el caballero y la tercera vuelve a la pila | Las tres para el caballero |
 | Nombre de la sala, del jefe y motivos de los grabados | Los de este documento | Los que escriba Álvaro |

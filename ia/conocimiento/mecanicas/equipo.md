@@ -11,7 +11,7 @@
 - Cada pieza frena según su modificador (coraza −20 %, escudo −10 %); en el aire el equipo no frena.
 - El aspecto cambia mostrando u ocultando piezas del mismo `.glb`; cada vestimenta trae su capa.
 - Solo se puede poner lo obtenido: la demo empieza con todo; el tutorial, solo con la coraza (la espada y el escudo
-  se recogen en el campamento).
+  se recogen en el campamento; la túnica y el bastón se obtienen inspeccionando el sombrero del mago negro, sin equiparlos: ver [jefe_mago_negro](jefe_mago_negro.md)).
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -30,7 +30,7 @@
 - Archivos: [equipo](../estructura/equipo.md), [jugador](../estructura/jugador.md), [interfaz](../estructura/interfaz.md).
 
 ## Pruebas
-- Unitaria `prueba_equipo`; guiones `equipo`, `foso`.
+- Unitaria `prueba_equipo`; guiones `equipo`, `foso`, `t3_sombrero` (se obtienen sin equipar y el menú los ofrece).
 
 ## Relacionadas
 - [proyectiles](proyectiles.md) (bola de fuego), [armas_guardadas](armas_guardadas.md), [movimiento](movimiento.md).

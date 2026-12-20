@@ -12,6 +12,8 @@ extends Node3D
 
 enum Estado { ESPERA, CINEMATICA, ENTRADA, FASE1, CAMBIO, FASE2, FASE3, FASE4, DERROTA }
 
+signal llama_encendida  ## la tercera llamita ha vuelto a la pila (⑨)
+
 const ESCENA_MAGO := "res://escenas/mago_negro.tscn"
 const MARCAS: Array[float] = [0.25, 0.5, 0.75]
 const ZONA := &"t3_camara"
@@ -45,6 +47,7 @@ var puesto_actual := 0  ## índice en MapaCamara.PUESTOS_MAGO
 var bolas_lanzadas := 0
 var avisos := 0  ## veces que ha salido «ve a por él» (lo cuenta el piloto)
 var vuelo: FasesVueloMago  ## cambios de fase y vuelos (fases 2–4)
+var derrota: DerrotaMago  ## el final (⑨, ⑩): llamitas, sombrero, sellos y salida (t3-derrota-sombrero)
 var recordatorio := RecordatorioDevolucion.new()
 var recordatorios := 0  ## veces que ha salido el recordatorio (lo cuenta el piloto)
 
@@ -75,6 +78,10 @@ func _ready() -> void:
 	vuelo = FasesVueloMago.new()
 	vuelo.name = "FasesVuelo"
 	add_child(vuelo)
+	derrota = DerrotaMago.new()
+	derrota.name = "Derrota"
+	derrota.combate = self
+	add_child(derrota)
 	_buscar.call_deferred()
 
 
@@ -85,6 +92,12 @@ func _buscar() -> void:
 	interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	_llama_pila = get_parent().find_child("LlamaPila", true, false) as Node3D
+	if jugador:
+		jugador.murio.connect(_al_morir_caballero)
+		jugador.reaparecio.connect(_al_reaparecer)
+	if EstadoJuego.mago_negro_vencido:  # recarga con el jefe ya vencido (§5.9): no hay combate que repetir
+		_recargar_vencido()
+		return
 	mago.herido.connect(_al_herir_mago)
 	mago.recuperado.connect(_al_recuperarse)
 	mago.fase_cambiada.connect(_al_cambiar_fase)
@@ -95,9 +108,6 @@ func _buscar() -> void:
 	vuelo.cambio_terminado.connect(_al_terminar_cambio)
 	mago.derrotado.connect(_al_derrotar)
 	_crear_farolillo()
-	if jugador:
-		jugador.murio.connect(_al_morir_caballero)
-		jugador.reaparecio.connect(_al_reaparecer)
 	_al_corro()
 
 
@@ -341,8 +351,9 @@ func _al_terminar_cambio(fase: int) -> void:
 		estado = (Estado.FASE2 + fase - 2) as Estado
 
 
-## Vida 0: clip de derrota (84 fotogramas) y los esqueletos se desmoronan sin soltar esperanza. El caballero no puede ser
-## herido mientras tanto. Lo demás (cámara lenta, llamitas, sombrero, sellos, barra) llega en `t3-derrota-sombrero`.
+## Vida 0: los esqueletos se desmoronan sin soltar esperanza, se borran los proyectiles, el caballero no puede ser herido y
+## `DerrotaMago` lleva el resto (cámara lenta y zoom, farolillo y llamitas, sombrero, sellos, salida). El clip de derrota
+## (84 fotogramas) lo anima `MagoNegro.derrotar()`.
 func _al_derrotar() -> void:
 	if estado == Estado.DERROTA or estado == Estado.ESPERA:
 		return
@@ -353,9 +364,58 @@ func _al_derrotar() -> void:
 		n.queue_free()
 	_bolas_jefe.clear()
 	interfaz.ocultar_aviso()
-	camara.terminar_duelo()
 	jugador.invulnerable_guion = true
-	mago.derrotar(punto_de_caida())
+	var caida := punto_de_caida()
+	derrota.empezar(caida)
+	mago.derrotar(caida)
+
+
+## Recarga con `mago_negro_vencido` (§5.9): sin jefe ni esqueletos; la sala queda como la dejó la derrota. El sombrero está en
+## (20, 19,7), con aviso y los sellos ardiendo si aún no se ha inspeccionado; si ya, sin brillo, sellos apagados y la túnica y
+## el bastón otra vez obtenidos (el `Equipo` vive en el caballero, no sobrevive a la escena). La entrada queda abierta: es
+## por donde se llega, desde el memorial de K.
+func _recargar_vencido() -> void:
+	estado = Estado.DERROTA
+	apagado = true
+	set_physics_process(false)
+	if is_instance_valid(vuelo):
+		vuelo.queue_free()
+	mago.queue_free()
+	lacayos.queue_free()
+	sello_entrada.apagar(0.0)
+	derrota.al_recargar()
+
+
+## Las posiciones del farolillo que rompe `DerrotaMago` (el fotograma 54) y su luz se apagan.
+func farolillo_global() -> Vector3:
+	return _farolillo.global_position if _farolillo else mago.global_position + Vector3.UP * 1.2
+
+
+func ocultar_farolillo() -> void:
+	if _farolillo:
+		_farolillo.visible = false
+
+
+## La llama que el mago se llevó vuelve volando desde «desde» (mundo) hasta la pila y la enciende (⑨, fotograma 54).
+func llama_a_la_pila(segundos: float, desde: Vector3) -> void:
+	if not _llama_pila:
+		return
+	var padre := _llama_pila.get_parent() as Node3D
+	var destino := padre.to_global(_posicion_llama) if padre else _llama_pila.global_position
+	_llama_pila.visible = true
+	_llama_pila.scale = Vector3(0.35, 2.2, 0.35)
+	_llama_pila.global_position = desde
+	var t := create_tween().set_parallel()
+	t.tween_property(_llama_pila, "global_position", destino, segundos).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	t.tween_property(_llama_pila, "scale", Vector3.ONE, segundos * 0.8).set_delay(segundos * 0.2)
+	await t.finished
+	if is_instance_valid(_llama_pila):
+		Efectos.onda(get_parent(), destino + Vector3.UP * 0.4, 1.0)
+		Efectos.chispas(get_parent(), destino + Vector3.UP * 0.4)
+		Sonidos.reproducir(&"esperanza", destino)
+		llama_encendida.emit()
+
+
 
 
 ## «2 m hacia el centro desde la esquina más cercana» al jefe, en mundo (§⑨): (15,4, 13,4), (24,6, 13,4), (24,6, 22,6) o (15,4, 22,6).
@@ -376,6 +436,7 @@ func punto_de_caida() -> Vector3:
 # --- Muerte del caballero (§5.9) ----------------------------------------------------------------------
 
 func _al_morir_caballero() -> void:
+	derrota.al_morir_caballero()
 	_activo_al_morir = estado != Estado.ESPERA and estado != Estado.DERROTA
 	if not _activo_al_morir:
 		return
