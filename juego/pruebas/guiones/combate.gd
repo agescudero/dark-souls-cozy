@@ -10,7 +10,7 @@ func guion() -> void:
 	_apartar(get_parent().get_node(^"Arquero") as Enemigo)
 	e2.ataca = false
 	await _esperar(0.6)
-	# 1. Fijar al más cercano y cambiar de fijado con la cruceta
+	# 1. Fijar al más cercano y cambiar de fijado (la acción; en el mando es el stick derecho)
 	await _pulsar(&"fijar")
 	await _esperar(0.5)
 	await _foto("fijado_1")
@@ -18,7 +18,7 @@ func guion() -> void:
 	await _pulsar(&"fijar_der")
 	await _esperar(0.4)
 	await _foto("fijado_2")
-	_comprobar(f1 != null and jugador.fijado != null and jugador.fijado != f1, "combate: fija y cambia de fijado con la cruceta")
+	_comprobar(f1 != null and jugador.fijado != null and jugador.fijado != f1, "combate: fija y cambia de fijado (acción fijar_der)")
 	# Con el stick derecho: un golpe a un lado cambia de fijado una sola vez, aunque se mantenga ladeado.
 	# (El cambio es por pantalla: a la derecha está f2, así que el stick va primero a la izquierda.)
 	var f2 := jugador.fijado

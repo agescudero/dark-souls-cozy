@@ -31,3 +31,7 @@ t3_ve_a_por_el,El mago negro los levanta. Ve a por él.
 t3_inspeccionar,{interactuar} Inspeccionar
 t3_tunica,Has obtenido la túnica y el bastón de mago.
 t3_bloqueo_salida,Algo arde todavía bajo el sombrero.
+menu_avance_camara,Batalla del mago negro
+menu_avance_sala,Sala del sello
+menu_avance_mirador,Mirador
+menu_volver,Volver

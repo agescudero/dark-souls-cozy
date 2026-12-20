@@ -58,7 +58,7 @@ func guion() -> void:
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	await _esperar(0.4)
 	var llega := Vector2(jugador.global_position.x, jugador.global_position.z).distance_to(Vector2(86.4, -0.8))
-	_comprobar(llega < 0.4 and not nivel.camara.fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
+	_comprobar(llega < 0.4 and not nivel.sello.fin.cruzado and jugador.con_control() and not ruinas.en_salida_cerrada,
 			"tutorial_costura: cruza el derrumbe y sigue hacia el santuario, sin fundido, carga ni «Continuará…»",
 			"le faltan %.2f m" % llega)
 	await _foto("santuario")

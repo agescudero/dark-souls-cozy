@@ -7,7 +7,7 @@
 
 ### `golpe.gd` — `Golpe` (RefCounted; datos puros, como un DTO)
 Un golpe: origen, fuerza, daño y propiedades. Define el **contrato golpeable** (`recibir_golpe(golpe) -> StringName`)
-y sus resultados: `ESQUIVADO`, `BLOQUEADO`, `PARRY`, `HERIDO`, `GUARDIA_ROTA`.
+y sus resultados: `ESQUIVADO`, `BLOQUEADO`, `PARRY`, `HERIDO`, `GUARDIA_ROTA`. Tipos de golpe (`tipo`): `TIPO_TAJO`, `TIPO_CAIDA`, `TIPO_BOLA` (la bola del bastón; rompe cristales), `TIPO_BOLA_DEVUELTA`, `TIPO_OTRO`.
 - **Campos:** `dano`, `dano_bloqueado`, `fuerza`, `rompe_guardia`, `imbloqueable`, `cuerpo_a_cuerpo`, `rebotable`,
   `empuje_m`, `duracion_empuje`, `atacante`.
 - **Entrada:** `Golpe.new(origen, fuerza, dano)`, `Golpe.golpeables_en(mundo, centro, radio_m, mascara)`.
@@ -19,7 +19,7 @@ y sus resultados: `ESQUIVADO`, `BLOQUEADO`, `PARRY`, `HERIDO`, `GUARDIA_ROTA`.
 Bola de fuego del bastón y del esqueleto mago. Vuela recta (o persigue con suavidad al fijado), comprueba cada paso
 con un rayo y explota al chocar o al llegar a su alcance: 2 de daño en su radio, rompe vasijas y cajas, y hace ruido
 para el sigilo. Si la del mago se para con parry o defensa perfecta, sale devuelta y pasa a ser del caballero.
-- **Entrada:** `lanzar()` (del caballero), `lanzar_hostil()` (del mago; antes, `dano_hostil` y `vel_hostil`), `lanzar_guion()` / `estallar_guion()` (cinemáticas), señal `resuelta(resultado)`, `devolver(dir, altura)`, `_explotar()`,
+- **Entrada:** `lanzar()` (del caballero; el blanco es cualquier fijable `Node3D`; el golpe de su explosión lleva `TIPO_BOLA`; avisa con `eco_explosion()` a los fijables que no alcanza a <= `ALCANCE_ECO` 6 m), `lanzar_hostil()` (del mago; antes, `dano_hostil` y `vel_hostil`), `lanzar_guion()` / `estallar_guion()` (cinemáticas), señal `resuelta(resultado)`, `devolver(dir, altura)`, `_explotar()`,
   `_explotar_hostil()`.
 - **Usa:** `Golpe`, `Percepcion`, `Medidas`, `Efectos` · **Lo usan:** `Jugador`, `EsqueletoMago`.
 - **Pruebas:** guiones `equipo`, `arena`, `bloqueo_fuego`, `memoria`.

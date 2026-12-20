@@ -13,9 +13,10 @@
 | Atacar | X o RB | J o clic izquierdo |
 | Defender | RT | K o clic derecho |
 | Fijar enemigo | R3 | Q o clic central |
-| Cambiar de fijado | cruceta ← → o stick derecho a un lado | ← → |
+| Cambiar de atuendo | cruceta ← → | ← → |
+| Cambiar de fijado | stick derecho a un lado | rueda del ratón (con un enemigo fijado) |
 | Guardar / sacar armas | cruceta ↓ | ↓ |
-| Zoom | stick derecho arriba / abajo | Re Pág / Av Pág o rueda |
+| Zoom | stick derecho arriba / abajo | Re Pág / Av Pág o rueda (sin enemigo fijado) |
 | Interactuar | Y (si hay algo delante) | E |
 | Curarse | Y | F |
 | Confirmar (paneles) | A | Espacio o Intro |
@@ -31,7 +32,7 @@
 - **Pausa:** continuar, reiniciar…; al cerrarla se ignoran los botones un instante para no atacar ni saltar sin querer.
 - **Menú de equipo:** las tres ranuras ([equipo](equipo.md)); muestra también el oro.
 - **Textos:** aviso abajo (no bloquea, p. ej. «{mover} Moverse»), mensaje narrativo arriba, aviso flotante sobre lo que
-  se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón. Marcas: mover, atacar, bloquear, interactuar, confirmar, saltar, rodar, volver, equipo, pausa, curar y **fijar** (R3 / Q; icono `r3.svg` generado por `generar_iconos.gd`).
+  se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón. Marcas: mover, atacar, bloquear, interactuar, confirmar, saltar, rodar, volver, equipo, pausa, curar, **fijar** (R3 / Q; icono `r3.svg` generado por `generar_iconos.gd`) y **atuendo** (cruceta ← →, icono `cruceta_lr.svg`; en teclado ← →).
 - **Cine:** barras negras y desaturado para cinemáticas.
 
 ## Reglas y números
@@ -50,7 +51,7 @@
   [herramientas](../estructura/herramientas.md) (textos).
 
 ## Pruebas
-- Unitarias `prueba_controles`, `prueba_iconos`, `prueba_textos`; guiones `ajustes`, `reinicio`, `equipo`.
+- Unitarias `prueba_controles`, `prueba_iconos`, `prueba_textos`; guiones `ajustes`, `reinicio`, `equipo`, `atuendo_rapido`.
 
 ## Relacionadas
 - [camara_y_fijado](camara_y_fijado.md), [curacion_y_esperanza](curacion_y_esperanza.md), [objetos_y_oro](objetos_y_oro.md).
@@ -58,3 +59,4 @@
 
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.
+- Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.

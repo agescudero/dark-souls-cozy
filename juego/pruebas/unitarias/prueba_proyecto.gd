@@ -33,14 +33,15 @@ func prueba_tipado_obligatorio() -> void:
 
 
 func prueba_controles() -> void:
-	# Acción → necesita botón o eje de mando (todas necesitan tecla). Reiniciar no va en el mando: se hace desde la
+	# Acción → necesita botón o eje de mando (todas necesitan tecla; fijar_izq y fijar_der son solo del stick y la rueda es del ratón: ver sin_tecla). Reiniciar no va en el mando: se hace desde la
 	# pausa (curar-tutorial-esperanza-menus; el mapa de los menús lo prueba prueba_controles).
 	var acciones := {
 		&"mover_izq": true, &"mover_der": true, &"mover_arriba": true, &"mover_abajo": true,
 		&"saltar": true, &"rodar": true, &"atacar": true, &"defender": true, &"fijar": true,
-		&"fijar_izq": true, &"fijar_der": true, &"zoom_cerca": true, &"zoom_lejos": true, &"volver": true, &"reiniciar": false, &"pausa": true, &"equipo": true,
+		&"fijar_izq": true, &"fijar_der": true, &"atuendo_sig": true, &"atuendo_ant": true, &"rueda_arriba": false, &"rueda_abajo": false, &"zoom_cerca": true, &"zoom_lejos": true, &"volver": true, &"reiniciar": false, &"pausa": true, &"equipo": true,
 		&"interactuar": true, &"confirmar": true, &"curar": true,
 	}
+	var sin_tecla: Array[StringName] = [&"fijar_izq", &"fijar_der", &"rueda_arriba", &"rueda_abajo"]
 	for a: StringName in acciones:
 		comprobar(InputMap.has_action(a), "existe la acción «%s»" % a)
 		if not InputMap.has_action(a):
@@ -50,7 +51,8 @@ func prueba_controles() -> void:
 		for ev: InputEvent in InputMap.action_get_events(a):
 			tecla = tecla or ev is InputEventKey
 			mando = mando or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
-		comprobar(tecla, "«%s» tiene tecla" % a)
+		if a not in sin_tecla:
+			comprobar(tecla, "«%s» tiene tecla" % a)
 		if acciones[a]:
 			comprobar(mando, "«%s» tiene botón de mando" % a)
 	comprobar(_tiene_boton(&"volver", JOY_BUTTON_B), "círculo / B cierra menús («volver»)")
@@ -110,10 +112,14 @@ func prueba_menu_inicio() -> void:
 	var botones: Array[Button] = []
 	for n: Node in menu.find_children("*", "Button", true, false):
 		botones.append(n as Button)
-	iguales(botones.size(), 3, "el menú tiene tres botones")
+	iguales(botones.size(), 7, "el menú tiene siete botones: tres en el principal y cuatro en el submenú de Avanzar")
 	var destinos: Array[String] = []
 	for b: Button in botones:
 		destinos.append(String(b.get_meta(&"escena", "")))
-	iguales(destinos, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn"],
-			"el primero lleva al tutorial, el segundo a la demo y el tercero (Avanzar) otra vez al tutorial")
+	var con_destino: Array[String] = []
+	for d: String in destinos:
+		if d != "":
+			con_destino.append(d)
+	iguales(con_destino, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn"],
+			"el primero lleva al tutorial, el segundo a la demo y los tres saltos de Avanzar otra vez al tutorial (Avanzar y Volver no llevan a ninguna escena)")
 	menu.free()

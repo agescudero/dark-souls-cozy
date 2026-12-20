@@ -77,7 +77,7 @@ func guion() -> void:
 		await _foto("B18")
 		_colocar(antes)
 		await _esperar(0.3)
-	_comprobar(not nivel.camara.fin.cruzado and jugador.con_control(), "t2_recorrido: sin fundido ni carga hasta la puerta")
+	_comprobar(not nivel.sello.fin.cruzado and jugador.con_control(), "t2_recorrido: sin fundido ni carga hasta la puerta")
 	_terminar()
 
 

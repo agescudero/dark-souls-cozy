@@ -42,7 +42,7 @@ Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador
 - **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md), [tutorial](../mecanicas/tutorial.md).
 
 ### `menu_inicio.gd` — `MenuInicio` (Control; escena `escenas/menu_inicio.tscn`, escena principal)
-Elige tutorial o demo; cada botón lleva en su metadato `escena` adónde va.
+Elige tutorial o demo; cada botón con destino lleva en su metadato `escena` adónde va. «Avanzar» (`Caja/Avanzar`) abre el submenú `Avances` (un botón por salto: `AvanceCamara`, `AvanceSala`, `AvanceMirador`, y `Volver`; `ui_cancel` también regresa).
 
 El nombre de una zona en grande («Ruinas Drazgas»): `Interfaz.mostrar_rotulo_zona()`, que pinta `Mensajes.mostrar_rotulo_zona()` y suena `zona_nueva`.
 
@@ -51,4 +51,4 @@ La barra de un jefe, genérica: `mostrar(nombre, maxima, marcas)`, `poner(vida)`
 Se dibuja con `_draw`; relleno de 0,8 s, rastro dorado, latido al cruzar una marca. `avanzar(delta)` es el paso que prueban las unitarias (`prueba_barra_jefe`).
 El texto del nombre sale de `textos.csv` (`t3_jefe`). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).
 
-`menu_inicio.gd`: tercer botón «Avanzar» (`menu_avanzar`): su metadato `avance` se guarda en `EstadoJuego.avance` y `NivelTutorial.aplicar_avance()` lo aplica.
+`menu_inicio.gd`: los botones del submenú de «Avanzar» (`menu_avance_camara`, `menu_avance_sala`, `menu_avance_mirador`, `menu_volver`): su metadato `avance` se guarda en `EstadoJuego.avance` y `NivelTutorial.aplicar_avance()` lo aplica.

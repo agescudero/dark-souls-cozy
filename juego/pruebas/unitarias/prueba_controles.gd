@@ -38,3 +38,41 @@ func prueba_y_interactua_o_cura() -> void:
 	iguales(_botones(&"curar"), [JOY_BUTTON_Y] as Array[int], "Y también cura (si no hay nada delante)")
 	iguales(_teclas(&"interactuar"), [KEY_E] as Array[int], "en teclado se interactúa con E")
 	iguales(_teclas(&"curar"), [KEY_F] as Array[int], "en teclado se cura con F")
+
+
+func _raton(accion: StringName) -> Array[int]:
+	var r: Array[int] = []
+	if InputMap.has_action(accion):
+		for e: InputEvent in InputMap.action_get_events(accion):
+			if e is InputEventMouseButton:
+				r.append((e as InputEventMouseButton).button_index)
+	return r
+
+
+func _ejes(accion: StringName) -> Array[int]:
+	var r: Array[int] = []
+	if InputMap.has_action(accion):
+		for e: InputEvent in InputMap.action_get_events(accion):
+			if e is InputEventJoypadMotion:
+				r.append((e as InputEventJoypadMotion).axis)
+	return r
+
+
+func prueba_atuendo_en_cruceta_y_flechas() -> void:
+	iguales(_botones(&"atuendo_sig"), [JOY_BUTTON_DPAD_RIGHT] as Array[int], "cruceta → pasa al atuendo siguiente")
+	iguales(_botones(&"atuendo_ant"), [JOY_BUTTON_DPAD_LEFT] as Array[int], "cruceta ← pasa al atuendo anterior")
+	iguales(_teclas(&"atuendo_sig"), [KEY_RIGHT] as Array[int], "en teclado, → atuendo siguiente")
+	iguales(_teclas(&"atuendo_ant"), [KEY_LEFT] as Array[int], "en teclado, ← atuendo anterior")
+
+
+func prueba_fijado_solo_con_stick_y_rueda() -> void:
+	for a: StringName in [&"fijar_izq", &"fijar_der"]:
+		iguales(_botones(a), [] as Array[int], "«%s» ya no usa la cruceta" % a)
+		iguales(_teclas(a), [] as Array[int], "«%s» ya no usa las flechas" % a)
+		iguales(_ejes(a), [JOY_AXIS_RIGHT_X] as Array[int], "«%s» va en el stick derecho" % a)
+	iguales(_raton(&"rueda_abajo"), [MOUSE_BUTTON_WHEEL_DOWN] as Array[int], "rueda abajo: fijado siguiente (o zoom)")
+	iguales(_raton(&"rueda_arriba"), [MOUSE_BUTTON_WHEEL_UP] as Array[int], "rueda arriba: fijado anterior (o zoom)")
+	iguales(_raton(&"zoom_cerca"), [] as Array[int], "el zoom ya no cuelga de la rueda directamente")
+	iguales(_teclas(&"zoom_cerca"), [KEY_PAGEUP] as Array[int], "Re Pág sigue acercando")
+	iguales(_teclas(&"zoom_lejos"), [KEY_PAGEDOWN] as Array[int], "Av Pág sigue alejando")
+	iguales(_ejes(&"zoom_cerca"), [JOY_AXIS_RIGHT_Y] as Array[int], "el stick derecho ↑ sigue acercando")

@@ -18,7 +18,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 - `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
-- `piloto/piloto_camara.gd`: base de los guiones `t3_*` (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`, `_cruzar_a(fase)`, `_esperar_cerca`, `_guardia_contra_el_jefe`).
+- `piloto/piloto_camara.gd`: base de los guiones `t3_*` (los `t4_*` van con `piloto.gd` y su `_mundo()` del tramo 4; `Arranque.PREFIJOS_TUTORIAL` los juega en el tutorial) (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`, `_cruzar_a(fase)`, `_esperar_cerca`, `_guardia_contra_el_jefe`).
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
 - Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
@@ -29,12 +29,15 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_acabado_personajes` | Tabla `Maderas` y lo que hace `importar_personaje.gd` |
 | `prueba_cobertura` | Selección de guiones por cambios (`seleccion.gd`) y que `cobertura.txt` no deje guiones sueltos ni nombre inexistentes |
 | `prueba_conocimiento` | Que cada archivo del juego y del arte aparece en su ficha de `ia/conocimiento/estructura/` |
-| `prueba_controles` | Mapa de botones (`Controles`) |
+| `prueba_controles` | Mapa de botones (`Controles`): pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda |
 | `prueba_curacion` | `Curacion` |
 | `prueba_devolucion` | `Devolucion` |
 | `prueba_equipo` | `Equipo` y `Pieza` |
+| `prueba_ruleta_atuendos` | `Equipo.ATUENDOS` y `RuletaAtuendos`: disponibles, actual, siguiente y anterior con uno y con dos |
+| `prueba_vida_por_equipo` | `VidaPorEquipo`: conserva el daño, mínimo 1, alternar no cura |
 | `prueba_escenario` | `Geometria` y `Decorado` |
 | `prueba_mapa_camara` | `MapaCamara` y `CampoCamara`: alturas, beats, zona `t3_camara`, costura, muros, sin escalones ni cuestas, nada tapa |
+| `prueba_mapa_sello` | `MapaSello` y `CampoSello`: alturas, formas pisables, seis beats, costura con el tramo 3, muros, puerta, pedestales y relieve, sin escalones ni cuestas, nada tapa, ladera |
 | `prueba_mapa_camara_atmosfera` | `MapaCamaraAtmosfera`: suelo de la pelea limpio, nada sobre los grabados, derrumbe fuera del camino de salida, nombres de las luces, un solo brasero con sombra y emisores con nombre único |
 | `prueba_estado_juego` | `EstadoJuego` (también el contador del sorteo de esperanza) |
 | `prueba_estatua_diosa` | Modelo y estados de `EstatuaDiosa`; variantes de Elanda (medidas, musgo, rostro limpio, trozos) y `EstatuaRota` |
@@ -81,6 +84,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `carrera` | Voltereta frente a correr; estocada |
 | `combate` | Fijar, cambiar de fijado, parry, defensa perfecta y remate |
 | `contraparry` | Parry de los esqueletos al atacar |
+| `atuendo_rapido` | Cambio rápido de atuendo en la demo: alternar, 0,35 s, vida y maná, casos ignorados (aire, ataque, rodar, aturdido, cinemática), cruceta sin fijado, rueda contextual |
 | `curar` | Curarse con esperanza |
 | `esperanza_enemigos` | Sorteo de esperanza al morir en la demo: los 13 enemigos, seguro, recogida, revivir, morir_ya, dos a la vez, foso, pilares, jefe, mensaje de la primera llamita |
 | `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
@@ -90,6 +94,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `funda` | Guardar y sacar las armas |
 | `guardia_bajada` | El escudo baja despacio; machacar defender no da perfectas |
 | `juguetes` | Piel de madera de los personajes |
+| `fijar_cristal` | Fijar blancos que no son enemigos (muestra de los cristales): jefe 20 m y resto 9 m, espalda cuenta más lejos, el cristal alto se fija y se rompe desde 6 puntos (hasta 13,4 m), sin fijar la bola revienta contra el plinto y solo parpadea, la espada rebota en el bajo, el bajo se rompe sin fijar, latido, aro y zumbido, romperse una sola vez, esquirlas borradas, anillo vedado |
 | `lateral` | Rodear de lado a un fijado |
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
@@ -98,7 +103,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `muestra_mago_devolver` | Bolas del mago negro: la devuelta NO le persigue (si se mueve, falla), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto, el escudo baja en < 0,3 s tras devolver, la devuelta va a 13,5 m/s y fuego amigo (la bola del jefe quita 1 al esqueleto que se cruza) |
 | `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |
 | `muestra_mago_fases` | Cambios de fase a 30/20/10 (2,5 s, latido, braseros violetas), derrota, sombrero caído y barra oculta; con `--capturas`, fotos de la caída |
-| `tutorial_avance` | Botón «Avanzar» del menú y `NivelTutorial.aplicar_avance()`: arriba de la escalinata del tramo 3, equipo, 5 de esperanza y checkpoint |
+| `tutorial_atuendo` | Cambio de atuendo en el tutorial: sin la túnica la cruceta no hace nada; con ella, alterna |
+| `tutorial_avance` | Submenú «Avanzar» del menú (abrir, saltos, volver, textos) y `NivelTutorial.aplicar_avance()` con `camara`, `sala_sello` y `mirador`: su sitio, equipo, 5 de esperanza, checkpoint, sellos apagados y puerta |
 | `pasos` | Pasos con los pies |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |
@@ -115,8 +121,10 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t2_recorrido` | Santuario: del derrumbe a ⑳ andando, con los desvíos; con `--capturas`, una foto por beat |
 | `t3_atmosfera` | Cámara de la llama de noche (`t3-atmosfera`): muros del kit sin cajas, cinco grabados en su `Hueco`, vegetación, ≤ 2 luces con sombra, pila y resplandor que se apagan con la llama, emisores con nombre (cántico mudo), derrota (braseros bajos, ambiente callado, haz de la salida). Con `--capturas`, una foto por beat y fase |
-| `t3_recorrido` | Cámara de la llama: de la puerta del foso a ⑩ andando y al «Continuará…», sin carga ni atascos; diez marcadores; con `--capturas`, una foto por beat |
+| `t3_recorrido` | Cámara de la llama: de la puerta del foso a ⑩ andando, sin carga ni atascos; diez marcadores; con `--capturas`, una foto por beat |
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
+| `t4_recorrido` | Tramo 4 (`t4-greybox`): de la salida de la cámara a la bajada andando; la puerta de la sala cerrada no se cruza y, con `abrir_ya()`, sí; seis marcadores; sin checkpoint nuevo; «Continuará…» en x = 19 (y no en el tramo 3) y la demo con la esperanza y el oro; con `--capturas`, una foto por beat |
+| `t4_limites` | Tramo 4: F9 (apaga los sellos y abre la puerta), bordes, ni troncos ni límites ni árboles en lo pisable, límite del mirador ≥ 3 m, ningún muro ni árbol tapa salvo el marco de la puerta (piedra del kit); con `--capturas`, el relieve al subir y el marco al salir |
 | `t3_ritual` | Cámara de la llama, ritual (`t3-ritual-fase1`): los nueve y el mago quietos en el corro, sello de salida ardiendo; cruzar z = 25 lanza la cinemática (6,6 s: pila apagada, giro, elevación, barra, sello de entrada), sin control ni menú; después fase 1, entrada cerrada y cada uno en su puesto. Con `--capturas`, un fotograma cada 0,2 s |
 | `t3_fase1` | fase 1: bola cada 8 s, nunca dos tajos ni dos proyectiles en vuelo, tiran por turnos, L1–L3 acosan y L4–L5 escoltan, herir al mago (aturdido, retirada a B3 con escoltas) y cambio a la fase 2 a 30 (invulnerable 2,5 s, nueve desmoronados al soltar el conjuro, vuelo) |
 | `t3_resurreccion` | anillo, huesos (6 s), hilo (8,5 s) y alzado a los 10 s (guion con duración fijada a 10 s); herir al mago corta el alzado y reinicia la cuenta; aviso «ve a por él»; esperanza. Con `--capturas`, la resurrección cortada |

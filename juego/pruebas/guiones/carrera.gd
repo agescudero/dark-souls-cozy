@@ -205,6 +205,7 @@ func _fijado() -> void:
 	e.visible = true
 	e.collision_layer = Capas.ENEMIGOS
 	e.add_to_group(&"enemigos")
+	e.add_to_group(&"fijables")
 	e.global_position = Vector3(8.6, 0, 7.0)
 	_colocar(Vector3(8.6, 0, 9.5))
 	await _sacar_armas()
