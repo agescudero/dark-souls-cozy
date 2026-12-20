@@ -21,6 +21,17 @@ const FOTOS_CAMARA := [
 ]
 
 
+## El rincón del sello (kit-drazgo-sello): fotos desde la cámara del juego. Posiciones relativas a SELLO_C. El caballero
+## se pone delante del relieve, a su derecha y a 3 m de su cara (como al subir los peldaños: el relieve queda delante y a la izquierda), de la puerta y de los pedestales.
+const FOTOS_SELLO := [
+	["camara_relieve_lejos", Vector3(-3.76, 0, -5.3), 1.3, CamaraIso.Zoom.LEJOS],
+	["camara_relieve_normal", Vector3(-4.32, 0, -5.44), 1.0, CamaraIso.Zoom.NORMAL],
+	["camara_sello_puerta", Vector3(10, 0, -3), 1.3, CamaraIso.Zoom.LEJOS],
+	["camara_sello_pedestal", Vector3(4.5, 0, -2.4), 1.0, CamaraIso.Zoom.NORMAL],
+	["camara_sello_balaustrada", Vector3(4, 0, 6.5), 1.0, CamaraIso.Zoom.NORMAL],
+]
+
+
 func inicio() -> Vector3:
 	return Vector3(0, 0, 8)
 
@@ -77,6 +88,38 @@ func guion() -> void:
 	_comprobar(d_pila > 0.8, "no atraviesa la pila ritual", "%.2f m de su centro" % d_pila)
 	for f: Array in FOTOS_CAMARA:
 		_colocar(c + (f[1] as Vector3))
+		camara.nivel = f[3]
+		camara.factor_zoom = f[2]
+		await _esperar(2.0)
+		await _foto(f[0])
+
+	# El rincón del sello: se llega andando desde el de la cámara, y ni los pedestales, ni la puerta, ni la balaustrada se
+	# atraviesan. Las fotos salen con la cámara del juego, de noche y sin más luz que la de la luna.
+	var sello: Vector3 = preload("res://scripts/escenario/muestra_drazgo.gd").SELLO_C
+	camara.manual = false
+	camara.nivel = CamaraIso.Zoom.NORMAL
+	camara.factor_zoom = 1.0
+	_colocar(c + Vector3(8, 0, 6))
+	await _ir_a(sello + Vector3(-4, 0, 6), 0.3, 15.0)
+	_comprobar(jugador.global_position.distance_to(sello + Vector3(-4, 0, 6)) < 0.6, "llega andando al rincón del sello",
+			str(jugador.global_position))
+	_colocar(sello + Vector3(4.5, 0, -2.5))
+	await _ir_a(sello + Vector3(4.5, 0, -5.5), 0.2, 3.0)
+	_comprobar(absf(jugador.global_position.z - (sello.z - 5.5)) > 1.2, "no atraviesa el pedestal alto",
+			str(jugador.global_position - sello))
+	_colocar(sello + Vector3(10, 0, -6.5))
+	await _ir_a(sello + Vector3(10, 0, -10.5), 0.2, 3.0)
+	_comprobar(jugador.global_position.z > sello.z - 9.1, "la puerta grande cierra el paso", str(jugador.global_position - sello))
+	_colocar(sello + Vector3(1, 0, 6.5))
+	await _ir_a(sello + Vector3(1, 0, 10.5), 0.2, 3.0)
+	_comprobar(jugador.global_position.z < sello.z + 8.8, "la balaustrada entera cierra el paso",
+			str(jugador.global_position - sello))
+	_colocar(sello + Vector3(3, 0, 6.5))
+	await _ir_a(sello + Vector3(3, 0, 10.5), 0.2, 3.0)  # el hueco de la rota deja pasar
+	_comprobar(jugador.global_position.z > sello.z + 8.8, "por el hueco de la balaustrada rota se pasa",
+			str(jugador.global_position - sello))
+	for f: Array in FOTOS_SELLO:
+		_colocar(sello + (f[1] as Vector3))
 		camara.nivel = f[3]
 		camara.factor_zoom = f[2]
 		await _esperar(2.0)

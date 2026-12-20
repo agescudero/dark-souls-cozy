@@ -41,6 +41,13 @@ Rejilla de 1 m, giros de 90° (las piezas monumentales de la cámara también a 
 - Suelo: `losa_a`, `losa_b`, `losa_c` (2 × 2 m), `peldano_4`, `peldano_2` (se inclinan con la rampa; la colisión es la
   rampa), `pretil_2`.
 - `brasero`.
+- **El sello** (tutorial 04, tarea `kit-drazgo-sello`; cobalto = magia drazga, #2A55FF y #8FB0FF, nada blanco): `cristal_drazgo`
+  (bipirámide de 0,75 m, origen en su centro), `pedestal_alto` (plinto de 2,4 × 2,4 × 1,3 m y columna de radio 0,35 hasta
+  3 m, con un remate donde flota el cristal, a 3,6 m), `puerta_losa_grande` (losa de 6 × 4,5 × 0,8 m con su marco; el sello, una runa orca de aro con espinas y un tridente de colmillos,
+  de 1,6 m a 3 m de alto, partido en dos mitades), `relieve_baston` (panel de 2,4 × 1,6 m: una figura con túnica apunta su
+  bastón a un cristal sobre un pedestal alto, con una puerta de sello partido al lado; vértices en
+  `docs/niveles/tutorial_04_relieve.json`) y `balaustrada_entera_2`, `_huecos_2`, `_caida_2` (el mirador). Hoja:
+  `arte/previews/drazgo/hoja_sello.png`.
 - **Monumentales** (cámara del jefe, tutorial 03): `muro_monumental_4` y `_2` (5 m, remate roto; campo liso de
   3,2 × 2,0 y 1,4 × 2,4 m con la base a 0,95 m), los grabados `grabado_g1_ofrenda`, `g2_vigilia`, `g3_diosa_luna`,
   `g4_sombra`, `g5_ultima_llama` (desde `docs/niveles/tutorial_03_grabados.json`, 4–12 cm de relieve; se cuelgan del

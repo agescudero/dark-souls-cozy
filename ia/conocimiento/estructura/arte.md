@@ -60,6 +60,14 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   (`-- grabado_g3_diosa_luna`) cambia el `.glb`; los `saliente_cm` del JSON son los definitivos (`ESCALA_SALIENTE` = 1).
   Piezas monumentales: `muro_monumental()`, `contrafuerte_monumental()`, `media_columna()`, `pila_ritual()`,
   `circulo_ritual()` (con `anillo_plano()`, `prisma_plano()`, `contorno_luna()`). `hoja()` acepta `muro+grabado`.
+- `drazgo/sello.py` (tarea `kit-drazgo-sello`, tutorial 04; `drazgo_v1.py` solo lo registra en `PIEZAS`): `cristal_drazgo()`
+  (bipirámide hexagonal con el origen en su centro; materiales `drazgo_cristal_nucleo` y `_aristas`, con `emit`),
+  `pedestal_alto()` (nodo `Cristal` a 3,6 m), `puerta_losa_grande()` (nodos `Marco`, `Losa`, `SelloIzq`, `SelloDer`, vacío
+  `CentroSello`; cada malla lleva la propiedad `nodo` y `NODOS` se lo pasa a `fundir(nombre, nodos)`),
+  `relieve_baston()` (panel de 2,4 × 1,6 m con el motivo de `docs/niveles/tutorial_04_relieve.json`, leído con
+  `tallas.leer_motivo(id, fichero)`; cambiar el JSON y regenerar `-- relieve_baston` cambia el `.glb`) y las
+  balaustradas `balaustrada_entera_2`, `_huecos_2`, `_caida_2`. Hoja de vistas: `-- hoja_sello` →
+  `arte/previews/drazgo/hoja_sello.png`. `poblado_rume_v1.fundir(nombre, nodos=None)` admite nodos con origen propio.
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
