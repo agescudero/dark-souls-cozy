@@ -1,7 +1,7 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Opción «Avanzar» del menú (tarea mago-negro-jefe): el botón existe y pide el avance «camara»; al aplicarlo el
 ## caballero aparece arriba de la escalinata del tramo 3 (ante la cámara de la llama) de pie, con espada y escudo,
-## 5 de esperanza y ese punto como checkpoint; el avance se consume y la cámara de la llama no cuenta como alcanzada.
+## 5 de esperanza y ese punto como sitio de reaparición; el avance se consume y la cámara de la llama no cuenta como alcanzada.
 
 
 func guion() -> void:
@@ -27,9 +27,9 @@ func guion() -> void:
 			"tutorial_avance: lleva la espada y el escudo")
 	_comprobar(EstadoJuego.esperanza == esperanza_antes + 5, "tutorial_avance: 5 de esperanza",
 			"%d → %d" % [esperanza_antes, EstadoJuego.esperanza])
-	_comprobar(EstadoJuego.hay_checkpoint and EstadoJuego.checkpoint_orden == 7
-			and EstadoJuego.checkpoint.origin.distance_to(jugador.global_position) < 0.5,
-			"tutorial_avance: el punto es el checkpoint")
+	_comprobar(EstadoJuego.memorial_activo_en(get_tree().current_scene.scene_file_path)
+			and (EstadoJuego.memorial_activo["transform"] as Transform3D).origin.distance_to(jugador.global_position) < 0.5,
+			"tutorial_avance: el punto es el de reaparición")
 	_comprobar(EstadoJuego.avance == &"", "tutorial_avance: el avance se consume")
 	await _foto("avance")
 	_terminar()

@@ -26,7 +26,7 @@
 - **Muestra (F6):** sala de 16 × 16 m con 4 braseros, zoom «lejos» forzado, sin cámara del templo ni esqueletos. La variable
   `ciclo` (FASE_1…FASE_4) fija el ciclo que repite; la barra y los cambios de fase siguen la vida real.
 - **Menú «Avanzar»:** abre el tutorial ya arriba de la escalinata del tramo 3 (ante la cámara de la llama), con espada y escudo,
-  5 de esperanza y ese punto como checkpoint (orden 7). Los demás puntos se añaden a `NivelTutorial.AVANCES`.
+  5 de esperanza y ese punto como sitio de reaparición. Los demás puntos se añaden a `NivelTutorial.AVANCES`.
 
 ## El ritual y la fase 1 en la cámara de la llama (`t3-ritual-fase1`)
 - **Corro:** al entrar, nueve esqueletos (L1–L3 de a pie, L4–L5 escoltas, L6–L9 magos esqueleto: sin arqueros, porque a esa distancia no se ve venir la flecha) rodean al mago, de espaldas y quietos, mientras la pila arde; el sello de salida arde desde el principio. No reaccionan hasta cruzar el umbral (z = 25).
@@ -45,7 +45,7 @@
 - **El sombrero (⑨ y ⑩):** inspeccionarlo es obligatorio. Antes, el bloqueo suave de z = 10,9 (de x = 18 a 22) saca «Algo arde todavía bajo el sombrero.» (3 s, sin repetirse antes) y el caballero da solo 1,2 m hacia atrás. Y / E: guarda las armas, anda al puesto, `arrodillarse`, `hurgar`, `incorporarse` y panel «Has obtenido la túnica y el bastón de mago.»; al cerrarlo se **obtienen** (no se equipan) y los dos sellos se apagan en 1,2 s de las puntas al centro. «Continuará…» salta solo con el sello de salida apagado.
 - **Recarga con el jefe vencido:** `mago_negro_vencido` y `sombrero_inspeccionado` (`EstadoJuego`): sin jefe ni esqueletos; sombrero en (20, 19,7) con aviso y salida ardiendo (entrada abierta) o, ya inspeccionado, sin brillo, sellos apagados y túnica y bastón concedidos otra vez. Morir tras vencer no reinicia la sala y abre la entrada.
 - **Morir** en cualquier fase: la sala vuelve entera al corro (braseros naranja, duelo apagado, bolas a 9 m/s).
-- **Morir:** al reaparecer, la sala vuelve entera al corro (jefe de espaldas con la vida llena); al volver a cruzar, entrada corta.
+- **Morir:** al reaparecer, la sala vuelve entera al corro (jefe de espaldas con la vida llena, fase 1; `CombateMagoNegro.reiniciar_mundo()`, que se ignora con el jefe vencido); al volver a cruzar, entrada corta. El jefe y sus lacayos no se reinician con el reinicio general del mundo (`reinicio_memorial = false`).
 
 ## Reglas y números
 | Regla | Valor | Dónde |

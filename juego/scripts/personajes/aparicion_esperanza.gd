@@ -69,6 +69,7 @@ func _soltar() -> void:
 	var jefe := _valor > 1
 	var l := LlamaEsperanza.soltar(_padre, local, _valor,
 			LlamaEsperanza.ALCANCE_GRANDE if jefe else 3.2, LlamaEsperanza.ENERGIA_GRANDE if jefe else 0.9)
+	l.set_meta(ReinicioMundo.META_SUELTA, true)  # el reinicio del mundo la borra si no se recoge
 	if jefe:
 		l.escala_base = LlamaEsperanza.ESCALA_GRANDE
 	queue_free()

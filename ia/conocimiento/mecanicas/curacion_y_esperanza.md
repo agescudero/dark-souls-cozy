@@ -11,7 +11,7 @@
   (hoy, llena la vida). El gesto deja expuesto: se anda al 30 % y no se ataca, rueda, salta, corre ni alza la guardia.
   Un golpe antes del momento de la cura lo corta **sin gastar**.
 - Con la vida llena o sin esperanza no hay gesto: un «toc» (y sin esperanza el contador parpadea).
-- **Contador** arriba a la derecha, oculto hasta la primera llamita. La esperanza se conserva al morir y al pasar a la demo.
+- **Contador** arriba a la derecha, oculto hasta la primera llamita. **Al morir** la esperanza queda en un montón (llamita grande) donde se cayó y se reaparece con 1; recoger el montón la devuelve («Has recuperado la esperanza»), morir antes de recogerlo la pierde ([vida_muerte_reaparicion](vida_muerte_reaparicion.md)). Se conserva al pasar a la demo.
 - **Aviso «Cúrate con Y»:** la primera vez en toda la partida que quedan 2 rombos o menos (en cualquier zona), sale abajo 6 s
   (se quita al curarse). Dice «Cúrate con Y. Necesitas esperanza»: quien pierde vida antes de tener llamitas sabe por qué Y no cura. «Reiniciar» lo rearma.
 
@@ -23,6 +23,7 @@
 | Velocidad durante el gesto | 30 % | `Curarse.FACTOR_VEL` |
 | Llamita: imán / recogida | 2,5 m / 0,6 m | `LlamaEsperanza.radio_iman`, `radio_recoger` |
 | Llamita: espera antes del imán al aparecer | 0,8 s | `LlamaEsperanza.t_antes_iman` |
+| Montón de la muerte | llamita ×1,7 con luz grande, sin espera, valor = lo llevado; al reaparecer se tiene 1 | `LlamaEsperanza.soltar_monton()`, `MontonEsperanza`, `ReglasReinicio` |
 | Aviso «Cúrate»: con ≤ 2 rombos, una vez; dura 6 s | `Curacion.VIDA_AVISO`, `Interfaz.T_AVISO_CURAR`, `EstadoJuego.curar_visto` |
 
 ## Cómo está hecho
@@ -70,3 +71,4 @@ imán no coge una llamita que está arriba: hay que subir.
 - Tarea `esperanza-enemigos`: los enemigos de la demo sueltan esperanza al morir (sorteo con seguro); el mensaje de la primera llamita pasa a `Interfaz`.
 - Tarea `t3-derrota-sombrero`: el farolillo del mago negro suelta dos llamitas de valor 1 al caballero (`volar_a`, 1,8 s) y la tercera vuelve a la pila; la derrota no sortea ([jefe_mago_negro](jefe_mago_negro.md)).
 - Tarea `t3-ritual-fase1`: los nueve esqueletos del mago negro sortean esperanza al morir y de nuevo tras resucitar (`suelta_esperanza`, 0,25–0,5 según tipo).
+- Tarea `muerte-souls`: la esperanza ya no se conserva al morir: queda en un montón y se reaparece con 1.

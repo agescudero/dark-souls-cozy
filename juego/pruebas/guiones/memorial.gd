@@ -121,8 +121,8 @@ func guion() -> void:
 			"memorial: formar llena la vida y no toca la esperanza", "vida %d esperanza %d" % [jugador.vida,
 			EstadoJuego.esperanza])
 	var escena := get_tree().current_scene.scene_file_path
-	_comprobar(EstadoJuego.memorial_formado(escena, &"inicio") and EstadoJuego.checkpoint_en(escena)
-			and EstadoJuego.checkpoint_orden == m.orden, "memorial: queda formado y es el punto de reaparición")
+	_comprobar(EstadoJuego.memorial_formado(escena, &"inicio") and EstadoJuego.memorial_activo_en(escena)
+			and EstadoJuego.memorial_activo["id"] == m.id, "memorial: queda formado y es el punto de reaparición")
 	await _cerrar_panel()
 	_comprobar(not interfaz.panel_abierto() and jugador.con_control() and not jugador.invulnerable_guion
 			and not interfaz.menu_bloqueado, "memorial: A cierra el panel y vuelve el control")

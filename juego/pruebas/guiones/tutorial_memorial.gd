@@ -140,9 +140,8 @@ func guion() -> void:
 	_comprobar(jugador.vida == jugador.vida_max() and EstadoJuego.esperanza == 3,
 			"tutorial_memorial: formar llena la vida y no toca la esperanza",
 			"vida %d/%d, esperanza %d" % [jugador.vida, jugador.vida_max(), EstadoJuego.esperanza])
-	_comprobar(not mem.reinicia_enemigos, "tutorial_memorial: el memorial del tutorial no reinicia enemigos (CA7)")
-	_comprobar(ruinas.b.estado == Enemigo.Estado.MUERTO and (not claro or claro.estado == Enemigo.Estado.MUERTO),
-			"tutorial_memorial: formar no reinicia a ningún enemigo del tutorial (CA7)")
+	_comprobar(ruinas.b.estado == Enemigo.Estado.MUERTO and (not claro or claro.estado == Enemigo.Estado.DORMIDO),
+			"tutorial_memorial: formar reinicia el mundo salvo la zona del memorial: B sigue muerto y el del claro vuelve a dormir")
 	await _esperar(0.9)
 	await _boton_mando(JOY_BUTTON_A)
 	await _esperar(0.3)

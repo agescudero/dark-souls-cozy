@@ -52,7 +52,6 @@ func guion() -> void:
 	_comprobar(nivel.santuario.puerta.esta_abierta, "t3_recorrido: la puerta del foso está abierta")
 	_marcadores()
 	var escena := get_tree().current_scene
-	var orden := EstadoJuego.checkpoint_orden
 	for paso: Variant in RUTA:
 		if paso is Vector2:
 			await _andar(_mundo(paso))
@@ -65,7 +64,6 @@ func guion() -> void:
 	print("t3_recorrido · %.0f s andando" % _andado)
 	_comprobar(get_tree().current_scene == escena and jugador.con_control() and not nivel.camara.fin.cruzado,
 			"t3_recorrido: sin carga, fundido ni «Continuará…» hasta ⑩")
-	_comprobar(EstadoJuego.checkpoint_orden == orden, "t3_recorrido: no hay checkpoint nuevo", "%d → %d" % [orden, EstadoJuego.checkpoint_orden])
 	# Detrás del arco, hasta la línea del «Continuará…» (z = 5, de x = 18 a x = 22).
 	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	await _andar_hasta_perder_control(_mundo(Vector2(20, 3.5)))

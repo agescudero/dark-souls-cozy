@@ -191,6 +191,7 @@ func _ready() -> void:
 	pasos = PasosJugador.new(self)
 	vida_cambiada.emit.call_deferred(vida, vida_max())
 	mana_cambiado.emit.call_deferred(mana, _mana_max())
+	MontonEsperanza.sincronizar.call_deferred(get_tree())  # si venía un montón de antes (recarga de la escena), vuelve a su sitio
 
 
 func _physics_process(delta: float) -> void:
@@ -886,9 +887,19 @@ func _estado_herido(delta: float) -> void:
 func _morir() -> void:
 	_cambiar(Estado.MUERTO)
 	anim.poner(&"caer_bocabajo", 0.0, 0.05)
+	_dejar_monton()
 	murio.emit()  # la interfaz enseña «Has caído»
 	await esperar(2.8)
 	_reaparecer(true)
+
+
+## Al empezar a morir (tarea muerte-souls): el montón viejo sin recoger se pierde y lo que se llevaba queda en un montón
+## donde se cayó (en el punto pisable más cercano), con la esperanza a 0. Al reaparecer se vuelve a tener 1.
+func _dejar_monton() -> void:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	var donde := AparicionEsperanza.punto_de_aparicion(get_world_3d(), global_position, punto_seguro, nivel)
+	EstadoJuego.perder_esperanza(MontonEsperanza.escena_actual(get_tree()), donde)
+	MontonEsperanza.sincronizar(get_tree())
 
 
 func _frenar(delta: float, frenada: float) -> void:
@@ -969,19 +980,29 @@ func _reaparecer(revivir: bool) -> void:
 		return
 	var destino := punto_seguro
 	var escena := get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
-	if revivir and EstadoJuego.checkpoint_en(escena):
-		# Tras morir, al último checkpoint (tutorial), mirando hacia donde mira el checkpoint.
-		destino = EstadoJuego.checkpoint.origin
-		orientar(EstadoJuego.checkpoint.basis.z)
+	if revivir and EstadoJuego.memorial_activo_en(escena):
+		# Tras morir, en el último memorial formado o descansado, mirando hacia donde mira su punto de reaparición.
+		var t: Transform3D = EstadoJuego.memorial_activo["transform"]
+		destino = t.origin
+		orientar(t.basis.z)
 		modelo.rotation.y = mirada
 		punto_seguro = destino
-	else:
+	elif revivir:
+		# Sin memorial al que volver: el marcador de reaparición más cercano (el inicio, en el tutorial). Al caer al vacío
+		# (sin revivir) se vuelve a punto_seguro.
 		var mejor := INF
+		var elegido: Node3D
 		for m: Node3D in get_tree().get_nodes_in_group(&"reaparicion"):
 			var d := m.global_position.distance_to(punto_seguro)
 			if d < mejor:
 				mejor = d
-				destino = m.global_position
+				elegido = m
+		if elegido:
+			destino = elegido.global_position
+			if elegido.has_meta(&"mirar"):
+				orientar(elegido.global_basis.z)
+				modelo.rotation.y = mirada
+				punto_seguro = destino
 	global_position = destino
 	_t_aire = 0.0  # aparecer no es caer: ni aterrizaje (sonido, sacudida) al tocar suelo
 	funda.aparecer(funda.zona_poblada())  # armas en la mano, salvo en una zona poblada (guardadas al instante)
@@ -994,6 +1015,9 @@ func _reaparecer(revivir: bool) -> void:
 	if revivir:
 		vida = vida_max()
 		vida_cambiada.emit(vida, vida_max())
+		EstadoJuego.dar_esperanza_inicial()
+		ReinicioMundo.ejecutar(get_tree())
+		MontonEsperanza.sincronizar(get_tree())
 	_t_gracia = 1.5
 	_cambiar(Estado.LIBRE)
 	reaparecio.emit(revivir)  # aún en negro: el nivel recoloca a los enemigos sin que se vea
@@ -1001,7 +1025,7 @@ func _reaparecer(revivir: bool) -> void:
 		_cobrar_caida()
 	if interfaz:
 		await interfaz.fundido(0.0, 0.35)
-		if revivir and EstadoJuego.checkpoint_es_memorial and EstadoJuego.checkpoint_en(escena):
+		if revivir and EstadoJuego.memorial_activo_en(escena):
 			interfaz.mostrar_mensaje_narrativo(tr(&"esperanza_rayo"))  # revivir en un memorial, cada vez
 
 

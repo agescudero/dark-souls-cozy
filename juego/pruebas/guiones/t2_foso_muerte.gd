@@ -1,6 +1,7 @@
 extends "res://pruebas/piloto/piloto.gd"
-## Morir a mitad de la sala del foso (tarea t2-sala-foso, CA11), partiendo de la escena ya vista: se reaparece en CP5 sin
-## cinemática, el mago caído sigue caído, los vivos vuelven con la vida llena y no conjuran hasta cruzar otra vez.
+## Morir a mitad de la sala del foso (tarea t2-sala-foso, CA11; muerte-souls), partiendo de la escena ya vista: se reaparece en el
+## inicio del tutorial (no hay memorial de K) sin cinemática, el mundo se reinicia (el mago caído vuelve con los demás, con la
+## vida llena) y no conjuran hasta cruzar otra vez.
 
 var nivel: NivelTutorial
 var foso: SecuenciaFoso
@@ -35,7 +36,7 @@ func guion() -> void:
 	nivel.santuario.arqueros.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.camara.apagar()
-	await _esperar(0.8)  # CP5 queda guardado
+	await _esperar(0.8)
 	foso = nivel.santuario.foso
 	EstadoJuego.cinematica_foso_vista = true
 	foso.call(&"_ya_vista")
@@ -69,9 +70,11 @@ func guion() -> void:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 	await _esperar(0.5)
-	_comprobar(_local().distance_to(Vector2(101.2, 23)) < 1.0, "t2_foso_muerte: se reaparece en CP5", str(_local().snappedf(0.1)))
+	var inicio := (get_tree().get_first_node_in_group(&"reaparicion") as Node3D).global_position
+	_comprobar(jugador.global_position.distance_to(inicio) < 1.5, "t2_foso_muerte: se reaparece en el inicio del tutorial", str(_local().snappedf(0.1)))
 	_comprobar(not is_instance_valid(foso.sombra), "t2_foso_muerte: y la sala no vuelve a estar a oscuras")
-	_comprobar(not is_instance_valid(m1) or m1.estado == Enemigo.Estado.MUERTO, "t2_foso_muerte: el mago caído sigue caído")
+	m1 = foso.magos[SecuenciaFoso.M1]
+	_comprobar(is_instance_valid(m1) and m1.esta_vivo() and m1.vida == m1.vida_maxima, "t2_foso_muerte: el mago caído vuelve, con la vida llena")
 	_comprobar(m2.esta_vivo() and m4.esta_vivo(), "t2_foso_muerte: los otros dos siguen en pie")
 	_comprobar(m2.vida == m2.vida_maxima, "t2_foso_muerte: y con la vida llena", "%d de %d" % [m2.vida, m2.vida_maxima])
 	_bolas = 0
@@ -89,7 +92,7 @@ func guion() -> void:
 	_mover(Vector3.ZERO)
 	_comprobar(not foso.en_cinematica and jugador.con_control(), "t2_foso_muerte: cruzar otra vez no lanza la cinemática")
 	await _esperar(4.0)
-	_comprobar(_bolas > 0 and foso.combate.director.vivos() == 2, "t2_foso_muerte: y los dos que quedan vuelven a tirar",
+	_comprobar(_bolas > 0 and foso.combate.director.vivos() == 3, "t2_foso_muerte: y los tres vuelven a tirar",
 			"%d bolas, %d vivos" % [_bolas, foso.combate.director.vivos()])
 	await _calma_tras_rescate()
 	_terminar()

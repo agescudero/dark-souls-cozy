@@ -175,9 +175,9 @@ func guion() -> void:
 	for i in 3:
 		var a: Arquero = [arqueros.a1, arqueros.a2, arqueros.a3][i]
 		detalle_p += " %s:%s/%d" % [a.name, _local(a.global_position), a.estado]
-		en_puestos = en_puestos and _local(a.global_position).distance_to(MapaRuinas.PUESTOS_ARQUEROS[i]) < 0.15 and a.estado == Enemigo.Estado.REPOSO
+		en_puestos = en_puestos and _local(a.global_position).distance_to(MapaRuinas.PUESTOS_ARQUEROS[i]) < 0.15 and a.estado == Enemigo.Estado.DORMIDO
 	_comprobar(en_puestos and not arqueros.agrupados and not director.activo,
-			"t2_galeria: al morir, los arqueros vuelven a sus puestos y se pausa el director", "%d%s agrupados %s, director %s, caballero %s" % [reapariciones[0], detalle_p, arqueros.agrupados, director.activo, _local(jugador.global_position)])
+			"t2_galeria: al morir, los arqueros vuelven a sus puestos, dormidos bajo tierra, y se pausa el director", "%d%s agrupados %s, director %s, caballero %s" % [reapariciones[0], detalle_p, arqueros.agrupados, director.activo, _local(jugador.global_position)])
 	_comprobar(g3.esta_dormido() and not arqueros.g3_alzado, "t2_galeria: y G3 vuelve bajo tierra, para alzarse otra vez")
 	jugador._t_gracia = 300.0
 	_colocar(_mundo(Vector2(78.5, 15.5)))
@@ -189,6 +189,10 @@ func guion() -> void:
 		t += get_physics_process_delta_time()
 	_comprobar(arqueros.agrupados, "t2_galeria: al volver a entrar, se reagrupan de nuevo", "%.1f s" % t)
 	arqueros.g3_alzado = true  # (ya se probó)
+	# Teletransportado a la línea sin pasar por el umbral, G2 sigue bajo tierra: se le alza a mano.
+	if g2.esta_dormido():
+		g2.alzarse()
+		await g2.alzado
 	await _esperar(1.5)
 
 	# --- Un esqueleto tapa la línea ---
@@ -202,10 +206,12 @@ func guion() -> void:
 	var a1 := arqueros.a1
 	var medio := (a1.global_position + jugador.global_position) * 0.5
 	g2.global_position = Vector3(medio.x, a1.global_position.y, medio.z)
+	g2.set_physics_process(false)  # tras el reinicio G2 se alza y va a por el caballero: aquí se queda donde tapa
 	await _esperar(0.4)
 	var antes := _tiros.size()
 	await _esperar(5.0)
 	_comprobar(_tiros.size() == antes, "t2_galeria: con un esqueleto tapando la línea, el arquero espera", "%d tiros" % (_tiros.size() - antes))
+	g2.set_physics_process(true)
 	g2.global_position = _mundo3(Vector2(76.8, 28.0), a1.global_position.y)
 	await _esperar(3.0)
 	_comprobar(_tiros.size() > antes, "t2_galeria: al apartarse el esqueleto, tira")

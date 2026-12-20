@@ -49,13 +49,13 @@ const BAJADA_PUENTE := Vector2(2.4, 6.5)  ## m desde el centro del puente: a qu�
 const MAPA := Rect2(0, 0, 100, 50)
 const MARGEN := 15.0
 
-## Puntos del recorrido (marcadores en la escena): beats B01–B15, checkpoints e inicio.
+## Puntos del recorrido (marcadores en la escena): beats B01–B15 e inicio.
 const BEATS := {
 	&"B01": Vector2(11, 40), &"B02": Vector2(14.5, 37.5), &"B03": Vector2(18.2, 30.4), &"B04": Vector2(23.4, 20.8),
 	&"B05": Vector2(19.4, 13.8), &"B06": Vector2(20, 16), &"B07": Vector2(32.2, 9.4), &"B08": Vector2(37, 8),
 	&"B09": Vector2(45, 8.5), &"B10": Vector2(46, 25.4), &"B11": Vector2(55.1, 30.5), &"B12": Vector2(77.5, 26.2),
 	&"B13": Vector2(83, 21.5), &"B14": Vector2(79.3, 25.0), &"B15": Vector2(86, 12.4),
-	&"CP1": Vector2(30.3, 8), &"CP2": Vector2(76, 26), &"Inicio": Vector2(11, 40),
+	&"Inicio": Vector2(11, 40),
 }
 
 ## Rocas con colisión: [centro, radio] y, opcional, la altura de su base. Las dos primeras forman el paso estrecho de ⑦
@@ -172,11 +172,6 @@ const CAJAS_ORO_SENDERO := [[Vector2(19.1, 25.9), 15.0], [Vector2(19.55, 22.4), 
 const ORO_POR_CAJA := 2
 const LADO_CAJA := 0.6  ## m (Destructible, tipo CAJA)
 
-## Checkpoints (F5), en orden: [nombre, hacia dónde mira el caballero al reaparecer]. Su sitio está en BEATS.
-## CP1, a la entrada del claro, mirando al este (al claro); CP2, al pie de la rampa, mirando a la plaza de las ruinas.
-const CHECKPOINTS := [[&"CP1", Vector2(1, 0)], [&"CP2", Vector2(8, -4)]]
-## Radio (m) en que se activa un checkpoint: cubre el ancho del sendero (4,5 m) y de la hondonada (5 m).
-const RADIO_CHECKPOINT := 3.0
 
 ## Atmósfera (F6). Haces de luna: [centro, radio del círculo de luz en el suelo]. Iluminan lo que importa: las armas
 ## de ② (lo que brilla se puede usar), el claro del combate como un foco de escenario y dos respiros de la hondonada. El

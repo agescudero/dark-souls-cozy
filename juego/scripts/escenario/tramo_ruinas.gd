@@ -2,7 +2,7 @@ class_name TramoRuinas
 extends Tramo
 ## Tramo 2 del tutorial, «El santuario de Elanda», construido desde MapaRuinas: el suelo en terrazas con su ladera y su
 ## foso (CampoRuinas), muros y objetos (DecoradoRuinas), estatuas, vasijas y llamitas (DesviosRuinas), bosque, un
-## Marker3D por beat y los checkpoints. El «Continuará…» está ahora en el tramo 3 (TramoCamara).
+## Marker3D por beat. El «Continuará…» está ahora en el tramo 3 (TramoCamara).
 
 const SEMILLA := 12
 
@@ -159,13 +159,6 @@ func admite_esparcido(p: Vector2, _en_hueco: bool) -> bool:
 func _marcadores() -> void:
 	for nombre: StringName in MapaRuinas.BEATS:
 		_marcar(Marker3D.new(), nombre, MapaRuinas.BEATS[nombre])
-	for datos: Array in MapaRuinas.CHECKPOINTS:
-		var cp := Checkpoint.new()
-		cp.orden = datos[2]
-		cp.radio = MapaRuinas.RADIO_CHECKPOINT
-		var mira: Vector2 = datos[3]
-		cp.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z local) mira hacia donde mirará el caballero
-		_marcar(cp, datos[0], datos[1])
 
 
 func _marcar(m: Node3D, nombre: StringName, p: Vector2) -> void:

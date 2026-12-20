@@ -1,5 +1,5 @@
 extends "res://pruebas/piloto/piloto.gd"
-## Tutorial, fase 5: Reiniciar (CA21). Con la partida avanzada (esperanza, checkpoint en CP2, cinemática vista,
+## Tutorial, fase 5: Reiniciar (CA21). Con la partida avanzada (esperanza, memorial activo, montón perdido, cinemática vista,
 ## mensaje de la primera llamita visto), la tecla R pone EstadoJuego a cero y recarga el tutorial desde ①: el
 ## caballero tendido junto a la hoguera, sin arma ni escudo.
 ## La escena se recarga y con ella este nodo, así que el guion sigue en la instancia nueva (_fase es estática, como en
@@ -10,7 +10,7 @@ static var _fase := 0
 
 func inicio() -> Vector3:
 	if _fase == 0:
-		return _en(MapaTutorial.BEATS[&"CP2"])
+		return _en(MapaTutorial.BEATS[&"B11"])
 	return jugador.global_position  # tras recargar: donde lo deje el nivel (①)
 
 
@@ -27,9 +27,12 @@ func guion() -> void:
 		EstadoJuego.sumar_esperanza(3)
 		EstadoJuego.esperanza_vista = true
 		EstadoJuego.cinematica_ruinas_vista = true
-		await _esperar(0.3)  # el Checkpoint CP2 ve al caballero y lo guarda
-		var cp2 := nivel.campamento.get_node(^"Marcadores/CP2") as Checkpoint
-		_comprobar(cp2.activo() and EstadoJuego.esperanza == 3, "tutorial_reinicio: la partida va avanzada (CP2, esperanza 3)")
+		EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"aliado", Transform3D(Basis(), jugador.global_position))
+		EstadoJuego.perder_esperanza(get_tree().current_scene.scene_file_path, jugador.global_position)  # un montón sin recoger
+		EstadoJuego.dar_esperanza_inicial()
+		EstadoJuego.soltar_llamita_fija(get_tree().current_scene.scene_file_path, &"LlamitaClaro")  # una llamita fija ya soltada
+		_comprobar(EstadoJuego.memorial_activo_en(get_tree().current_scene.scene_file_path) and EstadoJuego.esperanza == 1
+				and EstadoJuego.hay_monton_en(get_tree().current_scene.scene_file_path), "tutorial_reinicio: la partida va avanzada (memorial, montón, esperanza 1)")
 		var r := InputEventKey.new()
 		r.physical_keycode = KEY_R
 		InputMap.action_add_event(&"reiniciar", r)
@@ -39,7 +42,7 @@ func guion() -> void:
 	var escena := get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
 	_comprobar(escena == "res://escenas/tutorial.tscn", "tutorial_reinicio: R recarga el tutorial", escena)
 	var e := EstadoJuego
-	_comprobar(e.esperanza == 0 and not e.hay_checkpoint and e.checkpoint_orden == 0 and not e.esperanza_vista
+	_comprobar(e.esperanza == 0 and not e.memorial_activo_en(escena) and e.monton.is_empty() and e.llamitas_fijas.is_empty() and not e.esperanza_vista
 			and not e.cinematica_ruinas_vista,
 			"tutorial_reinicio: Reiniciar pone EstadoJuego a cero (CA21)")
 	var inicio_mapa: Vector2 = MapaTutorial.BEATS[&"Inicio"]

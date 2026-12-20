@@ -38,7 +38,7 @@ func _pasada_0() -> void:
 			and is_instance_valid(combate.mago) and combate.lacayos.lacayos.size() == 9,
 			"t3_recarga: sin indicadores, la sala es la de siempre (corro de nueve y el jefe a la espera)")
 	jugador.reaparecio.connect(func(_r: bool) -> void: _reapariciones += 1)
-	EstadoJuego.guardar_checkpoint(Transform3D(Basis.IDENTITY, _mundo(Vector2(20, 31.0))), 9, get_tree().current_scene.scene_file_path, true)
+	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"avance", Transform3D(Basis.IDENTITY, _mundo(Vector2(20, 31.0))))
 	await _vencer_al_mago()
 	_comprobar(EstadoJuego.mago_negro_vencido and not EstadoJuego.sombrero_inspeccionado, "t3_recarga: vencido y sin inspeccionar")
 	_comprobar(combate.sello_entrada.esta_bloqueando(), "t3_recarga: (preparación) la entrada arde mientras no se inspecciona")

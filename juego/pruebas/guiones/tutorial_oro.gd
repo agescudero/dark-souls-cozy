@@ -5,7 +5,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##     desaparecen. Las de otra caja, sin pisarlas, siguen ahí pasados 10 s.
 ##   - El contador de oro está oculto al empezar; al recoger aparece subiendo desde abajo, en espejo del de esperanza,
 ##     y se esconde ~3 s después del último cambio. Con el menú de equipo abierto se ve siempre.
-##   - Al morir y reaparecer, el oro se conserva (y las monedas del suelo siguen). «Reiniciar» lo pone a 0: lo prueba
+##   - Al morir y reaparecer, el oro se conserva (las monedas del suelo sin recoger se borran con el reinicio del mundo). «Reiniciar» lo pone a 0: lo prueba
 ##     prueba_estado_juego (recargar la escena aquí añadiría el cierre brusco del renderizado ficticio, ver LEEME).
 
 var nivel: NivelTutorial
@@ -62,7 +62,7 @@ func _romper(caja: Destructible) -> Array[MonedaOro]:
 	var donde := caja.global_position
 	var t := 0.0
 	await _mirar_a(donde)
-	while is_instance_valid(caja) and not caja.is_queued_for_deletion() and t < 6.0:
+	while is_instance_valid(caja) and not caja.esta_roto() and t < 6.0:
 		await _atacar_hacia(donde, 1)
 		t += 0.3
 	await get_tree().physics_frame
@@ -147,7 +147,7 @@ func _sin_pisar(caja: Destructible) -> void:
 	await _esperar(0.2)
 	var nuevas := await _romper(caja)
 	_comprobar(nuevas.size() == 2, "tutorial_oro: la segunda caja también suelta 2", "%d" % nuevas.size())
-	_colocar(caja.global_position + Vector3(-4.0, 0, 0) if is_instance_valid(caja) else jugador.global_position + Vector3(-3, 0, 0))
+	_colocar(caja.global_position + Vector3(-4.0, 0, 0) if not caja.esta_roto() else jugador.global_position + Vector3(-3, 0, 0))
 	await _esperar(10.0)
 	var siguen := 0
 	for m in nuevas:
@@ -180,5 +180,5 @@ func _morir(oro: ContadorOro) -> void:
 	await _esperar(0.5)
 	_comprobar(_reapariciones > antes and EstadoJuego.oro == 3, "tutorial_oro: al morir y reaparecer, el oro se conserva",
 			"%d" % EstadoJuego.oro)
-	_comprobar(_monedas().size() == monedas, "tutorial_oro: y las monedas del suelo siguen", "%d" % _monedas().size())
+	_comprobar(monedas == 0 or _monedas().is_empty(), "tutorial_oro: y las monedas del suelo sin recoger se borran con el reinicio del mundo", "%d de %d" % [_monedas().size(), monedas])
 	_comprobar(not oro.visible, "tutorial_oro: morir no enseña el contador")

@@ -1,7 +1,7 @@
 # Estructura: escenario — objetos (`juego/scripts/escenario/`, parte de objetos)
 
 > Objetos que se colocan en un nivel y reaccionan al caballero. **Palabras clave:** rompible, vasija, caja, trozos,
-> moneda, oro, llamita, esperanza, interactuable, recoger, brillo, checkpoint, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna, monumental, grabado, círculo ritual, pila ritual, media columna.
+> moneda, oro, llamita, esperanza, montón, reinicio del mundo, interactuable, recoger, brillo, memorial, túmulo, cuerpo caído, cadáver, estatua, diosa, antorcha, drazgo, kit, arco, columna, monumental, grabado, círculo ritual, pila ritual, media columna.
 
 Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`** (radio exacto).
 
@@ -9,8 +9,8 @@ Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`
 
 ### `destructible.gd` — `Destructible` (StaticBody3D)
 Vasija o caja modelada por código en `_ready`; con golpes suficientes se sustituye por trozos con física. Campo `oro`:
-monedas que suelta (0 en la demo).
-- **Entrada:** `recibir_golpe()`, `vestir(malla)`. **Pruebas:** guiones `recorrido`, `tutorial_oro`, `memoria`.
+monedas que suelta (0 en la demo). Al romperse se oculta (ya no se borra) y `reiniciar_mundo()` la devuelve entera (grupo `reiniciables`).
+- **Entrada:** `recibir_golpe()`, `vestir(malla)`, `reiniciar_mundo()`. **Pruebas:** guiones `recorrido`, `tutorial_oro`, `memoria`.
 - **Mecánicas:** [objetos_y_oro](../mecanicas/objetos_y_oro.md).
 
 ### `moneda_oro.gd` — `MonedaOro` (Node3D)
@@ -23,7 +23,7 @@ Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (su
 El blanco puro es solo de la esperanza: estas llamitas y las antorchas de la diosa.
 - **Entrada:** `punto_llama()`, `esta_recogida()`; `crear_llama(energia, alcance)` (estática): solo el aspecto de la
   llama blanca, que comparte con `EstatuaDiosa`; `soltar(padre, pos, valor, alcance, energia)` (estática): la deja en el
-  suelo, hija de «padre» (la usan `TutorialCombate`, `TramoRuinasCombates`, `SecuenciaFoso` y `AparicionEsperanza`); variante grande de los jefes: `escala_base` = `ESCALA_GRANDE` (1,7) con `ALCANCE_GRANDE` (5 m) y `ENERGIA_GRANDE` (1,8); `volar_a(objetivo, duracion, altura_arco)`: cruza en arco hasta el caballero y se recoge sola. **Señales:** `recogida(valor)`.
+  suelo, hija de «padre»; `soltar_monton(padre, pos, valor)` (estática): el montón de la muerte (grande, `es_monton`, grupo `montones`: al recogerlo cobra del registro de `EstadoJuego`, suena `esperanza_recuperada` y sale el mensaje) (la usan `TutorialCombate`, `TramoRuinasCombates`, `SecuenciaFoso` y `AparicionEsperanza`); variante grande de los jefes: `escala_base` = `ESCALA_GRANDE` (1,7) con `ALCANCE_GRANDE` (5 m) y `ENERGIA_GRANDE` (1,8); `volar_a(objetivo, duracion, altura_arco)`: cruza en arco hasta el caballero y se recoge sola. **Señales:** `recogida(valor)`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `estatua_diosa.gd` — `EstatuaDiosa` (StaticBody3D; escena `escenas/estatua_diosa.tscn`)
@@ -51,17 +51,24 @@ Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flot
 ### `brillo_usable.gd` — `BrilloUsable` (Node)
 «Lo que brilla se puede usar»: destello periódico sobre las mallas del padre. **Entrada:** `brillo()`.
 
-### `checkpoint.gd` — `Checkpoint` (Node3D)
-Punto de reaparición invisible que se guarda al pasar cerca; en orden (uno anterior no sustituye al último).
-- **Entrada:** `activo()`. **Pruebas:** guion `tutorial_muerte`.
+### `reinicio_mundo.gd` — `ReinicioMundo` (RefCounted; estático), `reglas_reinicio.gd` — `ReglasReinicio` (pura) y `monton_esperanza.gd` — `MontonEsperanza` (estático)
+Tarea `muerte-souls`. `ReinicioMundo.ejecutar(arbol)`: con la pantalla en negro (al morir y al descansar), devuelve los enemigos que dicta
+`ReglasReinicio.se_reinicia(jefe, reinicio_memorial, zona, zonas_con_memorial)` a su puesto, borra proyectiles, llamitas
+soltadas por enemigos y monedas sin recoger, y llama `reiniciar_mundo()` a todo el grupo `reiniciables` (`Destructible` y
+cada encuentro del tutorial y del jefe). `MontonEsperanza.sincronizar(arbol)` pone o quita el nodo del montón según el
+registro de `EstadoJuego.monton`.
+- **Entrada:** `ReinicioMundo.ejecutar()`, `se_reinicia()`, `zona_protegida()`, `zonas_con_memorial()`, `toca_soltar_fija()`
+  (llamitas fijas: una vez por partida), constantes `GRUPO` y `META_SUELTA`; `ReglasReinicio.se_reinicia()`,
+  `monton_al_morir()`, `ESPERANZA_AL_REAPARECER`; `MontonEsperanza.sincronizar()`, `escena_actual()`.
+- **Pruebas:** unitarias `prueba_reglas_reinicio`, `prueba_muerte_souls`; guiones `muerte_souls`, `tutorial_muerte`.
 - **Mecánicas:** [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md).
 
 ### `memorial.gd` — `Memorial` (Node3D) y `reglas_memorial.gd` — `ReglasMemorial` (RefCounted; pura)
-`Memorial`: el ritual sobre un caído y el túmulo (formar, descansar, reaparecer, reiniciar enemigos).
-`ReglasMemorial`: cuándo se puede usar, a quién reinicia, dónde se arrodilla y reaparece, hacia dónde mira el túmulo.
+`Memorial`: el ritual sobre un caído y el túmulo (formar, descansar, fijar el punto de reaparición y reiniciar el mundo).
+`ReglasMemorial`: cuándo se puede usar, dónde se arrodilla y reaparece, hacia dónde mira el túmulo.
 - **Entrada:** `Memorial.transform_sobre()`, `esta_formado()`, `vivos_en_zona()`, `punto_reaparicion()`, `usar()`
-  (sección «Ritual»), `reiniciar_enemigos(arbol)` (estática); `ReglasMemorial.puede_usarse()`, `se_reinicia()`,
-  `reinicia_al_descansar()`, `reinicia_al_morir()`, `puesto()`, `puesto_formar()`, `frente_tumulo()`, `punto_reaparicion()`.
+  (sección «Ritual»), `zona()`; `ReglasMemorial.puede_usarse()`,
+  `puesto()`, `puesto_formar()`, `frente_tumulo()`, `punto_reaparicion()`.
 - **Señales:** `formado`, `descansado`, `ritual_terminado`.
 - **Pruebas:** unitaria `prueba_memorial`; guiones `memorial`, `tutorial_memorial`.
 - **Mecánicas:** [memorial](../mecanicas/memorial.md).

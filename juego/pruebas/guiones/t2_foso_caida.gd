@@ -1,6 +1,6 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Caer al foso del santuario (tarea t2-sala-foso, CA12): se vuelve al borde con un rombo menos y sin empujón; con el
-## último rombo se muere y se reaparece en CP5; un cadáver que cae no muere dos veces, ni quien muere durante el fundido
+## último rombo se muere y se reaparece en el inicio del tutorial; un cadáver que cae no muere dos veces, ni quien muere durante el fundido
 ## del rescate.
 
 var nivel: NivelTutorial
@@ -34,7 +34,7 @@ func guion() -> void:
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	nivel.camara.apagar()
 	jugador.reaparecio.connect(func(revivido: bool) -> void: _apariciones.append(revivido))
-	await _esperar(0.8)  # CP5 queda guardado
+	await _esperar(0.8)
 	await _con_vida()
 	await _con_el_ultimo_rombo()
 	await _cadaver()
@@ -75,8 +75,8 @@ func _con_el_ultimo_rombo() -> void:
 			"t2_foso_caida: con el último rombo, muere", "vida %d, estado %s" % [jugador.vida, Jugador.Estado.keys()[jugador.estado]])
 	await _esperar(5.0)
 	_comprobar(_apariciones == [false, true], "t2_foso_caida: y reaparece una vez", str(_apariciones))
-	_comprobar(_local().distance_to(Vector2(101.2, 23)) < 1.0 and jugador.vida == jugador.vida_max(),
-			"t2_foso_caida: en CP5, con la vida llena", "%s, vida %d" % [_local().snappedf(0.1), jugador.vida])
+	_comprobar(jugador.global_position.distance_to((get_tree().get_first_node_in_group(&"reaparicion") as Node3D).global_position) < 1.5 and jugador.vida == jugador.vida_max(),
+			"t2_foso_caida: en el inicio, con la vida llena", "%s, vida %d" % [_local().snappedf(0.1), jugador.vida])
 	await _esperar(1.6)
 
 

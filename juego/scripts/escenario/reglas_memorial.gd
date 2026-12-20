@@ -1,29 +1,13 @@
 class_name ReglasMemorial
 extends RefCounted
-## Reglas del memorial (tarea mecanica-memorial), sin motor: cuándo se puede usar, a quién reinicia, dónde se arrodilla
+## Reglas del memorial (tarea mecanica-memorial), sin motor: cuándo se puede usar, dónde se arrodilla
 ## el caballero y dónde reaparece. Las usa el componente Memorial; se prueban en prueba_memorial.gd.
-## Convención de giros: la base de un Transform3D mira hacia su +Z (como Checkpoint y Jugador.orientar).
+## Convención de giros: la base de un Transform3D mira hacia su +Z (como Jugador.orientar).
 
 
 ## Solo con la zona del memorial en calma: ningún enemigo vivo en ella (en el tutorial, «B derrotado»).
 static func puede_usarse(vivos_en_zona: int) -> bool:
 	return vivos_en_zona <= 0
-
-
-## ¿Se reinicia este enemigo al descansar o al morir? Los jefes nunca; los del tutorial llevan reinicio_memorial = false.
-static func se_reinicia(jefe: bool, reinicio_memorial: bool) -> bool:
-	return reinicio_memorial and not jefe
-
-
-## En el tutorial el memorial solo cura y guarda el punto (no reinicia a nadie).
-static func reinicia_al_descansar(es_tutorial: bool) -> bool:
-	return not es_tutorial
-
-
-## Al morir en la demo se reinicia a todos, haya memorial formado o no (ya no se rearman solos). En el tutorial, no
-## (allí NivelTutorial devuelve a su puesto a los vivos de la zona donde se cayó, como antes).
-static func reinicia_al_morir(es_tutorial: bool) -> bool:
-	return not es_tutorial
 
 
 ## Dónde se arrodilla el caballero: a «dist» del centro, delante o detrás del túmulo (el lado más cercano a «desde»,

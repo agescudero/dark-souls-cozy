@@ -7,6 +7,7 @@ tut_fijar,Fija al enemigo con {fijar}.
 tut_atacar,{atacar} Atacar
 esperanza_rayo,Siempre queda un rayo de esperanza
 esperanza_01,Recoge esperanza para un mundo mejor
+esperanza_recuperada,Has recuperado la esperanza
 tut_curar,Cúrate con {curar}. Necesitas esperanza
 ui_cerrar,{confirmar} Cerrar
 fin_seccion,Continuará…

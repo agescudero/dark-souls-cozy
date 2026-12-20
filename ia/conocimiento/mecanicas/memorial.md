@@ -13,19 +13,18 @@
 - El escudo del túmulo mira hacia el lado desde el que se presentaron respetos, pero siempre hacia la mitad de abajo
   de la pantalla.
 - **Formarlo o descansar después** (Y / E de nuevo): llena la vida (no toca la esperanza), lo convierte en el punto de
-  reaparición y, fuera del tutorial, reinicia a los enemigos (salvo jefes) y borra los proyectiles.
-- **En el tutorial:** va sobre el aliado (cinta azul noche); cura y guarda el punto, pero no reinicia a nadie. La salida
-- **En la sala del foso** hay otro, sobre K (cinta burdeos, id `foso`, orden 7); se ofrece cuando caen los magos ([tutorial](tutorial.md)).
+  reaparición y **reinicia el mundo** ([vida_muerte_reaparicion](vida_muerte_reaparicion.md)): enemigos a su puesto (salvo jefes y la zona de un memorial formado), vasijas enteras, proyectiles fuera.
+- **En el tutorial:** va sobre el aliado (cinta azul noche). La salida
   queda cerrada hasta formarlo («Presenta tus respetos a los caídos»).
-- **En la demo:** un caído en la zona de inicio. Morir también reinicia a los enemigos.
+- **En la sala del foso** hay otro, sobre K (cinta burdeos, id `foso`); se ofrece cuando caen los magos ([tutorial](tutorial.md)).
+- **En la demo:** un caído en la zona de inicio.
 - Todos los cadáveres de caballero son sólidos.
 
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
 | Condición para usarlo | ningún enemigo vivo en su zona | `ReglasMemorial.puede_usarse()` |
-| ¿Se reinicia este enemigo? | no si `jefe` o `reinicio_memorial = false` | `ReglasMemorial.se_reinicia()` |
-| Orden de checkpoint | 1 por defecto; el del aliado, 3. Descansar manda aunque haya uno posterior | `Memorial.orden`, `SecuenciaRuinas.ORDEN_MEMORIAL`, `EstadoJuego.guardar_checkpoint()` |
+| Punto de reaparición | el último memorial formado o descansado | `EstadoJuego.memorial_activo`, `Memorial._descansar()` |
 | Distancia del puesto de rodillas | 0,9 m | `Memorial.dist_puesto` |
 | Clips | `respetos` 1,5 s, `arrodillarse` 1 s, `hurgar` 1,5 s, `incorporarse` 0,75 s | `Memorial.t_*` |
 | Fundido al formar / descansar | 0,6 + 2 + 0,6 s / 0,4 + 1 + 0,4 s | `Memorial.t_negro_formar`, `t_negro_descansar` |
@@ -33,7 +32,7 @@
 ## Cómo está hecho
 - `Memorial` (componente-nodo; sección «Ritual», `usar()`) y `ReglasMemorial` (pura). `EstadoJuego` guarda los
   memoriales formados y su giro (`formar_memorial()`, `memorial_formado()`, `giro_memorial()`).
-- Reinicio: `Memorial.reiniciar_enemigos()` → `Enemigo.revivir()`. Los esqueletos ya no se rearman solos
+- Reinicio: `Memorial._descansar()` → `ReinicioMundo.ejecutar()` (la zona de un memorial formado, `Memorial.zona()`, no se reinicia). Los esqueletos ya no se rearman solos
   (`Enemigo.rearmarse = false`).
 - Lo crea el nivel sobre el cuerpo: `Nivel._caido_de_inicio()` (demo) y `SecuenciaRuinas` («⑭b», tutorial).
 - Modelo del túmulo: `arte/escenario/memorial/memorial_v1.py`; cinta: `cinta.gdshader`; los cuatro clips del
@@ -47,7 +46,7 @@
 - [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [enemigos](enemigos.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).
 
 ## Historia
-- Tarea `mecanica-memorial`. Tarea `t2-mundo-continuo`: orden propio y «descansar manda».
+- Tarea `mecanica-memorial`. Tarea `t2-mundo-continuo`: orden propio y «descansar manda». Tarea `muerte-souls`: sin `orden` ni `reinicia_enemigos`; formar y descansar reinicia el mundo también en el tutorial y fija `memorial_activo`.
 - Tarea `t3-derrota-sombrero`: el ritual de inspeccionar el sombrero del mago negro (`InspeccionSombrero`) copia este patrón (armas, puesto, `arrodillarse`, `hurgar`, `incorporarse`, panel) sin túmulo ni fundido.
 
 ## Más detalle

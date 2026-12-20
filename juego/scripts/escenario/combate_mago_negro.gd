@@ -65,6 +65,7 @@ var _bolas_jefe: Array = []  ## las suyas que siguen en el aire
 
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	cinematica = CinematicaMago.new(self)
 	cinematica.name = "Cinematica"
 	add_child(cinematica)
@@ -94,7 +95,6 @@ func _buscar() -> void:
 	_llama_pila = get_parent().find_child("LlamaPila", true, false) as Node3D
 	if jugador:
 		jugador.murio.connect(_al_morir_caballero)
-		jugador.reaparecio.connect(_al_reaparecer)
 	if EstadoJuego.mago_negro_vencido:  # recarga con el jefe ya vencido (§5.9): no hay combate que repetir
 		_recargar_vencido()
 		return
@@ -446,8 +446,10 @@ func _al_morir_caballero() -> void:
 	mago.cancelar()
 
 
-func _al_reaparecer(revivido: bool) -> void:
-	if not revivido or not _activo_al_morir:
+## Contrato «reiniciables» (ReinicioMundo): si el caballero murió con el combate en curso y el jefe no está vencido, todo
+## empieza de nuevo desde la fase 1 (con el jefe vencido no hay combate que repetir).
+func reiniciar_mundo() -> void:
+	if not _activo_al_morir or EstadoJuego.mago_negro_vencido:
 		return
 	_activo_al_morir = false
 	_reiniciar_todo()

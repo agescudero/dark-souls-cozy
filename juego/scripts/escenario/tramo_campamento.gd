@@ -315,29 +315,22 @@ func _cajas_oro() -> void:
 		caja.vestir(DecoradoTutorial.caja(Vector3.ONE * MapaTutorial.LADO_CAJA))
 
 
-## Un Marker3D por beat (B01…B15) y el inicio, y un Checkpoint por checkpoint, a la altura de lo que se pisa.
+## Un Marker3D por beat (B01…B15) y el inicio, a la altura de lo que se pisa. «Inicio» es el punto de reaparición antes
+## del primer memorial (grupo «reaparicion»): el caballero queda en pie donde despertó, mirando hacia B02.
 func _marcadores() -> void:
 	var nodo := Node3D.new()
 	nodo.name = "Marcadores"
 	add_child(nodo)
-	var checkpoints := {}
-	for i in MapaTutorial.CHECKPOINTS.size():
-		checkpoints[MapaTutorial.CHECKPOINTS[i][0]] = i
 	for b: StringName in MapaTutorial.BEATS:
 		var p: Vector2 = MapaTutorial.BEATS[b]
-		var m: Node3D
-		if b in checkpoints:
-			var datos: Array = MapaTutorial.CHECKPOINTS[checkpoints[b]]
-			var cp := Checkpoint.new()
-			cp.orden = checkpoints[b] + 1
-			cp.radio = MapaTutorial.RADIO_CHECKPOINT
-			var mira: Vector2 = datos[1]
-			cp.rotation.y = atan2(mira.x, mira.y)  # su frente (+Z local) mira hacia donde mirará el caballero
-			m = cp
-		else:
-			m = Marker3D.new()
+		var m := Marker3D.new()
 		m.name = b
 		m.position = Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
+		if b == &"Inicio":
+			var hacia: Vector2 = MapaTutorial.BEATS[&"B02"] - p
+			m.rotation.y = atan2(hacia.x, hacia.y)  # su frente (+Z local) mira hacia B02
+			m.set_meta(&"mirar", true)  # Jugador._reaparecer lo orienta con él
+			m.add_to_group(&"reaparicion")
 		nodo.add_child(m)
 
 

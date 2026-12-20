@@ -21,7 +21,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | ⑭ | Combate con B. En cuanto termina la secuencia (con el control devuelto, sin esperar a su tajo) sale la lección del parry (`tut_parry`, sin parar el juego) y se queda hasta hacer uno o que B caiga; si otro aviso la pisa, vuelve a los 0,6 s. Luego, memorial sobre el aliado. |
 | ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco (sale en grande «Ruinas Drazgas» con el sonido `zona_nueva`, una vez), se cruza el derrumbe y se sigue hacia el santuario ([mundo_continuo](mundo_continuo.md)); al cruzar su puerta sale «Continuará…» y carga la demo. |
 
-- Al morir se reaparece en el último checkpoint; los enemigos vivos de esa zona vuelven a su puesto.
+- Al morir se reaparece en el último memorial formado o, antes, en el inicio del campamento; el mundo se reinicia ([vida_muerte_reaparicion](vida_muerte_reaparicion.md)): el esqueleto del claro vuelve a dormir, B a su puesto (esperando), etc.
 - Pendiente de validación de Álvaro: CA4, CA19, CA22 y CA23 del SPEC `tutorial-v1`.
 
 ### Santuario de Elanda: patio (③) y plaza (⑥)
@@ -31,8 +31,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   caballero; a los 0,6 s se alzan F2, F3 y F4 (sin escudo) a la vez, uno en cada salida (oeste, este y sur), y acorralan
   ([enemigos](enemigos.md), táctica `ACORRALAR`): avanzan despacio (≈ 0,8 m/s) hacia el caballero, cerrando las tres salidas, y no
   se acercan a menos de 3 m de su salida si eso los aleja del cerco. Cámara a ×1,15 mientras dure. F1 suelta una llamita al morir (los demás, ninguna). Nadie recupera vida al salir de la zona.
-- **Muerte:** se reaparece en CP3; los muertos siguen muertos, los vivos vuelven de pie a su puesto con la vida llena (F1,
-  si iba por su recorrido, lo deja), los que no se habían alzado siguen dormidos y el trigger no se repite.
+- **Muerte:** se reaparece en el último memorial (o en el inicio del campamento); el patio y la plaza vuelven a su estado inicial: P1 y F1 de pie en su puesto con la vida llena, P2, F2, F3 y F4 vuelven a dormir (también los muertos) y el trigger se repite. `TramoRuinasCombates.reiniciar_mundo()`.
 | Valor | Dónde |
 |---|---|
 | `vista` 14 m (patio) / 10 m (plaza); `correa` 14 m desde el centro de la zona | `TramoRuinasCombates.vista_patio`, `vista_plaza`, `correa` |
@@ -61,7 +60,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   2 s en total); a menos, salvas cada 3 s. Cuando llega a 9 m de la línea se alza G3 (con escudo) 6 m detrás de él (norte),
   con montón de huesos: o le planta cara o va a por los arqueros. G2, sin escudo, en (78,5, 27,2). En la terraza nadie
   dispara. Muertos los tres, no hay más tiros.
-- **Muerte:** CP4 (orden 5); los vivos de la zona vuelven a su puesto con la vida llena (los arqueros, a su puesto original: la línea se repite), G3 vuelve a dormir si seguía vivo; los muertos siguen muertos.
+- **Muerte:** se reaparece en el último memorial; `TramoRuinasArqueros.reiniciar_mundo()` devuelve todo al principio: E1, E2, S1 y G1 de pie en su puesto con la vida llena; A1–A3, G2 y G3 vuelven a dormir; el umbral de la salva y la línea de la galería se repiten (el presagio de la flecha, no).
 | Valor | Dónde |
 |---|---|
 | `vista` 10 m y `correa` 14 m (E1, E2, S1, G1, G2) | `TramoRuinasArqueros.vista`, `correa` |
@@ -118,3 +117,4 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),
   `juego/README.md`, «El nivel tutorial».
 - Tarea `t3-ritual-fase1`: la cámara de la llama ya tiene ritual y fase 1 del mago negro (corro de nueve, cinemática, resurrecciones; sellos de fuego de entrada y salida): [jefe_mago_negro](jefe_mago_negro.md). Sin carga ni fundidos.
+- Tarea `muerte-souls`: sin checkpoints; muerte y descanso reinician todo el tutorial (cada encuentro, `reiniciar_mundo()`); las llamitas fijas caen una sola vez; reaparece en el inicio hasta formar el memorial del aliado.

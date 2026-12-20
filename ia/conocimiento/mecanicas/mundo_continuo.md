@@ -49,7 +49,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
   `tutorial_costura` (la costura), `t2_recorrido` (del derrumbe a ⑳, con fotos), `t2_exploracion` (desvíos) y `t2_limites` (bordes, foso, flechas), `t3_recorrido` (de la puerta del foso a ⑩ y «Continuará…») y `t3_limites` (bordes, nada tapa, encuadre de combate); unitaria `prueba_mapa_camara`.
 
 ## Relacionadas
-- [tutorial](tutorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md) (orden de checkpoints), [memorial](memorial.md).
+- [tutorial](tutorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md) (sitio de reaparición), [memorial](memorial.md).
 
 ## Historia
 - Tarea `t2-mundo-continuo`: primer reparto por tramos. (El SPEC está en `juego/tasks/t2-mundo-continuo/`.)

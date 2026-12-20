@@ -8,8 +8,7 @@ extends Node3D
 ##      F2, F3 y F4 (sin escudo) en las bocas de las tres salidas (oeste, este y sur) y avanzan despacio hacia el centro
 ##      (Esqueleto.ACORRALAR, tarea pulido-tutorial), cerrando la plaza. Cámara a ×1,15 mientras dura. F1 suelta
 ##      una llamita. Todos respetan la cadencia de grupo (0,9 s) y solo ataca uno a la vez (Esqueleto._turno).
-## Muerte (SPEC «Reglas de muerte»): los vivos vuelven a su puesto de pie (lo hace NivelTutorial por zona); aquí se
-## cancela el recorrido de F1 si lo había. Los muertos siguen muertos y el trigger no se repite.
+## Muerte y descanso (muerte-souls): reiniciar_mundo() lo devuelve todo a su estado inicial (ver su comentario).
 
 const ESQUELETO := "res://escenas/esqueleto.tscn"
 const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
@@ -44,6 +43,7 @@ var _huesos: Array[Node3D] = []
 
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	var t0 := Time.get_ticks_msec()
 	_crear_patio()
 	_crear_plaza()
@@ -58,7 +58,6 @@ func _buscar() -> void:
 	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	for e: Esqueleto in _todos():
 		e.objetivo = _jugador
-	_jugador.reaparecio.connect(_al_reaparecer)
 
 
 static func en(p: Vector2) -> Vector3:
@@ -227,15 +226,26 @@ func _vigilar_zoom(en_plaza: bool) -> void:
 
 func _al_morir_f1() -> void:
 	var q := to_local(f1.global_position)
-	LlamaEsperanza.soltar(self, en(Vector2(q.x, q.z)), 1).name = "LlamitaF1"
+	if ReinicioMundo.toca_soltar_fija(get_tree(), &"LlamitaF1"):
+		LlamaEsperanza.soltar(self, en(Vector2(q.x, q.z)), 1).name = "LlamitaF1"
 
 
-## El caballero reaparece (pantalla aún en negro): si F1 iba por su recorrido, lo deja y vuelve a su puesto. El resto de
-## los vivos de la zona los reinicia NivelTutorial.
-func _al_reaparecer(revivido: bool) -> void:
-	if not revivido or apagado:
+## Contrato «reiniciables» (ReinicioMundo): el patio y la plaza vuelven a su estado inicial. P1 y F1 (de pie) vuelven a su
+## puesto con la vida llena; P2, F2, F3 y F4 vuelven a dormir bajo sus huesos; los triggers y los temporizadores, a cero.
+## Lo que esté en la zona de un memorial formado se queda como estaba.
+func reiniciar_mundo() -> void:
+	if apagado:
 		return
 	if _ruta >= 0:
 		_ruta = -1
 		f1.desguionizar()
-		f1.reiniciar()
+	for e: Esqueleto in [p1, f1]:
+		if not ReinicioMundo.zona_protegida(get_tree(), e.zona):
+			e.revivir()
+	for e: Esqueleto in [p2, f2, f3, f4]:
+		if not ReinicioMundo.zona_protegida(get_tree(), e.zona):
+			e.volver_a_dormir()
+	patio_activado = false
+	plaza_activada = false
+	_t_plaza = -1.0
+	_flancos_alzados = false

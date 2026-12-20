@@ -107,7 +107,9 @@ juego/scripts/escenario/campo_ruinas | t2_recorrido t2_limites t2_exploracion tu
 juego/scripts/escenario/desvios_ruinas | t2_recorrido t2_limites t2_exploracion
 juego/scripts/escenario/secuencia_ruinas | t2_recorrido tutorial_ruinas tutorial_costura
 juego/scripts/escenario/tramo | tutorial_costura tutorial_ruinas t2_recorrido t2_limites poblado_rume tutorial_memorial tutorial_recorrido t3_recorrido
-juego/scripts/escenario/checkpoint | tutorial_muerte tutorial_reinicio reinicio
+juego/scripts/escenario/reinicio_mundo | tutorial_muerte tutorial_reinicio memorial tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
+juego/scripts/escenario/monton_esperanza | muerte_souls tutorial_muerte
+juego/scripts/escenario/reglas_reinicio | -
 juego/scripts/escenario/cuerpo_caido | tutorial_cuerpos_solidos tutorial_combate1
 juego/scripts/escenario/memorial | memorial tutorial_memorial
 juego/scripts/escenario/reglas_memorial | memorial tutorial_memorial

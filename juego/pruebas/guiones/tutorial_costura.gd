@@ -40,8 +40,8 @@ func guion() -> void:
 	await _esperar(0.9)
 	await _boton_mando(JOY_BUTTON_A)
 	await _esperar(0.3)
-	_comprobar(ruinas.memorial.esta_formado() and EstadoJuego.checkpoint_orden == SecuenciaRuinas.ORDEN_MEMORIAL,
-			"tutorial_costura: memorial formado, con su orden", "%d" % EstadoJuego.checkpoint_orden)
+	_comprobar(ruinas.memorial.esta_formado() and EstadoJuego.memorial_activo_en(get_tree().current_scene.scene_file_path),
+			"tutorial_costura: memorial formado y es el de reaparición")
 	# A pie, de la plaza al otro lado.
 	var y_min := INF
 	var y_max := -INF

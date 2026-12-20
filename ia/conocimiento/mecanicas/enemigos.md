@@ -20,7 +20,7 @@
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
 - **Vida y muerte:** 3 golpes (el mago, 2). Al morir caen bocabajo, se desmoronan y quedan bajo tierra; **no se rearman
-  solos**: vuelven al descansar en un memorial o al morir el caballero (salvo jefes y los marcados para no reiniciarse).
+  solos**: vuelven con el reinicio del mundo (al descansar en un memorial o al morir el caballero; salvo jefes, lacayos y los de la zona de un memorial formado).
 - Empiezan **desprevenidos** en la demo ([sigilo](sigilo.md)). En el tutorial pueden estar **dormidos** (enterrados
   hasta alzarse) o bajo **guion**.
 - Ojos que brillan más al preparar un ataque; marcador de vida.
@@ -51,8 +51,8 @@
   debajo de y = −6 m), que emite `murio` en ese instante: el cuerpo aún puede resbalar por el empuje, y en una caída
   ya está en el vacío.
 - Esperanza: al morir sortean si `suelta_esperanza` (13 de la demo; `morir_ya()` no): [curacion_y_esperanza](curacion_y_esperanza.md).
-- Reinicio: `Enemigo.reiniciar()` (vivos a su puesto con vida llena) y `revivir()` (los muertos vuelven); lo llaman el
-  nivel al reaparecer y `Memorial.reiniciar_enemigos()`.
+- Reinicio: `Enemigo.reiniciar()` (vivos a su puesto con vida llena), `revivir()` (los muertos vuelven) y `volver_a_dormir()` (los que empiezan bajo tierra); los llama `ReinicioMundo` y los encuentros del tutorial (`reiniciar_mundo()`).
+  `reinicio_memorial = false` = «lo reinicia su encuentro» (tutorial) o lacayo de jefe.
 - Escenas: `esqueleto.tscn`, `esqueleto_sin_escudo.tscn` (`con_escudo = false`), `arquero.tscn`, `esqueleto_mago.tscn`.
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
 
@@ -74,6 +74,7 @@
 - Tarea `esperanza-enemigos`: sorteo de esperanza al morir (`suelta_esperanza`, `prob_esperanza`; `morir_ya()` no sortea).
 - Tarea `t3-fases-vuelo`: en la fase 4 del jefe los nueve se alzan a la vez en el corro (`LacayosMago.alzar_en_corro`) y L4 y L5 acosan; L6–L9 tiran solo en el hueco entre ráfagas del jefe (el director se bloquea fuera de él; intervalo `intervalo_tiro_f4`).
 - Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
+- Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».
