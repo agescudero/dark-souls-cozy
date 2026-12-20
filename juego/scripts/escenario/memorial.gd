@@ -223,7 +223,7 @@ func _fundido(opacidad: float, duracion: float) -> void:
 
 ## En el negro: punto de reaparición, vida llena y, fuera del tutorial, enemigos a su puesto. La esperanza, intacta.
 func _descansar() -> void:
-	EstadoJuego.guardar_checkpoint(punto_reaparicion(), orden, _escena(), true)
+	EstadoJuego.guardar_checkpoint(punto_reaparicion(), orden, _escena(), true, true)
 	_jugador.vida = _jugador.vida_max()
 	_jugador.vida_cambiada.emit(_jugador.vida, _jugador.vida_max())
 	if reinicia_enemigos:

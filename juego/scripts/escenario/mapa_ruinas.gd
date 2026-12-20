@@ -215,16 +215,15 @@ const PATIO_P1 := Vector2(37, 45.5)
 const PATIO_P1_MIRA := Vector2(24, 46.5)
 const PATIO_P2 := Vector2(30.5, 50.5)
 const PATIO_CENTRO := Vector2(33, 46)  ## ancla de la correa de los del patio
-## ⑥ Plaza: F1 con escudo; F2 y F3 sin escudo, dormidos en las hornacinas; F4, sin escudo, sale a la espalda.
+## ⑥ Plaza: F1 con escudo baja por el norte; F2, F3 y F4, sin escudo, duermen en las bocas de las tres salidas (oeste: la
+## cornisa; este: el paso del arquero; sur: la escalinata por la que entra el caballero) y se alzan a la vez para cerrarlas.
 const PLAZA_F1 := Vector2(34, 16)
-const PLAZA_F2 := Vector2(27, 25.5)
-const PLAZA_F3 := Vector2(41, 25.5)
 const PLAZA_RUTA_F1: PackedVector2Array = [Vector2(34, 16), Vector2(30.2, 20.2), Vector2(32.5, 26)]
 ## El trigger de un solo uso: la línea z = 27, de x = 28 a x = 40.
 const PLAZA_TRIGGER_Z := 27.0
 const PLAZA_TRIGGER_X := Vector2(28, 40)
-## Puestos de F4 (junto a los pilares sur, 1,4 m hacia dentro: los pilares caen fuera del claro y allí no hay zona).
-const PLAZA_F4: PackedVector2Array = [Vector2(28.8, 28.0), Vector2(39.2, 28.0)]
+## Puestos de F2 (oeste), F3 (este) y F4 (sur), a ~7 m del centro: dentro del claro (los pilares caen fuera y allí no hay zona).
+const PLAZA_SALIDAS: PackedVector2Array = [Vector2(27.5, 20.0), Vector2(39.2, 18.0), Vector2(34, 30)]
 
 # --- Arqueros (t2-arqueros) -------------------------------------------------------------------------
 

@@ -219,6 +219,11 @@ func ocultar_aviso() -> void:
 	_mensajes.ocultar_aviso()
 
 
+## Texto del aviso visible ahora mismo ("" si no hay). Lo usan los tutoriales para recuperar el suyo tras otro aviso.
+func aviso_visible() -> String:
+	return _mensajes.aviso_visible()
+
+
 ## Mensaje centrado en el tercio superior: entra en 0,6 s, se queda 3,5 s y sale en 0,8 s. No bloquea.
 func mostrar_mensaje_narrativo(texto: String) -> void:
 	_mensajes.mostrar_mensaje_narrativo(texto)

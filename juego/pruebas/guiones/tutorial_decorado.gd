@@ -14,6 +14,7 @@ func guion() -> void:
 	_materiales(objetos)
 	_vista_libre(nivel)
 	_madera(objetos)
+	_telas(objetos)
 	_fragmentos()
 	_esparcido(nivel)
 	_arboles(nivel)
@@ -24,6 +25,7 @@ func guion() -> void:
 	_comprobar(hueco != null and hueco.get_node_or_null(^"Boca") != null, "el árbol hueco tiene su boca oscura")
 	if _capturas != "":
 		await _fotos_mas_mejoras(nivel)
+		await _fotos_telas(nivel)
 	_terminar()
 
 
@@ -108,6 +110,33 @@ func _materiales(objetos: Node) -> void:
 	_comprobar(sin_no_tapar.is_empty(), "todo el decorado deja ver al caballero (sin no_tapar: %s)" % [sin_no_tapar.slice(0, 5)])
 	_comprobar(brasas >= 3 and brillos_malos.is_empty(),
 			"solo brillan las brasas (%d), y en naranja (otros: %s)" % [brasas, brillos_malos])
+
+
+## Tarea pulido-tutorial: toda tela suelta del decorado (la lona de las 7 tiendas y el paño del estandarte) lleva la trama de
+## tafetán (sombreador lona + tejido.png), no un color liso; el paño no oscurece el pie (rozadura 0) y la lona sí.
+func _telas(objetos: Node) -> void:
+	var lisas: Array[String] = []
+	var telas := 0
+	for o: Array in MapaTutorial.OBJETOS:
+		var nombre := String(o[0])
+		var mi: MeshInstance3D = null
+		if nombre.begins_with("Tienda"):
+			mi = objetos.get_node_or_null(NodePath("%s/Tienda/Lona" % nombre)) as MeshInstance3D
+		elif nombre == "Estandarte":
+			mi = objetos.get_node_or_null(NodePath("Estandarte/Estandarte/Pano")) as MeshInstance3D
+		else:
+			continue
+		telas += 1
+		var m := mi.material_override as ShaderMaterial if mi else null
+		if not m or not m.shader or not "lona" in m.shader.resource_path or m.get_shader_parameter(&"tejido") == null:
+			lisas.append(nombre)
+	_comprobar(telas == 8 and lisas.is_empty(), "las 7 tiendas y el paño del estandarte llevan la trama de tela (%d; lisas: %s)" % [telas, lisas])
+	var pano := objetos.get_node_or_null(^"Estandarte/Estandarte/Pano") as MeshInstance3D
+	var lona := objetos.get_node_or_null(^"Tienda1/Tienda/Lona") as MeshInstance3D
+	if pano and lona:
+		_comprobar(is_equal_approx(float((pano.material_override as ShaderMaterial).get_shader_parameter(&"rozadura")), 0.0)
+				and float((lona.material_override as ShaderMaterial).get_shader_parameter(&"rozadura")) > 0.1,
+				"el paño tendido no se oscurece en el pie; la lona sí")
 
 
 ## Tarea mejora-tutorial: toda la madera del decorado con el sombreador de madera (nada de madera lisa) y los asientos
@@ -421,4 +450,21 @@ func _fotos_mas_mejoras(nivel: NivelTutorial) -> void:
 			jugador.orientar(Vector3(-0.2, 0, -1))
 			await _esperar(0.9)
 			await _foto("carro_%s_%s" % [CamaraIso.Zoom.keys()[n].to_lower(), "lejos" if sitio.y > 20.0 else "cerca"])
+	camara.nivel = CamaraIso.Zoom.NORMAL
+
+
+## Fotos de la tarea pulido-tutorial, solo con --capturas: una tienda caída y una en pie, y el estandarte, con zoom normal y
+## cerca, desde el sur (por donde se acerca el caballero).
+func _fotos_telas(nivel: NivelTutorial) -> void:
+	nivel.inicio.omitir()
+	await _esperar(0.3)
+	var camara: CamaraIso = jugador.camara
+	for n: CamaraIso.Zoom in [CamaraIso.Zoom.NORMAL, CamaraIso.Zoom.CERCA]:
+		camara.nivel = n
+		for nombre: String in ["Tienda1", "Tienda4", "Tienda7", "Estandarte"]:
+			var c: Vector2 = MapaTutorial.objeto(nombre)[1]
+			_colocar(_en(c + Vector2(0.4, 2.4)))
+			jugador.orientar(Vector3(0, 0, -1))
+			await _esperar(0.9)
+			await _foto("tela_%s_%s" % [nombre.to_lower(), CamaraIso.Zoom.keys()[n].to_lower()])
 	camara.nivel = CamaraIso.Zoom.NORMAL

@@ -165,16 +165,20 @@ func prueba_puestos_de_los_combates() -> void:
 	for p: Vector2 in patio:
 		iguales(MapaRuinas.zona_en(p), &"t2_patio", "%s es del patio" % p)
 		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
-	var plaza: Array[Vector2] = [MapaRuinas.PLAZA_F1, MapaRuinas.PLAZA_F2, MapaRuinas.PLAZA_F3]
+	var plaza: Array[Vector2] = [MapaRuinas.PLAZA_F1]
 	plaza.append_array(MapaRuinas.PLAZA_RUTA_F1)
-	plaza.append_array(MapaRuinas.PLAZA_F4)
+	plaza.append_array(MapaRuinas.PLAZA_SALIDAS)
 	for p: Vector2 in plaza:
 		iguales(MapaRuinas.zona_en(p), &"t2_plaza", "%s es de la plaza" % p)
 		comprobar(MapaRuinas.transitable(p) > 0.5, "%s es pisable" % p)
-	for p: Vector2 in MapaRuinas.PLAZA_F4:
-		comprobar(p.distance_to(MapaRuinas.PLAZA) < 7.6, "F4 en %s queda a ≥ 0,4 m del borde de la plaza" % p)
+	iguales(MapaRuinas.PLAZA_SALIDAS.size(), 3, "tres salidas: oeste, este y sur")
+	comprobar(MapaRuinas.PLAZA_SALIDAS[0].x < MapaRuinas.PLAZA.x and MapaRuinas.PLAZA_SALIDAS[1].x > MapaRuinas.PLAZA.x
+			and MapaRuinas.PLAZA_SALIDAS[2].y > MapaRuinas.PLAZA.y, "F2 al oeste, F3 al este y F4 al sur del centro")
+	for p: Vector2 in MapaRuinas.PLAZA_SALIDAS:
+		comprobar(p.distance_to(MapaRuinas.PLAZA) < 7.6, "el puesto en %s queda a ≥ 0,4 m del borde de la plaza" % p)
+		comprobar(p.distance_to(MapaRuinas.PLAZA) > 6.0, "el puesto en %s está en la boca de la salida, no en el centro" % p)
 		for pilar: Vector2 in MapaRuinas.PILARES:
-			comprobar(p.distance_to(pilar) > 1.2, "F4 en %s no se solapa con el pilar %s" % [p, pilar])
+			comprobar(p.distance_to(pilar) > 1.2, "el puesto en %s no se solapa con el pilar %s" % [p, pilar])
 	comprobar(MapaRuinas.PLAZA_TRIGGER_X.x < MapaRuinas.PLAZA_TRIGGER_X.y, "el trigger tiene sentido")
 	comprobar(MapaRuinas.zona_en(Vector2(34, MapaRuinas.PLAZA_TRIGGER_Z)) == &"t2_plaza", "el trigger cae en la plaza")
 

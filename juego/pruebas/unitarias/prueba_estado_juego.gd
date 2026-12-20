@@ -172,3 +172,23 @@ func prueba_descansar_manda() -> void:
 	e.guardar_checkpoint(cp3, 4, TUTORIAL)
 	comprobar(e.checkpoint == cp3, "y al volver a pasar por el posterior, este lo recupera")
 	e.free()
+
+
+## Tarea pulido-tutorial: el aviso de fijar sale una vez por partida y el punto de reaparición recuerda si es un memorial
+## (al revivir en uno sale «Siempre queda un rayo de esperanza»); un checkpoint posterior lo borra y «Reiniciar» también.
+func prueba_fijar_y_memorial() -> void:
+	var e: Node = SCRIPT.new()
+	comprobar(not e.fijar_visto and not e.checkpoint_es_memorial, "la partida empieza sin fijar y sin memorial")
+	e.fijar_visto = true
+	e.guardar_checkpoint(Transform3D.IDENTITY, 1, TUTORIAL)
+	comprobar(not e.checkpoint_es_memorial, "un checkpoint normal no es un memorial")
+	e.guardar_checkpoint(Transform3D.IDENTITY, 3, TUTORIAL, true, true)
+	comprobar(e.checkpoint_es_memorial and e.checkpoint_en(TUTORIAL), "descansar en un memorial guarda un punto de memorial")
+	e.guardar_checkpoint(Transform3D.IDENTITY, 2, TUTORIAL)
+	comprobar(e.checkpoint_es_memorial, "un checkpoint anterior no sustituye al memorial")
+	e.guardar_checkpoint(Transform3D.IDENTITY, 4, TUTORIAL)
+	comprobar(not e.checkpoint_es_memorial, "uno posterior sí, y ya no es memorial")
+	e.guardar_checkpoint(Transform3D.IDENTITY, 3, TUTORIAL, true, true)
+	e.reiniciar_partida()
+	comprobar(not e.fijar_visto and not e.checkpoint_es_memorial, "reiniciar_partida lo pone a cero")
+	e.free()

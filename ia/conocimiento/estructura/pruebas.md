@@ -92,7 +92,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `memoria` | Todo lo creado en juego se borra; esperas |
 | `memorial` | Memorial en la demo |
 | `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo); con `--capturas`, fotos |
-| `muestra_mago_vuelo` | Muestra del mago negro (fase 2): vuelo sin saltos ni parpadeos de clip, mira al caballero, aro en el suelo, fijado a 20 m (9 m el resto); con `--capturas`, fotos del vuelo |
+| `muestra_mago_vuelo` | Muestra del mago negro (fase 2): herido en vuelo reproduce `recibir_dano` y sigue volando; vuelo sin saltos ni parpadeos de clip, mira al caballero, aro en el suelo, fijado a 20 m (9 m el resto); con `--capturas`, fotos del vuelo |
 | `muestra_mago_devolver` | Bolas del mago negro: la devuelta NO le persigue (si se mueve, falla), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto, el escudo baja en < 0,3 s tras devolver, la devuelta va a 13,5 m/s y fuego amigo (la bola del jefe quita 1 al esqueleto que se cruza) |
 | `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |
 | `muestra_mago_fases` | Cambios de fase a 30/20/10 (2,5 s, latido, braseros violetas), derrota, sombrero caído y barra oculta; con `--capturas`, fotos de la caída |
@@ -128,7 +128,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t3_camara_duelo` | cámara de duelo real: ×factor, foco 35 / 45 / 20, sin sumar el fijado, y caballero y jefe (con sombrero, a 2,2 m) siempre en pantalla con el 10 % de abajo libre, con el jefe en las cuatro esquinas y el centro |
 | `t3_pelea` | la pelea entera de la fase 1 a la derrota jugada por el piloto (`T3_DEVUELVE` = fracción de bolas que devuelve) y cronometrada por fase; vuelca los tiempos en `juego/tasks/t3-fases-vuelo/recursos/pelea_<%>.txt` |
 | `t2_patio` | Santuario ③: P1 de pie y P2 dormido, que se alza en 1,5 s al entrar en la zona (una vez); pelean, se les mata, sin llamitas ni zoom |
-| `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2 y F3 alzándose a los 0,6 s y yendo a su flanco, F4 a los 5 s por el pilar sur más lejano, zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
+| `t2_emboscada` | Santuario ⑥: el trigger z = 27 (una vez), F1 por su recorrido, F2, F3 y F4 alzándose a la vez a los 0,6 s en las tres salidas (oeste, este, sur) y cerrando el cerco despacio (≈ 0,8 m/s), zoom ×1,15, un solo atacante, ≥ 0,9 s entre miembros, algún tajo por el lado, sin recuperar vida fuera de la zona, llamita solo de F1 |
 | `t2_muerte_plaza` | Santuario ⑥: morir con F1 en su recorrido y F4 sin salir (CP3, vivos a su puesto, trigger una vez); el contador de F4 solo corre en la plaza; morir con F4 fuera: muertos siguen muertos, vivos de pie y con vida llena |
 | `t2_presagio` | Santuario ⑧⑨: el trigger x = 46 (una vez) suelta una flecha inofensiva y permanente al poste; E1 y E2 esperan arriba de la rampa y pelean al subir, E2 suelta esperanza; vasijas de la repisa; S1 en su puesto |
 | `t2_foso_cinematica` | Santuario ⑯⑰: cruzar la línea lanza la escena de K una sola vez; al acabar, M3 caído, K tendido en la plataforma y tres magos en pie |
@@ -140,7 +140,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_galeria` | Santuario ⑬: los arqueros se reagrupan en línea sin tirar, turnos de 2 s en total y salvas al acercarse, G1 sin correa tras el muro, G3 se alza detrás del caballero, la muerte lo devuelve todo a su sitio, el arquero tapado espera, `grupo_derrotado`, D3; G2 en su puesto |
 | `tutorial_costura` | Del memorial del aliado, por el derrumbe, hacia el santuario (`tutorial_memorial` y `tutorial_ruinas` llegan además a ⑳) |
 | `tutorial_cuerpos_solidos` | Cadáveres sólidos |
-| `tutorial_decorado` | Sin cajas de greybox a la vista |
+| `tutorial_decorado` | Sin cajas de greybox a la vista; tiendas y estandarte con trama de tela (`lona`) |
 | `tutorial_inicio` | Despertar, recoger armas, salida |
 | `tutorial_limites` | No se sale de lo transitable |
 | `tutorial_memorial` | Memorial sobre el aliado |

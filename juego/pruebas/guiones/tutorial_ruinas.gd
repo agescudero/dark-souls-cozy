@@ -8,7 +8,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ##     que manda a A hacia atrás, y acto seguido B lo mata por la espalda; A se desmorona, el cuerpo del aliado se queda,
 ##     se acaban los choques, la cámara vuelve, salen las barras y B pasa a la IA. Volver a cruzar no la repite.
 ##   - ⑭ Combate con B, normal (tarea curar-tutorial-esperanza-menus): desde que vuelve el control, ni cámara lenta, ni
-##     desaturado, ni avisos; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
+##     desaturado, ni avisos salvo la lección del parry, que sale en cuanto termina la secuencia (no con el primer tajo de B)
+##     y se queda hasta que B cae o hay un parry; el piloto gana a B bloqueando y contraatacando. B suelta una llamita.
 ##   - ⑮ Cruzar el arco del norte y el derrumbe, y la línea del tramo 3 (⑩): «Continuará…», y se carga la demo con la esperanza conservada (la escena cambia y
 ##     el guion sigue en la demo: _fase es estática, como en «reinicio»).
 ## Con --capturas=<carpeta> guarda fotos de cada momento.
@@ -225,6 +226,8 @@ var _avisos := ""  ## avisos que han salido durante el combate, fuera de la lecc
 var _leccion_vista := false
 var _leccion_antes_del_tajo := false
 var _b_ha_atacado := false
+var _t_hasta_leccion := -1.0  ## s desde que se devuelve el control hasta que sale la lección del parry
+var _t_desde_control := 0.0
 
 
 func _vigilar_combate() -> void:
@@ -232,7 +235,10 @@ func _vigilar_combate() -> void:
 	_desaturado_max = maxf(_desaturado_max, interfaz.cine().desaturado())
 	var aviso := m.aviso_visible()
 	_b_ha_atacado = _b_ha_atacado or ruinas.b.estado == Enemigo.Estado.ATAQUE
+	_t_desde_control += get_process_delta_time()
 	if "Cúbrete con" in aviso and "para contraatacar" in aviso:
+		if not _leccion_vista:
+			_t_hasta_leccion = _t_desde_control
 		_leccion_vista = true
 		_leccion_antes_del_tajo = _leccion_antes_del_tajo or not _b_ha_atacado
 	elif aviso != "" and not aviso in _avisos:
@@ -268,8 +274,9 @@ func _leccion_y_combate() -> void:
 			"escala hasta %.2f" % (1.0 - _escala_alterada))
 	_comprobar(_desaturado_max < 0.01, "tutorial_ruinas: en el combate con B el mundo no se desatura", "%.2f" % _desaturado_max)
 	_comprobar(_avisos == "", "tutorial_ruinas: en el combate con B no sale más aviso que la lección del parry", _avisos)
-	_comprobar(_leccion_vista and not _leccion_antes_del_tajo,
-			"tutorial_ruinas: la lección del parry sale cuando B lanza su primer tajo")
+	_comprobar(_leccion_vista and _leccion_antes_del_tajo and _t_hasta_leccion >= 0.0 and _t_hasta_leccion < 1.0,
+			"tutorial_ruinas: la lección del parry sale en cuanto termina la secuencia, antes del primer tajo de B",
+			"a los %.2f s" % _t_hasta_leccion)
 	_comprobar(jugador.esta_vivo(), "tutorial_ruinas: el caballero sigue vivo", "vida %d" % jugador.vida)
 	await _esperar(0.5)
 	var llama := ruinas.combate.get_node_or_null(^"LlamitaRuinas") as LlamaEsperanza

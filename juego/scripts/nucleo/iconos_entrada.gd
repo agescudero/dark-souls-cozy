@@ -24,15 +24,15 @@ const ALTO_ICONO := 30  ## px del icono dentro del texto
 const TABLAS := {
 	Familia.XBOX: {
 		&"mover": "stick", &"atacar": "x", &"bloquear": "rt", &"interactuar": "y", &"confirmar": "a",
-		&"saltar": "a", &"rodar": "b", &"volver": "b", &"equipo": "start", &"pausa": "back", &"curar": "y",
+		&"saltar": "a", &"rodar": "b", &"volver": "b", &"equipo": "start", &"pausa": "back", &"curar": "y", &"fijar": "r3",
 	},
 	Familia.PLAYSTATION: {
 		&"mover": "L", &"atacar": "▢", &"bloquear": "R2", &"interactuar": "△", &"confirmar": "✕",
-		&"saltar": "✕", &"rodar": "◯", &"volver": "◯", &"equipo": "Options", &"pausa": "Create", &"curar": "△",
+		&"saltar": "✕", &"rodar": "◯", &"volver": "◯", &"equipo": "Options", &"pausa": "Create", &"curar": "△", &"fijar": "R3",
 	},
 	Familia.TECLADO: {
 		&"mover": "WASD", &"atacar": "J", &"bloquear": "K", &"interactuar": "E", &"confirmar": "Espacio",
-		&"saltar": "Espacio", &"rodar": "Mayús", &"volver": "Retroceso", &"equipo": "I", &"pausa": "Esc", &"curar": "F",
+		&"saltar": "Espacio", &"rodar": "Mayús", &"volver": "Retroceso", &"equipo": "I", &"pausa": "Esc", &"curar": "F", &"fijar": "Q",
 	},
 }
 

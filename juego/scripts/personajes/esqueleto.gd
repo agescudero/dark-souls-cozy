@@ -34,7 +34,7 @@ const COLOR_AVISO_PARRY := Color(0.8, 0.92, 1.0, 0.85)
 ## escena: al salir del árbol cada esqueleto lo suelta si era suyo (_exit_tree), para no apuntar a uno borrado.
 static var _turno: Esqueleto = null
 
-enum Tactica { NINGUNA, FLANQUEAR }
+enum Tactica { NINGUNA, FLANQUEAR, ACORRALAR }
 const T_FLANCO_MAX := 5.0  ## s buscando su flanco sin llegar: lo da por imposible y acecha como cualquiera
 const SALIDA_FLANCO := 1.0  ## m del punto de flanco a los que deja de darse por llegado
 
@@ -69,6 +69,8 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 @export var lado := 1.0  ## +1 / -1: a qué lado del eje flanquea (+1 = este si el frontal está al norte)
 @export var dist_flanqueo := 2.2  ## m del caballero a los que espera en su flanco
 @export var angulo_flanqueo := 90.0  ## grados que separan su flanco del eje caballero → frontal
+@export var vel_acorralar := 0.8  ## m/s: ACORRALAR avanza hacia el caballero despacio, como un cerco que se cierra (la del acecho)
+@export var radio_cerco := 3.0  ## m del centro de su zona (ancla de la correa) a los que ACORRALAR deja de avanzar por su cuenta
 @export var radio_llegada := 0.4  ## m del punto de flanco a los que se da por llegado
 @export var grupo_ataque: StringName = &""  ## los del mismo grupo respetan «cadencia_grupo» entre ataques (vacío: ninguno)
 @export var cadencia_grupo := 0.9  ## s mínimos entre el inicio de dos ataques de miembros distintos del grupo
@@ -205,6 +207,8 @@ func _moverse(delta: float) -> void:
 		anim.guardia_obj = 0.0
 		girar_hacia(obj, 8.0, delta)
 		deseada = obj.normalized() * vel_persecucion
+		if tactica == Tactica.ACORRALAR:
+			deseada = _avance_cerco(obj)
 	else:
 		if estado != Estado.ACECHO:
 			_t_paciencia = randf_range(paciencia.x, paciencia.y)
@@ -233,6 +237,15 @@ func _moverse(delta: float) -> void:
 
 	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
 		_empezar_ataque()
+
+
+## ACORRALAR: avanza hacia el caballero a vel_acorralar, pero no se mete a menos de radio_cerco del centro de su zona:
+## el cerco se estrecha hasta ahí y se queda (con el caballero en el centro, el hueco entre ellos sigue siendo suyo).
+func _avance_cerco(obj: Vector3) -> Vector3:
+	var al_centro := (ancla_correa - global_position) * Vector3(1, 0, 1)
+	if al_centro.length() <= radio_cerco and obj.dot(al_centro) > 0.0:
+		return Vector3.ZERO
+	return obj.normalized() * vel_acorralar
 
 
 ## FLANQUEAR activo: hay un compañero frontal con vida (en pie o bajo guion) y no se ha rendido de buscar su flanco.
