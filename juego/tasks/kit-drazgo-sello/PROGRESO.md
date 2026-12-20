@@ -21,6 +21,7 @@
 ## Decisiones técnicas tomadas al implementar
 - `fundir()` de `poblado_rume_v1.py` gana el parámetro opcional `nodos` (no cambia nada si no se usa) para sacar partes
   separables de una misma pieza; la puerta usa la propiedad de objeto `nodo`.
+- El sello es una **runa orca** (decidido por Álvaro tras ver el primero, demasiado simple): aro de cinco espinas en gancho por mitad y un tridente de colmillos con púas y garra sobre un eje en punta; sin bisel, por triángulos (puerta: 2.162). El del relieve es la misma runa en pequeño.
 - Losa de la puerta con un **campo liso** de 2,2 × 2,1 m para el sello en vez de un rehundido circular.
 - `CentroSello` cuelga de la raíz, no de la losa.
 - `balaustrada_caida_2` con planta de 2 × 0,7 m (los escombros no cabían en 0,5) y `balaustrada_huecos_2` con un hueco de

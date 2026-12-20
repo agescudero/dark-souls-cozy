@@ -78,7 +78,7 @@ def pedestal_alto():
 # --- La puerta grande y su sello ---------------------------------------------------------------------------------------
 ANCHO_LOSA, ALTO_LOSA, GRUESO_LOSA = 6.0, 4.5, 0.8
 CENTRO_SELLO = (0.0, -GRUESO_LOSA / 2, 3.0)  # el frente de la losa, a 3,0 m de alto
-RADIO_SELLO, ANILLO_SELLO, RENDIJA_SELLO = 0.8, 0.18, 0.04
+RADIO_SELLO, ANILLO_SELLO, RENDIJA_SELLO, ESPINA_SELLO = 0.8, 0.10, 0.04, 0.08  # 1,6 m con las puntas de las espinas
 NODOS = {"puerta_losa_grande": {"Marco": (None, (0, 0, 0)), "Losa": (None, (0, 0, 0)),
                                 "SelloIzq": ("Losa", CENTRO_SELLO), "SelloDer": ("Losa", CENTRO_SELLO)}}
 
@@ -89,19 +89,74 @@ def _nodo(obj, nombre):
     return obj
 
 
+def _bezier(p0, c, p1, n=6):
+    """Curva cuadrática de p0 a p1 con el control c, en n tramos."""
+    return [((1 - k / n) ** 2 * p0[0] + 2 * (1 - k / n) * (k / n) * c[0] + (k / n) ** 2 * p1[0],
+             (1 - k / n) ** 2 * p0[1] + 2 * (1 - k / n) * (k / n) * c[1] + (k / n) ** 2 * p1[1]) for k in range(n + 1)]
+
+
+def _cinta(ruta, anchos):
+    """Contorno de un trazo que sigue una ruta (x, z) y se afila: los lados izquierdo y derecho, desplazados la mitad del
+    ancho de cada punto (el último, de punta)."""
+    izq, der = [], []
+    for k, (x, z) in enumerate(ruta):
+        a, b = ruta[max(k - 1, 0)], ruta[min(k + 1, len(ruta) - 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        largo = math.hypot(dx, dz) or 1.0
+        nx, nz = -dz / largo, dx / largo
+        w = anchos[k] / 2
+        izq.append((x + nx * w, z + nz * w))
+        der.append((x - nx * w, z - nz * w))
+    return izq + list(reversed(der))
+
+
+def _prisma_liso(contorno, y_frente, y_fondo, mat, nodo):
+    """Prisma recto de un contorno (x, z) sin bisel (la runa va tallada a canto vivo y así gasta pocos triángulos)."""
+    bm = bmesh.new()
+    d = [bm.verts.new((x, y_frente, z)) for x, z in contorno]
+    e = [bm.verts.new((x, y_fondo, z)) for x, z in contorno]
+    bm.faces.new(d)
+    bm.faces.new(list(reversed(e)))
+    n = len(d)
+    for k in range(n):
+        bm.faces.new([d[k], d[(k + 1) % n], e[(k + 1) % n], e[k]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _nodo(t.plano(kit._obj("runa", bm, mat)), nodo)
+
+
 def _mitad_sello(lado, mat, nodo):
-    """Una mitad del sello (lado −1 = izquierda): medio anillo y medio rombo interior, con la rendija en el centro."""
+    """Una mitad del sello (lado −1 = izquierda): una runa orca, angulosa pero fina. Aro de espinas por fuera y, dentro,
+    un eje en punta del que salen dos cuernos curvos hacia arriba y dos espolones hacia abajo. La otra mitad es su
+    espejo, con la rendija en medio; es un contorno por trazo (sin bisel) para gastar pocos triángulos."""
     _, cy, cz = CENTRO_SELLO
-    mitad = RENDIJA_SELLO / 2
-    n = 10
-    angulos = [math.radians(-90 + 180 * i / n) for i in range(n + 1)]
-    fuera = [(lado * (mitad + RADIO_SELLO * math.cos(a)), cz + RADIO_SELLO * math.sin(a)) for a in angulos]
-    dentro = [(lado * (mitad + (RADIO_SELLO - ANILLO_SELLO) * math.cos(a)), cz + (RADIO_SELLO - ANILLO_SELLO) * math.sin(a))
-              for a in angulos]
-    # el contorno recorre el arco de fuera y vuelve por el de dentro; sin ancho en la rendija
-    _nodo(t.dovela(fuera + list(reversed(dentro)), 0.06, mat, bisel=0.012, y=cy - 0.04), nodo)
-    rombo = [(lado * mitad, cz + 0.34), (lado * (mitad + 0.3), cz), (lado * mitad, cz - 0.34)]
-    _nodo(t.dovela(rombo, 0.06, mat, bisel=0.012, y=cy - 0.04), nodo)
+    m = RENDIJA_SELLO / 2
+    ext, tope, ancho_aro = RADIO_SELLO - ESPINA_SELLO, RADIO_SELLO, ANILLO_SELLO
+
+    def p(x, z):
+        return (lado * (m + x), cz + z)
+
+    # El aro: siete espinas en gancho por mitad (todas torcidas hacia arriba, como dientes de sierra) y la cara de
+    # dentro lisa.
+    fuera = []
+    espinas = (-72, -36, 0, 36, 72)
+    fuera.append(p(ext * math.cos(math.radians(-90)), ext * math.sin(math.radians(-90))))
+    for ang in espinas:
+        for da, r in ((-8, ext), (1, tope), (6, ext)):
+            fuera.append(p(r * math.cos(math.radians(ang + da)), r * math.sin(math.radians(ang + da))))
+    fuera.append(p(ext * math.cos(math.radians(90)), ext * math.sin(math.radians(90))))
+    dentro = [p((ext - ancho_aro) * math.cos(math.radians(-90 + 18 * k)), (ext - ancho_aro) * math.sin(math.radians(-90 + 18 * k)))
+              for k in range(11)]
+    _prisma_liso(fuera + list(reversed(dentro)), cy - 0.07, cy - 0.01, mat, nodo)
+    # La runa, 5 mm por delante del aro para que no se pisen las caras: un eje en punta de cuyo pie salen dos colmillos que
+    # suben abriéndose y se cierran en la punta (como un tridente), y dos púas y una garra sobre el eje.
+    delante, fondo = cy - 0.075, cy - 0.03
+    _prisma_liso([p(0.0, -0.58), p(0.07, -0.44), p(0.07, 0.44), p(0.0, 0.60)], delante, fondo, mat, nodo)
+    colmillo = _cinta([(0.06, -0.26), (0.26, -0.24), (0.42, -0.04), (0.45, 0.22), (0.35, 0.42)],
+                      [0.12, 0.105, 0.09, 0.07, 0.006])
+    _prisma_liso([p(x, z) for x, z in colmillo], delante, fondo, mat, nodo)
+    for z in (0.12, 0.30):  # púas que se abren sobre el eje, entre los colmillos
+        _prisma_liso([p(0.07, z), p(0.22, z + 0.12), p(0.07, z + 0.10)], delante, fondo, mat, nodo)
+    _prisma_liso([p(0.07, -0.34), p(0.20, -0.52), p(0.07, -0.50)], delante, fondo, mat, nodo)  # la garra del pie
 
 
 def puerta_losa_grande():
