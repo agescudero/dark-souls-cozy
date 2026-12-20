@@ -31,7 +31,7 @@
 - **Pausa:** continuar, reiniciar…; al cerrarla se ignoran los botones un instante para no atacar ni saltar sin querer.
 - **Menú de equipo:** las tres ranuras ([equipo](equipo.md)); muestra también el oro.
 - **Textos:** aviso abajo (no bloquea, p. ej. «{mover} Moverse»), mensaje narrativo arriba, aviso flotante sobre lo que
-  se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón.
+  se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón. Marcas: mover, atacar, bloquear, interactuar, confirmar, saltar, rodar, volver, equipo, pausa, curar y **fijar** (R3 / Q; icono `r3.svg` generado por `generar_iconos.gd`).
 - **Cine:** barras negras y desaturado para cinemáticas.
 
 ## Reglas y números

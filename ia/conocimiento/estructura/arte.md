@@ -94,6 +94,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
+  | `lona.gdshader` | Telas del decorado del campamento (lona de las tiendas, paño del estandarte): trama de tafetán (`tejido.png`) en triplanar a 1,4 m / 0,9 m por textura (un hilo cada 44 / 28 mm: se lee a la cámara), costuras cada 0,7 m, manchas de `ruido.png` y pie más oscuro (`rozadura`); doble cara y `no_tapar`. Lo monta `DecoradoTutorial._mat_lona()` |
   | `sombra_foso.gdshader` | Pasada a pantalla completa que oscurece la sala del foso antes de entrar (`SombraFoso`) |
   | `pared_foso.gdshader` | Paredes del foso del santuario: sillares en penumbra junto al borde que se funden a negro (`DecoradoRuinas._paredes_foso`) |
   | `cinta.gdshader` | Cinta del túmulo que ondea |

@@ -14,11 +14,11 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | ③ | Desarmado no puede salir; luciérnagas marcan la salida. |
 | ④ ⑤ | Sendero: caballeros sentados contra árboles y un carro volcado. |
 | ⑥ | Presagio: un esqueleto cruza a lo lejos; se le ve por la arboleda muerta y su último tercio va tapado por abetos. |
-| ⑧ ⑨ | En el claro, un esqueleto (sin escudo, lento, aviso largo, con correa) se alza; sale «{atacar} Atacar» hasta el primer ataque; suelta una llamita. CP1 a la entrada. |
+| ⑧ ⑨ | En el claro, un esqueleto (sin escudo, lento, aviso largo, con correa) se alza; nada más alzarse sale «Fija al enemigo con {fijar}» (R3) hasta fijarlo (`EstadoJuego.fijar_visto`: una vez por partida) y entonces «{atacar} Atacar» hasta el primer ataque; suelta una llamita. CP1 a la entrada. |
 | ⑩ | Desvío opcional al árbol hueco con otra llamita. |
 | ⑪ | Choques de espadas lejanos guían por la hondonada y el puente. CP2 al pie de la rampa. |
 | ⑫ ⑬ | Cinemática: el aliado azul hace un parry a A (fogonazo de cámara lenta) y B lo mata por la espalda. |
-| ⑭ | Combate con B. Con su primer tajo sale la lección del parry (`tut_parry`, sin parar el juego) hasta hacer uno o que B caiga. Luego, memorial sobre el aliado. |
+| ⑭ | Combate con B. En cuanto termina la secuencia (con el control devuelto, sin esperar a su tajo) sale la lección del parry (`tut_parry`, sin parar el juego) y se queda hasta hacer uno o que B caiga; si otro aviso la pisa, vuelve a los 0,6 s. Luego, memorial sobre el aliado. |
 | ⑮ | Sin memorial no se sale («Presenta tus respetos a los caídos»); formado, se sale por el arco (sale en grande «Ruinas Drazgas» con el sonido `zona_nueva`, una vez), se cruza el derrumbe y se sigue hacia el santuario ([mundo_continuo](mundo_continuo.md)); al cruzar su puerta sale «Continuará…» y carga la demo. |
 
 - Al morir se reaparece en el último memorial formado o, antes, en el inicio del campamento; el mundo se reinicia ([vida_muerte_reaparicion](vida_muerte_reaparicion.md)): el esqueleto del claro vuelve a dormir, B a su puesto (esperando), etc.
@@ -28,15 +28,14 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - **Patio** (`t2_patio`): P1 con escudo, de pie mirando a la entrada, y P2 sin escudo dormido en un montón de huesos, que
   se alza (1,5 s) la primera vez que el caballero entra en la zona.
 - **Plaza** (`t2_plaza`), emboscada: al cruzar la línea z = 27 (x 28–40), F1 (con escudo) rodea la estatua hacia el
-  caballero; a los 0,6 s se alzan F2 y F3 (sin escudo) y flanquean ([enemigos](enemigos.md)); a los 5 s de tiempo en la
-  plaza se alza F4 (sin escudo) junto al pilar sur más lejano al caballero, para cerrarle la retirada. Cámara a ×1,15
-  mientras dure. F1 suelta una llamita al morir (los demás, ninguna). Nadie recupera vida al salir de la zona.
-- **Muerte:** se reaparece en el último memorial (o en el inicio del campamento); el patio y la plaza vuelven a su estado inicial: P1 y F1 de pie en su puesto con la vida llena, P2, F2, F3 y F4 vuelven a dormir (también los muertos), el trigger se repite y F4 sale
-  cuando se cumplen sus 5 s en la plaza (el contador solo corre con el caballero vivo y dentro). `TramoRuinasCombates.reiniciar_mundo()`.
+  caballero; a los 0,6 s se alzan F2, F3 y F4 (sin escudo) a la vez, uno en cada salida (oeste, este y sur), y acorralan
+  ([enemigos](enemigos.md), táctica `ACORRALAR`): avanzan despacio (≈ 0,8 m/s) hacia el caballero, cerrando las tres salidas, y no
+  se acercan a menos de 3 m de su salida si eso los aleja del cerco. Cámara a ×1,15 mientras dure. F1 suelta una llamita al morir (los demás, ninguna). Nadie recupera vida al salir de la zona.
+- **Muerte:** se reaparece en el último memorial (o en el inicio del campamento); el patio y la plaza vuelven a su estado inicial: P1 y F1 de pie en su puesto con la vida llena, P2, F2, F3 y F4 vuelven a dormir (también los muertos) y el trigger se repite. `TramoRuinasCombates.reiniciar_mundo()`.
 | Valor | Dónde |
 |---|---|
 | `vista` 14 m (patio) / 10 m (plaza); `correa` 14 m desde el centro de la zona | `TramoRuinasCombates.vista_patio`, `vista_plaza`, `correa` |
-| F2 y F3 se alzan a los 0,6 s; F4, a los 5 s | `retardo_flancos`, `retardo_f4` |
+| F2, F3 y F4 se alzan a los 0,6 s, cada uno en su salida | `retardo_flancos`, `PLAZA_SALIDAS` |
 | Zoom ×1,15 en 0,6 s | `zoom_emboscada`, `t_zoom` |
 | F1 deja su recorrido a 2,5 m del caballero | `distancia_traspaso` |
 - Código: `TramoRuinasCombates` ([escenario_tramos](../estructura/escenario_tramos.md)); puestos en `MapaRuinas`.

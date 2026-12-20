@@ -46,6 +46,17 @@ func prueba_marcas_de_menu_y_curar() -> void:
 	iguales(ic.formatear_para("{curar}", ic.Familia.TECLADO), "[b]F[/b]", "en teclado, «{curar}» es F")
 
 
+## Marca {fijar} (tarea pulido-tutorial): R3 en Xbox (icono propio), «R3» escrito en PlayStation y Q en teclado.
+func prueba_marca_fijar() -> void:
+	var ic := _iconos()
+	if not ic:
+		return
+	iguales(ic.formatear("{fijar}"), "[img=30x30]res://ui/iconos/xbox/r3.svg[/img]", "«{fijar}» es R3 en Xbox")
+	iguales(ic.formatear_para("{fijar}", ic.Familia.PLAYSTATION), "[b]R3[/b]", "en PlayStation se escribe R3")
+	iguales(ic.formatear_para("{fijar}", ic.Familia.TECLADO), "[b]Q[/b]", "en teclado, «{fijar}» es Q")
+	comprobar(ResourceLoader.exists("res://ui/iconos/xbox/r3.svg"), "existe el icono r3.svg")
+
+
 func prueba_familia_cambiada() -> void:
 	var ic := _iconos()
 	if not ic:

@@ -1,10 +1,10 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Santuario, muerte en la plaza (tarea t2-emboscada, CA12; reiniciada por muerte-souls):
-##   1. Morir con F1 a medias de su recorrido, F2 y F3 sin alzarse y F4 sin salir: se reaparece en el sitio del guion con la vida llena y 1 de esperanza;
-##      F1 vuelve de pie a su puesto (con la vida llena y sin guion), F2, F3 y F4 vuelven a dormir,
-##      el trigger se repite, el encuadre vuelve al normal y F4 no ha salido.
-##   2. El contador de F4 solo corre con el caballero en la plaza: fuera se para y, al volver, sale cuando se cumplen los 5 s.
-##   3. Morir otra vez con F4 ya fuera: todos vuelven a su puesto, también los muertos (F1 de pie, los demás durmiendo).
+##   1. Morir con F1 a medias de su recorrido y F2, F3 y F4 aún sin alzarse: se reaparece en el sitio del guion con la vida llena
+##      y 1 de esperanza; F1 vuelve de pie a su puesto (con la vida llena y sin guion), F2, F3 y F4 vuelven a dormir,
+##      el trigger se repite y el encuadre vuelve al normal.
+##   2. Se vuelve a disparar: la plaza se activa de nuevo y las tres salidas se alzan.
+##   3. Morir otra vez con F2 muerto: todos vuelven a su puesto, también los muertos (F1 de pie, los demás durmiendo).
 
 var nivel: NivelTutorial
 var combates: TramoRuinasCombates
@@ -53,7 +53,7 @@ func guion() -> void:
 		t += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
 	await _esperar(0.25)
-	_comprobar(f1.estado == Enemigo.Estado.GUION and f2.esta_dormido(), "t2_muerte_plaza: F1 va por su recorrido y F2 aún no se alza")
+	_comprobar(f1.estado == Enemigo.Estado.GUION and f2.esta_dormido() and f4.esta_dormido(), "t2_muerte_plaza: F1 va por su recorrido y F2 y F4 aún no se alzan")
 	await _morir_y_reaparecer()
 	await _esperar(2.5)
 	_comprobar(_plano(jugador.global_position, cp3) < 1.5 and jugador.vida == jugador.vida_max(),
@@ -67,11 +67,11 @@ func guion() -> void:
 			"%s, %s" % [Enemigo.Estado.keys()[f1.estado], f1.global_position])
 	_comprobar(f2.esta_dormido() and f3.esta_dormido() and f4.esta_dormido() and f2.vida == f2.vida_maxima,
 			"t2_muerte_plaza: F2, F3 y F4 vuelven a dormir bajo sus huesos con la vida llena")
-	_comprobar(not combates.plaza_activada and not combates.combate_activo and not combates.f4_salio
+	_comprobar(not combates.plaza_activada and not combates.combate_activo
 			and is_equal_approx(jugador.camara.factor_zoom, 1.0),
-			"t2_muerte_plaza: el trigger se repite, el encuadre vuelve al normal y F4 no ha salido")
+			"t2_muerte_plaza: el trigger se repite y el encuadre vuelve al normal")
 
-	# --- 2. Se vuelve a disparar y el contador de F4 solo corre dentro de la plaza ---
+	# --- 2. Se vuelve a disparar ---
 	jugador._t_gracia = 300.0
 	_colocar(_mundo(Vector2(32, 28.5)))
 	t = 0.0
@@ -82,23 +82,12 @@ func guion() -> void:
 	_mover(Vector3.ZERO)
 	_comprobar(combates.plaza_activada, "t2_muerte_plaza: al cruzar la línea otra vez, la plaza se dispara de nuevo")
 	await _esperar(2.0)
-	_colocar(cp3)  # fuera de la plaza
-	var c0 := combates._t_en_plaza
-	await _esperar(2.0)
-	_comprobar(absf(combates._t_en_plaza - c0) < 0.01 and not combates.f4_salio,
-			"t2_muerte_plaza: fuera de la plaza, el contador de F4 está parado", "%.2f -> %.2f" % [c0, combates._t_en_plaza])
+	_comprobar(f2.esta_vivo() and f3.esta_vivo() and f4.esta_vivo(), "t2_muerte_plaza: F2, F3 y F4 se alzan en sus salidas")
 	_colocar(_mundo(Vector2(33.5, 29.5)))
-	t = 0.0
-	while not combates.f4_salio and t < 8.0:
-		await get_tree().physics_frame
-		t += get_physics_process_delta_time()
-	var esperado := combates.retardo_f4 - c0
-	_comprobar(combates.f4_salio and absf(t - esperado) < 0.5,
-			"t2_muerte_plaza: al volver, F4 sale cuando se cumplen sus 5 s en la plaza (faltaban %.1f)" % esperado, "%.2f s" % t)
-	await _esperar(2.0)
+	await _esperar(3.0)
 	_comprobar(f4.esta_vivo() and f1.esta_vivo(), "t2_muerte_plaza: F1 y F4 pelean")
 
-	# --- 3. Morir otra vez con F4 fuera: todo vuelve, también los muertos ---
+	# --- 3. Morir otra vez: todo vuelve, también los muertos ---
 	f2.morir_ya()
 	f3.vida = 1
 	f4.vida = 1
@@ -107,8 +96,8 @@ func guion() -> void:
 	await _morir_y_reaparecer()
 	await _esperar(2.0)
 	var casa4 := f4._casa - Vector3(MapaRuinas.DESPLAZAMIENTO.x, 0, MapaRuinas.DESPLAZAMIENTO.z)
-	_comprobar(Array(MapaRuinas.PLAZA_F4).any(func(c: Vector2) -> bool: return c.distance_to(Vector2(casa4.x, casa4.z)) < 0.05),
-			"t2_muerte_plaza: el puesto de F4 es uno de los de la plaza", str(casa4))
+	_comprobar(Vector2(casa4.x, casa4.z).distance_to(MapaRuinas.PLAZA_SALIDAS[2]) < 0.05,
+			"t2_muerte_plaza: el puesto de F4 es la salida sur", str(casa4))
 	_comprobar(f1.esta_vivo() and f1.vida == f1.vida_maxima and f1.estado == Enemigo.Estado.REPOSO
 			and _plano(f1.global_position, f1._casa) < 0.6,
 			"t2_muerte_plaza: F1 vuelve de pie a su puesto con la vida llena")

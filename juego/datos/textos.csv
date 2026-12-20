@@ -3,7 +3,9 @@ tut_mover,{mover} Moverse
 tut_recoger,{interactuar} Recoger
 tut_equipado,Espada y escudo equipados
 tut_desarmado,No puedo seguir desarmado.
+tut_fijar,Fija al enemigo con {fijar}.
 tut_atacar,{atacar} Atacar
+esperanza_rayo,Siempre queda un rayo de esperanza
 esperanza_01,Recoge esperanza para un mundo mejor
 esperanza_recuperada,Has recuperado la esperanza
 tut_curar,Cúrate con {curar}. Necesitas esperanza
@@ -18,7 +20,7 @@ memorial_recuerdo,Un recuerdo a los caídos.
 memorial_aviso,Presenta tus respetos a los caídos
 t2_observar,{interactuar} Observar
 t2_elanda,"Elanda, diosa de la esperanza"
-t2_rodar,Pulsa {rodar} para rodar y esquivar.
+t2_rodar,Pulsa {rodar} para rodar y esquivar. Mantén {rodar} para correr.
 t2_devolver,Alza el escudo con {bloquear} justo antes del impacto para devolver el fuego.
 t2_devolver_recordatorio,Baja el escudo y álzalo con {bloquear} justo antes del impacto
 tut_parry,"Cúbrete con {bloquear}.

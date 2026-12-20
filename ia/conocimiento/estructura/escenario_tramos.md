@@ -50,10 +50,10 @@ la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puer
 
 
 ### `tramo_ruinas_combates.gd` — `TramoRuinasCombates` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`)
-Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, la salida de F4,
+Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, las tres salidas de la plaza (F2 oeste, F3 este, F4 sur) y el cerco que cierran,
 el zoom ×1,15, la llamita de F1 (fija) y `reiniciar_mundo()` (todo vuelve a su estado inicial al morir o descansar). Modelo: `TutorialCombate`.
 - **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`); estado público `p1`…`f4`,
-  `patio_activado`, `plaza_activada`, `f4_salio`, `combate_activo`; todos los valores, exportados.
+  `patio_activado`, `plaza_activada`, `combate_activo`; todos los valores, exportados.
 - **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
   `_sacar_f4()`, `_vigilar_zoom()`).
 - **Pruebas:** guiones `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
@@ -75,7 +75,7 @@ un arquero (escalinata y galería), ⑬ A1–A3 se reagrupan en una línea al en
 ### `mapa_ruinas.gd` — `MapaRuinas` (RefCounted; datos puros, coordenadas locales)
 Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos y caminos), `PENDIENTES`, `RAMPA`,
 `FOSO`, muros, pilares, columnas, árboles, `BEATS`, `PUESTOS_ARQUEROS`, `FIN_A` / `FIN_B` y los puestos de los
-combates (`PATIO_*`, `PLAZA_*`, `PLAZA_F4`) y de los arqueros (`PRESAGIO_ORIGEN`, `REPISA_E1`, `REPISA_E2`, `PATIO_S1`, `ESCALINATA_*`, `GALERIA_G2`, triggers `PRESAGIO_TRIGGER_*`, `SALVA_TRIGGER_*`).
+combates (`PATIO_*`, `PLAZA_*`, `PLAZA_SALIDAS`) y de los arqueros (`PRESAGIO_ORIGEN`, `REPISA_E1`, `REPISA_E2`, `PATIO_S1`, `ESCALINATA_*`, `GALERIA_G2`, triggers `PRESAGIO_TRIGGER_*`, `SALVA_TRIGGER_*`).
 - **Entrada:** `transitable()`, `altura()`, `forma_en()`, `zona_en()`, `suelo_en()`, `en_foso()`, `altura_escalinata()`,
   `altura_rampa()`, `alto_muro_reten()`, `admite_arbol()`, `tapa_desvio()`.
 - **Secciones:** formas, muros y piezas, puntos, consultas; la rampa en zigzag, al final.

@@ -49,6 +49,7 @@ var umbral_cruzado := false
 var combate_activo := false
 var ha_atacado := false  ## atacó alguna vez en el combate del claro: el aviso no vuelve
 var aviso_atacar_visible := false
+var aviso_fijar_visible := false  ## «Fija al enemigo»: desde que el esqueleto se alza hasta que lo fija (o ataca)
 var _alzado := false
 
 var _jugador: Jugador
@@ -182,10 +183,20 @@ func _vigilar_combate(p: Vector2) -> void:
 		_camara.ajustar_zoom(zoom_combate if activo else 1.0, t_zoom)
 	if activo and _jugador.estado in [Jugador.Estado.ATAQUE, Jugador.Estado.ESTOCADA, Jugador.Estado.CAIDA]:
 		ha_atacado = true
-	var quiere := activo and _alzado and not ha_atacado
-	if quiere != aviso_atacar_visible:
-		aviso_atacar_visible = quiere
-		if quiere:
+	if activo and _jugador.fijado:
+		EstadoJuego.fijar_visto = true
+	# En secuencia (solo hay un hueco de aviso): primero fijar y, fijado, atacar.
+	var quiere_fijar := activo and _alzado and not ha_atacado and not EstadoJuego.fijar_visto
+	var quiere_atacar := activo and _alzado and not ha_atacado and not quiere_fijar
+	if quiere_fijar != aviso_fijar_visible:
+		aviso_fijar_visible = quiere_fijar
+		if quiere_fijar:
+			_interfaz.mostrar_aviso(tr(&"tut_fijar"), AVISO_SIN_FIN)
+		elif not quiere_atacar:
+			_interfaz.ocultar_aviso()
+	if quiere_atacar != aviso_atacar_visible:
+		aviso_atacar_visible = quiere_atacar
+		if quiere_atacar:
 			_interfaz.mostrar_aviso(tr(&"tut_atacar"), AVISO_SIN_FIN)
 		else:
 			_interfaz.ocultar_aviso()

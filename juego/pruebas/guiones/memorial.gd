@@ -8,7 +8,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   - CA9: un esqueleto muerto sigue muerto pasados 10 s (ya no se rearman solos);
 ##   - CA10: descansar devuelve a todos los enemigos a su puesto con la vida llena (muertos, a mitad de desmoronarse y
 ##     vivos lejos de casa), salvo los jefes, y borra los proyectiles en vuelo;
-##   - CA11: morir los reinicia igual y, con el memorial formado, reaparece junto a él mirando lejos del túmulo;
+##   - CA11: morir los reinicia igual y, con el memorial formado, reaparece junto a él mirando lejos del túmulo y sale «Siempre queda un rayo de esperanza»;
 ##   - CA17: con túnica y bastón también (descansar).
 
 const JUNTO := Vector3(2.2, 0, 12.4)  ## en la zona de inicio, del lado del comienzo del caído
@@ -204,6 +204,8 @@ func guion() -> void:
 	var frente := jugador._frente()
 	_comprobar(frente.dot(m.global_basis.z) > 0.9, "memorial: reaparece mirando lejos del túmulo")
 	_comprobar(a_medias.esta_vivo() and jefe.esta_vivo(), "memorial: morir reinicia a los enemigos")
+	_comprobar(tr(&"esperanza_rayo") in interfaz.mensajes().narrativo_visible(),
+			"memorial: al revivir en un memorial sale «Siempre queda un rayo de esperanza»", interfaz.mensajes().narrativo_visible())
 
 	# --- CA17: con túnica y bastón ---------------------------------------------------------------------------------
 	jugador.equipar(Equipo.Ranura.VESTIMENTA, Equipo.TUNICA)

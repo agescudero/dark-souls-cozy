@@ -1025,6 +1025,8 @@ func _reaparecer(revivir: bool) -> void:
 		_cobrar_caida()
 	if interfaz:
 		await interfaz.fundido(0.0, 0.35)
+		if revivir and EstadoJuego.memorial_activo_en(escena):
+			interfaz.mostrar_mensaje_narrativo(tr(&"esperanza_rayo"))  # revivir en un memorial, cada vez
 
 
 ## Lo que cuesta haberse caído al vacío (lo dice el nivel; la demo, nada). No es un golpe: ni empujón ni escudo, y la

@@ -85,4 +85,21 @@ func guion() -> void:
 	_comprobar(mira_mal < 30, "muestra_mago_vuelo: mira siempre al caballero", "%d pasos mal encarado" % mira_mal)
 	_comprobar(aro_visto, "muestra_mago_vuelo: el aro naranja se ve en el suelo mientras vuela")
 	jugador.fijado = null
+
+	# Herido en pleno vuelo (tarea pulido-tutorial): encaja el golpe con el clip `recibir_dano` sin dejar de volar.
+	await _esperar(0.3)
+	_comprobar(_mago._bucle_libre and _mago.anim.accion != &"recibir_dano", "muestra_mago_vuelo: antes del golpe vuela con un clip de flotar", str(_mago.anim.accion))
+	var antes := _mago.global_position
+	var golpe := Golpe.new(jugador.global_position, 1.0, 1)
+	golpe.tipo = Golpe.TIPO_BOLA_DEVUELTA
+	var resultado := _mago.recibir_golpe(golpe)
+	await get_tree().physics_frame
+	_comprobar(resultado == Golpe.HERIDO and _mago.anim.accion == &"recibir_dano",
+			"muestra_mago_vuelo: herido en vuelo reproduce recibir_dano", "%s, clip %s" % [resultado, _mago.anim.accion])
+	await _esperar(0.3)
+	_comprobar(_mago.en_vuelo and _mago.anim.accion == &"recibir_dano" and _mago.global_position.distance_to(antes) > 0.2,
+			"muestra_mago_vuelo: mientras encaja el golpe sigue volando", "a %.2f m" % _mago.global_position.distance_to(antes))
+	await _esperar(1.0)
+	_comprobar(_mago.anim.accion != &"recibir_dano",
+			"muestra_mago_vuelo: acabado el clip, el mago sigue con lo suyo (flotar o lanzar)", str(_mago.anim.accion))
 	_terminar()

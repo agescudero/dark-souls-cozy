@@ -40,6 +40,7 @@ var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02,
 var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
 var rodar_visto := false  ## ya rodó en el tutorial 02 tras el aviso de rodar (⑪)
 var parry_visto := false  ## ya contraatacó con un parry en las ruinas: su lección no vuelve a salir
+var fijar_visto := false  ## ya fijó a un enemigo en el combate del claro: su aviso «Fija al enemigo» no vuelve a salir
 var rotulo_drazgas_visto := false  ## ya salió «Ruinas Drazgas» al cruzar el arco: una sola vez
 var _azar := RandomNumberGenerator.new()  ## dado del sorteo de esperanza (se siembra solo; fijar_semilla() en guiones)
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
@@ -190,6 +191,7 @@ func reiniciar_partida() -> void:
 	salva_t2_vista = false
 	rodar_visto = false
 	parry_visto = false
+	fijar_visto = false
 	rotulo_drazgas_visto = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)

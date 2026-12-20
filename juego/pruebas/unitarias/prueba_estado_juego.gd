@@ -141,3 +141,11 @@ func prueba_oro() -> void:
 	e.free()
 
 
+## Tarea pulido-tutorial: el aviso de fijar sale una vez por partida; «Reiniciar» lo pone a cero.
+func prueba_fijar_visto() -> void:
+	var e: Node = SCRIPT.new()
+	comprobar(not e.fijar_visto, "la partida empieza sin fijar")
+	e.fijar_visto = true
+	e.reiniciar_partida()
+	comprobar(not e.fijar_visto, "reiniciar_partida lo pone a cero")
+	e.free()

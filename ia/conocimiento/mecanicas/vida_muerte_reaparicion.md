@@ -57,6 +57,7 @@ formar un memorial** (`Memorial._descansar()`), con las mismas reglas.
 - `Jugador._resolver_golpe()` quita vida; `_morir()` → `_dejar_monton()` (esperanza a 0 y montón nuevo en el registro) →
   señal `murio` → a los 2,8 s `_reaparecer(true)`: fundido, destino, vida llena, 1 de esperanza,
   `ReinicioMundo.ejecutar()`, `MontonEsperanza.sincronizar()` y señal `reaparecio(revivido)` aún en negro.
+  Si hay memorial activo, sale el mensaje «Siempre queda un rayo de esperanza» (`esperanza_rayo`), cada vez.
 - `EstadoJuego` guarda `memorial_activo`, `monton` (`{escena, posicion, valor}`) y `llamitas_fijas`; el montón de otra escena
   se descarta (`MontonEsperanza.sincronizar()`, también al arrancar el jugador).
 - `ReinicioMundo` (estático) y `ReglasReinicio` (pura, con `prueba_reglas_reinicio`).
