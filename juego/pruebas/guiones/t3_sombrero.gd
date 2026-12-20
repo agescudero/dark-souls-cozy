@@ -11,10 +11,8 @@ func limite_s() -> float:
 
 func guion() -> void:
 	await _preparar()
-	nivel.camara.fin.process_mode = Node.PROCESS_MODE_INHERIT  # `_preparar` lo apaga: aquí es parte de lo que se prueba
 	_restaurar_eventos(&"interactuar")
 	_restaurar_eventos(&"confirmar")
-	var fin := nivel.camara.fin
 	var eq := jugador.equipo
 	var der := combate.derrota
 	var ins := der.inspeccion
@@ -43,11 +41,8 @@ func guion() -> void:
 	_comprobar(der.bloqueo_activo and combate.sello_salida.esta_bloqueando() and combate.sello_entrada.esta_bloqueando(),
 			"t3_sombrero: los sellos arden y el bloqueo suave está en pie")
 
-	# 1. «Continuará…» no salta con la salida cerrada, ni plantado en su línea.
-	_comprobar(fin.permitido.is_valid() and not (fin.permitido.call() as bool), "t3_sombrero: el permiso de «Continuará…» da falso con el sello ardiendo (CA10)")
-	_colocar(_mundo(Vector2(20, 5.4)))
-	await _esperar(0.6)
-	_comprobar(not fin.cruzado, "t3_sombrero: en la línea de «Continuará…», con los sellos ardiendo, no salta")
+	# 1. Con el sello ardiendo la salida de la cámara está cerrada («Continuará…» es del tramo 4: ya no depende de él).
+	_comprobar(combate.sello_salida.esta_bloqueando(), "t3_sombrero: el sello de salida arde y bloquea (CA10)")
 	_colocar(_mundo(Vector2(20, 14.5)))
 	await _esperar(0.4)
 
@@ -93,7 +88,7 @@ func guion() -> void:
 			"t3_sombrero: acaba en el panel «Has obtenido la túnica y el bastón de mago.» (CA8)", m.texto_panel())
 	_comprobar(vistas == ([&"andar", &"arrodillarse", &"hurgar", &"incorporarse"] as Array[StringName]), "t3_sombrero: andar, arrodillarse, hurgar e incorporarse, en ese orden", str(vistas))
 	_comprobar(not eq.tiene(Equipo.TUNICA) and not eq.tiene(Equipo.BASTON), "t3_sombrero: con el panel abierto aún no se tienen (se dan al cerrarlo)")
-	_comprobar(not fin.cruzado and combate.sello_salida.esta_bloqueando(), "t3_sombrero: ni se sale ni se apagan los sellos antes de cerrar el panel")
+	_comprobar(combate.sello_salida.esta_bloqueando(), "t3_sombrero: no se apagan los sellos antes de cerrar el panel")
 	await _esperar(0.9)
 	await _boton_mando(JOY_BUTTON_A)
 	await _esperar(0.3)
@@ -116,9 +111,9 @@ func guion() -> void:
 	await _esperar(1.4)
 	_comprobar(combate.sello_salida.intensidad <= 0.01 and combate.sello_entrada.intensidad <= 0.01 and sombrero.get_node_or_null(^"Brillo") == null,
 			"t3_sombrero: apagados del todo en ≈ 1,2 s y el sombrero sin brillo", "%.2f %.2f" % [combate.sello_salida.intensidad, combate.sello_entrada.intensidad])
-	_comprobar(fin.permitido.is_valid() and (fin.permitido.call() as bool), "t3_sombrero: con la salida abierta, el permiso de «Continuará…» da verdadero")
-	# 5. Salir: sale «Continuará…».
+	_comprobar(not combate.sello_salida.esta_bloqueando(), "t3_sombrero: con la salida abierta, el sello ya no bloquea")
+	# 5. Salir: se anda hasta detrás del arco sin que nada lo impida («Continuará…» es del tramo 4: t4_recorrido).
 	await _andar_local(Vector2(20, 4.4), 12.0)
-	await _hasta(func() -> bool: return fin.cruzado, 3.0)
-	_comprobar(fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(), "t3_sombrero: con la salida abierta, sale «Continuará…» (CA10)", m.aviso_visible())
+	var local := Vector2(jugador.global_position.x, jugador.global_position.z) - Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z)
+	_comprobar(local.y < 5.0 and jugador.con_control(), "t3_sombrero: con la salida abierta, se sale de la cámara andando (CA10)", str(local))
 	_terminar()

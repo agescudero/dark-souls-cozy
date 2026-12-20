@@ -128,7 +128,7 @@ func _puerta_cerrada() -> void:
 	await _foto("puerta_cerrada")
 	var x := jugador.global_position.x - _o.x
 	_comprobar(x < MapaRuinas.PUERTA[0].x, "t2_foso_devolver: con la puerta cerrada no se pasa", "x %.2f" % x)
-	_comprobar(not nivel.camara.fin.cruzado, "t2_foso_devolver: ni sale el «Continuará…»")
+	_comprobar(not nivel.sello.fin.cruzado, "t2_foso_devolver: ni sale el «Continuará…»")
 
 
 func _primera_bola_y_dano() -> void:
@@ -314,7 +314,7 @@ func _salida() -> void:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
-	_comprobar(jugador.global_position.x - _o.x >= LLEGADA_PASILLO and jugador.con_control() and not nivel.camara.fin.cruzado,
+	_comprobar(jugador.global_position.x - _o.x >= LLEGADA_PASILLO and jugador.con_control() and not nivel.sello.fin.cruzado,
 			"t2_foso_devolver: con la puerta abierta se sale al pasillo del tramo 3, sin carga ni «Continuará…»",
 			"en %s, estado %s, puerta %s" % [jugador.global_position - Vector3(_o.x, 0, _o.y), Jugador.Estado.keys()[jugador.estado], nivel.santuario.puerta.esta_abierta])
 

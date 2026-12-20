@@ -27,8 +27,6 @@ func prueba_beats_en_lo_pisable() -> void:
 			s = MapaRuinas.transitable(p + Vector2(MapaCamara.DESPLAZAMIENTO.x - MapaRuinas.DESPLAZAMIENTO.x,
 					MapaCamara.DESPLAZAMIENTO.z - MapaRuinas.DESPLAZAMIENTO.z))
 		comprobar(s > 0.0, "%s está en lo pisable" % b, "distancia al borde %.2f" % s)
-	for p: Vector2 in [MapaCamara.FIN_A, MapaCamara.FIN_B]:
-		comprobar(MapaCamara.transitable(p) >= 0.0, "la línea del «Continuará…» está en lo pisable", str(p))
 
 
 func prueba_zona_solo_la_camara() -> void:

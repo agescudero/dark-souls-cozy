@@ -27,7 +27,7 @@ Raíz `Tutorial`: `Entorno`, `Luna`, `Nivel` (`nivel_tutorial.gd`, que construye
 Raíz `MuestraDrazgo`: `Entorno`, `Luna`, `Jugador`, `Camara`; las piezas se ponen por código. Nada del juego lleva aquí. Abierta suelta (F6) no salta al menú: `Arranque.se_queda()`.
 
 ### `menu_inicio.tscn` — menú de inicio (`menu_inicio.gd`)
-Botones con metadato `escena` (tutorial o demo).
+Botones con metadato `escena` (tutorial o demo) y el submenú `Avances` (oculto), con un botón por salto.
 
 ## Personajes (una escena por personaje, instanciada en los niveles)
 | Escena | Script | Modelo (`juego/arte/…`) |

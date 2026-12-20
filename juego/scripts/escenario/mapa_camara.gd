@@ -76,9 +76,6 @@ const BEATS := {
 	&"T3_B05": Vector2(20, 12.3), &"T3_B06": Vector2(26, 12), &"T3_B07": Vector2(26, 24), &"T3_B08": Vector2(14, 24),
 	&"T3_B09": Vector2(15.4, 22.6), &"T3_B10": Vector2(20, 7.6),
 }
-## La línea donde sale «Continuará…» (⑩).
-const FIN_A := Vector2(18, 5)
-const FIN_B := Vector2(22, 5)
 ## Dónde sale el caballero al pasar de la sala del foso (para los guiones).
 const ENTRADA := Vector2(8, 43)
 

@@ -67,9 +67,9 @@ Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y ob
 - **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
 
 ### `nivel_tutorial.gd` — `NivelTutorial` (NivelPorTramos)
-Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`; ver [escenario_tramos](escenario_tramos.md)).
+Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`, `TramoCamara`, `TramoSello`; ver [escenario_tramos](escenario_tramos.md)). `AVANCES` (`camara`, `sala_sello`, `mirador`): puntos del menú «Avanzar».
 Atajos al tramo 1: `inicio`, `combate`, `ruinas`, `atmosfera`, `copas`, `esparcido`.
-- **Entrada:** `aplicar_avance()` (fija el sitio de reaparición del avance). La muerte y el reinicio ya no están aquí: `Jugador` + `ReinicioMundo` + `reiniciar_mundo()` de cada encuentro. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
+- **Entrada:** `aplicar_avance()` (fija el sitio de reaparición del avance; los de tras el jefe apagan los sellos de la cámara y el del mirador abre la puerta), `abrir_paso_de_depuracion()` (tecla F9 solo en depuración: apaga el combate y los sellos de la cámara y abre la puerta de la sala del sello; provisional). La muerte y el reinicio ya no están aquí: `Jugador` + `ReinicioMundo` + `reiniciar_mundo()` de cada encuentro. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
 
 ### `tutorial_inicio.gd` — `TutorialInicio` (Node3D)
 Beats ① despertar, ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()`, `direccion_salida()`.

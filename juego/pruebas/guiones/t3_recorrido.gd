@@ -1,12 +1,8 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## La cámara de la llama en greybox (tarea t3-greybox): con la puerta del foso abierta, del final de la sala del foso a ⑩
-## y a la línea del «Continuará…» andando, sin carga, fundido ni atasco y siempre con los pies en el suelo; los diez
-## Marker3D de los beats; al final, «Continuará…» y la demo con la esperanza y el oro. Con --capturas, una foto por beat.
+## andando, sin carga, fundido ni atasco y siempre con los pies en el suelo; los diez
+## Marker3D de los beats. («Continuará…» es del tramo 4: `t4_recorrido`.) Con --capturas, una foto por beat.
 
-static var _fase := 0
-
-const ESPERANZA := 3
-const ORO := 7
 ## Recorrido en coordenadas locales del tramo 3; los textos son la foto del beat. Las fotos de ④, ⑥, ⑦ y ⑧ se hacen a un
 ## paso de donde dice el beat: ahí están la pila y los braseros.
 const RUTA := [
@@ -29,14 +25,11 @@ func limite_s() -> float:
 
 
 func inicio() -> Vector3:
-	return _mundo(Vector2(2.5, 43)) if _fase == 0 else Vector3(0, 0, 3)
+	return _mundo(Vector2(2.5, 43))
 
 
 func guion() -> void:
 	Controles.forzado = true
-	if _fase == 1:
-		await _en_la_demo()
-		return
 	nivel = get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
 	nivel.santuario.combates.apagar()
@@ -45,8 +38,6 @@ func guion() -> void:
 	nivel.camara.apagar_combate()  # sin jefe ni sellos: aquí solo se prueba el recorrido
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
 	jugador._t_gracia = 999.0
-	EstadoJuego.sumar_esperanza(ESPERANZA)
-	EstadoJuego.sumar_oro(ORO)
 	_colocar(_mundo(Vector2(2.5, 43)))
 	await _esperar(0.3)
 	_comprobar(nivel.santuario.puerta.esta_abierta, "t3_recorrido: la puerta del foso está abierta")
@@ -62,28 +53,8 @@ func guion() -> void:
 			", ".join(_atascos.slice(0, 4)))
 	_comprobar(_caidas.is_empty(), "t3_recorrido: siempre con los pies en el suelo del sitio", ", ".join(_caidas.slice(0, 4)))
 	print("t3_recorrido · %.0f s andando" % _andado)
-	_comprobar(get_tree().current_scene == escena and jugador.con_control() and not nivel.camara.fin.cruzado,
+	_comprobar(get_tree().current_scene == escena and jugador.con_control() and not nivel.sello.fin.cruzado,
 			"t3_recorrido: sin carga, fundido ni «Continuará…» hasta ⑩")
-	# Detrás del arco, hasta la línea del «Continuará…» (z = 5, de x = 18 a x = 22).
-	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
-	await _andar_hasta_perder_control(_mundo(Vector2(20, 3.5)))
-	await _esperar(0.4)
-	_comprobar(nivel.camara.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
-			"t3_recorrido: tras el arco sale «Continuará…»", interfaz.mensajes().aviso_visible())
-	if not nivel.camara.fin.cruzado:
-		_terminar()
-		return
-	await _foto("continuara")
-	_fase = 1
-	# Sin más esperas: al cambiar de escena este nodo desaparece y el guion sigue en la demo.
-
-
-func _en_la_demo() -> void:
-	await _esperar(0.5)
-	_fase = 0
-	_comprobar(get_tree().current_scene.scene_file_path == "res://escenas/demo.tscn", "t3_recorrido: se carga la demo")
-	_comprobar(EstadoJuego.esperanza == ESPERANZA and EstadoJuego.oro == ORO, "t3_recorrido: con la esperanza y el oro",
-			"%d y %d" % [EstadoJuego.esperanza, EstadoJuego.oro])
 	_terminar()
 
 

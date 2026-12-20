@@ -65,5 +65,61 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 text = "menu_avanzar"
+
+[node name="Avances" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Avances"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.5, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 54
+text = "menu_avanzar"
+horizontal_alignment = 1
+
+[node name="Hueco" type="Control" parent="Avances"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="AvanceCamara" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_camara"
 metadata/escena = "res://escenas/tutorial.tscn"
 metadata/avance = "camara"
+
+[node name="AvanceSala" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_sala"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "sala_sello"
+
+[node name="AvanceMirador" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_mirador"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "mirador"
+
+[node name="Volver" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_volver"

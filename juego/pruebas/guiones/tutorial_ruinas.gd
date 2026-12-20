@@ -326,7 +326,7 @@ func _fin() -> void:
 	_esperanza = EstadoJuego.esperanza
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
 	await _esperar(0.3)
-	var fin := nivel.camara.fin
+	var fin := nivel.sello.fin
 	_comprobar(not fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_ruinas: con el memorial formado, el arco del norte se cruza sin más")
 	await _esperar(1.6)
@@ -334,18 +334,19 @@ func _fin() -> void:
 			"tutorial_ruinas: tras el memorial, cruzar el arco saca «Ruinas Drazgas»", m.rotulo_zona_visible())
 	_comprobar(sonados.count(&"zona_nueva") == 1, "tutorial_ruinas: el rótulo suena, una vez", str(sonados.count(&"zona_nueva")))
 	Sonidos.reproducido.disconnect(oir)
-	# Por el derrumbe hasta el final del camino de entrada; el santuario lo anda t2_recorrido: de ahí, a la línea del tramo 3.
+	# Por el derrumbe hasta el final del camino de entrada; el santuario lo anda t2_recorrido: de ahí, a la línea del tramo 4.
 	await _ir_a(_en(Vector2(86.1, 8.0)), 0.3, 6.0)
 	await _ir_a(Vector3(86.3, 0.5, 2.0), 0.3, 6.0)
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
-	var linea := Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z) + (MapaCamara.FIN_A + MapaCamara.FIN_B) * 0.5
+	var linea := Vector2(MapaSello.DESPLAZAMIENTO.x, MapaSello.DESPLAZAMIENTO.z) + (MapaSello.FIN_A + MapaSello.FIN_B) * 0.5
 	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
-	nivel.camara.apagar_combate()  # ni el combate del jefe: con los sellos ardiendo «Continuará…» no salta (`t3-derrota-sombrero`)
-	_colocar(_en_santuario(linea + Vector2(0, 2.5)))
+	nivel.camara.apagar_combate()  # ni el combate del jefe
+	nivel.sello.puerta.abrir_ya()  # «Continuará…» solo salta con la puerta de la sala del sello abierta (t4-greybox)
+	_colocar(_en_santuario(linea + Vector2(2.5, 0)))
 	await _esperar(0.2)
-	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(0, -2.0)))
+	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(-2.0, 0)))
 	await _esperar(0.4)
-	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: la línea del tramo 3 acaba la sección")
+	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: la línea del tramo 4 acaba la sección")
 	_comprobar(tr(&"fin_seccion") in m.aviso_visible(), "tutorial_ruinas: sale «Continuará…»", m.aviso_visible())
 	if not fin.cruzado:
 		_terminar()  # no habrá cambio de escena: que el guion no se quede esperando hasta el límite
