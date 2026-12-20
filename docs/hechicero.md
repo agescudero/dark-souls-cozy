@@ -3,7 +3,7 @@
 - Script: `arte/personajes/caballero/hechicero_v2.py` (añade piezas al caballero ya construido). Tarea `mago-v2`
   (`juego/tasks/mago-v2/`, referencia `recursos/mago_v2_ref.png`). La v1 es ahora el mago enemigo: `docs/mago_enemigo.md`.
 - No es un modelo aparte: va dentro de `caballero_v3_animado.glb`, colgado de los mismos pivotes, así que usa las
-  mismas 20 animaciones. El juego enseña u oculta piezas según el equipo (`AparienciaJugador`): las `mago_*` son de la
+  mismas animaciones (más `mirar_baston`, solo de la túnica). El juego enseña u oculta piezas según el equipo (`AparienciaJugador`): las `mago_*` son de la
   túnica; la capa del caballero (`capa_tela`) es de la coraza. Ya no se tiñe nada.
 - Vistas: `arte/previews/hechicero/` — `v2_frente`, `v2_juego`, `v2_cara`, `v2_espalda`, `comparativa_v1_v2`;
   hojas `v2_correr_rodar`, `v2_caminar_saltar`, `v2_lanzar_caer`; en el juego `v2_juego_normal`, `v2_juego_cerca`,
@@ -70,6 +70,8 @@ suben la punta de la bota hasta la cintura, en el marco del torso; ahí la túni
 3–4 cm (y 0,5 cm por la caída del cinturón). Desde la cámara del juego no se ve.
 Ampliada el 2026-12-09 a `esprintar` (tarea `correr`): tela–piernas −3,4 cm (fotograma 1) y caída–bota −0,4 cm
 (fotograma 7), por la misma causa.
+
+**`mirar_baston`** (tarea `clip-mirar-baston`, primer fuego): el cristal queda ante la cara en el **fotograma 8** (el código lo enciende ahí); sin cruces; bastón/mangas–cara/sombrero **1,3 cm** (fotograma 12, manga–cara), capa–brazos 2,4, bastón–ala 15,6, bastón–suelo 9,1. Termina en la pose «recoge» de `lanzar` (su fotograma 6).
 
 Los otros 9 clips (combo, defensa, ataque en caída) imprimen las holguras pero no se exigen: con la túnica no se juegan.
 No se miden las mangas contra la túnica.
