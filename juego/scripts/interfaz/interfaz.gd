@@ -42,8 +42,8 @@ const T_AVISO_CURAR := 6.0  ## s que se queda «Cúrate con Y» (salvo que se cu
 func _ready() -> void:
 	add_to_group(&"interfaz")
 	var ayuda := Label.new()
-	ayuda.text = ("Mando: stick mover · A saltar · B rodar (mantener: correr) · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · cruceta o stick der. ← → cambiar · cruceta ↓ guardar armas · stick der. ↑ ↓ zoom · Y / △ curar (gasta esperanza) · Start equipo · Back / Select pausa\n"
-			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar (mantener: correr) · J atacar · K defender · Q fijar · ← → cambiar · ↓ guardar armas · rueda / RePág AvPág zoom · F curar · I / Tab equipo · R reiniciar · Esc pausa")
+	ayuda.text = ("Mando: stick mover · A saltar · B rodar (mantener: correr) · X / RB atacar · RT defender (+ atacar = parry) · R3 fijar · stick der. ← → cambiar de enemigo · cruceta ← → atuendo · cruceta ↓ guardar armas · stick der. ↑ ↓ zoom · Y / △ curar (gasta esperanza) · Start equipo · Back / Select pausa\n"
+			+ "Teclado: WASD mover (Ctrl caminar) · Espacio saltar · Shift rodar (mantener: correr) · J atacar · K defender · Q fijar · rueda cambiar de enemigo (con uno fijado; si no, zoom) · ← → atuendo · ↓ guardar armas · RePág AvPág zoom · F curar · I / Tab equipo · R reiniciar · Esc pausa")
 	ayuda.add_theme_font_size_override(&"font_size", 15)
 	ayuda.add_theme_color_override(&"font_color", Color(0.95, 0.92, 0.85, 0.75))
 	ayuda.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))

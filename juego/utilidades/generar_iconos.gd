@@ -54,6 +54,13 @@ func _init() -> void:
 	_guardar("r3", '<circle cx="32" cy="32" r="28" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
 			+ '<circle cx="32" cy="32" r="21" fill="none" stroke="#4a4550" stroke-width="2.5" stroke-dasharray="3 4"/>'
 			+ _texto("R3", 32.0, 32.0, 1.2, CLARO))
+	# Cruceta ← → (cambiar de atuendo): la cruz del mando con las puntas izquierda y derecha resaltadas.
+	var cruz := '<path d="M26,6 L38,6 L38,26 L58,26 L58,38 L38,38 L38,58 L26,58 L26,38 L6,38 L6,26 L26,26 Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % [FONDO, BORDE]
+	var puntas := ""
+	for lado: int in [-1, 1]:
+		var x := 32.0 + lado * 21.0
+		puntas += '<path d="M%.1f,32 L%.1f,25 L%.1f,39 Z" fill="%s"/>' % [x + lado * 5.0, x - lado * 3.0, x - lado * 3.0, CLARO]
+	_guardar("cruceta_lr", cruz + puntas)
 	# Start y Back: botones pequeños del centro del mando (círculo más chico, con su símbolo).
 	var boton_centro := '<circle cx="32" cy="32" r="22" fill="%s" stroke="%s" stroke-width="3"/>' % [FONDO, BORDE]
 	var rayas := ""

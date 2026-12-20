@@ -23,7 +23,7 @@ func inicio() -> Vector3:
 
 func guion() -> void:
 	cam = jugador.camara
-	for a: StringName in [&"zoom_cerca", &"zoom_lejos", &"fijar_izq", &"fijar_der", &"equipo"]:
+	for a: StringName in [&"zoom_cerca", &"zoom_lejos", &"fijar_izq", &"fijar_der", &"rueda_arriba", &"rueda_abajo", &"equipo"]:
 		_restaurar_eventos(a)
 	if _fase == 1:
 		await _esperar(0.3)

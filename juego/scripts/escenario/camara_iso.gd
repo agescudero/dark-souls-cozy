@@ -275,14 +275,17 @@ func _zoom(delta: float) -> void:
 	rotation_degrees = Vector3(-inclinacion_actual, azimut, 0.0)
 
 
-## La rueda del ratón manda pulsar y soltar en el mismo instante: se lee como evento, no como estado.
+## La rueda del ratón manda pulsar y soltar en el mismo instante: se lee como evento, no como estado. Solo hace zoom
+## sin enemigo fijado (con uno, cambia de objetivo).
 func _unhandled_input(evento: InputEvent) -> void:
 	var rueda := evento as InputEventMouseButton
 	if not rueda or not rueda.pressed:
 		return
-	if evento.is_action_pressed(&"zoom_cerca"):
+	if objetivo and objetivo.get(&"fijado"):
+		return  # con un enemigo fijado la rueda cambia de objetivo (Jugador._unhandled_input), no hace zoom
+	if evento.is_action_pressed(&"rueda_arriba"):
 		acercar()
-	elif evento.is_action_pressed(&"zoom_lejos"):
+	elif evento.is_action_pressed(&"rueda_abajo"):
 		alejar()
 
 

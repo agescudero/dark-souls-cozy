@@ -8,13 +8,14 @@ Escena: `juego/escenas/jugador.tscn`. Base: `Personaje` ([personajes](personajes
 
 ## Archivos
 
-### `jugador.gd` — `Jugador` (extends `Personaje`; 1153 l.: **nunca leerlo entero**)
+### `jugador.gd` — `Jugador` (extends `Personaje`; 1266 l.: **nunca leerlo entero**)
 Movimiento, salto, voltereta, combo, guardia, parry, defensa perfecta, daño, muerte, reaparición, equipo, maná y bola
 de fuego. Máquina de estados `Estado`: `LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA,
-GUION, ESTOCADA, CURAR, ATURDIDO`. Los parámetros de diseño son `@export` agrupados (Movimiento, Salto, Voltereta,
+GUION, ESTOCADA, CURAR, ATURDIDO, ATUENDO`. Los parámetros de diseño son `@export` agrupados (Movimiento, Salto, Voltereta,
 Combate) al principio del archivo.
 - **Señales:** `vida_cambiada`, `murio`, `mana_cambiado`, `equipo_cambiado`, `sin_mana`, `levantado`,
-  `reaparecio(revivido)`, `curar_sin_esperanza`, `parry_fallido`, `proyectil_devuelto`, `golpe_recibido(resultado)`.
+  `reaparecio(revivido)`, `curar_sin_esperanza`, `parry_fallido`, `proyectil_devuelto`, `golpe_recibido(resultado)`,
+  `atuendo_cambiado(id)` (a mitad del cambio rápido de atuendo).
 - **Secciones** (busca la línea `# --- <nombre>`):
   - «Entrada»: `_direccion_entrada()`, `_leer_botones()`.
   - «Estados»: `_estado_libre()` (guardia incluida), `_intentar_parry()`, `_cambiar()`, `_saltar()`, `_empezar_rodar()`,
@@ -26,16 +27,16 @@ Combate) al principio del archivo.
   - «Fijar enemigo»: `ignorar_entrada()`, `_mirar_fijado()`, `_estado_bloqueo()`, `_estado_herido()`, `_morir()`.
   - «Física común»: `_aplicar_gravedad()`, `_tras_mover()`, `_aterrizar()`, `_reaparecer()`, `_dejar_monton()` (muerte-souls: la esperanza queda en un montón al empezar a morir; al reaparecer: 1 de esperanza, `ReinicioMundo`).
   - «Guion»: `tomar_control()`, `devolver_control()`, `con_control()`, `entrada_movimiento()`, `obtener_y_equipar()`.
-  - «Equipo»: `vida_max()`, `equipar()`, `_aplicar_velocidad()`, `_recargar_mana()`.
+  - «Equipo»: `vida_max()`, `equipar()`, `equipar_atuendo(id)`, `_aplicar_equipo()` (regla única de vida: `VidaPorEquipo`, con `dano_oculto`), `_aplicar_velocidad()`, `_recargar_mana()`; `puede_cambiar_atuendo()` (junto a `_puede_funda()`) y `_unhandled_input()` (la rueda cambia de fijado si hay uno).
   - «Bastón»: `_empezar_lanzar()`, `_estado_lanzar()`, `_soltar_bola()`.
 - **Mecánicas:** casi todas; empieza por la ficha de la mecánica, no por este archivo.
 
 ## Componentes (RefCounted salvo que se diga; los crea `Jugador`)
 
 ### `fijador.gd` — `Fijador`
-Fijar enemigo: a quién, cambiar con la cruceta o el stick derecho (`fijar_izq`, `fijar_der`), soltar al morir o
+Fijar enemigo: a quién, cambiar con el stick derecho (`fijar_izq`, `fijar_der`) o la rueda del ratón (`rueda()`), soltar al morir o
 alejarse, marca ▼.
-- **Entrada:** `actualizar(puede_fijar)`, `a_tiro()`, `mas_cercano()`, `siguiente(sentido)`, `radio_refijar()`.
+- **Entrada:** `actualizar(puede_fijar)`, `a_tiro()`, `mas_cercano()`, `siguiente(sentido)`, `rueda(sentido)`, `radio_refijar()`.
 - **Pruebas:** guiones `combate`, `lateral`, `ajustes`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
 
 ### `apariencia_jugador.gd` — `AparienciaJugador`
@@ -91,3 +92,11 @@ Qué `Interactuable` tiene elegido (el más cercano delante) y activarlo. Quien 
 Sonido de pasos (con la señal `pisada` del `Animador`) y de aterrizajes; lo que se pisa lo dice el nivel (`suelo_en()`).
 - **Entrada:** `actualizar()`, `aterrizar(t_aire)`, `suelo_en(p)`.
 - **Pruebas:** unitaria `prueba_pasos`; guion `pasos`. **Mecánicas:** [sonido](../mecanicas/sonido.md).
+
+### `cambio_atuendo.gd` — `CambioAtuendo`
+El cambio rápido de atuendo (tarea `atuendo-rapido`): estado `ATUENDO` de 0,35 s (`DURACION`); a los 0,12 s (`T_INTERCAMBIO`) cambia el equipo
+con una sola aplicación de efectos (`Jugador.equipar_atuendo()`), destello ámbar (`COLOR_DESTELLO`, nada blanco; antes, un brillo que sube
+en las piezas viejas), sonido `atuendo_cambio` y la señal `atuendo_cambiado(id)`. Frena al caballero y vacía los búferes. Lo que toca (qué atuendo) lo
+decide `RuletaAtuendos`; el permiso, `Jugador.puede_cambiar_atuendo()` (libre, en el suelo, con control, vivo): si no, la pulsación se ignora.
+- **Entrada:** `intentar(sentido)` (+1 / −1; lo llama `Jugador._physics_process` con `atuendo_sig` / `atuendo_ant`), `estado_atuendo(delta, dir)`.
+- **Pruebas:** guiones `atuendo_rapido` y `tutorial_atuendo`. **Mecánicas:** [equipo](../mecanicas/equipo.md).

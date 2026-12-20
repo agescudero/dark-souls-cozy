@@ -15,14 +15,14 @@ no el archivo entero.
 | [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos, presupuesto, tope |
 | [combate](combate.md) | `scripts/combate/`: `Golpe`, `BolaFuego`, `Flecha`, `Devolucion`, `Percepcion` | golpe, golpeable, proyectil, flecha, bola, devolver, percepción |
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
-| [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas |
+| [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas, atuendo, ruleta, vida por equipo |
 | [escenario_niveles](escenario_niveles.md) | Niveles, mapas, decorado, atmósfera, cámara y secuencias del tutorial | nivel, zona, mapa, decorado, atmósfera, cámara, cinemática, geometría, poblado, penumbra |
 | [escenario_objetos](escenario_objetos.md) | Objetos del escenario: rompibles, interactuables, monedas, llamitas, montón de esperanza, reinicio del mundo, memorial, cuerpos, kit drazgo (y sus piezas monumentales) | destructible, interactuable, moneda, llama, checkpoint, memorial, cuerpo caído, estatua, diosa, Elanda, antorcha, drazgo, arco, columna, muro, muestra, monumental, grabado, círculo ritual, pila |
 | [escenario_tramos](escenario_tramos.md) | El mundo continuo: composición de tramos, constructores de terreno y bosque, esparcido, el campamento, el santuario y la cámara de la llama | tramo, mundo continuo, costura, zona nueva, terreno, rejilla, límites, bosque, esparcido, santuario, foso, rampa, ladera, Elanda, desvíos, combates, patio, plaza, emboscada, arqueros, escalinata, galería, presagio, cámara de la llama, tramo 3, jefe, pasillo, relieve, atmósfera de la cámara, vegetación, hiedra, derrumbe, haz de luna |
 | [escenas](escenas.md) | Las `.tscn` y los nodos clave de `demo.tscn` y `tutorial.tscn` | escena, tscn, nodo, demo, tutorial, menú de inicio |
 | [herramientas](herramientas.md) | `juego/utilidades/`, rutas de Godot, Blender y Git, audio y textos | utilidad, Godot, Blender, ruta, hoja de contactos, textos.csv, audio |
 | [interfaz](interfaz.md) | `scripts/interfaz/`: HUD, contadores, mensajes, cine, menú de inicio | interfaz, HUD, contador, mensaje, cine, menú |
-| [jugador](jugador.md) | `Jugador` y sus componentes | jugador, caballero, componente, fijador, carrera, funda, curarse |
+| [jugador](jugador.md) | `Jugador` y sus componentes | jugador, caballero, componente, fijador, carrera, funda, curarse, cambio de atuendo |
 | [nucleo](nucleo.md) | Autoloads y utilidades comunes: `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada`, `EstadoJuego`, `Capas`, `Medidas`, `Efectos` | autoload, capas, medidas, radio, efectos, recursos, estado de la partida |
 | [personajes](personajes.md) | `Personaje`, enemigos, NPC y `Animador` | personaje, enemigo, esqueleto, arquero, mago, aldeano, deambulante, figurante, rume, animador, flanqueo, grupo de ataque, director de disparos, salva |
 | [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt |
