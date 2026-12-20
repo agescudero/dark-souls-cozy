@@ -70,3 +70,14 @@ func prueba_familia_cambiada() -> void:
 	ic.familia_actual = ic.Familia.XBOX
 	ic.familia_cambiada.disconnect(al_cambiar)
 	iguales(avisos.size(), 2, "familia_cambiada avisa solo cuando cambia de verdad")
+
+
+## Marca {atuendo} (tarea atuendo-rapido): la cruceta ← → en Xbox (icono propio), «◀ ▶» en PlayStation y «← →» en teclado.
+func prueba_marca_atuendo() -> void:
+	var ic := _iconos()
+	if not ic:
+		return
+	iguales(ic.formatear_para("{atuendo}", ic.Familia.XBOX), "[img=30x30]res://ui/iconos/xbox/cruceta_lr.svg[/img]", "«{atuendo}» es la cruceta en Xbox")
+	iguales(ic.formatear_para("{atuendo}", ic.Familia.PLAYSTATION), "[b]◀ ▶[/b]", "en PlayStation se escribe ◀ ▶")
+	iguales(ic.formatear_para("{atuendo}", ic.Familia.TECLADO), "[b]← →[/b]", "en teclado, «{atuendo}» es ← →")
+	comprobar(ResourceLoader.exists("res://ui/iconos/xbox/cruceta_lr.svg"), "existe el icono cruceta_lr.svg")

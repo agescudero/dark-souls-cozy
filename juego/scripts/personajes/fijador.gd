@@ -1,7 +1,7 @@
 class_name Fijador
 extends RefCounted
-## Componente del caballero: fijar enemigo («lock-on»). Elige a quién se fija, cambia de fijado con la
-## cruceta o el stick derecho (acciones «fijar_izq» y «fijar_der», ver Controles), suelta el foco al morir o alejarse y pinta la marca ▼ sobre el fijado.
+## Componente del caballero: fijar enemigo («lock-on»). Elige a quién se fija, cambia de fijado con el stick derecho
+## (acciones «fijar_izq» y «fijar_der») o con la rueda del ratón (rueda()), suelta el foco al morir o alejarse y pinta la marca ▼ sobre el fijado.
 ##
 ## Es un objeto ayudante (RefCounted, como un objeto Java normal) que el Jugador crea y llama en cada paso de
 ## física: así jugador.gd no carga con esta lógica, y el orden de ejecución lo decide el Jugador.
@@ -86,6 +86,13 @@ func mas_cercano(radio := INF) -> Node3D:
 			mejor_d = d
 			mejor = e
 	return mejor
+
+
+## La rueda del ratón con un enemigo fijado: hacia abajo, el siguiente a la derecha; hacia arriba, el de la izquierda.
+## Sin fijado no hace nada aquí (la rueda hace zoom: CamaraIso).
+func rueda(sentido: int) -> void:
+	if objetivo:
+		objetivo = siguiente(sentido)
 
 
 ## El siguiente enemigo hacia la derecha (+1) o la izquierda (-1) DE LA PANTALLA.

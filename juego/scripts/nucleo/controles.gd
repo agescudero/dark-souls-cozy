@@ -5,11 +5,12 @@ extends Node
 ##
 ## Mando (nombres Xbox; en PlayStation: A=✕, B=◯, X=▢, LB=L1, LT=L2):
 ##   stick izquierdo mover · A saltar · B rodar · X o RB atacar · RT defender · R3 (pulsar stick derecho)
-##   fijar enemigo · cruceta ← → o stick derecho a un lado cambiar de enemigo fijado · cruceta ↓ guardar o sacar las
+##   fijar enemigo · stick derecho a un lado cambiar de enemigo fijado · cruceta ← → cambiar de atuendo · cruceta ↓ guardar o sacar las
 ##   armas · stick derecho arriba / abajo
 ##   acercar / alejar la cámara · Y interactuar (si hay algo delante) o curarse · A confirmar en los paneles ·
 ##   Start menú de equipo · Back / Select pausa (reiniciar no está en el mando: se hace desde la pausa)
-## Teclado: ↓ guardar o sacar las armas · rueda del ratón o Re Pág / Av Pág acercan y alejan la cámara ·
+## Teclado: ← → cambiar de atuendo · ↓ guardar o sacar las armas · Re Pág / Av Pág acercan y alejan la cámara · la rueda del
+##   ratón cambia de enemigo fijado si hay uno (y si no, acerca y aleja la cámara) ·
 ##   E interactuar · F curarse · I o Tab equipo ·
 ##   Esc o P pausa · R reiniciar.
 
@@ -32,16 +33,23 @@ func _ready() -> void:
 			_boton(JOY_BUTTON_RIGHT_SHOULDER)])
 	_accion(&"defender", [_tecla(KEY_K), _raton(MOUSE_BUTTON_RIGHT), _eje(JOY_AXIS_TRIGGER_RIGHT, 1.0)], 0.4)
 	_accion(&"fijar", [_tecla(KEY_Q), _raton(MOUSE_BUTTON_MIDDLE), _boton(JOY_BUTTON_RIGHT_STICK)])
-	# Las flechas del teclado dejan de mover: cambian de enemigo fijado, como la cruceta y el stick derecho.
-	# Con el stick, cada golpe a un lado cambia una vez: hay que pasar de media carrera (zona muerta 0,5) y volver
-	# al centro para cambiar otra vez (mantenerlo ladeado no va saltando de enemigo en enemigo).
-	_accion(&"fijar_izq", [_tecla(KEY_LEFT), _boton(JOY_BUTTON_DPAD_LEFT), _eje(JOY_AXIS_RIGHT_X, -1.0)], 0.5)
-	_accion(&"fijar_der", [_tecla(KEY_RIGHT), _boton(JOY_BUTTON_DPAD_RIGHT), _eje(JOY_AXIS_RIGHT_X, 1.0)], 0.5)
+	# Cambiar de enemigo fijado: solo el stick derecho a un lado (la rueda del ratón, con un enemigo fijado, va por
+	# rueda_arriba / rueda_abajo). Con el stick, cada golpe a un lado cambia una vez: hay que pasar de media carrera
+	# (zona muerta 0,5) y volver al centro para cambiar otra vez.
+	_accion(&"fijar_izq", [_eje(JOY_AXIS_RIGHT_X, -1.0)], 0.5)
+	_accion(&"fijar_der", [_eje(JOY_AXIS_RIGHT_X, 1.0)], 0.5)
+	# Cambio rápido de atuendo (ver RuletaAtuendos): cruceta ← → y flechas ← → del teclado.
+	_accion(&"atuendo_ant", [_tecla(KEY_LEFT), _boton(JOY_BUTTON_DPAD_LEFT)])
+	_accion(&"atuendo_sig", [_tecla(KEY_RIGHT), _boton(JOY_BUTTON_DPAD_RIGHT)])
+	# La rueda del ratón: con un enemigo fijado cambia de objetivo (Jugador), si no hace zoom (CamaraIso). Se lee como
+	# evento: pulsar y soltar llegan a la vez.
+	_accion(&"rueda_arriba", [_raton(MOUSE_BUTTON_WHEEL_UP)])
+	_accion(&"rueda_abajo", [_raton(MOUSE_BUTTON_WHEEL_DOWN)])
 	# Guardar o sacar las armas (a la espalda): cruceta abajo y flecha ↓, la pareja de las de cambiar de fijado.
 	_accion(&"guardar_armas", [_tecla(KEY_DOWN), _boton(JOY_BUTTON_DPAD_DOWN)])
 	# Zoom de la cámara (tres niveles, ver CamaraIso): como con el fijado, un golpe de stick = un paso.
-	_accion(&"zoom_cerca", [_tecla(KEY_PAGEUP), _raton(MOUSE_BUTTON_WHEEL_UP), _eje(JOY_AXIS_RIGHT_Y, -1.0)], 0.5)
-	_accion(&"zoom_lejos", [_tecla(KEY_PAGEDOWN), _raton(MOUSE_BUTTON_WHEEL_DOWN), _eje(JOY_AXIS_RIGHT_Y, 1.0)], 0.5)
+	_accion(&"zoom_cerca", [_tecla(KEY_PAGEUP), _eje(JOY_AXIS_RIGHT_Y, -1.0)], 0.5)
+	_accion(&"zoom_lejos", [_tecla(KEY_PAGEDOWN), _eje(JOY_AXIS_RIGHT_Y, 1.0)], 0.5)
 	_accion(&"volver", [_tecla(KEY_BACKSPACE), _boton(JOY_BUTTON_B)])  # cerrar menús (círculo / B)
 	# Reiniciar solo con R: en el mando se hace desde el menú de pausa (así no se reinicia sin querer).
 	_accion(&"reiniciar", [_tecla(KEY_R)])

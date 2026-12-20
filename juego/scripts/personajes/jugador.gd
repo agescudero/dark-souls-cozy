@@ -15,6 +15,7 @@ signal vida_cambiada(vida: int, maxima: int)
 signal murio
 signal mana_cambiado(mana: int, maxima: int)  ## maxima = 0: sin túnica (la barra se oculta)
 signal equipo_cambiado
+signal atuendo_cambiado(id: StringName)  ## cambió de atuendo (a mitad del gesto de 0,35 s; id de Equipo.ATUENDOS; la usará la vista arcana)
 signal sin_mana  ## atacó con el bastón sin maná (la interfaz hace temblar la barra)
 signal levantado  ## terminó de levantarse del suelo (despertar del tutorial)
 signal reaparecio(revivido: bool)  ## ya está en su sitio, con la pantalla aún en negro (revivido: tras morir)
@@ -25,7 +26,7 @@ signal golpe_recibido(resultado: StringName)  ## cada golpe que le llega, con su
 
 ## GUION: lo mueve una escena del nivel (despertar, recoger las armas...); no atiende a los mandos.
 ## ATURDIDO: un esqueleto con escudo le ha hecho parry (ver Aturdimiento); sin control un segundo.
-enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR, ATURDIDO }
+enum Estado { LIBRE, RODAR, ATAQUE, BLOQUEO, HERIDO, MUERTO, BLOQUEADO, LANZAR, CAIDA, GUION, ESTOCADA, CURAR, ATURDIDO, ATUENDO }
 
 ## Combo: clip, preparación, impacto, fin de ventana, duración (fotogramas), avance (m), fuerza del golpe.
 const COMBO := [
@@ -153,6 +154,7 @@ var fijado: Node3D:  ## cualquier «fijable» (Fijador): un enemigo o un cristal
 var fijador: Fijador
 var carrera: Carrera
 var curarse: Curarse
+var cambio_atuendo: CambioAtuendo  ## cambio rápido de atuendo con la cruceta (tarea atuendo-rapido)
 var aturdimiento: Aturdimiento  ## aturdido por el parry de un esqueleto (tarea mejora-esqueletos)
 var interaccion: Interaccion
 var funda: Funda
@@ -164,6 +166,8 @@ var equipo: Equipo = Equipo.new()
 ## Reserva de maná. Empieza llena; solo se ve, se gasta y se recupera con una pieza que dé maná (la túnica).
 ## Quitarse la túnica no la vacía ni la rellena: así cambiar de ropa no sirve para recargar.
 var mana := Equipo.MANA_INICIAL
+## Daño que el mínimo de 1 rombo se tragó al cambiar de equipo (ver VidaPorEquipo): alternar no cura.
+var dano_oculto := 0
 var _t_recarga := 0.0
 var _lanzado := false
 
@@ -183,6 +187,7 @@ func _ready() -> void:
 	fijador = Fijador.new(self, alcance_fijar)
 	carrera = Carrera.new(self)
 	curarse = Curarse.new(self)
+	cambio_atuendo = CambioAtuendo.new(self)
 	aturdimiento = Aturdimiento.new(self)
 	interaccion = Interaccion.new(self)
 	funda = Funda.new(self)
@@ -194,9 +199,24 @@ func _ready() -> void:
 	MontonEsperanza.sincronizar.call_deferred(get_tree())  # si venía un montón de antes (recarga de la escena), vuelve a su sitio
 
 
+## La rueda del ratón cambia de enemigo fijado (solo si hay uno; si no, hace zoom: CamaraIso).
+func _unhandled_input(evento: InputEvent) -> void:
+	var rueda := evento as InputEventMouseButton
+	if not rueda or not rueda.pressed or not fijado or not esta_vivo():
+		return
+	if evento.is_action_pressed(&"rueda_abajo"):
+		fijador.rueda(1)
+	elif evento.is_action_pressed(&"rueda_arriba"):
+		fijador.rueda(-1)
+
+
 func _physics_process(delta: float) -> void:
 	var dir := _direccion_entrada()
 	_leer_botones(delta)
+	if Input.is_action_just_pressed(&"atuendo_sig"):
+		cambio_atuendo.intentar(1)
+	elif Input.is_action_just_pressed(&"atuendo_ant"):
+		cambio_atuendo.intentar(-1)
 	t_estado += delta
 	_t_gracia -= delta
 	if _t_parry > 0.0 and _t_parry - delta <= 0.0:
@@ -232,6 +252,9 @@ func _physics_process(delta: float) -> void:
 				_cambiar(Estado.LIBRE)
 		Estado.ATURDIDO:
 			if aturdimiento.estado_aturdido(delta):
+				_cambiar(Estado.LIBRE)
+		Estado.ATUENDO:
+			if cambio_atuendo.estado_atuendo(delta, dir):
 				_cambiar(Estado.LIBRE)
 		Estado.GUION: _estado_guion(delta)
 		Estado.MUERTO, Estado.BLOQUEADO: _frenar(delta, frenada_suelo)
@@ -292,6 +315,12 @@ func _leer_botones(delta: float) -> void:
 	if Input.is_action_just_pressed(&"defender"):
 		if funda:
 			funda.pedir(EstadoFunda.Entrada.DEFENDER, _puede_funda())  # con las armas guardadas, las saca
+
+
+## Puede cambiar de atuendo ahora: libre, en el suelo, con control, vivo y sin acabar de cerrar un menú. Es el único
+## punto de entrada del cambio: la vista arcana (tarea vista-arcana) lo ampliará para negarlo sobre suelo arcano.
+func puede_cambiar_atuendo() -> bool:
+	return estado == Estado.LIBRE and is_on_floor() and con_control() and esta_vivo() and _t_sin_entrada <= 0.0
 
 
 ## Puede guardar o sacar las armas: libre, en el suelo, con control y sin la guardia alzada.
@@ -690,7 +719,7 @@ func en_recuperacion() -> bool:
 			return _rebotado or t_estado * FPS > float(COMBO[_golpe][2]) + 1.0
 		Estado.RODAR:
 			return t_estado > 0.5
-		Estado.HERIDO, Estado.ATURDIDO:
+		Estado.HERIDO, Estado.ATURDIDO, Estado.ATUENDO:  # cambiarse de ropa expone, como curarse
 			return true
 		Estado.LANZAR:
 			return t_estado * FPS > LANZAR_SUELTA
@@ -711,7 +740,7 @@ func esta_vivo() -> bool:
 func ruido_radio() -> int:
 	if not esta_vivo() or estado == Estado.GUION:
 		return Percepcion.RUIDO_NADA
-	var por_su_cuenta := estado == Estado.LIBRE or estado == Estado.CURAR
+	var por_su_cuenta := estado == Estado.LIBRE or estado == Estado.CURAR or estado == Estado.ATUENDO
 	var vel_h := Vector2(velocity.x, velocity.z).length() if por_su_cuenta else 0.0
 	var corriendo := (carrera.corriendo and estado == Estado.LIBRE) or estado == Estado.ESTOCADA
 	return Percepcion.ruido_jugador(vel_h, vel_caminar, is_on_floor(), estado == Estado.RODAR, corriendo,
@@ -1118,15 +1147,28 @@ func _mana_max() -> int:
 
 
 ## Cambia una pieza del equipo y aplica sus efectos. Devuelve las piezas que se han guardado por incompatibles.
-## Vida: la coraza sube el máximo a 4, pero solo cura si la vida estaba llena (3 → 4); al quitarla, la vida
-## se recorta al nuevo máximo.
+## Vida: una sola regla (VidaPorEquipo): se conserva el daño recibido y nunca baja de 1.
 func equipar(ranura: Equipo.Ranura, pieza: StringName) -> Array[StringName]:
 	var max_antes := vida_max()
 	var quitadas: Array[StringName] = equipo.cambiar(ranura, pieza)
+	_aplicar_equipo(max_antes)
+	return quitadas
+
+
+## Pone un atuendo entero (ver RuletaAtuendos) con una sola aplicación de efectos. Lo llama CambioAtuendo.
+func equipar_atuendo(id: StringName) -> void:
+	var max_antes := vida_max()
+	RuletaAtuendos.aplicar_a(equipo, id)
+	_aplicar_equipo(max_antes)
+
+
+## Los efectos de haber cambiado el equipo: vida (regla única), maná, guardia, aspecto, funda, velocidad y señales.
+func _aplicar_equipo(max_antes: int) -> void:
 	var max_ahora := vida_max()
-	if max_ahora > max_antes and vida == max_antes:
-		vida = max_ahora
-	vida = mini(vida, max_ahora)
+	if vida > 0:
+		var r := VidaPorEquipo.tras_cambio(vida, max_antes, max_ahora, dano_oculto)
+		vida = int(r["vida"])
+		dano_oculto = int(r["oculto"])
 	if _mana_max() > 0:
 		mana = mini(mana, _mana_max())
 	if equipo.defensa != Equipo.ESCUDO:
@@ -1140,7 +1182,6 @@ func equipar(ranura: Equipo.Ranura, pieza: StringName) -> Array[StringName]:
 	vida_cambiada.emit(vida, max_ahora)
 	mana_cambiado.emit(mana, _mana_max())
 	equipo_cambiado.emit()
-	return quitadas
 
 
 ## La armadura pesa: velocidad base × factor del equipo. El animador recibe las nuevas velocidades para que

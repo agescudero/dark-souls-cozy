@@ -55,6 +55,7 @@ const EVENTOS := {
 	&"aterrizaje_madera": ["Caída sobre tablas: golpe hueco de madera (landing wood plank, thump)", -7.0],
 	&"aterrizaje_piedra": ["Caída sobre piedra: golpe seco con roce de armadura (landing stone, armor thud)", -7.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
+	&"atuendo_cambio": ["Cambio rápido de atuendo: soplo suave con un tintineo cálido y corto (quick outfit change, soft whoosh, warm chime)", -7.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
 	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
@@ -282,6 +283,7 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"aterrizaje_piedra": m = _mezclar(_golpe_sordo(0.14, 95.0), _mezclar(_ruido_corto(0.1, 0.5, 0.6),
 				_metal(0.12, [1100.0, 2300.0])))
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
+		&"atuendo_cambio": m = _mezclar(_soplido(0.28, 0.35, 0.3), _metal(0.3, [880.0, 1318.5]))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
 		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))
 		&"sacar_armas": m = _mezclar(_soplido(0.22, 0.5, 0.3), _metal(0.25, [1650.0, 2480.0, 3300.0]))

@@ -191,7 +191,7 @@ func guion() -> void:
 	jugador.vida = 2
 	jugador.equipar(Equipo.Ranura.VESTIMENTA, Equipo.CORAZA)
 	_eq("coraza con 2/3")
-	_comprobar(jugador.vida == 2 and jugador.vida_max() == 4, "equipo: la coraza con 2/3 no cura (2/4)")
+	_comprobar(jugador.vida == 3 and jugador.vida_max() == 4, "equipo: la coraza con 2/3 conserva el daño (3/4)")
 	jugador.equipar(Equipo.Ranura.ARMA, Equipo.ESPADA)
 	Input.action_press(&"defender")
 	await _esperar(0.3)

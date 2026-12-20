@@ -29,10 +29,12 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_acabado_personajes` | Tabla `Maderas` y lo que hace `importar_personaje.gd` |
 | `prueba_cobertura` | Selección de guiones por cambios (`seleccion.gd`) y que `cobertura.txt` no deje guiones sueltos ni nombre inexistentes |
 | `prueba_conocimiento` | Que cada archivo del juego y del arte aparece en su ficha de `ia/conocimiento/estructura/` |
-| `prueba_controles` | Mapa de botones (`Controles`) |
+| `prueba_controles` | Mapa de botones (`Controles`): pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda |
 | `prueba_curacion` | `Curacion` |
 | `prueba_devolucion` | `Devolucion` |
 | `prueba_equipo` | `Equipo` y `Pieza` |
+| `prueba_ruleta_atuendos` | `Equipo.ATUENDOS` y `RuletaAtuendos`: disponibles, actual, siguiente y anterior con uno y con dos |
+| `prueba_vida_por_equipo` | `VidaPorEquipo`: conserva el daño, mínimo 1, alternar no cura |
 | `prueba_escenario` | `Geometria` y `Decorado` |
 | `prueba_mapa_camara` | `MapaCamara` y `CampoCamara`: alturas, beats, zona `t3_camara`, costura, muros, sin escalones ni cuestas, nada tapa |
 | `prueba_mapa_sello` | `MapaSello` y `CampoSello`: alturas, formas pisables, seis beats, costura con el tramo 3, muros, puerta, pedestales y relieve, sin escalones ni cuestas, nada tapa, ladera |
@@ -82,6 +84,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `carrera` | Voltereta frente a correr; estocada |
 | `combate` | Fijar, cambiar de fijado, parry, defensa perfecta y remate |
 | `contraparry` | Parry de los esqueletos al atacar |
+| `atuendo_rapido` | Cambio rápido de atuendo en la demo: alternar, 0,35 s, vida y maná, casos ignorados (aire, ataque, rodar, aturdido, cinemática), cruceta sin fijado, rueda contextual |
 | `curar` | Curarse con esperanza |
 | `esperanza_enemigos` | Sorteo de esperanza al morir en la demo: los 13 enemigos, seguro, recogida, revivir, morir_ya, dos a la vez, foso, pilares, jefe, mensaje de la primera llamita |
 | `equipo` | Menú, reglas, maná, bola de fuego y velocidad |
@@ -100,6 +103,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `muestra_mago_devolver` | Bolas del mago negro: la devuelta NO le persigue (si se mueve, falla), ráfaga de 3 devuelta seguida (2+1+1), atraviesa y hiere a un esqueleto, el escudo baja en < 0,3 s tras devolver, la devuelta va a 13,5 m/s y fuego amigo (la bola del jefe quita 1 al esqueleto que se cruza) |
 | `muestra_mago_aturdir` | Fase 1 del mago negro: tajo, aturdido 3 s, invulnerable y retirada 1,2 s, tope de 5 golpes y el quinto le despide |
 | `muestra_mago_fases` | Cambios de fase a 30/20/10 (2,5 s, latido, braseros violetas), derrota, sombrero caído y barra oculta; con `--capturas`, fotos de la caída |
+| `tutorial_atuendo` | Cambio de atuendo en el tutorial: sin la túnica la cruceta no hace nada; con ella, alterna |
 | `tutorial_avance` | Submenú «Avanzar» del menú (abrir, saltos, volver, textos) y `NivelTutorial.aplicar_avance()` con `camara`, `sala_sello` y `mirador`: su sitio, equipo, 5 de esperanza, checkpoint, sellos apagados y puerta |
 | `pasos` | Pasos con los pies |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
