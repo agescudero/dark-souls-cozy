@@ -154,7 +154,7 @@ Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tip
 **Pruebas:** unitaria `prueba_fases_jefe` (el archivo `juego/pruebas/unitarias/prueba_fases_jefe.gd`).
 
 ### `cuentas_resurreccion.gd` — `CuentasResurreccion` (RefCounted, pura)
-Las cuentas de los esqueletos caídos del jefe: `alta`, `avanzar(delta)` (devuelve quién saca el hilo y quién se pone en pie), `herir_jefe()` (todo a 0), `pausar`, `vaciar`. `t_en_pie` 10 s, `t_hilo` 8,5 s.
+Las cuentas de los esqueletos caídos del jefe: `alta`, `avanzar(delta)` (devuelve quién saca el hilo y quién se pone en pie), `herir_jefe()` (todo a 0), `pausar`, `vaciar`. `alta(id, total, hilo_antes)` (duración propia por id), `alta_sorteada(id, rng, min, max, factor, hilo_antes)` (sorteo con separación mínima de 1 s), `total_de`; `t_en_pie` 10 s, `t_hilo` 8,5 s.
 **Pruebas:** unitaria `prueba_cuentas_resurreccion`.
 
 ### `plan_escolta.gd` — `PlanEscolta` (pura, estática)

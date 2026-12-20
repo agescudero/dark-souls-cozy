@@ -82,3 +82,52 @@ func prueba_valores_ajustables() -> void:
 	iguales(r[&"hilo"], [&"X"], "el hilo sigue el valor exportado")
 	r = _avanzar(c, 1.0)
 	iguales(r[&"en_pie"], [&"X"], "y el tiempo en pie también")
+
+
+func prueba_duracion_propia_por_esqueleto() -> void:
+	var c := CuentasResurreccion.new()
+	c.alta(&"corto", 6.0)
+	c.alta(&"largo", 12.0)
+	var r := _avanzar(c, 4.6)
+	iguales(r[&"hilo"], [&"corto"], "el hilo del corto sale 1,5 s antes de su final (a los 4,5 s)")
+	r = _avanzar(c, 1.5)
+	iguales(r[&"en_pie"], [&"corto"], "el corto se levanta a los 6 s y el largo no")
+	comprobar(c.tiene(&"largo") and not c.tiene_hilo(&"largo"), "el largo sigue contando")
+	r = _avanzar(c, 6.0)
+	iguales(r[&"en_pie"], [&"largo"], "el largo se levanta a los 12 s")
+
+
+func prueba_herir_conserva_duraciones_y_escalona() -> void:
+	var c := CuentasResurreccion.new()
+	c.alta(&"corto", 6.0)
+	c.alta(&"largo", 12.0)
+	_avanzar(c, 5.0)
+	c.herir_jefe()
+	casi(c.total_de(&"largo"), 12.0, "herirle no cambia la duración")
+	var r := _avanzar(c, 5.9)
+	comprobar(r[&"en_pie"].is_empty(), "tras herirle ninguno se alza antes de su tiempo")
+	r = _avanzar(c, 0.2)
+	iguales(r[&"en_pie"], [&"corto"], "primero el corto")
+	r = _avanzar(c, 6.0)
+	iguales(r[&"en_pie"], [&"largo"], "seis segundos después, el largo")
+
+
+func prueba_sorteo_en_rango_y_separado() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var c := CuentasResurreccion.new()
+	var totales: Array[float] = []
+	for i in 9:
+		totales.append(c.alta_sorteada(i, rng, 6.0, 14.0))
+	for t: float in totales:
+		comprobar(t >= 6.0 and t <= 14.0 + 0.001, "duración dentro de 6–14 s (%.2f)" % t)
+	var f4 := CuentasResurreccion.new()
+	var t4 := f4.alta_sorteada(&"x", rng, 6.0, 14.0, 1.6)
+	comprobar(t4 >= 9.6 and t4 <= 22.4 + 0.001, "en la fase 4 va de 9,6 a 22,4 s (%.2f)" % t4)
+	# Separación: con otra cuenta que acaba a los 10 s, un sorteo en 9–12 s nunca acaba a menos de 1 s de ella.
+	rng.seed = 1
+	for i in 20:
+		var d := CuentasResurreccion.new()
+		d.alta(&"a", 10.0)
+		var n := d.alta_sorteada(&"b", rng, 9.0, 12.0)
+		comprobar(n >= 11.0 - 0.0001 and n <= 12.0, "acaba al menos 1 s después de la otra (%.2f)" % n)
