@@ -113,6 +113,8 @@ func _buscar() -> void:
 
 ## Para los guiones que cruzan el tramo probando otra cosa: sin jefe, sin esqueletos, sin sellos y sin trigger.
 func apagar() -> void:
+	if apagado:
+		return  # F9 o un avance repetidos: ya está
 	apagado = true
 	if is_instance_valid(vuelo):
 		vuelo.parar()

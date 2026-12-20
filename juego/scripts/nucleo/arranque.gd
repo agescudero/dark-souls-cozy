@@ -14,7 +14,7 @@ const CARPETA_GUIONES := "res://pruebas/guiones"
 const ESCENA_DEMO := "res://escenas/demo.tscn"
 const ESCENA_TUTORIAL := "res://escenas/tutorial.tscn"
 const ESCENA_MENU := "res://escenas/menu_inicio.tscn"
-const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_", "t3_"]  ## guiones que se juegan en el tutorial
+const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_", "t3_", "t4_"]  ## guiones que se juegan en el tutorial
 const ESCENA_MUESTRA := "res://escenas/muestra_drazgo.tscn"  ## la de los guiones «muestra_»
 const ESCENA_MUESTRA_MAGO := "res://escenas/muestra_mago_negro.tscn"  ## la de los guiones «muestra_mago_»
 

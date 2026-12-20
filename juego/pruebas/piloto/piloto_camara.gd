@@ -30,7 +30,7 @@ func _preparar() -> void:
 	nivel.santuario.arqueros.apagar()
 	nivel.santuario.foso.apagar()
 	nivel.ruinas.process_mode = Node.PROCESS_MODE_DISABLED
-	nivel.camara.fin.process_mode = Node.PROCESS_MODE_DISABLED
+	nivel.sello.apagar()
 	combate = nivel.camara.combate
 	interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	jugador._t_gracia = 0.0

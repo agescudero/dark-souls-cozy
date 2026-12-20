@@ -2,14 +2,13 @@ class_name TramoCamara
 extends Tramo
 ## Tramo 3 del tutorial, «La cámara de la llama», construido desde MapaCamara: el pasillo tras la puerta drazga del foso,
 ## la escalinata, la cámara del jefe y la salida (CampoCamara), el decorado en greybox (DecoradoCamara), bosque, un
-## Marker3D por beat y, en la salida, el «Continuará…» provisional. Con el combate del jefe (`CombateMagoNegro`) y sus dos sellos de brasas.
+## Marker3D por beat. Con el combate del jefe (`CombateMagoNegro`) y sus dos sellos de brasas.
 
 const SEMILLA := 23
 const VISTA := 35.264  ## grados: lo que baja la cámara
 const ALTO_ARBOL := 7.5  ## m: lo más alto que llega un árbol (copa incluida)
 const ALCANCE_TAPA := 12.0  ## m: más lejos de lo pisable que esto, un árbol no tapa nada
 
-var fin: FinProvisional
 var combate: CombateMagoNegro  ## el jefe, los nueve y los sellos (t3-ritual-fase1)
 var sello_entrada: SelloBrasas
 var sello_salida: SelloBrasas
@@ -30,11 +29,6 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
-	fin = FinProvisional.new()
-	fin.name = "FinProvisional"
-	fin.a = MapaCamara.FIN_A
-	fin.b = MapaCamara.FIN_B
-	add_child(fin)
 	sello_entrada = _sello("SelloEntrada", MapaCamara.SELLO_ENTRADA, MapaCamara.ALTO_SELLO_ENTRADA, Vector3(0, 0, -1))
 	sello_salida = _sello("SelloSalida", MapaCamara.SELLO_SALIDA, MapaCamara.ALTO_SELLO_SALIDA, Vector3(0, 0, 1))
 	sello_salida.encender(0.0)  # arde desde antes de que llegue el caballero
@@ -50,12 +44,11 @@ func _ready() -> void:
 	combate.sello_salida = sello_salida
 	add_child(combate)
 	atmosfera.vincular(sello_salida, combate)
-	fin.permitido = func() -> bool: return not sello_salida.esta_bloqueando()  # «Continuará…» solo con la salida abierta
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».
+
+## Para los guiones que cruzan este tramo probando otra cosa: sin jefe, esqueletos ni sellos (el «Continuará…» es del tramo 4).
 func apagar() -> void:
-	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	apagar_combate()
 
 
@@ -126,6 +119,10 @@ func tapa_lo_pisable(p: Vector2) -> bool:
 		var q := p - Vector2(d, d) * sqrt(0.5)  # detrás del árbol, mirando desde la cámara
 		if c.s(q) > 0.0 and h - c.h(q) > d * sube:
 			return true
+		if nivel:  # lo pisable de los demás tramos (el pasillo del tramo 4 empieza donde acaba la salida de este)
+			var w := q + desplazamiento()
+			if nivel.transitable(w) > 0.0 and h + position.y - nivel.altura_pisable(w) > d * sube:
+				return true
 		d += 0.5
 	return false
 
