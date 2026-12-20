@@ -1,12 +1,13 @@
 class_name NivelTutorial
 extends NivelPorTramos
 ## El nivel tutorial, un único escenario hecho de tramos (NivelPorTramos): «El campamento caído» (TramoCampamento) y,
-## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas) y, tras su puerta drazga, «La cámara de la llama» (TramoCamara). Aquí solo se componen los tramos; la
+## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas) y, tras su puerta drazga, «La cámara de la llama» (TramoCamara) y «El sello drazgo» (TramoSello). Aquí solo se componen los tramos; la
 ## muerte y el reinicio del mundo los llevan Jugador, ReinicioMundo y cada encuentro.
 
 var campamento: TramoCampamento
 var santuario: TramoRuinas
 var camara: TramoCamara
+var sello: TramoSello
 
 ## Atajos a las secuencias y datos del tramo 1.
 var inicio: TutorialInicio:
@@ -32,6 +33,8 @@ func _init() -> void:
 	agregar_tramo(santuario, "Tramo2", MapaRuinas.DESPLAZAMIENTO)
 	camara = TramoCamara.new()  # el último: sus celdas ganan en la costura (ver MapaRuinas.MAPA)
 	agregar_tramo(camara, "Tramo3", MapaCamara.DESPLAZAMIENTO)
+	sello = TramoSello.new()  # el último; su dibujo acaba donde empieza el de la cámara (MapaSello.MAPA)
+	agregar_tramo(sello, "Tramo4", MapaSello.DESPLAZAMIENTO)
 
 
 func _enter_tree() -> void:
@@ -50,8 +53,12 @@ func _ready() -> void:
 ## Puntos a los que se salta desde el menú: {id: [posición local en el tramo, tramo, dirección de mirada]}.
 const AVANCES := {
 	&"camara": [Vector2(20, 29.5), MapaCamara.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # arriba de la escalinata, ante la cámara
+	&"sala_sello": [MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en la sala del sello, ante la puerta cerrada
+	&"mirador": [MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el mirador, con la puerta abierta
 }
 const AVANCE_ESPERANZA := 5  ## esperanza con la que se llega a un avance
+## Los avances que se alcanzan tras vencer al mago negro: llegan con los sellos de la cámara apagados y sin jefe.
+const AVANCES_TRAS_EL_JEFE: Array[StringName] = [&"sala_sello", &"mirador"]
 
 
 ## Salta a un punto del tutorial sin jugarlo entero: sin el despertar, con el equipo que se recoge al inicio (espada y
@@ -66,7 +73,8 @@ func aplicar_avance() -> void:
 	var datos: Array = AVANCES[id]
 	var local: Vector2 = datos[0]
 	var desp: Vector3 = datos[1]
-	var p := Vector3(local.x + desp.x, MapaCamara.altura(local) + desp.y + 0.1, local.y + desp.z)
+	var mundo := local + Vector2(desp.x, desp.z)
+	var p := Vector3(mundo.x, altura_pisable(mundo) + 0.1, mundo.y)
 	j.global_position = p
 	j.punto_seguro = p
 	j.orientar(datos[2])
@@ -74,5 +82,26 @@ func aplicar_avance() -> void:
 	j.reset_physics_interpolation()
 	if j.camara:
 		j.camara.saltar_a_objetivo()
+	if id in AVANCES_TRAS_EL_JEFE:
+		camara.apagar_combate()
+		if id == &"mirador":
+			sello.puerta.abrir_ya()
 	EstadoJuego.sumar_esperanza(AVANCE_ESPERANZA)
 	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"avance", Transform3D(Basis.looking_at(datos[2]), p))
+
+
+# --- Tecla de depuración -----------------------------------------------------------------------------------
+
+## F9, solo en builds de depuración (no existe en el juego exportado): abre el paso para recorrer el tutorial a mano de la
+## cámara de la llama a la bajada: apaga el combate y los sellos de la cámara y abre la puerta de la sala del sello. Es
+## provisional (tarea t4-greybox): la quitarán `t4-cristal-pila` (los sellos) y `t4-sala-sello` (la puerta) cuando los abra
+## el juego de verdad.
+func _unhandled_input(evento: InputEvent) -> void:
+	if OS.is_debug_build() and evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_F9:
+		abrir_paso_de_depuracion()
+		get_viewport().set_input_as_handled()
+
+
+func abrir_paso_de_depuracion() -> void:
+	camara.apagar_combate()
+	sello.puerta.abrir_ya()

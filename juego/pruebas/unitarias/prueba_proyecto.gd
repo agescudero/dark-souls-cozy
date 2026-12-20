@@ -112,10 +112,14 @@ func prueba_menu_inicio() -> void:
 	var botones: Array[Button] = []
 	for n: Node in menu.find_children("*", "Button", true, false):
 		botones.append(n as Button)
-	iguales(botones.size(), 3, "el menú tiene tres botones")
+	iguales(botones.size(), 7, "el menú tiene siete botones: tres en el principal y cuatro en el submenú de Avanzar")
 	var destinos: Array[String] = []
 	for b: Button in botones:
 		destinos.append(String(b.get_meta(&"escena", "")))
-	iguales(destinos, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn"],
-			"el primero lleva al tutorial, el segundo a la demo y el tercero (Avanzar) otra vez al tutorial")
+	var con_destino: Array[String] = []
+	for d: String in destinos:
+		if d != "":
+			con_destino.append(d)
+	iguales(con_destino, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn"],
+			"el primero lleva al tutorial, el segundo a la demo y los tres saltos de Avanzar otra vez al tutorial (Avanzar y Volver no llevan a ninguna escena)")
 	menu.free()

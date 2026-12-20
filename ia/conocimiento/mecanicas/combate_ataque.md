@@ -42,6 +42,7 @@
 - [enemigos](enemigos.md), [objetos_y_oro](objetos_y_oro.md): quién recibe los golpes.
 
 ## Historia
+- Tarea `fijar-blancos`: el contrato golpeable también lo cumple el cristal drazgo ([cristal_drazgo](cristal_drazgo.md)): la espada, la estocada y la onda de la caída reciben `BLOQUEADO` (el caballero rebota) y no lo rompen.
 - Tarea `mejora-esqueletos`: estocada y caída entran por la espalda; guion `contraparry`. Tarea `correr`: estocada en
   carrera. Tarea `sigilo`: golpe furtivo.
 

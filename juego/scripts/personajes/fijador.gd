@@ -9,7 +9,18 @@ extends RefCounted
 const ALTURA_MARCA := 1.45  ## m sobre los pies del fijado
 const PENALIZA_ESPALDA := 1.6  ## al elegir el más cercano, lo que está a la espalda cuenta como más lejos
 
-var objetivo: Enemigo = null  ## enemigo fijado (null = ninguno)
+var objetivo: Node3D:  ## blanco fijado (null = ninguno): cualquier «fijable»
+	get:
+		return objetivo if is_instance_valid(objetivo) else null  # nunca un cristal ya borrado
+	set(v):
+		var antes: Node3D = objetivo if is_instance_valid(objetivo) else null
+		objetivo = v if is_instance_valid(v) else null  # un cristal borrado cuenta como nada
+		if antes == objetivo:
+			return
+		if antes:
+			_marcar(antes, false)
+		if objetivo:
+			_marcar(objetivo, true)
 var alcance := 9.0  ## m a los que se puede fijar
 
 var _jugador: Jugador
@@ -29,7 +40,7 @@ func _init(jugador: Jugador, p_alcance: float) -> void:
 func actualizar(puede_fijar: bool) -> void:
 	if not puede_fijar:
 		objetivo = null
-	elif objetivo and (not is_instance_valid(objetivo) or not objetivo.esta_vivo()):
+	elif objetivo != null and (not is_instance_valid(objetivo) or not objetivo.se_puede_fijar()):
 		objetivo = mas_cercano(radio_refijar())  # muerto: el foco salta al más cercano, si lo hay
 	elif objetivo and objetivo.global_position.distance_to(_jugador.global_position) > alcance_de(objetivo) * 1.4:
 		objetivo = null
@@ -43,7 +54,7 @@ func actualizar(puede_fijar: bool) -> void:
 		objetivo = siguiente(-1)
 	_marca.visible = objetivo != null
 	if objetivo:
-		_marca.global_position = objetivo.global_position + Vector3.UP * ALTURA_MARCA
+		_marca.global_position = objetivo.global_position + Vector3.UP * _altura_marca(objetivo)
 
 
 ## Radio para saltar de foco cuando muere el fijado: la mitad del campo visual del encuadre normal (el alto que
@@ -53,18 +64,18 @@ func radio_refijar() -> float:
 	return cam.tamano * 0.5 if cam else alcance * 0.5
 
 
-func a_tiro() -> Array[Enemigo]:
-	var lista: Array[Enemigo] = []
-	for n: Node in _jugador.get_tree().get_nodes_in_group(&"enemigos"):
-		var e := n as Enemigo
-		if e and e.esta_vivo() and e.global_position.distance_to(_jugador.global_position) <= alcance_de(e):
+func a_tiro() -> Array[Node3D]:
+	var lista: Array[Node3D] = []
+	for n: Node in _jugador.get_tree().get_nodes_in_group(&"fijables"):
+		var e := n as Node3D
+		if e and e.se_puede_fijar() and e.global_position.distance_to(_jugador.global_position) <= alcance_de(e):
 			lista.append(e)
 	return lista
 
 
 ## El enemigo más cercano dentro de «radio»; se prefiere lo que se tiene delante.
-func mas_cercano(radio := INF) -> Enemigo:
-	var mejor: Enemigo = null
+func mas_cercano(radio := INF) -> Node3D:
+	var mejor: Node3D = null
 	var mejor_d := INF
 	for e in a_tiro():
 		var v := e.global_position - _jugador.global_position
@@ -85,12 +96,12 @@ func rueda(sentido: int) -> void:
 
 
 ## El siguiente enemigo hacia la derecha (+1) o la izquierda (-1) DE LA PANTALLA.
-func siguiente(sentido: int) -> Enemigo:
+func siguiente(sentido: int) -> Node3D:
 	var cam := _jugador.get_viewport().get_camera_3d()
 	if not cam:
 		return objetivo
 	var x_actual := cam.unproject_position(objetivo.global_position).x
-	var mejor: Enemigo = objetivo
+	var mejor: Node3D = objetivo
 	var mejor_dx := INF
 	for e in a_tiro():
 		if e == objetivo:
@@ -102,7 +113,20 @@ func siguiente(sentido: int) -> Enemigo:
 	return mejor
 
 
-## A cuántos metros se puede fijar a «e»: el suyo (`Enemigo.alcance_fijado`, p. ej. 20 m el jefe) o, si no lo tiene,
+## A cuántos metros se puede fijar a «e»: el suyo (`alcance_fijado` del contrato; p. ej. 20 m el jefe) o, si no lo tiene,
 ## el del caballero.
-func alcance_de(e: Enemigo) -> float:
-	return e.alcance_fijado if e.alcance_fijado > 0.0 else alcance
+func alcance_de(e: Node3D) -> float:
+	var suyo: Variant = e.get(&"alcance_fijado")
+	return suyo if suyo is float and suyo > 0.0 else alcance
+
+
+## Avisa al blanco (si quiere saberlo, como el cristal) de que se le fija o se le suelta.
+func _marcar(n: Node3D, fijado: bool) -> void:
+	if n.has_method(&"marcar_fijado"):
+		n.call(&"marcar_fijado", fijado)
+
+
+## Altura de la ▼ sobre los pies del blanco: la suya (`altura_marca`, opcional) o la de un esqueleto.
+func _altura_marca(n: Node3D) -> float:
+	var suya: Variant = n.get(&"altura_marca")
+	return suya if suya is float and suya > 0.0 else ALTURA_MARCA

@@ -1,35 +1,71 @@
 extends "res://pruebas/piloto/piloto.gd"
-## Opción «Avanzar» del menú (tarea mago-negro-jefe): el botón existe y pide el avance «camara»; al aplicarlo el
-## caballero aparece arriba de la escalinata del tramo 3 (ante la cámara de la llama) de pie, con espada y escudo,
-## 5 de esperanza y ese punto como sitio de reaparición; el avance se consume y la cámara de la llama no cuenta como alcanzada.
+## Opción «Avanzar» del menú (tareas mago-negro-jefe y t4-greybox): el botón abre un submenú con tres saltos («Batalla del
+## mago negro», «Sala del sello» y «Mirador») y «Volver»; al aplicar cada avance el caballero aparece en su sitio, de pie, con
+## espada y escudo, 5 de esperanza y ese punto como sitio de reaparición; el avance se consume. Los dos del tramo 4 llegan con
+## los sellos de la cámara apagados (el del mirador, además, con la puerta de la sala abierta).
 
 
 func guion() -> void:
 	Controles.forzado = true
 	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	await _menu()
+	await _avance(nivel, &"camara", Vector2(20, 29.5), MapaCamara.DESPLAZAMIENTO, "ante la cámara", "arriba de la escalinata")
+	_comprobar(nivel.camara.sello_salida.esta_bloqueando(), "tutorial_avance: «camara» deja los sellos como estaban (ardiendo)")
+	_comprobar(not nivel.sello.puerta.esta_abierta, "tutorial_avance: «camara» deja cerrada la puerta de la sala del sello")
+	await _avance(nivel, &"sala_sello", MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, "ante la puerta", "en la sala del sello")
+	_comprobar(not nivel.camara.sello_salida.esta_bloqueando() and not nivel.camara.sello_entrada.esta_bloqueando(),
+			"tutorial_avance: «sala_sello» llega con los sellos de la cámara apagados")
+	_comprobar(not nivel.sello.puerta.esta_abierta, "tutorial_avance: «sala_sello» llega con la puerta cerrada")
+	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")
+	_comprobar(nivel.sello.puerta.esta_abierta, "tutorial_avance: «mirador» llega con la puerta abierta")
+	_terminar()
+
+
+## El menú: «Avanzar» no lleva a ningún sitio, abre el submenú; «Volver» regresa.
+func _menu() -> void:
 	var menu := (load("res://escenas/menu_inicio.tscn") as PackedScene).instantiate()
-	var boton := menu.find_child("Avanzar", true, false) as Button
-	_comprobar(boton != null and String(boton.get_meta(&"avance", "")) == "camara" and boton.text == "menu_avanzar",
-			"tutorial_avance: el menú tiene el botón «Avanzar» con el avance «camara»")
-	menu.free()
-	EstadoJuego.avance = &"camara"
+	add_child(menu)
+	var avanzar := menu.get_node(^"Caja/Avanzar") as Button
+	_comprobar(avanzar.text == "menu_avanzar" and not avanzar.has_meta(&"escena"),
+			"tutorial_avance: el botón «Avanzar» del menú no carga nada: abre el submenú")
+	var avances := menu.get_node(^"Avances") as Control
+	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: el submenú empieza cerrado")
+	avanzar.pressed.emit()
+	_comprobar(avances.visible and not (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Avanzar» abre el submenú")
+	var esperados := {&"AvanceCamara": "camara", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador"}
+	for nombre: StringName in esperados:
+		var b := avances.get_node_or_null(NodePath(String(nombre))) as Button
+		_comprobar(b != null and String(b.get_meta(&"avance", "")) == esperados[nombre]
+				and String(b.get_meta(&"escena", "")) == "res://escenas/tutorial.tscn",
+				"tutorial_avance: el submenú tiene el salto «%s»" % esperados[nombre])
+	_comprobar((avances.get_node(^"AvanceCamara") as Button).text == "menu_avance_camara"
+			and tr(&"menu_avance_camara") == "Batalla del mago negro" and tr(&"menu_avance_sala") == "Sala del sello"
+			and tr(&"menu_avance_mirador") == "Mirador" and tr(&"menu_volver") == "Volver",
+			"tutorial_avance: los textos de los saltos están traducidos")
+	(avances.get_node(^"Volver") as Button).pressed.emit()
+	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Volver» regresa al menú principal")
+	menu.queue_free()
+	await get_tree().process_frame
+
+
+func _avance(nivel: NivelTutorial, id: StringName, local: Vector2, desp: Vector3, mira: String, sitio: String) -> void:
+	EstadoJuego.avance = id
 	var esperanza_antes := EstadoJuego.esperanza
 	nivel.aplicar_avance()
 	await _esperar(0.6)
-	var local := Vector2(jugador.global_position.x, jugador.global_position.z) \
-			- Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z)
-	_comprobar(local.distance_to(Vector2(20, 29.5)) < 0.6, "tutorial_avance: aparece arriba de la escalinata, ante la cámara",
-			"en %s" % local)
-	_comprobar(absf(jugador.global_position.y - MapaCamara.altura(local)) < 0.5, "tutorial_avance: con los pies en el suelo",
-			"y %.2f, suelo %.2f" % [jugador.global_position.y, MapaCamara.altura(local)])
-	_comprobar(jugador.con_control() and jugador.esta_vivo(), "tutorial_avance: de pie y con el control")
+	var d := Vector2(desp.x, desp.z)
+	var en := Vector2(jugador.global_position.x, jugador.global_position.z) - d
+	_comprobar(en.distance_to(local) < 0.6, "tutorial_avance: «%s» aparece %s" % [id, sitio], "en %s" % en)
+	_comprobar(absf(jugador.global_position.y - nivel.altura_pisable(en + d)) < 0.5, "tutorial_avance: «%s», con los pies en el suelo" % id,
+			"y %.2f, suelo %.2f" % [jugador.global_position.y, nivel.altura_pisable(en + d)])
+	_comprobar(jugador.con_control() and jugador.esta_vivo(), "tutorial_avance: «%s», de pie y con el control" % id)
 	_comprobar(jugador.equipo.arma == Equipo.ESPADA and jugador.equipo.defensa == Equipo.ESCUDO,
-			"tutorial_avance: lleva la espada y el escudo")
-	_comprobar(EstadoJuego.esperanza == esperanza_antes + 5, "tutorial_avance: 5 de esperanza",
+			"tutorial_avance: «%s», con la espada y el escudo" % id)
+	_comprobar(EstadoJuego.esperanza == esperanza_antes + 5, "tutorial_avance: «%s», 5 de esperanza" % id,
 			"%d → %d" % [esperanza_antes, EstadoJuego.esperanza])
 	_comprobar(EstadoJuego.memorial_activo_en(get_tree().current_scene.scene_file_path)
 			and (EstadoJuego.memorial_activo["transform"] as Transform3D).origin.distance_to(jugador.global_position) < 0.5,
-			"tutorial_avance: el punto es el de reaparición")
-	_comprobar(EstadoJuego.avance == &"", "tutorial_avance: el avance se consume")
-	await _foto("avance")
-	_terminar()
+			"tutorial_avance: «%s», el punto es el de reaparición" % id)
+	_comprobar(EstadoJuego.avance == &"", "tutorial_avance: «%s», el avance se consume" % id)
+	_comprobar(mira != "", "tutorial_avance: «%s» mira %s" % [id, mira])
+	await _foto("avance_" + String(id))

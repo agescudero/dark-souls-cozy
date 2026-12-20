@@ -101,3 +101,23 @@ Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un ni
 Muestra del mago negro (F6): sala de 16 × 16 m con 4 braseros recoloreables, luz y zoom «lejos» forzado (`forzar_lejos`). `@export ciclo` (`FASE_1`…`FASE_4`) elige el ciclo que
 repite (`_ciclo_1`, `_ciclo_2`, `_ciclo_34`); gobierna los cambios de fase (`_al_cambiar_fase`), la retirada (`_al_recuperarse`) y la derrota (`_al_derrotar`). La barra se vincula con `BarraJefe.vincular`.
 `Arranque` la elige para los guiones `muestra_mago_*`. **Pruebas:** guiones `muestra_mago_vuelo`, `muestra_mago_devolver`, `muestra_mago_aturdir`, `muestra_mago_fases`.
+
+### `cristal_drazgo.gd` — `CristalDrazgo` (StaticBody3D; escena `escenas/cristal_drazgo.tscn`)
+Cristal drazgo flotante (tarea `fijar-blancos`; tutorial 04). Golpeable (capa `Capas.CRISTALES`) y **fijable**. Solo lo
+rompe la bola del bastón (`Golpe.TIPO_BOLA` o `TIPO_BOLA_DEVUELTA`, por impacto o explosión); el acero devuelve
+`BLOQUEADO` (el caballero rebota), con chispas cobalto y la señal `golpeado_con_acero`. El nodo va en el suelo y el
+modelo flota a `altura_centro`. Modelo provisional (bipirámide cobalto con núcleo emisivo, aro y luz); el definitivo
+llega con `kit-drazgo-sello`.
+- **Entrada:** `@export` `escala`, `altura_centro`, `alcance_fijado`, `interactuable` + `texto_clave`, `periodo_pulso`;
+  `recibir_golpe()`, `romper()`, `marcar_fijado(bool)` (aro, pulso 0,8 s, zumbido +3 dB), `intensificar()` (pulso 1,0 s,
+  brillo ×1,6, `hilo_intensidad` 1,5), `parpadear()` / `eco_explosion()`, `punto_fijado()`, `se_puede_fijar()`;
+  señales `roto`, `examinado`, `golpeado_con_acero`; lecturas para pruebas: `periodo_actual()`, `zumbido_db()`,
+  `aro_visible()`, `parpadeando()`, `esta_roto()`.
+- **Al romperse:** fogonazo, `Efectos.parada`, sacudida, 9 esquirlas con física que se deshacen, sonido `cristal_rompe`,
+  y se borra solo. **Pruebas:** guion `fijar_cristal`. **Mecánicas:** [cristal_drazgo](../mecanicas/cristal_drazgo.md).
+
+### `muestra_cristal.gd` — `MuestraCristal` (escena `escenas/muestra_cristal.tscn`; F6)
+Sala llana de 26 × 26 m con los dos cristales del tutorial 04 (§5.4): el bajo (×1,25, centro 1,3 m) sobre una pila y el alto
+(×1,0, centro 3,6 m) sobre un plinto de 2,4 × 2,4 × 1,3 m con columna, rodeado de un **anillo vedado** de 0,9 m (muro
+invisible de capa `LIMITES`: más cerca, la bola nace dentro del plinto). Expone `cristal_bajo` y `cristal_alto`.
+**Pruebas:** guion `fijar_cristal`.

@@ -51,6 +51,7 @@ var id_rafaga := -1
 
 const TIPO_TAJO := &"tajo"  ## golpe de espada del combo, la estocada
 const TIPO_CAIDA := &"caida"  ## onda del ataque en caída
+const TIPO_BOLA := &"bola"  ## bola de fuego del bastón (rompe cristales)
 const TIPO_BOLA_DEVUELTA := &"bola_devuelta"  ## bola de fuego devuelta con el escudo
 const TIPO_OTRO := &"otro"  ## cualquier otro (el contraataque del parry)
 

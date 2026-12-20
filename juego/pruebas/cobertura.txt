@@ -10,6 +10,9 @@ juego/scripts/personajes/personaje | *
 juego/scripts/personajes/jugador | *
 juego/scripts/personajes/enemigo | *
 juego/scripts/escenario/nivel.gd | *
+juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zoom lateral muestra_mago_vuelo
+juego/scripts/escenario/muestra_cristal | fijar_cristal
+juego/pruebas/guiones/fijar_cristal | fijar_cristal
 juego/scripts/escenario/nivel_por_tramos | *
 juego/scripts/escenario/geometria | *
 juego/scripts/escenario/decorado.gd | *
@@ -42,11 +45,11 @@ juego/ui/ | -
 juego/datos/ | -
 
 # --- Combate ---
-juego/scripts/combate/ | combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
+juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
 juego/scripts/combate/percepcion | sigilo acoso arena arquero
 juego/scripts/personajes/aturdimiento | combate contraparry estrategia
 juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
-juego/scripts/personajes/fijador | combate lateral estrategia
+juego/scripts/personajes/fijador | combate lateral estrategia fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida recorrido
 juego/scripts/personajes/pulsacion_esquivar | carrera combate estrategia
 juego/scripts/personajes/guion_jugador | combate guardia_bajada
@@ -213,3 +216,13 @@ juego/pruebas/guiones/t3_atmosfera | t3_atmosfera
 # --- t3-derrota-sombrero: la derrota del mago negro, el sombrero y la salida ---
 juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga
 juego/scripts/escenario/inspeccion_sombrero | t3_sombrero t3_recarga
+
+# --- El sello drazgo (tramo 4, t4-greybox) ---
+juego/scripts/escenario/mapa_sello | t4_recorrido t4_limites tutorial_costura tutorial_avance
+juego/scripts/escenario/campo_sello | t4_recorrido t4_limites tutorial_costura
+juego/scripts/escenario/tramo_sello | t4_recorrido t4_limites tutorial_costura tutorial_ruinas tutorial_memorial t3_recorrido
+juego/scripts/escenario/decorado_sello | t4_recorrido t4_limites
+juego/scripts/escenario/nivel_tutorial | t4_recorrido t4_limites
+juego/scripts/escenario/tramo_camara | t4_recorrido t4_limites
+juego/pruebas/guiones/t4_recorrido | t4_recorrido
+juego/pruebas/guiones/t4_limites | t4_limites

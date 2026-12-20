@@ -76,6 +76,7 @@ var _estrellas: Node3D
 
 func _ready() -> void:
 	add_to_group(&"enemigos")
+	add_to_group(&"fijables")
 	collision_layer = Capas.ENEMIGOS
 	vida = vida_maxima
 	_casa = global_position
@@ -229,6 +230,11 @@ func ha_parado() -> bool:
 ## todavía no (no se fija a un esqueleto enterrado ni al que cruza a lo lejos entre los árboles).
 func esta_vivo() -> bool:
 	return estado != Estado.MUERTO and estado != Estado.DORMIDO and estado != Estado.GUION
+
+
+## Contrato «fijable» (ver Fijador): se le puede fijar mientras está en pie y en la pelea.
+func se_puede_fijar() -> bool:
+	return esta_vivo()
 
 
 ## Punto al que apunta la cámara y el marcador de fijado.

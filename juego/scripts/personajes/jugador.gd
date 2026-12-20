@@ -148,7 +148,7 @@ var _bajada_total := 0.0  ## s que dura esta bajada del escudo (bajada_guardia; 
 var _devolviendo := false  ## el bloqueo en curso es el de una bola devuelta (recobro corto)
 var _defendia := false  ## defender estaba pulsado en el fotograma anterior (flanco de la defensa perfecta)
 ## Enemigo fijado (lo leen la cámara, la bola de fuego y el piloto). Lo gestiona el componente Fijador.
-var fijado: Enemigo:
+var fijado: Node3D:  ## cualquier «fijable» (Fijador): un enemigo o un cristal
 	get: return fijador.objetivo if fijador else null
 	set(v): fijador.objetivo = v
 var fijador: Fijador
@@ -1248,7 +1248,7 @@ func _soltar_bola() -> void:
 		desde = apariencia.cristal.global_position + _frente() * 0.12
 	var dir := _frente()
 	var altura := NAN
-	if fijado and fijado.esta_vivo():
+	if fijado and fijado.se_puede_fijar():
 		dir = fijado.punto_fijado() - desde
 	else:
 		dir.y = 0.0
