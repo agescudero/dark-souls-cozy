@@ -91,14 +91,14 @@ func bajar(segundos: float, fraccion: float) -> void:
 		t.tween_property(luces[i], "energia_base", _reposo[i] * fraccion, segundos)
 
 
-## Vuelta a empezar: naranja y en reposo, sin llameos a medias.
-func reiniciar() -> void:
+## Vuelta a empezar: naranja y en reposo, sin llameos a medias (el color, con un fundido de «segundos»).
+func reiniciar(segundos := 0.0) -> void:
 	for i in luces.size():
 		if _tween[i]:
 			_tween[i].kill()
 			_tween[i] = null
 		if is_instance_valid(luces[i]):
 			luces[i].energia_base = _reposo[i]
-	pintar(false, 0.0)
+	pintar(false, segundos)
 	ultimo_llameo = -1
 	bajo = false

@@ -35,6 +35,8 @@ func guion() -> void:
 	jugador.invulnerable_guion = true
 	combate._siguiente_bola = 9999.0  # sin bolas: aquí solo se prueban las resurrecciones
 	_lacayos = combate.lacayos
+	_lacayos.t_en_pie_min = 10.0  # duración fija (el juego la sortea entre 6 y 14 s): aquí se miden los tiempos
+	_lacayos.t_en_pie_max = 10.0
 	_lacayos.director.retrasar(9999.0)  # sin tiros: con fuego amigo, sus bolas matarían a otros esqueletos y las cuentas ya no serían las del guion
 	_lac = _lacayos.lacayos
 	var cu := _lacayos.cuentas

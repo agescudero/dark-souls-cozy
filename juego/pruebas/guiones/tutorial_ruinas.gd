@@ -333,6 +333,7 @@ func _fin() -> void:
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
 	var linea := Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z) + (MapaCamara.FIN_A + MapaCamara.FIN_B) * 0.5
 	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
+	nivel.camara.apagar_combate()  # ni el combate del jefe: con los sellos ardiendo «Continuará…» no salta (`t3-derrota-sombrero`)
 	_colocar(_en_santuario(linea + Vector2(0, 2.5)))
 	await _esperar(0.2)
 	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(0, -2.0)))

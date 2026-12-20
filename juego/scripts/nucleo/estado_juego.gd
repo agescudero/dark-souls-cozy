@@ -30,6 +30,8 @@ var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; un
 var cinematica_ruinas_vista := false
 var cinematica_foso_vista := false  ## ya cayó K en la sala del foso (tutorial 02, ⑯): la cinemática es una sola vez
 var cinematica_mago_vista := false  ## ya se vio el ritual interrumpido en la cámara de la llama (tutorial 03, ④): la cinemática es una sola vez
+var mago_negro_vencido := false  ## el mago negro cayó (tutorial 03, ⑨): al recargar, la cámara de la llama ya no repite el combate
+var sombrero_inspeccionado := false  ## ya se inspeccionó su sombrero (⑨): se tienen la túnica y el bastón y los sellos están apagados
 var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02, ⑧): una sola vez
 var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
 var rodar_visto := false  ## ya rodó en el tutorial 02 tras el aviso de rodar (⑪)
@@ -128,6 +130,8 @@ func reiniciar_partida() -> void:
 	cinematica_ruinas_vista = false
 	cinematica_foso_vista = false
 	cinematica_mago_vista = false
+	mago_negro_vencido = false
+	sombrero_inspeccionado = false
 	presagio_t2_visto = false
 	salva_t2_vista = false
 	rodar_visto = false

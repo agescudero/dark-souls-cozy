@@ -157,7 +157,7 @@ func guion() -> void:
 		var reposo: float = MapaCamaraAtmosfera.FUEGOS[i][3]
 		bajos = bajos and absf(l.energia_base - reposo * MapaCamaraAtmosfera.ENERGIA_BAJA) < 0.05
 	_comprobar(bajos, "t3_atmosfera: y los braseros bajan a un naranja débil")
-	_comprobar(not _atm.llama_pila.visible, "t3_atmosfera: la pila sigue apagada al final")
+	_comprobar(_atm.llama_pila.visible and _atm.luz_pila.visible and _atm.motas.emitting, "t3_atmosfera: la llama vuelve a la pila (⑨) y con ella su luz y sus motas")
 	_comprobar(not combate.vuelo.braseros.violeta, "t3_atmosfera: sin violeta al final")
 	_tramo.sello_salida.apagar(0.1)
 	await _esperar(0.6)

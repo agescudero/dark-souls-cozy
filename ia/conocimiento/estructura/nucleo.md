@@ -44,7 +44,7 @@ Convierte las marcas de botón de los textos (`{atacar}`, `{bloquear}`…) en ic
 
 ### `estado_juego.gd` — autoload `EstadoJuego` (Node)
 Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro, checkpoint de cada escena,
-indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero. `cinematica_mago_vista`: la cinemática del mago negro ya se vio (la segunda vez, entrada corta).
+indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero. `cinematica_mago_vista`: la cinemática del mago negro ya se vio (la segunda vez, entrada corta). `mago_negro_vencido` y `sombrero_inspeccionado` (`t3-derrota-sombrero`): al recargar la cámara de la llama, qué queda como la dejó la derrota.
 - **Entrada:** `sumar_esperanza()`, `gastar_esperanza()`, `sumar_oro()`, `gastar_oro()`, `guardar_checkpoint()`,
   `checkpoint_en()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.
   Sorteo de esperanza: `muertes_sin_esperanza` (contador global del seguro; solo «Reiniciar» lo pone a 0),

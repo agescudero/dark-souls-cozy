@@ -19,14 +19,15 @@ const L_ESCOLTAS := [3, 4]  ## L4 y L5 (índices)
 const L_TIRADORES := [5, 6, 7, 8]  ## L6–L9
 const L_ACOSO := [0, 1, 2]  ## L1–L3
 
-@export var t_en_pie := 10.0  ## s desde que cae hasta que está en pie
-@export var t_hilo := 8.5  ## s desde que cae hasta que sale el hilo
-@export var t_huesos := 6.0  ## s tras caer en que aparece el montón de huesos (el cuerpo ya se ha hundido)
-## En la fase 4 (los nueve alzados en el corro) tardan el doble en volver: da tiempo a limpiar la sala antes de encarar al jefe.
-@export var t_en_pie_f4 := 16.0
-@export var t_hilo_f4 := 14.5
-@export var t_huesos_f4 := 9.5
-var _t_huesos_act := 6.0
+## Cada caído sortea su propia duración de resurrección (arreglar-mago-negro): entre estos dos valores.
+@export var t_en_pie_min := 6.0  ## s mínimos desde que cae hasta que está en pie
+@export var t_en_pie_max := 14.0  ## s máximos
+@export var t_hilo_antes := 1.5  ## s antes de alzarse en que sale el hilo (lo que tarda en salir del suelo)
+@export var fraccion_huesos := 0.6  ## parte de su cuenta tras la que aparece el montón de huesos (el cuerpo ya se ha hundido)
+## En la fase 4 (los nueve alzados en el corro) tardan más en volver: da tiempo a limpiar la sala antes de encarar al jefe.
+@export var factor_f4 := 1.6
+var _factor_act := 1.0  ## 1 en la fase 1; `factor_f4` en la 4
+var _rng := RandomNumberGenerator.new()
 @export var vel_puestos := 2.4  ## m/s de la marcha de arqueros y magos a su puesto
 @export var vista_acoso := 20.0  ## m: vista y correa de L1–L3 (toda la sala)
 @export var intervalo_tiro := 3.0  ## s entre tiros con 3–4 tiradores vivos
@@ -57,8 +58,7 @@ func construir(tramo: Node3D, mago: MagoNegro, jugador: Jugador) -> void:
 	_tramo = tramo
 	_mago = mago
 	_jugador = jugador
-	cuentas.t_en_pie = t_en_pie
-	cuentas.t_hilo = t_hilo
+	_rng.randomize()
 	director = DirectorDisparos.new()
 	director.name = "Director"
 	director.intervalo = intervalo_tiro
@@ -78,7 +78,7 @@ func construir(tramo: Node3D, mago: MagoNegro, jugador: Jugador) -> void:
 		e.objetivo = _jugador
 		e.suelta_esperanza = true
 		e.prob_esperanza = PROB_ESPERANZA[tipo]
-		e.t_alzarse = maxf(t_en_pie - t_hilo, 0.1)
+		e.t_alzarse = t_hilo_antes
 		if e is Esqueleto:
 			var s := e as Esqueleto
 			s.vista = vista_acoso
@@ -166,14 +166,8 @@ func girar_cabezas() -> void:
 ## Empieza a pelear: los de a pie, de golpe; los arqueros y magos, andando a su puesto (2,4 m/s) y luego a tirar. En la
 ## fase 1, L4 y L5 escoltan al mago; en la 4 (`escoltan` = false) acosan como L1–L3.
 func empezar(espera_tiros := 2.0, escoltan := true) -> void:
-	# Tiempos de resurrección: los de siempre en la fase 1; más largos en la 4 (escoltan = false).
-	var en_pie := t_en_pie if escoltan else t_en_pie_f4
-	var hilo := t_hilo if escoltan else t_hilo_f4
-	_t_huesos_act = t_huesos if escoltan else t_huesos_f4
-	cuentas.t_en_pie = en_pie
-	cuentas.t_hilo = hilo
-	for e in lacayos:
-		e.t_alzarse = maxf(en_pie - hilo, 0.1)
+	# Tiempos de resurrección: los de la fase 1; más largos en la 4 (escoltan = false).
+	_factor_act = 1.0 if escoltan else factor_f4
 	_en_corro = false
 	activo = true
 	set_physics_process(true)
@@ -223,7 +217,7 @@ func _physics_process(delta: float) -> void:
 		h.poner_progreso(cuentas.progreso(e))
 		if cuentas.tiene_hilo(e):
 			h.conectar_hilo(baston)
-		elif cuentas.progreso(e) * cuentas.t_en_pie >= _t_huesos_act and e.estado == Enemigo.Estado.MUERTO:
+		elif cuentas.progreso(e) >= fraccion_huesos and e.estado == Enemigo.Estado.MUERTO:
 			h.mostrar_huesos(true)
 
 
@@ -253,7 +247,7 @@ func _al_morir(e: Enemigo) -> void:
 	if not activo:
 		return
 	_marchando.erase(e)
-	cuentas.alta(e)
+	cuentas.alta_sorteada(e, _rng, t_en_pie_min, t_en_pie_max, _factor_act, t_hilo_antes)
 	cayo.emit(e)
 	var h := _hilos.get(e) as HiloResurreccion
 	if not is_instance_valid(h):
