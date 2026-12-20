@@ -3,7 +3,7 @@ extends Node3D
 ## El memorial (tarea mecanica-memorial): la «hoguera» del juego. Nace sobre el cadáver de un caballero: el protagonista
 ## le presenta sus respetos, se arrodilla, hurga y, tras un fundido a negro, queda un túmulo de piedras con la espada y
 ## el escudo del caído, una cinta del color de su capa y un candil. Formarlo o descansar en él (Y / E) llena la vida,
-## lo convierte en el punto de reaparición y, fuera del tutorial, reinicia a los enemigos (salvo jefes). No toca la
+## lo convierte en el punto de reaparición y reinicia el mundo (ReinicioMundo). No toca la
 ## esperanza. Las reglas sin motor están en ReglasMemorial.
 ##
 ## Quien lo crea (el nivel) lo coloca sobre el cuerpo (transform_sobre) y le da los nodos del cadáver, que se borran en
@@ -24,11 +24,6 @@ const CAJA_TUMULO := AABB(Vector3(-0.5, 0.0, -0.36), Vector3(1.0, 0.4, 0.72))
 
 @export var id: StringName = &"memorial"  ## único en su escena (EstadoJuego guarda «<escena>#<id>»)
 @export var color_cinta := Color(0.12, 0.16, 0.32)
-## Su sitio en el avance, como Checkpoint.orden: un checkpoint posterior lo sustituye. Formarlo o descansar en él a
-## propósito lo convierte siempre en el punto de reaparición.
-@export var orden := 1
-## Fuera del tutorial reinicia a los enemigos al formar y al descansar (ReglasMemorial.reinicia_al_descansar).
-@export var reinicia_enemigos := true
 @export var dist_puesto := 0.9  ## m del centro al puesto de rodillas
 @export var t_respetos := 1.5  ## clip «respetos», 36 fotogramas
 @export var t_arrodillarse := 1.0  ## clip «arrodillarse», 24 fotogramas
@@ -89,7 +84,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Enemigos vivos (ni muertos ni dormidos) de la zona del memorial.
 func vivos_en_zona() -> int:
-	return vivos(get_tree(), _zona())
+	return vivos(get_tree(), zona())
 
 
 ## Enemigos vivos (ni muertos ni dormidos) de una zona. También lo usan las estatuas de Elanda (DesviosRuinas).
@@ -102,7 +97,8 @@ static func vivos(arbol: SceneTree, zona: StringName) -> int:
 	return n
 
 
-func _zona() -> StringName:
+## Zona del escenario donde está (la de sus enemigos).
+func zona() -> StringName:
 	var mapa := get_tree().get_first_node_in_group(&"mapa")
 	return mapa.call(&"zona_en", global_position) as StringName if mapa else &""
 
@@ -221,24 +217,13 @@ func _fundido(opacidad: float, duracion: float) -> void:
 		await esperar(duracion)
 
 
-## En el negro: punto de reaparición, vida llena y, fuera del tutorial, enemigos a su puesto. La esperanza, intacta.
+## En el negro: punto de reaparición, vida llena y el mundo a su sitio (ReinicioMundo; la zona de este memorial, no). La
+## esperanza, intacta.
 func _descansar() -> void:
-	EstadoJuego.guardar_checkpoint(punto_reaparicion(), orden, _escena(), true)
+	EstadoJuego.fijar_memorial_activo(_escena(), id, punto_reaparicion())
 	_jugador.vida = _jugador.vida_max()
 	_jugador.vida_cambiada.emit(_jugador.vida, _jugador.vida_max())
-	if reinicia_enemigos:
-		reiniciar_enemigos(get_tree())
-
-
-## Devuelve a su puesto, con la vida llena, a todos los enemigos que se reinician (vivos y muertos; no los jefes ni
-## los del tutorial) y borra los proyectiles en vuelo. Al descansar y al morir en la demo.
-static func reiniciar_enemigos(arbol: SceneTree) -> void:
-	for n: Node in arbol.get_nodes_in_group(&"enemigos"):
-		var e := n as Enemigo
-		if e and ReglasMemorial.se_reinicia(e.jefe, e.reinicio_memorial):
-			e.revivir()
-	for p: Node in arbol.get_nodes_in_group(&"proyectiles"):
-		p.queue_free()
+	ReinicioMundo.ejecutar(get_tree())
 
 
 func _enterrar() -> void:

@@ -59,6 +59,7 @@ var _tramo := 0
 
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	esqueleto = _crear_esqueleto()
 	soltar_llamita(LLAMITA_DESVIO, VALOR_DESVIO, LUZ_DESVIO.x, LUZ_DESVIO.y).name = "LlamitaDesvio"
 	_buscar.call_deferred()  # el jugador, la cámara y la interfaz aún no están listos
@@ -72,6 +73,19 @@ func _buscar() -> void:
 	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	esqueleto.objetivo = _jugador
 
+
+
+## Contrato «reiniciables» (ReinicioMundo): el presagio en marcha se quita; el esqueleto del claro vuelve a dormir bajo
+## su montón de huesos y el umbral se puede cruzar otra vez. El aviso de atacar, si ya se aprendió, no vuelve.
+func reiniciar_mundo() -> void:
+	if is_instance_valid(presagio):
+		presagio.queue_free()
+		presagio = null
+	if ReinicioMundo.zona_protegida(get_tree(), esqueleto.zona):
+		return
+	esqueleto.volver_a_dormir()
+	umbral_cruzado = false
+	_alzado = false
 
 static func en(p: Vector2) -> Vector3:
 	return Vector3(p.x, MapaTutorial.altura_pisable(p), p.y)
@@ -183,5 +197,7 @@ func _al_alzarse_esqueleto() -> void:
 
 func _al_morir_esqueleto() -> void:
 	var p := Vector2(esqueleto.global_position.x, esqueleto.global_position.z)
+	if not ReinicioMundo.toca_soltar_fija(get_tree(), &"LlamitaClaro"):
+		return  # cada llamita fija cae una sola vez por partida
 	soltar_llamita(p).name = "LlamitaClaro"
 

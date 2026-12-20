@@ -21,12 +21,19 @@ const COLOR_MADERA := Color("7A5532")
 const COLOR_MADERA_OSCURA := Color("4A3220")
 
 var _vida := 1
+var _roto := false
+
+
+## ¿Está rota (oculta hasta el próximo reinicio del mundo)?
+func esta_roto() -> bool:
+	return _roto
 var _colores: Array[Color] = []
 var _alto := 0.5
 
 
 func _ready() -> void:
 	add_to_group(&"destructibles")
+	add_to_group(ReinicioMundo.GRUPO)
 	collision_layer = Capas.DESTRUCTIBLES  # el jugador choca con ellos y su espada los busca
 	collision_mask = 0
 	_construir()
@@ -205,7 +212,23 @@ func _romper(empuje: Vector3, fuerza: float) -> void:
 	Efectos.polvo(mundo, base + Vector3.UP * _alto * 0.4)
 	if oro > 0:
 		MonedaOro.soltar(mundo, base, empuje, oro)
-	queue_free()
+	# No se borra: se oculta y deja de estorbar, y reiniciar_mundo() la devuelve entera (muerte-souls).
+	_roto = true
+	visible = false
+	collision_layer = 0
+	remove_from_group(&"destructibles")
+
+
+## Contrato «reiniciables» (ReinicioMundo): la vasija o caja rota vuelve entera, con su oro.
+func reiniciar_mundo() -> void:
+	if not _roto:
+		_vida = 1 if tipo == Tipo.VASIJA else 2
+		return
+	_roto = false
+	_vida = 1 if tipo == Tipo.VASIJA else 2  # la malla (también la vestida) sigue ahí, oculta
+	visible = true
+	collision_layer = Capas.DESTRUCTIBLES
+	add_to_group(&"destructibles")
 
 
 ## Cambia su malla por otra (un decorado con el mismo tamaño: en el tutorial, la caja de madera con veta de

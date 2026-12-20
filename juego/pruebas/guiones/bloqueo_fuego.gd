@@ -272,7 +272,7 @@ func guion() -> void:
 
 
 func _viva_vasija(v: Variant) -> bool:
-	return is_instance_valid(v) and not (v as Node).is_queued_for_deletion()
+	return is_instance_valid(v) and not (v as Node).is_queued_for_deletion() and not ((v is Destructible) and (v as Destructible).esta_roto())
 
 
 ## El caballero ha recibido exactamente un golpe desde _preparar(), con ese resultado.

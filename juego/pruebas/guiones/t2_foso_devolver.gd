@@ -281,8 +281,8 @@ func _memorial() -> void:
 	_colocar(mem.punto_reaparicion().origin + Vector3.UP * 0.05)
 	await _esperar(0.6)
 	_comprobar(mem.interactuable.activo, "t2_foso_devolver: sin magos, el memorial de K se ofrece")
-	_comprobar(mem.orden == 7 and mem.color_cinta.is_equal_approx(Color("7a2e2e")),
-			"t2_foso_devolver: con orden 7 y cinta burdeos")
+	_comprobar(mem.id == &"foso" and mem.color_cinta.is_equal_approx(Color("7a2e2e")),
+			"t2_foso_devolver: con id foso y cinta burdeos")
 	mem.usar()
 	var t := 0.0
 	while t < 20.0 and not _interfaz().panel_abierto():

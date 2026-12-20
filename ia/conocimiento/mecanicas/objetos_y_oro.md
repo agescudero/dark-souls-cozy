@@ -7,7 +7,7 @@
 - **Santuario de Elanda (tramo 2 del tutorial):** ocho vasijas (atrio, hornacina y balcón D3), seis con 2 monedas.
 - **Estatuas de Elanda:** miran hacia donde llega el caballero, como si lo recibieran. Junto a E1–E4, «Observar» (Y / E) muestra «Elanda, diosa de la esperanza»; no brillan ni dan
   esperanza. La de la plaza (E2) no lo ofrece mientras quede un enemigo vivo en su zona, y entonces Y cura.
-- **Vasijas y cajas:** se rompen a golpes (la vasija de uno, la caja de dos; un golpe fuerte o la bola de fuego,
+- **Vasijas y cajas:** vuelven enteras, con su oro, al reiniciar el mundo (morir o descansar; `Destructible.reiniciar_mundo()`). Se rompen a golpes (la vasija de uno, la caja de dos; un golpe fuerte o la bola de fuego,
   de una vez) y salen trozos con física que se encogen.
 - **Oro:** algunas cajas sueltan monedas (en el tutorial, 4 cajas del campamento con 2 cada una; en la demo, ninguna).
   Las monedas saltan, rebotan y quedan tumbadas con un destello; se recogen **pisándolas** (sin imán) y no caducan.
@@ -27,7 +27,7 @@
 | Contador visible tras un cambio | 3 s | `ContadorOro.T_VISIBLE` |
 
 ## Cómo está hecho
-- `Destructible` (contrato golpeable; `MonedaOro.soltar()` al romperse), `MonedaOro`, `EstadoJuego.sumar_oro()` (señal
+- `Destructible` (contrato golpeable; `MonedaOro.soltar()` al romperse; se oculta, no se borra), `MonedaOro`, `EstadoJuego.sumar_oro()` (señal
   `oro_cambiado`), `ContadorOro.debe_verse()` / `pedir_visible()`.
 - `Interactuable` (señal `interactuado`; el nivel decide qué pasa) y el componente `Interaccion` del jugador elige el
   más cercano delante; `BrilloUsable` marca lo usable.
@@ -42,3 +42,4 @@
 ## Historia
 - Tarea `mas-mejoras-tutorial`: oro, monedas y contador.
 - Tarea `t2-desvios-estatuas`: vasijas del santuario y «Observar» en las estatuas de Elanda.
+- Tarea `muerte-souls`: las vasijas y cajas rotas vuelven con el reinicio del mundo (se ocultan en vez de borrarse).

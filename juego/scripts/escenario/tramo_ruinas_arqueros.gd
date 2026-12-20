@@ -11,8 +11,7 @@ extends Node3D
 ##      al cruzar z = 34 baja G1 (con escudo) pegado al suelo.
 ##   ⑬ En la galería (y el balcón D3), A1–A3 se reagrupan en una línea; tiran por turnos (uno cada 2 s) y, si el
 ##      caballero se acerca, en salvas. Al acercarse a la línea se alza G3 (con escudo) detrás de él. G2 espera sin escudo.
-## Muerte: los vivos vuelven a su puesto (lo hace NivelTutorial por zona; aquí se cancelan los recorridos, G3 vuelve
-## a dormir y se pausa el director). El presagio y la primera salva no se repiten (EstadoJuego).
+## Muerte y descanso (muerte-souls): reiniciar_mundo() lo devuelve todo a su estado inicial (ver su comentario).
 
 const ARQUERO := "res://escenas/arquero.tscn"
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -68,6 +67,7 @@ var _alzando := false  ## la emboscada (A1–A3 y G2) está saliendo del suelo
 var _huesos_g3: Node3D
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	e1 = TramoRuinasCombates.crear(self, ESQUELETO_SIN_ESCUDO, "E1", MapaRuinas.REPISA_E1, MapaRuinas.REPISA_MIRA,
 			MapaRuinas.REPISA_E1, vista, correa) as Esqueleto
 	e2 = TramoRuinasCombates.crear(self, ESQUELETO_SIN_ESCUDO, "E2", MapaRuinas.REPISA_E2, MapaRuinas.REPISA_MIRA,
@@ -111,7 +111,6 @@ func _buscar() -> void:
 	_interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
 	for e: Enemigo in _todos():
 		e.objetivo = _jugador
-	_jugador.reaparecio.connect(_al_reaparecer)
 
 func _todos() -> Array[Enemigo]:
 	return [e1, e2, s1, a1, a2, a3, g1, g2, g3]
@@ -145,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	var forma: StringName = MapaRuinas.forma_en(p)[0] if zona == &"t2_escalinata" else &""
 	if vivo and not EstadoJuego.presagio_t2_visto and _en_presagio(p):
 		_disparar_presagio()
-	if vivo and not EstadoJuego.salva_t2_vista and forma == &"escalinata" and _en_umbral(p):
+	if vivo and not salva_disparada and forma == &"escalinata" and _en_umbral(p):
 		_disparar_umbral()
 	if vivo and not g1_activado and forma == &"escalinata" and _en_banda(p, MapaRuinas.ESCALINATA_TRIGGER_Z):
 		_disparar_g1()
@@ -189,7 +188,8 @@ func _soltar_flecha_presagio(blanco: Vector3) -> void:
 ## Al caer, suelta una llamita de esperanza donde murió (el memorial no reinicia a estos enemigos: no se repite).
 func _al_morir(e: Enemigo, nombre: String) -> void:
 	var q := to_local(e.global_position)
-	LlamaEsperanza.soltar(self, TramoRuinasCombates.en(Vector2(q.x, q.z)), 1).name = nombre
+	if ReinicioMundo.toca_soltar_fija(get_tree(), StringName(nombre)):
+		LlamaEsperanza.soltar(self, TramoRuinasCombates.en(Vector2(q.x, q.z)), 1).name = nombre
 
 # --- ⑪ Umbral: aprender a rodar -----------------------------------------------------------------
 
@@ -256,7 +256,7 @@ func _gobernar_director(vivo: bool, p: Vector2, forma: StringName) -> void:
 	if vivo and en_galeria and not agrupados and not _agrupando:
 		_agrupar()
 	if vivo and director.vivos() > 0:
-		if forma == &"escalinata" and EstadoJuego.salva_t2_vista:
+		if forma == &"escalinata" and salva_disparada:
 			quiere = DirectorDisparos.Modo.SALVA
 		elif en_galeria and agrupados:
 			quiere = _modo_acoso(p)
@@ -277,7 +277,7 @@ func _modo_acoso(p: Vector2) -> int:
 ## Mientras quede algún arquero, la cámara se abre del todo en la escalinata (tras el umbral) y en la galería: así se ven
 ## los tiradores y lo que viene por detrás.
 func _vigilar_zoom(vivo: bool, forma: StringName) -> void:
-	var en_sitio := (forma == &"escalinata" and EstadoJuego.salva_t2_vista) or forma == &"galeria" or forma == &"d3"
+	var en_sitio := (forma == &"escalinata" and salva_disparada) or forma == &"galeria" or forma == &"d3"
 	var quiere := vivo and en_sitio and _quedan_arqueros()
 	if quiere != zoom_activo:
 		zoom_activo = quiere
@@ -401,32 +401,34 @@ func _alzar_g3(p: Vector2) -> void:
 	add_child(_huesos_g3)
 	g3.alzarse()
 
-## El caballero reaparece (pantalla aún en negro): los guionizados dejan su recorrido y vuelven a su puesto; G3, si salió y
-## sigue vivo, vuelve bajo tierra; el director empieza de cero. El resto de los vivos de la zona los reinicia
-## NivelTutorial. El trigger de G1 y la línea se repiten; el presagio y la primera salva, no.
-func _al_reaparecer(revivido: bool) -> void:
-	if not revivido or apagado:
+## Contrato «reiniciables» (ReinicioMundo): el repecho, la escalinata y la galería vuelven a su estado inicial. Los de pie
+## (E1, E2, S1, G1) vuelven a su puesto con la vida llena; la emboscada (A1–A3, G2) y G3 vuelven a dormir bajo tierra; los
+## recorridos, la marcha a la línea, el director y los triggers, a cero (el umbral y la línea se repiten). Solo el presagio
+## de la flecha (ya clavada en el poste) no se repite. Lo que esté en la zona de un memorial formado se queda como estaba.
+func reiniciar_mundo() -> void:
+	if apagado:
 		return
 	director.pausar()
 	_modo_dir = -1
-	if _ruta >= 0:
-		_ruta = -1
-		g1.desguionizar()
-		g1.reiniciar()
-	g1_activado = false
+	_ruta = -1
 	_marchando.clear()
-	for a: Arquero in _arqueros():
-		if a.estado == Enemigo.Estado.GUION:
-			a.desguionizar()
-		a.reiniciar()
-	agrupados = false
 	_agrupando = false
-	if g3.estado == Enemigo.Estado.MUERTO:
-		g3_alzado = true
-	elif g3_alzado:
-		g3.dormir()
-		g3_alzado = false
+	agrupados = false
+	g1_activado = false
+	salva_disparada = false
+	_alzando = false
+	_aviso_pendiente = false
+	_ocultar_aviso()
+	for e: Enemigo in [e1, e2, s1, g1]:
+		if e.estado == Enemigo.Estado.GUION:
+			e.desguionizar()
+		if not ReinicioMundo.zona_protegida(get_tree(), e.zona):
+			e.revivir()
+	for e: Enemigo in [a1, a2, a3, g2, g3]:
+		if e.estado == Enemigo.Estado.GUION:
+			e.desguionizar()
+		if not ReinicioMundo.zona_protegida(get_tree(), e.zona):
+			e.volver_a_dormir()
+	g3_alzado = false
 	if is_instance_valid(_huesos_g3):
 		_huesos_g3.queue_free()
-	if not EstadoJuego.rodar_visto and EstadoJuego.salva_t2_vista:
-		_aviso_pendiente = true

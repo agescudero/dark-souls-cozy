@@ -24,7 +24,7 @@ Combate) al principio del archivo.
   - «Recibir golpes»: `recibir_golpe()`, `_resolver_golpe()`, `_bloquear()`, `_parry()`, `_defensa_perfecta()`,
     `_devolver_proyectil()`, `devolver_proyectil()`, `punto_anclaje()`.
   - «Fijar enemigo»: `ignorar_entrada()`, `_mirar_fijado()`, `_estado_bloqueo()`, `_estado_herido()`, `_morir()`.
-  - «Física común»: `_aplicar_gravedad()`, `_tras_mover()`, `_aterrizar()`, `_reaparecer()`.
+  - «Física común»: `_aplicar_gravedad()`, `_tras_mover()`, `_aterrizar()`, `_reaparecer()`, `_dejar_monton()` (muerte-souls: la esperanza queda en un montón al empezar a morir; al reaparecer: 1 de esperanza, `ReinicioMundo`).
   - «Guion»: `tomar_control()`, `devolver_control()`, `con_control()`, `entrada_movimiento()`, `obtener_y_equipar()`.
   - «Equipo»: `vida_max()`, `equipar()`, `_aplicar_velocidad()`, `_recargar_mana()`.
   - «Bastón»: `_empezar_lanzar()`, `_estado_lanzar()`, `_soltar_bola()`.

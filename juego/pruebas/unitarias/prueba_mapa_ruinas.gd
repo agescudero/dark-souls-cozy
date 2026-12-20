@@ -11,10 +11,7 @@ func prueba_puntos_en_lo_pisable() -> void:
 	for b: StringName in MapaRuinas.BEATS:
 		var s := MapaRuinas.transitable(MapaRuinas.BEATS[b])
 		comprobar(s > 0.0, "%s está en lo pisable" % b, "distancia al borde %.2f" % s)
-	for c: Array in MapaRuinas.CHECKPOINTS:
-		comprobar(MapaRuinas.transitable(c[1]) > 0.5, "%s está en lo pisable" % c[0])
 	iguales(MapaRuinas.BEATS.size(), 20, "veinte beats")
-	iguales(MapaRuinas.CHECKPOINTS.map(func(c: Array) -> int: return c[2]), [4, 5, 6], "órdenes de CP3, CP4 y CP5")
 
 
 func prueba_alturas_de_la_tabla() -> void:

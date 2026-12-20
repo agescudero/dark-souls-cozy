@@ -186,12 +186,12 @@ func _vasijas() -> void:
 		await _esperar(0.4)
 		var donde := vasija.global_position
 		for intento in 3:
-			if not is_instance_valid(vasija):
+			if not is_instance_valid(vasija) or vasija.esta_roto():
 				break
 			await _mirar_a(donde)
 			await _atacar_hacia(donde, 1)
 			await _esperar(0.4)
-		if is_instance_valid(vasija):
+		if is_instance_valid(vasija) and not vasija.esta_roto():
 			enteras.append("%s" % sitio)
 			continue
 		await _esperar(0.8)  # que las monedas se posen

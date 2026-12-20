@@ -54,6 +54,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_plan_disparos` | `PlanDisparos`: punto de mira con adelanto, instantes de la salva, rotación de turnos |
 | `prueba_mapa_tutorial` | `MapaTutorial` |
 | `prueba_memorial` | `ReglasMemorial` |
+| `prueba_reglas_reinicio` | `ReglasReinicio`: quién se reinicia (jefe, lacayos, zona de memorial) y el valor del montón |
+| `prueba_muerte_souls` | `EstadoJuego`: perder esperanza en un montón, segunda muerte, 1 al reaparecer, recoger, memorial activo y llamitas fijas |
 | `prueba_recordatorio_devolucion` | `RecordatorioDevolucion`: 4 paradas o 3 impactos, y la devolución que pone a cero |
 | `prueba_tramos` | Costura entre tramos: camino, altura, zonas y suelo |
 | `prueba_pasos` | `Animador.apoyos_cruzados()` y suelo pisado |
@@ -144,7 +146,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `tutorial_inicio` | Despertar, recoger armas, salida |
 | `tutorial_limites` | No se sale de lo transitable |
 | `tutorial_memorial` | Memorial sobre el aliado |
-| `tutorial_muerte` | Checkpoints y muerte |
+| `tutorial_muerte` | Muerte tipo Souls en el tutorial: reaparece en el inicio, montón, el esqueleto del claro vuelve a dormir, llamita fija una vez, B espera |
+| `muerte_souls` | Muerte tipo Souls en la demo: montón grande, 1 al reaparecer, segunda muerte, recogerlo (sonido y mensaje), sin esperanza |
 | `tutorial_oro` | Cajas con oro y contador |
 | `tutorial_puente` | Sin atascos al bajar del puente ni en la rampa |
 | `tutorial_recorrido` | Recorrido de referencia de ① a ⑮ |

@@ -264,7 +264,6 @@ func _ready() -> void:
 		# En la raíz de la escena, no dentro del Nivel (que es @tool). Se pusieron aquí por unos «Parameter "material" is
 		# null» al descargar la escena que resultaron ser otra cosa (el destello: tarea fallo-memoria-materiales).
 		_caido_de_inicio.call_deferred()
-		_conectar_reinicio.call_deferred()
 
 
 # --- Memorial (tarea mecanica-memorial) ------------------------------------------------------------
@@ -285,7 +284,6 @@ func _caido_de_inicio() -> void:
 	m.name = "MemorialInicio"
 	m.id = &"inicio"
 	m.color_cinta = cuerpo.color_capa()
-	m.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(false)
 	var forma := cuerpo.colision.get_child(0) as CollisionShape3D
 	var tam := (forma.shape as BoxShape3D).size
 	m.cuerpos = [cuerpo]
@@ -293,18 +291,6 @@ func _caido_de_inicio() -> void:
 	m.transform = get_parent().global_transform.affine_inverse() * Memorial.transform_sobre(cuerpo,
 			AABB(cuerpo.colision.position - tam * 0.5, tam), Vector3(0, 0, 13))
 	get_parent().add_child(m)
-
-
-## Al morir en la demo se reinician siempre los enemigos (ya no se rearman solos), en el negro de la reaparición.
-func _conectar_reinicio() -> void:
-	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
-	if j:
-		j.reaparecio.connect(_al_reaparecer)
-
-
-func _al_reaparecer(revivido: bool) -> void:
-	if revivido and ReglasMemorial.reinicia_al_morir(false):
-		Memorial.reiniciar_enemigos(get_tree())
 
 
 ## Material del escenario con su dibujo y sus colores (los de musgo, hierba y tierra son comunes).

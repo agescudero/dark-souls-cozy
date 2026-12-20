@@ -153,6 +153,13 @@ GDScript no tiene interfaces. El contrato es por convención y está documentado
 Antes cada receptor tenía una firma distinta y quien golpeaba tenía que preguntar «¿eres un enemigo o una
 vasija?».
 
+### Contrato «reiniciables»: el mundo vuelve a su sitio sin recargar la escena
+
+Al morir el caballero o al descansar en un memorial, `ReinicioMundo.ejecutar()` devuelve el mundo a su estado inicial
+**en el sitio** (la escena no se recarga: el arranque tardaría ~5,5 s y rompería el mundo continuo). Todo lo que tenga
+estado de encuentro (triggers, temporizadores, enemigos que empiezan dormidos, vasijas rotas) se apunta al grupo
+`reiniciables` y atiende `reiniciar_mundo()`. Las reglas puras (quién se reinicia) están en `ReglasReinicio`.
+
 ## 3. Evitar la duplicación
 
 - **Una sola vez cada cosa compartida:**
@@ -279,8 +286,7 @@ Norma de todo el proyecto (decidida con Álvaro en la tarea `t2-mundo-continuo`)
    pregunta a Álvaro antes de cachear, repartir en fotogramas o cargar por proximidad.
 5. **Excepciones admitidas:** menú de inicio → partida, «Reiniciar» y, temporalmente, «Continuará…» → demo. Cualquier
    otra la aprueba Álvaro.
-6. Checkpoints y memoriales llevan su `orden`. Uno automático anterior no sustituye al último; **descansar a propósito
-   en un memorial (formarlo o usarlo) mueve siempre ahí la reaparición.**
+6. No hay checkpoints: se reaparece en el **último memorial formado o descansado** (`EstadoJuego.memorial_activo`) o, antes del primero, al inicio del nivel.
 
 **Componer, no heredar.** El nivel *tiene* tramos (un contenedor de objetos, cada uno con su propio origen: al nodo se
 le da una posición y sus hijos se colocan respecto a él). La herencia queda para el comportamiento común (`Tramo`,

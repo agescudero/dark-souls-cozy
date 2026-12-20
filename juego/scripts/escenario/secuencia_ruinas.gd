@@ -25,7 +25,6 @@ signal memorial_listo  ## el memorial ya está sobre el aliado tendido (tarea me
 signal salida_cerrada  ## acabó la escena de «Presenta tus respetos a los caídos»
 
 const ID_MEMORIAL := &"ruinas"
-const ORDEN_MEMORIAL := 3  ## tras CP1 y CP2; los checkpoints del tramo 2 irán del 4 en adelante
 
 const ALIADO := "res://escenas/aliado.tscn"
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -105,6 +104,7 @@ var _camara: CamaraIso
 
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	emisor = EmisorChoques.new()
 	emisor.name = "EmisorChoques"
 	emisor.position = TutorialCombate.en(EMISOR) + Vector3.UP * 1.0
@@ -151,7 +151,6 @@ func _buscar() -> void:
 	_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	a.objetivo = _jugador
 	b.objetivo = _jugador
-	_jugador.reaparecio.connect(_al_reaparecer_jugador)
 	_jugador.golpe_recibido.connect(_al_recibir_golpe)
 	if EstadoJuego.cinematica_ruinas_vista:
 		_ya_vista()
@@ -178,14 +177,18 @@ func _b_espera() -> void:
 	b_esperando = true
 
 
-## Tras morir en las ruinas (F5): el caballero reaparece en CP2 sin cinemática (ya está vista) y NivelTutorial ha
-## devuelto a B a su puesto con la vida llena. B vuelve a esperar a tenerle cerca.
-func _al_reaparecer_jugador(revivido: bool) -> void:
-	if not revivido or not EstadoJuego.cinematica_ruinas_vista or not is_instance_valid(b) \
-			or b.estado == Enemigo.Estado.MUERTO:
+## Contrato «reiniciables» (ReinicioMundo): con la escena ya vista, B vuelve a su puesto con la vida llena (vivo o
+## muerto) y a esperar a tener al caballero cerca, sin repetir la cinemática. Con el memorial del aliado formado, B ya
+## cayó para siempre y no vuelve.
+func reiniciar_mundo() -> void:
+	if not EstadoJuego.cinematica_ruinas_vista or not is_instance_valid(b) \
+			or ReinicioMundo.zona_protegida(get_tree(), b.zona):
 		return
+	var puesto := TutorialCombate.en(RONDA_B)
+	b.desguionizar()
+	b.restablecer(puesto)
+	b.cambiar_puesto(puesto)
 	_b_espera()
-
 
 func _exit_tree() -> void:
 	if Recursos.escala_tiempo != 1.0:
@@ -329,7 +332,8 @@ func _esperar(s: float) -> Signal:
 
 func _al_morir_b() -> void:
 	emisor.apagar()
-	combate.soltar_llamita(Vector2(b.global_position.x, b.global_position.z)).name = "LlamitaRuinas"
+	if ReinicioMundo.toca_soltar_fija(get_tree(), &"LlamitaRuinas"):
+		combate.soltar_llamita(Vector2(b.global_position.x, b.global_position.z)).name = "LlamitaRuinas"
 	b_murio.emit()  # (F6: aquí, 2,5 s de silencio del ambiente antes de que vuelva)
 
 
@@ -365,9 +369,7 @@ func _montar_memorial() -> void:
 	memorial = Memorial.new()
 	memorial.name = "MemorialAliado"
 	memorial.id = ID_MEMORIAL
-	memorial.orden = ORDEN_MEMORIAL
 	memorial.color_cinta = Aliado.AZUL_NOCHE
-	memorial.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(true)
 	memorial.cuerpos = [aliado, marco]
 	# Colocado antes de entrar en el árbol: si ya estaba formado, su _ready entierra al aliado (y quita su caja) y pone
 	# el túmulo, que tiene que nacer ya en su sitio.

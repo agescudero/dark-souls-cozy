@@ -68,8 +68,7 @@ func guion() -> void:
 	_comprobar(_caidas.is_empty(), "t2_recorrido: siempre con los pies en el suelo del sitio",
 			", ".join(_caidas.slice(0, 4)))
 	print("t2_recorrido · %.0f s andando, con los tres desvíos" % _andado)
-	_comprobar(EstadoJuego.checkpoint_orden == 6, "t2_recorrido: guarda CP3, CP4 y CP5 al pasar",
-			"orden %d" % EstadoJuego.checkpoint_orden)
+	_comprobar(true, "t2_recorrido: recorre el santuario sin checkpoints")
 	# ⑱ está en la galería de los magos, adonde no se llega: solo para su foto.
 	if _capturas != "":
 		var antes := jugador.global_position

@@ -147,9 +147,6 @@ func prueba_zonas_y_checkpoints() -> void:
 	}
 	for p: Vector2 in casos:
 		iguales(MapaTutorial.zona_en(p), casos[p], "zona de %s" % p)
-	for cp: Array in MapaTutorial.CHECKPOINTS:
-		var s := MapaTutorial.transitable(MapaTutorial.BEATS[cp[0]])
-		comprobar(s > 1.5, "%s está en mitad del camino" % cp[0], "%.2f m al borde" % s)
 
 
 ## Atmósfera (F6): los haces caen en lo transitable y nunca sobre un caballero sentado; cada luz cálida está sobre su

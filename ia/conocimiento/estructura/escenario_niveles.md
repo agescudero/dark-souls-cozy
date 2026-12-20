@@ -15,7 +15,7 @@ Escenario de la demo construido desde listas de datos (se ve en el editor). La c
 con sus coordenadas: INICIO, RUINAS (foso y pilares), ALDEA, ARENA, CRIPTA (anexo de sigilo), TRONO y
 POBLADO_RUME (anexos de inicio; del poblado, solo los suelos). Los pasillos no son de ninguna zona: nadie sigue al caballero por ellos.
 - **Entrada:** `zona_en(p)`, `es_poblada(zona)`, `suelo_en(p)`, `zona_poblada_en(p)`; constante `ZONAS`;
-  «# --- Memorial» (`_caido_de_inicio()`, `_al_reaparecer()`); construcción: `_bloque()`, `_casa()`, `_pozo()`,
+  «# --- Memorial» (`_caido_de_inicio()`); construcción: `_bloque()`, `_casa()`, `_pozo()`,
   `_sala_trono()`.
 - **Pruebas:** guiones `zonas`, `recorrido`, `foso`, `trono`, `aldea`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
@@ -67,9 +67,9 @@ Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y ob
 - **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
 
 ### `nivel_tutorial.gd` — `NivelTutorial` (NivelPorTramos)
-Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`; ver [escenario_tramos](escenario_tramos.md)) y
-lleva la muerte y reaparición. Atajos al tramo 1: `inicio`, `combate`, `ruinas`, `atmosfera`, `copas`, `esparcido`.
-- **Entrada:** `_al_reaparecer()`, `_conectar_jugador()`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
+Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`; ver [escenario_tramos](escenario_tramos.md)).
+Atajos al tramo 1: `inicio`, `combate`, `ruinas`, `atmosfera`, `copas`, `esparcido`.
+- **Entrada:** `aplicar_avance()` (fija el sitio de reaparición del avance). La muerte y el reinicio ya no están aquí: `Jugador` + `ReinicioMundo` + `reiniciar_mundo()` de cada encuentro. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
 
 ### `tutorial_inicio.gd` — `TutorialInicio` (Node3D)
 Beats ① despertar, ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()`, `direccion_salida()`.

@@ -18,7 +18,6 @@ signal cierre_terminado  ## la llamita ya ha salido y la puerta se está abriend
 signal memorial_listo  ## el memorial ya está sobre K
 
 const ID_MEMORIAL := &"foso"
-const ORDEN_MEMORIAL := 7
 const BURDEOS := Color("7a2e2e")
 const ALIADO := "res://escenas/aliado.tscn"
 const MAGO := "res://escenas/esqueleto_mago.tscn"
@@ -80,6 +79,7 @@ var _sitio_ultimo := Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group(ReinicioMundo.GRUPO)
 	if not EstadoJuego.cinematica_foso_vista:
 		sombra = SombraFoso.new()
 		add_child(sombra)
@@ -290,11 +290,24 @@ func _cierre() -> void:
 	while not (_jugador.esta_vivo() and _jugador.con_control()):
 		await get_tree().physics_frame
 	await _esperar(t_silencio)
-	llamita = LlamaEsperanza.soltar(self, _sitio_ultimo)
-	llamita.volar_a(_jugador, t_llamita, arco_llamita)
-	if puerta:
-		puerta.abrir()
+	# La llamita y la puerta son de la primera vez: si los magos revivieron (el caballero murió sin formar el memorial de
+	# K) y vuelven a caer, ya no se repiten.
+	if ReinicioMundo.toca_soltar_fija(get_tree(), &"LlamitaFoso"):
+		llamita = LlamaEsperanza.soltar(self, _sitio_ultimo)
+		llamita.volar_a(_jugador, t_llamita, arco_llamita)
+		if puerta:
+			puerta.abrir()
 	cierre_terminado.emit()
+
+
+## Contrato «reiniciables» (ReinicioMundo): con la escena ya vista y sin el memorial de K formado, los magos que quedan
+## vuelven a su puesto con la vida llena (vivos o muertos); el combate sigue con ellos.
+func reiniciar_mundo() -> void:
+	if apagado or not EstadoJuego.cinematica_foso_vista or ReinicioMundo.zona_protegida(get_tree(), &"t2_foso"):
+		return
+	for m in magos:
+		if is_instance_valid(m):
+			m.revivir()
 
 
 ## K acaba de quedar tendido y sólido: encima, su memorial (cinta burdeos). Su aviso no sale hasta que no quedan magos en
@@ -308,9 +321,7 @@ func _montar_memorial() -> void:
 	memorial = Memorial.new()
 	memorial.name = "MemorialK"
 	memorial.id = ID_MEMORIAL
-	memorial.orden = ORDEN_MEMORIAL
 	memorial.color_cinta = BURDEOS
-	memorial.reinicia_enemigos = ReglasMemorial.reinicia_al_descansar(true)
 	memorial.cuerpos = [k, marco]
 	var t := Memorial.transform_sobre(marco, AABB(k.cuerpo_solido.position - tam * 0.5, tam),
 			to_global(_en(MapaRuinas.FOSO_PARADA)))

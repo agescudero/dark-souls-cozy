@@ -36,6 +36,7 @@ const EVENTOS := {
 	&"aldeano_muere": ["Aldeano que cae: quejido largo que se apaga (male death groan)", -3.0],
 	&"armas_recoger": ["Recoger espada y escudo: metal que se ajusta y roce de cuero (sword equip, armor pickup)", -4.0],
 	&"esperanza": ["Recoger una llamita de esperanza: tintineo suave y cálido (chime, soft bell, magic pickup)", -6.0],
+	&"esperanza_recuperada": ["Recuperar el montón de esperanza perdido al morir: alivio, acorde cálido y descendente, suave, sin tintineo agudo (relief chime, warm soft descending chord, gentle restore)", -5.0],
 	&"moneda": ["Recoger una moneda de oro: tintineo metálico agudo y corto (coin pickup, small metal clink)", -8.0],
 	&"aviso_ataque": ["Un esqueleto prepara el tajo: crujido seco y silbido grave (bone creak, low whoosh, warning)", -3.0],
 	&"parry_esqueleto": ["Un esqueleto desvía la espada del caballero con el escudo: choque metálico seco y agudo (parry, sword deflect, sharp metal clash)", -1.0],
@@ -256,6 +257,7 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		# Cortas y graves (voz de bajo: 70–130 Hz).
 		&"armas_recoger": m = _mezclar(_metal(0.5, [690.0, 1480.0, 2310.0]), _ruido_corto(0.05, 0.5, 0.5))
 		&"esperanza": m = _mezclar(_metal(0.9, [1318.5, 1975.5]), _metal(0.6, [2637.0, 3951.0]))
+		&"esperanza_recuperada": m = _mezclar(_metal(1.2, [392.0, 587.3]), _mezclar(_retrasar(_metal(1.0, [329.6, 493.9]), 0.2), _retrasar(_metal(0.9, [261.6, 392.0]), 0.4)))
 		&"moneda": m = _mezclar(_metal(0.18, [2093.0, 3136.0]), _retrasar(_metal(0.22, [2637.0, 4186.0]), 0.06))
 		&"aviso_ataque": m = _mezclar(_chasquidos(0.16, 4), _mezclar(_cuerda(0.32, 98.0), _soplido(0.3, 0.1, 0.35)))
 		# Parry del esqueleto (tarea mejora-esqueletos): el desvío, más seco y agudo que bloqueo_espada; el aturdido, un tintineo que sube y baja (dos metales desfasados).

@@ -328,6 +328,7 @@ func _aterrizajes() -> void:
 	# Caer al vacío y reaparecer: tocar el suelo al aparecer no es un aterrizaje.
 	antes = jugador.pasos.aterrizajes
 	_colocar(Vector3(0, -7, 13))
+	jugador.punto_seguro = Vector3(0, 0, 13)  # _colocar lo deja donde cae; en juego solo se apunta en suelo firme
 	t = 0.0
 	while t < 4.0 and not (jugador.estado == Jugador.Estado.LIBRE and jugador.global_position.y > -1.0):
 		await get_tree().physics_frame

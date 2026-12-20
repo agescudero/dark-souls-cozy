@@ -161,7 +161,7 @@ func guion() -> void:
 	# está pegada al muro y acercarse por su izquierda dejaba al caballero fuera del suelo).
 	var x_caja := (get_parent().get_node(caja) as Node3D).global_position.x
 	for par: Array in [[^"Destructibles/Vasija5", Vector3(0, 0, 1.0)], [caja, Vector3(-signf(x_caja) * 2.5, 0, 0)]]:
-		var d := get_parent().get_node_or_null(par[0]) as Node3D
+		var d := get_parent().get_node_or_null(par[0]) as Destructible
 		if not d:
 			_comprobar(false, "equipo: %s seguía entera para probarla" % par[0])
 			continue
@@ -174,8 +174,8 @@ func guion() -> void:
 		await _pulsar(&"atacar")
 		await _esperar(1.0)
 		print("equipo: bola a %s a %.1f m -> rota %s, vida caballero %d→%d" % [d.name if is_instance_valid(d) else par[0],
-				(par[1] as Vector3).length(), not is_instance_valid(d) or d.is_queued_for_deletion(), vj, jugador.vida])
-		_comprobar((not is_instance_valid(d) or d.is_queued_for_deletion()) and jugador.vida == vj,
+				(par[1] as Vector3).length(), not is_instance_valid(d) or d.is_queued_for_deletion() or d.esta_roto(), vj, jugador.vida])
+		_comprobar((not is_instance_valid(d) or d.is_queued_for_deletion() or d.esta_roto()) and jugador.vida == vj,
 				"equipo: la bola rompe %s a %.1f m sin herir al jugador" % [par[0].get_name(1), (par[1] as Vector3).length()])
 	await _foto("hechicero")
 	# 9. Coraza: con la vida llena (3/3) sube a 4; con 2/3 se queda en 2/4. Sin escudo no hay guardia.

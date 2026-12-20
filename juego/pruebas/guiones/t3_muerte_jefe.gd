@@ -54,7 +54,7 @@ func _comprobar_reinicio(cual: String) -> void:
 func guion() -> void:
 	await _preparar()
 	jugador.reaparecio.connect(func(_r: bool) -> void: _reapariciones += 1)
-	EstadoJuego.guardar_checkpoint(Transform3D(Basis.IDENTITY, _mundo(Vector2(20, 31.0))), 9, get_tree().current_scene.scene_file_path, true)
+	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"avance", Transform3D(Basis.IDENTITY, _mundo(Vector2(20, 31.0))))
 	await _empezar_combate()  # primera vez: cinemática entera
 	var mago := combate.mago
 	var lac := combate.lacayos.lacayos

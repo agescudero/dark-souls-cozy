@@ -1,26 +1,12 @@
 extends "res://pruebas/prueba.gd"
-## Reglas del memorial (clase pura ReglasMemorial; tarea mecanica-memorial): zona en calma, a quién se reinicia,
-## tutorial frente a demo, puesto donde se arrodilla y punto de reaparición. Y los memoriales formados en EstadoJuego.
+## Reglas del memorial (clase pura ReglasMemorial; tarea mecanica-memorial): zona en calma,
+## puesto donde se arrodilla y punto de reaparición. Y los memoriales formados en EstadoJuego.
 
 
 func prueba_zona_en_calma() -> void:
 	comprobar(ReglasMemorial.puede_usarse(0), "sin enemigos vivos en la zona, se puede usar")
 	comprobar(not ReglasMemorial.puede_usarse(1), "con uno vivo, no")
 	comprobar(not ReglasMemorial.puede_usarse(3), "con varios, no")
-
-
-func prueba_quien_se_reinicia() -> void:
-	comprobar(ReglasMemorial.se_reinicia(false, true), "un enemigo normal se reinicia")
-	comprobar(not ReglasMemorial.se_reinicia(true, true), "un jefe nunca")
-	comprobar(not ReglasMemorial.se_reinicia(false, false), "los del tutorial (reinicio_memorial = false), no")
-	comprobar(not ReglasMemorial.se_reinicia(true, false), "jefe y sin reinicio, tampoco")
-
-
-func prueba_tutorial_frente_a_demo() -> void:
-	comprobar(not ReglasMemorial.reinicia_al_descansar(true), "en el tutorial descansar no reinicia")
-	comprobar(ReglasMemorial.reinicia_al_descansar(false), "en la demo sí")
-	comprobar(not ReglasMemorial.reinicia_al_morir(true), "en el tutorial morir no reinicia a todos")
-	comprobar(ReglasMemorial.reinicia_al_morir(false), "en la demo sí")
 
 
 func prueba_puesto() -> void:

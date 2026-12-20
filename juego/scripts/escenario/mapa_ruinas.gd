@@ -200,13 +200,6 @@ const BEATS := {
 	&"T2_B16": Vector2(105.5, 31.5), &"T2_B17": Vector2(111, 21.5), &"T2_B18": Vector2(112.5, 15.7),
 	&"T2_B19": Vector2(113, 24), &"T2_B20": Vector2(119.5, 27.5),
 }
-## [nombre, sitio, orden, hacia dónde mira el caballero al reaparecer]
-const CHECKPOINTS := [
-	[&"CP3", Vector2(33.5, 32.5), 4, Vector2(0, -1)],
-	[&"CP4", Vector2(82, 51.7), 5, Vector2(1, 0)],
-	[&"CP5", Vector2(101.2, 23), 6, Vector2(0, 1)],
-]
-const RADIO_CHECKPOINT := 3.0
 
 # --- Combates del patio y de la plaza (t2-emboscada) ------------------------------------------------
 

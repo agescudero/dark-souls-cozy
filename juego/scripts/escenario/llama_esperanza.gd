@@ -21,6 +21,8 @@ signal recogida(valor: int)
 @export var t_antes_iman := 0.8  ## s tras aparecer en que aún no vuela hacia el caballero: que se vea antes de cogerla
 @export var escala_base := 1.0  ## tamaño de la llama (el parpadeo se multiplica por él); ESCALA_GRANDE para la de un jefe
 
+var es_monton := false  ## el montón de la muerte (ver soltar_monton)
+
 const COLOR := Color(1, 1, 1)
 ## Llamita grande (la de un jefe, tarea esperanza-enemigos): la misma llama, más grande y con más luz. A ojo.
 const ESCALA_GRANDE := 1.7
@@ -131,12 +133,31 @@ func esta_recogida() -> bool:
 
 func _recoger() -> void:
 	_recogida = true
-	EstadoJuego.sumar_esperanza(valor)
-	Sonidos.reproducir(&"esperanza")
+	if es_monton:
+		# El montón de la muerte: se cobra del registro (que lo borra) y suena el alivio, no el tintineo.
+		EstadoJuego.recoger_monton()
+		Sonidos.reproducir(&"esperanza_recuperada")
+		var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+		if interfaz:
+			interfaz.mostrar_mensaje_narrativo(tr(&"esperanza_recuperada"))
+	else:
+		EstadoJuego.sumar_esperanza(valor)
+		Sonidos.reproducir(&"esperanza")
 	Efectos.luz_esperanza(_jugador)
 	Input.start_joy_vibration(0, 0.25, 0.45, 0.2)  # vibración ligera (si hay mando)
 	recogida.emit(valor)
 	queue_free()
+
+
+## El montón que deja una muerte (tarea muerte-souls): una llamita grande de «valor_» esperanza, sin espera de aparición.
+## Recogerla lo cobra del registro de EstadoJuego (que se borra), suena el alivio y sale el mensaje.
+static func soltar_monton(padre: Node3D, pos: Vector3, valor_: int) -> LlamaEsperanza:
+	var l := soltar(padre, pos, valor_, ALCANCE_GRANDE, ENERGIA_GRANDE)
+	l.escala_base = ESCALA_GRANDE
+	l.es_monton = true
+	l.t_antes_iman = 0.0
+	l.add_to_group(MontonEsperanza.GRUPO)
+	return l
 
 
 ## La llama blanca de la esperanza (núcleo, halo, luz sin sombras «Luz» y chispas), sin comportamiento. La comparten la

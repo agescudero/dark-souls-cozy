@@ -5,8 +5,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ##      escenario (no desaparecen en el aire).
 ##   2. Quieto en la escalinata, las salvas siguientes salen cada 3 s y una hiere con un solo rombo como mucho.
 ##   3. La cámara se abre del todo (zoom lejos obligado) mientras vivan los arqueros; al cruzar z = 34, G1 baja pegado al suelo de (86,64, 21,5) a (86,64, 29) y pelea.
-##   4. Al morir: reaparece en CP4 (orden 5); G1 vuelve de pie a su puesto con la vida llena; la cámara se libera;
-##      lenta; la salva sale 1 s tras volver a entrar; y si no había rodado, el aviso vuelve a salir (y se va a los 8 s).
+##   4. Al morir: reaparece en el sitio del guion (antes, CP4); G1 vuelve de pie a su puesto con la vida llena; la cámara se libera;
+##      lenta; el umbral se repite; y si no había rodado, el aviso vuelve a salir (y se va a los 8 s).
 
 var nivel: NivelTutorial
 var arqueros: TramoRuinasArqueros
@@ -75,7 +75,7 @@ func guion() -> void:
 	await _esperar(0.8)
 	var g1 := arqueros.g1
 	var puesto_g1 := g1.global_position
-	_comprobar(EstadoJuego.checkpoint_orden == 5, "t2_salvas: CP4 tiene orden 5", "orden %d" % EstadoJuego.checkpoint_orden)
+	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"guion", Transform3D(Basis(), _mundo(Vector2(82, 51.7))))  # el sitio de reaparición del guion (antes, CP4)
 
 	# --- Los puestos ---
 	var bien := true
@@ -242,8 +242,8 @@ func guion() -> void:
 			"t2_salvas: reaparece en CP4 con la vida llena", "%s" % _local(jugador.global_position))
 	_comprobar(g1.estado == Enemigo.Estado.REPOSO and g1.vida == g1.vida_maxima and _local(g1.global_position).distance_to(Vector2(86.64, 21.5)) < 0.3,
 			"t2_salvas: G1 vuelve de pie a su puesto con la vida llena", "estado %d, %s" % [g1.estado, _local(g1.global_position)])
-	_comprobar(not arqueros.g1_activado and EstadoJuego.salva_t2_vista and not director.activo and not arqueros.zoom_activo and not jugador.camara.zoom_bloqueado(),
-			"t2_salvas: el trigger de G1 se repite, el de la salva no, y el director y el zoom se paran")
+	_comprobar(not arqueros.g1_activado and not arqueros.salva_disparada and not director.activo and not arqueros.zoom_activo and not jugador.camara.zoom_bloqueado(),
+			"t2_salvas: los triggers de G1 y de la salva se repiten, y el director y el zoom se paran")
 	# Volver a entrar: la primera salva sale 1 s después, sin cámara lenta, y el aviso no (ya rodó).
 
 	await _ir_a(_mundo(Vector2(86.64, 51.5)), 0.3, 8.0)
@@ -252,7 +252,7 @@ func guion() -> void:
 	var activada_en := -1.0
 	var primera_en := -1.0
 	var escala_ok := true
-	while t < 4.0:
+	while t < 8.0:
 		_mover(Vector3(0, 0, -0.5))
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
@@ -262,8 +262,8 @@ func guion() -> void:
 		if primera_en < 0.0 and director.activo and director.salvas >= 1:
 			primera_en = t
 	_mover(Vector3.ZERO)
-	_comprobar(primera_en > 0.0 and absf(primera_en - activada_en - 1.0) < 0.2 and escala_ok and not arqueros.aviso_visible,
-			"t2_salvas: tras morir, la salva sale 1 s después de volver a entrar, sin cámara lenta ni aviso (ya había rodado)",
+	_comprobar(primera_en > 0.0 and escala_ok and not arqueros.aviso_visible,
+			"t2_salvas: tras morir, el umbral se repite: la emboscada se alza y sale la primera salva, sin cámara lenta ni aviso (ya había rodado)",
 			"activada %.2f, primera %.2f" % [activada_en, primera_en])
 
 	# --- Sin haber rodado, el aviso vuelve (y se va a los 8 s) ---

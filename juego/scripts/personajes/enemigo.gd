@@ -586,6 +586,28 @@ func restablecer(donde: Vector3) -> void:
 	_al_revivir()
 
 
+## Reinicio del mundo (tarea muerte-souls), para los que empiezan dormidos bajo tierra: vuelve a su puesto, con la vida
+## llena, y a dormir, esté como esté (vivo, muerto, alzándose o actor de un guion).
+func volver_a_dormir() -> void:
+	_vida_n += 1  # la corrutina de _morir() que siga esperando ya no hace nada
+	_alzar_n += 1
+	_alzando = false
+	if _tween_alzar:
+		_tween_alzar.kill()
+	set_physics_process(true)
+	global_position = _casa
+	velocity = Vector3.ZERO
+	_empuje = Vector3.ZERO
+	reset_physics_interpolation()
+	vida = vida_maxima
+	_actualizar_marcador()
+	_estrellas.visible = false
+	anim.ritmo_accion = 1.0
+	anim.soltar(0.01)
+	dormir()
+	_al_revivir()
+
+
 ## Memorial (descansar, o morir el caballero en la demo): vuelve a su puesto con la vida llena y en reposo, esté vivo o
 ## muerto (también a medio desmoronarse o ya bajo tierra). Dormido o actor de un guion, no se toca.
 func revivir() -> void:

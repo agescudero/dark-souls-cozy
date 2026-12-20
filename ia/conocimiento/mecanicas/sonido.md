@@ -4,7 +4,7 @@
 > evento, WAV, provisional, sintetizado, ambiente, bucle, pasos, pisada, suelo, aterrizaje, choques.
 
 ## Qué hace (para el jugador)
-- Cada acción suena con su evento (espadazo, impacto, bloqueo, flecha, fuego, aldeanos, esperanza, moneda, curar,
+- Cada acción suena con su evento (espadazo, impacto, bloqueo, flecha, fuego, aldeanos, esperanza, esperanza_recuperada (alivio al recoger el montón de la muerte), moneda, curar,
   alerta de esqueleto, parry fallido, aturdido…). Si no hay grabación, suena un provisional sintetizado.
 - **Ambientes en bucle** en el tutorial (grillos, viento, brasas, arroyo, búho) que suenan desde un punto y bajan con
   la distancia.

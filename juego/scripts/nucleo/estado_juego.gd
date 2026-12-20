@@ -3,9 +3,10 @@ extends Node
 ## Spring con estado de sesión). Un autoload es un nodo que Godot crea al arrancar y no borra al cambiar de escena:
 ## por eso puede guardar estado sin usar «static var» (ver docs/arquitectura.md).
 ##
-##   - esperanza: las llamitas recogidas; curarse gasta una. Se conserva al morir (decisión provisional) y al pasar a
+##   - esperanza: las llamitas recogidas; curarse gasta una. Al morir queda en un montón y se reaparece con 1; se conserva al pasar a
 ##     la demo.
-##   - checkpoint: dónde reaparecer al morir (Checkpoint lo guarda; Jugador._reaparecer lo usa), solo en su escena.
+##   - memorial_activo: dónde reaparecer al morir (Memorial lo fija; Jugador._reaparecer lo usa), solo en su escena. El montón
+##     de esperanza que deja la muerte (muerte-souls) y las llamitas fijas ya soltadas.
 ##   - indicadores de lo que ya se ha visto: el mensaje de la primera llamita y la cinemática de las ruinas, para no
 ##     repetirlos.
 ##   - oro: las monedas recogidas (tarea mas-mejoras-tutorial). Se conserva siempre, también al morir y al pasar a la
@@ -16,14 +17,17 @@ extends Node
 
 signal esperanza_cambiada(total: int)
 signal oro_cambiado(total: int, cambio: int)
+signal monton_cambiado  ## el montón de esperanza se creó, se recogió o se perdió (muerte-souls)
 
 var esperanza := 0
 var avance: StringName = &""  ## punto al que saltar al empezar el tutorial (opción «Avanzar» del menú); NivelTutorial lo consume
 var oro := 0
-var hay_checkpoint := false
-var checkpoint := Transform3D.IDENTITY  ## posición y giro donde reaparecer
-var checkpoint_orden := 0  ## orden del último checkpoint (0 = ninguno): uno anterior no lo sustituye
-var checkpoint_escena := ""  ## escena del checkpoint: en otra (al pasar a la demo) no vale
+## Último memorial formado o descansado (muerte-souls): {escena, id, transform}. Vacío = ninguno: se reaparece al inicio.
+var memorial_activo := {}
+## Montón de esperanza dejado al morir (muerte-souls): {escena, posicion, valor}. Vacío = no hay. Morir de nuevo sin
+## recogerlo lo pierde para siempre.
+var monton := {}
+var llamitas_fijas := {}  ## «<escena>#<id>» de las llamitas fijas del tutorial ya soltadas: cada una cae una vez por partida
 var muertes_sin_esperanza := 0  ## muertes seguidas con sorteo encendido y sin premio (ver SorteoEsperanza)
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
@@ -86,20 +90,69 @@ func gastar_esperanza(n: int) -> bool:
 	return true
 
 
-## Guarda dónde reaparecer, si «orden» no es anterior al último guardado. «escena», la ruta de la escena activa.
-## «a_proposito» (descansar en un memorial): se guarda aunque sea anterior, y el avance vuelve a contar desde él.
-func guardar_checkpoint(t: Transform3D, orden := 1, escena := "", a_proposito := false) -> void:
-	if not a_proposito and checkpoint_en(escena) and orden < checkpoint_orden:
+## Marca «id» como el último memorial formado o descansado de «escena»; «t», su punto de reaparición.
+func fijar_memorial_activo(escena: String, id: StringName, t: Transform3D) -> void:
+	memorial_activo = {"escena": escena, "id": id, "transform": t}
+
+
+## ¿Hay un memorial al que volver en esta escena?
+func memorial_activo_en(escena: String) -> bool:
+	return not memorial_activo.is_empty() and memorial_activo["escena"] == escena
+
+
+## Al empezar a morir: el montón viejo sin recoger se pierde para siempre; lo que se llevaba (si algo) forma un montón
+## nuevo en «posicion»; la esperanza queda a 0. Devuelve el valor del montón nuevo (0 = no hay).
+func perder_esperanza(escena: String, posicion: Vector3) -> int:
+	monton = {}
+	var valor := ReglasReinicio.monton_al_morir(esperanza)
+	if valor > 0:
+		monton = {"escena": escena, "posicion": posicion, "valor": valor}
+	if esperanza != 0:
+		esperanza = 0
+		esperanza_cambiada.emit(esperanza)
+	monton_cambiado.emit()
+	return valor
+
+
+## Al reaparecer: la esperanza vale 1, se llevara lo que se llevara (la curación mínima).
+func dar_esperanza_inicial() -> void:
+	if esperanza == ReglasReinicio.ESPERANZA_AL_REAPARECER:
 		return
-	checkpoint = t
-	checkpoint_orden = orden
-	checkpoint_escena = escena
-	hay_checkpoint = true
+	esperanza = ReglasReinicio.ESPERANZA_AL_REAPARECER
+	esperanza_vista = true  # ya sabe qué es la esperanza: el mensaje de la primera llamita no sale por esta
+	esperanza_cambiada.emit(esperanza)
 
 
-## ¿Hay checkpoint para esta escena?
-func checkpoint_en(escena: String) -> bool:
-	return hay_checkpoint and checkpoint_escena == escena
+## Olvida el montón sin sumar nada (era de otra escena).
+func descartar_monton() -> void:
+	if monton.is_empty():
+		return
+	monton = {}
+	monton_cambiado.emit()
+
+
+func hay_monton_en(escena: String) -> bool:
+	return not monton.is_empty() and monton["escena"] == escena
+
+
+## Se recoge el montón: suma su valor y el registro se borra. Devuelve lo recuperado (0 si no había).
+func recoger_monton() -> int:
+	if monton.is_empty():
+		return 0
+	var valor: int = monton["valor"]
+	monton = {}
+	sumar_esperanza(valor)
+	monton_cambiado.emit()
+	return valor
+
+
+## ¿Se ha soltado ya la llamita fija «id» de esta escena? Si no, la marca (devuelve false: «suéltala ahora»).
+func soltar_llamita_fija(escena: String, id: StringName) -> bool:
+	var clave := "%s#%s" % [escena, id]
+	if llamitas_fijas.has(clave):
+		return true
+	llamitas_fijas[clave] = true
+	return false
 
 
 ## Marca como formado el memorial «id» de la escena «escena» (ruta del .tscn), con su túmulo girado «giro» rad (en Y).
@@ -118,13 +171,14 @@ func memorial_formado(escena: String, id: StringName) -> bool:
 
 func reiniciar_partida() -> void:
 	memoriales.clear()
+	memorial_activo = {}
+	llamitas_fijas = {}
+	if not monton.is_empty():
+		monton = {}
+		monton_cambiado.emit()
 	var habia := esperanza
 	esperanza = 0
 	muertes_sin_esperanza = 0
-	hay_checkpoint = false
-	checkpoint = Transform3D.IDENTITY
-	checkpoint_orden = 0
-	checkpoint_escena = ""
 	esperanza_vista = false
 	curar_visto = false
 	cinematica_ruinas_vista = false
