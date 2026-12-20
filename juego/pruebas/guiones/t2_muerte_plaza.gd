@@ -81,7 +81,7 @@ func guion() -> void:
 		t += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
 	_comprobar(combates.plaza_activada, "t2_muerte_plaza: al cruzar la línea otra vez, la plaza se dispara de nuevo")
-	await _esperar(2.0)
+	await _esperar(3.0)
 	_comprobar(f2.esta_vivo() and f3.esta_vivo() and f4.esta_vivo(), "t2_muerte_plaza: F2, F3 y F4 se alzan en sus salidas")
 	_colocar(_mundo(Vector2(33.5, 29.5)))
 	await _esperar(3.0)

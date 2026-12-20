@@ -365,7 +365,7 @@ func _mensaje_primera() -> void:
 		await _recoger(llamas[0])
 	await _esperar(1.0)
 	_comprobar(EstadoJuego.esperanza == 2 and m.narrativo_visible() == "",
-			"esperanza_enemigos: la segunda llamita no repite el mensaje", "esperanza %d, «%s»" % [EstadoJuego.esperanza, m.narrativo_visible()])
+			"esperanza_enemigos: la segunda llamita no repite el mensaje", "esperanza %d, «%s», estado %d, vida %d, montón %s, llamas %d" % [EstadoJuego.esperanza, m.narrativo_visible(), jugador.estado, jugador.vida, str(EstadoJuego.monton), _llamas().size()])
 
 
 # --- CA3 ------------------------------------------------------------------------------------------------------
