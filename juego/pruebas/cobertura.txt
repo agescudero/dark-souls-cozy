@@ -10,7 +10,7 @@ juego/scripts/personajes/personaje | *
 juego/scripts/personajes/jugador | *
 juego/scripts/personajes/enemigo | *
 juego/scripts/escenario/nivel.gd | *
-juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zonas t3_fase1 t3_fase2
+juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zonas t3_fase1 t3_fase2 t4_cristal_pila
 juego/scripts/escenario/muestra_cristal | fijar_cristal
 juego/pruebas/guiones/fijar_cristal | fijar_cristal
 juego/scripts/escenario/nivel_por_tramos | *
@@ -84,7 +84,7 @@ juego/scripts/personajes/funda | funda
 juego/scripts/personajes/estado_funda | funda
 juego/scripts/personajes/animador | carrera equipo poblado_rume
 juego/scripts/personajes/pasos_jugador | carrera
-juego/scripts/personajes/apariencia_jugador | equipo funda
+juego/scripts/personajes/apariencia_jugador | equipo funda t4_cristal_pila
 juego/scripts/equipo/ | equipo funda foso curar bloqueo_fuego atuendo_rapido
 juego/scripts/interfaz/ | ajustes reinicio equipo zonas tutorial_inicio tutorial_muerte tutorial_combate1 curar
 juego/escenas/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
@@ -183,7 +183,7 @@ juego/pruebas/guiones/atuendo_rapido | atuendo_rapido
 juego/pruebas/guiones/tutorial_atuendo | atuendo_rapido
 
 # --- t3-ritual-fase1: el ritual y la fase 1 del mago negro ---
-juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_limites t3_resurreccion t3_muerte_jefe t3_derrota t3_sombrero t3_recarga
+juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_limites t3_resurreccion t3_muerte_jefe t3_derrota t3_sombrero t3_recarga t4_cristal_pila
 juego/scripts/escenario/cinematica_mago | t3_ritual t3_muerte_jefe
 juego/scripts/escenario/lacayos_mago | t3_ritual t3_fase1 t3_resurreccion t3_muerte_jefe
 juego/scripts/escenario/hilo_resurreccion | t3_resurreccion
@@ -201,7 +201,7 @@ juego/scripts/escenario/braseros_camara | t3_limites t3_ritual t3_fase2 t3_fase4
 juego/scripts/escenario/fases_vuelo_mago | t3_pelea
 
 # --- t3-atmosfera: la noche de la cámara de la llama ---
-juego/scripts/escenario/atmosfera_camara | t3_atmosfera t3_fase2 t3_fase4 t3_ritual t3_muerte_jefe tutorial_rendimiento
+juego/scripts/escenario/atmosfera_camara | t3_atmosfera t3_fase2 t3_fase4 t3_ritual t3_muerte_jefe tutorial_rendimiento t4_cristal_pila
 juego/scripts/escenario/vegetacion_camara | t3_atmosfera t3_limites t3_ritual tutorial_rendimiento
 juego/scripts/escenario/mapa_camara_atmosfera | t3_atmosfera
 juego/scripts/escenario/decorado_camara | t3_atmosfera t3_ritual
@@ -209,7 +209,7 @@ juego/scripts/escenario/braseros_camara | t3_atmosfera
 juego/scripts/escenario/tramo_camara | t3_atmosfera tutorial_rendimiento
 juego/pruebas/guiones/t3_atmosfera | t3_atmosfera
 # --- t3-derrota-sombrero: la derrota del mago negro, el sombrero y la salida ---
-juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga
+juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga t4_cristal_pila
 juego/scripts/escenario/inspeccion_sombrero | t3_sombrero t3_recarga
 
 # --- El sello drazgo (tramo 4, t4-greybox) ---
@@ -221,3 +221,10 @@ juego/scripts/escenario/nivel_tutorial | t4_recorrido t4_limites
 juego/scripts/escenario/tramo_camara | t4_recorrido t4_limites
 juego/pruebas/guiones/t4_recorrido | t4_recorrido
 juego/pruebas/guiones/t4_limites | t4_limites
+# t3-cristal-pila: el cristal de la pila, los bloqueos suaves, la pista y el primer fuego
+juego/scripts/escenario/cristal_pila | t4_cristal_pila t3_derrota t3_recarga t3_sombrero
+juego/scripts/escenario/bloqueos_camara | t4_cristal_pila t3_sombrero t3_recarga
+juego/scripts/escenario/onda_cristal | t4_cristal_pila
+juego/scripts/escenario/pista_cristal | t4_cristal_pila
+juego/scripts/personajes/primer_fuego | t4_cristal_pila
+juego/pruebas/guiones/t4_cristal_pila | t4_cristal_pila

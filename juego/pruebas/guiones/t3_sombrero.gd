@@ -2,7 +2,7 @@ extends "res://pruebas/piloto/piloto_camara.gd"
 ## El sombrero del mago negro y la salida (tarea t3-derrota-sombrero, ⑨ y ⑩; CA6–CA10): hasta que se inspecciona no se sale. El
 ## sombrero brilla y avisa solo desde el fotograma 84; el bloqueo suave de z = 10,9 devuelve al caballero con su aviso; «Continuará…»
 ## no salta con los sellos ardiendo aunque se esté en la línea; el ritual (arrodillarse, hurgar, incorporarse y panel) concede la túnica
-## y el bastón sin equiparlos; al cerrar el panel se apagan los dos sellos y entonces sí se sale.
+## y el bastón sin equiparlos; al cerrar el panel los sellos NO se apagan (tarea t3-cristal-pila: se apagan al romper el cristal de la pila) y no se sale.
 
 
 func limite_s() -> float:
@@ -38,7 +38,7 @@ func guion() -> void:
 	_comprobar(ins.interactuable.texto_clave == &"t3_inspeccionar" and tr(&"t3_inspeccionar") != "t3_inspeccionar" and "Inspeccionar" in tr(&"t3_inspeccionar"),
 			"t3_sombrero: su aviso es «{interactuar} Inspeccionar»")
 	_comprobar(sombrero.get_node_or_null(^"Brillo") is BrilloUsable, "t3_sombrero: el sombrero lleva BrilloUsable («lo que brilla se puede usar»)")
-	_comprobar(der.bloqueo_activo and combate.sello_salida.esta_bloqueando() and combate.sello_entrada.esta_bloqueando(),
+	_comprobar(der.bloqueos_camara.activos() and combate.sello_salida.esta_bloqueando() and combate.sello_entrada.esta_bloqueando(),
 			"t3_sombrero: los sellos arden y el bloqueo suave está en pie")
 
 	# 1. Con el sello ardiendo la salida de la cámara está cerrada («Continuará…» es del tramo 4: ya no depende de él).
@@ -48,13 +48,13 @@ func guion() -> void:
 
 	# 2. Bloqueo suave: aviso, empujón hacia atrás y sin repetirse antes de 3 s.
 	var m := interfaz.mensajes()
-	var antes := der.bloqueos
+	var antes := der.bloqueos_camara.bloqueos
 	var t := 0.0
-	while t < 5.0 and der.bloqueos == antes:
+	while t < 5.0 and der.bloqueos_camara.bloqueos == antes:
 		_mover(Vector3(0, 0, -1))
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
-	_comprobar(der.bloqueos == antes + 1, "t3_sombrero: al cruzar z = 10,9 salta el bloqueo suave (CA7)", "%d" % (der.bloqueos - antes))
+	_comprobar(der.bloqueos_camara.bloqueos == antes + 1, "t3_sombrero: al cruzar z = 10,9 salta el bloqueo suave (CA7)", "%d" % (der.bloqueos_camara.bloqueos - antes))
 	await get_tree().physics_frame
 	_comprobar(tr(&"t3_bloqueo_salida") in m.aviso_visible() and tr(&"t3_bloqueo_salida") != "t3_bloqueo_salida",
 			"t3_sombrero: sale «Algo arde todavía bajo el sombrero.»", m.aviso_visible())
@@ -66,7 +66,7 @@ func guion() -> void:
 		_mover(Vector3(0, 0, -1))
 		await get_tree().physics_frame
 	_mover(Vector3.ZERO)
-	_comprobar(der.bloqueos == antes + 1, "t3_sombrero: no se repite antes de 3 s", "%d veces" % (der.bloqueos - antes))
+	_comprobar(der.bloqueos_camara.bloqueos == antes + 1, "t3_sombrero: no se repite el aviso antes de 3 s", "%d veces" % (der.bloqueos_camara.bloqueos - antes))
 
 	# 3. Inspeccionar: arrodillarse, hurgar, incorporarse y el panel; las piezas se dan al cerrarlo.
 	var sp := _local(sombrero)
@@ -104,16 +104,20 @@ func guion() -> void:
 	_comprobar(jugador.funda.estado.estado == EstadoFunda.Estado.FUERA or jugador.funda.estado.estado == EstadoFunda.Estado.SACANDO,
 			"t3_sombrero: las armas, que llevaba en la mano, vuelven a sacarse")
 	_comprobar(EstadoJuego.sombrero_inspeccionado, "t3_sombrero: queda anotado `sombrero_inspeccionado` (CA9)")
-	_comprobar(not is_instance_valid(ins.interactuable) and not der.bloqueo_activo, "t3_sombrero: el sombrero ya no avisa y se quita el bloqueo suave")
-	# 4. Los sellos se apagan en ≈ 1,2 s.
-	_comprobar(not combate.sello_salida.arde and not combate.sello_entrada.arde and not combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando(),
-			"t3_sombrero: al cerrar el panel se apagan los dos sellos")
-	await _esperar(1.4)
-	_comprobar(combate.sello_salida.intensidad <= 0.01 and combate.sello_entrada.intensidad <= 0.01 and sombrero.get_node_or_null(^"Brillo") == null,
-			"t3_sombrero: apagados del todo en ≈ 1,2 s y el sombrero sin brillo", "%.2f %.2f" % [combate.sello_salida.intensidad, combate.sello_entrada.intensidad])
-	_comprobar(not combate.sello_salida.esta_bloqueando(), "t3_sombrero: con la salida abierta, el sello ya no bloquea")
-	# 5. Salir: se anda hasta detrás del arco sin que nada lo impida («Continuará…» es del tramo 4: t4_recorrido).
-	await _andar_local(Vector2(20, 4.4), 12.0)
+	_comprobar(not is_instance_valid(ins.interactuable) and sombrero.get_node_or_null(^"Brillo") == null,
+			"t3_sombrero: el sombrero ya no avisa ni brilla")
+	# 4. Los sellos ya NO se apagan al cerrar el panel (t3-cristal-pila): arden hasta que se rompe el cristal de la pila.
+	_comprobar(combate.sello_salida.arde and combate.sello_entrada.arde and combate.sello_salida.esta_bloqueando() and combate.sello_entrada.esta_bloqueando(),
+			"t3_sombrero: al cerrar el panel los dos sellos siguen ardiendo")
+	await _esperar(1.6)
+	_comprobar(combate.sello_salida.intensidad > 0.9 and combate.sello_entrada.intensidad > 0.9 and combate.sello_salida.esta_bloqueando(),
+			"t3_sombrero: y siguen ardiendo del todo pasado el tiempo en que antes se apagaban", "%.2f %.2f" % [combate.sello_salida.intensidad, combate.sello_entrada.intensidad])
+	_comprobar(not EstadoJuego.cristal_pila_roto and is_instance_valid(der.cristal_pila.cristal), "t3_sombrero: el cristal de la pila sigue entero")
+	# 5. Salir: sigue cerrado. El caballero no pasa de la línea de salida (bloqueo suave con el cristal pendiente, y el sello detrás).
+	_colocar(_mundo(Vector2(20, 12.5)))
+	await _esperar(0.3)
+	await _andar_local(Vector2(20, 4.4), 4.0)
+	await _hasta(func() -> bool: return jugador.con_control(), 3.0)  # que acabe el paso atrás del bloqueo antes de cerrar
 	var local := Vector2(jugador.global_position.x, jugador.global_position.z) - Vector2(MapaCamara.DESPLAZAMIENTO.x, MapaCamara.DESPLAZAMIENTO.z)
-	_comprobar(local.y < 5.0 and jugador.con_control(), "t3_sombrero: con la salida abierta, se sale de la cámara andando (CA10)", str(local))
+	_comprobar(local.y > 9.9 and jugador.con_control(), "t3_sombrero: con el cristal entero no se sale de la cámara (CA10)", str(local))
 	_terminar()

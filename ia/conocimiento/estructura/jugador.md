@@ -28,7 +28,8 @@ Combate) al principio del archivo.
   - «Física común»: `_aplicar_gravedad()`, `_tras_mover()`, `_aterrizar()`, `_reaparecer()`, `_dejar_monton()` (muerte-souls: la esperanza queda en un montón al empezar a morir; al reaparecer: 1 de esperanza, `ReinicioMundo`).
   - «Guion»: `tomar_control()`, `devolver_control()`, `con_control()`, `entrada_movimiento()`, `obtener_y_equipar()`.
   - «Equipo»: `vida_max()`, `equipar()`, `equipar_atuendo(id)`, `_aplicar_equipo()` (regla única de vida: `VidaPorEquipo`, con `dano_oculto`), `_aplicar_velocidad()`, `_recargar_mana()`; `puede_cambiar_atuendo()` (junto a `_puede_funda()`) y `_unhandled_input()` (la rueda cambia de fijado si hay uno).
-  - «Bastón»: `_empezar_lanzar()`, `_estado_lanzar()`, `_soltar_bola()`.
+  - «Bastón»: `_empezar_lanzar()`, `_estado_lanzar()`, `_soltar_bola()`. El primer disparo de la partida lleva el gesto `mirar_baston` (`_estado_gesto_fuego`, reglas en `PrimerFuego`: 22 fotogramas, el cristal del bastón se enciende en el 8 y sigue con `lanzar` desde su fotograma 6; `EstadoJuego.primer_fuego_visto`).
+- `primer_fuego.gd` — `PrimerFuego` (RefCounted, reglas puras): `debe_hacerse(visto, mana)`, `toca_encender(f)`, `terminado(f)` y las constantes del clip. **Pruebas:** unitaria `prueba_jefe`, guion `t4_cristal_pila`.
 - **Mecánicas:** casi todas; empieza por la ficha de la mecánica, no por este archivo.
 
 ## Componentes (RefCounted salvo que se diga; los crea `Jugador`)
@@ -43,7 +44,7 @@ alejarse, marca ▼.
 Solo lo visual: enseña u oculta piezas del equipo, armas a la espalda (nodos `funda_*`), sombra bajo los pies y
 punto donde se clavan las flechas.
 - **Entrada:** `aplicar(equipo)`, `poner_en_espalda(si)`, `en_espalda()`, `mallas(pieza)`, `mallas_espalda(pieza)`,
-  `punto_anclaje(en_escudo)`.
+  `punto_anclaje(en_escudo)`, `encender_cristal(bool)` / `cristal_encendido()` (el cristal del bastón en el gesto del primer fuego: luz naranja y malla emisiva).
 - **Mecánicas:** [equipo](../mecanicas/equipo.md), [armas_guardadas](../mecanicas/armas_guardadas.md).
 
 ### `pulsacion_esquivar.gd` — `PulsacionEsquivar` (pura)

@@ -19,6 +19,8 @@ var haz_salida: SpotLight3D
 var _combate: CombateMagoNegro
 var _t := 0.0
 var _escala_pila := 1.0  ## 0 = apagada, 1 = encendida: la luz sigue a la llama con un suavizado
+var _cristal := false  ## el cristal drazgo resurgió sobre la pila: su luz sustituye a la llama blanca (t3-cristal-pila)
+var _vel_pila := 2.5  ## 1/s a la que sube o baja la luz de la pila
 
 
 func _ready() -> void:
@@ -44,14 +46,37 @@ func vincular(sello_salida: SelloBrasas, combate: CombateMagoNegro) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var encendida := is_instance_valid(llama_pila) and llama_pila.visible
-	_escala_pila = move_toward(_escala_pila, 1.0 if encendida else 0.0, delta * 2.5)
-	var latido := 0.78 + 0.22 * sin(_t * TAU / MapaCamaraAtmosfera.LATIDO_PILA)
+	var encendida := _cristal or (is_instance_valid(llama_pila) and llama_pila.visible)
+	_escala_pila = move_toward(_escala_pila, 1.0 if encendida else 0.0, delta * _vel_pila)
+	var periodo := MapaCamaraAtmosfera.LATIDO_CRISTAL if _cristal else MapaCamaraAtmosfera.LATIDO_PILA
+	var latido := 0.78 + 0.22 * sin(_t * TAU / periodo)
 	luz_pila.light_energy = MapaCamaraAtmosfera.ENERGIA_PILA * latido * _escala_pila
 	luz_pila.visible = _escala_pila > 0.01
 	luz_escalinata.light_energy = float(MapaCamaraAtmosfera.RESPLANDOR_ESCALINATA[2]) * latido * _escala_pila
 	luz_escalinata.visible = luz_pila.visible
 	motas.emitting = encendida
+
+
+## La pila con el cristal drazgo (①): luz, resplandor y motas pasan a cobalto en `segundos` y laten con el cristal.
+func pila_cobalto(segundos: float) -> void:
+	_cristal = true
+	_vel_pila = 1.0 / maxf(segundos, 0.01)
+	var t := create_tween().set_parallel()
+	t.tween_property(luz_pila, "light_color", MapaCamaraAtmosfera.COLOR_PILA_COBALTO, segundos)
+	t.tween_property(luz_escalinata, "light_color", MapaCamaraAtmosfera.COLOR_PILA_COBALTO, segundos)
+	motas.draw_pass_1 = Recursos.obtener(&"atm_mota_pila_cobalto", quad.bind(0.05, MapaCamaraAtmosfera.COLOR_PILA_COBALTO, 3.0, 1.0))
+
+
+## El cristal se rompió: la pila se queda vacía y a oscuras (en `segundos`).
+func pila_apagada(segundos: float) -> void:
+	_cristal = false
+	_vel_pila = 1.0 / maxf(segundos, 0.01)
+	if is_instance_valid(llama_pila):
+		llama_pila.visible = false
+
+
+func esta_pila_cobalto() -> bool:
+	return _cristal
 
 
 func _al_derrotar() -> void:

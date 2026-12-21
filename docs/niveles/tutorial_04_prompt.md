@@ -147,7 +147,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
 - **Con una bola del bastón, estalla.** Vale un impacto directo o la explosión que lo alcance: una bola sin fijar vuela a 0,35 m del suelo, revienta contra la pila y su explosión (1,5 m de radio) llega al cristal. Aquí fijar ayuda, pero no hace falta.
   - **El estallido:** fogonazo cobalto de 0,25 s, una pausa de golpe (*hitstop*) de 0,1 s y esquirlas que se deshacen en 0,8 s, sin restos. Suena suave (un tintineo cristalino y un soplo), sin explosión ni temblor de cámara.
   - **La onda:** desde la pila corre por el suelo un anillo de luz cobalto a 8 m/s.
-  - **Los sellos:** cada uno se apaga cuando le toca la onda, con `apagar_al_centro(1,2)`. Primero el de salida (≈ 0,8 s) y el de entrada 0,5 s después.
+  - **Los sellos:** cada uno se apaga cuando le toca la onda, con `apagar_al_centro(1,2)`. Primero el de salida (≈ 0,8 s) y el de entrada después (≈ 1,2 s: cada sello se apaga al llegarle la onda; el desfase sale de la geometría, ≈ 0,4 s).
   - Se enciende el haz de luna de la salida (ya existe) y la pila se queda vacía y a oscuras.
 - **Bloqueos suaves** en la línea z = 10,9 (salida) y en la nueva z = 25,7 (entrada), de x = 18 a x = 22:
   - antes del sombrero: lo de hoy (`t3_bloqueo_salida` y el paso atrás);
@@ -422,7 +422,7 @@ En un Resource o en variables exportadas, para cambiarlos jugando.
 | Alcance de fijado: cristal de la pila / de la sala | 12 m / 14 m |
 | Pulso fijado / intensificado | 0,8 s / 1,0 s y brillo ×1,6 |
 | Estallido: fogonazo / pausa de golpe / esquirlas | 0,25 / 0,1 / 0,8 s |
-| Onda del estallido: velocidad / desfase entre sellos | 8 m/s / 0,5 s |
+| Onda del estallido: velocidad / desfase entre sellos | 8 m/s / por geometría (≈ 0,4 s: salida ≈ 0,8 s, entrada ≈ 1,2 s) |
 | Apagado de cada sello | 1,2 s, de las puntas al centro |
 | Vuelta al sombrero: giro / ida / quieta / vuelta / enfriamiento | 0,4 / 0,6 / 1,0 / 0,6 s / 6 s |
 | Mensaje del acero: enfriamiento | 4 s |

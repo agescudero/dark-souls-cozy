@@ -46,3 +46,4 @@
 - `juego/audio/LEEME.md` (paquete Sonniss GDC 2026 y eventos); `docs/niveles/tutorial_01_audio.md`.
 
 - Tarea `fijar-blancos`: dos eventos del cristal drazgo: `cristal_zumbido` (bucle, `reproducir_bucle`; sube 3 dB al fijarlo) y `cristal_rompe`; el rebote del acero reutiliza `bloqueo_espada`.
+- Tarea `t3-cristal-pila`: dos eventos nuevos, `cristal_surge` (acorde cristalino suave al resurgir el cristal de la pila) y `onda_cristal` (soplo largo de la onda del estallido); el estallido en sí sigue siendo `cristal_rompe`.

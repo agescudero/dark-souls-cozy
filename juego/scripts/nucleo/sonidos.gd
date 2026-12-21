@@ -71,6 +71,8 @@ const EVENTOS := {
 	&"golpe_furtivo": ["Golpe crítico por sorpresa: impacto muy grave y contundente, crujido de huesos y un «shing» metálico brillante (critical hit, heavy impact, bone crunch, sword ring, backstab)", 3.0],
 	&"cristal_zumbido": ["Cristal drazgo que zumba, continuo y grave con un brillo agudo (crystal hum loop, low resonant drone)", -14.0],
 	&"cristal_rompe": ["Un cristal drazgo estalla: cristal que revienta y cae en esquirlas, con un fogonazo grave (crystal shatter, glass burst, magic break)", -3.0],
+	&"cristal_surge": ["Un cristal drazgo resurge de la pila: acorde cristalino suave que sube, con un soplo (crystal rise, soft magic swell, glass chime)", -6.0],
+	&"onda_cristal": ["Onda de luz cobalto que corre por el suelo tras estallar el cristal: soplo largo y suave, sin explosión (soft magic wave whoosh)", -9.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido"]
@@ -297,6 +299,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"memorial_candil": m = _mezclar(_ruido_continuo(3.0, 0.04, 0.08, 0.5), _chasquidos(3.0, 7))
 		&"cristal_zumbido": m = _zumbido(3.0, 110.0)
 		&"cristal_rompe": m = _mezclar(_metal(0.7, [1480.0, 2220.0, 3330.0, 4400.0]), _mezclar(_golpe_sordo(0.3, 70.0), _ruido_corto(0.12, 0.6, 0.9)))
+		&"cristal_surge": m = _mezclar(_metal(1.2, [523.3, 784.0, 1174.7]), _soplido(0.6, 0.2, 0.25))
+		&"onda_cristal": m = _soplido(0.9, 0.3, 0.25)
 		# Zona con nombre: un soplo que se abre y, en su cresta, una campana muy grave con cola larga («shooon»).
 		&"zona_nueva": m = _mezclar(_soplido(1.5, 0.05, 0.55), _retrasar(_mezclar(_golpe_sordo(1.4, 58.0),
 				_metal(3.4, [65.4, 98.0, 130.8, 196.0])), 0.55))

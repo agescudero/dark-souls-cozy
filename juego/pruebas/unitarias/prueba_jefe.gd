@@ -1,7 +1,8 @@
 extends "res://pruebas/prueba.gd"
-## El mago negro como jefe: FasesJefe, BarraJefe, clips del mago y el recordatorio de devolver.
+## El mago negro como jefe y el final de la cámara de la llama: FasesJefe, BarraJefe, clips del mago, recordatorio de devolver, PistaCristal y PrimerFuego.
 
 
+# ══ de prueba_jefe ══
 # ══ de prueba_fases_jefe ══
 const T := FasesJefe.Tipo
 
@@ -380,3 +381,106 @@ func prueba_reiniciar() -> void:
 		r.anotar(Golpe.BLOQUEADO)
 	r.reiniciar()
 	comprobar(not r.toca() and r.paradas == 0 and r.impactos == 0, "tras mostrarlo, a cero")
+
+
+# ══ de prueba_pista_cristal ══
+func _correr(p: PistaCristal, segundos: float, en_camara := true, arcano := false, roto := false, cambio := false) -> StringName:
+	var que: StringName = &""
+	var t := 0.0
+	while t < segundos and que == &"":
+		que = p.avanzar(0.1, en_camara, arcano, roto, cambio)
+		t += 0.1
+	return que
+
+
+func prueba_toca_a_los_30_s() -> void:
+	var p := PistaCristal.new()
+	comprobar(_correr(p, 29.0) == &"", "a los 29 s aún no toca")
+	comprobar(_correr(p, 2.0) == PistaCristal.PISTA_ATUENDO, "a los 30 s toca `t4_atuendo` (sin cambio de atuendo)")
+
+
+func prueba_con_cambio_toca_fijar() -> void:
+	var p := PistaCristal.new()
+	comprobar(_correr(p, 31.0, true, false, false, true) == PistaCristal.PISTA_FIJAR, "con un cambio de atuendo ya hecho toca `t4_fijar`")
+
+
+func prueba_una_sola_vez() -> void:
+	var p := PistaCristal.new()
+	_correr(p, 31.0)
+	comprobar(p.dada, "queda anotada")
+	comprobar(_correr(p, 120.0) == &"", "no vuelve a tocar")
+
+
+func prueba_solo_cuenta_dentro_de_la_camara() -> void:
+	var p := PistaCristal.new()
+	comprobar(_correr(p, 100.0, false) == &"", "fuera de la cámara no avanza")
+	casi(p.transcurrido, 0.0, "la cuenta sigue en 0")
+	comprobar(_correr(p, 29.0) == &"", "dentro, a los 29 s no toca")
+	comprobar(_correr(p, 2.0) == PistaCristal.PISTA_ATUENDO, "y a los 30 s dentro, sí")
+
+
+func prueba_sobre_un_conjunto_arcano_se_para() -> void:
+	var p := PistaCristal.new()
+	comprobar(_correr(p, 25.0) == &"", "25 s dentro")
+	comprobar(_correr(p, 100.0, true, true) == &"", "sobre suelo arcano la cuenta se para (puente, oratorio)")
+	comprobar(p.transcurrido < 26.0, "y no avanza", str(p.transcurrido))
+	comprobar(_correr(p, 6.0) == PistaCristal.PISTA_ATUENDO, "al volver, quedan 5 s")
+
+
+func prueba_con_el_cristal_roto_no_toca() -> void:
+	var p := PistaCristal.new()
+	comprobar(_correr(p, 100.0, true, false, true) == &"", "con el cristal roto no toca")
+	comprobar(not p.dada, "y no queda dada")
+
+
+func prueba_reiniciar_pista_cristal() -> void:
+	var p := PistaCristal.new()
+	_correr(p, 31.0)
+	p.reiniciar()
+	comprobar(not p.dada and p.transcurrido == 0.0, "reiniciar la deja a cero")
+	comprobar(_correr(p, 31.0) == PistaCristal.PISTA_ATUENDO, "y toca otra vez")
+
+
+func prueba_gancho_de_los_arcanos() -> void:
+	var arbol := Engine.get_main_loop() as SceneTree
+	var raiz := Node3D.new()
+	arbol.root.add_child(raiz)
+	comprobar(not PistaCristal.pisa_arcano(arbol, raiz), "sin ConjuntoArcano en el grupo, nunca para la cuenta")
+	var falso := FalsoArcano.new()
+	falso.add_to_group(&"arcanos")
+	arbol.root.add_child(falso)
+	comprobar(not PistaCristal.pisa_arcano(arbol, raiz), "un conjunto que dice «no lo pisa» no la para")
+	falso.pisado = true
+	comprobar(PistaCristal.pisa_arcano(arbol, raiz), "uno que dice «lo pisa» sí")
+	falso.free()
+	raiz.free()
+
+
+## Un conjunto arcano de mentira: solo lo que la pista le pregunta.
+class FalsoArcano extends Node:
+	var pisado := false
+
+	func pisa(_quien: Node3D) -> bool:
+		return pisado
+
+
+# ══ de prueba_primer_fuego ══
+func prueba_solo_la_primera_vez_y_con_mana() -> void:
+	comprobar(PrimerFuego.debe_hacerse(false, 3), "primera vez y con maná: toca el gesto")
+	comprobar(not PrimerFuego.debe_hacerse(true, 3), "si ya se hizo, no")
+	comprobar(not PrimerFuego.debe_hacerse(false, 0), "sin maná no hay gesto (el cristal solo chisporrotea)")
+
+
+func prueba_fotogramas_del_clip() -> void:
+	casi(PrimerFuego.FOTOGRAMA_ENCENDIDO, 8.0, "el cristal se enciende en el fotograma 8")
+	comprobar(not PrimerFuego.toca_encender(7.9) and PrimerFuego.toca_encender(8.0), "antes del 8 apagado, desde el 8 encendido")
+	comprobar(not PrimerFuego.terminado(21.9) and PrimerFuego.terminado(22.0), "el clip acaba en el fotograma 22")
+	casi(PrimerFuego.FOTOGRAMAS / 24.0, 0.9167, "dura ≈ 0,9 s", 0.01)
+	casi(PrimerFuego.FOTOGRAMA_RECOGE, 6.0, "sigue con `lanzar` desde su fotograma 6")
+
+
+func prueba_el_estado_se_reinicia_con_la_partida() -> void:
+	EstadoJuego.primer_fuego_visto = true
+	EstadoJuego.cristal_pila_roto = true
+	EstadoJuego.reiniciar_partida()
+	comprobar(not EstadoJuego.primer_fuego_visto and not EstadoJuego.cristal_pila_roto, "reiniciar_partida pone a cero los dos indicadores nuevos")

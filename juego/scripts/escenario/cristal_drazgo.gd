@@ -10,7 +10,8 @@ extends StaticBody3D
 
 signal roto  ## una sola vez, al romperse
 signal examinado(quien: Node3D)  ## el caballero lo ha examinado (solo si `interactuable`)
-signal golpeado_con_acero  ## la espada (o la onda de la caída) ha rebotado en él
+signal listo  ## acabó de surgir de la pila y ya se puede golpear, fijar y examinar
+signal golpeado_con_acero## la espada (o la onda de la caída) ha rebotado en él
 
 const COBALTO := Color("2A55FF")  ## núcleo
 const ARISTA := Color("8FB0FF")  ## aristas y aro
@@ -54,6 +55,10 @@ var _aro: MeshInstance3D
 var _zumbido: AudioStreamPlayer3D
 var _zumbido_db := 0.0
 var _parpadeo := 0.0  ## s que le quedan al parpadeo
+var _hundido := 0.0  ## m que el modelo está por debajo de su sitio (al surgir de la pila)
+var _t_fuerte := 0.0  ## s que le quedan latiendo fuerte (bloqueo suave de la cámara de la llama)
+var lista := true  ## ya se le puede golpear, fijar y examinar (falso mientras surge)
+var _interactuable: Interactuable
 
 
 func _ready() -> void:
@@ -73,6 +78,8 @@ func _ready() -> void:
 		var i := Interactuable.new()
 		i.texto_clave = texto_clave
 		i.altura_aviso = altura_centro + MEDIA_ALTURA * escala + 0.3
+		i.activo = lista
+		_interactuable = i
 		i.interactuado.connect(func(quien: Node3D) -> void: examinado.emit(quien))
 		add_child(i)
 	_zumbido = Sonidos.reproducir_bucle(&"cristal_zumbido", self, 0.0, RADIO_ZUMBIDO)
@@ -164,7 +171,7 @@ func punto_fijado() -> Vector3:
 
 
 func se_puede_fijar() -> bool:
-	return not _roto
+	return not _roto and lista
 
 
 ## Fijarlo (o soltarlo): late más rápido, aro cobalto y el zumbido sube 3 dB.
@@ -179,6 +186,35 @@ func intensificar() -> void:
 	_intenso = true
 	hilo_intensidad = 1.5
 	_actualizar_zumbido()
+
+
+## Surge de la pila: sube desde dentro (`hundimiento` m por debajo de su sitio) y crece de ×0,2 a su escala en `segundos`.
+## Hasta que acaba, no es golpeable, fijable ni examinable (`lista`). Emite `listo` al terminar.
+func surgir(segundos: float, hundimiento: float) -> void:
+	lista = false
+	if _interactuable:
+		_interactuable.activo = false
+	_hundido = hundimiento
+	_modelo.scale = Vector3.ONE * escala * 0.2
+	var t := create_tween().set_parallel()
+	t.tween_property(self, "_hundido", 0.0, segundos).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	t.tween_property(_modelo, "scale", Vector3.ONE * escala, segundos).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	await t.finished
+	if is_instance_valid(self) and not _roto:
+		lista = true
+		if _interactuable:
+			_interactuable.activo = true
+		listo.emit()
+
+
+## Late `veces` latidos con el doble de brillo y el zumbido 3 dB más alto (el bloqueo suave con el cristal pendiente).
+func latir_fuerte(veces: int) -> void:
+	_t_fuerte = veces * periodo_actual()
+	_actualizar_zumbido()
+
+
+func late_fuerte() -> bool:
+	return _t_fuerte > 0.0
 
 
 ## Un destello corto de la luz, sin más: una explosión cerca que no lo alcanza.
@@ -201,7 +237,7 @@ func periodo_actual() -> float:
 
 ## Brillo base ahora (sin el latido), × el normal.
 func brillo_base() -> float:
-	return BRILLO_INTENSO if _intenso else 1.0
+	return (BRILLO_INTENSO if _intenso else 1.0) * (2.0 if _t_fuerte > 0.0 else 1.0)
 
 
 ## dB que lleva el zumbido sobre su volumen base.
@@ -223,7 +259,7 @@ func esta_roto() -> bool:
 
 
 func _actualizar_zumbido() -> void:
-	_zumbido_db = (DB_FIJADO if _fijado else 0.0) + (DB_FIJADO if _intenso else 0.0)
+	_zumbido_db = (DB_FIJADO if _fijado else 0.0) + (DB_FIJADO if _intenso else 0.0) + (DB_FIJADO if _t_fuerte > 0.0 else 0.0)
 	if _zumbido:
 		_zumbido.volume_db = Sonidos.EVENTOS[&"cristal_zumbido"][1] + _zumbido_db
 
@@ -235,11 +271,15 @@ func _process(delta: float) -> void:
 	_fase += delta / periodo_actual()
 	_modelo.rotation_degrees.y += GIRO * delta
 	var flota := sin(TAU * _t / PERIODO_FLOTACION) * FLOTACION
-	_modelo.position.y = altura_centro + flota
+	_modelo.position.y = altura_centro + flota - _hundido
 	var latido := 1.0 + 0.3 * sin(TAU * _fase)
 	var brillo := brillo_base() * latido
 	_nucleo.emission_energy_multiplier = 1.6 * brillo
 	_parpadeo = maxf(_parpadeo - delta, 0.0)
+	if _t_fuerte > 0.0:
+		_t_fuerte = maxf(_t_fuerte - delta, 0.0)
+		if _t_fuerte == 0.0:
+			_actualizar_zumbido()
 	_luz.light_energy = LUZ_ENERGIA * brillo + _parpadeo * 12.0
 	if _aro.visible:
 		var cam := get_viewport().get_camera_3d()
@@ -254,7 +294,7 @@ func _process(delta: float) -> void:
 
 ## La bola del bastón (propia o devuelta) lo rompe; todo lo demás rebota con chispas cobalto.
 func recibir_golpe(golpe: Golpe) -> StringName:
-	if _roto:
+	if _roto or not lista:
 		return Golpe.ESQUIVADO
 	if golpe.tipo == Golpe.TIPO_BOLA or golpe.tipo == Golpe.TIPO_BOLA_DEVUELTA:
 		romper()
@@ -279,8 +319,7 @@ func romper() -> void:
 	_fogonazo(mundo, centro)
 	_esquirlas(mundo, centro)
 	Sonidos.reproducir(&"cristal_rompe", centro)
-	Efectos.parada(get_tree(), 0.08)
-	Efectos.sacudir(get_tree(), 0.1 * escala)
+	Efectos.parada(get_tree(), 0.1)  # sin temblor de cámara: el estallido es suave (t3-cristal-pila)
 	roto.emit()
 	queue_free()
 

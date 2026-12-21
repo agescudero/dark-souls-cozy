@@ -80,22 +80,31 @@ apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESC
 - **Pruebas:** guiones `tutorial_combate1`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
-El kit de arquitectura drazga (`docs/drazgos.md`): 32 piezas en rejilla de 1 m, con el acabado y un choque simple. Las 11
-  últimas son las **monumentales** de la cámara del jefe (`kit-drazgo-camara`): `muro_monumental_4/2` (5 m, campo liso
+El kit de arquitectura drazga (`docs/drazgos.md`): 39 piezas en rejilla de 1 m, con el acabado y un choque simple. Siete
+  son las del **sello** del tutorial 04 (`kit-drazgo-sello`): `cristal_drazgo` (0,75 m, origen en su centro: `"centrado"`;
+  sin choque, lo pondrá `CristalDrazgo`), `pedestal_alto` (plinto de 2,4 × 2,4 × 1,3 m + columna de radio 0,35 hasta
+  3 m; nodo `Cristal` a 3,6 m), `puerta_losa_grande` (7,6 × 5,4 m en total; nodos `Marco`, `Losa`, `SelloIzq`,
+  `SelloDer` y `CentroSello`; dos cuerpos de choque: `Choque` el marco y `ChoqueLosa` la losa de 6 × 4,5 × 0,8),
+  `relieve_baston` (panel que se cuelga de un muro, sin choque) y `balaustrada_entera_2`, `_huecos_2` (hueco de 0,8 m
+  por donde se pasa) y `_caida_2` (planta 2 × 0,7, sin choque). Once son las **monumentales** de la cámara del jefe (`kit-drazgo-camara`): `muro_monumental_4/2` (5 m, campo liso
   rehundido con la base a 0,95 m y nodo `Hueco` en el centro de su base), cinco grabados `grabado_g1_ofrenda`,
   `g2_vigilia`, `g3_diosa_luna`, `g4_sombra`, `g5_ultima_llama` (sin choque; origen en el centro de la base del campo:
   se cuelgan del `Hueco`), `contrafuerte_monumental` (5,4 m), `media_columna` (origen en el centro de su planta de
   0,9 × 0,45: la espalda, a ras de muro) y `pila_ritual` (nodo `Fuego`); y `circulo_ritual`, el suelo (pisable, sin
   choque, 2 cm).
-- **Entrada:** `crear(id)` (estática: modelo + `Choque`), `material(nombre, pisable)`, `PIEZAS` (planta, alto,
-  triángulos y choque), `PIEDRAS` (colores). **Pruebas:** unitaria `prueba_kit_drazgo`; guion `muestra_drazgo`.
+- **Entrada:** `crear(id)` (estática: modelo + `Choque` y, si lleva `cajas_losa`, `ChoqueLosa`), `material(nombre,
+  pisable)`, `PIEZAS` (planta, alto, triángulos y choque), `PIEDRAS` (colores), `CRISTALES` (cobalto del cristal y del
+  sello: `liso.gdshader` con color y emisión; nada blanco; ojo, `material()` cachea por nombre: quien apague una mitad
+  del sello debe duplicar el material). **Pruebas:** unitaria `prueba_kit_drazgo`; guion `muestra_drazgo`.
 
 ### `muestra_drazgo.gd` (escena `escenas/muestra_drazgo.tscn`)
 Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un nivel: solo para ver el kit. Al este, andando,
   el **rincón de la cámara**: la esquina noroeste del jefe a escala real (muros de 5 m con los cinco grabados, media
-  columna, contrafuertes, pila, círculo y un brasero delante).
+  columna, contrafuertes, pila, círculo y un brasero delante) y, más al este, el **rincón del sello** (`kit-drazgo-sello`):
+  un muro de 4 m a 45° con el relieve del bastón (sin luz propia), dos pedestales con su cristal, la puerta grande y
+  cuatro tramos de balaustrada, con luces cobalto provisionales.
 - **Entrada:** `PIEZAS` (dónde va cada una), `CAMARA_PIEZAS` / `CAMARA_GRABADOS` (el rincón; `CAMARA_C` = centro de la pila),
-  `_rincon_camara()`, `_rampa()`, `_fuego()` (luz provisional del brasero y de la pila), `_luces()`.
+  `SELLO_PIEZAS` / `SELLO_C` / `RELIEVE_MURO` (el del sello), `_rincon_camara()`, `_rincon_sello()`, `_luz_cobalto()`, `_rampa()`, `_fuego()` (luz provisional del brasero y de la pila), `_luces()`.
 
 ### `muestra_mago_negro.gd` — `MuestraMagoNegro` (escena `escenas/muestra_mago_negro.tscn`)
 Muestra del mago negro (F6): sala de 16 × 16 m con 4 braseros recoloreables, luz y zoom «lejos» forzado (`forzar_lejos`). `@export ciclo` (`FASE_1`…`FASE_4`) elige el ciclo que
@@ -113,7 +122,8 @@ llega con `kit-drazgo-sello`.
   brillo ×1,6, `hilo_intensidad` 1,5), `parpadear()` / `eco_explosion()`, `punto_fijado()`, `se_puede_fijar()`;
   señales `roto`, `examinado`, `golpeado_con_acero`; lecturas para pruebas: `periodo_actual()`, `zumbido_db()`,
   `aro_visible()`, `parpadeando()`, `esta_roto()`.
-- **Al romperse:** fogonazo, `Efectos.parada`, sacudida, 9 esquirlas con física que se deshacen, sonido `cristal_rompe`,
+- **Surgir y latir fuerte (`t3-cristal-pila`):** `surgir(segundos, hundimiento)` lo sube desde dentro de la pila (escala ×0,2 → la suya) y, mientras tanto, `lista` es falso (golpe `ESQUIVADO`, no fijable, no examinable; señal `listo` al acabar); `latir_fuerte(veces)` (brillo ×2 y zumbido +3 dB, el bloqueo suave con el cristal pendiente) y `late_fuerte()`.
+- **Al romperse:** fogonazo, `Efectos.parada` (0,1 s; sin temblor de cámara), 9 esquirlas con física que se deshacen, sonido `cristal_rompe`,
   y se borra solo. **Pruebas:** guion `fijar_cristal`. **Mecánicas:** [cristal_drazgo](../mecanicas/cristal_drazgo.md).
 
 ### `muestra_cristal.gd` — `MuestraCristal` (escena `escenas/muestra_cristal.tscn`; F6)

@@ -60,3 +60,4 @@
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.
 - Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.
+- Tarea `t3-cristal-pila`: textos `t4_atuendo`, `t4_examinar`, `t4_cristal_examinar`, `t4_cristal_acero`, `t4_fijar` (avisos y mensajes del cristal de la pila) y `menu_avance_tras_mago` (punto «Tras el mago negro» del submenú Avanzar).

@@ -5,7 +5,9 @@ extends "res://pruebas/piloto/piloto_camara.gd"
 ##      empieza otra vez y la entrada queda abierta (si no, no podría volver al sombrero). Se recarga.
 ##   1  `mago_negro_vencido` sin `sombrero_inspeccionado`: sin mago ni esqueletos, la pila encendida, el sombrero en (20, 19,7) con aviso y
 ##      brillo, la salida ardiendo y la entrada abierta. Se inspecciona y se recarga.
-##   2  los dos indicadores: sombrero sin aviso ni brillo, sellos apagados, túnica y bastón obtenidos (no equipados). Se cierra.
+##   2  los dos indicadores: sombrero sin aviso ni brillo, túnica y bastón obtenidos (no equipados); con el cristal entero la salida sigue ardiendo
+##      (t3-cristal-pila). Se recarga.
+##   3  `cristal_pila_roto`: sellos apagados, sin bloqueos y la pila vacía y a oscuras. Se cierra.
 
 static var _fase := 0
 var _reapariciones := 0
@@ -24,8 +26,10 @@ func guion() -> void:
 			await _pasada_0()
 		1:
 			await _pasada_1()
-		_:
+		2:
 			await _pasada_2()
+		_:
+			await _pasada_3()
 
 
 func _sombrero_en_sala() -> Node3D:
@@ -70,10 +74,11 @@ func _pasada_1() -> void:
 			"t3_recarga: el sombrero está en (20, 19,7)", str(_local(sombrero).snappedf(0.01)) if sombrero else "no hay")
 	_comprobar(is_instance_valid(ins.interactuable) and ins.interactuable.activo and sombrero != null and sombrero.get_node_or_null(^"Brillo") is BrilloUsable,
 			"t3_recarga: con aviso y brillo")
-	_comprobar(combate._llama_pila.visible and not interfaz.barra_jefe().visible and not jugador.camara.en_duelo(),
-			"t3_recarga: la pila, encendida; sin barra ni cámara de duelo")
-	_comprobar(combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando() and der.bloqueo_activo,
-			"t3_recarga: la salida arde, la entrada está abierta y el bloqueo suave, en pie")
+	_comprobar(is_instance_valid(der.cristal_pila.cristal) and der.cristal_pila.cristal.lista and nivel.camara.atmosfera.esta_pila_cobalto() and not combate._llama_pila.visible
+			and not interfaz.barra_jefe().visible and not jugador.camara.en_duelo(),
+			"t3_recarga: el cristal flota ya surgido sobre la pila cobalto (sin llama blanca); sin barra ni cámara de duelo")
+	_comprobar(combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando() and der.bloqueos_camara.activos(),
+			"t3_recarga: la salida arde, la entrada está abierta y los bloqueos suaves, en pie (antes del sombrero)")
 	_comprobar(not eq.tiene(Equipo.TUNICA) and not eq.tiene(Equipo.BASTON), "t3_recarga: aún sin túnica ni bastón")
 	# Inspeccionarlo desde aquí.
 	var sp := _local(sombrero)
@@ -97,12 +102,29 @@ func _pasada_2() -> void:
 	_comprobar(EstadoJuego.mago_negro_vencido and EstadoJuego.sombrero_inspeccionado, "t3_recarga: los dos indicadores sobreviven a la recarga")
 	_comprobar(sombrero != null and not is_instance_valid(der.inspeccion.interactuable) and sombrero.get_node_or_null(^"Brillo") == null,
 			"t3_recarga: el sombrero, en su sitio, sin aviso ni brillo")
-	_comprobar(not combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando() and not der.bloqueo_activo,
-			"t3_recarga: sellos apagados y sin bloqueo suave")
+	_comprobar(combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando() and der.bloqueos_camara.activos(),
+			"t3_recarga: con el cristal entero la salida sigue ardiendo, la entrada abierta y el bloqueo suave, en pie (sombrero hecho)")
+	_comprobar(is_instance_valid(der.cristal_pila.cristal) and der.cristal_pila.cristal.lista and not EstadoJuego.cristal_pila_roto,
+			"t3_recarga: el cristal sigue entero y flotando")
 	_comprobar(eq.tiene(Equipo.TUNICA) and eq.tiene(Equipo.BASTON), "t3_recarga: la túnica y el bastón se tienen otra vez (el Equipo no sobrevive a la escena)")
 	_comprobar(eq.vestimenta == Equipo.CORAZA and eq.arma == Equipo.ESPADA and eq.defensa == Equipo.ESCUDO, "t3_recarga: sigue con coraza, espada y escudo",
 			"%s, %s, %s" % [eq.vestimenta, eq.arma, eq.defensa])
+	EstadoJuego.cristal_pila_roto = true
+	_fase = 3
+	get_tree().reload_current_scene()
+
+
+func _pasada_3() -> void:
+	var der := combate.derrota
+	var atm := nivel.camara.atmosfera
+	_comprobar(EstadoJuego.cristal_pila_roto and EstadoJuego.sombrero_inspeccionado, "t3_recarga: los tres indicadores sobreviven a la recarga")
+	_comprobar(not combate.sello_salida.esta_bloqueando() and not combate.sello_entrada.esta_bloqueando() and not der.bloqueos_camara.activos(),
+			"t3_recarga: con el cristal roto, sellos apagados y sin bloqueo suave")
+	await _esperar(1.0)
+	_comprobar(not is_instance_valid(der.cristal_pila.cristal) and not atm.esta_pila_cobalto() and atm.luz_pila.light_energy < 0.05 and not atm.motas.emitting,
+			"t3_recarga: la pila, vacía y a oscuras", "%.2f" % atm.luz_pila.light_energy)
 	EstadoJuego.reiniciar_partida()
-	_comprobar(not EstadoJuego.mago_negro_vencido and not EstadoJuego.sombrero_inspeccionado, "t3_recarga: «Reiniciar» pone los dos indicadores a cero")
+	_comprobar(not EstadoJuego.mago_negro_vencido and not EstadoJuego.sombrero_inspeccionado and not EstadoJuego.cristal_pila_roto and not EstadoJuego.primer_fuego_visto,
+			"t3_recarga: «Reiniciar» pone los indicadores a cero")
 	_fase = 0
 	_terminar()

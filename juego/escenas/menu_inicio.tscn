@@ -99,6 +99,15 @@ text = "menu_avance_camara"
 metadata/escena = "res://escenas/tutorial.tscn"
 metadata/avance = "camara"
 
+[node name="AvanceTrasMago" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_tras_mago"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "tras_mago"
+
 [node name="AvanceSala" type="Button" parent="Avances"]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2

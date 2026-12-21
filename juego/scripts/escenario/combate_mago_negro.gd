@@ -12,7 +12,7 @@ extends Node3D
 
 enum Estado { ESPERA, CINEMATICA, ENTRADA, FASE1, CAMBIO, FASE2, FASE3, FASE4, DERROTA }
 
-signal llama_encendida  ## la tercera llamita ha vuelto a la pila (⑨)
+signal llama_llego  ## la tercera llamita ha llegado a la pila (⑩): de ella resurge el cristal drazgo (`CristalPila`)
 
 const ESCENA_MAGO := "res://escenas/mago_negro.tscn"
 const MARCAS: Array[float] = [0.25, 0.5, 0.75]
@@ -96,7 +96,7 @@ func _buscar() -> void:
 	if jugador:
 		jugador.murio.connect(_al_morir_caballero)
 	if EstadoJuego.mago_negro_vencido:  # recarga con el jefe ya vencido (§5.9): no hay combate que repetir
-		_recargar_vencido()
+		recargar_vencido()
 		return
 	mago.herido.connect(_al_herir_mago)
 	mago.recuperado.connect(_al_recuperarse)
@@ -372,13 +372,15 @@ func _al_derrotar() -> void:
 	mago.derrotar(caida)
 
 
-## Recarga con `mago_negro_vencido` (§5.9): sin jefe ni esqueletos; la sala queda como la dejó la derrota. El sombrero está en
+## Recarga con `mago_negro_vencido` (§5.9; también el avance «tras el mago» del menú): sin jefe ni esqueletos; la sala queda como la dejó la derrota. El sombrero está en
 ## (20, 19,7), con aviso y los sellos ardiendo si aún no se ha inspeccionado; si ya, sin brillo, sellos apagados y la túnica y
 ## el bastón otra vez obtenidos (el `Equipo` vive en el caballero, no sobrevive a la escena). La entrada queda abierta: es
 ## por donde se llega, desde el memorial de K.
-func _recargar_vencido() -> void:
+func recargar_vencido() -> void:
 	estado = Estado.DERROTA
 	apagado = true
+	if _llama_pila:
+		_llama_pila.visible = false  # en su lugar flota el cristal (t3-cristal-pila)
 	set_physics_process(false)
 	if is_instance_valid(vuelo):
 		vuelo.queue_free()
@@ -415,7 +417,8 @@ func llama_a_la_pila(segundos: float, desde: Vector3) -> void:
 		Efectos.onda(get_parent(), destino + Vector3.UP * 0.4, 1.0)
 		Efectos.chispas(get_parent(), destino + Vector3.UP * 0.4)
 		Sonidos.reproducir(&"esperanza", destino)
-		llama_encendida.emit()
+		_llama_pila.visible = false  # ya no se enciende la llama blanca: resurge el cristal (tutorial 04, ①)
+		llama_llego.emit()
 
 
 

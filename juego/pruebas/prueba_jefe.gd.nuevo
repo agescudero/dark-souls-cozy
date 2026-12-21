@@ -1,0 +1,11 @@
+extends "res://pruebas/prueba.gd"
+## El mago negro como jefe y el final de la cámara de la llama: FasesJefe, BarraJefe, clips del mago, recordatorio de devolver, PistaCristal y PrimerFuego.
+
+
+# ══ de prueba_jefe ══
+
+
+# ══ de prueba_pista_cristal ══
+
+
+# ══ de prueba_primer_fuego ══

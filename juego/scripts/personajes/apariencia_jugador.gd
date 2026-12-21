@@ -150,3 +150,37 @@ func _sombra() -> Decal:
 	d.position = Vector3(0, 0.3, 0)
 	d.cull_mask = 1
 	return d
+
+
+## Enciende o apaga el cristal del bastón (el gesto del primer fuego, `PrimerFuego`): una luz naranja como la de la bola y su malla emisiva.
+func encender_cristal(encendido: bool) -> void:
+	if not cristal:
+		return
+	var luz := cristal.get_node_or_null(^"LuzGesto") as OmniLight3D
+	if encendido and not luz:
+		luz = OmniLight3D.new()
+		luz.name = "LuzGesto"
+		luz.light_color = Color(1.0, 0.55, 0.2)
+		luz.light_energy = 1.6
+		luz.omni_range = 2.5
+		luz.shadow_enabled = false
+		cristal.add_child(luz)
+	if luz:
+		luz.visible = encendido
+	var malla := cristal as MeshInstance3D
+	if malla:
+		malla.material_override = Recursos.obtener(&"cristal_baston_encendido", func() -> StandardMaterial3D:
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(1.0, 0.7, 0.3)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.5, 0.15)
+			m.emission_energy_multiplier = 3.0
+			return m) if encendido else null
+
+
+## ¿Está encendido ahora? (lo lee el piloto)
+func cristal_encendido() -> bool:
+	if not cristal:
+		return false
+	var luz := cristal.get_node_or_null(^"LuzGesto") as OmniLight3D
+	return luz != null and luz.visible
