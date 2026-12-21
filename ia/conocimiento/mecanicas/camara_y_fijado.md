@@ -33,11 +33,18 @@
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md) (`CamaraIso`), [jugador](../estructura/jugador.md)
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
 
+## El plano de la panorámica (t4-panoramica)
+Un plano de cine dentro del mismo escenario (tutorial 04, ⑩): al cruzar el trigger (z = 9,5 del tramo 4), `Panoramica` quita el control, pone barras y bloquea el menú; el caballero anda (3 m/s) a la balaustrada (32, 3,6); la cámara del juego se abre (`forzar_lejos(&"panoramica")` + `ajustar_zoom(1,15)`) y, con un **fundido a negro de 0,3 s** (`Interfaz.fundido`; ortográfica y perspectiva no se mezclan), pasa a una `Camera3D` en **perspectiva** (fov 43° vertical, near 0,1, far 6.000) a 2,2 m de altura y 1,6 m detrás del caballero. Barre de −80° (bahía) a +40° (Catedral y luna) con `smootherstep` y 2 m de desplazamiento lateral (paralaje), vuelve a −5° con cabeceo −14° (poblado) y, a los 14,0 s, corta de nuevo a `CamaraIso` (`make_current()` + `saltar_a_objetivo()`) y devuelve el control. Mientras dura, los demás tramos y los árboles reales del tramo 4 están `visible = false`; fuera del plano, todo lo de la panorámica también. «Contemplar» (`Interactuable` en (32, 3,3), `t4_contemplar`) lo repite desde 1,8 s; la primera vez no se puede cortar y en la repetición `saltar`, `rodar` o `atacar` (pasados 0,5 s) lo cortan. Si el caballero muere en pleno plano (solo depuración) o se sale del árbol, se restaura todo.
+- Números (todos `@export` de `Panoramica`): `fov`, `altura_ojos` 2,2, `retroceso` 1,6, `paralaje` 2, `velocidad_paseo` 3, `t_asomado` 1,8 (tope `t_tope_paseo` 5), `t_abre` 0,6, `t_corte` 0,3, `t_a` 2,4, `t_barrido` 7,2, `t_vuelta` 2,0, `t_fin` 14,0, `rumbo_a/b/c` −80 / 40 / −5, `cabeceo_ab` **11** (el esquema decía +4°, pero con las barras de cine la luna a +27° no entraba), `cabeceo_c` −14, `t_ignorar_corte` 0,5. La lógica de tiempo y poses es `GuionPanoramica` (pura).
+- Archivos: [escenario_tramos](../estructura/escenario_tramos.md) («La panorámica del mirador»).
+
 ## Pruebas
+- Guion `t4_recorrido` (el plano entero, fotos A/B/C), `tutorial_avance` (el atajo «mirador»), unitaria `prueba_guion_panoramica`.
 - Guiones `zonas`, `combate`, `ajustes`, `fijar_cristal`, `t3_limites`, `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
 
 ## Historia
 - Tarea `zoom`: tres niveles con el stick derecho.
 - Tarea `atuendo-rapido`: `fijar_izq` / `fijar_der` solo en el stick derecho; la rueda del ratón (`rueda_arriba` / `rueda_abajo`, leída como evento) cambia de objetivo con un enemigo fijado (`Fijador.rueda()`) y, si no, hace zoom (`CamaraIso._unhandled_input`).
 - Tarea `fijar-blancos`: el fijado pasa a un contrato «fijable» (`punto_fijado()`, `se_puede_fijar()`, `alcance_fijado`, grupo `fijables`): sirve para enemigos y para el cristal drazgo; `Fijador.objetivo` y `Jugador.fijado` son `Node3D`.
+- Tarea `t4-panoramica`: el plano de la panorámica (cámara de vista en perspectiva, fundido a negro, «Contemplar»); `GuionJugador.caminar_a(p, velocidad)` admite una velocidad.
 - Tarea `t3-fases-vuelo`: cámara de duelo (`CamaraIso.duelo`, `foco_meta`). Con la cámara real no cabían los extremos con 0,4 / 0,4 / 0,2 y ×1,3: salió 0,35 / 0,45 / 0,2 y ×1,35.
