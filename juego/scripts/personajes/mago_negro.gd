@@ -17,7 +17,8 @@ signal vida_cambiada(vida: int, maxima: int)  ## la barra del jefe escucha esta
 signal fase_cambiada(fase: int)  ## cruza 30, 20 o 10 de vida: el que gobierna decide la pausa del cambio
 signal efecto_derrota(fotograma: int)  ## cada rayo o golpe de la derrota (fotogramas 6, 14, 22, 32, 54 y 66)
 signal explosion_final  ## fotograma 54 de la derrota: la última explosión (aquí se rompe el farolillo)
-signal sombrero_caido  ## fotograma 84 de la derrota: el cuerpo se ha cambiado por el sombrero
+signal encogimiento_empieza  ## fotograma 40 de la derrota: el sombrero empieza a tragárselo
+signal sombrero_caido ## fotograma 84 de la derrota: el cuerpo se ha cambiado por el sombrero
 
 const CLIPS: Array[StringName] = [&"reir", &"elevarse", &"posarse", &"flotar", &"flotar_avanzar", &"flotar_atras",
 		&"flotar_der", &"flotar_izq", &"lanzar", &"conjuro_grande", &"recibir_dano", &"aturdido", &"derrota"]
@@ -29,6 +30,7 @@ const F_LANZAR_FIN := 28.0
 const F_CONJURO_FIN := 60.0
 const F_ENCAJAR_FIN := 18.0  ## fotogramas de `recibir_dano`
 const F_DERROTA_FIN := 84.0
+const F_ENCOGE := 40  ## empieza a encogerse dentro del sombrero (hasta el 54; F_TRAGA de `clips_mago_negro.py`)
 const F_DESLIZ_DERROTA := 40.0  ## durante los primeros, se desliza a su punto de caída
 const F_EFECTOS_DERROTA: Array[int] = [6, 14, 22, 32]  ## rayo y explosión sobre el cuerpo, cada vez mayores
 const F_ULTIMA_EXPLOSION := 54
@@ -272,6 +274,7 @@ func derrotar(punto_caida: Vector3) -> void:
 	var hasta := Vector3(punto_caida.x, y0, punto_caida.z)
 	_suelo = _suelo_en(hasta)  # el del punto de caída: donde estaba (sobre un barril o un pilar) no vale
 	var hecho: Array[int] = []
+	var encoge_avisado := false
 	var t := 0.0
 	while t < F_DERROTA_FIN / FPS:
 		await get_tree().physics_frame
@@ -284,6 +287,9 @@ func derrotar(punto_caida: Vector3) -> void:
 		var f := t * FPS
 		if f <= F_DESLIZ_DERROTA:
 			global_position = desde.lerp(hasta, PlanVuelo.suavizado(f / F_DESLIZ_DERROTA))
+		if f >= F_ENCOGE and not encoge_avisado:
+			encoge_avisado = true
+			encogimiento_empieza.emit()
 		for fe: int in F_EFECTOS_DERROTA + [F_ULTIMA_EXPLOSION, F_GOLPE_SOMBRERO]:
 			if f >= fe and fe not in hecho:
 				hecho.append(fe)

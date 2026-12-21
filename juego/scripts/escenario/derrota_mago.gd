@@ -21,6 +21,9 @@ const ALTURA_INICIAL := 0.28  ## m: la llamita nace a 0,35 × su altura sobre su
 @export var t_lenta := 0.6  ## s reales que dura
 @export var t_enfoque := 0.5  ## s que tarda la cámara en centrarse en el mago
 @export var t_vuelta := 1.5  ## s que tarda en volver al caballero
+@export var altura_foco := 0.7  ## m sobre los pies del mago a los que apunta la cámara (su cuerpo, no el suelo)
+@export var escala_encoge := 0.3  ## escala de tiempo mientras el sombrero se lo traga (fotogramas 40–54)
+@export var t_pausa_sombrero := 1.0  ## s que la cámara mira el sombrero antes de volver al caballero
 @export_group("Farolillo")
 @export var t_llamitas := 1.8  ## s que tardan las llamitas en llegar al caballero
 @export var arcos_llamitas: Array[float] = [1.2, 2.0]  ## m de arco de cada una
@@ -52,7 +55,7 @@ func _ready() -> void:
 # --- La caída ----------------------------------------------------------------------------------------------
 
 ## El último golpe: cámara lenta, cámara sobre el mago y todo enganchado a los fotogramas de su clip.
-func empezar(punto_caida: Vector3) -> void:
+func empezar(_punto_caida: Vector3) -> void:  # la cámara ya no va al punto de caída: sigue al mago
 	EstadoJuego.mago_negro_vencido = true
 	sombrero_listo = false
 	var mago := combate.mago
@@ -62,9 +65,16 @@ func empezar(punto_caida: Vector3) -> void:
 		cam.forzar_lejos(CombateMagoNegro.ZONA, false)
 		cam.terminar_duelo()
 		cam.forzar_nivel(CamaraIso.Zoom.CERCA)
-		cam.enfocar(punto_caida, t_enfoque)
+		cam.enfocar_nodo(mago, t_enfoque, Vector3.UP * altura_foco)  # lo sigue mientras vuela, se desliza y se encoge
+	mago.encogimiento_empieza.connect(_al_encogerse, CONNECT_ONE_SHOT)
 	mago.explosion_final.connect(_romper_farolillo, CONNECT_ONE_SHOT)
 	mago.sombrero_caido.connect(_al_caer_el_sombrero, CONNECT_ONE_SHOT)
+
+
+## Fotograma 40: el sombrero se lo traga (hasta el 54). Cámara lenta para que se vea: 14 fotogramas = 0,58 s de juego.
+func _al_encogerse() -> void:
+	var segundos_reales := (54.0 - MagoNegro.F_ENCOGE) / MagoNegro.FPS / escala_encoge
+	Efectos.camara_lenta(get_tree(), escala_encoge, segundos_reales)
 
 
 ## Fotograma 54: el farolillo se rompe. Dos llamitas vuelan al caballero y la tercera vuelve a la pila.
@@ -91,9 +101,11 @@ func _al_caer_el_sombrero() -> void:
 	sombrero_listo = true
 	bloqueo_activo = not EstadoJuego.sombrero_inspeccionado
 	combate.vuelo.braseros.bajar(t_braseros, MapaCamaraAtmosfera.ENERGIA_BAJA)  # t3-atmosfera: naranja débil, no del todo vivo
-	_camara_al_caballero()
 	if combate.jugador:
 		combate.jugador.invulnerable_guion = false
+	await esperar(t_pausa_sombrero)  # la cámara se queda mirando el sombrero un momento
+	if combate.estado == CombateMagoNegro.Estado.DERROTA:  # si el caballero ha muerto, la sala ya se ha reiniciado
+		_camara_al_caballero()
 
 
 func _camara_al_caballero() -> void:
