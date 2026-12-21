@@ -1,0 +1,2500 @@
+{
+ "titulo": "TUTORIAL 05 — EL DESCENSO DE LOS CAÍDOS",
+ "subtitulo": "Vista cenital · coordenadas LOCALES del TRAMO 5 (x, z) en m · mundo = local + (184, 0, −295) · desde el tramo 4: x₅ = x₄ + 4, z₅ = z₄ + 180 · cuadrícula 5 m",
+ "tamano": [
+  84,
+  190
+ ],
+ "escala_px": 13,
+ "semilla": 21,
+ "relleno": "bosque",
+ "transitable": [
+  {
+   "id": "mirador (tramo 4)",
+   "forma": "bloqueado",
+   "puntos": [
+    [
+     33,
+     185.5
+    ],
+    [
+     21,
+     185.5
+    ]
+   ],
+   "ancho": 3,
+   "suelo": "piedra",
+   "prompt": false
+  },
+  {
+   "id": "Z21 entrada",
+   "forma": "camino",
+   "puntos": [
+    [
+     21,
+     185.5
+    ],
+    [
+     13,
+     185.5
+    ],
+    [
+     10,
+     180
+    ]
+   ],
+   "ancho": 3,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z21 claro del caído",
+   "forma": "claro",
+   "centro": [
+    11,
+    173
+   ],
+   "radio": 6,
+   "suelo": "claro"
+  },
+  {
+   "id": "Z22 bancal A",
+   "forma": "poligono",
+   "puntos": [
+    [
+     15,
+     175
+    ],
+    [
+     21.5,
+     174
+    ],
+    [
+     21.5,
+     164
+    ],
+    [
+     16,
+     164
+    ],
+    [
+     14,
+     168
+    ]
+   ],
+   "suelo": "hierba"
+  },
+  {
+   "id": "Z22 bancal B",
+   "forma": "poligono",
+   "puntos": [
+    [
+     21.5,
+     174
+    ],
+    [
+     27.5,
+     172
+    ],
+    [
+     27.5,
+     163
+    ],
+    [
+     21.5,
+     164
+    ]
+   ],
+   "suelo": "musgo"
+  },
+  {
+   "id": "Z22 zanja",
+   "forma": "poligono",
+   "puntos": [
+    [
+     27.5,
+     172
+    ],
+    [
+     30.5,
+     171
+    ],
+    [
+     30.5,
+     162.5
+    ],
+    [
+     27.5,
+     163
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z22 bancal C",
+   "forma": "poligono",
+   "puntos": [
+    [
+     30.5,
+     171
+    ],
+    [
+     36.5,
+     169
+    ],
+    [
+     36.5,
+     160
+    ],
+    [
+     30.5,
+     162.5
+    ]
+   ],
+   "suelo": "hierba"
+  },
+  {
+   "id": "Z22 rampa de servicio",
+   "forma": "camino",
+   "puntos": [
+    [
+     11,
+     168
+    ],
+    [
+     15,
+     161
+    ],
+    [
+     24,
+     159.5
+    ],
+    [
+     32,
+     161.5
+    ]
+   ],
+   "ancho": 2.6,
+   "suelo": "tierra",
+   "flechas": false
+  },
+  {
+   "id": "Z23 paso",
+   "forma": "camino",
+   "puntos": [
+    [
+     34,
+     162
+    ],
+    [
+     34,
+     155
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z23 cornisa",
+   "forma": "poligono",
+   "puntos": [
+    [
+     31,
+     157
+    ],
+    [
+     38,
+     157
+    ],
+    [
+     38,
+     149
+    ],
+    [
+     31,
+     149
+    ]
+   ],
+   "suelo": "roca_alta"
+  },
+  {
+   "id": "Z23 corrillo",
+   "forma": "poligono",
+   "puntos": [
+    [
+     38,
+     157
+    ],
+    [
+     48,
+     155.5
+    ],
+    [
+     49.5,
+     148
+    ],
+    [
+     38,
+     147
+    ]
+   ],
+   "suelo": "claro"
+  },
+  {
+   "id": "Z23 rampa",
+   "forma": "camino",
+   "puntos": [
+    [
+     33,
+     150
+    ],
+    [
+     35,
+     145.5
+    ],
+    [
+     40,
+     147.5
+    ]
+   ],
+   "ancho": 3,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z24 barranquera",
+   "forma": "camino",
+   "puntos": [
+    [
+     47,
+     149
+    ],
+    [
+     48.5,
+     142
+    ],
+    [
+     45,
+     136
+    ],
+    [
+     46,
+     129
+    ]
+   ],
+   "ancho": 3,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z25 campo de los troncos",
+   "forma": "poligono",
+   "puntos": [
+    [
+     40,
+     130
+    ],
+    [
+     52,
+     130
+    ],
+    [
+     58,
+     124
+    ],
+    [
+     58,
+     114
+    ],
+    [
+     46,
+     112
+    ],
+    [
+     40,
+     114
+    ]
+   ],
+   "suelo": "hierba"
+  },
+  {
+   "id": "Z25 terraplén",
+   "forma": "poligono",
+   "puntos": [
+    [
+     30,
+     129
+    ],
+    [
+     37,
+     129
+    ],
+    [
+     37,
+     112
+    ],
+    [
+     30,
+     112
+    ]
+   ],
+   "suelo": "roca_alta"
+  },
+  {
+   "id": "Z25 pie de las rocas",
+   "forma": "poligono",
+   "puntos": [
+    [
+     36,
+     112
+    ],
+    [
+     36,
+     108
+    ],
+    [
+     45,
+     108.6
+    ],
+    [
+     45.5,
+     113
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z26 puente arcano",
+   "forma": "camino",
+   "puntos": [
+    [
+     30.5,
+     120
+    ],
+    [
+     24,
+     120
+    ]
+   ],
+   "ancho": 2.5,
+   "suelo": "arcano",
+   "flechas": false
+  },
+  {
+   "id": "Z26 isla arcana",
+   "forma": "poligono",
+   "puntos": [
+    [
+     15.5,
+     114
+    ],
+    [
+     20.5,
+     114
+    ],
+    [
+     24,
+     117.5
+    ],
+    [
+     24,
+     122.5
+    ],
+    [
+     20.5,
+     126
+    ],
+    [
+     15.5,
+     126
+    ],
+    [
+     12,
+     122.5
+    ],
+    [
+     12,
+     117.5
+    ]
+   ],
+   "suelo": "arcano"
+  },
+  {
+   "id": "Z27 paso",
+   "forma": "camino",
+   "puntos": [
+    [
+     55,
+     116
+    ],
+    [
+     58,
+     109
+    ],
+    [
+     54,
+     103
+    ]
+   ],
+   "ancho": 5,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z27 explanada",
+   "forma": "poligono",
+   "puntos": [
+    [
+     36,
+     102
+    ],
+    [
+     54,
+     105
+    ],
+    [
+     57,
+     100
+    ],
+    [
+     56,
+     86
+    ],
+    [
+     50,
+     82
+    ],
+    [
+     38,
+     83
+    ],
+    [
+     34,
+     90
+    ]
+   ],
+   "suelo": "claro"
+  },
+  {
+   "id": "Z28 bajada al vado",
+   "forma": "camino",
+   "puntos": [
+    [
+     42,
+     84
+    ],
+    [
+     42,
+     77
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z28 orilla sur",
+   "forma": "poligono",
+   "puntos": [
+    [
+     40,
+     77
+    ],
+    [
+     50,
+     78
+    ],
+    [
+     51,
+     73
+    ],
+    [
+     41,
+     72
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z28 orilla norte",
+   "forma": "poligono",
+   "puntos": [
+    [
+     38,
+     64
+    ],
+    [
+     54,
+     65
+    ],
+    [
+     55,
+     57
+    ],
+    [
+     39,
+     56
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z29 paso",
+   "forma": "camino",
+   "puntos": [
+    [
+     53,
+     61
+    ],
+    [
+     59,
+     57
+    ],
+    [
+     60,
+     50
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z29 zarzal",
+   "forma": "claro",
+   "centro": [
+    62,
+    44
+   ],
+   "radio": 6.5,
+   "suelo": "claro"
+  },
+  {
+   "id": "Z29 hoyo de los tablones",
+   "forma": "poligono",
+   "puntos": [
+    [
+     64,
+     47.5
+    ],
+    [
+     69,
+     47.5
+    ],
+    [
+     69,
+     51.5
+    ],
+    [
+     64,
+     51.5
+    ]
+   ],
+   "suelo": "hoyo"
+  },
+  {
+   "id": "Z29 paso de zarzas",
+   "forma": "camino",
+   "puntos": [
+    [
+     67.5,
+     44
+    ],
+    [
+     74,
+     43
+    ]
+   ],
+   "ancho": 2.5,
+   "suelo": "tierra",
+   "flechas": false
+  },
+  {
+   "id": "Z29 rincón del refugiado",
+   "forma": "claro",
+   "centro": [
+    76.5,
+    42.5
+   ],
+   "radio": 3.2,
+   "suelo": "musgo"
+  },
+  {
+   "id": "Z30 umbral",
+   "forma": "camino",
+   "puntos": [
+    [
+     61,
+     38.5
+    ],
+    [
+     60,
+     33
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z30 rellano",
+   "forma": "poligono",
+   "puntos": [
+    [
+     54,
+     33
+    ],
+    [
+     66,
+     33
+    ],
+    [
+     67,
+     26
+    ],
+    [
+     65,
+     22
+    ],
+    [
+     55,
+     22
+    ],
+    [
+     53,
+     26
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z30 garganta",
+   "forma": "camino",
+   "puntos": [
+    [
+     60,
+     23
+    ],
+    [
+     60,
+     12
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "piedra"
+  },
+  {
+   "id": "Z30 retaguardia",
+   "forma": "poligono",
+   "puntos": [
+    [
+     54,
+     13
+    ],
+    [
+     66,
+     13
+    ],
+    [
+     66,
+     7
+    ],
+    [
+     54,
+     7
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z30 senda alta",
+   "forma": "camino",
+   "puntos": [
+    [
+     51.8,
+     22.2
+    ],
+    [
+     55.4,
+     19
+    ],
+    [
+     55.8,
+     15
+    ]
+   ],
+   "ancho": 2,
+   "suelo": "roca_alta",
+   "flechas": {
+    "cada": 4,
+    "inicio": 2
+   }
+  },
+  {
+   "id": "Z30 pie de la senda",
+   "forma": "poligono",
+   "puntos": [
+    [
+     49,
+     30.5
+    ],
+    [
+     54,
+     30.5
+    ],
+    [
+     53.2,
+     23.5
+    ],
+    [
+     49,
+     23.5
+    ]
+   ],
+   "suelo": "tierra"
+  },
+  {
+   "id": "Z31 último recodo",
+   "forma": "camino",
+   "puntos": [
+    [
+     60,
+     8
+    ],
+    [
+     62,
+     4
+    ],
+    [
+     62,
+     0
+    ]
+   ],
+   "ancho": 4,
+   "suelo": "tierra"
+  }
+ ],
+ "agua": [
+  {
+   "puntos": [
+    [
+     22,
+     150
+    ],
+    [
+     25,
+     134
+    ],
+    [
+     27,
+     120
+    ],
+    [
+     27,
+     108
+    ],
+    [
+     30,
+     94
+    ],
+    [
+     33,
+     80
+    ],
+    [
+     39.5,
+     69.5
+    ]
+   ],
+   "ancho": 2.2
+  },
+  {
+   "puntos": [
+    [
+     39.5,
+     69.2
+    ],
+    [
+     45,
+     68.5
+    ],
+    [
+     52,
+     67.8
+    ]
+   ],
+   "ancho": 5.4
+  },
+  {
+   "puntos": [
+    [
+     52,
+     67.8
+    ],
+    [
+     66,
+     70
+    ],
+    [
+     84,
+     75
+    ]
+   ],
+   "ancho": 2.6
+  }
+ ],
+ "puentes": [],
+ "desniveles": [
+  {
+   "puntos": [
+    [
+     21.5,
+     174
+    ],
+    [
+     21.5,
+     164
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     27.5,
+     172
+    ],
+    [
+     27.5,
+     163
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     38,
+     157
+    ],
+    [
+     38,
+     149
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     37,
+     129
+    ],
+    [
+     37,
+     112
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     30.5,
+     162.5
+    ],
+    [
+     30.5,
+     171
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     15.2,
+     174.6
+    ],
+    [
+     16,
+     167
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     56.9,
+     20.5
+    ],
+    [
+     56.9,
+     15
+    ]
+   ]
+  }
+ ],
+ "objetos": [
+  {
+   "tipo": "jugador",
+   "pos": [
+    19,
+    185.5
+   ],
+   "mira": [
+    10,
+    185.5
+   ],
+   "prompt": false
+  },
+  {
+   "tipo": "cuerpo_armas",
+   "pos": [
+    8.5,
+    172
+   ],
+   "giro": -70
+  },
+  {
+   "tipo": "tronco",
+   "pos": [
+    29,
+    166.6
+   ],
+   "giro": 0,
+   "prompt": true
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    33.6,
+    166.3
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    40.6,
+    152.2
+   ],
+   "mira": [
+    41.9,
+    153.3
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    41.9,
+    153.3
+   ],
+   "mira": [
+    40.6,
+    152.2
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    48.2,
+    143
+   ],
+   "mira": [
+    47,
+    149
+   ],
+   "etiqueta": "V",
+   "etiqueta_desp": [
+    1.5,
+    0.3
+   ]
+  },
+  {
+   "tipo": "cuerno",
+   "pos": [
+    45.7,
+    131
+   ]
+  },
+  {
+   "tipo": "dormido",
+   "pos": [
+    47.4,
+    139.4
+   ]
+  },
+  {
+   "tipo": "dormido",
+   "pos": [
+    44.4,
+    136.4
+   ]
+  },
+  {
+   "tipo": "dormido",
+   "pos": [
+    46.3,
+    133.2
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    35.6,
+    127.3
+   ],
+   "mira": [
+    46,
+    124
+   ],
+   "etiqueta": "A1",
+   "etiqueta_desp": [
+    -1.6,
+    0.4
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    35.6,
+    118
+   ],
+   "mira": [
+    46,
+    121
+   ],
+   "etiqueta": "A2",
+   "etiqueta_desp": [
+    -1.6,
+    0.4
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    34.4,
+    125
+   ],
+   "mira": [
+    40,
+    125
+   ],
+   "etiqueta": "L1",
+   "etiqueta_desp": [
+    -1.6,
+    0.4
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    34.4,
+    120
+   ],
+   "mira": [
+    40,
+    120
+   ],
+   "etiqueta": "L2",
+   "etiqueta_desp": [
+    -1.6,
+    0.4
+   ]
+  },
+  {
+   "tipo": "tronco_enemigo",
+   "pos": [
+    36.3,
+    125
+   ],
+   "giro": 90
+  },
+  {
+   "tipo": "tronco_enemigo",
+   "pos": [
+    36.3,
+    120
+   ],
+   "giro": 90
+  },
+  {
+   "tipo": "tronco_tuyo",
+   "pos": [
+    36.3,
+    115.5
+   ],
+   "giro": 90
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    44.5,
+    127.5
+   ],
+   "radio": 0.9
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    48.5,
+    122.5
+   ],
+   "radio": 0.9
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    54.5,
+    118
+   ],
+   "radio": 0.7
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    51,
+    115.8
+   ],
+   "mira": [
+    50,
+    124
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    43,
+    110.4
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    40.2,
+    109.4
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    37.3,
+    109.8
+   ]
+  },
+  {
+   "tipo": "altar",
+   "pos": [
+    15,
+    120
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    16.4,
+    115.2
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    19.8,
+    115.2
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    22.6,
+    118.2
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    22.6,
+    122
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    19.8,
+    124.8
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    16.4,
+    124.8
+   ]
+  },
+  {
+   "tipo": "vasija",
+   "pos": [
+    13.2,
+    123.2
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    40,
+    88
+   ],
+   "mira": [
+    41.5,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    43,
+    88
+   ],
+   "mira": [
+    44.5,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    46,
+    88
+   ],
+   "mira": [
+    47.5,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    49,
+    88
+   ],
+   "mira": [
+    50.5,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    41.5,
+    85.6
+   ],
+   "mira": [
+    43.0,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    44.5,
+    85.6
+   ],
+   "mira": [
+    46.0,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    47.5,
+    85.6
+   ],
+   "mira": [
+    49.0,
+    96
+   ]
+  },
+  {
+   "tipo": "esqueleto",
+   "pos": [
+    50.5,
+    85.6
+   ],
+   "mira": [
+    52.0,
+    96
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    45,
+    70.8
+   ],
+   "lado": 1.6
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    46.4,
+    68.4
+   ],
+   "lado": 1.6
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    44.8,
+    66.1
+   ],
+   "lado": 1.6
+  },
+  {
+   "tipo": "mago",
+   "pos": [
+    42,
+    61
+   ],
+   "mira": [
+    44,
+    72
+   ],
+   "etiqueta": "M1",
+   "etiqueta_desp": [
+    -2,
+    0.4
+   ]
+  },
+  {
+   "tipo": "mago",
+   "pos": [
+    50.5,
+    61.5
+   ],
+   "mira": [
+    47,
+    72
+   ],
+   "etiqueta": "M2",
+   "etiqueta_desp": [
+    2,
+    0.4
+   ]
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    46,
+    62
+   ],
+   "mira": [
+    45,
+    68
+   ]
+  },
+  {
+   "tipo": "cuerpo_armas",
+   "pos": [
+    46.5,
+    83.8
+   ],
+   "giro": 20
+  },
+  {
+   "tipo": "huesos",
+   "pos": [
+    44.6,
+    83.7
+   ],
+   "radio": 0.7,
+   "n": 9
+  },
+  {
+   "tipo": "huesos",
+   "pos": [
+    48.3,
+    84.2
+   ],
+   "radio": 0.7,
+   "n": 9
+  },
+  {
+   "tipo": "zarza",
+   "pos": [
+    57.6,
+    44.6
+   ],
+   "radio": 1.5
+  },
+  {
+   "tipo": "zarza",
+   "pos": [
+    65.6,
+    40.8
+   ],
+   "radio": 1.5
+  },
+  {
+   "tipo": "zarza",
+   "pos": [
+    70.6,
+    43.6
+   ],
+   "radio": 1.4
+  },
+  {
+   "tipo": "dormido",
+   "pos": [
+    57.6,
+    44.6
+   ]
+  },
+  {
+   "tipo": "dormido",
+   "pos": [
+    65.6,
+    40.8
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    62.9,
+    49.4
+   ],
+   "lado": 1.4
+  },
+  {
+   "tipo": "tablones",
+   "pos": [
+    66.5,
+    49.5
+   ],
+   "tam": [
+    5,
+    4
+   ]
+  },
+  {
+   "tipo": "arbol_hueco",
+   "pos": [
+    78.3,
+    41.2
+   ],
+   "radio": 1.5
+  },
+  {
+   "tipo": "aliado",
+   "pos": [
+    77,
+    42.6
+   ],
+   "mira": [
+    72,
+    43
+   ]
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    57.4,
+    33.6
+   ],
+   "radio": 0.8
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    63,
+    33.6
+   ],
+   "radio": 0.8
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    56,
+    27
+   ],
+   "radio": 0.9
+  },
+  {
+   "tipo": "roca",
+   "pos": [
+    64.4,
+    26.6
+   ],
+   "radio": 0.9
+  },
+  {
+   "tipo": "tronco_tuyo",
+   "pos": [
+    60,
+    30.8
+   ],
+   "giro": 0,
+   "largo": 3
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    58.7,
+    16
+   ],
+   "mira": [
+    58.7,
+    26
+   ]
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    60,
+    16
+   ],
+   "mira": [
+    60,
+    26
+   ]
+  },
+  {
+   "tipo": "esqueleto_escudo",
+   "pos": [
+    61.3,
+    16
+   ],
+   "mira": [
+    61.3,
+    26
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    58.5,
+    13.5
+   ],
+   "mira": [
+    58.5,
+    26
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    59.5,
+    13.5
+   ],
+   "mira": [
+    59.5,
+    26
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    60.5,
+    13.5
+   ],
+   "mira": [
+    60.5,
+    26
+   ]
+  },
+  {
+   "tipo": "arquero",
+   "pos": [
+    61.5,
+    13.5
+   ],
+   "mira": [
+    61.5,
+    26
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    52.2,
+    28.6
+   ],
+   "lado": 2
+  },
+  {
+   "tipo": "bloque",
+   "pos": [
+    50.6,
+    25.4
+   ],
+   "lado": 2
+  },
+  {
+   "tipo": "marcador",
+   "pos": [
+    62,
+    4
+   ],
+   "letra": "V"
+  }
+ ],
+ "luces": [
+  {
+   "tipo": "luna",
+   "pos": [
+    8.5,
+    172
+   ],
+   "radio": 2.4
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    36,
+    156
+   ],
+   "radio": 2.2
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    46,
+    92
+   ],
+   "radio": 4
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    46.5,
+    83.8
+   ],
+   "radio": 1.8
+  },
+  {
+   "tipo": "antorcha",
+   "pos": [
+    47.4,
+    130.4
+   ]
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    31.5,
+    127
+   ]
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    52.6,
+    59
+   ]
+  },
+  {
+   "tipo": "luna",
+   "pos": [
+    78,
+    43
+   ],
+   "radio": 2
+  },
+  {
+   "tipo": "brasero",
+   "pos": [
+    64.6,
+    9
+   ]
+  }
+ ],
+ "luciernagas": [
+  {
+   "centro": [
+    33,
+    167
+   ],
+   "radio": [
+    2,
+    2
+   ],
+   "n": 8
+  },
+  {
+   "centro": [
+    62,
+    45
+   ],
+   "radio": [
+    3.5,
+    3
+   ],
+   "n": 12
+  },
+  {
+   "centro": [
+    62,
+    3
+   ],
+   "radio": [
+    1.5,
+    2
+   ],
+   "n": 8
+  }
+ ],
+ "niebla": [
+  {
+   "centro": [
+    46,
+    68
+   ],
+   "radio": [
+    8,
+    3
+   ]
+  }
+ ],
+ "triggers": [
+  {
+   "de": [
+    17,
+    184
+   ],
+   "a": [
+    17,
+    187
+   ]
+  },
+  {
+   "de": [
+    45.4,
+    149
+   ],
+   "a": [
+    48.6,
+    149
+   ]
+  },
+  {
+   "de": [
+    44.5,
+    130
+   ],
+   "a": [
+    47.5,
+    130
+   ]
+  },
+  {
+   "de": [
+    35,
+    98
+   ],
+   "a": [
+    57,
+    98
+   ]
+  },
+  {
+   "de": [
+    40,
+    76
+   ],
+   "a": [
+    44,
+    76
+   ]
+  },
+  {
+   "de": [
+    54,
+    32
+   ],
+   "a": [
+    66,
+    32
+   ]
+  },
+  {
+   "de": [
+    60,
+    2.5
+   ],
+   "a": [
+    64,
+    2.5
+   ]
+  }
+ ],
+ "rutas": [
+  {
+   "puntos": [
+    [
+     48.2,
+     143
+    ],
+    [
+     45,
+     136
+    ],
+    [
+     45.7,
+     131.6
+    ]
+   ]
+  },
+  {
+   "puntos": [
+    [
+     60,
+     17
+    ],
+    [
+     60,
+     21.5
+    ]
+   ]
+  }
+ ],
+ "audio": [
+  [
+   30.8,
+   118.4
+  ],
+  [
+   45.7,
+   129.6
+  ],
+  [
+   44,
+   69.6
+  ],
+  [
+   79.6,
+   43.6
+  ]
+ ],
+ "cotas": [
+  {
+   "pos": [
+    13.5,
+    177.6
+   ],
+   "texto": "Y +11"
+  },
+  {
+   "pos": [
+    18.6,
+    165.6
+   ],
+   "texto": "+10,2"
+  },
+  {
+   "pos": [
+    24.5,
+    164.6
+   ],
+   "texto": "+9,4"
+  },
+  {
+   "pos": [
+    29,
+    164.2
+   ],
+   "texto": "+8,4"
+  },
+  {
+   "pos": [
+    33.6,
+    169
+   ],
+   "texto": "+9"
+  },
+  {
+   "pos": [
+    34.4,
+    151
+   ],
+   "texto": "+9"
+  },
+  {
+   "pos": [
+    46.4,
+    148.6
+   ],
+   "texto": "+7,2"
+  },
+  {
+   "pos": [
+    50.4,
+    127.8
+   ],
+   "texto": "+6"
+  },
+  {
+   "pos": [
+    32.4,
+    115
+   ],
+   "texto": "+9"
+  },
+  {
+   "pos": [
+    18,
+    118
+   ],
+   "texto": "+9"
+  },
+  {
+   "pos": [
+    53,
+    101.6
+   ],
+   "texto": "+4,6"
+  },
+  {
+   "pos": [
+    40,
+    84.6
+   ],
+   "texto": "+3,6"
+  },
+  {
+   "pos": [
+    48.6,
+    75.6
+   ],
+   "texto": "+2,8"
+  },
+  {
+   "pos": [
+    41.4,
+    57.6
+   ],
+   "texto": "+2,8"
+  },
+  {
+   "pos": [
+    60.4,
+    39.4
+   ],
+   "texto": "+2,2"
+  },
+  {
+   "pos": [
+    57.4,
+    23.6
+   ],
+   "texto": "+2"
+  },
+  {
+   "pos": [
+    57,
+    9
+   ],
+   "texto": "+1,4"
+  },
+  {
+   "pos": [
+    65.4,
+    1
+   ],
+   "texto": "0"
+  }
+ ],
+ "notas": [
+  {
+   "pos": [
+    22.4,
+    187.8
+   ],
+   "texto": "← mirador (tramo 4)",
+   "ancla": "start",
+   "estilo": "tenue"
+  },
+  {
+   "pos": [
+    14.6,
+    188.6
+   ],
+   "texto": "título de zona",
+   "ancla": "middle",
+   "estilo": "camara"
+  },
+  {
+   "pos": [
+    39.6,
+    158.6
+   ],
+   "texto": "cae 1,8 m: ataque en caída",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    38.6,
+    131.6
+   ],
+   "texto": "+3 m sobre el campo",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    18,
+    128.4
+   ],
+   "texto": "solo con la túnica",
+   "ancla": "middle",
+   "estilo": "camara"
+  },
+  {
+   "pos": [
+    58.4,
+    97.8
+   ],
+   "texto": "desfilan al cruzar",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    57.4,
+    87
+   ],
+   "texto": "el segundo caído: memorial",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    71,
+    50.2
+   ],
+   "texto": "tablones → hoyo",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    74,
+    47.6
+   ],
+   "texto": "refugiado",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    67.4,
+    17.4
+   ],
+   "texto": "3 escudos + 4 arqueros",
+   "ancla": "start",
+   "estilo": "aviso"
+  },
+  {
+   "pos": [
+    49.6,
+    17
+   ],
+   "texto": "senda alta: a su espalda",
+   "ancla": "end",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    67.6,
+    31
+   ],
+   "texto": "tronco con cuña",
+   "ancla": "start",
+   "estilo": "normal"
+  },
+  {
+   "pos": [
+    59.4,
+    1.4
+   ],
+   "texto": "→ poblado (otro diseño)",
+   "ancla": "end",
+   "estilo": "tenue"
+  }
+ ],
+ "zonas": [
+  {
+   "pos": [
+    29,
+    179
+   ],
+   "titulo": "21 · EL CAÍDO",
+   "sub": "memorial"
+  },
+  {
+   "pos": [
+    22,
+    155.4
+   ],
+   "titulo": "22 · BANCALES",
+   "sub": "aprender a saltar"
+  },
+  {
+   "pos": [
+    58,
+    153
+   ],
+   "titulo": "23 · CORNISA",
+   "sub": "2 espadas"
+  },
+  {
+   "pos": [
+    60.5,
+    139
+   ],
+   "titulo": "24 · BARRANQUERA",
+   "sub": "vigía + 3 dormidos"
+  },
+  {
+   "pos": [
+    69.5,
+    122
+   ],
+   "titulo": "25 · TERRAPLÉN",
+   "sub": "2 arcos · 2 leñeros · 1 escudo"
+  },
+  {
+   "pos": [
+    17,
+    108
+   ],
+   "titulo": "26 · ISLA ARCANA",
+   "sub": "vasijas y altar"
+  },
+  {
+   "pos": [
+    70,
+    93
+   ],
+   "titulo": "27 · EL EJÉRCITO",
+   "sub": "8 espadas · memorial"
+  },
+  {
+   "pos": [
+    65,
+    64
+   ],
+   "titulo": "28 · EL VADO",
+   "sub": "2 magos · 1 escudo"
+  },
+  {
+   "pos": [
+    73,
+    34
+   ],
+   "titulo": "29 · ZARZAL",
+   "sub": "2 dormidos · refugiado"
+  },
+  {
+   "pos": [
+    41,
+    24
+   ],
+   "titulo": "30 · EL MURO",
+   "sub": "3 escudos · 4 arcos"
+  },
+  {
+   "pos": [
+    75,
+    5
+   ],
+   "titulo": "31 · RECODO",
+   "sub": "las luces"
+  }
+ ],
+ "beats": [
+  {
+   "n": 1,
+   "ancla": [
+    17,
+    185.5
+   ],
+   "desplazamiento": [
+    0,
+    -3.2
+   ],
+   "texto": "Sale el título: «El Descenso de los Caídos»"
+  },
+  {
+   "n": 2,
+   "ancla": [
+    8.5,
+    172
+   ],
+   "desplazamiento": [
+    -4.6,
+    1.6
+   ],
+   "texto": "El caído de la capa verde musgo: primer memorial"
+  },
+  {
+   "n": 3,
+   "ancla": [
+    29,
+    166.6
+   ],
+   "desplazamiento": [
+    0,
+    8.6
+   ],
+   "texto": "Bancales, zanja y tronco: saltar sin peligro"
+  },
+  {
+   "n": 4,
+   "ancla": [
+    41.2,
+    152.8
+   ],
+   "desplazamiento": [
+    3.4,
+    -2.4
+   ],
+   "texto": "Dos esqueletos juegan a las tabas bajo la cornisa"
+  },
+  {
+   "n": 5,
+   "ancla": [
+    48.2,
+    143
+   ],
+   "desplazamiento": [
+    3.8,
+    -1.6
+   ],
+   "texto": "El vigía corre al cuerno; tres dormidos en el pasillo"
+  },
+  {
+   "n": 6,
+   "ancla": [
+    46,
+    125
+   ],
+   "desplazamiento": [
+    1,
+    2.4
+   ],
+   "texto": "El campo de los troncos, bajo las flechas"
+  },
+  {
+   "n": 7,
+   "ancla": [
+    40.2,
+    109.4
+   ],
+   "desplazamiento": [
+    -3,
+    -2.4
+   ],
+   "texto": "Tres rocas suben a la espalda de los arqueros"
+  },
+  {
+   "n": 8,
+   "ancla": [
+    27.2,
+    120
+   ],
+   "desplazamiento": [
+    0,
+    4
+   ],
+   "texto": "El puente que solo ve la túnica: vasijas y altar"
+  },
+  {
+   "n": 9,
+   "ancla": [
+    45,
+    92
+   ],
+   "desplazamiento": [
+    -6,
+    2
+   ],
+   "texto": "El ejército: ocho espadas; detrás, el segundo caído y su memorial"
+  },
+  {
+   "n": 10,
+   "ancla": [
+    46.4,
+    68.4
+   ],
+   "desplazamiento": [
+    4.4,
+    1.6
+   ],
+   "texto": "El vado: saltar entre piedras bajo el fuego"
+  },
+  {
+   "n": 11,
+   "ancla": [
+    62,
+    45.4
+   ],
+   "desplazamiento": [
+    -2.4,
+    4.8
+   ],
+   "texto": "El zarzal arde; los tablones ceden a una caída"
+  },
+  {
+   "n": 12,
+   "ancla": [
+    77,
+    42.6
+   ],
+   "desplazamiento": [
+    1.6,
+    -6.4
+   ],
+   "texto": "El refugiado escondido"
+  },
+  {
+   "n": 13,
+   "ancla": [
+    60,
+    21.5
+   ],
+   "desplazamiento": [
+    8,
+    1.6
+   ],
+   "texto": "El muro de escudos"
+  },
+  {
+   "n": 14,
+   "ancla": [
+    62,
+    4
+   ],
+   "desplazamiento": [
+    -4.4,
+    -0.4
+   ],
+   "texto": "El último recodo: las luces del poblado"
+  }
+ ],
+ "curva": {
+  "puntos": [
+   [
+    0,
+    0.15,
+    1
+   ],
+   [
+    0.05,
+    0.12,
+    2
+   ],
+   [
+    0.12,
+    0.22,
+    3
+   ],
+   [
+    0.2,
+    0.42,
+    4
+   ],
+   [
+    0.28,
+    0.6,
+    5
+   ],
+   [
+    0.37,
+    0.72,
+    6
+   ],
+   [
+    0.43,
+    0.6,
+    7
+   ],
+   [
+    0.49,
+    0.14,
+    8
+   ],
+   [
+    0.6,
+    0.88,
+    9
+   ],
+   [
+    0.7,
+    0.6,
+    10
+   ],
+   [
+    0.77,
+    0.3,
+    11
+   ],
+   [
+    0.82,
+    0.15,
+    12
+   ],
+   [
+    0.92,
+    1,
+    13
+   ],
+   [
+    1,
+    0.1,
+    14
+   ]
+  ],
+  "bandas": [
+   [
+    0,
+    0.16,
+    "Z21–22"
+   ],
+   [
+    0.16,
+    0.32,
+    "Z23–24"
+   ],
+   [
+    0.32,
+    0.52,
+    "Z25–26"
+   ],
+   [
+    0.52,
+    0.65,
+    "Z27"
+   ],
+   [
+    0.65,
+    0.75,
+    "Z28"
+   ],
+   [
+    0.75,
+    0.86,
+    "Z29"
+   ],
+   [
+    0.86,
+    1,
+    "Z30–31"
+   ]
+  ],
+  "subtitulo": "dos picos, el ejército y el muro, con un respiro largo entre ellos"
+ },
+ "notas_panel": [
+  "Se baja de +11,5 a 0. Los escalones grandes caen al este, donde la cámara ve la pared; hacia el norte, solo rampas.",
+  "31 enemigos: 18 espadas, 6 arqueros, 5 con escudo y 2 magos.",
+  "Todo salto obligatorio mide 1,5 m o menos: el salto real es de unos 1,9 m, también corriendo.",
+  "Dos memoriales: el del caído de la entrada y el del que mató el ejército. Vencido, el ejército no vuelve.",
+  "Nada de lo opcional cierra el camino: isla, hoyo, refugiado y senda alta se pueden saltar."
+ ],
+ "brujula": [
+  6,
+  8
+ ],
+ "escala": [
+  66,
+  186
+ ]
+}
