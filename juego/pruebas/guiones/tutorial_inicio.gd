@@ -1,6 +1,6 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Tutorial, fase 2: del despertar a la salida del campamento (beats ① ② ③).
-##   - Empieza tendido y sin armas; se levanta con un movimiento, o solo a los 4 s; sale «{mover} Moverse» y se va al
+##   - Empieza tendido y sin armas; la cinemática del despertar (no se salta, ≈ 16 s) acaba con el control; sale «{mover} Moverse» y se va al
 ##     andar 2 m. Desarmado, atacar y defender no hacen nada.
 ##   - Cruzar la salida ③ desarmado le hace retroceder y avisa. Y sin nada delante abre el menú, que solo ofrece lo
 ##     obtenido; Y delante de las armas las recoge (y no abre el menú): espada y escudo visibles y obtenidos; ③ libre.
@@ -40,15 +40,38 @@ func guion() -> void:
 			"tutorial_inicio: no se ven la espada ni el escudo")
 	_comprobar(jugador.camara.en_toma(), "tutorial_inicio: la cámara hace la toma de despertar")
 
-	# 1. Se levanta con el primer movimiento
-	_mover(Vector3(1, 0, -0.7))
-	await _esperar(0.25)
+	# 1. La cinemática del despertar (tarea animacion-despertar): no se puede saltar, dura ≈ 16 s y encadena sus fases
+	_comprobar(jugador.guion.esta_tendido() and inicio_t.fase == TutorialInicio.Fase.TENDIDO,
+			"tutorial_inicio: la cinemática empieza tendido (fase TENDIDO)")
+	_comprobar(EstadoJuego.despertar_visto, "tutorial_inicio: queda anotado que el despertar ya salió")
+	_comprobar(interfaz.cine().barras_puestas() > 0.0, "tutorial_inicio: entran las barras de cine")
+	_mover(Vector3(1, 0, -0.7))  # moverse no la salta
+	await _esperar(0.5)
 	_mover(Vector3.ZERO)
-	_comprobar(jugador.guion.levantando, "tutorial_inicio: con el primer movimiento se levanta")
-	await _foto("02_levantandose")
-	await _esperar_control(4.0)
-	_comprobar(jugador.con_control() and not jugador.guion.esta_tendido(), "tutorial_inicio: al levantarse recupera el control")
-	await _esperar(0.3)
+	_comprobar(not jugador.con_control() and inicio_t.fase == TutorialInicio.Fase.TENDIDO,
+			"tutorial_inicio: moverse no salta la cinemática")
+	await _esperar_fase(TutorialInicio.Fase.DESPERTAR, 4.0)
+	_comprobar(jugador.anim.accion == &"despertar", "tutorial_inicio: a los 2 s despierta (clip «despertar»)", str(jugador.anim.accion))
+	await _foto("02_despertando")
+	await _esperar_fase(TutorialInicio.Fase.LEVANTARSE, 6.0)
+	_comprobar(jugador.anim.accion == &"levantarse_dificil", "tutorial_inicio: se levanta con dificultad", str(jugador.anim.accion))
+	await _foto("02b_levantandose")
+	var antes := jugador.global_position
+	await _esperar_fase(TutorialInicio.Fase.COJEAR, 6.0)
+	_comprobar(jugador.anim.accion == &"cojear", "tutorial_inicio: cojea (clip «cojear»)", str(jugador.anim.accion))
+	var hoguera := Vector3(TutorialInicio.HOGUERA.x, antes.y, TutorialInicio.HOGUERA.y)
+	await _esperar_fase(TutorialInicio.Fase.LAMENTAR, 8.0)
+	var andado := jugador.global_position.distance_to(antes)
+	_comprobar(absf(andado - inicio_t.metros_cojera) < 0.3, "tutorial_inicio: cojea ≈ 2 m", "%.2f m" % andado)
+	_comprobar(jugador.global_position.distance_to(hoguera) < antes.distance_to(hoguera) - 1.5,
+			"tutorial_inicio: cojea hacia la hoguera")
+	_comprobar(jugador.anim.accion == &"lamentar" and not jugador.con_control(), "tutorial_inicio: mira a los caídos y niega (sin control)")
+	await _foto("02c_lamentando")
+	await _esperar_control(6.0)
+	_comprobar(inicio_t.fase == TutorialInicio.Fase.NINGUNA and jugador.con_control(), "tutorial_inicio: al acabar recupera el control")
+	_comprobar(inicio_t._t_cine > 15.0 and inicio_t._t_cine < 17.5, "tutorial_inicio: la cinemática dura 16 s ± 1", "%.1f s" % inicio_t._t_cine)
+	await _esperar(0.6)
+	_comprobar(interfaz.cine().barras_puestas() < 0.01, "tutorial_inicio: salen las barras de cine", str(interfaz.cine().barras_puestas()))
 	_comprobar("stick.svg" in m.aviso_visible(), "tutorial_inicio: sale «{mover} Moverse» con el icono del stick",
 			m.aviso_visible())
 	var pantalla := get_viewport().get_visible_rect()
@@ -65,16 +88,6 @@ func guion() -> void:
 	_mover(Vector3.ZERO)
 	await _esperar(0.6)
 	_comprobar(m.aviso_visible() == "", "tutorial_inicio: andados 2 m, el aviso de mover se va")
-
-	# 2. Y si nadie toca nada, se levanta solo a los 4 s
-	jugador.guion.tumbar()
-	inicio_t._despertando = true
-	inicio_t._t_despertar = 0.0
-	await _esperar(3.5)
-	_comprobar(jugador.guion.esta_tendido() and not jugador.guion.levantando, "tutorial_inicio: sin tocar nada sigue tendido a los 3,5 s")
-	await _esperar(0.8)
-	_comprobar(jugador.guion.levantando, "tutorial_inicio: sin tocar nada se levanta solo a los 4 s")
-	await _esperar_control(4.0)
 
 	# 3. Desarmado, atacar y defender no hacen nada
 	await _pulsar(&"atacar")
@@ -170,6 +183,13 @@ func guion() -> void:
 			leer = true
 	_comprobar(nivel.find_child("Pergamino", true, false) == null and not leer,
 			"tutorial_inicio: no hay pergamino que leer")
+
+	# 9. Una sola vez por partida: si la escena vuelve a empezar con el despertar ya visto, no hay cinemática
+	EstadoJuego.despertar_visto = true  # (otro tramo del guion pudo reiniciar la partida)
+	inicio_t._empezar()
+	await _esperar(0.3)
+	_comprobar(inicio_t.fase == TutorialInicio.Fase.NINGUNA and jugador.con_control() and EstadoJuego.despertar_visto,
+			"tutorial_inicio: con el despertar ya visto no se repite la cinemática", "%s %s %s" % [inicio_t.fase, jugador.con_control(), EstadoJuego.despertar_visto])
 	_terminar()
 
 
@@ -185,3 +205,11 @@ func _esperar_control(limite: float) -> void:
 	while not jugador.con_control() and t < limite:
 		await _esperar(0.1)
 		t += 0.1
+
+
+## Espera a que la cinemática del despertar llegue a una fase (sin pasarse del límite en segundos).
+func _esperar_fase(fase: TutorialInicio.Fase, limite: float) -> void:
+	var t := 0.0
+	while inicio_t.fase != fase and t < limite:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()

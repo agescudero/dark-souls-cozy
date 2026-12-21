@@ -34,6 +34,8 @@ const EVENTOS := {
 	&"aldeano_susto": ["Aldeano asustado: «uoooh» grave que cae (male gasp, scared oh, low voice)", -3.0],
 	&"aldeano_herido": ["Aldeano que recibe un golpe: quejido corto (male grunt, pain short)", -3.0],
 	&"aldeano_muere": ["Aldeano que cae: quejido largo que se apaga (male death groan)", -3.0],
+	&"despertar_respira": ["El caballero respira hondo y con dificultad al despertar: soplo lento y ronco, de pecho (heavy breath, labored inhale exhale, male)", -9.0],
+	&"despertar_quejido": ["El caballero se queja al incorporarse, herido: «ugh» grave y contenido, boca casi cerrada (male pained groan low, effort grunt)", -6.0],
 	&"armas_recoger": ["Recoger espada y escudo: metal que se ajusta y roce de cuero (sword equip, armor pickup)", -4.0],
 	&"esperanza": ["Recoger una llamita de esperanza: tintineo suave y cálido (chime, soft bell, magic pickup)", -6.0],
 	&"esperanza_recuperada": ["Recuperar el montón de esperanza perdido al morir: alivio, acorde cálido y descendente, suave, sin tintineo agudo (relief chime, warm soft descending chord, gentle restore)", -5.0],
@@ -334,6 +336,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"aldeano_susto": m = _voz(0.5, 130.0, 82.0, Vector2(300, 700), Vector2(450, 780), 0.8)
 		&"aldeano_herido": m = _voz(0.2, 140.0, 105.0, Vector2(560, 1000), Vector2(470, 880), 0.8)
 		&"aldeano_muere": m = _voz(0.6, 120.0, 66.0, Vector2(520, 920), Vector2(330, 700), 0.75)
+		&"despertar_respira": m = _mezclar(_soplido(1.1, 0.08, 0.35), _voz(0.9, 90.0, 80.0, Vector2(300, 700), Vector2(280, 650), 0.12))
+		&"despertar_quejido": m = _voz(0.55, 110.0, 78.0, Vector2(480, 900), Vector2(360, 760), 0.7)
 		_: m = _ruido_corto(0.05, 0.5, 0.5)
 	var datos := PackedByteArray()
 	datos.resize(m.size() * 2)
