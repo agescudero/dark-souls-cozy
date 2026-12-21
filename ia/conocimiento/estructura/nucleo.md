@@ -13,7 +13,7 @@ Autoloads, en este orden (`project.godot`, sección `[autoload]`): `Controles`, 
 Registra por código el mapa de entrada (teclado y mando) y lee el movimiento. La cabecera del archivo es la tabla de
 botones de referencia (ver [interfaz_y_controles](../mecanicas/interfaz_y_controles.md)).
 - **Acciones nuevas** (`atuendo-rapido`): `atuendo_sig` / `atuendo_ant` (cruceta ← →, flechas), `rueda_arriba` / `rueda_abajo` (rueda del ratón; las leen `Jugador` (fijado) y `CamaraIso` (zoom) como evento); `fijar_izq` / `fijar_der` solo en el stick derecho.
-- **Entrada:** `movimiento()`, `derecho_vertical()`; construcción del mapa a partir de «# --- Construcción del mapa».
+- **Entrada:** `movimiento()`, `derecho_vertical()`, `mirada()` (la vista libre del mirador: stick izquierdo / WASD + stick derecho, x derecha, y arriba, zona muerta 0,18); construcción del mapa a partir de «# --- Construcción del mapa».
 - **Pruebas:** unitaria `prueba_interfaz`.
 
 ### `sonidos.gd` — autoload `Sonidos` (Node; 477 l.)
@@ -50,6 +50,7 @@ Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro
 indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero. `cinematica_mago_vista`: la cinemática del mago negro ya se vio (la segunda vez, entrada corta). `mago_negro_vencido` y `sombrero_inspeccionado` (`t3-derrota-sombrero`): al recargar la cámara de la llama, qué queda como la dejó la derrota. `cristal_pila_roto` (`t3-cristal-pila`): el cristal de la pila ya estalló (sellos apagados, pila vacía); `primer_fuego_visto`: el gesto de mirar el bastón antes del primer disparo, una vez por partida.
 - `t4-sala-sello`: `cristal_sello_oeste_roto`, `cristal_sello_este_roto` y `puerta_sello_abierta` (la sala del sello se monta según ellos al recargar).
 - Sueltos de `pulido-tutorial`: `fijar_visto` (el aviso «Fija al enemigo» sale una vez por partida).
+- Suelto de `animacion-despertar`: `despertar_visto` (la cinemática del despertar sale una vez por partida; `reiniciar_partida()` la devuelve).
 - `vista-arcana`: `vista_arcana_vista` (la primera revelación de un conjunto arcano `CON_TUNICA` ya ocurrió; una vez por partida; a cero en `reiniciar_partida()`).
 - **Entrada:** `sumar_esperanza()`, `gastar_esperanza()`, `sumar_oro()`, `gastar_oro()`, `fijar_memorial_activo()`,
   `memorial_activo_en()`, `perder_esperanza()`, `dar_esperanza_inicial()`, `recoger_monton()`, `hay_monton_en()`, `descartar_monton()`, `soltar_llamita_fija()`, `formar_memorial()`, `memorial_formado()`, `giro_memorial()`, `reiniciar_partida()`.

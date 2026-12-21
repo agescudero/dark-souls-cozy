@@ -29,6 +29,7 @@ uniform vec3 junta : source_color = vec3(0.13, 0.15, 0.13);
 uniform vec3 barro : source_color = vec3(0.14, 0.12, 0.10);
 uniform float relieve = 0.35;  // cuánto tuerce la luz el grano
 uniform float mas_musgo = 0.0;  // 0: el musgo de juntas del tramo 1; más, en más juntas y comiéndose más losa
+uniform float recorte_oeste = -1.0e9;  // m (x del mundo): no se dibuja nada al oeste de esto. La vista libre del mirador (contemplar-libre) lo usa para quitar la bajada y dejar a la vista el arte
 
 uniform vec4 surcos[12];  // tramos (a.xy, b.xy) de las dos huellas, cada una de lejos hacia el carro
 uniform int n_surcos = 0;
@@ -73,6 +74,9 @@ float grano_en(vec2 p) {
 }
 
 void fragment() {
+	if (pos_w.x < recorte_oeste) {
+		discard;
+	}
 	vec2 p = pos_w.xz;
 	float grande = texture(ruido, p * 0.04).r;
 	float media = texture(ruido, p * 0.17).g;

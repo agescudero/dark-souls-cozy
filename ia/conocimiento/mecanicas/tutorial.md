@@ -1,7 +1,7 @@
 # Tutorial «El campamento caído» — mecánica
 
 > El nivel tutorial por beats: despertar, armas, sendero, primer combate, cinemática del aliado, memorial y salida.
-> **Palabras clave:** tutorial, campamento, despertar, recoger armas, sendero, presagio, claro, llamita, hondonada,
+> **Palabras clave:** tutorial, campamento, despertar, cojear, lamentar, cinemática del despertar, recoger armas, sendero, presagio, claro, llamita, hondonada,
 > puente, ruinas, cinemática, aliado, B, K, sala del foso, magos, puerta drazga, memorial, «Continuará…», CP1, CP2, beat, greybox, santuario, patio, plaza,
 > emboscada, flanqueo, F1, F4, CP3, arquero, flecha, presagio, salva, rodar, escalinata, galería, E1, E2, G1, G2, CP4.
 
@@ -9,7 +9,7 @@
 Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | Beat | Qué pasa |
 |---|---|
-| ① | Despierta tendido; se levanta al moverse o a los 4 s («{mover} Moverse»). |
+| ① | Cinemática de ≈ 16 s, una vez por partida y sin poder saltarla (barras de cine): tendido sin armas (2 s con el fundido), despierta, se levanta con dificultad, cojea 2 m hacia la hoguera con la mano izquierda en el pecho/hombro derecho, mira a los caídos, niega con la cabeza y queda en su pose normal; entonces recupera el control y sale «{mover} Moverse». |
 | ② ②b | Recoge espada y escudo junto a un cuerpo (Y); 8 cajas con oro en el campamento y 7 más por el sendero hasta el carro y en torno a él. |
 | ③ | Desarmado no puede salir; luciérnagas marcan la salida. |
 | ④ ⑤ | Sendero: caballeros sentados contra árboles y un carro volcado. |
@@ -91,6 +91,8 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 | B espera al caballero (si la escena ya se vio) | 6 m | `SecuenciaRuinas.dist_activar_b` |
 | Haces de luna | 4, solo sobre lo que importa o para guiar; los caballeros sentados no llevan | `MapaTutorial.HACES` |
 | Rendimiento | ≥ 60 fps a 1080p | guion `tutorial_rendimiento` |
+| Cinemática del despertar | `t_tendido` 2 s · `t_toma` 6 s · cojea 2 m a 0,6 m/s · barras fuera 0,5 s antes del final · total ≈ 16 s | `TutorialInicio` (`@export`, `Fase`, `_avanzar_cine`) |
+| Clips del despertar (24 fps) | `despertar` 96 · `levantarse_dificil` 96 · `cojear` 36 (bucle a mano) · `lamentar` 72 (acaba en `reposo`); sonidos `despertar_respira` y `despertar_quejido` | `animaciones_v3.py`, `TutorialInicio.SONIDOS_CINE` |
 
 ## Cómo está hecho
 - Datos puros en `MapaTutorial` (coordenadas del mapa de Álvaro); lo construye `TramoCampamento` (tramo 1 de
@@ -103,7 +105,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
-- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
+- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); `tutorial_inicio` cubre la cinemática del despertar; unitaria `prueba_mapa_tutorial` y `prueba_estado` (`despertar_visto`); santuario: `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).
@@ -112,6 +114,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Tarea `tutorial-v1` (fases 1–6), `mejora-tutorial`, `mas-mejoras-tutorial`, `error-puente` (cápsulas), `mecanica-memorial`,
   `caidos-sin-luz` (sin haces sobre los sentados), `t2-mundo-continuo` (tramos y salida por el derrumbe), `t2-emboscada`
   (patio y plaza del santuario), `t2-arqueros` (arqueros, salvas y la lección de rodar).
+- Tarea `animacion-despertar`: la cinemática del beat ① (clips propios del caballero, `EstadoJuego.despertar_visto`, barras de cine, no se salta).
 
 ## Más detalle
 - `docs/niveles/tutorial_01.md` (resumen), `juego/tasks/tutorial-v1/SPEC.md` (diseño completo; solo si hace falta),

@@ -80,7 +80,7 @@ Atajos al tramo 1: `inicio`, `combate`, `ruinas`, `atmosfera`, `copas`, `esparci
 - **Entrada:** `aplicar_avance()` (fija el sitio de reaparición del avance; los de tras el jefe apagan los sellos de la cámara y el del mirador abre la puerta), `abrir_paso_de_depuracion()` (tecla F9 solo en depuración: apaga el combate y los sellos de la cámara y abre la puerta de la sala del sello; provisional). La muerte y el reinicio ya no están aquí: `Jugador` + `ReinicioMundo` + `reiniciar_mundo()` de cada encuentro. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [mundo_continuo](../mecanicas/mundo_continuo.md).
 
 ### `tutorial_inicio.gd` — `TutorialInicio` (Node3D)
-Beats ① despertar, ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()`, `direccion_salida()`.
+Beats ① despertar (cinemática de ≈ 16 s: `Fase` TENDIDO → DESPERTAR → LEVANTARSE → COJEAR → LAMENTAR, `_avanzar_cine()`, sonidos en `SONIDOS_CINE`; una vez por partida con `EstadoJuego.despertar_visto`), ② recoger las armas, ③ no salir desarmado. **Entrada:** `omitir()` (apaga la cinemática), `direccion_salida()`, `fase`.
 **Pruebas:** guion `tutorial_inicio`.
 
 ### `tutorial_combate.gd` — `TutorialCombate` (Node3D)

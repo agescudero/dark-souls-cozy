@@ -101,8 +101,8 @@ func _tramo4() -> void:
 	await _medir(&"t4_mirador", _en(Vector2(32, 6) + d), 5.0)
 
 
-## Tramo 4 (tarea t4-panoramica): los fps de todo el plano de la panorámica (la repetición desde 1,8 s: 12,2 s), con el caballero
-## ya asomado en el mirador. Con `--solo_t4` se mide solo esto.
+## Tramo 4 (tareas t4-panoramica y contemplar-libre): los fps de la vista libre del mirador («Contemplar»: 10 s girando de un
+## extremo a otro, 4 s a la derecha y 6 a la izquierda), con el caballero ya asomado. Con `--solo_t4` se mide solo esto.
 func _panoramica() -> void:
 	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
 	var pan := nivel.sello.panoramica
@@ -112,17 +112,30 @@ func _panoramica() -> void:
 	_colocar(_en(w))
 	await _esperar(1.0)
 	pan.repetir()
-	await _esperar(2.5)  # que se construya todo y se haga el corte a la cámara de vista
+	var espera := 0.0
+	while pan.estado != Panoramica.Estado.LIBRE and espera < 4.0:  # que se construya todo y se haga el corte a la cámara de vista
+		await get_tree().process_frame
+		espera += get_process_delta_time()
+	await _esperar(0.6)
 	var fotogramas := 0
 	var peor := 0.0
 	var t0 := Time.get_ticks_usec()
 	var anterior := t0
-	while pan.en_curso and pan.estado == Panoramica.Estado.PLANO:
+	var giro := &"mover_der"
+	Input.action_press(giro)
+	while pan.en_curso and pan.estado == Panoramica.Estado.LIBRE and (anterior - t0) < 10.0e6:
 		await get_tree().process_frame
+		if giro == &"mover_der" and (anterior - t0) > 4.0e6:
+			Input.action_release(giro)
+			giro = &"mover_izq"
+			Input.action_press(giro)
 		var ahora := Time.get_ticks_usec()
 		peor = maxf(peor, (ahora - anterior) / 1000.0)
 		anterior = ahora
 		fotogramas += 1
+	Input.action_release(giro)
+	pan._cortado = true  # sale de la vista libre
+	await _esperar(0.8)
 	var medios := fotogramas / maxf((anterior - t0) / 1e6, 0.001)
 	var detalle := "%.0f fps medios, fotograma más lento %.1f ms" % [medios, peor]
 	print("tutorial_rendimiento · panoramica: %s" % detalle)
