@@ -86,6 +86,8 @@ func aplicar_avance() -> void:
 	if id == &"tras_mago":
 		EstadoJuego.mago_negro_vencido = true
 		camara.combate.recargar_vencido()
+	if id == &"tras_mago" or id in AVANCES_TRAS_EL_JEFE:
+		camara.arcano.activar()  # vista arcana: el jefe está vencido (ya hubo derrota): el zumbido suena y lo arcano espera a la túnica
 	if id in AVANCES_TRAS_EL_JEFE:
 		camara.apagar_combate()
 		EstadoJuego.mago_negro_vencido = true  # recarga coherente (§5.7): vencido, sombrero hecho y cristal roto

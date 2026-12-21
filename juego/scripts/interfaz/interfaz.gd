@@ -419,6 +419,9 @@ func _cambiar_pieza(fila: int, sentido: int) -> void:
 	var pieza: StringName = jugador.equipo.siguiente(ranura, sentido)
 	if pieza == jugador.equipo.pieza(ranura):
 		return
+	if ranura == Equipo.Ranura.VESTIMENTA and not jugador.puede_cambiar_vestimenta():
+		jugador.negar_arcano()  # vista arcana: sobre suelo arcano no se cambia de túnica a coraza ni al revés
+		return
 	var quitadas: Array[StringName] = jugador.equipar(ranura, pieza)
 	var nombres: Array[String] = []
 	for q in quitadas:

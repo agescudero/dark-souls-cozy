@@ -44,6 +44,7 @@ const CLIPS_ACCION: Array[StringName] = [
 	&"mirar_baston",  # primer fuego (tarea t3-cristal-pila; solo con la túnica)
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
+const ENFRIA_NIEGA := 0.4  ## s entre dos chisporroteos de la vista arcana (cambio de atuendo negado)
 const LANZAR_SUELTA := 9.0
 const LANZAR_FIN := 24.0
 ## Ataque en caída (clip «ataque_caida», ver animaciones_v3.py): la espada queda alzada en el fotograma 8 (el clip
@@ -156,6 +157,7 @@ var fijador: Fijador
 var carrera: Carrera
 var curarse: Curarse
 var cambio_atuendo: CambioAtuendo  ## cambio rápido de atuendo con la cruceta (tarea atuendo-rapido)
+var _niega_hasta_ms := 0  ## hasta cuándo (reloj real) no se repite el chisporroteo de la vista arcana
 var aturdimiento: Aturdimiento  ## aturdido por el parry de un esqueleto (tarea mejora-esqueletos)
 var interaccion: Interaccion
 var funda: Funda
@@ -320,10 +322,36 @@ func _leer_botones(delta: float) -> void:
 			funda.pedir(EstadoFunda.Entrada.DEFENDER, _puede_funda())  # con las armas guardadas, las saca
 
 
-## Puede cambiar de atuendo ahora: libre, en el suelo, con control, vivo y sin acabar de cerrar un menú. Es el único
-## punto de entrada del cambio: la vista arcana (tarea vista-arcana) lo ampliará para negarlo sobre suelo arcano.
+## Puede cambiar de atuendo ahora: libre, en el suelo, con control, vivo, sin acabar de cerrar un menú y sin pisar suelo
+## arcano (vista arcana: allí se va de mago a la fuerza, para no caerse ni quedar empotrado).
 func puede_cambiar_atuendo() -> bool:
+	return puede_cambiar_atuendo_libre() and not sobre_suelo_arcano()
+
+
+## Lo mismo sin mirar el suelo arcano: `CambioAtuendo` lo usa para distinguir «se ignora» de «se niega con chisporroteo».
+func puede_cambiar_atuendo_libre() -> bool:
 	return estado == Estado.LIBRE and is_on_floor() and con_control() and esta_vivo() and _t_sin_entrada <= 0.0
+
+
+## ¿Pisa suelo de algún `ConjuntoArcano` (grupo `&"arcanos"`)? Se pregunta al grupo con `pisa()`: sin tipar el conjunto.
+func sobre_suelo_arcano() -> bool:
+	return PistaCristal.pisa_arcano(get_tree(), self)
+
+
+## El cambio de vestimenta del menú de equipo (coraza <-> túnica) tampoco vale sobre suelo arcano.
+func puede_cambiar_vestimenta() -> bool:
+	return not sobre_suelo_arcano()
+
+
+## La vista arcana niega el cambio: chisporroteo turquesa y `arcano_niega`, como mucho una vez cada `ENFRIA_NIEGA` s
+## (reloj real: también suena con el menú de equipo abierto y el juego en pausa).
+func negar_arcano() -> void:
+	var ahora := Time.get_ticks_msec()
+	if ahora < _niega_hasta_ms:
+		return
+	_niega_hasta_ms = ahora + int(ENFRIA_NIEGA * 1000.0)
+	Efectos.chispas_arcano(get_parent(), global_position + Vector3.UP * 1.1)
+	Sonidos.reproducir(&"arcano_niega", global_position)
 
 
 ## Puede guardar o sacar las armas: libre, en el suelo, con control y sin la guardia alzada.

@@ -45,7 +45,8 @@ const ALTO_MURO_PASILLO := 2.5
 const MUROS := [
 	[[Vector2(11.5, 23), Vector2(11.5, 12.85), Vector2(14.85, 9.5), Vector2(17, 9.5)], 1.0, ALTO_MURO],
 	[[Vector2(23, 9.5), Vector2(25.2, 9.5), Vector2(28.5, 12.85)], 1.0, ALTO_MURO],
-	[[Vector2(28.5, 12.85), Vector2(28.5, 23.2), Vector2(25.2, 26.5), Vector2(22, 26.5)], 0.8, ALTO_PRETIL],
+	[[Vector2(28.5, 12.85), Vector2(28.5, 16.35)], 0.8, ALTO_PRETIL],  # (las piezas de los extremos se alargan medio grosor: acaba en 16,75) el tramo de 16,75 a 19,25 es arcano: lo pone ConjuntoArcano (ARCANO_PRETIL)
+	[[Vector2(28.5, 19.65), Vector2(28.5, 23.2), Vector2(25.2, 26.5), Vector2(22, 26.5)], 0.8, ALTO_PRETIL],
 	[[Vector2(18, 26.5), Vector2(14.85, 26.5), Vector2(11.5, 23)], 0.8, ALTO_PRETIL],
 	[[Vector2(6.4, 40.5), Vector2(17.5, 40.5), Vector2(17.5, 27)], 1.0, ALTO_MURO_PASILLO],
 	[[Vector2(22.5, 27), Vector2(22.5, 45.5)], 0.8, ALTO_PRETIL],
@@ -116,6 +117,53 @@ const LACAYOS := [
 ## Escoltas L4 y L5: lateral (− izquierda, + derecha, mirando al caballero que está al sur) y adelante respecto al mago.
 const ESCOLTA_LATERAL := 1.4
 const ESCOLTA_ADELANTE := 1.7
+
+
+# --- La vista arcana (tarea vista-arcana, tutorial 04 ④ y ⑤): lo que solo existe con la túnica -----------------------------
+
+const ARCANO_PRETIL: Array[Vector2] = [Vector2(28.5, 16.75), Vector2(28.5, 19.25)]  ## el tramo del pretil este que se esfuma con la túnica
+const ARCANO_PRETIL_GROSOR := 0.8
+## El puente nace en el borde de la cámara (x = 28, no 28,5 como el pretil): así el suelo es continuo, sin escalón ni hueco.
+const ARCANO_PUENTE: Array[Vector2] = [Vector2(28.0, 18), Vector2(33.5, 18)]
+const ARCANO_ANCHO_PUENTE := 2.5
+const ARCANO_ORATORIO: PackedVector2Array = [Vector2(35, 14.5), Vector2(39, 14.5), Vector2(40.5, 16), Vector2(40.5, 20),
+		Vector2(39, 21.5), Vector2(35, 21.5), Vector2(33.5, 20), Vector2(33.5, 16)]
+const ARCANO_ALTURA := ALTURA_CAMARA  ## el puente y el oratorio flotan a la altura de la cámara
+const ARCANO_GRUESO := 0.3  ## m de losa
+const ARCANO_PRETIL_ORATORIO := 0.6  ## m
+const ARCANO_ALTO_ARCO := 2.5  ## m, arcos rotos al norte y al oeste
+const ARCANO_ALTO_LIMITE := 3.0  ## m, pared invisible del borde (capa LIMITES)
+const ARCANO_ALTAR := Vector2(37, 18)
+const ARCANO_ALTO_ALTAR := 0.7
+const ARCANO_LLAMITA := Vector2(37, 18)  ## sobre el altar, fija, valor 1
+const ARCANO_VASIJAS: Array[Vector2] = [Vector2(35.2, 15.3), Vector2(36.6, 15.2), Vector2(38.9, 15.4), Vector2(39.8, 16.9),
+		Vector2(39.8, 19.1), Vector2(38.8, 20.7), Vector2(37.2, 20.8), Vector2(35.3, 20.7), Vector2(34.4, 20.3)]
+const ARCANO_ORO: Array[int] = [3, 2, 4, 2, 3, 4, 2, 3, 2]  ## monedas por vasija (2–4)
+const ARCANO_ZUMBIDO := Vector2(28.5, 18)  ## de dónde suena
+const ARCANO_DERIVA := Vector2(31, 18)  ## adonde se va la cámara la primera vez
+const ARCANO_MARGEN_ARBOL := 2.0  ## m alrededor de la huella arcana donde no se planta ningún árbol
+## Pilares de los arcos rotos del norte y del oeste: [posición, alto]
+const ARCANO_PILARES := [
+	[Vector2(35.4, 14.85), 2.5], [Vector2(36.5, 14.85), 1.7], [Vector2(38.6, 14.85), 2.5],
+	[Vector2(33.85, 16.3), 2.5], [Vector2(33.85, 19.7), 1.9],
+]
+
+
+## Las huellas en planta de lo arcano (puente y oratorio), en coordenadas del tramo.
+static func huellas_arcanas() -> Array[PackedVector2Array]:
+	var m := ARCANO_ANCHO_PUENTE * 0.5
+	var a := ARCANO_PUENTE[0]
+	var b := ARCANO_PUENTE[1]
+	return [PackedVector2Array([Vector2(a.x, a.y - m), Vector2(b.x, b.y - m), Vector2(b.x, b.y + m), Vector2(a.x, a.y + m)]),
+			ARCANO_ORATORIO]
+
+
+## ¿Cae `p` en la huella arcana, ensanchada `margen` m? (Para los árboles y el esparcido: nada bajo el oratorio.)
+static func en_huella_arcana(p: Vector2, margen: float) -> bool:
+	for h in huellas_arcanas():
+		if ReglasArcano.en_huella(p, h, margen):
+			return true
+	return false
 
 # --- Consultas ---------------------------------------------------------------------------------------
 

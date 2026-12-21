@@ -100,4 +100,5 @@ con una sola aplicación de efectos (`Jugador.equipar_atuendo()`), destello ámb
 en las piezas viejas), sonido `atuendo_cambio` y la señal `atuendo_cambiado(id)`. Frena al caballero y vacía los búferes. Lo que toca (qué atuendo) lo
 decide `RuletaAtuendos`; el permiso, `Jugador.puede_cambiar_atuendo()` (libre, en el suelo, con control, vivo): si no, la pulsación se ignora.
 - **Entrada:** `intentar(sentido)` (+1 / −1; lo llama `Jugador._physics_process` con `atuendo_sig` / `atuendo_ant`), `estado_atuendo(delta, dir)`.
+- `vista-arcana`: `intentar()` distingue «se ignora» (aire, atacando…: `puede_cambiar_atuendo_libre()`) de «se niega» (sobre suelo arcano: `sobre_suelo_arcano()` → `negar_arcano()`, chisporroteo turquesa y `arcano_niega`, enfriamiento `Jugador.ENFRIA_NIEGA` 0,4 s). `puede_cambiar_atuendo()` = libre y no sobre suelo arcano; `puede_cambiar_vestimenta()` lo usa el menú de equipo (`Interfaz._cambiar_pieza()`).
 - **Pruebas:** guiones `atuendo_rapido` y `atuendo_rapido`. **Mecánicas:** [equipo](../mecanicas/equipo.md).
