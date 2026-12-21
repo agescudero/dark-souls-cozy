@@ -15,6 +15,7 @@
 - **Intensificar:** un cristal puede pasar a latir cada 1,0 s, con brillo ×1,6, zumbido +3 dB y su hilo más grueso (el hilo
   y la puerta llegan con el tutorial 04).
 
+- **El de la pila de la cámara de la llama (`t3-cristal-pila`):** resurge del suelo de la pila al vencer al mago negro (sube en 1,2 s; hasta entonces no se puede golpear ni fijar ni examinar) y se examina con `t4_examinar`; antes del sombrero lleva al caballero a mirarlo (ver [jefe_mago_negro](jefe_mago_negro.md)); al romperlo, la onda cobalto apaga los sellos. El estallido es suave: pausa de 0,1 s, sin temblor de cámara.
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -22,6 +23,7 @@
 | Latido normal / fijado / intensificado | 2,0 s / 0,8 s / 1,0 s (brillo ×1,6) | `periodo_pulso`, `PULSO_FIJADO`, `PULSO_INTENSO`, `BRILLO_INTENSO` |
 | Zumbido: radio / subida al fijar | 10 m / +3 dB | `RADIO_ZUMBIDO`, `DB_FIJADO` |
 | Choque | esfera de 0,6 m × escala, capa `Capas.CRISTALES` | `RADIO_CHOQUE` |
+| Subida al resurgir / latido fuerte | 1,2 s / ×2 de brillo y +3 dB, 2 latidos | `CristalDrazgo.surgir`, `latir_fuerte` |
 | Parpadeo por explosión cercana | explosión a ≤ 6 m que no lo alcanza | `BolaFuego.ALCANCE_ECO` |
 | Zona vedada junto al plinto (muestra) | 0,9 m | `MuestraCristal.MARGEN_PLINTO` |
 
@@ -44,5 +46,6 @@
 - [camara_y_fijado](camara_y_fijado.md), [proyectiles](proyectiles.md), [combate_ataque](combate_ataque.md).
 
 ## Historia
+- Tarea `t3-cristal-pila`: el cristal de la pila (surgir, examinar, acero, onda y sellos) y `CristalDrazgo.lista`, `surgir`, `latir_fuerte`.
 - Tarea `fijar-blancos`: contrato «fijable», `CristalDrazgo` con modelo provisional y escena de muestra (F3 del tutorial 04).
   Los hilos, la puerta y el sello llegan con las tareas siguientes (F4, F6); el modelo, con `kit-drazgo-sello`.

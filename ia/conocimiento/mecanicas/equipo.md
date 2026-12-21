@@ -45,3 +45,4 @@
 
 ## Historia
 - Tarea `atuendo-rapido`: cambio rápido de atuendo con la cruceta y regla de vida única (el menú pasó de «cura si estaba llena y recorta» a «conserva el daño, mínimo 1»). La vista arcana (otra tarea) usará `atuendo_cambiado(id)` y `puede_cambiar_atuendo()`.
+- Tarea `t3-cristal-pila`: en el tutorial, tras el sombrero sale el aviso `t4_atuendo` (fijo hasta el primer cambio con la cruceta; la pista de 30 s lo repite o da `t4_fijar`); el primer disparo con el bastón de la partida lleva el gesto `mirar_baston` (0,9 s; el cristal del bastón se enciende y la bola sale al acabar el clip; `EstadoJuego.primer_fuego_visto`).

@@ -52,6 +52,8 @@ func _arrancar() -> void:
 		var e := n as Enemigo
 		sorteo_de_escena[e] = e.suelta_esperanza
 		e.suelta_esperanza = false
+	# El gesto del primer fuego (0,9 s) alargaría los guiones que disparan: solo lo ven t4_cristal_pila y la prueba del gesto, que lo ponen a falso.
+	EstadoJuego.primer_fuego_visto = true
 	guion()
 
 

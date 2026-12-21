@@ -1,8 +1,8 @@
 extends "res://pruebas/piloto/piloto_camara.gd"
 ## La derrota del mago negro entera (tarea t3-derrota-sombrero, ⑨; CA1–CA5): con el último golpe, cámara lenta 0,3× y zoom cercano
 ## sobre el mago; los nueve esqueletos se desmoronan a la vez sin soltar esperanza; rayos en los fotogramas 6, 14, 22 y 32, última
-## explosión en el 54 (el farolillo se rompe: dos llamitas al caballero, +2 de esperanza, y la tercera vuelve a la pila y la
-## enciende), golpe del sombrero en el 66 y cambio por el sombrero en el 84; ahí la cámara vuelve al caballero en zoom normal, los
+## explosión en el 54 (el farolillo se rompe: dos llamitas al caballero, +2 de esperanza, y la tercera vuelve a la pila, de donde resurge el
+## cristal drazgo (t3-cristal-pila, no la llama blanca)), golpe del sombrero en el 66 y cambio por el sombrero en el 84; ahí la cámara vuelve al caballero en zoom normal, los
 ## braseros a naranja y el sombrero se puede inspeccionar. Los sellos siguen ardiendo y la barra se va.
 
 const FPS := 24.0
@@ -59,7 +59,7 @@ func guion() -> void:
 		await get_tree().process_frame
 		_escala_encoge = Engine.time_scale)
 	mago.sombrero_caido.connect(func() -> void: _escala_tras_54 = Engine.time_scale)
-	combate.llama_encendida.connect(func() -> void: _t_pila = _desde_golpe())
+	combate.llama_llego.connect(func() -> void: _t_pila = _desde_golpe())
 
 	# 1. El último golpe, a un punto de vida (en la fase 1, con los nueve peleando).
 	await _mago_herible()
@@ -110,9 +110,9 @@ func guion() -> void:
 	_comprobar(combate.derrota.llamitas.size() == 2, "t3_derrota: el farolillo suelta dos llamitas hacia el caballero", "%d" % combate.derrota.llamitas.size())
 	await _hasta(func() -> bool: return _t_pila >= 0.0, 4.0)
 	_comprobar(_t_pila >= 0.0 and _t_pila - _efectos.get(54, 0.0) < 2.3, "t3_derrota: la tercera vuelve a la pila en ≈ 1,8 s", "%.2f s después del 54" % (_t_pila - _efectos.get(54, 0.0)))
-	var pila := combate._llama_pila
-	_comprobar(pila.visible and pila.scale.is_equal_approx(Vector3.ONE) and pila.position.is_equal_approx(combate._posicion_llama),
-			"t3_derrota: la pila vuelve a estar encendida, en su sitio y con su tamaño", "%s %s" % [pila.visible, pila.scale])
+	var cristal := combate.derrota.cristal_pila.cristal
+	_comprobar(is_instance_valid(cristal) and not combate._llama_pila.visible and cristal.position.is_equal_approx(combate.punto(MapaCamara.PILA)),
+			"t3_derrota: al llegar la tercera llamita resurge el cristal drazgo en la pila y la llama blanca no se enciende (tutorial 04 ①)")
 	await _hasta(func() -> bool: return EstadoJuego.esperanza == esperanza_antes + 2, 3.0)
 	_comprobar(EstadoJuego.esperanza == esperanza_antes + 2, "t3_derrota: llegan las dos al caballero: +2 de esperanza, y no más (sin sorteo)", "%d" % (EstadoJuego.esperanza - esperanza_antes))
 	await _esperar(0.3)
