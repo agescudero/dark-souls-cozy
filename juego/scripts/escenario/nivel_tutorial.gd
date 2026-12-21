@@ -53,6 +53,7 @@ func _ready() -> void:
 ## Puntos a los que se salta desde el menú: {id: [posición local en el tramo, tramo, dirección de mirada]}.
 const AVANCES := {
 	&"camara": [Vector2(20, 29.5), MapaCamara.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # arriba de la escalinata, ante la cámara
+	&"tras_mago": [Vector2(20, 24.0), MapaCamara.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # dentro de la cámara con el jefe vencido, el sombrero sin inspeccionar y el cristal ya surgido
 	&"sala_sello": [MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en la sala del sello, ante la puerta cerrada
 	&"mirador": [MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el mirador, con la puerta abierta
 }
@@ -82,8 +83,14 @@ func aplicar_avance() -> void:
 	j.reset_physics_interpolation()
 	if j.camara:
 		j.camara.saltar_a_objetivo()
+	if id == &"tras_mago":
+		EstadoJuego.mago_negro_vencido = true
+		camara.combate.recargar_vencido()
 	if id in AVANCES_TRAS_EL_JEFE:
 		camara.apagar_combate()
+		EstadoJuego.mago_negro_vencido = true  # recarga coherente (§5.7): vencido, sombrero hecho y cristal roto
+		EstadoJuego.sombrero_inspeccionado = true
+		EstadoJuego.cristal_pila_roto = true
 		if id == &"mirador":
 			sello.puerta.abrir_ya()
 	EstadoJuego.sumar_esperanza(AVANCE_ESPERANZA)
@@ -94,7 +101,7 @@ func aplicar_avance() -> void:
 
 ## F9, solo en builds de depuración (no existe en el juego exportado): abre el paso para recorrer el tutorial a mano de la
 ## cámara de la llama a la bajada: apaga el combate y los sellos de la cámara y abre la puerta de la sala del sello. Es
-## provisional (tarea t4-greybox): la quitarán `t4-cristal-pila` (los sellos) y `t4-sala-sello` (la puerta) cuando los abra
+## provisional (tarea t4-greybox): los sellos ya los abre el cristal de la pila (`t3-cristal-pila`); la quitará `t4-sala-sello` (la puerta) cuando la abra
 ## el juego de verdad.
 func _unhandled_input(evento: InputEvent) -> void:
 	if OS.is_debug_build() and evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_F9:

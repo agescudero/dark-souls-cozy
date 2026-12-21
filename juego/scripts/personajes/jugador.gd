@@ -41,6 +41,7 @@ const CLIPS_ACCION: Array[StringName] = [
 	&"atacar_4_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
 	&"lanzar", &"ataque_caida", &"ataque_carrera", &"curar",
 	&"respetos", &"arrodillarse", &"hurgar", &"incorporarse",  # memorial (tarea mecanica-memorial)
+	&"mirar_baston",  # primer fuego (tarea t3-cristal-pila; solo con la túnica)
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
 const LANZAR_SUELTA := 9.0
@@ -170,6 +171,8 @@ var mana := Equipo.MANA_INICIAL
 var dano_oculto := 0
 var _t_recarga := 0.0
 var _lanzado := false
+var _gesto_fuego := false  ## el gesto del primer fuego (`mirar_baston`) está en curso antes de soltar la bola (`PrimerFuego`)
+var _cristal_encendido := false
 
 @onready var punto_seguro: Vector3 = global_position
 
@@ -427,6 +430,9 @@ func _fallar_parry() -> void:
 func _cambiar(nuevo: Estado) -> void:
 	estado = nuevo
 	t_estado = 0.0
+	if nuevo != Estado.LANZAR and _gesto_fuego:  # algo cortó el gesto del primer fuego: el cristal se apaga
+		_gesto_fuego = false
+		_apagar_cristal_del_baston()
 	if nuevo != Estado.LIBRE and funda:
 		funda.cancelar()  # otra acción corta el guardar o sacar las armas (lo resuelve el fotograma de cambio)
 	if nuevo == Estado.BLOQUEO:
@@ -1217,11 +1223,19 @@ func _empezar_lanzar(dir: Vector3) -> void:
 		_mirar_fijado()
 	elif dir.length() > 0.1:
 		orientar(dir)
+	if PrimerFuego.debe_hacerse(EstadoJuego.primer_fuego_visto, mana):
+		EstadoJuego.primer_fuego_visto = true  # al empezar el gesto: si algo lo corta, no se repite
+		_gesto_fuego = true
+		anim.poner(PrimerFuego.CLIP, 0.0, 0.1)
+		return
 	anim.poner(&"lanzar", 0.0, 0.08)
 
 
 func _estado_lanzar(delta: float, dir: Vector3) -> void:
 	_frenar(delta, frenada_suelo)
+	if _gesto_fuego:
+		_estado_gesto_fuego()
+		return
 	var f := t_estado * FPS
 	if f < LANZAR_SUELTA:
 		if fijado:
@@ -1238,7 +1252,29 @@ func _estado_lanzar(delta: float, dir: Vector3) -> void:
 		anim.soltar(0.2)
 
 
+## El gesto del primer fuego: el caballero no se mueve, mira su bastón y el cristal se enciende en el fotograma 8; al acabar el clip
+## continúa con `lanzar` desde su pose «recoge» y la bola sale como siempre.
+func _estado_gesto_fuego() -> void:
+	if fijado:
+		_mirar_fijado()
+	var f := t_estado * FPS
+	if PrimerFuego.toca_encender(f) and not _cristal_encendido:
+		_cristal_encendido = true
+		apariencia.encender_cristal(true)
+	if PrimerFuego.terminado(f):
+		_gesto_fuego = false
+		t_estado = PrimerFuego.FOTOGRAMA_RECOGE / FPS
+		anim.poner(&"lanzar", PrimerFuego.FOTOGRAMA_RECOGE, 0.0)
+
+
+func _apagar_cristal_del_baston() -> void:
+	_cristal_encendido = false
+	apariencia.encender_cristal(false)
+
+
 func _soltar_bola() -> void:
+	if _cristal_encendido:
+		create_tween().tween_callback(_apagar_cristal_del_baston).set_delay(PrimerFuego.APAGADO)
 	if mana <= 0:
 		return
 	mana -= 1

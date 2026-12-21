@@ -22,6 +22,8 @@ const FUEGOS := [
 	["LuzAntorcha", MapaCamara.ANTORCHA, 1.45, 1.2, 5.0, false],
 ]
 const COLOR_PILA := Color(0.74, 0.84, 1.0)  ## blanco azulado: el blanco puro es solo de las llamitas
+const COLOR_PILA_COBALTO := Color(0.25, 0.45, 1.0)  ## la pila con el cristal drazgo (t3-cristal-pila): cobalto, nada blanco
+const LATIDO_CRISTAL := 2.0  ## s por latido de la pila con el cristal (el pulso del cristal)
 const ENERGIA_PILA := 1.2
 const ALCANCE_PILA := 9.0  ## m
 const LATIDO_PILA := 4.0  ## s por latido: lento, como respirando
