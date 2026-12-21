@@ -12,6 +12,7 @@ var levantando := false
 var _j: Jugador
 var _ritmo := 0.8
 var _destino := Vector3.INF  ## a dónde anda solo (INF = a ninguna parte)
+var _velocidad := 0.0  ## m/s a los que anda solo (0 = su paso de caminar)
 
 
 func _init(jugador: Jugador) -> void:
@@ -22,6 +23,7 @@ func _init(jugador: Jugador) -> void:
 func soltar() -> void:
 	levantando = false
 	_destino = Vector3.INF
+	_velocidad = 0.0
 
 
 ## Tendido bocabajo, inmóvil (pose final de «caer_bocabajo»), hasta levantarse().
@@ -45,11 +47,13 @@ func levantarse(ritmo := 0.8) -> void:
 	_j.t_estado = 0.0
 
 
-## Anda solo hasta «p» (sin control; el guion se lo devuelve después). Al llegar se queda quieto en reposo.
-func caminar_a(p: Vector3) -> void:
+## Anda solo hasta «p» (sin control; el guion se lo devuelve después). Al llegar se queda quieto en reposo. «velocidad» > 0
+## sustituye al paso de caminar (m/s).
+func caminar_a(p: Vector3, velocidad := 0.0) -> void:
 	if _j.con_control():
 		_j.tomar_control()
 	_destino = p
+	_velocidad = velocidad
 
 
 func en_destino() -> bool:
@@ -65,7 +69,7 @@ func actualizar(delta: float) -> bool:
 		else:
 			_j.orientar(d)
 			var hv := Vector3(_j.velocity.x, 0, _j.velocity.z).move_toward(
-					d.normalized() * minf(_j.vel_caminar, d.length() * 3.0), _j.acel_suelo * delta)
+					d.normalized() * minf(_velocidad if _velocidad > 0.0 else _j.vel_caminar, d.length() * 3.0), _j.acel_suelo * delta)
 			_j.velocity.x = hv.x
 			_j.velocity.z = hv.z
 			return true

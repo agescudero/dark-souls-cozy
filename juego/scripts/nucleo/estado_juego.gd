@@ -37,6 +37,7 @@ var cinematica_mago_vista := false  ## ya se vio el ritual interrumpido en la c�
 var mago_negro_vencido := false  ## el mago negro cayó (tutorial 03, ⑨): al recargar, la cámara de la llama ya no repite el combate
 var sombrero_inspeccionado := false  ## ya se inspeccionó su sombrero (⑨): se tienen la túnica y el bastón y los sellos están apagados
 var cristal_pila_roto := false  ## ya se rompió con magia el cristal de la pila (tutorial 04, ③): los sellos de la cámara de la llama están apagados y la pila, vacía
+var panoramica_vista := false  ## ya empezó la panorámica de Lordania del mirador (tutorial 04, ⑩): una vez por partida; el «Continuará…» de la bajada la exige
 var primer_fuego_visto := false  ## ya hizo el gesto de mirar el bastón antes de su primer disparo (tutorial 04, ③): una vez por partida
 var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02, ⑧): una sola vez
 var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
@@ -190,6 +191,7 @@ func reiniciar_partida() -> void:
 	mago_negro_vencido = false
 	sombrero_inspeccionado = false
 	cristal_pila_roto = false
+	panoramica_vista = false
 	primer_fuego_visto = false
 	presagio_t2_visto = false
 	salva_t2_vista = false

@@ -1,0 +1,216 @@
+{
+ "mirador_celdas": [
+  7.6,
+  7.6
+ ],
+ "lugares": [
+  {
+   "id": "poblado",
+   "nombre": "Poblado de refugiados",
+   "celdas": [
+    7.5,
+    6.5
+   ],
+   "rumbo": -5,
+   "distancia_celdas": 1.1,
+   "capa": "C2",
+   "dibujo": "abajo, en el valle; humo de chimeneas",
+   "luces": "≈ 40 luces cálidas que titilan"
+  },
+  {
+   "id": "cruce",
+   "nombre": "El cruce (plaza drazga)",
+   "celdas": [
+    7.5,
+    5.5
+   ],
+   "rumbo": -3,
+   "distancia_celdas": 2.1,
+   "capa": "C2",
+   "dibujo": "explanada al pie de la calzada",
+   "luces": "3 luces cálidas tenues"
+  },
+  {
+   "id": "puertas",
+   "nombre": "Puertas de piedra drazgas",
+   "celdas": [
+    7.5,
+    4.6
+   ],
+   "rumbo": -2,
+   "distancia_celdas": 3.0,
+   "capa": "C3",
+   "dibujo": "al pie de la cordillera, cerradas",
+   "luces": "ninguna"
+  },
+  {
+   "id": "camino_real",
+   "nombre": "Camino real (cortado)",
+   "celdas": [
+    6.5,
+    3.5
+   ],
+   "rumbo": -15,
+   "distancia_celdas": 4.2,
+   "capa": "C4",
+   "dibujo": "un tajo de derrumbe en la ladera",
+   "luces": "ninguna"
+  },
+  {
+   "id": "montana_oculta",
+   "nombre": "Montaña oculta (rumes dentro)",
+   "celdas": [
+    8.5,
+    3.5
+   ],
+   "rumbo": 12,
+   "distancia_celdas": 4.2,
+   "capa": "C4",
+   "dibujo": "pico macizo; nada del interior",
+   "luces": "ninguna"
+  },
+  {
+   "id": "silla",
+   "nombre": "Paso de montaña (collado)",
+   "celdas": [
+    9.5,
+    2.5
+   ],
+   "rumbo": 20,
+   "distancia_celdas": 5.4,
+   "capa": "C4",
+   "dibujo": "el collado baja: por encima asoma la capital",
+   "luces": "ninguna"
+  },
+  {
+   "id": "galen_lorian",
+   "nombre": "Galen Lorian",
+   "celdas": [
+    10.5,
+    1.0
+   ],
+   "rumbo": 24,
+   "distancia_celdas": 7.2,
+   "capa": "C5",
+   "dibujo": "torres y murallas por encima del collado",
+   "luces": "pocas, violeta enfermizo; neblina oscura"
+  },
+  {
+   "id": "castillo",
+   "nombre": "Castillo de Galen Lorian",
+   "celdas": [
+    13.0,
+    1.0
+   ],
+   "rumbo": 39,
+   "distancia_celdas": 8.5,
+   "capa": "C5",
+   "dibujo": "sobre su risco, con el puente",
+   "luces": "una luz fría en lo alto"
+  },
+  {
+   "id": "tundra",
+   "nombre": "Camino de la tundra (meseta)",
+   "celdas": [
+    10.0,
+    5.6
+   ],
+   "rumbo": 50,
+   "distancia_celdas": 3.1,
+   "capa": "C3",
+   "dibujo": "meseta helada que sube a la derecha",
+   "luces": "ninguna"
+  },
+  {
+   "id": "catedral",
+   "nombre": "Catedral del Aullido",
+   "celdas": [
+    12.0,
+    5.0
+   ],
+   "rumbo": 59,
+   "distancia_celdas": 5.1,
+   "capa": "C3",
+   "dibujo": "monte en espiral; la ventisca encima",
+   "luces": "ventanas frías; el Aullido brilla pálido"
+  },
+  {
+   "id": "fiordo",
+   "nombre": "Fiordo",
+   "celdas": [
+    6.0,
+    5.5
+   ],
+   "rumbo": -37,
+   "distancia_celdas": 2.6,
+   "capa": "C3",
+   "dibujo": "un brillo de agua entre pinos",
+   "luces": "reflejo de luna"
+  },
+  {
+   "id": "atalaya",
+   "nombre": "Atalaya Onírica (torre)",
+   "celdas": [
+    4.0,
+    5.0
+   ],
+   "rumbo": -54,
+   "distancia_celdas": 4.4,
+   "capa": "C3",
+   "dibujo": "torre altísima y fina, recortada",
+   "luces": "una ventana violeta-rosa arriba"
+  },
+  {
+   "id": "silvafauces",
+   "nombre": "Pico rojo de los Silvafauces",
+   "celdas": [
+    3.5,
+    2.5
+   ],
+   "rumbo": -39,
+   "distancia_celdas": 6.5,
+   "capa": "C4",
+   "dibujo": "pico óxido tras las montañas del fiordo",
+   "luces": "ninguna"
+  },
+  {
+   "id": "valle",
+   "nombre": "Valle y cueva",
+   "celdas": [
+    5.5,
+    7.0
+   ],
+   "rumbo": -74,
+   "distancia_celdas": 2.2,
+   "capa": "C2",
+   "dibujo": "lomas que bajan a la costa",
+   "luces": "ninguna"
+  },
+  {
+   "id": "pesquero",
+   "nombre": "Pueblo pesquero",
+   "celdas": [
+    4.5,
+    8.5
+   ],
+   "rumbo": -106,
+   "distancia_celdas": 3.2,
+   "capa": "C3",
+   "dibujo": "en la orilla de la bahía",
+   "luces": "unas pocas luces cálidas"
+  },
+  {
+   "id": "cementerio",
+   "nombre": "Cementerio de Barcos",
+   "celdas": [
+    3.5,
+    9.0
+   ],
+   "rumbo": -109,
+   "distancia_celdas": 4.3,
+   "capa": "C3",
+   "dibujo": "bahía con mástiles y el remolino",
+   "luces": "brillo de luna en el remolino"
+  }
+ ]
+}
