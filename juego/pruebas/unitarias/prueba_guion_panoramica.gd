@@ -103,23 +103,90 @@ func prueba_horizonte_y_collado() -> void:
 		comprobar(d >= 600.0 and d <= 5000.0, "la capa %s está a %.0f m" % [capa, d])
 
 
+## Las luces salen de `luces.json` (arte-panoramica-lordania): 40 del poblado en C2, 3 del cruce, 9 del pesquero, humo y neblina aparte.
 func prueba_luces() -> void:
 	var luces := MapaPanoramica.luces()
-	var por_capa := {}
 	var calidas_poblado := 0
+	var cruce := 0
+	var pesquero := 0
 	var blancas := 0
+	var humo_titila := 0
+	var capas_raras := 0
 	for l: Dictionary in luces:
 		var c := l["color"] as Color
 		if c.r > 0.95 and c.g > 0.95 and c.b > 0.95:
 			blancas += 1
-		por_capa[l["capa"]] = int(por_capa.get(l["capa"], 0)) + 1
-		if absf((l["rumbo"] as float) + 5.0) < 3.0 and c == MapaPanoramica.COLOR_CALIDO:
+		if not MapaPanoramica.DISTANCIAS.has(l["capa"]):
+			capas_raras += 1
+		var id := String(l["id"])
+		var tipo := String(l["tipo"])
+		if tipo != "" and (l["frecuencia"] as float) > 0.0:
+			humo_titila += 1
+		if tipo == "" and id.begins_with("poblado_") and l["capa"] == &"C2" and c.r > c.b * 1.5:
 			calidas_poblado += 1
+		elif id.begins_with("cruce_"):
+			cruce += 1
+		elif id.begins_with("pesquero_"):
+			pesquero += 1
 	iguales(blancas, 0, "ninguna luz es blanco puro")
-	comprobar(calidas_poblado >= 40, "el poblado lleva unas 40 luces cálidas", str(calidas_poblado))
-	comprobar(luces.size() >= 55, "y en total %d luces lejanas" % luces.size())
+	iguales(capas_raras, 0, "toda luz está en una capa conocida")
+	iguales(calidas_poblado, 40, "el poblado lleva 40 luces cálidas")
+	iguales(cruce, 3, "el cruce, 3")
+	iguales(pesquero, 9, "el pueblo pesquero, 9")
+	iguales(humo_titila, 0, "el humo y la neblina no titilan")
+	iguales(luces.size(), 69, "69 luces lejanas en total (luces.json)")
 	iguales(MapaPanoramica.luces().size(), luces.size(), "son deterministas")
 	comprobar((MapaPanoramica.LUNA["color"] as Color).r < 0.95, "la luna es azul pálido, no blanca")
+
+
+## El arte definitivo está enchufado: los archivos existen con el nombre que se carga (cazaría un `telon_c2.png` que no existe).
+func prueba_arte_enchufado() -> void:
+	for capa: StringName in MapaPanoramica.CAPAS:
+		var ruta := TelonPanoramica.new(capa).ruta_textura()
+		comprobar(ResourceLoader.exists(ruta), "existe la textura de %s" % capa, ruta)
+	comprobar(ResourceLoader.exists(TelonPanoramica.RUTA_AULLIDO), "existe aullido.png", TelonPanoramica.RUTA_AULLIDO)
+	comprobar(FileAccess.file_exists(MapaPanoramica.RUTA_LUCES), "existe luces.json", MapaPanoramica.RUTA_LUCES)
+
+
+## La malla con arte cubre el sector del arte (−120…+75° × −15…+30,24°) con las filas lineales en tan(elevación).
+func prueba_malla_del_arte() -> void:
+	casi(MapaPanoramica.ARTE_ELEV_MIN, -15.0, "el borde inferior del arte")
+	casi(MapaPanoramica.ARTE_ELEV_MAX, 30.24, "el borde superior del arte", 0.02)
+	var telon := TelonPanoramica.new(&"C3")
+	var malla := telon.malla_con_arte()
+	var arrays := malla.surface_get_arrays(0)
+	var v := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var uv := arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array
+	var d := telon.distancia()
+	var tan_bajo := tan(deg_to_rad(MapaPanoramica.ARTE_ELEV_MIN))
+	var tan_alto := tan(deg_to_rad(MapaPanoramica.ARTE_ELEV_MAX))
+	var mal := 0
+	var el_min := 1000.0
+	var el_max := -1000.0
+	var rumbo_min := 1000.0
+	var rumbo_max := -1000.0
+	for i in v.size():
+		var p := v[i]
+		var el := rad_to_deg(asin(p.y / d))
+		var rumbo := rad_to_deg(atan2(p.x, -p.z))
+		el_min = minf(el_min, el)
+		el_max = maxf(el_max, el)
+		rumbo_min = minf(rumbo_min, rumbo)
+		rumbo_max = maxf(rumbo_max, rumbo)
+		if el < MapaPanoramica.ARTE_ELEV_MIN - 0.01:  # la prolongación hacia abajo repite la última fila (v = 1)
+			if not is_equal_approx(uv[i].y, 1.0):
+				mal += 1
+			continue
+		# v lineal en tan: la tangente de la elevación de cada vértice se deduce de su v.
+		var esperado := tan_alto - uv[i].y * (tan_alto - tan_bajo)
+		if absf(tan(deg_to_rad(el)) - esperado) > 0.002:
+			mal += 1
+	iguales(mal, 0, "cada vértice tiene su v lineal en tan(elevación)")
+	casi(el_min, MapaPanoramica.ARTE_ELEV_PROLONGA, "la malla se prolonga hacia abajo (última fila sujeta)", 0.05)
+	casi(el_max, MapaPanoramica.ARTE_ELEV_MAX, "y al superior", 0.05)
+	casi(rumbo_min, -120.0, "desde −120°", 0.05)
+	casi(rumbo_max, 75.0, "hasta +75°", 0.05)
+	telon.free()
 
 
 func prueba_copas_de_c1() -> void:

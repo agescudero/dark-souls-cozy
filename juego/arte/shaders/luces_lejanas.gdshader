@@ -25,7 +25,8 @@ void vertex() {
 void fragment() {
 	float d = length(UV - vec2(0.5)) * 2.0;
 	float punto = pow(clamp(1.0 - d, 0.0, 1.0), 2.2);
-	float vivo = 1.0 - titileo + titileo * (0.5 + 0.5 * sin(TIME * v_titileo.y + v_titileo.x));
+	float titila = step(0.001, v_titileo.y);  // frecuencia 0 = luz fija
+	float vivo = 1.0 - titila * titileo * (0.5 - 0.5 * sin(TIME * v_titileo.y + v_titileo.x));
 	ALBEDO = v_color.rgb * intensidad;
-	ALPHA = punto * vivo;
+	ALPHA = punto * vivo * v_color.a;
 }

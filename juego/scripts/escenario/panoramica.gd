@@ -12,8 +12,6 @@ extends Node3D
 signal empezada
 signal terminada
 
-const LUZ_HALO := 7.0  ## el cuadrado de una luz mide esto por su tamaño en grados (el punto brillante ocupa el centro)
-
 enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
 
 @export_group("Cámara de vista")
@@ -21,6 +19,9 @@ enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
 @export var altura_ojos := 2.2  ## m sobre el suelo del caballero (con 1,6 el pretil de la balaustrada tapaba el poblado)
 @export var retroceso := 1.6  ## m detrás del caballero (al sur)
 @export var paralaje := 2.0  ## m de desplazamiento lateral durante el barrido
+@export var desenfoque_distancia := 1500.0  ## m: el desenfoque lejano del tutorial (40 m) emborronaba todo el fondo; aquí empieza en C3 (1.500 m)
+@export var desenfoque_transicion := 3500.0  ## m hasta el desenfoque entero: C2 y C3 nítidas, C4 y C5 con un velo de bruma
+@export var desenfoque_cantidad := 0.004  ## 0 = nítido; el del tutorial es 0,05 (a 15 m ya borra el fondo)
 @export_group("Guion")
 @export var t_asomado := 1.8  ## s: hora de «asomado» (la cámara del juego se abre)
 @export var velocidad_paseo := 3.0  ## m/s a los que el caballero anda a la balaustrada (a su paso de caminar, 1,5 m/s, tardaría ≈ 6 s)
@@ -40,6 +41,7 @@ enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
 @export var zoom_abierto := 1.15
 @export_group("Mundo")
 @export var copas := 1200
+@export var distancia_precarga := 20.0  ## m al trigger a los que se piden en hilo las texturas del arte (≈ 200 ms de golpe si no)
 @export var pendiente_ladera := 0.9  ## con 0,32 las copas tapaban el poblado; así quedan por debajo de −20°
 
 var estado := Estado.INACTIVO
@@ -66,6 +68,9 @@ var _cortado := false
 var _fundido_hecho := false
 var _construido := false
 var _ocultos := {}  ## nodo → visible que tenía antes del plano
+var _precarga_pedida := false
+var _precarga: Array[String] = []  ## rutas pedidas en hilo al acercarse al mirador (las 5 texturas del arte)
+var _texturas: Array[Resource] = []  ## las ya cargadas: se retienen para que `load()` las encuentre en la caché
 
 
 func _ready() -> void:
@@ -128,9 +133,32 @@ func _physics_process(_delta: float) -> void:
 		return
 	var l := _tramo.to_local(j.global_position)
 	var p := Vector2(l.x, l.z)
+	_precargar(p)
 	if p.distance_to(Geometry2D.get_closest_point_to_segment(p, MapaSello.PANORAMICA_A, MapaSello.PANORAMICA_B)) <= 0.5:
 		_empezar(j, true)
 
+
+## Cinco PNG de 4096 × 1024 cuestan ≈ 200 ms de golpe: se piden en hilo al acercarse (a menos de `distancia_precarga` m del trigger)
+## y se recogen según llegan, para que al empezar el plano estén en la caché.
+func _precargar(p: Vector2) -> void:
+	if not _precarga_pedida:
+		var cerca := p.distance_to(Geometry2D.get_closest_point_to_segment(p, MapaSello.PANORAMICA_A, MapaSello.PANORAMICA_B)) <= distancia_precarga
+		if not cerca:
+			return
+		for t in telones:
+			_precarga.append(t.ruta_textura())
+		_precarga.append(TelonPanoramica.RUTA_AULLIDO)
+		_precarga_pedida = true
+		for ruta: String in _precarga:
+			ResourceLoader.load_threaded_request(ruta)
+		return
+	for ruta: String in _precarga.duplicate():
+		var estado := ResourceLoader.load_threaded_get_status(ruta)
+		if estado == ResourceLoader.THREAD_LOAD_LOADED:
+			_texturas.append(ResourceLoader.load_threaded_get(ruta))
+			_precarga.erase(ruta)
+		elif estado != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_precarga.erase(ruta)  # fallo o ruta desconocida: `load()` lo dirá al construir
 
 ## «Contemplar»: la repite desde que el caballero está asomado (sin el paseo); no cambia el estado.
 func repetir() -> void:
@@ -184,6 +212,12 @@ func _construir() -> void:
 	camara_vista.fov = fov
 	camara_vista.near = 0.1
 	camara_vista.far = 6000.0
+	var atributos := CameraAttributesPractical.new()  # sustituye a los del tutorial (desenfoque lejano a 40 m) solo en esta cámara
+	atributos.dof_blur_far_enabled = desenfoque_cantidad > 0.0
+	atributos.dof_blur_far_distance = desenfoque_distancia
+	atributos.dof_blur_far_transition = desenfoque_transicion
+	atributos.dof_blur_amount = desenfoque_cantidad
+	camara_vista.attributes = atributos
 	camara_vista.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # se mueve en _process, como CamaraIso
 	add_child(camara_vista)
 	for t in telones:
@@ -241,10 +275,7 @@ func _entrar() -> void:
 		t.global_position = _centro
 	cielo.global_position = _centro
 	luces.global_position = _centro
-	var a: Dictionary = MapaPanoramica.AULLIDO
-	var radio := (MapaPanoramica.DISTANCIAS[&"C3"] as float) * 0.99
-	aullido.global_position = _centro + GuionPanoramica.direccion(a["rumbo"] as float, a["elevacion"] as float) * radio
-	aullido.look_at(_centro)
+	aullido.global_position = _centro
 	var cam := _jugador.camara
 	if cam:
 		cam.forzar_lejos(&"panoramica", true)
@@ -428,8 +459,8 @@ func _construir_luces() -> void:
 		var l: Dictionary = datos[i]
 		var radio := (MapaPanoramica.DISTANCIAS[l["capa"]] as float) * 0.995
 		var pos := GuionPanoramica.direccion(l["rumbo"] as float, l["elevacion"] as float) * radio
-		var lado := deg_to_rad(l["tamano"] as float) * radio * LUZ_HALO
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * lado), pos))
+		var escala := Vector3(deg_to_rad(l["ancho"] as float) * radio, deg_to_rad(l["alto"] as float) * radio, 1.0)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(escala), pos))
 		mm.set_instance_color(i, l["color"] as Color)
 		mm.set_instance_custom_data(i, Color(l["fase"] as float, l["frecuencia"] as float, 0.0, 0.0))
 	luces = MultiMeshInstance3D.new()
@@ -454,17 +485,15 @@ func _material_luces() -> ShaderMaterial:
 	return m
 
 
+## El Aullido: la malla del sector del arte (`TelonPanoramica` de la capa `&"aullido"`, justo delante de C3) con la forma de
+## `aullido.png` y el ruido que la anima.
 func _construir_aullido() -> void:
-	var a: Dictionary = MapaPanoramica.AULLIDO
-	var radio := (MapaPanoramica.DISTANCIAS[&"C3"] as float) * 0.99
-	var malla := QuadMesh.new()
-	malla.size = Vector2(deg_to_rad(a["ancho"] as float) * radio, deg_to_rad(a["alto"] as float) * radio)
-	aullido = MeshInstance3D.new()
-	aullido.name = "Aullido"
-	aullido.mesh = malla
-	aullido.material_override = Recursos.obtener(&"panoramica_aullido_mat", _material_aullido) as ShaderMaterial
-	aullido.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	aullido.visible = false
+	var telon := TelonPanoramica.new(&"aullido")
+	telon.name = "Aullido"
+	telon.construir()
+	telon.material_override = Recursos.obtener(&"panoramica_aullido_mat", _material_aullido) as ShaderMaterial
+	telon.visible = false
+	aullido = telon
 	add_child(aullido)
 
 
@@ -481,5 +510,5 @@ func _material_aullido() -> ShaderMaterial:
 	tex.seamless = true
 	tex.noise = ruido
 	m.set_shader_parameter(&"ruido", tex)
-	m.set_shader_parameter(&"color", (MapaPanoramica.AULLIDO["color"] as Color))
+	m.set_shader_parameter(&"forma", load(TelonPanoramica.RUTA_AULLIDO) as Texture2D)
 	return m
