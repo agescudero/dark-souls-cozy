@@ -1,7 +1,7 @@
 class_name ReglasReinicio
 extends RefCounted
 ## Reglas sin motor del reinicio del mundo (tarea muerte-souls): quién vuelve a su puesto cuando el caballero muere o
-## descansa en un memorial. Las usa ReinicioMundo; se prueban en prueba_reglas_reinicio.gd.
+## descansa en un memorial. Las usa ReinicioMundo; se prueban en prueba_estado.gd.
 
 
 ## ¿Se reinicia este enemigo? No si es un jefe, ni si va marcado «reinicio_memorial = false» (los lacayos de un jefe), ni

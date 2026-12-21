@@ -42,7 +42,7 @@
   `ConductaVistazos`, `Enemigo`), [escenario_niveles](../estructura/escenario_niveles.md) (la cripta en `Nivel`).
 
 ## Pruebas
-- Guion `sigilo`; unitaria `prueba_percepcion`.
+- Guion `sigilo`; unitaria `prueba_combate`.
 
 ## Relacionadas
 - [enemigos](enemigos.md), [movimiento](movimiento.md) (qué hace ruido), [combate_ataque](combate_ataque.md).

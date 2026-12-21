@@ -1,7 +1,7 @@
 class_name Curacion
 extends RefCounted
 ## Reglas de la curación del caballero (tarea curar-tutorial-esperanza-menus). Clase pura, sin motor: se prueba con
-## unitarias (prueba_curacion.gd). El gesto, el sonido y el destello los pone el componente Curarse.
+## unitarias (prueba_equipo_y_curas.gd). El gesto, el sonido y el destello los pone el componente Curarse.
 ##
 ## Curarse gasta COSTE esperanza y sube CURA rombos de vida sin pasar del máximo. Con la vida llena o sin esperanza
 ## no pasa nada (no se gasta). CURA es «mejorable más adelante»: por eso vida_tras_curar() la recibe como parámetro.

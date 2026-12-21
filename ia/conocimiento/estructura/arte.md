@@ -81,10 +81,10 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
-- `presupuesto_triangulos.gd` — `PresupuestoTriangulos`: la directriz de triángulos por categoría (protagonista 20.000, jefe 18.000, realeza 16.000, común 12.000; tope duro y suelo del 85 %), qué `.glb` es de cada una, `PENDIENTES` (cotas provisionales de lo aún sin rediseñar) y `conjuntos()` (mide un `.glb` ya importado; el protagonista cuenta coraza y túnica por separado). Prueba: unitaria `prueba_presupuesto_triangulos`.
+- `presupuesto_triangulos.gd` — `PresupuestoTriangulos`: la directriz de triángulos por categoría (protagonista 20.000, jefe 18.000, realeza 16.000, común 12.000; tope duro y suelo del 85 %), qué `.glb` es de cada una, `PENDIENTES` (cotas provisionales de lo aún sin rediseñar) y `conjuntos()` (mide un `.glb` ya importado; el protagonista cuenta coraza y túnica por separado). Prueba: unitaria `prueba_salud`.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
   qué materiales son tela (`TELAS`) y cuáles de trama gorda (`TELAS_BASTAS`). Cambiarla no reimporta
-  los `.glb` por sí solo. Pruebas: unitaria `prueba_acabado_personajes`.
+  los `.glb` por sí solo. Pruebas: unitaria `prueba_modelos`.
 - `texturas/`: `grano`, `poro`, `ruido`, `relieve_n`, `tejido`, `hebras` (pelo de rey y reina: `Maderas.PELOS`; las genera `utilidades/generar_texturas.gd`).
 - `shaders/`:
   | Sombreador | Para qué |

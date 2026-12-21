@@ -57,8 +57,8 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `memorial`.
-- Unitarias `prueba_tactica_flanqueo`, `prueba_plan_disparos`; guiones del santuario `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`.
+- Unitarias `prueba_combate`, `prueba_planes`; guiones del santuario `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
 - [defensa](defensa.md), [sigilo](sigilo.md), [proyectiles](proyectiles.md), [niveles_demo](niveles_demo.md) (dónde está cada uno),

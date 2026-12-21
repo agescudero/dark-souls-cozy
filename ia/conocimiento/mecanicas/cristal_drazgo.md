@@ -40,7 +40,7 @@
   [jugador](../estructura/jugador.md) (`Fijador`), [combate](../estructura/combate.md) (`BolaFuego`, `Golpe`).
 
 ## Pruebas
-- Guion `fijar_cristal` (más `zoom`, `combate`, `lateral` y `muestra_mago_vuelo` para el fijado de enemigos).
+- Guion `fijar_cristal` (más `zonas`, `combate` y `t3_fase2` para el fijado de enemigos).
 
 ## Relacionadas
 - [camara_y_fijado](camara_y_fijado.md), [proyectiles](proyectiles.md), [combate_ataque](combate_ataque.md).

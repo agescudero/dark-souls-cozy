@@ -1,7 +1,7 @@
 class_name ReglasMemorial
 extends RefCounted
 ## Reglas del memorial (tarea mecanica-memorial), sin motor: cuándo se puede usar, dónde se arrodilla
-## el caballero y dónde reaparece. Las usa el componente Memorial; se prueban en prueba_memorial.gd.
+## el caballero y dónde reaparece. Las usa el componente Memorial; se prueban en prueba_estado.gd.
 ## Convención de giros: la base de un Transform3D mira hacia su +Z (como Jugador.orientar).
 
 

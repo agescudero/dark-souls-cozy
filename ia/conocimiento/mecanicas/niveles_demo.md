@@ -29,7 +29,7 @@ Zonas unidas por pasillos (el recorrido avanza hacia −Z, arriba a la derecha e
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `estatua`, `zonas`, `recorrido`, `foso`, `trono`, `aldea`, `poblado`, `arena`, `sigilo`, `poblado_rume`.
+- Guiones `zonas`, `carrera`, `foso`, `poblado`, `arena`, `sigilo`, `poblado_rume`.
 
 ## Relacionadas
 - [enemigos](enemigos.md), [npc](npc.md), [sigilo](sigilo.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).

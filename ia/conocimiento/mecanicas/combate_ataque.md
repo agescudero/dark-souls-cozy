@@ -35,7 +35,7 @@
 - Archivos: [jugador](../estructura/jugador.md), [combate](../estructura/combate.md) (`Golpe`).
 
 ## Pruebas
-- Guiones `recorrido` (combo contra vasijas), `estrategia` (rebote), `caida`, `carrera` (estocada), `contraparry`.
+- Guiones `carrera` (combo contra vasijas), `combate` (rebote), `caida`, `carrera` (estocada), `contraparry`.
 
 ## Relacionadas
 - [defensa](defensa.md): el contraataque del parry es el golpe 4 del combo; los esqueletos hacen parry al atacar.

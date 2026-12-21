@@ -48,7 +48,7 @@ El nombre de una zona en grande («Ruinas Drazgas»): `Interfaz.mostrar_rotulo_z
 
 ### `barra_jefe.gd` — `BarraJefe` (Control; la crea `Interfaz`, `Interfaz.barra_jefe()`)
 La barra de un jefe, genérica: `mostrar(nombre, maxima, marcas)`, `poner(vida)`, `ocultar(tras)`, `vincular(fuente, nombre, marcas)` (escucha `vida_cambiada` y `derrotado`).
-Se dibuja con `_draw`; relleno de 0,8 s, rastro dorado, latido al cruzar una marca. `avanzar(delta)` es el paso que prueban las unitarias (`prueba_barra_jefe`).
+Se dibuja con `_draw`; relleno de 0,8 s, rastro dorado, latido al cruzar una marca. `avanzar(delta)` es el paso que prueban las unitarias (`prueba_jefe`).
 El texto del nombre sale de `textos.csv` (`t3_jefe`). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md).
 
 `menu_inicio.gd`: los botones del submenú de «Avanzar» (`menu_avance_camara`, `menu_avance_sala`, `menu_avance_mirador`, `menu_volver`): su metadato `avance` se guarda en `EstadoJuego.avance` y `NivelTutorial.aplicar_avance()` lo aplica.

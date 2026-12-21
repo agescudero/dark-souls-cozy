@@ -43,7 +43,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 ### Santuario de Elanda: arqueros (⑧–⑬)
 - **⑧ Presagio:** al cruzar la línea x = 46 (z 12,5–16,5), desde la repisa (sin nadie a la vista) sale una flecha que se clava en el poste
   (50,5, 16,6): inofensiva y para siempre. Una sola vez, también tras morir (`EstadoJuego.presagio_t2_visto`).
-- **⑨:** dos esqueletos con espada y sin escudo (E1 (67,5, 9,5), E2 (65,5, 12,3), a +5,5) esperan arriba de la rampa y pelean solo si subes; E2 suelta una llamita de esperanza. La repisa tiene 3 vasijas con 8 de oro en total (la recompensa de la cuesta). S1, sin escudo, en el patio. Un seto de abetos (`SETO_REPISA`) tapa el muro de la rampa y la repisa desde el patio, y otra hilera en el hueco con la terraza la tapa desde arriba (`t2_exploracion` no cuenta estos árboles como estorbo).
+- **⑨:** dos esqueletos con espada y sin escudo (E1 (67,5, 9,5), E2 (65,5, 12,3), a +5,5) esperan arriba de la rampa y pelean solo si subes; E2 suelta una llamita de esperanza. La repisa tiene 3 vasijas con 8 de oro en total (la recompensa de la cuesta). S1, sin escudo, en el patio. Un seto de abetos (`SETO_REPISA`) tapa el muro de la rampa y la repisa desde el patio, y otra hilera en el hueco con la terraza la tapa desde arriba (`t2_limites` no cuenta estos árboles como estorbo).
 - **⑪ Umbral:** al cruzar z = 47,5 (x 83,64–89,64, el ancho de la escalinata), A1–A3 tensan a la vez y sueltan la primera
   salva, sin adelanto y **en tiempo normal** (la cámara lenta se probó y confundía); el aviso «Pulsa {rodar} para rodar y
   esquivar.» se queda hasta la primera voltereta o 8 s. Una voltereta a tiempo la esquiva. Una sola vez (`salva_t2_vista`).
@@ -103,7 +103,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
-- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).

@@ -38,7 +38,7 @@ el código. Por eso **cada comando deja las fichas al día con lo que ha tocado*
   ficha.
 
 ## Comprobaciones
-- **Automática:** la unitaria `prueba_conocimiento` (va en `pruebas.bat` y en `pruebas.bat unitarias`) falla si un
+- **Automática:** la unitaria `prueba_salud` (va en `pruebas.bat` y en `pruebas.bat unitarias`) falla si un
   archivo del juego o del arte no aparece en ninguna ficha de estructura, si una ficha no está en su índice o si un
   enlace entre fichas está roto.
 - **A mano** (al terminar `/game-implement` y en `/game-commit` si hubo choques): los números de las tablas de las

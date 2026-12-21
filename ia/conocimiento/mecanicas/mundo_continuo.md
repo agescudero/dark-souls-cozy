@@ -32,7 +32,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Muros del tramo 4 | 3,5 m al oeste y al norte del pasillo (rematado por un pretil de 1 m desde z = 29), 5 m al norte, noroeste, noreste y oeste de la sala, pretil de 1 m en el resto y en la balaustrada del mirador (cajas) | `MapaSello.MUROS` |
 | Puerta de la sala del sello | losa de 6 × 4,5 × 0,8 m en (32, 11,5), cerrada; `puerta.abrir_ya()` y la tecla F9 (solo depuración) la abren | `MapaSello.PUERTA`, `TramoSello.puerta`, `NivelTutorial.abrir_paso_de_depuracion()` |
 | Saltos del menú «Avanzar» | `camara`, `sala_sello` (32, 22) del tramo 4, `mirador` (32, 8) con la puerta abierta; los dos últimos con los sellos de la cámara apagados | `NivelTutorial.AVANCES`, `AVANCES_TRAS_EL_JEFE` |
-| Alturas del santuario | de +0,5 (atrio) a +8,5 (lo alto); ninguna pendiente > 16,5° | `MapaRuinas`, `prueba_mapa_ruinas` |
+| Alturas del santuario | de +0,5 (atrio) a +8,5 (lo alto); ninguna pendiente > 16,5° | `MapaRuinas`, `prueba_mapas_ruinas_escenario` |
 | Rampa del arquero | zigzag de 2,4 m: (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12) | `MapaRuinas.RAMPA` |
 | Foso | x 104–119,5, z 16,65–20 (3,35 m de hueco); punto seguro a ≥ 1 m del borde | `MapaRuinas.FOSO`, `MARGEN_SEGURO` |
 | Muro de contención | x 81–85, sigue la escalinata + 0,6 (tope 8,5) | `MapaRuinas.alto_muro_reten()` |
@@ -50,8 +50,8 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - Archivos: [escenario_tramos](../estructura/escenario_tramos.md).
 
 ## Pruebas
-- Unitarias `prueba_tramos` (costura) y `prueba_mapa_ruinas` (alturas, pendientes, nada tapa); guiones
-  `tutorial_costura` (la costura), `t2_recorrido` (del derrumbe a ⑳, con fotos), `t2_exploracion` (desvíos) y `t2_limites` (bordes, foso, flechas), `t3_recorrido` (de la puerta del foso a ⑩) y `t3_limites` (bordes, nada tapa, encuadre de combate); unitaria `prueba_mapa_camara`; `t4_recorrido` (de la salida de la cámara a la bajada, la puerta cerrada y abierta, «Continuará…» y la demo) y `t4_limites` (bordes, nada tapa salvo el marco de la puerta, F9); unitaria `prueba_mapa_sello`.
+- Unitarias `prueba_mapas_camara_sello` (costura) y `prueba_mapas_ruinas_escenario` (alturas, pendientes, nada tapa); guiones
+  `t2_limites` (bordes, foso, flechas, ni troncos ni límites invisibles) y `t3_limites` (bordes, nada tapa, encuadre de combate); `t4_recorrido` (de la salida de la cámara a la bajada, la puerta cerrada y abierta, «Continuará…» y la demo) y `t4_limites` (bordes, nada tapa salvo el marco de la puerta, F9); unitaria `prueba_mapas_camara_sello`.
 
 ## Relacionadas
 - [tutorial](tutorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md) (sitio de reaparición), [memorial](memorial.md).

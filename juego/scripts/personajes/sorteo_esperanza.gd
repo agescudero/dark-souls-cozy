@@ -1,7 +1,7 @@
 class_name SorteoEsperanza
 extends RefCounted
 ## Regla del sorteo de esperanza al morir un enemigo (tarea esperanza-enemigos). Clase pura, sin motor: se prueba con
-## unitarias (prueba_sorteo_esperanza.gd). El contador vive en EstadoJuego y la aparición la hace AparicionEsperanza.
+## unitarias (prueba_estado.gd). El contador vive en EstadoJuego y la aparición la hace AparicionEsperanza.
 ##
 ## Hay premio si la tirada (en [0, 1)) cae por debajo de la probabilidad del enemigo, o si ya van MAX_SIN_PREMIO muertes
 ## seguidas sin premio (el seguro). Un jefe siempre da. Con premio el contador vuelve a 0; sin premio, suma 1.

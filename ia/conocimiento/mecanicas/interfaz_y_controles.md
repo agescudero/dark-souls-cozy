@@ -51,7 +51,7 @@
   [herramientas](../estructura/herramientas.md) (textos).
 
 ## Pruebas
-- Unitarias `prueba_controles`, `prueba_iconos`, `prueba_textos`; guiones `ajustes`, `reinicio`, `equipo`, `atuendo_rapido`.
+- Unitarias `prueba_interfaz`; guiones `ajustes`, `reinicio`, `equipo`, `atuendo_rapido`.
 
 ## Relacionadas
 - [camara_y_fijado](camara_y_fijado.md), [curacion_y_esperanza](curacion_y_esperanza.md), [objetos_y_oro](objetos_y_oro.md).

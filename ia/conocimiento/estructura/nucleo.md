@@ -14,7 +14,7 @@ Registra por código el mapa de entrada (teclado y mando) y lee el movimiento. L
 botones de referencia (ver [interfaz_y_controles](../mecanicas/interfaz_y_controles.md)).
 - **Acciones nuevas** (`atuendo-rapido`): `atuendo_sig` / `atuendo_ant` (cruceta ← →, flechas), `rueda_arriba` / `rueda_abajo` (rueda del ratón; las leen `Jugador` (fijado) y `CamaraIso` (zoom) como evento); `fijar_izq` / `fijar_der` solo en el stick derecho.
 - **Entrada:** `movimiento()`, `derecho_vertical()`; construcción del mapa a partir de «# --- Construcción del mapa».
-- **Pruebas:** unitaria `prueba_controles`.
+- **Pruebas:** unitaria `prueba_interfaz`.
 
 ### `sonidos.gd` — autoload `Sonidos` (Node; 477 l.)
 Sonidos por evento: usa los archivos de `juego/audio/<evento>/` si hay y, si no, un provisional sintetizado.
@@ -30,7 +30,7 @@ Caché de mallas, materiales y formas repetidas. Existe para no tener estado en 
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
-La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, la del mago negro (`ESCENA_MUESTRA_MAGO`), los `muestra_mago_*`, y la de los cristales (`ESCENA_MUESTRA_CRISTAL`), el guion `fijar_cristal`; abiertas sueltas (F6) no saltan al menú
+La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, la del mago negro (`ESCENA_MUESTRA_MAGO`), ninguno ya (solo F6), y la de los cristales (`ESCENA_MUESTRA_CRISTAL`), el guion `fijar_cristal`; abiertas sueltas (F6) no saltan al menú
 (`se_queda()`).
 Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
 añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
@@ -41,7 +41,7 @@ añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
 Convierte las marcas de botón de los textos (`{atacar}`, `{bloquear}`, `{atuendo}`…) en iconos BBCode. Hoy fuerza la familia XBOX.
 - **Entrada:** `formatear(texto)`, `formatear_para(texto, familia)`, `ruta_icono(nombre, familia)`.
 - **Señales:** `familia_cambiada(familia)`.
-- **Pruebas:** unitaria `prueba_iconos`.
+- **Pruebas:** unitaria `prueba_interfaz`.
 
 ### `estado_juego.gd` — autoload `EstadoJuego` (Node)
 Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro, memorial activo (dónde reaparecer), montón de esperanza dejado al morir, llamitas fijas ya soltadas,
@@ -53,7 +53,7 @@ indicadores de lo ya visto (también el presagio, la primera salva y la primera 
   `sortear_esperanza(probabilidad, jefe)` (síncrono, usa `SorteoEsperanza`) y `fijar_semilla(n)` (guiones).
   `avance` (punto al que salta el tutorial desde la opción «Avanzar» del menú; `NivelTutorial.aplicar_avance()` lo consume).
 - **Señales:** `esperanza_cambiada(total)`, `oro_cambiado(total, cambio)`, `monton_cambiado`.
-- **Pruebas:** unitarias `prueba_estado_juego`, `prueba_muerte_souls`.
+- **Pruebas:** unitarias `prueba_estado`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md), [objetos_y_oro](../mecanicas/objetos_y_oro.md),
   [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md), [memorial](../mecanicas/memorial.md).
 

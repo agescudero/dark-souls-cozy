@@ -7,7 +7,7 @@ no el archivo entero.
 **Lecturas obligatorias según la tarea:**
 - Modelar, animar o tocar un `.glb`: [arte_reglas](arte_reglas.md), siempre, antes de empezar.
 - Añadir o cambiar una prueba: [pruebas](pruebas.md).
-- Un archivo nuevo: añádelo a la ficha de su dominio (lo exige `prueba_conocimiento`).
+- Un archivo nuevo: añádelo a la ficha de su dominio (lo exige `prueba_salud`).
 
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|

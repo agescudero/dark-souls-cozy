@@ -10,7 +10,7 @@ juego/scripts/personajes/personaje | *
 juego/scripts/personajes/jugador | *
 juego/scripts/personajes/enemigo | *
 juego/scripts/escenario/nivel.gd | *
-juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zoom lateral muestra_mago_vuelo t4_cristal_pila
+juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zonas t3_fase1 t3_fase2 t4_cristal_pila
 juego/scripts/escenario/muestra_cristal | fijar_cristal
 juego/pruebas/guiones/fijar_cristal | fijar_cristal
 juego/scripts/escenario/nivel_por_tramos | *
@@ -45,36 +45,36 @@ juego/ui/ | -
 juego/datos/ | -
 
 # --- Combate ---
-juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena acoso estrategia lateral t2_presagio t2_salvas t2_foso_devolver t2_foso_cinematica t2_foso_muerte
-juego/scripts/combate/percepcion | sigilo acoso arena arquero
-juego/scripts/personajes/aturdimiento | combate contraparry estrategia
+juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena t2_salvas t2_limites t2_foso_devolver t2_foso_cinematica t2_foso_muerte
+juego/scripts/combate/percepcion | sigilo combate arena arquero
+juego/scripts/personajes/aturdimiento | combate contraparry
 juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
-juego/scripts/personajes/fijador | combate lateral estrategia fijar_cristal
-juego/scripts/personajes/carrera | carrera foso caida recorrido
-juego/scripts/personajes/pulsacion_esquivar | carrera combate estrategia
-juego/scripts/personajes/guion_jugador | combate guardia_bajada
-juego/scripts/personajes/esqueleto | arena acoso contraparry sigilo trono tutorial_combate1 t2_patio t2_emboscada t2_muerte_plaza
-juego/scripts/personajes/arquero | arquero t2_limites sigilo t2_presagio t2_salvas t2_galeria
+juego/scripts/personajes/fijador | combate fijar_cristal
+juego/scripts/personajes/carrera | carrera foso caida
+juego/scripts/personajes/pulsacion_esquivar | carrera combate
+juego/scripts/personajes/guion_jugador | combate
+juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
+juego/scripts/personajes/arquero | arquero t2_limites sigilo t2_salvas t2_galeria
 juego/scripts/personajes/director_disparos | t2_salvas t2_galeria t2_foso_devolver t2_foso_muerte
 juego/scripts/personajes/plan_disparos | t2_salvas t2_galeria t2_foso_devolver
-juego/scripts/personajes/vigilancia | sigilo acoso
+juego/scripts/personajes/vigilancia | sigilo combate
 juego/scripts/personajes/conducta_vistazos | sigilo
-juego/scripts/personajes/aliado | tutorial_memorial tutorial_inicio tutorial_combate1 memorial t2_foso_cinematica
-juego/scripts/personajes/aldeano | aldea poblado trono poblado_rume
-juego/scripts/personajes/perfil_aldeano | aldea poblado
-juego/scripts/personajes/actividad_aldeano | aldea poblado
+juego/scripts/personajes/aliado | tutorial_memorial tutorial_inicio tutorial_combate1 t2_foso_cinematica
+juego/scripts/personajes/aldeano | poblado poblado_rume
+juego/scripts/personajes/perfil_aldeano | poblado
+juego/scripts/personajes/actividad_aldeano | poblado
 juego/scripts/personajes/plan_rutina | poblado
 juego/scripts/personajes/puesto | poblado
 juego/scripts/personajes/vida_aldea | poblado
-juego/scripts/escenario/poblado_aldea | poblado aldea
-juego/datos/aldeanos | aldea poblado
-juego/scripts/personajes/figurante | aldea trono poblado_rume
-juego/scripts/personajes/deambulante | aldea trono poblado_rume zonas
-juego/scripts/personajes/interaccion | tutorial_inicio tutorial_memorial tutorial_oro estatua t2_exploracion memorial
+juego/scripts/escenario/poblado_aldea | poblado
+juego/datos/aldeanos | poblado
+juego/scripts/personajes/figurante | poblado poblado_rume
+juego/scripts/personajes/deambulante | poblado poblado_rume zonas
+juego/scripts/personajes/interaccion | tutorial_inicio tutorial_memorial tutorial_combate1 t2_limites
 juego/scripts/personajes/luz_llama | tutorial_combate1 tutorial_atmosfera
 juego/scripts/personajes/curarse | curar
-juego/scripts/personajes/cambio_atuendo | atuendo_rapido tutorial_atuendo
-juego/scripts/personajes/tactica_flanqueo | t2_patio t2_emboscada t2_muerte_plaza
+juego/scripts/personajes/cambio_atuendo | atuendo_rapido
+juego/scripts/personajes/tactica_flanqueo | t2_emboscada t2_muerte_plaza
 juego/scripts/personajes/curacion | curar
 juego/pruebas/guiones/esperanza_enemigos | esperanza_enemigos
 juego/scripts/personajes/sorteo_esperanza | esperanza_enemigos
@@ -82,77 +82,77 @@ juego/scripts/personajes/aparicion_esperanza | esperanza_enemigos tutorial_comba
 juego/scripts/interfaz/interfaz.gd | esperanza_enemigos tutorial_combate1 curar
 juego/scripts/personajes/funda | funda
 juego/scripts/personajes/estado_funda | funda
-juego/scripts/personajes/animador | pasos juguetes carrera poblado_rume
-juego/scripts/personajes/pasos_jugador | pasos
-juego/scripts/personajes/apariencia_jugador | juguetes funda equipo t4_cristal_pila
-juego/scripts/equipo/ | equipo funda foso curar bloqueo_fuego atuendo_rapido tutorial_atuendo
-juego/scripts/interfaz/ | ajustes reinicio equipo zoom tutorial_inicio tutorial_reinicio tutorial_muerte tutorial_oro curar
-juego/escenas/esqueleto | arena acoso contraparry sigilo trono tutorial_combate1 t2_patio t2_emboscada t2_muerte_plaza
+juego/scripts/personajes/animador | carrera equipo poblado_rume
+juego/scripts/personajes/pasos_jugador | carrera
+juego/scripts/personajes/apariencia_jugador | equipo funda t4_cristal_pila
+juego/scripts/equipo/ | equipo funda foso curar bloqueo_fuego atuendo_rapido
+juego/scripts/interfaz/ | ajustes reinicio equipo zonas tutorial_inicio tutorial_muerte tutorial_combate1 curar
+juego/escenas/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
 juego/escenas/arquero | arquero t2_limites sigilo
 juego/escenas/flecha | arquero bloqueo_fuego
-juego/escenas/aldeano | aldea poblado poblado_rume
+juego/escenas/aldeano | poblado poblado_rume
 juego/escenas/rume | poblado_rume
-juego/escenas/estatua | estatua t2_exploracion
+juego/escenas/estatua | t2_limites
 juego/escenas/muestra_drazgo | muestra_drazgo
 juego/escenas/menu_inicio | ajustes reinicio tutorial_avance
 juego/escenas/aliado | tutorial_memorial tutorial_inicio
-juego/escenas/ | trono aldea sigilo recorrido tutorial_combate1 tutorial_memorial poblado_rume
+juego/escenas/ | poblado sigilo carrera foso tutorial_combate1 tutorial_memorial poblado_rume
 
 # --- Nivel tutorial y santuario (t2) ---
-juego/scripts/escenario/mapa_tutorial | tutorial_recorrido tutorial_limites tutorial_puente tutorial_ruinas tutorial_costura tutorial_cuerpos_solidos tutorial_decorado
-juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_recorrido tutorial_muerte tutorial_reinicio tutorial_combate1 tutorial_memorial tutorial_ruinas tutorial_oro tutorial_atmosfera tutorial_rendimiento t3_recorrido tutorial_avance
-juego/scripts/escenario/tutorial_ | tutorial_inicio tutorial_combate1 tutorial_recorrido tutorial_muerte tutorial_reinicio
+juego/scripts/escenario/mapa_tutorial | tutorial_inicio tutorial_ruinas t2_limites t2_salvas tutorial_memorial tutorial_combate1 tutorial_decorado
+juego/scripts/escenario/nivel_tutorial | tutorial_inicio tutorial_ruinas tutorial_muerte reinicio tutorial_combate1 tutorial_memorial tutorial_atmosfera tutorial_rendimiento t3_limites t3_ritual tutorial_avance
+juego/scripts/escenario/tutorial_ | tutorial_inicio tutorial_combate1 tutorial_ruinas tutorial_muerte reinicio
 juego/scripts/escenario/atmosfera_tutorial | tutorial_atmosfera tutorial_rendimiento
 juego/scripts/escenario/atmosfera.gd | tutorial_atmosfera tutorial_rendimiento poblado_rume
-juego/scripts/escenario/decorado_tutorial | tutorial_decorado tutorial_limites tutorial_rendimiento tutorial_cuerpos_solidos tutorial_puente
-juego/scripts/escenario/decorado_ruinas | t2_limites t2_recorrido t2_exploracion tutorial_ruinas tutorial_decorado t3_recorrido t3_limites
-juego/scripts/escenario/mapa_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t2_patio t2_emboscada t2_muerte_plaza t3_recorrido t3_limites
-juego/scripts/escenario/campo_ruinas | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t3_recorrido t3_limites
-juego/scripts/escenario/desvios_ruinas | t2_recorrido t2_limites t2_exploracion
-juego/scripts/escenario/secuencia_ruinas | t2_recorrido tutorial_ruinas tutorial_costura
-juego/scripts/escenario/tramo | tutorial_costura tutorial_ruinas t2_recorrido t2_limites poblado_rume tutorial_memorial tutorial_recorrido t3_recorrido
-juego/scripts/escenario/reinicio_mundo | tutorial_muerte tutorial_reinicio memorial tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
+juego/scripts/escenario/decorado_tutorial | tutorial_decorado t2_limites tutorial_rendimiento tutorial_combate1 tutorial_inicio tutorial_ruinas
+juego/scripts/escenario/decorado_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_decorado t3_limites t3_ritual
+juego/scripts/escenario/mapa_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_memorial tutorial_inicio zonas carrera foso t2_emboscada t2_muerte_plaza t3_limites t3_ritual
+juego/scripts/escenario/campo_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_memorial tutorial_inicio zonas carrera foso t3_limites t3_ritual
+juego/scripts/escenario/desvios_ruinas | t2_limites t2_salvas
+juego/scripts/escenario/secuencia_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_memorial
+juego/scripts/escenario/tramo | t2_limites t2_salvas tutorial_memorial tutorial_ruinas poblado_rume tutorial_inicio t3_limites t3_ritual
+juego/scripts/escenario/reinicio_mundo | tutorial_muerte reinicio tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
 juego/scripts/escenario/monton_esperanza | muerte_souls tutorial_muerte
 juego/scripts/escenario/reglas_reinicio | -
-juego/scripts/escenario/cuerpo_caido | tutorial_cuerpos_solidos tutorial_combate1
-juego/scripts/escenario/memorial | memorial tutorial_memorial
-juego/scripts/escenario/reglas_memorial | memorial tutorial_memorial
-juego/scripts/escenario/moneda_oro | tutorial_oro t2_exploracion recorrido
-juego/scripts/escenario/destructible | recorrido tutorial_oro t2_exploracion
-juego/scripts/escenario/estatua_ | estatua t2_exploracion t2_limites
-juego/scripts/escenario/llama_esperanza | curar tutorial_combate1 t2_exploracion t2_emboscada esperanza_enemigos
-juego/scripts/escenario/brillo_usable | tutorial_atmosfera t2_exploracion estatua
+juego/scripts/escenario/cuerpo_caido | tutorial_combate1
+juego/scripts/escenario/memorial | tutorial_memorial
+juego/scripts/escenario/reglas_memorial | tutorial_memorial
+juego/scripts/escenario/moneda_oro | tutorial_combate1 t2_limites carrera foso
+juego/scripts/escenario/destructible | carrera foso tutorial_combate1 t2_limites
+juego/scripts/escenario/estatua_ | t2_limites
+juego/scripts/escenario/llama_esperanza | curar tutorial_combate1 t2_limites t2_emboscada esperanza_enemigos
+juego/scripts/escenario/brillo_usable | tutorial_atmosfera t2_limites
 juego/scripts/escenario/luz_parpadeo | tutorial_atmosfera tutorial_rendimiento
-juego/scripts/escenario/camara_iso | zoom zonas t3_camara_duelo t3_derrota
-juego/scripts/escenario/encuadre_zona | zonas zoom
-juego/scripts/escenario/fin_provisional | tutorial_ruinas tutorial_reinicio t3_recorrido
+juego/scripts/escenario/camara_iso | zonas t3_limites t3_ritual t3_derrota
+juego/scripts/escenario/encuadre_zona | zonas
+juego/scripts/escenario/fin_provisional | tutorial_ruinas reinicio tutorial_muerte t3_limites t3_ritual
 juego/scripts/escenario/kit_drazgo | muestra_drazgo
 juego/scripts/escenario/muestra_drazgo | muestra_drazgo
 juego/scripts/escenario/poblado_rume | poblado_rume
 juego/scripts/escenario/penumbra_rume | poblado_rume
-juego/scripts/escenario/tramo_campamento | poblado_rume tutorial_costura
-juego/scripts/escenario/tramo_ruinas | tutorial_ruinas tutorial_costura t2_recorrido t2_patio t2_emboscada t2_muerte_plaza t2_presagio t2_salvas t2_galeria t3_recorrido
+juego/scripts/escenario/tramo_campamento | poblado_rume t2_limites t2_salvas tutorial_memorial
+juego/scripts/escenario/tramo_ruinas | tutorial_ruinas t2_limites t2_salvas tutorial_memorial t2_emboscada t2_muerte_plaza t2_galeria t3_limites t3_ritual
 
 # --- Cobertura explícita de los guiones que dependen sobre todo del motor (lo cubren por las filas de arriba) ---
 juego/scripts/nucleo/efectos | memoria recarga_efectos
 juego/scripts/nucleo/recursos | memoria
-juego/scripts/escenario/tramo_ruinas_arqueros | t2_presagio t2_salvas t2_galeria t2_recorrido t2_limites t2_exploracion
+juego/scripts/escenario/tramo_ruinas_arqueros | t2_salvas t2_limites t2_galeria
 
 # --- Sala del foso (t2-sala-foso) ---
 juego/scripts/personajes/esqueleto_mago | arena bloqueo_fuego t2_foso_devolver t2_foso_muerte t2_foso_cinematica
-juego/scripts/escenario/secuencia_foso | t2_foso_sorpresa t2_foso_cinematica t2_foso_devolver t2_foso_muerte t2_foso_caida t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_memorial tutorial_costura
+juego/scripts/escenario/secuencia_foso | t2_foso_cinematica t2_foso_devolver t2_foso_muerte t2_foso_caida t2_limites t2_salvas tutorial_ruinas tutorial_memorial
 juego/scripts/escenario/tramo_ruinas_magos | t2_foso_devolver t2_foso_muerte t2_foso_cinematica t2_foso_caida
-juego/scripts/escenario/puerta_drazga | t2_foso_devolver t2_recorrido
+juego/scripts/escenario/puerta_drazga | t2_foso_devolver t2_limites t2_salvas
 juego/scripts/escenario/llama_esperanza | t2_foso_devolver
-juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_recorrido t3_recorrido t3_sombrero
+juego/scripts/escenario/fin_provisional | t2_foso_devolver t2_limites t2_salvas t3_limites t3_ritual t3_sombrero
 juego/scripts/escenario/tramo_ruinas.gd | t2_foso_caida
-juego/scripts/escenario/sombra_foso | t2_foso_sorpresa t2_foso_cinematica t2_foso_muerte
+juego/scripts/escenario/sombra_foso | t2_foso_cinematica t2_foso_muerte
 juego/scripts/escenario/atmosfera_ruinas | t2_atmosfera tutorial_rendimiento
-juego/scripts/escenario/vegetacion_ruinas | t2_atmosfera t2_recorrido t2_limites tutorial_rendimiento
-juego/scripts/escenario/mapa_ruinas_atmosfera | t2_atmosfera t2_recorrido t2_limites t2_exploracion tutorial_rendimiento
+juego/scripts/escenario/vegetacion_ruinas | t2_atmosfera t2_limites t2_salvas tutorial_rendimiento
+juego/scripts/escenario/mapa_ruinas_atmosfera | t2_atmosfera t2_limites t2_salvas tutorial_rendimiento
 juego/pruebas/guiones/t2_atmosfera | t2_atmosfera
 juego/scripts/personajes/luz_conjuro | t2_atmosfera t2_foso_cinematica t2_foso_devolver tutorial_rendimiento
-juego/scripts/escenario/escaleras_ruinas | t2_atmosfera t2_recorrido tutorial_rendimiento
+juego/scripts/escenario/escaleras_ruinas | t2_atmosfera t2_limites t2_salvas tutorial_rendimiento
 juego/scripts/escenario/muro_reten_ruinas | t2_atmosfera tutorial_rendimiento
 juego/arte/shaders/piedra_ruina | t2_atmosfera tutorial_rendimiento
 
@@ -160,54 +160,49 @@ juego/arte/shaders/piedra_ruina | t2_atmosfera tutorial_rendimiento
 juego/arte/shaders/pared_foso | t2_atmosfera t2_foso_caida tutorial_rendimiento
 
 # --- Tramo 3, «La cámara de la llama» (t3-greybox) ---
-juego/scripts/escenario/campo_relieve | t2_recorrido t2_limites t2_exploracion tutorial_ruinas tutorial_costura tutorial_limites tutorial_puente zonas recorrido t3_recorrido t3_limites
-juego/scripts/escenario/campo_camara | t3_recorrido t3_limites tutorial_costura
-juego/scripts/escenario/mapa_camara | t3_recorrido t3_limites tutorial_costura
-juego/scripts/escenario/tramo_camara | t3_recorrido t3_limites t2_foso_devolver tutorial_costura tutorial_memorial tutorial_ruinas
-juego/scripts/escenario/decorado_camara | t3_recorrido t3_limites
-juego/pruebas/guiones/t3_ | t3_recorrido t3_limites t3_derrota t3_sombrero t3_recarga
+juego/scripts/escenario/campo_relieve | t2_limites t2_salvas tutorial_ruinas tutorial_memorial tutorial_inicio zonas carrera foso t3_limites t3_ritual
+juego/scripts/escenario/campo_camara | t3_limites t3_ritual t2_limites t2_salvas tutorial_memorial
+juego/scripts/escenario/mapa_camara | t3_limites t3_ritual t2_limites t2_salvas tutorial_memorial
+juego/scripts/escenario/tramo_camara | t3_limites t3_ritual t2_foso_devolver t2_limites t2_salvas tutorial_memorial tutorial_ruinas
+juego/scripts/escenario/decorado_camara | t3_limites t3_ritual
+juego/pruebas/guiones/t3_ | t3_limites t3_ritual t3_derrota t3_sombrero t3_recarga
 
 # --- El mago negro como jefe (mago-negro-jefe) ---
-juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases t3_derrota
-juego/scripts/personajes/fases_jefe | muestra_mago_aturdir muestra_mago_fases
-juego/scripts/personajes/plan_vuelo | muestra_mago_vuelo
-juego/scripts/interfaz/barra_jefe | muestra_mago_vuelo muestra_mago_fases
-juego/scripts/combate/bola_fuego | arena bloqueo_fuego muestra_mago_devolver
-juego/scripts/combate/golpe | arena bloqueo_fuego combate muestra_mago_devolver muestra_mago_aturdir
-juego/scripts/personajes/fijador | muestra_mago_vuelo combate
-juego/escenas/mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
-juego/escenas/muestra_mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
-juego/scripts/escenario/muestra_mago_negro | muestra_mago_vuelo muestra_mago_devolver muestra_mago_aturdir muestra_mago_fases
-juego/pruebas/guiones/muestra_mago | muestra_mago_vuelo
-juego/pruebas/unitarias/prueba_fases_jefe | -
-juego/pruebas/unitarias/prueba_barra_jefe | -
-juego/pruebas/unitarias/prueba_plan_vuelo | -
-juego/pruebas/unitarias/prueba_plan_esquinas | -
+juego/scripts/personajes/mago_negro | t3_fase1 t3_fase2 t3_derrota
+juego/scripts/personajes/fases_jefe | t3_fase1 t3_fase2
+juego/scripts/personajes/plan_vuelo | t3_fase1 t3_fase2
+juego/scripts/interfaz/barra_jefe | t3_fase1 t3_fase2
+juego/scripts/combate/bola_fuego | arena bloqueo_fuego t3_fase1 t3_fase2
+juego/scripts/combate/golpe | arena bloqueo_fuego combate t3_fase1 t3_fase2
+juego/scripts/personajes/fijador | t3_fase1 t3_fase2 combate
+juego/escenas/mago_negro | t3_fase1 t3_fase2
+juego/escenas/muestra_mago_negro | t3_fase1 t3_fase2
+juego/scripts/escenario/muestra_mago_negro | t3_fase1 t3_fase2
 juego/pruebas/guiones/tutorial_avance | tutorial_avance
 juego/pruebas/guiones/atuendo_rapido | atuendo_rapido
-juego/pruebas/guiones/tutorial_atuendo | tutorial_atuendo
+juego/pruebas/guiones/tutorial_atuendo | atuendo_rapido
 
 # --- t3-ritual-fase1: el ritual y la fase 1 del mago negro ---
-juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe t3_recorrido t3_derrota t3_sombrero t3_recarga t4_cristal_pila
+juego/scripts/escenario/combate_mago_negro | t3_ritual t3_fase1 t3_limites t3_resurreccion t3_muerte_jefe t3_derrota t3_sombrero t3_recarga t4_cristal_pila
 juego/scripts/escenario/cinematica_mago | t3_ritual t3_muerte_jefe
 juego/scripts/escenario/lacayos_mago | t3_ritual t3_fase1 t3_resurreccion t3_muerte_jefe
 juego/scripts/escenario/hilo_resurreccion | t3_resurreccion
 juego/scripts/escenario/sello_brasas | t3_ritual t3_muerte_jefe t3_sombrero
-juego/scripts/escenario/tramo_camara | t3_ritual t3_recorrido t3_limites
-juego/scripts/escenario/mapa_camara | t3_ritual t3_recorrido t3_limites
+juego/scripts/escenario/tramo_camara | t3_ritual t3_limites
+juego/scripts/escenario/mapa_camara | t3_ritual t3_limites
 juego/scripts/personajes/cuentas_resurreccion | t3_resurreccion
 juego/scripts/personajes/escolta_mago | t3_fase1
 juego/scripts/personajes/plan_escolta | t3_fase1
-juego/scripts/personajes/mago_negro | muestra_mago_vuelo muestra_mago_aturdir muestra_mago_fases t3_ritual t3_fase1 t3_derrota
+juego/scripts/personajes/mago_negro | t3_fase1 t3_fase2 t3_ritual t3_derrota
 juego/scripts/personajes/enemigo | t3_resurreccion t3_muerte_jefe esperanza_enemigos t2_emboscada
-juego/pruebas/piloto/piloto_camara | t3_ritual t3_fase1 t3_camara_duelo t3_resurreccion t3_muerte_jefe
-juego/scripts/personajes/plan_esquinas | muestra_mago_fases t3_fase2 t3_fase3 t3_fase4
-juego/scripts/escenario/braseros_camara | t3_camara_duelo t3_fase2 t3_fase3 t3_fase4 t3_derrota
+juego/pruebas/piloto/piloto_camara | t3_ritual t3_fase1 t3_limites t3_resurreccion t3_muerte_jefe
+juego/scripts/personajes/plan_esquinas | t3_fase1 t3_fase2 t3_fase4
+juego/scripts/escenario/braseros_camara | t3_limites t3_ritual t3_fase2 t3_fase4 t3_derrota
 juego/scripts/escenario/fases_vuelo_mago | t3_pelea
 
 # --- t3-atmosfera: la noche de la cámara de la llama ---
-juego/scripts/escenario/atmosfera_camara | t3_atmosfera t3_fase2 t3_fase3 t3_ritual t3_muerte_jefe tutorial_rendimiento t4_cristal_pila
-juego/scripts/escenario/vegetacion_camara | t3_atmosfera t3_recorrido t3_limites tutorial_rendimiento
+juego/scripts/escenario/atmosfera_camara | t3_atmosfera t3_fase2 t3_fase4 t3_ritual t3_muerte_jefe tutorial_rendimiento t4_cristal_pila
+juego/scripts/escenario/vegetacion_camara | t3_atmosfera t3_limites t3_ritual tutorial_rendimiento
 juego/scripts/escenario/mapa_camara_atmosfera | t3_atmosfera
 juego/scripts/escenario/decorado_camara | t3_atmosfera t3_ritual
 juego/scripts/escenario/braseros_camara | t3_atmosfera
@@ -218,9 +213,9 @@ juego/scripts/escenario/derrota_mago | t3_derrota t3_sombrero t3_recarga t4_cris
 juego/scripts/escenario/inspeccion_sombrero | t3_sombrero t3_recarga
 
 # --- El sello drazgo (tramo 4, t4-greybox) ---
-juego/scripts/escenario/mapa_sello | t4_recorrido t4_limites tutorial_costura tutorial_avance
-juego/scripts/escenario/campo_sello | t4_recorrido t4_limites tutorial_costura
-juego/scripts/escenario/tramo_sello | t4_recorrido t4_limites tutorial_costura tutorial_ruinas tutorial_memorial t3_recorrido
+juego/scripts/escenario/mapa_sello | t4_recorrido t4_limites t2_limites t2_salvas tutorial_memorial tutorial_avance
+juego/scripts/escenario/campo_sello | t4_recorrido t4_limites t2_limites t2_salvas tutorial_memorial
+juego/scripts/escenario/tramo_sello | t4_recorrido t4_limites t2_limites t2_salvas tutorial_memorial tutorial_ruinas t3_limites t3_ritual
 juego/scripts/escenario/decorado_sello | t4_recorrido t4_limites
 juego/scripts/escenario/nivel_tutorial | t4_recorrido t4_limites
 juego/scripts/escenario/tramo_camara | t4_recorrido t4_limites
@@ -233,5 +228,3 @@ juego/scripts/escenario/onda_cristal | t4_cristal_pila
 juego/scripts/escenario/pista_cristal | t4_cristal_pila
 juego/scripts/personajes/primer_fuego | t4_cristal_pila
 juego/pruebas/guiones/t4_cristal_pila | t4_cristal_pila
-juego/pruebas/unitarias/prueba_pista_cristal | -
-juego/pruebas/unitarias/prueba_primer_fuego | -

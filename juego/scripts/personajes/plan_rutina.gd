@@ -1,6 +1,6 @@
 class_name PlanRutina
 extends RefCounted
-## Reglas puras de la vida del poblado (sin motor; las usa Aldeano y las prueba prueba_plan_rutina):
+## Reglas puras de la vida del poblado (sin motor; las usa Aldeano y las prueba prueba_planes):
 ## el «día de pega» en fases, la elección de la actividad siguiente por peso, y las reservas de puestos y de charlas.
 
 enum Fase { TRABAJO, DESCANSO, COMIDA, CHARLA }

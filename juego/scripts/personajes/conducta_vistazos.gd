@@ -1,7 +1,7 @@
 class_name ConductaVistazos
 extends RefCounted
 ## Ciclo del vigía desprevenido (tarea sigilo, conducta VISTAZOS de Enemigo). Clase pura: solo lleva el reloj y dice
-## hacia dónde quiere mirar; el enemigo gira el modelo y decide qué ve. Se prueba en prueba_percepcion.gd.
+## hacia dónde quiere mirar; el enemigo gira el modelo y decide qué ve. Se prueba en prueba_combate.gd.
 ##
 ##   BASE (t_base) → AVISO (t_aviso: gira un poco hacia la alterna y suena el crujido) → IDA (t_giro) →
 ##   ALTERNA (t_alterna) → VUELTA (t_giro) → BASE...

@@ -30,7 +30,7 @@ Flecha del arquero en parábola, con un rayo en cada paso de física. Herido: se
 la mitad de las veces se clava en el escudo y si no cae partida. En el escenario, se clava donde dé.
 - **Entrada:** `lanzar(inicio, vel, gravedad, tirador, inofensiva, permanente)` (inofensiva: solo choca con el escenario; permanente: no se desvanece ni la borra el memorial; ambas, para el presagio del tutorial), `_clavar()`, `_romper()`.
 - **Lo usan:** `Arquero` (y, a través suyo, `DirectorDisparos`).
-- **Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`.
+- **Pruebas:** guiones `arquero`, `t2_salvas`.
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md).
 
 ### `devolucion.gd` — `Devolucion` (RefCounted; pura)
@@ -38,14 +38,14 @@ Adónde sale una bola devuelta: al fijado si es válido; si no, al enemigo váli
 vista); si no, rebote a 45°. Quién se ve lo decide `DevolverProyectil` con un rayo y se lo pasa como dato.
 - **Entrada:** `valido()`, `elegir()`, `rebote()`.
 - **Lo usan:** `DevolverProyectil` (componente de `Jugador`).
-- **Pruebas:** unitaria `prueba_devolucion`.
+- **Pruebas:** unitaria `prueba_combate`.
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md), [defensa](../mecanicas/defensa.md).
 
 ### `recordatorio_devolucion.gd` — `RecordatorioDevolucion` (RefCounted; pura)
 Cuenta bolas de mago paradas y recibidas para saber cuándo recordarle al caballero que se devuelven; devolver una pone
 la cuenta a cero.
 - **Entrada:** `anotar(resultado)`, `toca()`, `reiniciar()`.
-- **Lo usa:** `TramoRuinasMagos`. **Pruebas:** unitaria `prueba_recordatorio_devolucion`.
+- **Lo usa:** `TramoRuinasMagos`. **Pruebas:** unitaria `prueba_jefe`.
 - **Mecánicas:** [proyectiles](../mecanicas/proyectiles.md), [tutorial](../mecanicas/tutorial.md).
 
 ### `percepcion.gd` — `Percepcion` (RefCounted; pura, sin estado)
@@ -53,7 +53,7 @@ Reglas del sigilo: qué ve y qué oye un enemigo, cuánto ruido hace el caballer
 ruido va en «personajes» (`Medidas`); `RUIDO_NADA` es silencio, no radio 0.
 - **Entrada:** `en_cono()`, `oye()`, `ruido_jugador()`.
 - **Lo usan:** `Vigilancia` y `Enemigo` (detección), `Jugador.ruido_radio()`, `BolaFuego` (ruido de la explosión).
-- **Pruebas:** unitaria `prueba_percepcion`.
+- **Pruebas:** unitaria `prueba_combate`.
 - **Mecánicas:** [sigilo](../mecanicas/sigilo.md).
 
 ### Cambios de la tarea mago-negro-jefe

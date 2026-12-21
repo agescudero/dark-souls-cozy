@@ -25,7 +25,7 @@
 - Archivos: [jugador](../estructura/jugador.md), [escenario_niveles](../estructura/escenario_niveles.md) (`Nivel.zona_poblada_en()`).
 
 ## Pruebas
-- Unitaria `prueba_funda` (tabla de estados); guion `funda`.
+- Unitaria `prueba_equipo_y_curas` (tabla de estados); guion `funda`.
 
 ## Relacionadas
 - [defensa](defensa.md) (sin guardia con las armas guardadas), [npc](npc.md), [memorial](memorial.md) (el ritual las guarda y, al acabar, las saca si iban en la mano).

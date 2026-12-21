@@ -2,6 +2,7 @@ extends SceneTree
 ## Batería de pruebas del juego. Se lanza desde la raíz del repositorio con  pruebas.bat  o:
 ##   herramientas/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path juego -s res://pruebas/ejecutar.gd
 ## Opciones (detrás de --):  unitarias  (solo las rápidas)  ·  <guion> ...  (solo esos guiones)  ·  secuencial
+##   extra  (solo los guiones manuales: MANUALES, fuera de la batería normal)
 ##   cambios  (solo los guiones de lo que has tocado respecto a main, según cobertura.txt; si lo tocado es transversal
 ##   o no está en el mapa, todos)  ·  desde=<rama o commit>  (con «cambios»: comparar con eso en vez de con main)
 ##
@@ -17,8 +18,10 @@ extends SceneTree
 const Seleccion := preload("res://pruebas/seleccion.gd")
 const CARPETA_GUIONES := "res://pruebas/guiones"
 ## Los más largos primero, para repartir mejor el trabajo entre los procesos en paralelo; el resto, detrás.
-const PRIMEROS: Array[String] = ["equipo", "recorrido", "estrategia", "arquero"]
+const PRIMEROS: Array[String] = ["t2_limites", "t2_recorrido", "t4_limites", "poblado_rume", "sigilo", "equipo"]
 const EN_PARALELO := 4  ## procesos de Godot a la vez (los guiones van en tiempo real)
+## Guiones que miden o se miran a ojo (fps, capturas, cronometrajes): fuera de la batería normal; se lanzan con «extra».
+const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera"]
 const CIERRE_BRUSCO := -1073741819  ## 0xC0000005 en Windows: acceso a memoria inválido (ver _trabajador)
 
 var _informe: PackedStringArray = []
@@ -37,11 +40,16 @@ func _process(_delta: float) -> bool:
 	var fallos := 0
 	fallos += _unitarias()
 	if not "unitarias" in args:
-		var todos := _lista_guiones()
+		var completa := _lista_guiones(true)  # con los manuales: solo para ordenar y para nombrarlos a mano
+		var todos := _lista_guiones(false)
 		var elegidos: Array[String] = []
 		for a in args:
-			if a in todos:
+			if a in completa:
 				elegidos.append(a)
+		if "extra" in args:
+			for g in MANUALES:
+				if not g in elegidos:
+					elegidos.append(g)
 		if "cambios" in args:
 			for g in _guiones_de_los_cambios(args, todos):
 				if not g in elegidos:
@@ -53,7 +61,7 @@ func _process(_delta: float) -> bool:
 			elegidos = todos
 		if not elegidos.is_empty():
 			# Se conserva el orden de la lista completa (los más largos primero).
-			var ordenados: Array[String] = todos.filter(func(g: String) -> bool: return g in elegidos)
+			var ordenados: Array[String] = completa.filter(func(g: String) -> bool: return g in elegidos)
 			fallos += _guiones(ordenados, "secuencial" in args)
 	_linea("")
 	_linea("══ %s: %d fallos (%.0f s) ══" % ["TODO BIEN" if fallos == 0 else "HAY FALLOS", fallos,
@@ -141,10 +149,10 @@ func _guiones_de_los_cambios(args: PackedStringArray, todos: Array[String]) -> A
 
 # --- 2. Guiones del piloto ------------------------------------------------------------------
 
-func _lista_guiones() -> Array[String]:
+func _lista_guiones(con_manuales: bool) -> Array[String]:
 	var lista: Array[String] = []
 	for f in ResourceLoader.list_directory(CARPETA_GUIONES):
-		if f.ends_with(".gd"):
+		if f.ends_with(".gd") and (con_manuales or not f.get_basename() in MANUALES):
 			lista.append(f.get_basename())
 	lista.sort_custom(func(a: String, b: String) -> bool:
 		var ia := PRIMEROS.find(a)

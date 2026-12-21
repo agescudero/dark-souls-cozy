@@ -37,7 +37,7 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Guiones `aldea`, `poblado`, `trono`, `poblado_rume` (los Rumes), `juguetes`. Unitaria `prueba_rumes`.
+- Guiones `poblado`, `poblado_rume` (los Rumes), `equipo`. Unitaria `prueba_modelos`.
 
 ## Relacionadas
 - [armas_guardadas](armas_guardadas.md) (zonas pobladas), [niveles_demo](niveles_demo.md), [acabado_visual](acabado_visual.md).

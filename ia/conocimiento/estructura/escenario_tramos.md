@@ -52,11 +52,11 @@ la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puer
 ### `tramo_ruinas_combates.gd` — `TramoRuinasCombates` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`)
 Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, las tres salidas de la plaza (F2 oeste, F3 este, F4 sur) y el cerco que cierran,
 el zoom ×1,15, la llamita de F1 (fija) y `reiniciar_mundo()` (todo vuelve a su estado inicial al morir o descansar). Modelo: `TutorialCombate`.
-- **Entrada:** `apagar()` (los guiones `t2_recorrido`, `t2_limites` y `t2_exploracion` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`); estado público `p1`…`f4`,
+- **Entrada:** `apagar()` (los guiones `t2_limites` y `t2_limites` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`); estado público `p1`…`f4`,
   `patio_activado`, `plaza_activada`, `combate_activo`; todos los valores, exportados.
 - **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
   `_sacar_f4()`, `_vigilar_zoom()`).
-- **Pruebas:** guiones `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
+- **Pruebas:** guiones `t2_emboscada`, `t2_muerte_plaza`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md).
 
 ### `tramo_ruinas_arqueros.gd` — `TramoRuinasArqueros` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `arqueros`)
 Los arqueros del santuario: ⑧ presagio (trigger x = 46, sale una flecha de la repisa al poste), ⑨ E1, E2 (con espada, en la repisa; E2 suelta esperanza) y S1, ⑪ umbral (trigger
@@ -70,7 +70,7 @@ un arquero (escalinata y galería), ⑬ A1–A3 se reagrupan en una línea al en
 - **Secciones:** «Bucle» (`_physics_process()`), «⑧ Presagio», «⑪ Umbral», «Aviso de rodar», «⑫ ⑬ Salvas, turnos, línea de arqueros y zoom»
   (`_gobernar_director()`, `_modo_acoso()`, `_vigilar_zoom()`, `_mover_ruta()`, `_vigilar_g1()`, `_agrupar()`/`_mover_marcha()`,
   `_vigilar_g3()`/`_alzar_g3()`), `_alzar_emboscada()` (A1–A3 y G2 dormidos hasta el umbral), `reiniciar_mundo()`.
-- **Pruebas:** guiones `t2_presagio`, `t2_salvas`, `t2_galeria`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [enemigos](../mecanicas/enemigos.md).
+- **Pruebas:** guiones `t2_salvas`, `t2_galeria`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [enemigos](../mecanicas/enemigos.md).
 
 ### `mapa_ruinas.gd` — `MapaRuinas` (RefCounted; datos puros, coordenadas locales)
 Los datos de `docs/niveles/tutorial_02_nivel.json`: `FORMAS` (polígonos, discos y caminos), `PENDIENTES`, `RAMPA`,
@@ -104,7 +104,7 @@ pilares (columna del kit a 2/3), columnas rotas, troncos, poste, relieve, jambas
 Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (con musgo, `EstatuaDiosa`, salvo E2 y E3, `EstatuaRota`; con su
 «Observar» en E1–E4), las ocho vasijas y las dos llamitas, según `MapaRuinas.ESTATUAS`, `VASIJAS` y `LLAMITAS`. El
 «Observar» de una estatua en zona de enemigos se apaga mientras quede alguno en pie (`Memorial.vivos()`).
-- **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_exploracion`.
+- **Entrada:** `solidos` (huella de las estatuas), `_observar()`. **Pruebas:** guion `t2_limites`.
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`; `puerta` opcional: si la hay, no salta hasta que esté abierta).
@@ -133,7 +133,7 @@ La losa de la puerta de salida del santuario (pieza `puerta_losa` del kit): cerr
 La oscuridad sobre la sala del foso hasta que empieza la cinemática: pasada a pantalla completa
 (`arte/shaders/sombra_foso.gdshader`) que ennegrece lo que cae dentro de dos cajas. Un muro más alto no sirve: la cámara
 está de ese lado y taparía al caballero.
-- **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_sorpresa`.
+- **Entrada:** `levantar(s)`, `oscuridad_en(p)` (estática, la misma cuenta que el sombreador). **Pruebas:** guion `t2_foso_cinematica`.
 
 ## El tramo 3, «La cámara de la llama»
 
@@ -142,7 +142,7 @@ El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (o
 - **Entrada:** el contrato de `Tramo`; `apagar()` (= `apagar_combate()`), `campo()`. `tapa_lo_pisable()` mira lo pisable de todo el nivel (el pasillo del tramo 4 empieza donde acaba su salida). Crea también los dos `SelloBrasas`, la noche (`atmosfera`: `AtmosferaCamara`, antes que el combate; y `VegetacionCamara`) y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`; `atmosfera.vincular()` los enlaza); `apagar_combate()` lo desconecta (guiones de recorrido).
 
 ### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
-El director de toda la pelea (`reiniciar_mundo()`: si el caballero murió en pleno combate y el jefe no está vencido, todo desde la fase 1): estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos`, `FasesVuelo` y `Derrota`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `recargar_vencido`, `_reiniciar_todo`. Con `mago_negro_vencido` la recarga no repite nada (`recargar_vencido`: sin jefe ni esqueletos, la sala como la dejó la derrota). Ayudantes de la derrota: `farolillo_global()`, `ocultar_farolillo()`, `llama_a_la_pila()` (la llamita vuela a la pila y, al llegar, se esconde y sale la señal `llama_llego`: resurge el cristal, no se enciende la llama blanca); el hijo `Derrota` (`DerrotaMago`) lleva el resto. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_camara_duelo`, `t3_derrota`, `t3_sombrero`, `t3_recarga`.
+El director de toda la pelea (`reiniciar_mundo()`: si el caballero murió en pleno combate y el jefe no está vencido, todo desde la fase 1): estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos`, `FasesVuelo` y `Derrota`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `recargar_vencido`, `_reiniciar_todo`. Con `mago_negro_vencido` la recarga no repite nada (`recargar_vencido`: sin jefe ni esqueletos, la sala como la dejó la derrota). Ayudantes de la derrota: `farolillo_global()`, `ocultar_farolillo()`, `llama_a_la_pila()` (la llamita vuela a la pila y, al llegar, se esconde y sale la señal `llama_llego`: resurge el cristal, no se enciende la llama blanca); el hijo `Derrota` (`DerrotaMago`) lleva el resto. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_limites`, `t3_derrota`, `t3_sombrero`, `t3_recarga`.
 
 ### `lacayos_mago.gd` — `LacayosMago` (Node)
 Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo y magos; sin arqueros): corro, marcha a los puestos, `DirectorDisparos` por turnos, dos `EscoltaMago`, cuentas y `HiloResurreccion` de cada caído, `herir_jefe`, `desmoronar_todos`. `t3-fases-vuelo`: `pausar_combate()` (cambio de fase), `alzar_en_corro()` (los nueve se alzan a la vez en el corro y al terminar `empezar(espera_tiros_f4, false)`: L4 y L5 acosan, intervalo de tiro `intervalo_tiro_f4`; señal `alzados_en_corro`). **Pruebas:** `t3_resurreccion`, `t3_fase1`, `t3_fase4`.
@@ -151,11 +151,11 @@ Los nueve esqueletos (`MapaCamara.LACAYOS`: espada, escudo y magos; sin arqueros
 ### `fases_vuelo_mago.gd` — `FasesVueloMago` (Node; hijo de `CombateMagoNegro`)
 Los cambios de fase y los ciclos de vuelo de las fases 2–4 (`t3-fases-vuelo`). `cambiar(fase)`: 2,5 s con el jefe invulnerable y sin fuego (vuela a la pila, `conjuro_grande`; al soltarlo, → 2: los esqueletos se desmoronan y sube a 2,2 m; → 3: braseros violeta y temblor; → 4: los nueve se alzan en el corro). Ciclos: fase 2 en orden con una bola por esquina; fases 3 y 4 al azar sin repetir con ráfaga de tres; en la 4, `hueco_de_tiro` (L6–L9 solo tiran ahí). Las esquinas son los braseros (`MapaCamara.BRASEROS`) y las elige `PlanEsquinas`. Todo con un «token» que cancela lo viejo (`parar()`, `detener()`). Tiempos y velocidades, todos `@export` por grupo.
 - **Entrada:** `construir(combate)`, `cambiar(fase)`, `parar()`, `detener()`. **Estado público:** `fase`, `hueco_de_tiro`, `esquina`, `historial`, `disparos`, `azar` (semilla para los guiones), `braseros`. **Señales:** `cambio_empezado`, `cambio_terminado`, `esquina_elegida`, `bola_soltada`.
-- **Pruebas:** `t3_atmosfera`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_muerte_jefe`.
+- **Pruebas:** `t3_atmosfera`, `t3_fase2`, `t3_fase4`, `t3_muerte_jefe`.
 
 ### `braseros_camara.gd` — `BraserosCamara` (RefCounted)
 Los cuatro braseros de la cámara (las luces `LuzBrasero1…4` que pone `AtmosferaCamara`): `pintar(violeta, segundos)`, `llamear(i, tras)` (sube su luz antes de llegar el jefe), `bajar(segundos, fracción)` (el final: naranja débil; `bajo`) y `reiniciar(segundos := 0)` (también lo usa la derrota para volver a naranja).
-- **Pruebas:** `t3_fase2` (llamear), `t3_fase3` (violeta), `t3_muerte_jefe` (vuelven a naranja), `t3_atmosfera` (bajar).
+- **Pruebas:** `t3_fase2` (llamear), `t3_fase4` (violeta), `t3_muerte_jefe` (vuelven a naranja), `t3_atmosfera` (bajar).
 
 ### `cinematica_mago.gd` — `CinematicaMago` (Node)
 La cinemática de ④ (tiempos exportados, 6,6 s) y la `entrada_corta()`. **Pruebas:** `t3_ritual`.
@@ -181,11 +181,11 @@ La noche de la cámara y de su pasillo (`t3-atmosfera`): dos lunas sin sombra en
 
 ### `vegetacion.gd` — `Vegetacion` (Node3D; base) y `vegetacion_camara.gd` — `VegetacionCamara` (hija de `Tramo3`)
 `VegetacionCamara` también viste el pasillo y la escalinata (`RAICES_PASILLO`, `HIEDRA_PASILLO`, `LOSAS_PASILLO`, `SILLARES_PASILLO`, `Musgo`: sillares bajos en el borde del camino, nunca tapan el panel de relieve). `Vegetacion` reúne lo común de `VegetacionRuinas` y `VegetacionCamara`: `_tubo` (raíces y ramas), `_mata`, `_multi` (`MultiMeshInstance3D`), materiales (`madera_decorado`, `copa`) y mallas. `VegetacionCamara`: `Raices`, `Hiedra`, `Losas` (levantadas junto a los muros) y `Derrumbe` (junto al arco, por fuera), todo sin colisión y fuera del suelo de la pelea. **Ojo:** tipa a su padre como `Tramo`, nunca `TramoCamara` (el ciclo entre scripts deja fugas al cerrar).
-- **Pruebas:** `t3_atmosfera`; unitaria `prueba_mapa_camara_atmosfera`.
+- **Pruebas:** `t3_atmosfera`; unitaria `prueba_mapas_camara_sello`.
 
 ### `mapa_camara_atmosfera.gd` — `MapaCamaraAtmosfera` (RefCounted; datos puros)
 Haces, fuegos (cuál lleva sombra), pila y resplandor, partículas, emisores (con y sin grabación), raíces, hiedra, losas y derrumbe de la cámara. `admite_estorbo(p)`: dentro de la sala solo a menos de 1 m del borde.
-- **Pruebas:** `prueba_mapa_camara_atmosfera`.
+- **Pruebas:** `prueba_mapas_camara_sello`.
 
 ## El tramo 4, «El sello drazgo»
 
@@ -229,8 +229,7 @@ Coronación en ruinas del muro de contención: sillares rotos, derrumbes (`DERRU
 Posiciones y valores de luces, fuegos, partículas, emisores y vegetación del santuario.
 
 ## Pruebas y mecánicas
-- Unitarias `prueba_tramos`, `prueba_mapa_ruinas`, `prueba_mapa_camara`, `prueba_mapa_sello`; guiones `tutorial_costura`, `tutorial_limites`, `tutorial_rendimiento`,
-  `t2_recorrido`, `t2_limites`, `t2_exploracion`, `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`, `t2_atmosfera`, `t3_recorrido`, `t3_limites`, `t4_recorrido`, `t4_limites`.
+- Unitarias `prueba_mapas_camara_sello`, `prueba_mapas_ruinas_escenario`; guiones `t2_limites`, `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`, `t2_foso_cinematica`, `t2_foso_devolver`, `t2_foso_muerte`, `t2_foso_caida`, `t3_limites` (manuales: `tutorial_rendimiento`, `t2_atmosfera`), `t4_recorrido`, `t4_limites`.
 - [mundo_continuo](../mecanicas/mundo_continuo.md), [tutorial](../mecanicas/tutorial.md). El resto del escenario:
   [escenario_niveles](escenario_niveles.md).
 
@@ -249,10 +248,10 @@ El cristal drazgo de la pila de la cámara de la llama: `surgir(animar)` (al lle
 - **Entrada:** `surgir`, `al_cerrar_panel`, `al_recargar`, `cristal`, `pista`, `onda`, `vueltas`, `mensajes_vuelta`, `avisos_acero`, `avisos_pista`, `tipo_pista`, `cambio_atuendo_visto`. **Señales:** `cristal_listo`, `cristal_roto`, `sellos_apagados`. **Pruebas:** `t4_cristal_pila`, `t3_derrota`, `t3_recarga`, `t3_sombrero`.
 
 ### `bloqueos_camara.gd` — `BloqueosCamara` (Node; hijo de `DerrotaMago`)
-Los dos bloqueos suaves de z = 10,9 (salida) y z = 25,7 (entrada, de x = 18 a 22): saltan al **cruzar la línea hacia fuera** (así se entra sin rebotar por la entrada abierta de la recarga), con paso atrás guionizado de 1,2 m. Tres conductas según `EstadoJuego`: antes del sombrero (aviso `t3_bloqueo_salida` 3 s), sombrero hecho y cristal entero (sin texto; `CristalDrazgo.latir_fuerte`, una vez cada 5 s) y cristal roto (desactivados). Valen desde `sombrero_listo`. **Entrada:** `activos()`, `bloqueos`, `reacciones`, `pasos`. **Pruebas:** `t4_cristal_pila`, `t3_sombrero`.
+Los dos bloqueos suaves de z = 10,9 (salida) y z = 25,7 (entrada, de x = 18 a 22): saltan al **cruzar la línea hacia fuera** (así se entra sin rebotar por la entrada abierta de la recarga), con paso atrás guionizado de 1,2 m. Tres conductas según `EstadoJuego`: antes del sombrero (aviso `t3_bloqueo_salida` 3 s), sombrero hecho y cristal entero (sin texto; `CristalDrazgo.latir_fuerte`, una vez cada 5 s) y cristal roto (desactivados). Valen desde `sombrero_listo`. **Entrada:** `activos()`, `bloqueos`, `reacciones`, `carrera`. **Pruebas:** `t4_cristal_pila`, `t3_sombrero`.
 
 ### `onda_cristal.gd` — `OndaCristal` (Node3D)
 El anillo cobalto del estallido: corre por el suelo a `velocidad` (8 m/s) hasta `radio_maximo` (12 m) y se desvanece en los últimos 3 m. Solo se ve (sin colisión ni capa). **Entrada:** `velocidad`, `radio`. **Pruebas:** `t4_cristal_pila`.
 
 ### `pista_cristal.gd` — `PistaCristal` (RefCounted; regla pura)
-La cuenta de 30 s de la cámara: `avanzar(delta, en_camara, sobre_arcano, cristal_roto, ya_cambio_atuendo)` devuelve `t4_atuendo` / `t4_fijar` una sola vez; `pisa_arcano(arbol, quien)` pregunta al grupo `&"arcanos"` (método `pisa(quien)`: el gancho para `ConjuntoArcano`). **Pruebas:** unitaria `prueba_pista_cristal`, guion `t4_cristal_pila`.
+La cuenta de 30 s de la cámara: `avanzar(delta, en_camara, sobre_arcano, cristal_roto, ya_cambio_atuendo)` devuelve `t4_atuendo` / `t4_fijar` una sola vez; `pisa_arcano(arbol, quien)` pregunta al grupo `&"arcanos"` (método `pisa(quien)`: el gancho para `ConjuntoArcano`). **Pruebas:** unitaria `prueba_jefe`, guion `t4_cristal_pila`.
