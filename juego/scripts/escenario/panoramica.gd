@@ -1,0 +1,485 @@
+class_name Panoramica
+extends Node3D
+## El mirador y la panorámica de Lordania (tarea t4-panoramica, cierre del tutorial 04: ⑩ y ⑪). Hija del tramo 4: al cruzar
+## la puerta ya abierta, el caballero anda hasta la balaustrada y arranca un plano de cine dentro del mismo escenario: una
+## Camera3D en perspectiva barre Lordania de noche (bahía → Catedral), vuelve y baja a las luces del poblado, y devuelve el
+## control. «Contemplar» la repite desde que el caballero está asomado. La vista se compone con el bosque real que baja la
+## ladera (C1), cuatro telones (`TelonPanoramica`, hoy de siluetas) y el cielo; todo con `visible = false` fuera del plano.
+## El tiempo del guion y sus poses son de `GuionPanoramica`; los lugares, de `MapaPanoramica`.
+##
+## Máquina de estados guiada por `_process` (se congela con la pausa); sin `create_timer`.
+
+signal empezada
+signal terminada
+
+const LUZ_HALO := 7.0  ## el cuadrado de una luz mide esto por su tamaño en grados (el punto brillante ocupa el centro)
+
+enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
+
+@export_group("Cámara de vista")
+@export var fov := 43.0  ## grados verticales (≈ 70° horizontales en 16:9)
+@export var altura_ojos := 2.2  ## m sobre el suelo del caballero (con 1,6 el pretil de la balaustrada tapaba el poblado)
+@export var retroceso := 1.6  ## m detrás del caballero (al sur)
+@export var paralaje := 2.0  ## m de desplazamiento lateral durante el barrido
+@export_group("Guion")
+@export var t_asomado := 1.8  ## s: hora de «asomado» (la cámara del juego se abre)
+@export var velocidad_paseo := 3.0  ## m/s a los que el caballero anda a la balaustrada (a su paso de caminar, 1,5 m/s, tardaría ≈ 6 s)
+@export var t_tope_paseo := 5.0  ## s: tope de espera a que llegue
+@export var t_abre := 0.6  ## s que tarda la cámara del juego en abrirse
+@export var t_corte := 0.3  ## s del corte suave (fundido a negro)
+@export var t_a := 2.4
+@export var t_barrido := 7.2  ## de t_a a t_a + t_barrido
+@export var t_vuelta := 2.0  ## el rumbo vuelve al poblado
+@export var t_fin := 14.0
+@export var rumbo_a := -80.0
+@export var rumbo_b := 40.0
+@export var rumbo_c := -5.0
+@export var cabeceo_ab := 11.0  ## con +4° (esquema) y las barras de cine, la luna (a +27°) nunca entraba en el encuadre
+@export var cabeceo_c := -14.0
+@export var t_ignorar_corte := 0.5  ## s al repetir en que una pulsación no corta (la de «Contemplar»)
+@export var zoom_abierto := 1.15
+@export_group("Mundo")
+@export var copas := 1200
+@export var pendiente_ladera := 0.9  ## con 0,32 las copas tapaban el poblado; así quedan por debajo de −20°
+
+var estado := Estado.INACTIVO
+var en_curso := false
+var es_primera := false  ## el plano en curso es la primera vez (no se puede cortar)
+var guion: GuionPanoramica
+var camara_vista: Camera3D
+var contemplar: Interactuable
+var tg := 0.0  ## tiempo del guion (s)
+var telones: Array[TelonPanoramica] = []
+var cielo: TelonPanoramica
+var bosque: MultiMeshInstance3D  ## C1
+var luces: MultiMeshInstance3D  ## las luces lejanas del poblado y de otros lugares (billboards aditivos que titilan)
+var aullido: MeshInstance3D  ## el Aullido sobre la Catedral
+
+var _tramo: Tramo
+var _jugador: Jugador
+var _interfaz: Interfaz
+var _t_real := 0.0  ## s desde que empezó el plano actual
+var _t_salida := 0.0
+var _centro := Vector3.ZERO  ## el punto de asomo en el mundo (centro de los telones)
+var _base := Vector3.ZERO  ## posición del caballero al asomarse
+var _cortado := false
+var _fundido_hecho := false
+var _construido := false
+var _ocultos := {}  ## nodo → visible que tenía antes del plano
+
+
+func _ready() -> void:
+	_tramo = get_parent() as Tramo
+	name = "Panoramica"
+	guion = GuionPanoramica.new()
+	_copiar_exportados()
+
+	for capa: StringName in MapaPanoramica.CAPAS:
+		var t := TelonPanoramica.new(capa)
+		telones.append(t)
+		add_child(t)
+	cielo = TelonPanoramica.new(&"cielo")
+	add_child(cielo)
+	contemplar = Interactuable.new()
+	contemplar.name = "Contemplar"
+	contemplar.texto_clave = &"t4_contemplar"
+	contemplar.position = _local3(MapaSello.CONTEMPLAR)
+	contemplar.interactuado.connect(func(_quien: Node3D) -> void: repetir())
+	add_child(contemplar)
+
+
+func _exit_tree() -> void:
+	if en_curso:
+		_restaurar()
+
+
+## Para los guiones que cruzan el tramo probando otra cosa: sin panorámica ni «Contemplar».
+func apagar() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	if contemplar:
+		contemplar.activo = false
+
+
+func _copiar_exportados() -> void:
+	guion.t_asomado = t_asomado
+	guion.t_a = t_a
+	guion.t_b = t_a + t_barrido
+	guion.t_c = guion.t_b + t_vuelta
+	guion.t_fin = t_fin
+	guion.rumbo_a = rumbo_a
+	guion.rumbo_b = rumbo_b
+	guion.rumbo_c = rumbo_c
+	guion.cabeceo_ab = cabeceo_ab
+	guion.cabeceo_c = cabeceo_c
+	guion.paralaje = paralaje
+
+
+func _local3(p: Vector2) -> Vector3:
+	return Vector3(p.x, _tramo.altura(p), p.y)
+
+
+# --- Trigger ------------------------------------------------------------------------------------------
+
+func _physics_process(_delta: float) -> void:
+	if en_curso or EstadoJuego.panoramica_vista:
+		return
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if not j or not j.con_control():
+		return
+	var l := _tramo.to_local(j.global_position)
+	var p := Vector2(l.x, l.z)
+	if p.distance_to(Geometry2D.get_closest_point_to_segment(p, MapaSello.PANORAMICA_A, MapaSello.PANORAMICA_B)) <= 0.5:
+		_empezar(j, true)
+
+
+## «Contemplar»: la repite desde que el caballero está asomado (sin el paseo); no cambia el estado.
+func repetir() -> void:
+	if en_curso or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+	if j:
+		_empezar(j, false)
+
+
+# --- El plano ------------------------------------------------------------------------------------------
+
+func _empezar(j: Jugador, primera: bool) -> void:
+	_jugador = j
+	_interfaz = get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	en_curso = true
+	es_primera = primera
+	_cortado = false
+	_fundido_hecho = false
+	_t_real = 0.0
+	_t_salida = 0.0
+	contemplar.activo = false
+	if primera:
+		EstadoJuego.panoramica_vista = true
+	j.tomar_control()
+	if not j.murio.is_connected(_al_morir):
+		j.murio.connect(_al_morir, CONNECT_ONE_SHOT)
+	if _interfaz:
+		_interfaz.menu_bloqueado = true
+		_interfaz.cine().barras(true)
+	_construir()
+	if primera:
+		tg = 0.0
+		estado = Estado.PASEO
+		j.guion.caminar_a(_tramo.to_global(_local3(MapaSello.ASOMO)), velocidad_paseo)
+	else:
+		j.orientar(Vector3(0, 0, -1))
+		_entrar()
+	empezada.emit()
+
+
+## Construye las capas la primera vez (durante el paseo, con todo oculto).
+func _construir() -> void:
+	if _construido:
+		return
+	_construido = true
+	# La cámara de vista se crea aquí y no en _ready: si entrase al árbol antes que la del juego, Godot la haría la actual.
+	camara_vista = Camera3D.new()
+	camara_vista.name = "CamaraVista"
+	camara_vista.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camara_vista.fov = fov
+	camara_vista.near = 0.1
+	camara_vista.far = 6000.0
+	camara_vista.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # se mueve en _process, como CamaraIso
+	add_child(camara_vista)
+	for t in telones:
+		t.construir()
+	cielo.construir()
+	_construir_bosque()
+	_construir_luces()
+	_construir_aullido()
+
+
+func _process(delta: float) -> void:
+	match estado:
+		Estado.PASEO:
+			_t_real += delta
+			tg = _t_real
+			var llego := _jugador.guion.en_destino()
+			if (tg >= t_asomado and llego) or tg >= t_tope_paseo:
+				_jugador.orientar(Vector3(0, 0, -1))
+				_entrar()
+		Estado.ENTRADA:
+			tg += delta
+			_t_real += delta
+			_vigilar_corte()
+			if tg >= t_a - t_corte and not _fundido_hecho:
+				_fundido_hecho = true
+				_fundido(1.0)
+			if _fundido_hecho and tg >= t_a - t_corte * 0.5:
+				_mostrar(true)
+				_fundido(0.0)
+				estado = Estado.PLANO
+		Estado.PLANO:
+			tg += delta
+			_t_real += delta
+			_poner_pose(tg)
+			_vigilar_corte()
+			if tg >= t_fin - t_corte:
+				_salir()
+		Estado.SALIDA:
+			_t_salida += delta
+			if _t_salida >= t_corte * 0.5 and _fundido_hecho:
+				_fundido_hecho = false
+				_mostrar(false)
+				_fundido(0.0)
+			if _t_salida >= t_corte:
+				_terminar()
+
+
+## El caballero ya está en la balaustrada: la cámara del juego sube y se abre, y se prepara el corte.
+func _entrar() -> void:
+	estado = Estado.ENTRADA
+	tg = t_asomado
+	_base = _jugador.global_position
+	_centro = _base + Vector3(0, altura_ojos, retroceso)
+	for t in telones:
+		t.global_position = _centro
+	cielo.global_position = _centro
+	luces.global_position = _centro
+	var a: Dictionary = MapaPanoramica.AULLIDO
+	var radio := (MapaPanoramica.DISTANCIAS[&"C3"] as float) * 0.99
+	aullido.global_position = _centro + GuionPanoramica.direccion(a["rumbo"] as float, a["elevacion"] as float) * radio
+	aullido.look_at(_centro)
+	var cam := _jugador.camara
+	if cam:
+		cam.forzar_lejos(&"panoramica", true)
+		cam.ajustar_zoom(zoom_abierto, t_abre)
+
+
+func _vigilar_corte() -> void:
+	if _cortado and estado != Estado.SALIDA:
+		_salir()
+
+
+func _salir() -> void:
+	estado = Estado.SALIDA
+	_t_salida = 0.0
+	_fundido_hecho = true
+	_fundido(1.0)
+
+
+func _fundido(opacidad: float) -> void:
+	if _interfaz:
+		_interfaz.fundido(opacidad, t_corte * 0.5)
+
+
+func _poner_pose(t: float) -> void:
+	var p := guion.pose(t)
+	var pos := _base + Vector3(p["lateral"] as float, altura_ojos, retroceso)
+	var dir := GuionPanoramica.direccion(p["rumbo"] as float, p["cabeceo"] as float)
+	camara_vista.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
+
+
+## Pasa a la cámara de vista (visible = true en todo lo suyo) o vuelve a la del juego.
+func _mostrar(vista: bool) -> void:
+	camara_vista.current = vista
+	for t in telones:
+		t.visible = vista
+	cielo.visible = vista
+	if bosque:
+		bosque.visible = vista
+		luces.visible = vista
+		aullido.visible = vista
+	_ocultar_otros_tramos(vista)
+	if vista:
+		_poner_pose(tg)
+	else:
+		var cam := _jugador.camara if is_instance_valid(_jugador) else null
+		if cam:
+			cam.make_current()
+			cam.saltar_a_objetivo()
+
+
+## Mientras dura, los demás tramos no se ven (la perspectiva enseñaría las ruinas y la cámara de la llama).
+func _ocultar_otros_tramos(ocultar: bool) -> void:
+	if ocultar:
+		for n in _tramo.get_parent().get_children():
+			if n is Node3D and n != _tramo and n is Tramo:
+				_ocultos[n] = (n as Node3D).visible
+				(n as Node3D).visible = false
+		# Y los árboles reales de este tramo: la perspectiva los enseñaría enormes; el bosque de la vista es C1.
+		for n in _tramo.get_children():
+			if n is Node3D and String(n.name).begins_with("Arboles"):
+				_ocultos[n] = (n as Node3D).visible
+				(n as Node3D).visible = false
+	else:
+		for n: Node3D in _ocultos:
+			if is_instance_valid(n):
+				n.visible = _ocultos[n] as bool
+		_ocultos.clear()
+
+
+func _terminar() -> void:
+	_restaurar()
+	if is_instance_valid(_jugador) and _jugador.murio.is_connected(_al_morir):
+		_jugador.murio.disconnect(_al_morir)
+	if is_instance_valid(_jugador):
+		_jugador.devolver_control()
+	terminada.emit()
+
+
+## Deja todo como estaba: cámara del juego, barras, menú, visibilidades e interactuable.
+func _restaurar() -> void:
+	en_curso = false
+	estado = Estado.INACTIVO
+	_mostrar_fuera()
+	if is_instance_valid(_jugador) and _jugador.camara:
+		_jugador.camara.forzar_lejos(&"panoramica", false)
+		_jugador.camara.ajustar_zoom(1.0, 0.4)
+	if _interfaz and is_instance_valid(_interfaz) and _interfaz.is_inside_tree():
+		_interfaz.menu_bloqueado = false
+		_interfaz.cine().barras(false)
+		_interfaz.fundido(0.0, 0.0)
+	if is_instance_valid(contemplar):
+		contemplar.activo = true
+
+
+func _mostrar_fuera() -> void:
+	if is_instance_valid(camara_vista) and camara_vista.is_inside_tree():
+		camara_vista.current = false
+	for t in telones:
+		t.visible = false
+	cielo.visible = false
+	if bosque:
+		bosque.visible = false
+		luces.visible = false
+		aullido.visible = false
+	_ocultar_otros_tramos(false)
+	if is_instance_valid(_jugador) and _jugador.camara and _jugador.camara.is_inside_tree():
+		_jugador.camara.make_current()
+		_jugador.camara.saltar_a_objetivo()
+
+
+## Muerte en pleno plano (solo depuración: en el tramo 4 no hay peligro): se cancela y se restaura todo.
+func _al_morir() -> void:
+	if en_curso:
+		_restaurar()
+
+
+func _input(evento: InputEvent) -> void:
+	if not en_curso or es_primera or estado == Estado.SALIDA or _t_real < t_ignorar_corte:
+		return
+	for a: StringName in [&"saltar", &"rodar", &"atacar"]:
+		if evento.is_action_pressed(a):
+			_cortado = true
+			get_viewport().set_input_as_handled()
+			return
+
+
+# --- C1: las copas del bosque que baja la ladera -------------------------------------------------------
+
+func _construir_bosque() -> void:
+	var asomo := _local3(MapaSello.ASOMO)
+	var lista := MapaPanoramica.copas(asomo, copas, pendiente_ladera)
+	var malla := Recursos.obtener(&"panoramica_copa", _malla_copa) as CylinderMesh
+	var mat := Recursos.obtener(&"panoramica_copa_mat", _material_copa) as StandardMaterial3D
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = malla
+	mm.instance_count = lista.size()
+	for i in lista.size():
+		var c: Vector4 = lista[i]
+		var alto := c.w * 1.3
+		var b := Basis.from_scale(Vector3(c.w, alto, c.w))
+		mm.set_instance_transform(i, Transform3D(b, Vector3(c.x, c.y + alto * 0.5, c.z)))
+	bosque = MultiMeshInstance3D.new()
+	bosque.name = "CopasC1"
+	bosque.multimesh = mm
+	bosque.material_override = mat
+	bosque.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bosque.visible = false
+	add_child(bosque)
+	bosque.position = Vector3.ZERO  # las copas están en locales del tramo (el padre de este nodo)
+
+
+func _malla_copa() -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = 0.0
+	m.bottom_radius = 0.5
+	m.height = 1.0
+	m.radial_segments = 6
+	m.rings = 1
+	return m
+
+
+func _material_copa() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.03, 0.05, 0.07)
+	m.disable_fog = true
+	return m
+
+# --- Luces lejanas y Aullido ---------------------------------------------------------------------------------
+
+func _construir_luces() -> void:
+	var datos := MapaPanoramica.luces()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = Recursos.obtener(&"panoramica_quad_luz", _malla_luz) as QuadMesh
+	mm.instance_count = datos.size()
+	for i in datos.size():
+		var l: Dictionary = datos[i]
+		var radio := (MapaPanoramica.DISTANCIAS[l["capa"]] as float) * 0.995
+		var pos := GuionPanoramica.direccion(l["rumbo"] as float, l["elevacion"] as float) * radio
+		var lado := deg_to_rad(l["tamano"] as float) * radio * LUZ_HALO
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * lado), pos))
+		mm.set_instance_color(i, l["color"] as Color)
+		mm.set_instance_custom_data(i, Color(l["fase"] as float, l["frecuencia"] as float, 0.0, 0.0))
+	luces = MultiMeshInstance3D.new()
+	luces.name = "LucesLejanas"
+	luces.multimesh = mm
+	luces.material_override = Recursos.obtener(&"panoramica_luces_mat", _material_luces) as ShaderMaterial
+	luces.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	luces.visible = false
+	add_child(luces)
+
+
+func _malla_luz() -> QuadMesh:
+	var m := QuadMesh.new()
+	m.size = Vector2.ONE
+	return m
+
+
+func _material_luces() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://arte/shaders/luces_lejanas.gdshader") as Shader
+	m.render_priority = 10  # sobre todos los telones
+	return m
+
+
+func _construir_aullido() -> void:
+	var a: Dictionary = MapaPanoramica.AULLIDO
+	var radio := (MapaPanoramica.DISTANCIAS[&"C3"] as float) * 0.99
+	var malla := QuadMesh.new()
+	malla.size = Vector2(deg_to_rad(a["ancho"] as float) * radio, deg_to_rad(a["alto"] as float) * radio)
+	aullido = MeshInstance3D.new()
+	aullido.name = "Aullido"
+	aullido.mesh = malla
+	aullido.material_override = Recursos.obtener(&"panoramica_aullido_mat", _material_aullido) as ShaderMaterial
+	aullido.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aullido.visible = false
+	add_child(aullido)
+
+
+func _material_aullido() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://arte/shaders/aullido.gdshader") as Shader
+	m.render_priority = 5
+	var ruido := FastNoiseLite.new()
+	ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	ruido.frequency = 0.03
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.seamless = true
+	tex.noise = ruido
+	m.set_shader_parameter(&"ruido", tex)
+	m.set_shader_parameter(&"color", (MapaPanoramica.AULLIDO["color"] as Color))
+	return m

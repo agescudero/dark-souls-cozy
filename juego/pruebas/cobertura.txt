@@ -52,7 +52,7 @@ juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
 juego/scripts/personajes/fijador | combate fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida
 juego/scripts/personajes/pulsacion_esquivar | carrera combate
-juego/scripts/personajes/guion_jugador | combate
+juego/scripts/personajes/guion_jugador | combate t4_recorrido
 juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
 juego/scripts/personajes/arquero | arquero t2_limites sigilo t2_salvas t2_galeria
 juego/scripts/personajes/director_disparos | t2_salvas t2_galeria t2_foso_devolver t2_foso_muerte
@@ -221,6 +221,13 @@ juego/scripts/escenario/nivel_tutorial | t4_recorrido t4_limites
 juego/scripts/escenario/tramo_camara | t4_recorrido t4_limites
 juego/pruebas/guiones/t4_recorrido | t4_recorrido
 juego/pruebas/guiones/t4_limites | t4_limites
+# t4-panoramica: el mirador y la panorámica de Lordania
+juego/scripts/escenario/panoramica | t4_recorrido tutorial_avance tutorial_rendimiento t4_limites
+juego/scripts/escenario/telon_panoramica | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/mapa_panoramica | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/guion_panoramica | t4_recorrido tutorial_rendimiento
+juego/arte/shaders/luces_lejanas | t4_recorrido tutorial_rendimiento
+juego/arte/shaders/aullido | t4_recorrido tutorial_rendimiento
 # t3-cristal-pila: el cristal de la pila, los bloqueos suaves, la pista y el primer fuego
 juego/scripts/escenario/cristal_pila | t4_cristal_pila t3_derrota t3_recarga t3_sombrero
 juego/scripts/escenario/bloqueos_camara | t4_cristal_pila t3_sombrero t3_recarga
@@ -228,3 +235,17 @@ juego/scripts/escenario/onda_cristal | t4_cristal_pila
 juego/scripts/escenario/pista_cristal | t4_cristal_pila
 juego/scripts/personajes/primer_fuego | t4_cristal_pila
 juego/pruebas/guiones/t4_cristal_pila | t4_cristal_pila
+
+# --- t4-sala-sello (la sala del sello: puerta grande, dos cristales, hilos y sello) ---
+juego/scripts/escenario/sala_sello | t4_sala_sello t4_recorrido t4_limites tutorial_avance
+juego/scripts/escenario/sello_puerta | t4_sala_sello t4_recorrido
+juego/scripts/escenario/hilo_luz | t4_sala_sello t4_recorrido
+juego/scripts/escenario/pista_sello | t4_sala_sello
+juego/pruebas/guiones/t4_sala_sello | t4_sala_sello
+
+# --- vista-arcana (el conjunto arcano: pretil, puente y oratorio de la cámara de la llama) ---
+juego/scripts/escenario/conjunto_arcano | vista_arcana t4_cristal_pila t3_recarga
+juego/scripts/escenario/reglas_arcano | vista_arcana
+juego/scripts/escenario/arcano_camara | vista_arcana t3_recarga t3_limites t4_recorrido
+juego/arte/shaders/arcano | vista_arcana
+juego/pruebas/guiones/vista_arcana | vista_arcana

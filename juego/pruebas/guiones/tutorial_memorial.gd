@@ -230,6 +230,7 @@ func _tras_recargar() -> void:
 	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
 	nivel.camara.apagar_combate()  # ni el combate del jefe
 	nivel.sello.puerta.abrir_ya()  # «Continuará…» solo salta con la puerta de la sala del sello abierta (t4-greybox)
+	EstadoJuego.panoramica_vista = true  # y con la panorámica vista (t4-panoramica): aquí se salta el mirador
 	_colocar(_en_santuario(linea + Vector2(2.5, 0)))
 	await _esperar(0.2)
 	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(-2.0, 0)))

@@ -58,6 +58,7 @@ var _parpadeo := 0.0  ## s que le quedan al parpadeo
 var _hundido := 0.0  ## m que el modelo está por debajo de su sitio (al surgir de la pila)
 var _t_fuerte := 0.0  ## s que le quedan latiendo fuerte (bloqueo suave de la cámara de la llama)
 var lista := true  ## ya se le puede golpear, fijar y examinar (falso mientras surge)
+var fijado_alguna_vez := false  ## alguna vez se le ha fijado (la pista de la sala del sello lo mira)
 var _interactuable: Interactuable
 
 
@@ -176,6 +177,8 @@ func se_puede_fijar() -> bool:
 
 ## Fijarlo (o soltarlo): late más rápido, aro cobalto y el zumbido sube 3 dB.
 func marcar_fijado(fijado: bool) -> void:
+	if fijado and not _roto:
+		fijado_alguna_vez = true
 	_fijado = fijado and not _roto
 	_aro.visible = _fijado
 	_actualizar_zumbido()

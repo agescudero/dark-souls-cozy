@@ -12,6 +12,7 @@ const ALCANCE_TAPA := 12.0  ## m: más lejos de lo pisable que esto, un árbol n
 var combate: CombateMagoNegro  ## el jefe, los nueve y los sellos (t3-ritual-fase1)
 var sello_entrada: SelloBrasas
 var sello_salida: SelloBrasas
+var arcano: ArcanoCamara  ## la vista arcana: pretil, puente y oratorio (tarea vista-arcana)
 var atmosfera: AtmosferaCamara  ## luz, partículas y sonido (t3-atmosfera)
 
 var _relieve: CampoCamara  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
@@ -38,6 +39,8 @@ func _ready() -> void:
 	var vegetacion := VegetacionCamara.new()
 	vegetacion.name = "Vegetacion"
 	add_child(vegetacion)
+	arcano = ArcanoCamara.new()  # antes del combate: la derrota lo activa en su fotograma 84
+	add_child(arcano)
 	combate = CombateMagoNegro.new()
 	combate.name = "Combate"
 	combate.sello_entrada = sello_entrada
@@ -104,13 +107,13 @@ func admite_arbol(p: Vector2) -> bool:
 
 ## Después del reparto: el resto del bosque no cambia. Fuera, los árboles que se pondrían entre la cámara y lo pisable.
 func estorba_arbol(p: Vector2) -> bool:
-	return not MapaCamara.admite_arbol(p) or tapa_lo_pisable(p)
+	return not MapaCamara.admite_arbol(p) or tapa_lo_pisable(p) or MapaCamara.en_huella_arcana(p, MapaCamara.ARCANO_MARGEN_ARBOL)
 
 
 ## ¿Un árbol en «p» taparía a alguien que estuviera en lo pisable, mirando la cámara (al sureste, bajando 35°)?
 func tapa_lo_pisable(p: Vector2) -> bool:
 	var c := campo()
-	if c.s(p) < -ALCANCE_TAPA:
+	if c.s(p) < -ALCANCE_TAPA and not MapaCamara.en_huella_arcana(p, ALCANCE_TAPA):
 		return false
 	var h := c.h(p) + ALTO_ARBOL
 	var sube := tan(deg_to_rad(VISTA))
@@ -119,12 +122,23 @@ func tapa_lo_pisable(p: Vector2) -> bool:
 		var q := p - Vector2(d, d) * sqrt(0.5)  # detrás del árbol, mirando desde la cámara
 		if c.s(q) > 0.0 and h - c.h(q) > d * sube:
 			return true
+		if h - MapaCamara.ARCANO_ALTURA > d * sube and MapaCamara.en_huella_arcana(q, 0.0):
+			return true  # el puente y el oratorio (flotan a +10) cuentan como pisables
 		if nivel:  # lo pisable de los demás tramos (el pasillo del tramo 4 empieza donde acaba la salida de este)
 			var w := q + desplazamiento()
 			if nivel.transitable(w) > 0.0 and h + position.y - nivel.altura_pisable(w) > d * sube:
 				return true
 		d += 0.5
 	return false
+
+
+## El paso del borde de la cámara por el que el terreno no levanta su pared invisible: la boca del puente arcano.
+func caja_paso() -> Rect2:
+	return Rect2(27.0, 16.5, 2.0, 3.0)
+
+
+func paso_limites(p: Vector2) -> bool:
+	return p.x >= 27.0 and p.x <= 29.0 and p.y >= 16.6 and p.y <= 19.4
 
 
 func objetos_solidos() -> Array:
@@ -138,7 +152,7 @@ func esparcido_hasta() -> float:
 
 ## Nada sobre lo pisable.
 func admite_esparcido(p: Vector2, _en_hueco: bool) -> bool:
-	return campo().s(p) < -0.3
+	return campo().s(p) < -0.3 and not MapaCamara.en_huella_arcana(p, 1.0)
 
 
 func material_suelo() -> ShaderMaterial:

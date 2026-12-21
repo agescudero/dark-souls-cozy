@@ -27,6 +27,7 @@ var _s_propio := PackedFloat32Array()  ## la del tramo solo (la usan los reparto
 var _h := PackedFloat32Array()  ## altura compuesta del suelo en cada vértice (mundo)
 var _propia := PackedByteArray()  ## 1 si la celda (i, j) es de este tramo
 var _junto_hueco := Rect2()  ## donde hay que preguntar por el hueco (vacío si el tramo no tiene)
+var _junto_paso := Rect2()  ## donde hay que preguntar por el paso de los límites (vacío si el tramo no tiene)
 var _vecindad := Rect2()  ## fuera de aquí no hay nada que componer (casi todo el mundo): se mide directamente
 
 
@@ -38,6 +39,7 @@ func construir() -> void:
 	_vecindad = _tramo.nivel.vecindad(_tramo)
 	var hueco := _tramo.caja_hueco()
 	_junto_hueco = hueco.grow(1.0) if hueco.has_area() else Rect2()
+	_junto_paso = _tramo.caja_paso()
 	_medir()
 	_malla()
 	_limites()
@@ -203,6 +205,8 @@ func _limites() -> void:
 			for seg: PackedVector2Array in _segmentos_celda(i, j):
 				var a := seg[0]
 				var b := seg[1]
+				if _junto_paso.has_point((a + b) * 0.5) and _tramo.paso_limites((a + b) * 0.5):
+					continue  # el paso arcano: ahí el borde queda abierto (lo cierra ConjuntoArcano cuando toca)
 				var ha := _tramo.nivel.altura_pisable(a + d) - _tramo.position.y
 				var hb := _tramo.nivel.altura_pisable(b + d) - _tramo.position.y
 				var base := minf(ha, hb) - 1.0

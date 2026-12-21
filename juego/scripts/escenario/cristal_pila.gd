@@ -36,6 +36,10 @@ const ALCANCE_FIJADO := 12.0  ## m
 @export var velocidad_onda := 8.0  ## m/s
 @export var t_sellos := 1.2  ## s que tarda cada sello en apagarse
 @export var t_pila_apagada := 0.8  ## s que tarda la pila en quedarse a oscuras
+@export_group("Cámara al estallar")
+@export var t_cam_ida := 0.8  ## s que tarda la cámara en irse a las llamas de la salida
+@export var t_cam_quieta := 0.6  ## s que se queda mirando la salida ya apagada
+@export var t_cam_vuelta := 0.8  ## s que tarda en volver al caballero
 
 var combate: CombateMagoNegro
 var cristal: CristalDrazgo
@@ -172,6 +176,21 @@ func _al_romper() -> void:
 	cristal_roto.emit()
 	_apagar_sello(combate.sello_salida, true)
 	_apagar_sello(combate.sello_entrada, false)
+	_asomar_a_la_salida()
+
+
+## La cámara se va a las llamas de la salida (sin quitar el control), las ve retirarse y vuelve al caballero. Si no hay cámara, no hace nada.
+func _asomar_a_la_salida() -> void:
+	var cam := combate.camara
+	if cam == null:
+		return
+	var sello := combate.sello_salida
+	cam.enfocar(sello.global_position, t_cam_ida)
+	var b := combate.to_global(combate.punto(MapaCamara.PILA))
+	var d := Vector2(sello.global_position.x - b.x, sello.global_position.z - b.z).length()
+	await esperar(d / velocidad_onda + t_sellos + t_cam_quieta)
+	if is_instance_valid(cam):
+		cam.volver_al_jugador(t_cam_vuelta)
 
 
 ## Cada sello se apaga cuando le toca la onda: su distancia a la pila entre la velocidad.

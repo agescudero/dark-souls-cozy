@@ -86,7 +86,7 @@ const ALTO_RELIEVE := 0.4  ## m sobre el suelo del pasillo
 
 ## Los del JSON caen dentro de un muro, de la puerta o de un plinto: los marcadores quedan delante.
 const BEATS := {
-	&"T4_B06": Vector2(20.6, 35.6), &"T4_B07": Vector2(32, 13), &"T4_B08": Vector2(37.5, 17.5), &"T4_B09": Vector2(32, 13),
+	&"T4_B06": Vector2(20.6, 35.6), &"T4_B07": Vector2(32, 13), &"T4_B08": Vector2(37.5, 19.5), &"T4_B09": Vector2(32, 13),
 	&"T4_B10": Vector2(32, 3.3), &"T4_B11": Vector2(19, 5.5),
 }
 ## La línea donde sale «Continuará…» (⑪).
@@ -97,7 +97,12 @@ const RUTA: PackedVector2Array = [Vector2(20, 50), Vector2(20, 38), Vector2(23, 
 		Vector2(32, 20), Vector2(32, 13), Vector2(32, 8), Vector2(26, 5.5), Vector2(20, 5.5)]
 ## Dónde aparece el caballero en los avances del menú.
 const AVANCE_SALA := Vector2(32, 22)
-const AVANCE_MIRADOR := Vector2(32, 8)
+const AVANCE_MIRADOR := Vector2(32, 10.4)  ## justo tras la puerta: el atajo llega al trigger de la panorámica (z = 9,5)
+## La panorámica (t4-panoramica): trigger, dónde se asoma el caballero y su «Contemplar».
+const PANORAMICA_A := Vector2(29, 9.5)
+const PANORAMICA_B := Vector2(35, 9.5)
+const ASOMO := Vector2(32, 3.6)
+const CONTEMPLAR := Vector2(32, 3.3)
 
 # --- Consultas ---------------------------------------------------------------------------------------
 

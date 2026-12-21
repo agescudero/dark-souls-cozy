@@ -12,7 +12,9 @@ const ALCANCE_TAPA := 12.0  ## m: más lejos de lo pisable que esto, un árbol n
 const RADIO_COPA := 1.4  ## m: medio ancho de una copa
 
 var fin: FinProvisional
+var panoramica: Panoramica  ## el plano de Lordania del mirador (t4-panoramica)
 var puerta: PuertaDrazga  ## la puerta grande de la sala (cerrada); `abrir_ya()` es el atajo de los guiones y de la tecla F9
+var sala: SalaSello  ## el puzle de la sala (cristales, hilos, sello y secuencia de apertura)
 
 var _relieve: CampoSello  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoSello
@@ -27,6 +29,10 @@ func _ready() -> void:
 	_decorado = DecoradoSello.new(self)
 	_decorado.construir()
 	puerta = _decorado.puerta
+	sala = SalaSello.new()
+	sala.name = "SalaSello"
+	sala.puerta = puerta
+	add_child(sala)
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
@@ -34,13 +40,17 @@ func _ready() -> void:
 	fin.name = "FinProvisional"
 	fin.a = MapaSello.FIN_A
 	fin.b = MapaSello.FIN_B
-	fin.puerta = puerta  # sin la panorámica (t4-panoramica), basta con la puerta abierta
+	fin.puerta = puerta
+	fin.permitido = func() -> bool: return EstadoJuego.panoramica_vista  # el «Continuará…» exige haber visto la panorámica
 	add_child(fin)
+	panoramica = Panoramica.new()
+	add_child(panoramica)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni panorámica.
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
+	panoramica.apagar()
 
 
 func mapa() -> Rect2:

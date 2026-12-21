@@ -46,6 +46,10 @@ func guion() -> void:
 	EstadoJuego.cinematica_ruinas_vista = true  # medir el sitio, no la cinemática
 	nivel.santuario.foso.set_physics_process(false)
 	jugador.invulnerable_guion = true
+	if "--solo_t4" in OS.get_cmdline_user_args():  # para iterar: solo la panorámica del mirador
+		await _panoramica()
+		_terminar()
+		return
 	if "--solo_t3" in OS.get_cmdline_user_args():  # para iterar: solo la cámara de la llama
 		EstadoJuego.cinematica_foso_vista = true
 		await _camara_de_la_llama()
@@ -70,7 +74,39 @@ func guion() -> void:
 	get_tree().process_frame.disconnect(contar)
 	_comprobar(cargas[0] > 0, "tutorial_rendimiento: durante la medida del foso, los magos conjuran", str(cargas[0]))
 	await _camara_de_la_llama()
+	await _panoramica()
 	_terminar()
+
+
+## Tramo 4 (tarea t4-panoramica): los fps de todo el plano de la panorámica (la repetición desde 1,8 s: 12,2 s), con el caballero
+## ya asomado en el mirador. Con `--solo_t4` se mide solo esto.
+func _panoramica() -> void:
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	var pan := nivel.sello.panoramica
+	nivel.camara.apagar_combate()
+	nivel.sello.puerta.abrir_ya()
+	var w := MapaSello.ASOMO + Vector2(MapaSello.DESPLAZAMIENTO.x, MapaSello.DESPLAZAMIENTO.z)
+	_colocar(_en(w))
+	await _esperar(1.0)
+	pan.repetir()
+	await _esperar(2.5)  # que se construya todo y se haga el corte a la cámara de vista
+	var fotogramas := 0
+	var peor := 0.0
+	var t0 := Time.get_ticks_usec()
+	var anterior := t0
+	while pan.en_curso and pan.estado == Panoramica.Estado.PLANO:
+		await get_tree().process_frame
+		var ahora := Time.get_ticks_usec()
+		peor = maxf(peor, (ahora - anterior) / 1000.0)
+		anterior = ahora
+		fotogramas += 1
+	var medios := fotogramas / maxf((anterior - t0) / 1e6, 0.001)
+	var detalle := "%.0f fps medios, fotograma más lento %.1f ms" % [medios, peor]
+	print("tutorial_rendimiento · panoramica: %s" % detalle)
+	if DisplayServer.get_name() != "headless":
+		_comprobar(medios >= 60.0, "tutorial_rendimiento: ≥ 60 fps durante la panorámica", detalle)
+	else:
+		_comprobar(fotogramas > 0, "tutorial_rendimiento: la panorámica se recorre (sin ventana no se mide)", detalle)
 
 
 ## Tramo 3 (tarea t3-atmosfera): cinco sitios andando y la pelea entera, con los diez en pie (fase 1 y fase 4) y en las

@@ -22,9 +22,17 @@ func guion() -> void:
 	_comprobar(not nivel.camara.sello_salida.esta_bloqueando() and not nivel.camara.sello_entrada.esta_bloqueando(),
 			"tutorial_avance: «sala_sello» llega con los sellos de la cámara apagados")
 	_comprobar(EstadoJuego.cristal_pila_roto and EstadoJuego.sombrero_inspeccionado, "tutorial_avance: «sala_sello» deja anotados el sombrero y el cristal roto (recarga coherente)")
-	_comprobar(not nivel.sello.puerta.esta_abierta, "tutorial_avance: «sala_sello» llega con la puerta cerrada")
+	_comprobar(not nivel.sello.puerta.esta_abierta and not EstadoJuego.cristal_sello_oeste_roto and not EstadoJuego.cristal_sello_este_roto and nivel.sello.sala.cristales[0] != null and nivel.sello.sala.cristales[1] != null,
+			"tutorial_avance: «sala_sello» llega con la puerta cerrada y los dos cristales enteros")
 	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")
-	_comprobar(nivel.sello.puerta.esta_abierta, "tutorial_avance: «mirador» llega con la puerta abierta")
+	_comprobar(nivel.sello.puerta.esta_abierta and EstadoJuego.cristal_sello_oeste_roto and EstadoJuego.cristal_sello_este_roto and EstadoJuego.puerta_sello_abierta
+			and nivel.sello.sala.cristales[0] == null and nivel.sello.sala.cristales[1] == null, "tutorial_avance: «mirador» llega con la puerta abierta y los dos cristales rotos")
+	# El atajo deja al caballero justo tras la puerta: un paso al norte y salta la panorámica (t4-panoramica).
+	_comprobar(not nivel.sello.panoramica.en_curso and not EstadoJuego.panoramica_vista, "tutorial_avance: «mirador» llega sin la panorámica vista")
+	await _andar_hasta_perder_control(jugador.global_position + Vector3(0, 0, -3.0), 3.0)
+	await _esperar(0.3)
+	_comprobar(nivel.sello.panoramica.en_curso and EstadoJuego.panoramica_vista and not jugador.con_control(),
+			"tutorial_avance: desde el atajo «mirador», al avanzar salta la panorámica")
 	_terminar()
 
 
@@ -66,8 +74,12 @@ func _avance(nivel: NivelTutorial, id: StringName, local: Vector2, desp: Vector3
 	_comprobar(absf(jugador.global_position.y - nivel.altura_pisable(en + d)) < 0.5, "tutorial_avance: «%s», con los pies en el suelo" % id,
 			"y %.2f, suelo %.2f" % [jugador.global_position.y, nivel.altura_pisable(en + d)])
 	_comprobar(jugador.con_control() and jugador.esta_vivo(), "tutorial_avance: «%s», de pie y con el control" % id)
-	_comprobar(jugador.equipo.arma == Equipo.ESPADA and jugador.equipo.defensa == Equipo.ESCUDO,
-			"tutorial_avance: «%s», con la espada y el escudo" % id)
+	if id in [&"sala_sello", &"mirador"]:  # la sala del sello se prueba de hechicero (t4-sala-sello)
+		_comprobar(jugador.equipo.vestimenta == Equipo.TUNICA and jugador.equipo.arma == Equipo.BASTON and jugador.equipo.tiene(Equipo.BASTON),
+				"tutorial_avance: «%s», con la túnica puesta y el bastón en la mano" % id)
+	else:
+		_comprobar(jugador.equipo.arma == Equipo.ESPADA and jugador.equipo.defensa == Equipo.ESCUDO,
+				"tutorial_avance: «%s», con la espada y el escudo" % id)
 	_comprobar(EstadoJuego.esperanza == esperanza_antes + 5, "tutorial_avance: «%s», 5 de esperanza" % id,
 			"%d → %d" % [esperanza_antes, EstadoJuego.esperanza])
 	_comprobar(EstadoJuego.memorial_activo_en(get_tree().current_scene.scene_file_path)

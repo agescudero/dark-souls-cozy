@@ -484,3 +484,89 @@ func prueba_el_estado_se_reinicia_con_la_partida() -> void:
 	EstadoJuego.cristal_pila_roto = true
 	EstadoJuego.reiniciar_partida()
 	comprobar(not EstadoJuego.primer_fuego_visto and not EstadoJuego.cristal_pila_roto, "reiniciar_partida pone a cero los dos indicadores nuevos")
+
+
+# ══ de prueba_pista_sello (t4-sala-sello) ══
+func _correr_sello(p: PistaSello, segundos: float, fijado := false, abierta := false) -> bool:
+	var toca := false
+	var t := 0.0
+	while t < segundos and not toca:
+		toca = p.avanzar(0.1, fijado, abierta)
+		t += 0.1
+	return toca
+
+
+func prueba_sello_no_cuenta_sin_leer_la_puerta() -> void:
+	var p := PistaSello.new()
+	comprobar(not _correr_sello(p, 200.0), "sin leer la puerta no hay cuenta")
+	casi(p.transcurrido, 0.0, "la cuenta sigue en 0")
+
+
+func prueba_sello_toca_a_los_60_s() -> void:
+	var p := PistaSello.new()
+	p.empezar()
+	comprobar(not _correr_sello(p, 59.0), "a los 59 s aún no toca")
+	comprobar(_correr_sello(p, 2.0), "a los 60 s toca `t4_fijar`")
+	comprobar(not _correr_sello(p, 200.0), "una sola vez")
+
+
+func prueba_sello_no_toca_si_se_fijo_o_esta_abierta() -> void:
+	var p := PistaSello.new()
+	p.empezar()
+	comprobar(not _correr_sello(p, 70.0, true), "con un cristal fijado no toca")
+	var q := PistaSello.new()
+	q.empezar()
+	comprobar(not _correr_sello(q, 70.0, false, true), "con la puerta abierta no toca")
+
+
+func prueba_sello_releer_no_reinicia() -> void:
+	var p := PistaSello.new()
+	p.empezar()
+	_correr_sello(p, 30.0)
+	p.empezar()
+	comprobar(_correr_sello(p, 31.0), "leer otra vez la puerta no reinicia la cuenta (toca a los 60 s desde la primera)")
+
+
+# ══ de prueba_puerta_grande (t4-sala-sello) ══
+const ATASCOS: Array = [[0.3, 0.5], [0.65, 0.7]]
+
+
+func prueba_apertura_perfil() -> void:
+	casi(PuertaDrazga.progreso(0.0, 7.0, ATASCOS), 0.0, "empieza sin hundir")
+	casi(PuertaDrazga.progreso(PuertaDrazga.duracion_total(7.0, ATASCOS), 7.0, ATASCOS), 1.0, "acaba hundida")
+	casi(PuertaDrazga.duracion_total(7.0, ATASCOS), 8.2, "7,0 s de movimiento + 1,2 s de atascos")
+	# Primer atasco: llega al 30 % a los 2,1 s y se queda quieta 0,5 s.
+	casi(PuertaDrazga.progreso(2.1, 7.0, ATASCOS), 0.3, "al llegar al primer atasco, 30 %")
+	casi(PuertaDrazga.progreso(2.4, 7.0, ATASCOS), 0.3, "quieta durante el atasco")
+	casi(PuertaDrazga.progreso(2.59, 7.0, ATASCOS), 0.3, "sigue quieta casi 0,5 s después")
+	comprobar(PuertaDrazga.progreso(2.8, 7.0, ATASCOS) > 0.3, "tras 0,5 s vuelve a bajar")
+	# Segundo atasco: el 65 % cae a 2,1 + 0,5 + 2,45 = 5,05 s y dura 0,7 s.
+	casi(PuertaDrazga.progreso(5.05, 7.0, ATASCOS), 0.65, "al llegar al segundo atasco, 65 %")
+	casi(PuertaDrazga.progreso(5.7, 7.0, ATASCOS), 0.65, "quieta durante el segundo atasco")
+
+
+func prueba_apertura_monotona_sin_saltos() -> void:
+	var antes := 0.0
+	var t := 0.0
+	var salto := 0.0
+	while t <= 8.2:
+		var p := PuertaDrazga.progreso(t, 7.0, ATASCOS)
+		comprobar(p >= antes - 0.000001, "no sube de nuevo (t = %.2f)" % t)
+		salto = maxf(salto, p - antes)
+		antes = p
+		t += 0.02
+	comprobar(salto < 0.02, "sin saltos: el mayor paso a 50 Hz es %.4f" % salto)
+
+
+func prueba_apertura_sin_atascos_es_la_de_siempre() -> void:
+	casi(PuertaDrazga.progreso(1.5, 3.0, []), 0.5, "a la mitad del tiempo, la mitad")
+	casi(PuertaDrazga.duracion_total(3.0, []), 3.0, "sin atascos dura lo que dice")
+
+
+func prueba_los_indicadores_de_la_sala_del_sello_se_reinician() -> void:
+	EstadoJuego.cristal_sello_oeste_roto = true
+	EstadoJuego.cristal_sello_este_roto = true
+	EstadoJuego.puerta_sello_abierta = true
+	EstadoJuego.reiniciar_partida()
+	comprobar(not EstadoJuego.cristal_sello_oeste_roto and not EstadoJuego.cristal_sello_este_roto and not EstadoJuego.puerta_sello_abierta,
+			"reiniciar_partida pone a cero los tres indicadores de la sala del sello")

@@ -163,7 +163,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
 ### ④ El puente etéreo, en (28,5, 18)
 - **La primera vez que el caballero se pone la túnica** (en el tutorial solo puede pasar aquí), se revela el conjunto arcano de la cámara (§5.2):
   - el pretil de (28,5, 16,75) a (28,5, 19,25) se esfuma y deja de chocar;
-  - el puente y el oratorio se materializan en 1,0 s, del muro hacia fuera.
+  - el puente y el oratorio se materializan en 0,6 s (el valor de §5.2 y §7; decidido con Álvaro en `vista-arcana`), del muro hacia fuera.
 - Esa primera vez, la cámara se deja llevar hacia el punto (31, 18) (peso 0,35 durante 2,5 s), **sin quitar el control**.
 - Encima del puente o del oratorio se va de mago a la fuerza: no se puede cambiar de atuendo (§5.2).
 - Para qué: la mecánica aparece donde llevaba un rato sonando el zumbido. Una vez vista, es evidente.
@@ -291,6 +291,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
   - nada de estado en `static var`;
   - los conjuntos están en el grupo `&"arcanos"`;
   - `Jugador` emite `atuendo_cambiado(id)` y los conjuntos lo escuchan.
+- **Implementado (`vista-arcana`):** el menú de equipo también niega el cambio de vestimenta sobre suelo arcano; `activo` falso deja lo `SIN_TUNICA` como el mundo de siempre (el pretil existe antes de la derrota); el puente nace en x = 28,0 (el borde de la cámara) para que el suelo sea continuo.
 - **Ficha nueva** `ia/conocimiento/mecanicas/vista_arcana.md`: es una mecánica que se va a reutilizar por todo el juego.
 
 ### 5.3 Blancos fijables (`Fijador` y `BolaFuego`)
@@ -342,9 +343,9 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
 
   | t (s) | Qué pasa |
   |---|---|
-  | 0,0 | Barras de cine, sin control. El caballero anda hasta (32, 3,6) (≈ 1,8 s) y se asoma |
-  | 1,8 | La cámara del juego sube y se abre (0,6 s); corte suave de 0,3 s a la cámara de la vista, por encima del hombro del caballero (1,6 m de alto y 2 m detrás) |
-  | 2,4 | Encuadre A: la bahía, a −80°, con cabeceo de −4° |
+  | 0,0 | Barras de cine, sin control. El caballero anda hasta (32, 3,6) (a 3 m/s, ≈ 2,4 s: se espera a que llegue, con tope) y se asoma |
+  | 1,8 | La cámara del juego sube y se abre (0,6 s); corte suave de 0,3 s a la cámara de la vista, por encima del hombro del caballero (2,2 m de alto y 1,6 m detrás: con 1,6 / 2,0 el pretil tapaba el poblado) |
+  | 2,4 | Encuadre A: la bahía, a −80°, con cabeceo de **+11°** (el texto decía −4° y el esquema +4°, pero con las barras de cine la luna a +27° no entraba; `Panoramica.cabeceo_ab`) |
   | 2,4–9,6 | Barrido hasta +40°, con suavizado, y un desplazamiento lateral de 2 m que da paralaje al primer plano |
   | 9,6–11,6 | Vuelve a −5° y baja hasta −14°: el poblado |
   | 11,6–14,0 | Quieta sobre las luces del poblado |
@@ -354,7 +355,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
 - **Capas** (`tutorial_04_panoramica.png`):
   - **C0:** la geometría real del mirador.
   - **C1:** copas del Bosque Profundo bajando la ladera (MultiMesh real, de 20 a 150 m, visible solo durante el plano).
-  - **C2–C5:** cuatro **telones**: cilindros de 195° de arco (de −120° a +75°) a 600, 1.500, 3.000 y 5.000 m, con texturas RGBA renderizadas en Blender.
+  - **C2–C5:** cuatro **telones**: cilindros de 195° de arco (de −120° a +75°) y de −25° a +30° de elevación, a 600, 1.500, 3.000 y 5.000 m, con texturas RGBA renderizadas en Blender. **Contrato con el arte:** `juego/arte/panoramica/telon_c2.png` … `telon_c5.png` y `telon_cielo.png`, RGBA ≈ 4096 × 1024, proyección cilíndrica, rumbo 0 = norte, positivo al este; `TelonPanoramica` las usa en cuanto existen. Mientras no existan, el juego pone siluetas planas provisionales de `MapaPanoramica`.
   - **El cielo:** el de la noche del tutorial.
 - **Lo que se mueve:**
   - las luces del poblado (unas 40), como *sprites* que titilan;

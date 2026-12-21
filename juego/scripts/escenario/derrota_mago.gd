@@ -96,8 +96,16 @@ func _romper_farolillo() -> void:
 		await esperar(desfase_llamitas)
 
 
+## La vista arcana de la cámara (`ArcanoCamara`, hija del tramo): se pregunta al padre sin tiparlo (el ciclo entre scripts deja fugas).
+func _encender_vista_arcana() -> void:
+	var arcano: Variant = combate.get_parent().get(&"arcano")
+	if arcano:
+		(arcano as ArcanoCamara).activar()
+
+
 ## Fotograma 84: el sombrero se puede inspeccionar; la cámara vuelve al caballero y los braseros, a naranja.
 func _al_caer_el_sombrero() -> void:
+	_encender_vista_arcana()  # empieza el zumbido de la vista arcana (tarea vista-arcana)
 	var sombrero := combate.mago.sombrero()
 	if sombrero:
 		inspeccion.preparar(sombrero)
