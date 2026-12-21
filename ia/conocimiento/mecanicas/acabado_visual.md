@@ -26,6 +26,7 @@
   ventanas ámbar; una niebla negra tapa el agua de alrededor. Al salir, la luz queda exactamente igual. Por raíces, casas y suelo
   corren venas finas de savia que laten despacio, en una onda que sale del árbol (las tablas cortadas no llevan); flotan unos copos de luz.
 - Lo que tapa al caballero desde la cámara se vuelve transparente.
+- **Aldea de la demo, decorado vivido (tarea `kit-poblado`):** composiciones con historia (leña a medio apilar, taberna, mercado, corral con la cerca rota, telar a medias, carro recién llegado), en colores fríos y apagados.
 - «Lo que brilla se puede usar» (`BrilloUsable`).
 
 ## Reglas y números
@@ -47,6 +48,8 @@
 | Blanco puro | solo esperanza: llamitas, farolillo del mago negro y antorchas de la diosa | regla de color de `docs/biblia_arte.md` |
 | Cámara de la llama: haz de luna / braseros / antorcha | 3,4 m con sombra / 1,8 a 7 m sin sombra / 1,2 a 5 m | `MapaCamaraAtmosfera.HAZ_PILA`, `FUEGOS` |
 | Pila: latido / resplandor de la escalinata | 4 s, 1,2 a 9 m / 0,9 a 7,5 m, `#BDD6FF` | `MapaCamaraAtmosfera.LATIDO_PILA`, `ENERGIA_PILA`, `RESPLANDOR_ESCALINATA` |
+| Kit de poblado: un material; color × oclusión en el vértice; topes por pieza | 150 / 500 / 1.500 triángulos, color ≤ 0,90 | `poblado_v1.py` (`PIEZAS`), unitaria `prueba_modelos` |
+| Kit de poblado: color ganado (sin usar aún) / rango de visión de lo pequeño | 0 / 55 m | `ganado` en `poblado.gdshader`, `KitPoblado.VISTA_PEQUENAS` |
 | Braseros al caer el jefe | 35 % de su energía en 2,5 s | `MapaCamaraAtmosfera.ENERGIA_BAJA`, `T_BAJAR`; `BraserosCamara.bajar()` |
 | Suelo de la pelea limpio | nada que sobresalga a más de 1 m del borde de la sala | `MapaCamaraAtmosfera.admite_estorbo()` |
 
@@ -91,6 +94,7 @@ Pasillo, sala del sello y mirador, todo con piezas del kit drazgo (muros `muro_a
 - Tarea `t4-panoramica`: telones, luces lejanas, Aullido y luna de la panorámica de Lordania.
 - Tarea `arreglo-panoramica`: el mirador usa el arte definitivo (`c<N>.png`, `aullido.png`, `luces.json`) en vez de las siluetas provisionales; precarga en hilo.
 - Tarea `t4-atmosfera`: el tramo 4 de noche (kit drazgo, luces cobalto, vegetación, partículas y emisores).
+- Tarea `kit-poblado`: el decorado de la aldea (`poblado.gdshader`, `KitPoblado`, `ComposicionesPoblado`).
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.

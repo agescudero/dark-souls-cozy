@@ -67,6 +67,11 @@ juego/scripts/personajes/plan_rutina | poblado
 juego/scripts/personajes/puesto | poblado
 juego/scripts/personajes/vida_aldea | poblado
 juego/scripts/escenario/poblado_aldea | poblado
+juego/scripts/escenario/composiciones_poblado | poblado
+juego/scripts/escenario/kit_poblado | poblado
+juego/arte/poblado/ | poblado
+juego/arte/shaders/poblado | poblado
+juego/pruebas/guiones/aldea_rendimiento | aldea_rendimiento
 juego/datos/aldeanos | poblado
 juego/scripts/personajes/figurante | poblado poblado_rume
 juego/scripts/personajes/deambulante | poblado poblado_rume zonas

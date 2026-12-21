@@ -30,6 +30,14 @@ Anexo subterráneo de la zona de inicio: todo menos los suelos (que son `Nivel.B
 El poblado de la zona `aldea` (x ±21): con primitivas pone huerto, leñera, fragua, horno, estanque, corral, taberna, mercadillo y farolillos, los `Puesto` que ocupan los vecinos (`PUESTOS`: tipo, x, z, a dónde mira, aforo) y el nodo `VidaAldea`. Solo choca lo grande. Las casas y el pozo siguen en `Nivel` (`CASAS`, `POZO`).
 - **Entrada:** `_ready()`, `_puesto()`, `_banco()`, un método por zona (`_huerto()`, `_fragua_y_horno()`…); materiales por clave en `Recursos`. **Pruebas:** guion `poblado`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
+### `composiciones_poblado.gd` — `ComposicionesPoblado` (RefCounted; datos puros)
+Kit de poblado (tarea kit-poblado): `PIEZAS` (planta y choque), `PEQUENAS`, `REPETIDAS`, `COMPOSICIONES` en coordenadas locales.
+- **Entrada:** `colocadas(nombre, origen, giro)`. **Pruebas:** unitarias `prueba_modelos`, `prueba_mapas_ruinas_escenario`.
+
+### `kit_poblado.gd` — `KitPoblado` (Node3D; lo crea `PobladoAldea._decorado()`)
+Un material para todo el kit (`arte/shaders/poblado.gdshader`), mallas fundidas por composición, `MultiMesh` para lo repetido y cajas de choque. Grupo `kit_poblado`.
+- **Entrada:** `poner()`, `cerrar()`. Dónde va cada composición: `PobladoAldea.COMPOSICIONES`. **Pruebas:** guion `poblado`; medidas, `aldea_rendimiento` (manual).
+
 ### `penumbra_rume.gd` — `PenumbraRume` (Node; en `escenas/demo.tscn`)
 Apaga el sol, el relleno y el ambiente de la demo según dónde esté el caballero en el túnel del poblado Rume.
 - **Entrada:** `cantidad(p)` (pura), `aplicada`; valores de dentro en sus `@export`.

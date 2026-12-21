@@ -53,6 +53,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   maleza y cojines de musgo); sus colores en el juego, `EstatuaDiosa.PLANTAS`.
 - `poblado_rume/poblado_rume_v1.py` (piezas del poblado Rume: `PIEZAS`, una función por pieza, `raiz()`, `fundir()`; paredes,
   túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
+- `poblado/poblado_v1.py` (kit de decorado de aldeas, tarea kit-poblado: `PIEZAS` con su tope de triángulos, clase `Pieza` (formas y color por vértice), `medir()`, `hoja()`; exporta `poblado_<id>_v1.glb` y lo copia a `juego/arte/poblado/`; sombreador `juego/arte/shaders/poblado.gdshader`).
 - `drazgo/drazgo_v1.py` (kit drazgo, `docs/drazgos.md`: `PIEZAS`, una función por pieza, `construir()`, `medir()`, `hoja()`;
   admite ids o `hoja` como argumentos) y `drazgo/tallas.py` (las formas compartidas: `sillar()`, `dovela()`, `fuste()`,
   `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`. Los **grabados** salen de
@@ -147,6 +148,7 @@ blender --background --python arte/personajes/caballero/fundas.py               
 blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v2.py -- granjero,
                                                                                       # realeza_v2.py rey reina, capitan_v1.py…)
 blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
+blender --background --python arte/escenario/poblado/poblado_v1.py                 # kit de poblado: .glb (también a juego/arte/poblado/) y hoja
 blender --background --python arte/kit/huella.py -- realeza/realeza_v2 rey reina # huella: ¿cambió el modelo?
 blender --background --python arte/escenario/estatua_diosa/estatua_diosa_v1.py -- variante rota   # o musgo (Elanda)
 ```

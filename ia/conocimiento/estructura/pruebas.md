@@ -3,7 +3,7 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 10 min) · `pruebas.bat extra` (solo los 5 guiones manuales: `t3_pelea`, `tutorial_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios` (solo lo que
+**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 10 min) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios` (solo lo que
 toca lo que has cambiado; ver abajo) · `pruebas.bat <guion> <guion>…` ·
 `pruebas.bat secuencial`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
@@ -49,7 +49,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | Guion | Qué cubre |
 |---|---|
 | `ajustes` | Menú de pausa con teclado, foco al morir el fijado, machacar parry |
-| `poblado` | Los 21 vecinos con oficios: clips y puestos de cada perfil, reparto con aforo, charlas por parejas, reacciones y muerte sueltan el puesto, nadie sale de la aldea; con ventana, ≥ 60 fps con los 21 a la vista |
+| `poblado` | Los 21 vecinos con oficios: clips y puestos de cada perfil, reparto con aforo, charlas por parejas, reacciones y muerte sueltan el puesto, nadie sale de la aldea ni se engancha; el decorado del kit comparte material (sin luces ni procesos, lo pequeño sin sombra) y el caballero cruza la aldea; con ventana, ≥ 60 fps con los 21 a la vista |
 | `arena` | Esqueleto sin escudo y esqueleto mago |
 | `arquero` | Flecha clavada y flechas paradas con el escudo |
 | `bloqueo_fuego` | Devolver bolas de fuego |
@@ -68,6 +68,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo) y el del sello (no atraviesa pedestal, puerta grande ni balaustrada entera; pasa por el hueco de la rota); con `--capturas`, fotos |
 | `tutorial_avance` | Submenú «Avanzar» del menú (abrir, saltos, volver, textos) y `NivelTutorial.aplicar_avance()` con `camara`, `sala_sello` y `mirador`: su sitio, equipo, 5 de esperanza, checkpoint, sellos apagados y puerta |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
+| `aldea_rendimiento` (manual) | Aldea de la demo: ms, draw calls, triángulos y memoria de vídeo en tres sitios × tres zooms, con y sin el kit, y desglose; `--etiqueta=`, `--capturas=`, `--muestra=x,z` (solo fotos) |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |
 | `reinicio` | «Reiniciar» y la tecla R |
 | `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |
