@@ -249,3 +249,7 @@ juego/scripts/escenario/reglas_arcano | vista_arcana
 juego/scripts/escenario/arcano_camara | vista_arcana t3_recarga t3_limites t4_recorrido
 juego/arte/shaders/arcano | vista_arcana
 juego/pruebas/guiones/vista_arcana | vista_arcana
+# --- t4-atmosfera: la noche del tramo 4 ---
+juego/scripts/escenario/atmosfera_sello | t4_recorrido t4_sala_sello tutorial_rendimiento
+juego/scripts/escenario/vegetacion_sello | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/mapa_sello_atmosfera | t4_recorrido t4_sala_sello tutorial_rendimiento

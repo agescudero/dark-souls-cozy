@@ -140,6 +140,27 @@ static func _pm_brasas() -> ParticleProcessMaterial:
 	return m
 
 
+## Motas que suben despacio (la pila, los hilos de luz, el oratorio): una esfera pequeña de emisión y una deriva suave hacia arriba.
+static func _pm_motas() -> ParticleProcessMaterial:
+	var m := _pm_brasas()
+	m.emission_sphere_radius = 0.5
+	m.spread = 60.0
+	m.initial_velocity_min = 0.1
+	m.initial_velocity_max = 0.35
+	m.gravity = Vector3(0, 0.12, 0)
+	m.turbulence_noise_strength = 0.3
+	return m
+
+
+## Polvo flotando en un haz de luna: una caja de «mitad» de lado, sin gravedad.
+static func _pm_polvo(mitad: float) -> ParticleProcessMaterial:
+	var m := _pm_motas()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	m.emission_box_extents = Vector3(mitad, 0.8, mitad * 0.5)
+	m.gravity = Vector3(0, 0.0, 0)
+	return m
+
+
 static func _pm_luciernagas() -> ParticleProcessMaterial:
 	var m := ParticleProcessMaterial.new()
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX

@@ -102,3 +102,10 @@ static func _malla_losa() -> Mesh:
 	var m := BoxMesh.new()
 	m.size = Vector3(0.85, 0.09, 0.58)
 	return m
+
+
+## Un cubo de lado 1, que se escala por sillar (los sillares caídos y los parches de musgo).
+static func _malla_sillar() -> Mesh:
+	var m := BoxMesh.new()
+	m.size = Vector3.ONE
+	return m

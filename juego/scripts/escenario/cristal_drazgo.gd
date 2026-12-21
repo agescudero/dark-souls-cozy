@@ -25,8 +25,9 @@ const GIRO := 20.0  ## °/s
 const FLOTACION := 0.03  ## m arriba y abajo
 const PERIODO_FLOTACION := 2.4  ## s
 const RADIO_CHOQUE := 0.6  ## m (× escala)
-const MEDIA_ALTURA := 0.6  ## m de la bipirámide (× escala)
-const MEDIO_ANCHO := 0.36  ## m (× escala)
+const MEDIA_ALTURA := 0.375  ## m: media altura de la pieza `cristal_drazgo` del kit (0,75 m; × escala)
+const FORMA_ALTO := 0.6  ## m: media altura de la bipirámide de las esquirlas
+const FORMA_ANCHO := 0.36  ## m: medio ancho de la bipirámide de las esquirlas
 const ESQUIRLAS := 9
 const LUZ_ENERGIA := 1.4
 
@@ -36,6 +37,7 @@ const LUZ_ENERGIA := 1.4
 @export var interactuable := false  ## con un aviso para examinarlo (lo da un Interactuable hijo)
 @export var texto_clave: StringName = &""  ## clave del aviso (si `interactuable`)
 @export var periodo_pulso := 2.0  ## s: latido normal
+@export var alcance_luz := 5.0  ## m: hasta dónde llega su luz cobalto (4 m en la sala del sello, t4-atmosfera)
 
 ## m sobre el suelo a los que Fijador pone la ▼ (opcional del contrato «fijable»).
 var altura_marca: float:
@@ -49,7 +51,7 @@ var _intenso := false
 var _fase := 0.0  ## vueltas del latido
 var _t := 0.0
 var _modelo: Node3D
-var _nucleo: StandardMaterial3D
+var _nucleo: ShaderMaterial
 var _luz: OmniLight3D
 var _aro: MeshInstance3D
 var _zumbido: AudioStreamPlayer3D
@@ -95,21 +97,19 @@ func _construir() -> void:
 	_modelo.position.y = altura_centro
 	_modelo.scale = Vector3.ONE * escala
 	add_child(_modelo)
-	var fuera := MeshInstance3D.new()
-	fuera.mesh = _bipiramide(&"cristal_malla_fuera", 1.0, ARISTA, 0.55, false)
-	_modelo.add_child(fuera)
-	_nucleo = StandardMaterial3D.new()  # propio de cada cristal: su emisión late
-	_nucleo.albedo_color = COBALTO
-	_nucleo.emission_enabled = true
-	_nucleo.emission = COBALTO
-	var dentro := MeshInstance3D.new()
-	dentro.mesh = _bipiramide(&"cristal_malla_dentro", 0.6, COBALTO, 1.0, true)
-	dentro.material_override = _nucleo
-	_modelo.add_child(dentro)
+	var pieza := KitDrazgo.crear(&"cristal_drazgo")  # la pieza del kit (kit-drazgo-sello): núcleo y aristas, sin choque
+	pieza.name = "Cristal"
+	_modelo.add_child(pieza)
+	for n: Node in pieza.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.material_override == KitDrazgo.material("drazgo_cristal_nucleo"):
+			if _nucleo == null:
+				_nucleo = (mi.material_override as ShaderMaterial).duplicate() as ShaderMaterial  # propio de cada cristal: su emisión late
+			mi.material_override = _nucleo
 	_luz = OmniLight3D.new()
 	_luz.light_color = COBALTO
 	_luz.light_energy = LUZ_ENERGIA
-	_luz.omni_range = 5.0
+	_luz.omni_range = alcance_luz
 	_luz.shadow_enabled = false
 	_luz.position.y = altura_centro
 	add_child(_luz)
@@ -129,13 +129,13 @@ func _construir() -> void:
 	add_child(_aro)
 
 
-## Bipirámide de 8 caras (sin sombreado suave: facetada), de alto MEDIA_ALTURA × k y ancho MEDIO_ANCHO × k.
+## Bipirámide de 8 caras (sin sombreado suave: facetada), de alto FORMA_ALTO × k y ancho FORMA_ANCHO × k (las esquirlas).
 func _bipiramide(clave: StringName, k: float, color: Color, alfa: float, con_emision: bool) -> ArrayMesh:
 	return Recursos.obtener(clave, func() -> ArrayMesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var a := MEDIA_ALTURA * k
-		var w := MEDIO_ANCHO * k
+		var a := FORMA_ALTO * k
+		var w := FORMA_ANCHO * k
 		var anillo: Array[Vector3] = []
 		for i in 4:
 			var ang := TAU * i / 4.0 + PI / 4.0
@@ -277,7 +277,7 @@ func _process(delta: float) -> void:
 	_modelo.position.y = altura_centro + flota - _hundido
 	var latido := 1.0 + 0.3 * sin(TAU * _fase)
 	var brillo := brillo_base() * latido
-	_nucleo.emission_energy_multiplier = 1.6 * brillo
+	_nucleo.set_shader_parameter(&"emision", Color(COBALTO.r, COBALTO.g, COBALTO.b) * (1.0 * brillo))
 	_parpadeo = maxf(_parpadeo - delta, 0.0)
 	if _t_fuerte > 0.0:
 		_t_fuerte = maxf(_t_fuerte - delta, 0.0)

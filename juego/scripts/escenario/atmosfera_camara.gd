@@ -145,15 +145,6 @@ func _pila() -> void:
 	add_child(motas)
 
 
-static func _pm_motas() -> ParticleProcessMaterial:
-	var m := _pm_brasas()
-	m.emission_sphere_radius = 0.5
-	m.spread = 60.0
-	m.initial_velocity_min = 0.1
-	m.initial_velocity_max = 0.35
-	m.gravity = Vector3(0, 0.12, 0)
-	m.turbulence_noise_strength = 0.3
-	return m
 
 
 # --- Partículas ----------------------------------------------------------------------------------------
@@ -208,9 +199,3 @@ func _pasillo() -> void:
 	add_child(chispas)
 
 
-static func _pm_polvo(mitad: float) -> ParticleProcessMaterial:
-	var m := _pm_motas()
-	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	m.emission_box_extents = Vector3(mitad, 0.8, mitad * 0.5)
-	m.gravity = Vector3(0, 0.0, 0)
-	return m

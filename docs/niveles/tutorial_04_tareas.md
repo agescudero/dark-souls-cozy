@@ -39,7 +39,7 @@ Los `.svg` de las láminas están por si quieres retocarlas; ninguna tarea los n
 | 8 | `t4-sala-sello` | 2, 3 | M | resolver el puzle de la puerta |
 | 9 | `t4-panoramica` | 3 | M-L | asomarte al mirador (con telones provisionales) |
 | 10 | `arte-panoramica-lordania` (arte) | 9 (en paralelo, con el formato de §5.6) | L | ver Lordania entera de noche |
-| 11 | `t4-atmosfera` | 4–10 | M | jugarlo de noche, con su luz, su arte y su sonido |
+| 11 | `t4-atmosfera` ✅ | 4–10 | M | jugarlo de noche, con su luz, su arte y su sonido |
 
 **Por qué este orden:**
 - **De la 1 a la 5 no dependen entre sí:** se pueden lanzar a la vez, cada una en su sesión. La 4 y la 5 son las únicas que abren Blender.

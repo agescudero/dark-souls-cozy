@@ -109,16 +109,24 @@ func _limite_del_mirador() -> void:
 ## Lo que tapa al caballero al salir de la sala al mirador (los muros de 5 m junto a la puerta) lleva la piedra del kit, que se
 ## desvanece (no_tapar): es la misma que todo el decorado.
 func _el_marco_se_desvanece() -> void:
-	var piedra := KitDrazgo.material(DecoradoSello.PIEDRA_KIT)
+	# t4-atmosfera: los muros son piezas del kit («Muro…Kit», «MuroMonumental…»), sin cajas de malla; cada malla lleva el material
+	# del kit de su superficie (el que se desvanece).
 	var cuantos := 0
+	var cajas := 0
 	var mal: Array[String] = []
-	for n: Node in nivel.sello.find_children("Muro*Malla", "MeshInstance3D", false, false):
-		var mi := n as MeshInstance3D
+	for n: Node in nivel.sello.get_children():
+		if n is MeshInstance3D and String(n.name).begins_with("Muro"):
+			cajas += 1
+		if not (String(n.name).begins_with("Muro") and n is Node3D and not n is MeshInstance3D):
+			continue
 		cuantos += 1
-		if mi.material_override != piedra:
-			mal.append(String(mi.name))
-	_comprobar(cuantos > 30 and mal.is_empty(), "t4_limites: todos los muros llevan la piedra del kit (se vuelve transparente si tapa)",
-			"%d muros; sin ella: %s" % [cuantos, ", ".join(mal.slice(0, 4))])
+		for m: Node in n.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.material_override != KitDrazgo.material(mi.mesh.surface_get_material(0).resource_name):
+				mal.append(String(n.name))
+				break
+	_comprobar(cuantos > 30 and cajas == 0 and mal.is_empty(), "t4_limites: todos los muros son piezas del kit y se desvanecen si tapan",
+			"%d piezas, %d cajas; sin material del kit: %s" % [cuantos, cajas, ", ".join(mal.slice(0, 4))])
 	var losa := nivel.sello.puerta.losa.find_children("*", "MeshInstance3D", true, false)
 	var kit := true
 	for n: Node in losa:

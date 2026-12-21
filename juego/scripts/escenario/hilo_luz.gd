@@ -19,6 +19,7 @@ var recogiendose := false
 var _recogido := 0.0  ## 0 = entero, 1 = recogido del todo
 var _rayo: MeshInstance3D
 var _pulso: MeshInstance3D
+var _motas: CPUParticles3D  ## motas cobalto que suben a lo largo del hilo (t4-atmosfera)
 var _t := 0.0
 var _sonido: AudioStreamPlayer3D
 
@@ -49,6 +50,8 @@ func _ready() -> void:
 		return s)
 	_pulso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_pulso)
+	_motas = _crear_motas()
+	add_child(_motas)
 	_sonido = Sonidos.reproducir_bucle(&"hilo_luz", self, 0.0, 12.0)
 	top_level = true  # los puntos son globales
 	_colocar()
@@ -118,3 +121,39 @@ func _colocar() -> void:
 	var b := Basis(x, y, x.cross(y))
 	var g := GROSOR * factor
 	_rayo.global_transform = Transform3D(b * Basis.from_scale(Vector3(g, largo, g)), a + v * 0.5)
+	_motas.global_transform = Transform3D(b, a + v * 0.5)
+	_motas.emission_box_extents = Vector3(0.12, largo * 0.5, 0.12)
+	_motas.emitting = not recogiendose
+
+
+## Las motas cobalto que suben junto al hilo: unas cuantas, lentas, que nacen a lo largo de él (`_colocar` las orienta).
+func _crear_motas() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = "Motas"
+	p.mesh = Recursos.obtener(&"hilo_luz_mota", func() -> Mesh:
+		var s := SphereMesh.new()
+		s.radius = 0.025
+		s.height = 0.05
+		s.radial_segments = 4
+		s.rings = 2
+		s.material = _material(COLOR_PULSO)
+		return s)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.amount = MapaSelloAtmosfera.MOTAS_HILO
+	p.lifetime = 2.2
+	p.preprocess = 2.2
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.12, 0.5, 0.12)
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 0.08
+	p.initial_velocity_max = 0.25
+	p.gravity = Vector3(0, 0.1, 0)
+	p.scale_amount_curve = Recursos.obtener(&"hilo_luz_mota_curva", func() -> Curve:
+		var c := Curve.new()
+		c.add_point(Vector2(0, 0))
+		c.add_point(Vector2(0.25, 1))
+		c.add_point(Vector2(1, 0))
+		return c)
+	return p

@@ -55,6 +55,7 @@ func guion() -> void:
 	var puerta := nivel.sello.puerta
 	_comprobar(not puerta.esta_abierta, "t4_recorrido: la puerta de la sala del sello empieza cerrada")
 	_marcadores()
+	_noche()
 	var punto_de_reaparicion := EstadoJuego.memorial_activo.duplicate()
 	var escena := get_tree().current_scene
 	await _recorrer(HASTA_LA_PUERTA)
@@ -131,6 +132,45 @@ func _empujar_al_norte(s: float) -> void:
 	_mover(Vector3.ZERO)
 
 
+
+
+## La noche del tramo 4 (tarea t4-atmosfera): una sola luz con sombra, ninguna blanca, sin cajas de muro, la antorcha y sus emisores, la
+## vegetación y el polvo de la puerta, y el relieve del kit con nada vegetal delante.
+func _noche() -> void:
+	var tramo := nivel.sello
+	var con_sombra: Array[String] = []
+	var blancas: Array[String] = []
+	for n: Node in tramo.find_children("*", "Light3D", true, false):
+		var l := n as Light3D
+		if l.shadow_enabled:
+			con_sombra.append(String(l.name))
+		if l.light_color.r > 0.95 and l.light_color.g > 0.95 and l.light_color.b > 0.95:
+			blancas.append(String(l.name))
+	_comprobar(con_sombra == ["Haz2"], "t4_recorrido: una sola luz con sombra en el tramo 4: la luna de la sala", str(con_sombra))
+	_comprobar(blancas.is_empty(), "t4_recorrido: ninguna luz del tramo 4 es blanca pura", str(blancas))
+	var atm := tramo.atmosfera
+	_comprobar(atm != null and atm.luz_antorcha != null and atm.luz_valle != null and atm.haz_sala.shadow_enabled and not atm.haz_escalinata.shadow_enabled,
+			"t4_recorrido: hay antorcha, resplandor del valle y dos haces de luna (solo el de la sala con sombra)")
+	_comprobar(atm.luz_valle.light_energy <= 0.6 and atm.luz_valle.light_energy > 0.0, "t4_recorrido: el resplandor del valle es muy tenue", "%.2f" % atm.luz_valle.light_energy)
+	var cajas := 0
+	for n: Node in tramo.get_children():
+		if n is MeshInstance3D and String(n.name).begins_with("Muro"):
+			cajas += 1
+	_comprobar(cajas == 0, "t4_recorrido: los muros del tramo 4 no son cajas", "%d cajas" % cajas)
+	_comprobar(tramo.get_node_or_null(^"Relieve") != null and tramo.get_node(^"Relieve").get_child(0).scene_file_path.contains("relieve_baston"),
+			"t4_recorrido: el relieve es la pieza del bastón, no el panel liso")
+	for nombre: String in ["PolvoPuerta", "ChispasAntorcha", "Luciernagas1", "Polvo1", "Polvo2"]:
+		_comprobar(atm.get_node_or_null(NodePath(nombre)) != null, "t4_recorrido: hay partículas «%s»" % nombre)
+	var vegetacion := tramo.get_node_or_null(^"Vegetacion")
+	_comprobar(vegetacion != null and vegetacion.get_node_or_null(^"Raices") != null and vegetacion.get_node_or_null(^"Hiedra") != null,
+			"t4_recorrido: raíces e hiedra en el tramo 4")
+	var emisores := atm.get_node(^"Sonido")
+	for e: Array in MapaSelloAtmosfera.EMISORES + MapaSelloAtmosfera.EMISORES_MUDOS:
+		_comprobar(emisores.get_node_or_null(NodePath(e[0])) != null, "t4_recorrido: el emisor «%s» existe" % e[0])
+	# Los emisores mudos no suenan (no tienen audio): solo marcan el sitio.
+	for e: Array in MapaSelloAtmosfera.EMISORES_MUDOS:
+		var p := emisores.get_node(NodePath(e[0])) as AudioStreamPlayer3D
+		_comprobar(p != null and p.stream == null, "t4_recorrido: «%s» está mudo, a la espera de grabación" % e[0])
 ## Los seis Marker3D están donde dice el diseño, a la altura del suelo.
 func _marcadores() -> void:
 	var tramo := nivel.sello
