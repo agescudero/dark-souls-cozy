@@ -36,6 +36,8 @@ t4_examinar,{interactuar} Examinar
 t4_cristal_examinar,Una energía fluye de él. Parece que se puede romper.
 t4_cristal_acero,El acero no lo dañará.
 t4_fijar,Puedes fijar objetivos con {fijar}.
+t4_abrir,{interactuar} Abrir
+t4_puerta_sellada,Un conjuro poderoso sella la puerta.
 menu_avance_tras_mago,Tras el mago negro
 menu_avance_camara,Batalla del mago negro
 menu_avance_sala,Sala del sello

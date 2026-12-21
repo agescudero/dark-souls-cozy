@@ -1,7 +1,7 @@
 # Cristal drazgo y blancos fijables — mecánica
 
 > Un cristal flotante que solo rompe el fuego del bastón y que hay que fijar para acertarlo si está alto. **Palabras clave:**
-> cristal, drazgo, fijable, blanco, fijar cristal, bola, rebote, acero, sello, plinto, pila.
+> cristal, drazgo, fijable, blanco, fijar cristal, bola, rebote, acero, sello, plinto, pila, hilo, puerta sellada, sala del sello, intensificar.
 
 ## Qué hace (para el jugador)
 - **Se rompe solo con fuego:** la bola del bastón (por impacto o por explosión) lo rompe: fogonazo cobalto, pausa de golpe,
@@ -12,8 +12,8 @@
 - **El bajo** (centro a 1,3 m, sobre una pila) se rompe aunque no se fije: la explosión de la bola contra la pila lo alcanza.
   **El alto** (centro a 3,6 m, sobre un plinto de 1,3 m) solo se rompe fijándolo: sin fijar, la bola revienta contra el plinto
   (a más de 1,5 m del cristal) y el cristal solo parpadea.
-- **Intensificar:** un cristal puede pasar a latir cada 1,0 s, con brillo ×1,6, zumbido +3 dB y su hilo más grueso (el hilo
-  y la puerta llegan con el tutorial 04).
+- **Intensificar:** un cristal puede pasar a latir cada 1,0 s, con brillo ×1,6, zumbido +3 dB y su hilo más grueso (×1,5; en la sala del sello,
+  cuando el otro cristal se rompe: ver `SalaSello` en [escenario_tramos](../estructura/escenario_tramos.md)).
 
 - **El de la pila de la cámara de la llama (`t3-cristal-pila`):** resurge del suelo de la pila al vencer al mago negro (sube en 1,2 s; hasta entonces no se puede golpear ni fijar ni examinar) y se examina con `t4_examinar`; antes del sombrero lleva al caballero a mirarlo (ver [jefe_mago_negro](jefe_mago_negro.md)); al romperlo, la onda cobalto apaga los sellos. El estallido es suave: pausa de 0,1 s, sin temblor de cámara.
 ## Reglas y números
@@ -47,5 +47,6 @@
 
 ## Historia
 - Tarea `t3-cristal-pila`: el cristal de la pila (surgir, examinar, acero, onda y sellos) y `CristalDrazgo.lista`, `surgir`, `latir_fuerte`.
+- Tarea `t4-sala-sello`: los dos cristales altos CO y CE de la sala del sello con sus hilos y su mitad del sello (`SalaSello`): romper uno recoge su hilo, apaga su mitad, hace ceder la puerta 5 cm e intensifica al otro (`CristalDrazgo.intensificar()`); `fijado_alguna_vez` alimenta la pista de 60 s; un bordillo de piedra a 0,9 m de cada plinto (con un muro invisible fino en él) marca hasta dónde se llega: más cerca la bola fijada no pasa del plinto. Al estallar el cristal de la pila, la cámara se va a las llamas de la salida, las ve retirarse y vuelve al caballero.
 - Tarea `fijar-blancos`: contrato «fijable», `CristalDrazgo` con modelo provisional y escena de muestra (F3 del tutorial 04).
   Los hilos, la puerta y el sello llegan con las tareas siguientes (F4, F6); el modelo, con `kit-drazgo-sello`.

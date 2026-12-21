@@ -228,3 +228,10 @@ juego/scripts/escenario/onda_cristal | t4_cristal_pila
 juego/scripts/escenario/pista_cristal | t4_cristal_pila
 juego/scripts/personajes/primer_fuego | t4_cristal_pila
 juego/pruebas/guiones/t4_cristal_pila | t4_cristal_pila
+
+# --- t4-sala-sello (la sala del sello: puerta grande, dos cristales, hilos y sello) ---
+juego/scripts/escenario/sala_sello | t4_sala_sello t4_recorrido t4_limites tutorial_avance
+juego/scripts/escenario/sello_puerta | t4_sala_sello t4_recorrido
+juego/scripts/escenario/hilo_luz | t4_sala_sello t4_recorrido
+juego/scripts/escenario/pista_sello | t4_sala_sello
+juego/pruebas/guiones/t4_sala_sello | t4_sala_sello

@@ -30,8 +30,8 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Desplazamiento del Tramo4 | (188, 0, −115); su dibujo es `Rect2(0, 0, 48, 46)`: lo de z ≥ 46 es del tramo 3 (z₄ = z₃ + 44) | `MapaSello.DESPLAZAMIENTO`, `MAPA` |
 | Alturas del tramo 4 | pasillo +10 hasta z = 43; escalinata de z = 43 a z = 37 (14°); sala, mirador y bajada +11,5 | `MapaSello.altura_escalinata()` |
 | Muros del tramo 4 | 3,5 m al oeste y al norte del pasillo (rematado por un pretil de 1 m desde z = 29), 5 m al norte, noroeste, noreste y oeste de la sala, pretil de 1 m en el resto y en la balaustrada del mirador (cajas) | `MapaSello.MUROS` |
-| Puerta de la sala del sello | losa de 6 × 4,5 × 0,8 m en (32, 11,5), cerrada; `puerta.abrir_ya()` y la tecla F9 (solo depuración) la abren | `MapaSello.PUERTA`, `TramoSello.puerta`, `NivelTutorial.abrir_paso_de_depuracion()` |
-| Saltos del menú «Avanzar» | `camara`, `sala_sello` (32, 22) del tramo 4, `mirador` (32, 8) con la puerta abierta; los dos últimos con los sellos de la cámara apagados | `NivelTutorial.AVANCES`, `AVANCES_TRAS_EL_JEFE` |
+| Puerta de la sala del sello | pieza `puerta_losa_grande` (losa de 6 × 4,5 × 0,8 m con marco y sello partido) en (32, 11,5), cerrada; se abre rompiendo los dos cristales CO (26,5, 15) y CE (37,5, 15) fijándolos (hilos, mitades del sello, estremecimiento de 5 cm y apertura de ≈ 8,2 s con dos atascos, la cámara a medias hacia ella); `puerta.abrir_ya()` y la tecla F9 (solo depuración) la abren de golpe | `MapaSello.PUERTA`, `TramoSello.sala`, `SalaSello`, `NivelTutorial.abrir_paso_de_depuracion()` |
+| Saltos del menú «Avanzar» | `camara`, `sala_sello` (32, 22) del tramo 4, `mirador` (32, 8) con la puerta abierta y los dos cristales rotos; los dos últimos con los sellos de la cámara apagados y la túnica puesta con el bastón | `NivelTutorial.AVANCES`, `AVANCES_TRAS_EL_JEFE` |
 | Alturas del santuario | de +0,5 (atrio) a +8,5 (lo alto); ninguna pendiente > 16,5° | `MapaRuinas`, `prueba_mapas_ruinas_escenario` |
 | Rampa del arquero | zigzag de 2,4 m: (69, 22) → (69,5, 17,5) → (68,5, 15,8) → (60, 15,5) → (61,5, 12) | `MapaRuinas.RAMPA` |
 | Foso | x 104–119,5, z 16,65–20 (3,35 m de hueco); punto seguro a ≥ 1 m del borde | `MapaRuinas.FOSO`, `MARGEN_SEGURO` |
@@ -61,6 +61,7 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - Tarea `t2-greybox`: el santuario entero en greybox.
 - Tarea `t2-desvios-estatuas`: estatuas, vasijas, llamitas y arbustos; claro del bosque delante de ellos.
 - Tarea `t3-greybox`: el tramo 3 (cámara de la llama) en greybox; el «Continuará…» pasa a su salida; `MapaRuinas.MAPA` se recorta a 125 y el relieve se comparte (`CampoRelieve`).
+- Tarea `t4-sala-sello`: la sala del sello jugable (dos cristales, hilos, sello partido, puerta con atascos); los avances «sala_sello» y «mirador» dan y equipan la túnica y el bastón.
 - Tarea `t4-greybox`: el tramo 4 (pasillo del relieve, sala del sello, mirador y bajada) en greybox; el «Continuará…» pasa a su final; el menú «Avanzar» tiene submenú; F9 de depuración; `TramoCamara.tapa_lo_pisable()` mira todo el nivel.
 - Tarea `t3-atmosfera`: la cámara de la llama pasa de greybox a piedra monumental con luz, vegetación, partículas y sonido (`AtmosferaCamara`, `VegetacionCamara`).
 

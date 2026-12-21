@@ -93,22 +93,19 @@ func _malla(nombre: String, tam: Vector3, t: Transform3D) -> void:
 	_padre.add_child(mi)
 
 
-## Los dos plintos de la sala: cajas macizas (no se suben: el salto es de 1 m). El cristal y la columna son de t4-sala-sello.
+## Los dos pedestales de la sala (pieza `pedestal_alto` del kit: plinto de 2,4 × 1,3 m, que no se sube —el salto es de 1 m—, y columna de radio
+## 0,35 hasta 3,0 m). Su choque es el del kit. El cristal que flota sobre cada uno lo pone `SalaSello`.
 func _pedestales() -> void:
 	for n in MapaSello.PEDESTALES.size():
 		var d: Array = MapaSello.PEDESTALES[n]
 		var c: Vector2 = d[0]
 		var lado: float = d[1]
 		var alto: float = d[2]
-		var tam := Vector3(lado, alto, lado)
-		var t := Transform3D(Basis.IDENTITY, Vector3(c.x, MapaSello.altura(c) + alto * 0.5, c.y))
-		var col := CollisionShape3D.new()
-		col.name = "Pedestal%d" % n
-		col.shape = _forma_caja(tam)
-		col.transform = t
-		_muros.add_child(col)
-		_malla("Pedestal%dMalla" % n, tam, t)
-		solidos.append(["Pedestal%d" % n, c, tam, 0.0, true])
+		var p := KitDrazgo.crear(&"pedestal_alto")
+		p.name = "Pedestal%d" % n
+		p.position = Vector3(c.x, MapaSello.altura(c), c.y)
+		_padre.add_child(p)
+		solidos.append(["Pedestal%d" % n, c, Vector3(lado, alto, lado), 0.0, true])
 
 
 func _rocas() -> void:
@@ -152,12 +149,12 @@ func _relieve() -> void:
 	_padre.add_child(panel)
 
 
-## La puerta grande, cerrada: la losa del kit estirada a 6 × 4,5 m, a lo largo de X, en el vano del muro norte de la sala.
+## La puerta grande, cerrada: la pieza `puerta_losa_grande` del kit (marco, losa y sello partido), a lo largo de X, con el frente a +Z (la sala).
 func _puerta() -> void:
 	puerta = PuertaDrazga.new()
 	puerta.name = "PuertaSello"
+	puerta.pieza = PuertaDrazga.PIEZA_GRANDE
 	puerta.tam = MapaSello.PUERTA_TAM
 	puerta.alto_colision = MapaSello.PUERTA_TAM.y
-	puerta.rotation.y = PI / 2.0  # la losa es fina en X y ancha en Z: se gira para cerrar el vano en X
 	puerta.position = Vector3(MapaSello.PUERTA.x, MapaSello.altura(MapaSello.PUERTA), MapaSello.PUERTA.y)
 	_padre.add_child(puerta)

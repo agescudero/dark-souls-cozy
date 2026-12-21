@@ -161,11 +161,11 @@ func ajustar_zoom(factor: float, duracion: float) -> void:
 			.set_ease(Tween.EASE_IN_OUT)
 
 
-## Lleva el encuadre a «punto» en «duracion» s, con aceleración y frenada suaves (cinemática de las ruinas, ⑫).
-func enfocar(punto: Vector3, duracion: float) -> void:
+## Lleva el encuadre a «punto» en «duracion» s, con aceleración y frenada suaves (cinemática de las ruinas, ⑫). `peso`: 1 = el punto, 0,5 = a medias con el caballero.
+func enfocar(punto: Vector3, duracion: float, peso := 1.0) -> void:
 	_nodo_enfoque = null
 	_enfoque = punto + Vector3.UP * 0.45  # a la misma altura relativa que el foco del caballero
-	_mover_enfoque(1.0, duracion)
+	_mover_enfoque(peso, duracion)
 
 
 ## Como `enfocar`, pero el encuadre sigue a «nodo» en vivo (más «desfase»): derrota del mago negro, que vuela y se desliza.

@@ -28,7 +28,7 @@
 | Penalización por estar a la espalda | × 1,6 | `Fijador.PENALIZA_ESPALDA` |
 
 ## Cómo está hecho
-- `CamaraIso` (encuadre, zoom, tomas: `toma_desde()`, `enfocar()`, `enfocar_nodo()` (sigue a un nodo), `volver_al_jugador()`); `Fijador` (componente del
+- `CamaraIso` (encuadre, zoom, tomas: `toma_desde()`, `enfocar(punto, s, peso := 1.0)` (con peso 0,5 el encuadre queda a medias con el caballero: la apertura de la puerta del sello), `enfocar_nodo()` (sigue a un nodo), `volver_al_jugador()`); `Fijador` (componente del
   jugador); `Efectos.sacudir()`; `Cine` (barras y desaturado).
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md) (`CamaraIso`), [jugador](../estructura/jugador.md)
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).

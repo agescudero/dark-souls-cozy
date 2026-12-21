@@ -15,6 +15,9 @@ var _t_salida := -1.0
 var _t_entrada := -1.0
 var _roto_antes_de := false
 var _roto_visto := false
+var _peso_salida := 0.0  ## lo más que se ha desplazado la cámara hacia la salida tras el estallido
+var _sin_control_cam := 0  ## fotogramas sin control desde el estallido
+var _enfoque_salida := Vector3.ZERO  ## adónde miraba la cámara cuando estaba del todo en la salida
 
 
 func limite_s() -> float:
@@ -28,6 +31,14 @@ func _physics_process(delta: float) -> void:
 			_t_salida = _reloj - _t_rotura
 		if _t_entrada < 0.0 and not combate.sello_entrada.arde:
 			_t_entrada = _reloj - _t_rotura
+		var cam := combate.camara
+		if cam and _reloj - _t_rotura < 4.5:
+			if cam.peso_enfoque > _peso_salida:
+				_peso_salida = cam.peso_enfoque
+				if _peso_salida > 0.95:
+					_enfoque_salida = cam.get(&"_enfoque")
+			if not jugador.con_control():
+				_sin_control_cam += 1
 
 
 func _tajo(c: CristalDrazgo, tipo := Golpe.TIPO_TAJO) -> StringName:
@@ -285,6 +296,9 @@ func guion() -> void:
 	_comprobar(nivel.camara.atmosfera.haz_salida.visible and not atm.esta_pila_cobalto(), "t4_cristal_pila: se enciende el haz de luna de la salida y la pila queda a oscuras (CA6)")
 	await _esperar(1.0)
 	_comprobar(atm.luz_pila.light_energy < 0.05 and not atm.motas.emitting, "t4_cristal_pila: pila a oscuras y sin motas", "%.2f" % atm.luz_pila.light_energy)
+	_comprobar(_peso_salida > 0.95 and _enfoque_salida.distance_to(combate.sello_salida.global_position + Vector3.UP * 0.45) < 0.1,
+			"t4_cristal_pila: al estallar, la cámara se centra en las llamas de la salida (CA6)", "peso %.2f, a %.2f m" % [_peso_salida, _enfoque_salida.distance_to(combate.sello_salida.global_position)])
+	_comprobar(not cam.enfocando() and _sin_control_cam == 0, "t4_cristal_pila: tras verlas retirarse la cámara vuelve al caballero, que no pierde el control (CA6)", "peso %.2f, %d fotogramas sin control" % [cam.peso_enfoque, _sin_control_cam])
 	_comprobar(not is_instance_valid(cp.cristal) and not is_instance_valid(cp.onda), "t4_cristal_pila: no quedan restos del cristal ni de la onda")
 	var aviso_pos := bl.pasos
 	_colocar(_mundo(Vector2(20, 13.5)))

@@ -91,8 +91,12 @@ func aplicar_avance() -> void:
 		EstadoJuego.mago_negro_vencido = true  # recarga coherente (§5.7): vencido, sombrero hecho y cristal roto
 		EstadoJuego.sombrero_inspeccionado = true
 		EstadoJuego.cristal_pila_roto = true
+		# La sala del sello se prueba como hechicero: con la túnica puesta y el bastón en la mano (el sombrero los da, pero no los equipa).
+		j.equipo.obtener(Equipo.TUNICA)
+		j.equipo.obtener(Equipo.BASTON)
+		j.equipar_atuendo(&"hechicero")
 		if id == &"mirador":
-			sello.puerta.abrir_ya()
+			sello.sala.abrir_ya()
 	EstadoJuego.sumar_esperanza(AVANCE_ESPERANZA)
 	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"avance", Transform3D(Basis.looking_at(datos[2]), p))
 
@@ -101,8 +105,7 @@ func aplicar_avance() -> void:
 
 ## F9, solo en builds de depuración (no existe en el juego exportado): abre el paso para recorrer el tutorial a mano de la
 ## cámara de la llama a la bajada: apaga el combate y los sellos de la cámara y abre la puerta de la sala del sello. Es
-## provisional (tarea t4-greybox): los sellos ya los abre el cristal de la pila (`t3-cristal-pila`); la quitará `t4-sala-sello` (la puerta) cuando la abra
-## el juego de verdad.
+## de depuración (sigue tras t4-sala-sello: la puerta ya la abre el juego de verdad, rompiendo los dos cristales; aquí se abre de golpe).
 func _unhandled_input(evento: InputEvent) -> void:
 	if OS.is_debug_build() and evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_F9:
 		abrir_paso_de_depuracion()
@@ -111,4 +114,4 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func abrir_paso_de_depuracion() -> void:
 	camara.apagar_combate()
-	sello.puerta.abrir_ya()
+	sello.sala.abrir_ya()
