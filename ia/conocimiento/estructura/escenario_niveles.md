@@ -49,7 +49,7 @@ Mallas por código compartidas: caja biselada, roca, mata, flor; marcas para el 
 Cámara isométrica ortográfica (45° en Y, ~35° hacia abajo) que sigue al jugador; zoom en tres encuadres; tomas y
 enfoques para cinemáticas; sacudida.
 - **Entrada:** `acercar()`, `alejar()`, `encuadre(n)`, `ajustar_zoom()`, `toma_desde()`, `cortar_toma()`, `en_toma()`, `forzar_nivel(nivel)` / `soltar_nivel()` (impone un zoom: `CERCA` en la caída del mago negro),
-  `enfocar(punto, duracion)`, `volver_al_jugador()`, `saltar_a_objetivo()`, `sacudir()`, `aterrizaje()`, `forzar_lejos()`;
+  `enfocar(punto, duracion)`, `enfocar_nodo(nodo, duracion, desfase)` (sigue al nodo en vivo), `volver_al_jugador()`, `saltar_a_objetivo()`, `sacudir()`, `aterrizaje()`, `forzar_lejos()`;
   **duelo** (`t3-fases-vuelo`): `duelo(jefe, centro)`, `terminar_duelo()`, `en_duelo()` y `foco_meta()` (el foco que persigue: con duelo,
   mezcla `peso_duelo_caballero` 0,35 + `peso_duelo_jefe` 0,45 + `peso_duelo_centro` 0,2 y encuadre ×`factor_duelo` 1,35, sin sumar el peso del fijado).
 - **Pruebas:** guiones `zoom` y `t3_camara_duelo`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).

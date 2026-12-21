@@ -48,6 +48,8 @@ var _t_factor: Tween
 ## «peso_enfoque» (0 = el caballero, 1 = el punto). Mismo ángulo: es un desplazamiento, no una cámara libre.
 var peso_enfoque := 0.0
 var _enfoque := Vector3.ZERO
+var _nodo_enfoque: Node3D  ## si hay uno, el enfoque lo sigue en vivo (`enfocar_nodo`)
+var _desfase_enfoque := Vector3.ZERO
 var _t_enfoque: Tween
 
 var _foco := Vector3.ZERO
@@ -89,6 +91,8 @@ func _process(delta: float) -> void:
 	_foco.x = lerpf(_foco.x, meta.x, 1.0 - exp(-suavizado * delta))
 	_foco.z = lerpf(_foco.z, meta.z, 1.0 - exp(-suavizado * delta))
 	_foco.y = lerpf(_foco.y, _altura + 0.45, 1.0 - exp(-suavizado_vertical * delta))
+	if is_instance_valid(_nodo_enfoque):
+		_enfoque = _nodo_enfoque.get_global_transform_interpolated().origin + _desfase_enfoque
 	global_position = _vista(delta).lerp(_enfoque, peso_enfoque) + global_basis.z * distancia
 	_avisar_transparencias(p)
 
@@ -159,12 +163,23 @@ func ajustar_zoom(factor: float, duracion: float) -> void:
 
 ## Lleva el encuadre a «punto» en «duracion» s, con aceleración y frenada suaves (cinemática de las ruinas, ⑫).
 func enfocar(punto: Vector3, duracion: float) -> void:
+	_nodo_enfoque = null
 	_enfoque = punto + Vector3.UP * 0.45  # a la misma altura relativa que el foco del caballero
+	_mover_enfoque(1.0, duracion)
+
+
+## Como `enfocar`, pero el encuadre sigue a «nodo» en vivo (más «desfase»): derrota del mago negro, que vuela y se desliza.
+## Se suelta con `enfocar` o `volver_al_jugador`; si el nodo desaparece, el encuadre se queda donde estaba.
+func enfocar_nodo(nodo: Node3D, duracion: float, desfase := Vector3.UP * 0.45) -> void:
+	_nodo_enfoque = nodo
+	_desfase_enfoque = desfase
+	_enfoque = nodo.global_position + desfase
 	_mover_enfoque(1.0, duracion)
 
 
 ## Devuelve el encuadre al caballero en «duracion» s.
 func volver_al_jugador(duracion: float) -> void:
+	_nodo_enfoque = null
 	_mover_enfoque(0.0, duracion)
 
 
