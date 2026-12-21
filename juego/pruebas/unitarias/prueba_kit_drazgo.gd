@@ -7,11 +7,14 @@ const TODAS: Array[StringName] = [&"muro_alto_4", &"muro_alto_2", &"muro_bajo_4"
 		&"losa_b", &"losa_c", &"pretil_2", &"hornacina", &"panel_relieve", &"brasero", &"puerta_marco", &"puerta_losa",
 		&"muro_monumental_4", &"muro_monumental_2", &"grabado_g1_ofrenda", &"grabado_g2_vigilia",
 		&"grabado_g3_diosa_luna", &"grabado_g4_sombra", &"grabado_g5_ultima_llama", &"circulo_ritual",
-		&"contrafuerte_monumental", &"media_columna", &"pila_ritual"]
+		&"contrafuerte_monumental", &"media_columna", &"pila_ritual", &"cristal_drazgo", &"pedestal_alto",
+		&"puerta_losa_grande", &"relieve_baston", &"balaustrada_entera_2", &"balaustrada_huecos_2", &"balaustrada_caida_2"]
 ## Las que se pisan o van pintadas sobre una rampa.
 const SIN_CHOQUE: Array[StringName] = [&"peldano_4", &"peldano_2", &"losa_a", &"losa_b", &"losa_c",
 		&"grabado_g1_ofrenda", &"grabado_g2_vigilia", &"grabado_g3_diosa_luna", &"grabado_g4_sombra",
-		&"grabado_g5_ultima_llama", &"circulo_ritual"]
+		&"grabado_g5_ultima_llama", &"circulo_ritual", &"cristal_drazgo", &"relieve_baston", &"balaustrada_caida_2"]
+## Cuerpos de choque de las que tienen más de uno (el marco de la puerta grande y, aparte, su losa).
+const CUERPOS := {&"puerta_losa_grande": 2}
 ## Cada grabado: en qué muro encaja y el campo liso que lo recibe (ancho, alto, base), en metros.
 const GRABADO_EN := {
 	&"grabado_g1_ofrenda": [&"muro_monumental_4", Vector3(3.2, 2.0, 0.95)],
@@ -42,7 +45,7 @@ func prueba_medidas() -> void:
 		var todo := AABB()
 		var tris := 0
 		for mi in _mallas(pieza):
-			var caja := mi.get_aabb()
+			var caja := _caja_en(pieza, mi)
 			todo = caja if todo.size == Vector3.ZERO else todo.merge(caja)
 			if not mi.mesh.surface_get_material(0).resource_name in ADORNOS:
 				piedra = caja if piedra.size == Vector3.ZERO else piedra.merge(caja)
@@ -51,7 +54,10 @@ func prueba_medidas() -> void:
 				and piedra.position.z >= -planta.y * 0.5 - HOLGURA and piedra.end.z <= planta.y * 0.5 + HOLGURA,
 				"%s cabe en su planta" % id, str(piedra))
 		comprobar(todo.end.y <= float(d["alto"]) + 0.001, "%s no pasa de %.2f m" % [id, d["alto"]], str(todo.end.y))
-		comprobar(todo.position.y > -0.15, "%s apoya en el suelo" % id, str(todo.position.y))
+		if d.get("centrado", false):
+			comprobar(absf(todo.get_center().y) < 0.02, "%s tiene el origen en su centro" % id, str(todo))
+		else:
+			comprobar(todo.position.y > -0.15, "%s apoya en el suelo" % id, str(todo.position.y))
 		comprobar(absf(piedra.get_center().x) < 0.15, "%s tiene el origen en el centro de su planta" % id,
 				str(piedra.get_center()))
 		comprobar(tris <= int(d["tris"]), "%s dentro de sus triángulos" % id, str(tris))
@@ -64,7 +70,7 @@ func prueba_choque() -> void:
 		var planta: Vector2 = d["planta"]
 		var pieza := KitDrazgo.crear(id)
 		var cuerpos := pieza.find_children("*", "StaticBody3D", true, false)
-		iguales(cuerpos.size(), 0 if id in SIN_CHOQUE else 1, "%s: cuerpos de choque" % id)
+		iguales(cuerpos.size(), 0 if id in SIN_CHOQUE else int(CUERPOS.get(id, 1)), "%s: cuerpos de choque" % id)
 		for c: StaticBody3D in cuerpos:
 			iguales(c.collision_layer, Capas.ESCENARIO, "%s choca como el escenario" % id)
 			comprobar(c.get_child_count() > 0, "%s tiene formas" % id)
@@ -120,6 +126,106 @@ func prueba_nodos_para_el_nivel() -> void:
 		var pieza := KitDrazgo.crear(par[0])
 		comprobar(pieza.find_child(par[1], true, false) is Node3D, "%s trae el nodo «%s»" % par)
 		pieza.free()
+
+
+## Pedestal alto, cristal, puerta grande y relieve (kit-drazgo-sello).
+func prueba_cristal() -> void:
+	var pieza := KitDrazgo.crear(&"cristal_drazgo")
+	var materiales := {}
+	for mi in _mallas(pieza):
+		materiales[mi.mesh.surface_get_material(0).resource_name] = mi
+	comprobar(materiales.has("drazgo_cristal_nucleo") and materiales.has("drazgo_cristal_aristas"),
+			"el cristal tiene el núcleo y las aristas en materiales separados", str(materiales.keys()))
+	iguales(_mallas(pieza).size(), 2, "el cristal es dos mallas")
+	var cobalto := {"drazgo_cristal_nucleo": Color("2a55ff"), "drazgo_cristal_aristas": Color("8fb0ff")}
+	for nombre: String in cobalto:
+		var m := KitDrazgo.material(nombre)
+		comprobar((m.get_shader_parameter(&"color") as Color).is_equal_approx(cobalto[nombre]), "%s: su color" % nombre)
+		comprobar((m.get_shader_parameter(&"emision") as Color).v > 0.5, "%s brilla" % nombre)
+	pieza.free()
+	for nombre: String in KitDrazgo.CRISTALES:  # nada blanco
+		for c: Color in KitDrazgo.CRISTALES[nombre]:
+			comprobar(minf(c.r, minf(c.g, c.b)) < 0.9, "%s no es blanco" % nombre, str(c))
+
+
+func prueba_pedestal() -> void:
+	var pieza := KitDrazgo.crear(&"pedestal_alto")
+	var cristal := pieza.find_child("Cristal", true, false) as Node3D
+	comprobar(cristal != null, "el pedestal trae el nodo «Cristal»")
+	if cristal:
+		casi(cristal.position.y, 3.6, "el cristal flota con el centro a 3,6 m")
+		casi(cristal.position.y - 0.375, 3.225, "y su punta de abajo, a 3,225 m")
+	var choque := pieza.find_child("Choque", true, false) as StaticBody3D
+	var caja := false
+	var prisma := false
+	for col: CollisionShape3D in choque.get_children():
+		if col.shape is BoxShape3D:
+			caja = true
+			casi((col.shape as BoxShape3D).size.y, 1.3, "el plinto mide 1,3 m (no se sube: el salto es de 1 m)")
+		if col.shape is ConvexPolygonShape3D:
+			prisma = true
+			var pts := (col.shape as ConvexPolygonShape3D).points
+			var alto := 0.0
+			var radio := 0.0
+			for p in pts:
+				alto = maxf(alto, p.y)
+				radio = maxf(radio, Vector2(p.x, p.z).length())
+			casi(alto, 3.0, "la columna llega a 3,0 m")
+			casi(radio, 0.35, "la columna tiene radio 0,35")
+		comprobar(not col.shape is CylinderShape3D, "el pedestal no choca con cilindros")
+	comprobar(caja and prisma, "el pedestal choca con el plinto y con la columna")
+	pieza.free()
+
+
+func prueba_puerta_grande() -> void:
+	var pieza := KitDrazgo.crear(&"puerta_losa_grande")
+	for nodo: String in ["Marco", "Losa", "SelloIzq", "SelloDer", "CentroSello"]:
+		comprobar(pieza.find_child(nodo, true, false) is Node3D, "la puerta grande trae el nodo «%s»" % nodo)
+	var izq := pieza.find_child("SelloIzq", true, false) as Node3D
+	var der := pieza.find_child("SelloDer", true, false) as Node3D
+	comprobar(izq != null and der != null and izq.get_parent() == der.get_parent() and izq.get_parent().name == &"Losa",
+			"las dos mitades del sello cuelgan de la losa")
+	if izq and der:
+		casi(izq.position.y, 3.0, "el sello está centrado a 3,0 m de alto")
+		casi(izq.position.x, 0.0, "el sello está centrado en la losa")
+		var mi := izq.get_child(0) as MeshInstance3D
+		var md := der.get_child(0) as MeshInstance3D
+		comprobar(mi != null and md != null and mi.material_override != md.material_override,
+				"cada mitad del sello tiene su propio material")
+		comprobar(izq.get_child_count() > 0 and der.get_child_count() > 0, "cada mitad tiene su malla")
+		var caja_i := _caja_en(pieza, mi)
+		var caja_d := _caja_en(pieza, md)
+		comprobar(caja_i.end.x <= caja_d.position.x, "las mitades están separadas por una rendija", "%s %s" % [caja_i, caja_d])
+		casi(caja_d.end.x - caja_i.position.x, 1.64, "el sello mide 1,6 m de diámetro (más la rendija de 4 cm)", 0.02)
+	var losa := pieza.find_child("ChoqueLosa", true, false) as StaticBody3D
+	var marco := pieza.find_child("Choque", true, false) as StaticBody3D
+	comprobar(losa != null and marco != null and losa != marco, "la losa choca aparte del marco")
+	if losa:
+		var caja := ((losa.get_child(0) as CollisionShape3D).shape as BoxShape3D).size
+		comprobar(caja.is_equal_approx(Vector3(6, 4.5, 0.8)), "la losa mide 6 × 4,5 × 0,8 m", str(caja))
+	pieza.free()
+
+
+func prueba_relieve_con_su_json() -> void:
+	var texto := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/niveles/tutorial_04_relieve.json"))
+	var datos: Variant = JSON.parse_string(texto)
+	comprobar(datos is Dictionary, "tutorial_04_relieve.json se lee")
+	if datos is Dictionary:
+		var motivo: Dictionary = (datos["motivos"] as Array)[0]
+		iguales(motivo["id"], "relieve_baston", "el motivo se llama relieve_baston")
+		casi(float(motivo["ancho"]), 2.4, "el campo mide 2,4 m de ancho")
+		casi(float(motivo["alto"]), 1.6, "y 1,6 m de alto")
+		comprobar((motivo["capas"] as Array).size() >= 3, "el relieve tiene al menos tres capas")
+
+
+## La caja de una malla en el marco de la pieza (sus nodos, como el sello, cuelgan desplazados).
+func _caja_en(pieza: Node3D, mi: MeshInstance3D) -> AABB:
+	var t := mi.transform
+	var padre := mi.get_parent() as Node3D
+	while padre != null and padre != pieza:
+		t = padre.transform * t
+		padre = padre.get_parent() as Node3D
+	return t * mi.get_aabb()
 
 
 func _mallas(pieza: Node3D) -> Array[MeshInstance3D]:

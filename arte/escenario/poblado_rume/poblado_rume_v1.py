@@ -433,8 +433,11 @@ VECES = {"setas_alta": 3, "setas_corro": 5}  # cuántas pone el juego, para el p
 
 
 # --- Salida --------------------------------------------------------------------------------------------------------
-def fundir(nombre):
-    """Una malla por material, con la oclusión de cada vértice en su color."""
+def fundir(nombre, nodos=None):
+    """Una malla por material, con la oclusión de cada vértice en su color.
+    nodos (opcional, kit drazgo del sello): {nombre: (padre o None, origen)}. Cada malla con la propiedad «nodo» cuelga de
+    un vacío de ese nombre (colocado en «origen», marco de la pieza) y sus vértices quedan en el marco del nodo; sin
+    la propiedad, de la raíz. Así una pieza lleva partes que el juego mueve por separado (losa, mitades del sello)."""
     obs = [o for o in bpy.data.objects if o.type == "MESH"]
     bpy.context.view_layer.update()
     vs, fs = [], []
@@ -449,10 +452,14 @@ def fundir(nombre):
         if 0.1 < d.length < 1:
             rayos.append(d.normalized())
     grupo = kit.empty(nombre)
+    vacios, origenes = {None: grupo}, {None: Vector((0, 0, 0))}
+    for n, (padre, origen) in (nodos or {}).items():
+        origenes[n] = Vector(origen)
+        vacios[n] = kit.empty(n, loc=origenes[n] - origenes[padre], parent=vacios[padre])
     por_mat = {}
     for o in obs:
-        por_mat.setdefault(o.data.materials[0], []).append(o)
-    for mat, lista in por_mat.items():
+        por_mat.setdefault((o.get("nodo"), o.data.materials[0]), []).append(o)
+    for (nodo, mat), lista in por_mat.items():
         bm = bmesh.new()
         uv, col = bm.loops.layers.uv.new("UVMap"), bm.verts.layers.float_color.new("Color")
         for o in lista:
@@ -473,14 +480,16 @@ def fundir(nombre):
                     tapa += d.dot(v.normal) * (1 - h / 0.45)
             c = max(0.0, 1 - tapa / max(sum(d.dot(v.normal) for d in util), 1e-6))
             v[col] = (c, c, c, 1)
-        me = bpy.data.meshes.new(f"{nombre}_{mat.name}")
+        if nodo:
+            bmesh.ops.translate(bm, vec=-origenes[nodo], verts=bm.verts)
+        me = bpy.data.meshes.new(f"{nodo or nombre}_{mat.name}")
         bm.to_mesh(me)
         bm.free()
         me.color_attributes.active_color_index = me.color_attributes.render_color_index = 0
         me.materials.append(mat)
         ob = bpy.data.objects.new(me.name, me)
         bpy.context.scene.collection.objects.link(ob)
-        ob.parent = grupo
+        ob.parent = vacios[nodo]
     for o in obs:
         bpy.data.objects.remove(o, do_unlink=True)
     return grupo

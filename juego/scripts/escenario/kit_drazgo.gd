@@ -62,6 +62,32 @@ const PIEZAS := {
 	&"grabado_g4_sombra": {"planta": Vector2(1.4, 0.12), "alto": 2.4, "tris": 1500},
 	&"grabado_g5_ultima_llama": {"planta": Vector2(1.4, 0.12), "alto": 2.4, "tris": 1500},
 	&"circulo_ritual": {"planta": Vector2(6.4, 6.4), "alto": 0.02, "tris": 2500},
+	# El sello del tutorial 04 (kit-drazgo-sello). El cristal tiene el origen en su centro («centrado»: es su eje de giro y
+	# de flotación) y no choca: lo hará CristalDrazgo. En la puerta, «cajas» es el marco y «cajas_losa» la losa, que el
+	# código hunde por separado (nodo «Losa»). El relieve se cuelga de un muro; el tramo caído se pisa.
+	&"cristal_drazgo": {"planta": Vector2(0.54, 0.54), "alto": 0.75, "tris": 2500, "centrado": true},
+	&"pedestal_alto": {"planta": Vector2(2.4, 2.4), "alto": 3.1, "tris": 2500,
+			"cajas": [[Vector3(0, 0.65, 0), Vector3(2.4, 1.3, 2.4)]], "prisma": [0.35, 3.0]},
+	&"puerta_losa_grande": {"planta": Vector2(7.6, 1.0), "alto": 5.4, "tris": 2500,
+			"cajas": [[Vector3(-3.4, 2.25, 0), Vector3(0.8, 4.5, 1)], [Vector3(3.4, 2.25, 0), Vector3(0.8, 4.5, 1)],
+					[Vector3(0, 4.95, 0), Vector3(7.6, 0.9, 1)]],
+			"cajas_losa": [[Vector3(0, 2.25, 0), Vector3(6, 4.5, 0.8)]]},
+	&"relieve_baston": {"planta": Vector2(2.7, 0.32), "alto": 1.75, "tris": 1500},
+	&"balaustrada_entera_2": {"planta": Vector2(2, 0.5), "alto": 1.0, "tris": 2500,
+			"cajas": [[Vector3(0, 0.5, 0), Vector3(2, 1, 0.5)]]},
+	&"balaustrada_huecos_2": {"planta": Vector2(2, 0.5), "alto": 1.0, "tris": 2500,
+			"cajas": [[Vector3(-0.65, 0.5, 0), Vector3(0.7, 1, 0.5)], [Vector3(0.75, 0.5, 0), Vector3(0.5, 1, 0.5)]]},
+	&"balaustrada_caida_2": {"planta": Vector2(2, 0.7), "alto": 0.3, "tris": 2500},
+}
+
+## Materiales que brillan con su propio color: [color, emisión]. Cobalto drazgo (docs/niveles/tutorial_04_prompt.md §1);
+## ningún canal pasa de 0,9: nada blanco, el blanco puro es solo de la esperanza. Cada mitad del sello es un material
+## aparte para poder apagarla sola (ojo: se cachean por nombre; quien las apague tiene que duplicar el material).
+const CRISTALES := {
+	"drazgo_cristal_nucleo": [Color("2a55ff"), Color("2a55ff")],
+	"drazgo_cristal_aristas": [Color("8fb0ff"), Color("8fb0ff")],
+	"drazgo_sello_izq": [Color("2a55ff"), Color("2a55ff")],
+	"drazgo_sello_der": [Color("2a55ff"), Color("2a55ff")],
 }
 
 ## Piedra: [oscuro, claro] de cada material de Blender (las manchas van de uno a otro) y hasta dónde sube el musgo.
@@ -70,6 +96,7 @@ const PIEDRAS := {
 	"drazgo_verde_osc": [Color("555d49"), Color("666f57"), 0.45],
 	"drazgo_ocre": [Color("947e4c"), Color("a58e59"), 0.3],
 	"drazgo_claro": [Color("c0a872"), Color("dcc48c"), 0.0],  # remates: dibujan la silueta de noche
+	"drazgo_hueso": [Color("d2c18a"), Color("eadba8"), 0.0],  # la capa más alta del relieve
 	"drazgo_junta": [Color("23261e"), Color("333829"), 0.0],
 }
 const HIERRO := Color("3e2c24")
@@ -90,21 +117,23 @@ static func crear(id: StringName) -> Node3D:
 		mi.material_override = material(nombre, id in PISABLES)
 	if datos.has("cajas") or datos.has("prisma"):
 		pieza.add_child(_choque(id, datos))
+	if datos.has("cajas_losa"):
+		pieza.add_child(_choque(id, datos, "ChoqueLosa", "cajas_losa"))
 	return pieza
 
 
-static func _choque(id: StringName, datos: Dictionary) -> StaticBody3D:
+static func _choque(id: StringName, datos: Dictionary, nombre := "Choque", clave := "cajas") -> StaticBody3D:
 	var cuerpo := StaticBody3D.new()
-	cuerpo.name = "Choque"
+	cuerpo.name = nombre
 	cuerpo.collision_layer = Capas.ESCENARIO
 	cuerpo.collision_mask = 0
-	var cajas: Array = datos.get("cajas", [])
+	var cajas: Array = datos.get(clave, [])
 	for i in cajas.size():
 		var col := CollisionShape3D.new()
-		col.shape = Recursos.obtener(StringName("drazgo_%s_%d" % [id, i]), _caja.bind(cajas[i][1] as Vector3))
+		col.shape = Recursos.obtener(StringName("drazgo_%s_%s_%d" % [id, clave, i]), _caja.bind(cajas[i][1] as Vector3))
 		col.position = cajas[i][0]
 		cuerpo.add_child(col)
-	if datos.has("prisma"):
+	if clave == "cajas" and datos.has("prisma"):
 		var col := CollisionShape3D.new()
 		col.shape = Recursos.obtener(StringName("drazgo_%s_prisma" % id),
 				_prisma.bind(float(datos["prisma"][0]), float(datos["prisma"][1])))
@@ -145,6 +174,12 @@ static func _material(nombre: String, pisable: bool) -> ShaderMaterial:
 		m.set_shader_parameter(&"color_oscuro", p[0])
 		m.set_shader_parameter(&"color_claro", p[1])
 		m.set_shader_parameter(&"musgo_hasta", -1.0 if pisable else p[2])
+		return m
+	if CRISTALES.has(nombre):
+		m.shader = load("res://arte/shaders/liso.gdshader")
+		m.set_shader_parameter(&"color", (CRISTALES[nombre] as Array)[0])
+		m.set_shader_parameter(&"rugosidad", 0.4)
+		m.set_shader_parameter(&"emision", (CRISTALES[nombre] as Array)[1])
 		return m
 	if nombre != "drazgo_hierro":
 		push_error("KitDrazgo: material sin acabado «%s»" % nombre)

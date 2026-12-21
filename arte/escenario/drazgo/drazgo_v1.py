@@ -6,6 +6,7 @@ Rejilla de 1 m: el origen de cada pieza es el centro de su planta, a ras de suel
     blender --background --python arte/escenario/drazgo/drazgo_v1.py                    # todas: .glb, medidas y hoja
     blender --background --python arte/escenario/drazgo/drazgo_v1.py -- columna arco    # solo esas (sin hoja)
     blender --background --python arte/escenario/drazgo/drazgo_v1.py -- hoja            # solo la hoja de vistas
+    blender --background --python arte/escenario/drazgo/drazgo_v1.py -- hoja_sello      # solo la hoja de las piezas del sello
 """
 import math
 import sys
@@ -21,6 +22,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+import sello  # noqa: E402  (las piezas del tutorial 04)
 import tallas as t  # noqa: E402
 from tallas import M, RNG, kit  # noqa: E402
 from poblado_rume_v1 import fundir  # noqa: E402  (una malla por material, con la oclusión en el vértice)
@@ -438,7 +440,22 @@ PIEZAS["muro_monumental_2"] = (lambda: muro_monumental(2, 1.4, 2.4), (2, 1), ALT
 for _id, _json in GRABADOS.items():
     _m = t.leer_motivo(_json)
     PIEZAS[_id] = (lambda j=_json: grabado(j), (_m["ancho"], 0.12), _m["alto"], 1500, {})
-ROTULOS = {"muro_alto_4": "muro alto 4", "muro_alto_2": "muro alto 2", "muro_bajo_4": "muro bajo 4",
+# Piezas del tutorial 04 (kit-drazgo-sello): una función por pieza en sello.py. «Cristal» y «CentroSello» son los nodos
+# donde el juego cuelga el cristal y de donde salen los hilos de luz.
+PIEZAS["cristal_drazgo"] = (sello.cristal_drazgo, (0.54, 0.54), 0.75, 2500, {})
+PIEZAS["pedestal_alto"] = (sello.pedestal_alto, (2.4, 2.4), 3.1, 2500, {"Cristal": (0, 0, 3.6)})
+PIEZAS["puerta_losa_grande"] = (sello.puerta_losa_grande, (7.6, 1.0), 5.4, 2500, {"CentroSello": sello.CENTRO_SELLO})
+PIEZAS["relieve_baston"] = (sello.relieve_baston, (2.7, 0.32), 1.75, 1500, {})
+PIEZAS["balaustrada_entera_2"] = (sello.balaustrada_entera_2, (2, 0.5), 1.0, 2500, {})
+PIEZAS["balaustrada_huecos_2"] = (sello.balaustrada_huecos_2, (2, 0.5), 1.0, 2500, {})
+PIEZAS["balaustrada_caida_2"] = (sello.balaustrada_caida_2, (2, 0.7), 0.3, 2500, {})
+PIEZAS_SELLO = ["cristal_drazgo", "pedestal_alto", "puerta_losa_grande", "relieve_baston", "balaustrada_entera_2",
+                "balaustrada_huecos_2", "balaustrada_caida_2"]
+
+ROTULOS = {"cristal_drazgo": "cristal", "pedestal_alto": "pedestal alto", "puerta_losa_grande": "puerta grande",
+           "relieve_baston": "relieve del bastón", "balaustrada_entera_2": "balaustrada entera",
+           "balaustrada_huecos_2": "balaustrada con huecos", "balaustrada_caida_2": "balaustrada caída",
+           "muro_alto_4": "muro alto 4", "muro_alto_2": "muro alto 2", "muro_bajo_4": "muro bajo 4",
            "muro_bajo_2": "muro bajo 2", "muro_roto": "muro roto", "contrafuerte": "contrafuerte", "columna": "columna",
            "columna_rota": "columna rota", "columna_caida": "columna caída", "arco": "arco", "peldano_4": "peldaño 4",
            "peldano_2": "peldaño 2", "losa_a": "losa a", "losa_b": "losa b", "losa_c": "losa c", "pretil_2": "pretil",
@@ -465,7 +482,7 @@ def recortar(alto):
 
 def aclarar_oclusion(grupo, suelo=0.82):
     """Los sillares tienen vértices solo en las esquinas: sin esto, la oclusión de las juntas ensucia la cara entera."""
-    for o in grupo.children:
+    for o in [o for o in grupo.children_recursive if o.type == "MESH"]:
         for d in o.data.color_attributes["Color"].data:
             c = suelo + (1 - suelo) * d.color[0]
             d.color = (c, c, c, 1)
@@ -477,7 +494,7 @@ def construir(nombre):
     t.preparar(nombre)
     hacer()
     recortar(alto)
-    grupo = fundir(nombre)
+    grupo = fundir(nombre, sello.NODOS.get(nombre))
     aclarar_oclusion(grupo)
     for n, sitio in vacios.items():
         kit.empty(n, loc=sitio, parent=grupo)
@@ -498,6 +515,7 @@ def medir(grupo, nombre):
     """Devuelve True si la pieza cabe en su planta (los adornos pueden sobresalir), su altura y su presupuesto."""
     _hacer, planta, alto, maximo, _v = PIEZAS[nombre]
     tris = kit.tri_count(grupo)
+    bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in grupo.children_recursive if o.type == "MESH" for v in o.data.vertices]
     mn = [min(p[i] for p in pts) for i in range(3)]
     mx = [max(p[i] for p in pts) for i in range(3)]
@@ -586,6 +604,34 @@ def hoja():
         f.unlink()
 
 
+def hoja_sello():
+    """La hoja de las piezas del tutorial 04: pedestal con su cristal, la puerta grande (por delante y por detrás), el
+    relieve, las tres balaustradas y detalles de cerca (cristal y sello)."""
+    PREVIEWS.mkdir(parents=True, exist_ok=True)
+    filas = [
+        ficha([None, "pedestal_alto"], PREVIEWS / "s1.png", 7.5, 1200, 800),
+        ficha([None, "puerta_losa_grande"], PREVIEWS / "s2.png", 18, 2400, 1000),
+        ficha([None, "puerta_losa_grande"], PREVIEWS / "s3.png", 18, 2400, 1000, az=135.0),
+        ficha([None, "relieve_baston"], PREVIEWS / "s4.png", 9, 2400, 560),
+        ficha([None, "balaustrada_entera_2", "balaustrada_huecos_2", "balaustrada_caida_2"], PREVIEWS / "s5.png", 11, 2400,
+              560),
+    ]
+    detalles = []
+    kit.reset()
+    kit.setup_preview(res=800, samples=16, sun=4.2, ambient=1.1)
+    importar("pedestal_alto")
+    importar("cristal_drazgo", z=3.6)
+    detalles.append(foto(PREVIEWS / "d_pedestal_cristal.png", 315, 25, (0, 0, 2.5), 6.6, 800, 800))
+    for nombre, centro, orto, az, el in (("cristal_drazgo", (0, 0, 0), 1.15, 315, 20), ("puerta_losa_grande", (0, 0, 3.0), 2.6, 270, 6)):
+        kit.reset()
+        kit.setup_preview(res=800, samples=16, sun=4.2, ambient=1.1)
+        importar(nombre)
+        detalles.append(foto(PREVIEWS / f"d_{nombre}.png", az, el, centro, orto, 800, 800))
+    componer([[filas[0], detalles[0]]] + [[f] for f in filas[1:]] + [detalles[1:]], PREVIEWS / "hoja_sello.png", 2400)
+    for f in filas + detalles:
+        f.unlink()
+
+
 def componer(filas, salida, ancho):
     fondo = np.array([0.085, 0.09, 0.105, 1], dtype=np.float32)
     bandas = []
@@ -611,7 +657,8 @@ def componer(filas, salida, ancho):
 
 
 def main(args):
-    pedidas = [a for a in args if a != "hoja"] or ([] if "hoja" in args else list(PIEZAS))
+    pedidas = [a for a in args if a not in ("hoja", "hoja_sello")] or \
+              ([] if "hoja" in args or "hoja_sello" in args else list(PIEZAS))
     mal = []
     for nombre in pedidas:
         grupo = construir(nombre)
@@ -620,6 +667,8 @@ def main(args):
         exportar(grupo, nombre)
     if "hoja" in args or not args:
         hoja()
+    if "hoja_sello" in args or not args:
+        hoja_sello()
     print("MAL:", mal if mal else "ninguna")
 
 
