@@ -17,7 +17,7 @@ POBLADO_RUME (anexos de inicio; del poblado, solo los suelos). Los pasillos no s
 - **Entrada:** `zona_en(p)`, `es_poblada(zona)`, `suelo_en(p)`, `zona_poblada_en(p)`; constante `ZONAS`;
   «# --- Memorial» (`_caido_de_inicio()`); construcción: `_bloque()`, `_casa()`, `_pozo()`,
   `_sala_trono()`.
-- **Pruebas:** guiones `zonas`, `recorrido`, `foso`, `trono`, `aldea`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
+- **Pruebas:** guiones `zonas`, `carrera`, `foso`, `poblado`. **Mecánicas:** [niveles_demo](../mecanicas/niveles_demo.md).
 
 ### `poblado_rume.gd` — `PobladoRume` (Node3D; en `escenas/demo.tscn`)
 Anexo subterráneo de la zona de inicio: todo menos los suelos (que son `Nivel.BLOQUES`). La planta son cajas de choque
@@ -33,17 +33,17 @@ El poblado de la zona `aldea` (x ±21): con primitivas pone huerto, leñera, fra
 ### `penumbra_rume.gd` — `PenumbraRume` (Node; en `escenas/demo.tscn`)
 Apaga el sol, el relleno y el ambiente de la demo según dónde esté el caballero en el túnel del poblado Rume.
 - **Entrada:** `cantidad(p)` (pura), `aplicada`; valores de dentro en sus `@export`.
-- **Pruebas:** unitaria `prueba_penumbra_rume`, guion `poblado_rume`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+- **Pruebas:** unitaria `prueba_modelos`, guion `poblado_rume`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `decorado.gd` — `Decorado` (Node3D, @tool)
 Agua alrededor de las ruinas, islotes con árboles, hierba que se mece, flores y piedras; semilla fija. No puede nombrar
 a `Nivel` (fuga por referencia cruzada): lo común va a `Geometria`.
-- **Entrada:** `construir(piedra, ruido, zonas)`. **Pruebas:** unitaria `prueba_escenario`.
+- **Entrada:** `construir(piedra, ruido, zonas)`. **Pruebas:** unitaria `prueba_mapas_ruinas_escenario`.
 - **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `geometria.gd` — `Geometria` (Object; funciones estáticas puras)
 Mallas por código compartidas: caja biselada, roca, mata, flor; marcas para el sombreador del escenario.
-- **Entrada:** `marcar()`, `caja_biselada()`, `roca()`, `mata()`, `flor()`, `con_grano()`, `distancia_forma()` y `caja_forma()` (formas de los mapas de tramo), distancias a segmentos, polígonos y polilíneas. **Pruebas:** unitaria `prueba_escenario`.
+- **Entrada:** `marcar()`, `caja_biselada()`, `roca()`, `mata()`, `flor()`, `con_grano()`, `distancia_forma()` y `caja_forma()` (formas de los mapas de tramo), distancias a segmentos, polígonos y polilíneas. **Pruebas:** unitaria `prueba_mapas_ruinas_escenario`.
 
 ### `camara_iso.gd` — `CamaraIso` (Camera3D)
 Cámara isométrica ortográfica (45° en Y, ~35° hacia abajo) que sigue al jugador; zoom en tres encuadres; tomas y
@@ -52,7 +52,7 @@ enfoques para cinemáticas; sacudida.
   `enfocar(punto, duracion)`, `volver_al_jugador()`, `saltar_a_objetivo()`, `sacudir()`, `aterrizaje()`, `forzar_lejos()`;
   **duelo** (`t3-fases-vuelo`): `duelo(jefe, centro)`, `terminar_duelo()`, `en_duelo()` y `foco_meta()` (el foco que persigue: con duelo,
   mezcla `peso_duelo_caballero` 0,35 + `peso_duelo_jefe` 0,45 + `peso_duelo_centro` 0,2 y encuadre ×`factor_duelo` 1,35, sin sumar el peso del fijado).
-- **Pruebas:** guiones `zoom` y `t3_camara_duelo`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
+- **Pruebas:** guiones `zonas` y `t3_limites`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
 
 ## Tutorial «El campamento caído» (escena `escenas/tutorial.tscn`)
 
@@ -64,7 +64,7 @@ Geometría del tutorial como datos: zonas, caminos, arroyo, puente, alturas y ob
   (`losa_en()`, `azar_losa()`, `estado_losa()`, `en_hueco_de_losa()`; misma cuenta que `suelo_tutorial.gdshader`).
 - **Constantes de datos:** `OBJETOS`, `SENTADOS`, `VISTAS`, zonas y beats; de la atmósfera, `HACES` (haces de luna),
   `LUCES_CALIDAS`, `LUCIERNAGAS`, `RASTRO_SALIDA`, `BUHO`.
-- **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `tutorial_limites`, `tutorial_recorrido`.
+- **Pruebas:** unitaria `prueba_mapa_tutorial`; guiones `t2_limites`, `tutorial_inicio`.
 
 ### `nivel_tutorial.gd` — `NivelTutorial` (NivelPorTramos)
 Compone los tramos del tutorial (`TramoCampamento`, `TramoRuinas`, `TramoCamara`, `TramoSello`; ver [escenario_tramos](escenario_tramos.md)). `AVANCES` (`camara`, `sala_sello`, `mirador`): puntos del menú «Avanzar».

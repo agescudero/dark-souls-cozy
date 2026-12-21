@@ -37,7 +37,7 @@ Combate) al principio del archivo.
 Fijar enemigo o cualquier blanco «fijable» (contrato: `punto_fijado()`, `se_puede_fijar()`, `alcance_fijado`, grupo `&"fijables"`; opcionales `altura_marca` y `marcar_fijado(bool)`): a quién, cambiar con el stick derecho (`fijar_izq`, `fijar_der`) o la rueda del ratón (`rueda()`), soltar al morir, borrarse o
 alejarse, marca ▼.
 - **Entrada:** `actualizar(puede_fijar)`, `a_tiro()` (recorre el grupo `fijables`), `mas_cercano()`, `siguiente(sentido)`, `rueda(sentido)`, `alcance_de(blanco)`, `radio_refijar()`; `objetivo` es un `Node3D` (el setter llama a `marcar_fijado` del anterior y del nuevo; un blanco borrado cuenta como nada). `Jugador.fijado` es ese mismo `Node3D`.
-- **Pruebas:** guiones `combate`, `lateral`, `ajustes`, `fijar_cristal`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
+- **Pruebas:** guiones `combate`, `ajustes`, `fijar_cristal`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md).
 
 ### `apariencia_jugador.gd` — `AparienciaJugador`
 Solo lo visual: enseña u oculta piezas del equipo, armas a la espalda (nodos `funda_*`), sombra bajo los pies y
@@ -48,7 +48,7 @@ punto donde se clavan las flechas.
 
 ### `pulsacion_esquivar.gd` — `PulsacionEsquivar` (pura)
 El botón de esquivar: pulsación corta (< 0,25 s) = voltereta al soltar; mantenido = correr.
-- **Entrada:** `actualizar(pulsado, delta)`, `descartar()`. **Pruebas:** unitaria `prueba_pulsacion_esquivar`.
+- **Entrada:** `actualizar(pulsado, delta)`, `descartar()`. **Pruebas:** unitaria `prueba_combate`.
 - **Mecánicas:** [movimiento](../mecanicas/movimiento.md).
 
 ### `carrera.gd` — `Carrera`
@@ -60,7 +60,7 @@ Correr (botón mantenido, en el suelo, sin guardia) y estocada en carrera.
 ### `curacion.gd` — `Curacion` (pura) y `curarse.gd` — `Curarse`
 `Curacion`: cuánto cura y cuándo se puede (`motivo()`, `vida_tras_curar()`) y cuándo enseñar «Cúrate con Y» (`debe_avisar()`). `Curarse`: el gesto `curar` y su corte.
 - **Entrada:** `Curarse.intentar()`, `Curarse.estado_curar()`.
-- **Pruebas:** unitaria `prueba_curacion`; guion `curar`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+- **Pruebas:** unitaria `prueba_equipo_y_curas`; guion `curar`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `aturdimiento.gd` — `Aturdimiento`
 El caballero aturdido por el parry de un esqueleto: sin control, guardia baja, retroceso corto, pose congelada y estrellas.
@@ -76,7 +76,7 @@ Reúne candidatos (enemigos vivos y si se ven con un rayo) y aplica la regla pur
 `guardar_armas`, el nivel (zona poblada, grupo `nivel`) y la apariencia.
 - **Entrada:** `EstadoFunda.pedir()`, `avanzar()`, `permite_guardia()`, `marcha_libre()`, `al_cambiar_zona()`;
   `Funda.actualizar()`, `pedir()`, `cancelar()`, `aparecer(poblada)`, `zona_poblada()`, `guardadas()`.
-- **Pruebas:** unitaria `prueba_funda`; guion `funda`. **Mecánicas:** [armas_guardadas](../mecanicas/armas_guardadas.md).
+- **Pruebas:** unitaria `prueba_equipo_y_curas`; guion `funda`. **Mecánicas:** [armas_guardadas](../mecanicas/armas_guardadas.md).
 
 ### `guion_jugador.gd` — `GuionJugador`
 Lo que hace el caballero sin control (estado `GUION`): tenderse, levantarse y andar solo hasta un punto.
@@ -91,7 +91,7 @@ Qué `Interactuable` tiene elegido (el más cercano delante) y activarlo. Quien 
 ### `pasos_jugador.gd` — `PasosJugador`
 Sonido de pasos (con la señal `pisada` del `Animador`) y de aterrizajes; lo que se pisa lo dice el nivel (`suelo_en()`).
 - **Entrada:** `actualizar()`, `aterrizar(t_aire)`, `suelo_en(p)`.
-- **Pruebas:** unitaria `prueba_pasos`; guion `pasos`. **Mecánicas:** [sonido](../mecanicas/sonido.md).
+- **Pruebas:** unitaria `prueba_modelos`; guion `carrera`. **Mecánicas:** [sonido](../mecanicas/sonido.md).
 
 ### `cambio_atuendo.gd` — `CambioAtuendo`
 El cambio rápido de atuendo (tarea `atuendo-rapido`): estado `ATUENDO` de 0,35 s (`DURACION`); a los 0,12 s (`T_INTERCAMBIO`) cambia el equipo
@@ -99,4 +99,4 @@ con una sola aplicación de efectos (`Jugador.equipar_atuendo()`), destello ámb
 en las piezas viejas), sonido `atuendo_cambio` y la señal `atuendo_cambiado(id)`. Frena al caballero y vacía los búferes. Lo que toca (qué atuendo) lo
 decide `RuletaAtuendos`; el permiso, `Jugador.puede_cambiar_atuendo()` (libre, en el suelo, con control, vivo): si no, la pulsación se ignora.
 - **Entrada:** `intentar(sentido)` (+1 / −1; lo llama `Jugador._physics_process` con `atuendo_sig` / `atuendo_ant`), `estado_atuendo(delta, dir)`.
-- **Pruebas:** guiones `atuendo_rapido` y `tutorial_atuendo`. **Mecánicas:** [equipo](../mecanicas/equipo.md).
+- **Pruebas:** guiones `atuendo_rapido` y `atuendo_rapido`. **Mecánicas:** [equipo](../mecanicas/equipo.md).

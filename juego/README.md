@@ -104,7 +104,7 @@ tutorial.tscn
   Árboles, objetos y rocas se vuelven casi transparentes donde lo tapan (ver «Legibilidad en isométrica», más abajo).
 - **Textos:** todos en `datos/textos.csv` (formato de traducciones de Godot: `keys,es`), leídos con `tr()`. Las marcas
   `{mover}`, `{atacar}`, `{bloquear}`, `{interactuar}`, `{confirmar}` salen como iconos de botón (`IconosEntrada`).
-  Ningún texto del tutorial se escribe a mano en scripts o escenas (lo vigila `pruebas/unitarias/prueba_textos.gd`).
+  Ningún texto del tutorial se escribe a mano en scripts o escenas (lo vigila `pruebas/unitarias/prueba_interfaz.gd`).
 - **Interactuar:** un `Interactuable` (`scripts/escenario/interactuable.gd`) tiene la clave de su aviso y la señal
   `interactuado`; el caballero elige el más cercano a radio 3 que tenga delante. Lo que brilla se puede usar:
   `BrilloUsable` da un destello cada 2,5 s.

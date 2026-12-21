@@ -36,7 +36,7 @@ godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <h
 
 ## Datos que no son código
 - `juego/datos/textos.csv` (+ `textos.es.translation`): todos los textos del juego con su clave; marcas de botón
-  `{accion}`. Prueba: unitaria `prueba_textos`.
+  `{accion}`. Prueba: unitaria `prueba_interfaz`.
 - `juego/audio/<evento>/`: WAV/OGG/MP3 reales por evento (vacío = sonido provisional). Instrucciones y lista de
   eventos: `juego/audio/LEEME.md`.
 - `juego/ui/iconos/`: iconos de botón generados.

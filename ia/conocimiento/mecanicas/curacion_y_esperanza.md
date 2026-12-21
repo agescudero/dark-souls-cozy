@@ -59,8 +59,8 @@ Con un solo tipo, el seguro sube la tasa real a ≈ 33 % (base 25 %), ≈ 36 % (
 imán no coge una llamita que está arriba: hay que subir.
 
 ## Pruebas
-- Unitarias `prueba_sorteo_esperanza`, `prueba_estado_juego`; guion `esperanza_enemigos`.
-- Guion `curar` (también el aviso «Cúrate»); unitarias `prueba_curacion`, `prueba_estado_juego`; guion `tutorial_combate1` (llamita).
+- Unitarias `prueba_estado`; guion `esperanza_enemigos`.
+- Guion `curar` (también el aviso «Cúrate»); unitarias `prueba_equipo_y_curas`, `prueba_estado`; guion `tutorial_combate1` (llamita).
 
 ## Relacionadas
 - [memorial](memorial.md): descansar llena la vida sin tocar la esperanza. [interfaz_y_controles](interfaz_y_controles.md).

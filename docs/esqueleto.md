@@ -102,7 +102,7 @@ de ninguna zona, así que **nadie le sigue por un pasillo**.
 
 Todos los esqueletos de la demo (espada, sin escudo, arquero y mago) empiezan **desprevenidos**: en su puesto, sin
 perseguir ni atacar, con los ojos casi apagados (25 %). Lo lleva el componente `Vigilancia` de `Enemigo`; las reglas
-puras, `Percepcion` y `ConductaVistazos` (prueba `prueba_percepcion.gd`, guion `sigilo`).
+puras, `Percepcion` y `ConductaVistazos` (prueba `prueba_combate.gd`, guion `sigilo`).
 
 - **Se alertan** si **ven** al caballero (cono de ±60°, 7 m los de espada —su `vista`— y 12 m el arquero y el mago,
   con línea de visión: columnas y muros tapan), si lo **oyen** (`Jugador.ruido_radio()`: andar despacio, con la guardia

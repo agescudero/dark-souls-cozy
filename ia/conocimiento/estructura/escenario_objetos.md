@@ -10,13 +10,13 @@ Regla común: lo que se recoge o se activa se mide **por distancia, sin `Area3D`
 ### `destructible.gd` — `Destructible` (StaticBody3D)
 Vasija o caja modelada por código en `_ready`; con golpes suficientes se sustituye por trozos con física. Campo `oro`:
 monedas que suelta (0 en la demo). Al romperse se oculta (ya no se borra) y `reiniciar_mundo()` la devuelve entera (grupo `reiniciables`).
-- **Entrada:** `recibir_golpe()`, `vestir(malla)`, `reiniciar_mundo()`. **Pruebas:** guiones `recorrido`, `tutorial_oro`, `memoria`.
+- **Entrada:** `recibir_golpe()`, `vestir(malla)`, `reiniciar_mundo()`. **Pruebas:** guiones `carrera`, `tutorial_combate1`, `memoria`.
 - **Mecánicas:** [objetos_y_oro](../mecanicas/objetos_y_oro.md).
 
 ### `moneda_oro.gd` — `MonedaOro` (Node3D)
 Salta en arco, rebota y queda tumbada con un destello; se recoge **pisándola** (sin imán) y suma a `EstadoJuego`.
 - **Entrada:** `soltar(padre, pos, empuje, n)` (estática), `lanzar()`, `esta_en_suelo()`, `esta_recogida()`.
-- **Señales:** `recogida(valor)`. **Pruebas:** guion `tutorial_oro`.
+- **Señales:** `recogida(valor)`. **Pruebas:** guion `tutorial_combate1`.
 
 ### `llama_esperanza.gd` — `LlamaEsperanza` (Node3D; escena `escenas/llama_esperanza.tscn`)
 Llamita blanca que flota; con el caballero cerca vuela hacia él y se recoge (suma esperanza, tintineo, luz, vibración).
@@ -36,12 +36,12 @@ mejor colocada de forma que la cámara la vea desde su derecha (desde la izquier
 - **Variante con musgo (Elanda):** `escenas/estatua_elanda_musgo.tscn`, con `tono`, `musgo_pintado`, `grietas_extra`.
 - **Material:** `vestir(raiz, tono, musgo, grietas, hueco)` (estática; piedra, sombra o hiedra según el nombre de la
   malla).
-- **Pruebas:** unitaria `prueba_estatua_diosa`; guion `estatua`. **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
+- **Pruebas:** unitaria `prueba_modelos`; guion . **Mecánicas:** [acabado_visual](../mecanicas/acabado_visual.md).
 
 ### `estatua_rota.gd` — `EstatuaRota` (StaticBody3D; escena `escenas/estatua_elanda_rota.tscn`)
 Elanda partida por la cintura, con los trozos caídos. Decorativa. Son E2 y E3 del santuario (`DesviosRuinas.ROTAS`).
 - **Entradas:** `con_trozos`; `trozo(nombre) -> Node3D` (copia suelta de `TROZOS`, con material y choque si es `SOLIDOS`).
-- **Pruebas:** unitaria `prueba_estatua_diosa`.
+- **Pruebas:** unitaria `prueba_modelos`.
 
 ### `interactuable.gd` — `Interactuable` (Node3D)
 Algo que se activa con Y / E cuando está cerca y delante; muestra su aviso flotante. Qué pasa lo decide quien escucha.
@@ -60,7 +60,7 @@ registro de `EstadoJuego.monton`.
 - **Entrada:** `ReinicioMundo.ejecutar()`, `se_reinicia()`, `zona_protegida()`, `zonas_con_memorial()`, `toca_soltar_fija()`
   (llamitas fijas: una vez por partida), constantes `GRUPO` y `META_SUELTA`; `ReglasReinicio.se_reinicia()`,
   `monton_al_morir()`, `ESPERANZA_AL_REAPARECER`; `MontonEsperanza.sincronizar()`, `escena_actual()`.
-- **Pruebas:** unitarias `prueba_reglas_reinicio`, `prueba_muerte_souls`; guiones `muerte_souls`, `tutorial_muerte`.
+- **Pruebas:** unitarias `prueba_estado`; guiones `muerte_souls`, `tutorial_muerte`.
 - **Mecánicas:** [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md).
 
 ### `memorial.gd` — `Memorial` (Node3D) y `reglas_memorial.gd` — `ReglasMemorial` (RefCounted; pura)
@@ -70,14 +70,14 @@ registro de `EstadoJuego.monton`.
   (sección «Ritual»), `zona()`; `ReglasMemorial.puede_usarse()`,
   `puesto()`, `puesto_formar()`, `frente_tumulo()`, `punto_reaparicion()`.
 - **Señales:** `formado`, `descansado`, `ritual_terminado`.
-- **Pruebas:** unitaria `prueba_memorial`; guiones `memorial`, `tutorial_memorial`.
+- **Pruebas:** unitaria `prueba_estado`; guiones `tutorial_memorial`.
 - **Mecánicas:** [memorial](../mecanicas/memorial.md).
 
 ### `cuerpo_caido.gd` — `CuerpoCaido` (Node3D)
 Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) o sentado (`pose`), con materiales
 apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
-- **Pruebas:** guiones `tutorial_cuerpos_solidos`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
+- **Pruebas:** guiones `tutorial_combate1`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
 El kit de arquitectura drazga (`docs/drazgos.md`): 32 piezas en rejilla de 1 m, con el acabado y un choque simple. Las 11
@@ -100,7 +100,7 @@ Rincón de santuario con todas las piezas, de noche, jugable con F6. No es un ni
 ### `muestra_mago_negro.gd` — `MuestraMagoNegro` (escena `escenas/muestra_mago_negro.tscn`)
 Muestra del mago negro (F6): sala de 16 × 16 m con 4 braseros recoloreables, luz y zoom «lejos» forzado (`forzar_lejos`). `@export ciclo` (`FASE_1`…`FASE_4`) elige el ciclo que
 repite (`_ciclo_1`, `_ciclo_2`, `_ciclo_34`); gobierna los cambios de fase (`_al_cambiar_fase`), la retirada (`_al_recuperarse`) y la derrota (`_al_derrotar`). La barra se vincula con `BarraJefe.vincular`.
-`Arranque` la elige para los guiones `muestra_mago_*`. **Pruebas:** guiones `muestra_mago_vuelo`, `muestra_mago_devolver`, `muestra_mago_aturdir`, `muestra_mago_fases`.
+La escena de muestra ya no la juega ningún guion (los `muestra_mago_*` se borraron en `limpieza-test`: el jefe se prueba en `t3_fase1`, `t3_fase2` y `t3_fase4`). Se abre suelta (F6).
 
 ### `cristal_drazgo.gd` — `CristalDrazgo` (StaticBody3D; escena `escenas/cristal_drazgo.tscn`)
 Cristal drazgo flotante (tarea `fijar-blancos`; tutorial 04). Golpeable (capa `Capas.CRISTALES`) y **fijable**. Solo lo

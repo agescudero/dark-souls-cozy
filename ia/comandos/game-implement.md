@@ -68,7 +68,7 @@ Sigue `ia/comandos/mantener_conocimiento.md`. Como mínimo:
 
 ## 4. Verificación final (obligatoria)
 
-- `pruebas.bat cambios` en verde (unitarias, con `prueba_conocimiento`, y los guiones de todo lo que la tarea toca respecto
+- `pruebas.bat cambios` en verde (unitarias, con `prueba_salud`, y los guiones de todo lo que la tarea toca respecto
   a `main`; la completa se pasa al fusionar, en `/game-commit`). Si la tarea añade un guion, o toca un archivo que
   `juego/pruebas/cobertura.txt` no conoce, añade la fila. Si queda algún fallo que no se pueda
   arreglar, explícalo uno a uno.

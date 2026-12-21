@@ -20,7 +20,7 @@
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
-| Archivos reales | `juego/audio/<evento>/` (.wav, .ogg, .mp3), uno al azar con variación de tono | `Sonidos.reproducir()` |
+| Archivos reales | `juego/audio/<evento>/` (.wav.ogg.mp3), uno al azar con variación de tono | `Sonidos.reproducir()` |
 | Lista de eventos | tabla de `juego/audio/LEEME.md` | — |
 | Apoyos del ciclo de marcha | 0 y 0,5 (de lado, 4 por ciclo) | `Animador.APOYOS_*` |
 | Aire mínimo para sonar al aterrizar | 0,2 s | `Jugador.T_AIRE_RUIDOSO` |
@@ -35,7 +35,7 @@
   [personajes](../estructura/personajes.md) (`Animador`), [herramientas](../estructura/herramientas.md) (audio).
 
 ## Pruebas
-- Guiones `pasos`, `t2_atmosfera`; unitaria `prueba_pasos`; muchos guiones escuchan `Sonidos.reproducido`.
+- Guiones `carrera`, `t2_atmosfera`; unitaria `prueba_modelos`; muchos guiones escuchan `Sonidos.reproducido`.
 
 ## Historia
 - Tarea `pasos`: pasos con los pies (sustituyó a `PasosTutorial`).

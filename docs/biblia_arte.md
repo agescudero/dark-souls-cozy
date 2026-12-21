@@ -105,7 +105,7 @@ Las caras van tapadas por defecto. Cuando un personaje necesite enseñar el rost
 - Esqueletos compartidos entre personajes del mismo tipo para reutilizar animaciones.
 - Escenario por piezas modulares sobre una cuadrícula fija.
 - **Presupuesto de triángulos (directriz permanente, `juego/arte/presupuesto_triangulos.gd`):** tope duro y suelo del
-  85 % por categoría; la prueba `prueba_presupuesto_triangulos` lo hace cumplir.
+  85 % por categoría; la prueba `prueba_salud` lo hace cumplir.
 
   | Categoría | Tope | Suelo | Quién |
   |---|---|---|---|

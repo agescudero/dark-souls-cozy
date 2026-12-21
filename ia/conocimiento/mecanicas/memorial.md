@@ -40,7 +40,7 @@
 - Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [nucleo](../estructura/nucleo.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Unitaria `prueba_memorial`; guiones `memorial`, `tutorial_memorial`, `tutorial_cuerpos_solidos`.
+- Unitaria `prueba_estado`; guiones `tutorial_memorial`, `tutorial_combate1`.
 
 ## Relacionadas
 - [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [enemigos](enemigos.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).

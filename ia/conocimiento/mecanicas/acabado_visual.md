@@ -71,7 +71,7 @@
 - Archivos: [arte](../estructura/arte.md) (sombreadores, texturas, importación), [escenario_niveles](../estructura/escenario_niveles.md).
 
 ## Pruebas
-- Unitarias `prueba_acabado_personajes`, `prueba_escenario`, `prueba_estatua_diosa`, `prueba_penumbra_rume`, `prueba_mapa_camara_atmosfera`; guiones `estatua`, `poblado_rume`, `juguetes`, `tutorial_atmosfera`, `t2_atmosfera`, `t3_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
+- Unitarias `prueba_modelos`, `prueba_mapas_ruinas_escenario`, `prueba_modelos`, `prueba_mapas_camara_sello`; guiones `poblado_rume`, `equipo`, `tutorial_atmosfera`, `t2_atmosfera`, `t3_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
 
 ## Historia
 - Prueba del acabado final y versión sombría; tarea `juguetes` (madera y tejido); tareas `tutorial-v1` (F6) y `mejora-tutorial`.

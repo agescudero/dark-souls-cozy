@@ -34,7 +34,7 @@
   (`Fijador`), [interfaz](../estructura/interfaz.md) (`Cine`), [nucleo](../estructura/nucleo.md) (`Efectos`).
 
 ## Pruebas
-- Guiones `zoom`, `combate`, `lateral`, `ajustes`, `fijar_cristal`, `t3_camara_duelo`, `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
+- Guiones `zonas`, `combate`, `ajustes`, `fijar_cristal`, `t3_limites`, `t3_derrota` (zoom cercano sobre el mago y vuelta al caballero).
 
 ## Historia
 - Tarea `zoom`: tres niveles con el stick derecho.

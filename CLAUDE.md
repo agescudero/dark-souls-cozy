@@ -95,19 +95,20 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 
 - `pruebas.bat cambios` (raíz del repo; unitarias + solo los guiones que tocan lo que has cambiado respecto a `main`, según
   `juego/pruebas/cobertura.txt`): es la que se pasa **durante el desarrollo y al terminar un cambio**. `pruebas.bat`
-  a secas (≈ 4-5 min, todo) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
-  por sí sola. `pruebas.bat unitarias` (25 s) y `pruebas.bat <guion>…` para iterar. Nada se da por terminado sin verla en verde, o
+  a secas (≈ 10 min, todo menos los 5 guiones manuales) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
+  por sí sola. `pruebas.bat unitarias` (30 s), `pruebas.bat <guion>…` para iterar y `pruebas.bat extra` (fps, tiempos y atmósfera a ojo, solo cuando haga falta). Nada se da por terminado sin verla en verde, o
   sin explicar a Álvaro cada fallo que quede.
+- **La batería no debe volver a crecer:** una mecánica nueva añade sus comprobaciones al guion de su zona o a la unitaria de su tema, no un guion nuevo (solo si necesita una escena o configuración que ninguno tiene; se dice en el SPEC). Medidas, fps y capturas van a los manuales (`extra`). Presupuesto: batería completa ≤ 10 min.
 - Cada mecánica nueva llega con su comprobación (unitaria o guion del piloto) y cada error con la prueba que lo habría
   cazado. Toda prueba nueva se valida **rompiendo el código a propósito** y viéndola fallar.
-- Falla también con cualquier `ERROR` de Godot, con cualquier fuga de memoria al cerrar y, por `prueba_conocimiento`,
+- Falla también con cualquier `ERROR` de Godot, con cualquier fuga de memoria al cerrar y, por `prueba_salud`,
   con un archivo del juego o del arte que no esté en su ficha de `ia/conocimiento/estructura/`.
 
 ## Arte
 
 - **Presupuesto de triángulos por categoría** (protagonista 20.000 · jefe 18.000 · realeza 16.000 · común 12.000, tope
   duro y suelo del 85 %): tabla en `docs/biblia_arte.md`, datos en `juego/arte/presupuesto_triangulos.gd`, lo hace
-  cumplir `prueba_presupuesto_triangulos`. Manos con dedos solo los Rumes.
+  cumplir `prueba_salud`. Manos con dedos solo los Rumes.
 - **Antes de modelar, animar o regenerar un `.glb`: `ia/conocimiento/estructura/arte_reglas.md`** (control de calidad
   y lecciones aprendidas). La fuente de verdad son los scripts de Python, nunca los `.glb`.
 - Comandos de Blender y Godot: `ia/conocimiento/estructura/arte.md` y `herramientas.md`.

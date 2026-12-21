@@ -35,7 +35,7 @@
 - Archivos: [equipo](../estructura/equipo.md), [jugador](../estructura/jugador.md), [interfaz](../estructura/interfaz.md).
 
 ## Pruebas
-- Unitarias `prueba_equipo`, `prueba_ruleta_atuendos`, `prueba_vida_por_equipo`; guiones `equipo`, `foso`, `t3_sombrero` (se obtienen sin equipar y el menú los ofrece), `atuendo_rapido`, `tutorial_atuendo`.
+- Unitarias `prueba_equipo_y_curas`; guiones `equipo`, `foso`, `t3_sombrero` (se obtienen sin equipar y el menú los ofrece), `atuendo_rapido`.
 
 ## Relacionadas
 - [proyectiles](proyectiles.md) (bola de fuego), [armas_guardadas](armas_guardadas.md), [movimiento](movimiento.md).

@@ -60,13 +60,13 @@ formar un memorial** (`Memorial._descansar()`), con las mismas reglas.
   Si hay memorial activo, sale el mensaje «Siempre queda un rayo de esperanza» (`esperanza_rayo`), cada vez.
 - `EstadoJuego` guarda `memorial_activo`, `monton` (`{escena, posicion, valor}`) y `llamitas_fijas`; el montón de otra escena
   se descarta (`MontonEsperanza.sincronizar()`, también al arrancar el jugador).
-- `ReinicioMundo` (estático) y `ReglasReinicio` (pura, con `prueba_reglas_reinicio`).
+- `ReinicioMundo` (estático) y `ReglasReinicio` (pura, con `prueba_estado`).
 - Archivos: [jugador](../estructura/jugador.md), [escenario_objetos](../estructura/escenario_objetos.md),
   [nucleo](../estructura/nucleo.md) (`EstadoJuego`), [escenario_niveles](../estructura/escenario_niveles.md).
 
 ## Pruebas
-- Unitarias `prueba_muerte_souls`, `prueba_reglas_reinicio`, `prueba_estado_juego`, `prueba_memorial`.
-- Guiones `muerte_souls` (demo), `tutorial_muerte`, `tutorial_reinicio`, `reinicio`, `memorial`, `t2_muerte_plaza`,
+- Unitarias `prueba_estado`.
+- Guiones `muerte_souls` (demo), `tutorial_muerte`, `reinicio`, `tutorial_memorial`, `t2_muerte_plaza`,
   `t2_salvas`, `t3_muerte_jefe`.
 
 ## Relacionadas

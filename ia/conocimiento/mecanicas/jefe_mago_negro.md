@@ -68,10 +68,8 @@
   [escenario_objetos](../estructura/escenario_objetos.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Unitarias `prueba_cuentas_resurreccion`, `prueba_plan_escolta`, `prueba_plan_esquinas`; guiones `t3_ritual`, `t3_fase1`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_fase2`, `t3_fase3`, `t3_fase4`, `t3_camara_duelo`. Final: `t3_derrota`, `t3_sombrero`, `t3_recarga` (y `prueba_estado_juego`).
-- Unitarias `prueba_fases_jefe`, `prueba_barra_jefe`, `prueba_plan_vuelo`; guiones `muestra_mago_vuelo` (vuelo suave, clips, fijado a 20 m),
-  `muestra_mago_devolver` (persecución, ráfaga seguida, atraviesa esqueletos), `muestra_mago_aturdir` (fase 1), `muestra_mago_fases`
-  (cambios de fase, derrota, sombrero) y `tutorial_avance`.
+- Unitarias `prueba_estado`, `prueba_planes`; guiones `t3_ritual`, `t3_fase1`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_fase2`, `t3_fase4`, `t3_limites`. Final: `t3_derrota`, `t3_sombrero`, `t3_recarga` (y `prueba_estado`).
+- Unitarias `prueba_jefe`, `prueba_planes`; guiones `t3_fase1` (fase 1, aturdir), `t3_fase2` (devolver), `t3_fase4` (ráfagas y derrota) y `tutorial_avance`. Los `muestra_mago_*` se borraron en `limpieza-test`: ya no se comprueba aparte el vuelo sin saltos, la velocidad del vuelo, que mire al caballero, la devuelta a 20,25 m/s ni que atraviese; sí lo cubren las unitarias y los guiones de la cámara de la llama.
 
 ## Relacionadas
 [proyectiles](proyectiles.md), [defensa](defensa.md), [enemigos](enemigos.md), [camara_y_fijado](camara_y_fijado.md),

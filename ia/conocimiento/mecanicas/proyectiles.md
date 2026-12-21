@@ -30,7 +30,7 @@
 - Archivos: [combate](../estructura/combate.md), [jugador](../estructura/jugador.md), [personajes](../estructura/personajes.md) (`Arquero`, `EsqueletoMago`).
 
 ## Pruebas
-- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`, `t2_presagio`, `t2_salvas`; unitarias `prueba_devolucion`, `prueba_plan_disparos`.
+- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`, `t2_salvas`; unitarias `prueba_combate`, `prueba_planes`.
 
 ## Relacionadas
 - [defensa](defensa.md), [equipo](equipo.md) (maná), [sigilo](sigilo.md) (la explosión hace ruido), [enemigos](enemigos.md).
@@ -43,5 +43,5 @@
 - Tarea `mago-negro-jefe`: bolas de jefe con alcance, daño y velocidad propios; la devuelta persigue al jefe y atraviesa a los esqueletos.
 - Tarea `t3-fases-vuelo` (ajuste tras jugarla): la devuelta ya NO persigue al jefe (sale recta hacia donde estaba); tras devolver una bola, el escudo se recobra en 0,12 s y baja en 0,07 s (`Jugador.recobro_devolucion`, `bajada_devolucion`) para poder devolver una ráfaga levantando y bajando el escudo.
 - Tarea `t3-fases-vuelo`: las bolas del jefe en las fases 2–4 alimentan un `RecordatorioDevolucion` (4 paradas o 3 impactos sin devolver: aviso `t2_devolver_recordatorio`); la bola devuelta le llega aunque eche a volar (probado con parry real en `t3_fase2` y `t3_fase3`).
-- Tarea `t3-fases-vuelo` (2.º ajuste): la bola devuelta va un 50 % más rápida (`FACTOR_DEVUELTA`); **fuego amigo**: la bola hostil (de un mago esqueleto o del jefe) estalla al rozar a un esqueleto (`_roza_a_un_esqueleto`, porque son bajos y ella vuela alta) y le quita 2 (`DANO_AMIGO`; 1 en el 2.º ajuste) a cada esqueleto de su explosión; no hiere a quien la lanzó ni al jefe. Prueba: `muestra_mago_devolver` (parte 5).
+- Tarea `t3-fases-vuelo` (2.º ajuste): la bola devuelta va un 50 % más rápida (`FACTOR_DEVUELTA`); **fuego amigo**: la bola hostil (de un mago esqueleto o del jefe) estalla al rozar a un esqueleto (`_roza_a_un_esqueleto`, porque son bajos y ella vuela alta) y le quita 2 (`DANO_AMIGO`; 1 en el 2.º ajuste) a cada esqueleto de su explosión; no hiere a quien la lanzó ni al jefe. Prueba: `t3_fase2`, `t3_fase4` y `bloqueo_fuego`.
 - Tarea `t3-fases-vuelo` (3.er ajuste): la bola hostil va un 50 % más rápida (`VEL_HOSTIL` 9; el jefe, 9 en fases 1–2 y 10,5 en 3–4), la devuelta otro 50 % sobre la anterior (`FACTOR_DEVUELTA` 2,25 → 20,25 m/s) y el fuego amigo quita 2 (`DANO_AMIGO`).

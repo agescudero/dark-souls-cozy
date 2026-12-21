@@ -1,7 +1,7 @@
 class_name Percepcion
 extends RefCounted
 ## Reglas del sigilo (tarea sigilo): qué ve y qué oye un enemigo, cuánto ruido hace el caballero y cuánto daño hace
-## un golpe furtivo. Clase pura, sin motor y sin estado: se prueba con unitarias (prueba_percepcion.gd). Quien la usa:
+## un golpe furtivo. Clase pura, sin motor y sin estado: se prueba con unitarias (prueba_combate.gd). Quien la usa:
 ## Enemigo (detección y alerta), Jugador (ruido_radio) y BolaFuego (ruido de la explosión).
 ##
 ## Ruido en «personajes» (ver Medidas): RUIDO_NADA (0) es SILENCIO, no «radio 0». Así, andar pegado a la espalda de un

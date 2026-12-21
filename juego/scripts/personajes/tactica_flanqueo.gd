@@ -1,7 +1,7 @@
 ﻿class_name TacticaFlanqueo
 extends RefCounted
 ## Reglas puras de la tÃ¡ctica de flanqueo de los esqueletos (sin motor; las usa Esqueleto y las prueba
-## prueba_tactica_flanqueo). Trabaja en el plano: Vector2(x, z), con -z hacia el norte.
+## prueba_combate). Trabaja en el plano: Vector2(x, z), con -z hacia el norte.
 
 
 ## Punto desde el que un flanqueador acecha: a Â«distÂ» m del caballero y girado Â«lado Â· anguloÂ» grados desde el eje

@@ -103,7 +103,7 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
 - Archivos: [escenario_niveles](../estructura/escenario_niveles.md), [escenario_tramos](../estructura/escenario_tramos.md), [escenario_objetos](../estructura/escenario_objetos.md), [personajes](../estructura/personajes.md) (`Aliado`).
 
 ## Pruebas
-- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_patio`, `t2_emboscada`, `t2_muerte_plaza`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+- Guiones `tutorial_*` (ver [pruebas](../estructura/pruebas.md)); unitaria `prueba_mapa_tutorial`; santuario: `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
 - [memorial](memorial.md), [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [acabado_visual](acabado_visual.md), [camara_y_fijado](camara_y_fijado.md).

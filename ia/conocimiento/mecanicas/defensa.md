@@ -47,11 +47,11 @@
 
 ## Pruebas
 - Guion `combate`: parry, defensa perfecta y remate al aturdido.
-- Guion `guardia_bajada`: el escudo baja despacio y machacar *defender* no da defensas perfectas.
+- Guion `contraparry`: el escudo baja despacio y machacar *defender* no da defensas perfectas.
 - Guion `ajustes`: machacar el parry.
 - Guion `contraparry`: parry del esqueleto al atacar, espalda, estocada y caída.
-- Guiones `estrategia`, `acoso` y `arquero`: bloqueo de frente, espalda y flechas en el escudo.
-- Guion `bloqueo_fuego` y unitaria `prueba_devolucion`: bolas devueltas.
+- Guiones `combate` y `arquero`: bloqueo de frente, espalda y flechas en el escudo.
+- Guion `bloqueo_fuego` y unitaria `prueba_combate`: bolas devueltas.
 
 ## Relacionadas
 - [combate_ataque](combate_ataque.md): el contraataque usa el golpe 4 del combo; `Golpe.rompe_guardia` e `imbloqueable`.

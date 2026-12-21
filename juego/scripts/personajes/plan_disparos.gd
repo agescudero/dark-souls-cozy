@@ -1,6 +1,6 @@
 class_name PlanDisparos
 extends RefCounted
-## Reglas puras del director de disparos (sin motor; las usa DirectorDisparos y las prueba prueba_plan_disparos):
+## Reglas puras del director de disparos (sin motor; las usa DirectorDisparos y las prueba prueba_planes):
 ## adónde apunta un tirador, cuándo suelta cada flecha de una salva y a quién le toca el turno.
 
 

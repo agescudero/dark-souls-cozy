@@ -34,7 +34,7 @@ PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; c
 ### `sorteo_esperanza.gd` — `SorteoEsperanza` (RefCounted, clase pura)
 La regla del sorteo de esperanza al morir un enemigo: `hay_premio(sin_premio, probabilidad, tirada, jefe)` (premio si la
 tirada < probabilidad, si es jefe o si ya van `MAX_SIN_PREMIO` = 4 muertes sin premio) y `contador_tras(sin_premio, premio)`.
-- **Pruebas:** unitaria `prueba_sorteo_esperanza`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
+- **Pruebas:** unitaria `prueba_estado`. **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md).
 
 ### `aparicion_esperanza.gd` — `AparicionEsperanza` (Node3D; componente efímero de un enemigo con premio)
 Espera a que el cuerpo pare (≥ 0,8 s, como mucho 2,5 s), busca dónde pisar y suelta la `LlamaEsperanza` (grande si vale > 1).
@@ -55,7 +55,7 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
   `frontal`, `lado`, `dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `vel_acorralar`, `radio_cerco`, `grupo_ataque`, `cadencia_grupo`; entrada en
   `_moverse()` (rama `_flanqueando()` → `_moverse_a_flanco()`; `ACORRALAR` cambia la velocidad de la rama de perseguir con `_avance_cerco()`) y `_puede_atacar()` (`_grupo_permite()`). Apagados por
   defecto: sin ellos, igual que antes.
-- **Pruebas:** guiones `estrategia`, `acoso`, `lateral`, `contraparry`, `arena`; unitaria `prueba_tactica_flanqueo`;
+- **Pruebas:** guiones `combate`, `contraparry`, `arena`; unitaria `prueba_combate`;
   guiones `t2_emboscada`, `t2_muerte_plaza`.
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
 
@@ -63,7 +63,7 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
 - **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y
-  `grupo_permite(desde_ataque_de_companeros, cadencia)`. **Pruebas:** unitaria `prueba_tactica_flanqueo`.
+  `grupo_permite(desde_ataque_de_companeros, cadencia)`. **Pruebas:** unitaria `prueba_combate`.
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md).
 
 ### `arquero.gd` — `Arquero` (extends `Enemigo`; escena `arquero.tscn`)
@@ -72,7 +72,7 @@ aviso (de perfil, ojos encendidos, suelta en el fotograma 15 de `disparar`). **E
 (el tiro de guion del presagio: flecha inofensiva y permanente), `tirar(adelanto, retardo)` (lo pide un
 `DirectorDisparos`), `cancelar_tiro()` (también deshace el tiro que se está tensando y aún no ha soltado la flecha), `tirando()`. **Exports:** `usar_mitad`, `cadencia`, `alcance`, `vel_flecha`. **Estado:**
 `bajo_director` (no dispara por su cuenta), `ultimo_t_vuelo`. **Señal:** `flecha_soltada(t_vuelo)`.
-**Pruebas:** guiones `arquero`, `t2_presagio`, `t2_salvas`, `t2_galeria`.
+**Pruebas:** guiones `arquero`, `t2_salvas`, `t2_galeria`.
 
 ### `director_disparos.gd` — `DirectorDisparos` (Node)
 Reparte los tiros de un grupo de tiradores (arqueros o magos: contrato `a_tiro()`, `tirar()`, `tirando()`, `cancelar_tiro()` de `Enemigo`). `registrar(a)`, `retrasar(s)`, `intervalo_actual()`, `activar(modo, espera, primera_sin_adelanto)`,
@@ -84,7 +84,7 @@ cada 2 s en total, rotando entre los vivos con la línea libre: rayo sobre `Capa
 ### `plan_disparos.gd` — `PlanDisparos` (RefCounted; funciones estáticas puras)
 Las reglas del director sin motor. **Entrada:** `punto_de_mira(caballero, velocidad, t_vuelo, adelanto)`,
 `instantes_de_salva(n, desfase)`, `toca_salva(desde_ultima, periodo)`, `siguiente_turno(vivos, con_linea, ultimo)`, `intervalo_por_vivos(vivos, tabla, defecto)`.
-**Pruebas:** unitaria `prueba_plan_disparos`.
+**Pruebas:** unitaria `prueba_planes`.
 
 ### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
 Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de
@@ -101,19 +101,19 @@ Sigilo de un enemigo: qué ve y oye estando desprevenido, cuándo se alerta (y a
 
 ### `conducta_vistazos.gd` — `ConductaVistazos` (RefCounted; pura)
 Reloj del vigía: BASE → AVISO → IDA → ALTERNA → VUELTA. **Entrada:** `avanzar()`, `mirada()`, `reiniciar()`.
-**Pruebas:** unitaria `prueba_percepcion`.
+**Pruebas:** unitaria `prueba_combate`.
 
 ### `aldeano.gd` — `Aldeano` (extends `Personaje`; doce escenas `aldeano_<tipo>.tscn`)
 Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO`. Reverencia con coraza y susto con túnica (radio 3), huye al
 primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
-- **Pruebas:** guion `aldea`. **Mecánicas:** [npc](../mecanicas/npc.md).
+- **Pruebas:** guion `poblado`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `deambulante.gd` — `Deambulante` (extends `Personaje`)
 Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`) y, si tiene `gestos`, hace alguno al pararse (`GESTO`); no recibe golpes ni se puede
 fijar. Lo usan la realeza, la corte, el capitán (sala del trono) y el anciano Rume (poblado Rume).
 - **Entrada:** `hacer_gesto(clip)`, `_parar()`, `_echar_a_andar()`.
-- **Pruebas:** guion `trono`. **Mecánicas:** [npc](../mecanicas/npc.md).
+- **Pruebas:** guion `poblado`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `figurante.gd` — `Figurante` (extends `StaticBody3D`)
 Personaje quieto que respira (`reposo` en bucle, con desfase al azar), para modelos sin clips de marcha: la mujer y el
@@ -122,7 +122,7 @@ artesano Rumes. **Pruebas:** guion `poblado_rume`. **Mecánicas:** [npc](../meca
 ### Vida del poblado (tarea `mejorar-aldeanos`, en curso)
 - `actividad_aldeano.gd` — `ActividadAldeano` (Resource): una cosa que se puede hacer (clip, fase, puesto que pide, duración, peso, fotograma del golpe).
 - `perfil_aldeano.gd` — `PerfilAldeano` (Resource): un tipo de aldeano como dato (actividades, paseo, zancadas, rasgos de reacción); `de_fase()`.
-- `plan_rutina.gd` — `PlanRutina` (RefCounted, puro): fases `TRABAJO → DESCANSO → COMIDA → CHARLA`, `elegir()` por peso, `reservar()`/`liberar()`/`libres_de()`, `buscar_pareja()`, `quien_habla()`. **Pruebas:** unitaria `prueba_plan_rutina`.
+- `plan_rutina.gd` — `PlanRutina` (RefCounted, puro): fases `TRABAJO → DESCANSO → COMIDA → CHARLA`, `elegir()` por peso, `reservar()`/`liberar()`/`libres_de()`, `buscar_pareja()`, `quien_habla()`. **Pruebas:** unitaria `prueba_planes`.
 - `puesto.gd` — `Puesto` (Node3D, grupo `puestos`): marcador de escenario con `tipo` y `aforo`.
 - `vida_aldea.gd` — `VidaAldea` (Node, grupo `vida_aldea`): reparte los puestos y empareja charlas. **Mecánicas:** [npc](../mecanicas/npc.md).
 
@@ -137,7 +137,7 @@ fijado; `zancadas`, metros por ciclo), marcha libre, capa de guardia, capa de br
 - **Entrada:** `poner(clip, desde, fundido)`, `buscar()`, `soltar()`, `fotograma()`, `poner_brazos()`,
   `soltar_brazos()`, `cambiar_velocidades()`, `actualizar()`, `fase_marcha()`, `de_lado()`, `apoyos_cruzados()`.
 - **Señales:** `pisada(fuerte)`.
-- **Pruebas:** unitaria `prueba_pasos`. **Mecánicas:** [movimiento](../mecanicas/movimiento.md), [sonido](../mecanicas/sonido.md).
+- **Pruebas:** unitaria `prueba_modelos`. **Mecánicas:** [movimiento](../mecanicas/movimiento.md), [sonido](../mecanicas/sonido.md).
 
 ### `luz_llama.gd` — `LuzLlama` (OmniLight3D)
 Luz violeta que sigue al nodo `llama` del bastón del hechicero oscuro y oscila. **Mecánicas:** [npc](../mecanicas/npc.md).
@@ -146,30 +146,30 @@ Luz violeta que sigue al nodo `llama` del bastón del hechicero oscuro y oscila.
 El jefe. Vuelo propio (`volar_a`, `despegar`, `posarse`, `retirarse_a`; `PlanVuelo`), bolas (`lanzar_bola`, `lanzar_rafaga`), `conjurar_grande`,
 aturdimiento de la fase 1 (`aturdir_jefe`, `aturdido`), `derrotar(punto)`, `cancelar`, `reiniciar_jefe`. Su `recibir_golpe` reparte el daño con `FasesJefe`.
 Aro naranja en el suelo (`AroSuelo`). **Entrar por:** `recibir_golpe`, `derrotar`, `_physics_process`. **Señales:** `herido`, `recuperado`, `ha_llegado`,
-`bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `muestra_mago_*`.
+`bola_lanzada`, `rafaga_terminada`, `derrotado`, `vida_cambiada`, `fase_cambiada`, `sombrero_caido`. **Pruebas:** guiones `t3_fase1`, `t3_fase2`, `t3_fase4`.
 **Herido flotando** (`pulido-tutorial`): `recibir_golpe` llama a `_encajar()` (clip `recibir_dano`, 18 fotogramas; solo con `_bucle_libre`, no aturdido ni derrotado). **Mecánicas:** [jefe_mago_negro](../mecanicas/jefe_mago_negro.md). Añadidos (`t3-ritual-fase1`): `reposar`, `manotazo`, `punto_baston` (mano derecha + 0,7 m: de ahí sale el hilo de resurrección); (`t3-fases-vuelo`): `quitar_bolas()` (las suyas, al cambiar de fase).
 
 ### `fases_jefe.gd` — `FasesJefe` (RefCounted, pura)
 Vida de un jefe repartida en fases de 10 y daño por tipo de golpe (`golpear(tipo, id_rafaga, dano_otro)`), tope de 5 por aturdimiento, `restaurar`, `reiniciar`.
-**Pruebas:** unitaria `prueba_fases_jefe` (el archivo `juego/pruebas/unitarias/prueba_fases_jefe.gd`).
+**Pruebas:** unitaria `prueba_jefe` (el archivo `juego/pruebas/unitarias/prueba_jefe.gd`).
 
 ### `cuentas_resurreccion.gd` — `CuentasResurreccion` (RefCounted, pura)
 Las cuentas de los esqueletos caídos del jefe: `alta`, `avanzar(delta)` (devuelve quién saca el hilo y quién se pone en pie), `herir_jefe()` (todo a 0), `pausar`, `vaciar`. `alta(id, total, hilo_antes)` (duración propia por id), `alta_sorteada(id, rng, min, max, factor, hilo_antes)` (sorteo con separación mínima de 1 s), `total_de`; `t_en_pie` 10 s, `t_hilo` 8,5 s.
-**Pruebas:** unitaria `prueba_cuentas_resurreccion`.
+**Pruebas:** unitaria `prueba_estado`.
 
 ### `plan_escolta.gd` — `PlanEscolta` (pura, estática)
-`punto(mago, caballero, lado)` (dónde se pone cada escolta) y `pelea(mago, caballero)` (¿a menos de 4,5 m?). **Pruebas:** unitaria `prueba_plan_escolta`.
+`punto(mago, caballero, lado)` (dónde se pone cada escolta) y `pelea(mago, caballero)` (¿a menos de 4,5 m?). **Pruebas:** unitaria `prueba_planes`.
 
 ### `escolta_mago.gd` — `EscoltaMago` (Node)
 Componente de un `Esqueleto` escolta del jefe: cada fotograma le cambia el puesto al de `PlanEscolta` y le ancla la correa al mago (`vel_regreso`, `correa` 4,5 m). **Pruebas:** `t3_fase1`.
 
 ### `plan_vuelo.gd` — `PlanVuelo` (pura, estática)
 `suavizado(s)`, `posicion(desde, hasta, s, lado)` (arco lateral y subida) y `clip_para(dir, vel, actual)` (qué clip `flotar_*` toca, con histéresis).
-**Pruebas:** unitaria `prueba_plan_vuelo`.
+**Pruebas:** unitaria `prueba_planes`.
 
 ### `plan_esquinas.gd` — `PlanEsquinas` (RefCounted, sin motor)
 Qué esquina toca al jefe en las fases de vuelo: `siguiente(en_orden, caballero, azar)` (en orden —la primera, la más alejada— o al
 azar sin repetir; se salta la que tenga al caballero a menos de `salto` = 4 m), `mas_lejana()`, `es_diagonal(a, b)`.
-**Pruebas:** unitaria `prueba_plan_esquinas`; la usan `MuestraMagoNegro` y `FasesVueloMago`.
+**Pruebas:** unitaria `prueba_planes`; la usan `MuestraMagoNegro` y `FasesVueloMago`.
 
 El campo `Enemigo.alcance_fijado` (0 = el del caballero) lo usa `Fijador.alcance_de(e)`.
