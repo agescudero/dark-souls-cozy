@@ -264,7 +264,7 @@ paralaje lo da el desplazamiento de la cámara y los telones lejanos casi no se 
 
 ## Arte y sonido
 
-- **Arte definitivo:** tarea `arte-panoramica-lordania`. **Contrato para que sus telones se enchufen sin tocar código:**
+- **Arte definitivo:** tarea `arte-panoramica-lordania`. **Nota (2026-12-21, `arreglo-panoramica`): el contrato final es `c2.png … c5.png`, −15°…+30,24° con filas lineales en tan, y las luces y el Aullido salen del arte; lo de abajo es el contrato original y ya no rige.** **Contrato para que sus telones se enchufen sin tocar código:**
   - `juego/arte/panoramica/telon_c2.png` … `telon_c5.png` y `telon_cielo.png`;
   - RGBA, ≈ 4096 × 1024, proyección **cilíndrica** de 195° (−120° a +75°, rumbo 0 = norte, positivo al este) y de **−25° a
     +30°** de elevación;

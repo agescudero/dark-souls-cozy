@@ -1,16 +1,19 @@
 class_name TelonPanoramica
 extends MeshInstance3D
-## Un telón de la panorámica de Lordania (tarea t4-panoramica): sector de 195° (de −120° a +75°) y de −25° a +30° de
-## elevación, a la distancia de su capa, con su centro en el punto de asomo. Sin arte definitivo lo forman siluetas planas
-## (franja de horizonte + los lugares de la capa, de `MapaPanoramica`); si existe `res://arte/panoramica/telon_c<N>.png`
-## (RGBA, cilíndrica, el contrato de `arte-panoramica-lordania`) se usa esa textura. La capa `&"cielo"` lleva las estrellas y
+## Un telón de la panorámica de Lordania (tarea t4-panoramica): sector de 195° (de −120° a +75°) a la distancia de su capa, con su centro en el punto de asomo. Sin arte definitivo lo forman siluetas planas
+## (franja de horizonte + los lugares de la capa, de `MapaPanoramica`); si existe `res://arte/panoramica/c<N>.png`
+## (RGBA 4096 × 1024, cilíndrica, de `arte-panoramica-lordania`: −120°…+75° × −15°…+30,24°, filas lineales en tan) se usa esa textura. La capa `&"cielo"` lleva las estrellas y
 ## el disco de luna. Material sin sombreado, sin niebla y sin escritura de profundidad: se dibujan de atrás adelante por
 ## `render_priority`. Los ángulos son exactos (esfera de radio la distancia), no tangentes de cilindro.
 
 const PASO_RUMBO := 1.5  ## grados entre los cortes de la franja de horizonte
 const ESTRELLAS := 220
+const RUTA_AULLIDO := "res://arte/panoramica/aullido.png"  ## la forma del Aullido (capa propia con alfa, mismo sector que las demás)
+const FILAS_ARTE := 24  ## filas de la malla con arte (repartidas por tan de la elevación)
+const COLUMNAS_ARTE := 39  ## 5° por columna
 
-var capa: StringName
+var capa: StringName  ## C2…C5, `&"cielo"` o `&"aullido"` (la malla del arte para el Aullido; su material lo pone `Panoramica`)
+var con_arte := false  ## verdadero si la malla es la del arte definitivo (no la de siluetas)
 var _construido := false
 
 
@@ -23,22 +26,31 @@ func _init(capa_: StringName = &"C2") -> void:
 
 ## La distancia del telón a su centro.
 func distancia() -> float:
-	return MapaPanoramica.DISTANCIA_CIELO if capa == &"cielo" else (MapaPanoramica.DISTANCIAS[capa] as float)
+	if capa == &"cielo":
+		return MapaPanoramica.DISTANCIA_CIELO
+	if capa == &"aullido":
+		return (MapaPanoramica.DISTANCIAS[&"C3"] as float) * 0.99  # justo delante de C3, donde está la Catedral
+	return MapaPanoramica.DISTANCIAS[capa] as float
 
 
-## Ruta de la textura definitiva de esta capa.
+## Ruta de la textura definitiva de esta capa (`c2.png`… `c5.png`, tal como las exporta `panoramica.py`).
 func ruta_textura() -> String:
-	return "res://arte/panoramica/telon_%s.png" % String(capa).to_lower()
+	return RUTA_AULLIDO if capa == &"aullido" else "res://arte/panoramica/%s.png" % String(capa).to_lower()
 
 
-## Construye la malla y el material la primera vez (a media pantalla del primer plano, no al arrancar).
+## Construye la malla y el material la primera vez (a media pantalla del primer plano, no al arrancar). El Aullido solo
+## recibe la malla: su material (sombreador) lo pone quien lo crea.
 func construir() -> void:
 	if _construido:
 		return
 	_construido = true
+	if capa == &"aullido":
+		con_arte = true
+		mesh = Recursos.obtener(&"telon_aullido_arte", malla_con_arte)
+		return
 	var textura := ruta_textura()
-	var con_arte := capa != &"cielo" and ResourceLoader.exists(textura)
-	mesh = Recursos.obtener(&"telon_%s_%s" % [capa, "arte" if con_arte else "siluetas"], _malla_con_arte if con_arte else _malla_siluetas)
+	con_arte = capa != &"cielo" and ResourceLoader.exists(textura)
+	mesh = Recursos.obtener(&"telon_%s_%s" % [capa, "arte" if con_arte else "siluetas"], malla_con_arte if con_arte else _malla_siluetas)
 	material_override = Recursos.obtener(&"telon_mat_%s_%s" % [capa, "arte" if con_arte else "siluetas"], _material.bind(con_arte, textura))
 
 
@@ -57,6 +69,8 @@ func _material(con_arte: bool, textura: String) -> StandardMaterial3D:
 	m.render_priority = _prioridad()
 	if con_arte:
 		m.albedo_texture = load(textura) as Texture2D
+		m.texture_repeat = false  # los bordes se sujetan: nada de costuras al otro lado
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	else:
 		m.vertex_color_use_as_albedo = true
 	return m
@@ -150,24 +164,27 @@ func _disco(v: PackedVector3Array, c: PackedColorArray, rumbo: float, elevacion:
 
 # --- Con el arte definitivo --------------------------------------------------------------------------
 
-## El sector con UV: u de −120° a +75°, v de +30° (arriba) a −25° (abajo).
-func _malla_con_arte() -> ArrayMesh:
+## El sector del arte con UV: u de −120° a +75° (lineal en el rumbo) y v de +30,24° (arriba) a −15° (abajo), lineal en
+## tan(elevación) como las filas del PNG (cilindro verdadero). Los vértices son exactos sobre la esfera de radio la distancia.
+func malla_con_arte() -> ArrayMesh:
 	var v := PackedVector3Array()
 	var uv := PackedVector2Array()
-	var columnas := 39  ## 5° por columna
-	var filas := 11  ## 5° por fila
 	var ancho := MapaPanoramica.ARCO_HASTA - MapaPanoramica.ARCO_DESDE
-	var alto := MapaPanoramica.ELEV_MAX - MapaPanoramica.ELEV_MIN
-	for j in filas:
-		for i in columnas:
-			var puntos := []
+	var tan_bajo := tan(deg_to_rad(MapaPanoramica.ARTE_ELEV_MIN))
+	var tan_alto := tan(deg_to_rad(MapaPanoramica.ARTE_ELEV_MAX))
+	for j in FILAS_ARTE:
+		for i in COLUMNAS_ARTE:
 			for d: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0)]:
-				var u := float(i + d.x) / columnas
-				var w := float(j + d.y) / filas
-				puntos.append(Vector2(u, w))
-			for q: Vector2 in puntos:
-				v.append(_p(MapaPanoramica.ARCO_DESDE + q.x * ancho, MapaPanoramica.ELEV_MAX - q.y * alto))
+				var q := Vector2(float(i + d.x) / COLUMNAS_ARTE, float(j + d.y) / FILAS_ARTE)
+				var elevacion := rad_to_deg(atan(tan_alto - q.y * (tan_alto - tan_bajo)))
+				v.append(_p(MapaPanoramica.ARCO_DESDE + q.x * ancho, elevacion))
 				uv.append(q)
+	# La prolongación hacia abajo: una tira con v = 1 (la textura se sujeta y repite su última fila).
+	for i in COLUMNAS_ARTE:
+		for d: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0)]:
+			var u := float(i + d.x) / COLUMNAS_ARTE
+			v.append(_p(MapaPanoramica.ARCO_DESDE + u * ancho, MapaPanoramica.ARTE_ELEV_MIN if d.y == 0 else MapaPanoramica.ARTE_ELEV_PROLONGA))
+			uv.append(Vector2(u, 1.0))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v

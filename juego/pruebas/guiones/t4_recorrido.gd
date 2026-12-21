@@ -257,17 +257,30 @@ func _panoramica() -> void:
 			"t4_recorrido: la cámara activa es la de vista, en perspectiva")
 	var vacios := _telones_visibles(pan)
 	_comprobar(vacios == pan.telones.size() + 1 and pan.bosque.visible, "t4_recorrido: durante el plano se ven los cuatro telones, el cielo y las copas de C1")
+	var sin_arte := 0
+	for t: TelonPanoramica in pan.telones:
+		if not t.con_arte or not (t.mesh is ArrayMesh) or t.material_override == null:
+			sin_arte += 1
+	_comprobar(sin_arte == 0 and pan.aullido is TelonPanoramica and (pan.aullido as TelonPanoramica).con_arte and pan.luces.multimesh.instance_count == 69,
+			"t4_recorrido: los telones, el Aullido y las 69 luces usan el arte definitivo, no las siluetas", "sin arte: %d" % sin_arte)
 	_comprobar(not nivel.camara.visible and not nivel.campamento.visible and not nivel.santuario.visible and nivel.sello.visible,
 			"t4_recorrido: durante el plano los demás tramos están ocultos")
 	await _hasta(func() -> bool: return pan.tg >= 2.4, 6.0)
 	await _foto("panoramica_A_la_bahia")
 	await _hasta(func() -> bool: return pan.tg >= 9.6, 12.0)
 	await _foto("panoramica_B_la_catedral")
+	if _capturas != "":  # con la cámara quieta, otra foto 1,5 s después: la tormenta tiene que haberse movido
+		pan.process_mode = Node.PROCESS_MODE_DISABLED
+		await _foto("panoramica_B_tormenta_t0")
+		await _esperar(1.5)
+		await _foto("panoramica_B_tormenta_t1_5")
+		pan.process_mode = Node.PROCESS_MODE_INHERIT
 	await _hasta(func() -> bool: return pan.tg >= 13.0, 6.0)
 	await _foto("panoramica_C_el_poblado")
 	await _hasta(func() -> bool: return not pan.en_curso, 6.0)
 	var dura := (Time.get_ticks_msec() - ticks_entrada) / 1000.0
-	_comprobar(absf(dura - (pan.t_fin - pan.t_asomado)) < 0.5, "t4_recorrido: desde que se asoma, el plano dura 12,2 s (14,0 en el guion)", "%.2f s" % dura)
+	if _capturas == "":  # con fotos (y la espera de la tormenta) el reloj de pared no sirve
+		_comprobar(absf(dura - (pan.t_fin - pan.t_asomado)) < 0.5, "t4_recorrido: desde que se asoma, el plano dura 12,2 s (14,0 en el guion)", "%.2f s" % dura)
 	await _esperar(0.6)
 	_comprobar(_restaurado(pan, interfaz), "t4_recorrido: al terminar, control, cámara del juego, sin barras y todo oculto o a la vista")
 	# No se repite sola.
