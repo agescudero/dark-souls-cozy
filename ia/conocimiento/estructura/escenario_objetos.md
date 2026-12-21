@@ -115,9 +115,8 @@ La escena de muestra ya no la juega ningún guion (los `muestra_mago_*` se borra
 Cristal drazgo flotante (tarea `fijar-blancos`; tutorial 04). Golpeable (capa `Capas.CRISTALES`) y **fijable**. Solo lo
 rompe la bola del bastón (`Golpe.TIPO_BOLA` o `TIPO_BOLA_DEVUELTA`, por impacto o explosión); el acero devuelve
 `BLOQUEADO` (el caballero rebota), con chispas cobalto y la señal `golpeado_con_acero`. El nodo va en el suelo y el
-modelo flota a `altura_centro`. Modelo provisional (bipirámide cobalto con núcleo emisivo, aro y luz); el definitivo
-llega con `kit-drazgo-sello`.
-- **Entrada:** `@export` `escala`, `altura_centro`, `alcance_fijado`, `interactuable` + `texto_clave`, `periodo_pulso`;
+modelo flota a `altura_centro`. Modelo: la pieza `cristal_drazgo` del kit (0,75 m; `t4-atmosfera`), con el material del núcleo copiado para cada cristal (su emisión late con `set_shader_parameter(&"emision", …)`), aro y luz cobalto (`alcance_luz`, 5 m; 4 m en la sala); las esquirlas siguen siendo bipirámides (`FORMA_ALTO`, `FORMA_ANCHO`).
+- **Entrada:** `@export` `escala`, `altura_centro`, `alcance_fijado`, `interactuable` + `texto_clave`, `periodo_pulso`, `alcance_luz`;
   `recibir_golpe()`, `romper()`, `marcar_fijado(bool)` (aro, pulso 0,8 s, zumbido +3 dB), `intensificar()` (pulso 1,0 s,
   brillo ×1,6, `hilo_intensidad` 1,5), `parpadear()` / `eco_explosion()`, `punto_fijado()`, `se_puede_fijar()`;
   señales `roto`, `examinado`, `golpeado_con_acero`; lecturas para pruebas: `periodo_actual()`, `zumbido_db()`,

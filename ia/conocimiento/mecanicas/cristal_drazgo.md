@@ -49,4 +49,5 @@
 - Tarea `t3-cristal-pila`: el cristal de la pila (surgir, examinar, acero, onda y sellos) y `CristalDrazgo.lista`, `surgir`, `latir_fuerte`.
 - Tarea `t4-sala-sello`: los dos cristales altos CO y CE de la sala del sello con sus hilos y su mitad del sello (`SalaSello`): romper uno recoge su hilo, apaga su mitad, hace ceder la puerta 5 cm e intensifica al otro (`CristalDrazgo.intensificar()`); `fijado_alguna_vez` alimenta la pista de 60 s; un bordillo de piedra a 0,9 m de cada plinto (con un muro invisible fino en él) marca hasta dónde se llega: más cerca la bola fijada no pasa del plinto. Al estallar el cristal de la pila, la cámara se va a las llamas de la salida, las ve retirarse y vuelve al caballero.
 - Tarea `fijar-blancos`: contrato «fijable», `CristalDrazgo` con modelo provisional y escena de muestra (F3 del tutorial 04).
-  Los hilos, la puerta y el sello llegan con las tareas siguientes (F4, F6); el modelo, con `kit-drazgo-sello`.
+  Los hilos, la puerta y el sello llegaron con `t4-sala-sello`; el modelo definitivo, con `t4-atmosfera`.
+- Tarea `t4-atmosfera`: el modelo del kit (`cristal_drazgo`, 0,75 m) en la pila, CO y CE; luz cobalto de 4 m en la sala (`CristalDrazgo.alcance_luz`).

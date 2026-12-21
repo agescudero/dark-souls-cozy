@@ -569,3 +569,76 @@ func prueba_datos_arcanos() -> void:
 	comprobar(not MapaCamara.en_huella_arcana(Vector2(20, 18), 2.0), "el centro de la cámara no es huella arcana")
 	comprobar(MapaCamara.en_huella_arcana(Vector2(42.0, 18), MapaCamara.ARCANO_MARGEN_ARBOL), "a 1,5 m del oratorio no se planta un árbol")
 	comprobar(not MapaCamara.en_huella_arcana(Vector2(45.0, 18), MapaCamara.ARCANO_MARGEN_ARBOL), "más lejos sí")
+
+
+# ══ t4-atmosfera: los datos de la noche del tramo 4 ══
+func _punto_suelo(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+func prueba_sello_atmosfera_luces() -> void:
+	var con_sombra := 0
+	for i in MapaSelloAtmosfera.HACES.size():
+		if i == MapaSelloAtmosfera.HAZ_SOMBRA:
+			con_sombra += 1
+	for f: Array in MapaSelloAtmosfera.FUEGOS:
+		if f[5]:
+			con_sombra += 1
+	iguales(con_sombra, 1, "una sola luz con sombra en el tramo 4 (la luna de la sala)")
+	var haz: Array = MapaSelloAtmosfera.HACES[MapaSelloAtmosfera.HAZ_SOMBRA]
+	comprobar(Geometria.distancia_poligono(haz[0], MapaSello.SALA) > haz[1], "el haz con sombra cae dentro de la sala", str(haz[0]))
+	for h: Array in MapaSelloAtmosfera.HACES:
+		comprobar(MapaSello.transitable(h[0]) > 0.0, "el haz de luna cae sobre lo pisable", str(h[0]))
+	# La antorcha no alumbra el relieve: su luz no llega a él.
+	var alcance: float = MapaSelloAtmosfera.FUEGOS[0][4]
+	var medio := (MapaSello.RELIEVE[0] + MapaSello.RELIEVE[1]) * 0.5
+	comprobar(MapaSelloAtmosfera.ANTORCHA.distance_to(medio) > alcance + 1.0, "la antorcha no alumbra el relieve",
+			"a %.1f m" % MapaSelloAtmosfera.ANTORCHA.distance_to(medio))
+	comprobar(MapaSello.transitable(MapaSelloAtmosfera.ANTORCHA) > 0.0, "el mástil de la antorcha está en el pasillo, delante del muro")
+	comprobar(MapaSelloAtmosfera.ALCANCE_LUZ_CRISTAL <= 4.0, "la luz de cada cristal alcanza 4 m como mucho")
+	var c := MapaSelloAtmosfera.COLOR_COBALTO
+	comprobar(c.b > c.r * 2.0 and c.b > c.g, "las luces del sello son cobalto, no blancas")
+
+
+func prueba_sello_atmosfera_no_estorba() -> void:
+	for r: Array in MapaSelloAtmosfera.RAICES:
+		for p: Vector3 in r[1]:
+			var xz := _punto_suelo(p)
+			comprobar(not MapaSelloAtmosfera.cerca_del_relieve(xz), "una raíz no toca el relieve", str(p))
+			if p.y < 0.6:
+				comprobar(MapaSelloAtmosfera.admite_estorbo(xz), "raíz a ras de suelo en un sitio que la admite", str(p))
+	for h: Array in MapaSelloAtmosfera.HIEDRA:
+		var c: Vector3 = h[0]
+		comprobar(not MapaSelloAtmosfera.cerca_del_relieve(_punto_suelo(c)), "la hiedra no cubre el relieve", str(c))
+		if c.y - h[2] * 0.5 < 0.6:
+			comprobar(MapaSelloAtmosfera.admite_estorbo(_punto_suelo(c)), "hiedra a ras de suelo en un sitio que la admite", str(c))
+	for l: Array in MapaSelloAtmosfera.LOSAS:
+		comprobar(MapaSelloAtmosfera.admite_estorbo(l[0]), "losa levantada en un sitio que la admite", str(l[0]))
+	for d: Array in MapaSelloAtmosfera.SILLARES:
+		comprobar(MapaSelloAtmosfera.admite_estorbo(d[0]), "sillar en un sitio que lo admite", str(d[0]))
+		var tam: Vector3 = d[2]
+		if MapaSello.transitable(d[0]) > 0.0:
+			comprobar(tam.y <= 0.35, "un sillar dentro del camino no pasa de 0,35 m", str(d[0]))
+	for m: Array in MapaSelloAtmosfera.MUSGO:
+		comprobar(MapaSelloAtmosfera.admite_estorbo(m[0]), "musgo en un sitio que lo admite", str(m[0]))
+
+
+func prueba_sello_atmosfera_zonas_vedadas() -> void:
+	iguales(MapaSelloAtmosfera.admite_estorbo(Vector2(32, 19.5)), false, "el centro de la sala, limpio")
+	for ped: Array in MapaSello.PEDESTALES:
+		iguales(MapaSelloAtmosfera.admite_estorbo(ped[0]), false, "el pedestal no admite estorbos")
+		iguales(MapaSelloAtmosfera.admite_estorbo(ped[0] + Vector2(0, 2.0)), false, "ni su anillo vedado")
+	var medio := (MapaSello.RELIEVE[0] + MapaSello.RELIEVE[1]) * 0.5
+	iguales(MapaSelloAtmosfera.admite_estorbo(medio), false, "el relieve no admite nada delante")
+	iguales(MapaSelloAtmosfera.admite_estorbo(medio + Vector2(0.5, 0.5)), false, "ni a su pie")
+	comprobar(MapaSelloAtmosfera.en_linea_de_tiro(Vector2(29.0, 20.0)), "la franja hacia el cristal oeste cuenta como línea de tiro")
+	comprobar(not MapaSelloAtmosfera.en_linea_de_tiro(Vector2(23.5, 22.0)), "el muro oeste de la sala queda fuera de la línea de tiro")
+	# Los emisores tienen nombre único y los dos sitios mudos del documento de audio existen.
+	var vistos := {}
+	for e: Array in MapaSelloAtmosfera.EMISORES + MapaSelloAtmosfera.EMISORES_MUDOS:
+		comprobar(not vistos.has(e[0]), "nombre de emisor único", str(e[0]))
+		vistos[e[0]] = true
+	for n: String in ["VientoAcantilado", "ValleLejano", "GoteoPasillo"]:
+		comprobar(vistos.has(n), "el emisor mudo %s existe" % n)
+	for e: Array in MapaSelloAtmosfera.EMISORES:
+		comprobar(Sonidos.EVENTOS.has(e[3]), "el evento %s existe en Sonidos" % e[3])

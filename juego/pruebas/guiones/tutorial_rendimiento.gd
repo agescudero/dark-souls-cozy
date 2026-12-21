@@ -20,6 +20,9 @@ const COMBATE_MAGOS := Vector2(111.5, 25)
 ## En coordenadas locales del tramo 3 (la cámara de la llama).
 const SITIOS_CAMARA := [[&"pasillo", Vector2(8, 43)], [&"escalinata", Vector2(20, 36.6)], [&"umbral", Vector2(21.4, 25.6)],
 		[&"sala", Vector2(20, 19)], [&"salida", Vector2(20, 9)]]
+## En coordenadas locales del tramo 4 (el pasillo, la sala del sello y el mirador).
+const SITIOS_SELLO := [[&"t4_pasillo", Vector2(20, 45)], [&"t4_relieve", Vector2(20.6, 36.2)], [&"t4_entrada_sala", Vector2(32, 26.5)],
+		[&"t4_sala_hilos", Vector2(32, 19.5)], [&"t4_puerta", Vector2(32, 14)]]
 
 
 func limite_s() -> float:
@@ -46,7 +49,8 @@ func guion() -> void:
 	EstadoJuego.cinematica_ruinas_vista = true  # medir el sitio, no la cinemática
 	nivel.santuario.foso.set_physics_process(false)
 	jugador.invulnerable_guion = true
-	if "--solo_t4" in OS.get_cmdline_user_args():  # para iterar: solo la panorámica del mirador
+	if "--solo_t4" in OS.get_cmdline_user_args():  # para iterar: solo el tramo 4 y su panorámica
+		await _tramo4()
 		await _panoramica()
 		_terminar()
 		return
@@ -74,8 +78,27 @@ func guion() -> void:
 	get_tree().process_frame.disconnect(contar)
 	_comprobar(cargas[0] > 0, "tutorial_rendimiento: durante la medida del foso, los magos conjuran", str(cargas[0]))
 	await _camara_de_la_llama()
+	await _tramo4()
 	await _panoramica()
 	_terminar()
+
+
+## Tramo 4 (tarea t4-atmosfera): cinco sitios andando (la sala con los dos cristales, los hilos y el sello encendidos), la apertura de la
+## puerta (los dos cristales rotos: hilos que se recogen, sello que se deshace y la losa que se hunde, 10 s) y el mirador.
+func _tramo4() -> void:
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	nivel.camara.apagar_combate()
+	var d := Vector2(MapaSello.DESPLAZAMIENTO.x, MapaSello.DESPLAZAMIENTO.z)
+	for sitio: Array in SITIOS_SELLO:
+		await _medir(sitio[0], _en(sitio[1] + d))
+	var sala := nivel.sello.sala
+	_colocar(_en(Vector2(32, 15.5) + d))
+	await _esperar(1.0)
+	for c in sala.cristales:
+		if is_instance_valid(c):
+			c.romper()
+	await _medir(&"t4_apertura", _en(Vector2(32, 15.5) + d), 10.0)
+	await _medir(&"t4_mirador", _en(Vector2(32, 6) + d), 5.0)
 
 
 ## Tramo 4 (tarea t4-panoramica): los fps de todo el plano de la panorámica (la repetición desde 1,8 s: 12,2 s), con el caballero

@@ -115,6 +115,19 @@ func _pasada_0() -> void:
 	_comprobar(sala.sello.izq_encendida and sala.sello.der_encendida and _centro_x(sala.sello.izq) < _centro_x(sala.sello.der),
 			"t4_sala_sello: el sello son dos mitades encendidas y la izquierda cae del lado de CO (CA1)")
 	_comprobar(is_equal_approx(co.periodo_actual(), 2.0) and is_equal_approx(ce.periodo_actual(), 2.0), "t4_sala_sello: los cristales laten cada 2,0 s")
+	# t4-atmosfera: la luz cobalto de cada cristal (4 m), la del sello (encendida) y las motas junto a cada hilo.
+	for c: CristalDrazgo in [co, ce]:
+		var luces := c.find_children("*", "OmniLight3D", false, false)
+		_comprobar(luces.size() == 1 and absf((luces[0] as OmniLight3D).omni_range - MapaSelloAtmosfera.ALCANCE_LUZ_CRISTAL) < 0.01
+				and not (luces[0] as OmniLight3D).shadow_enabled and (luces[0] as OmniLight3D).light_color.b > 0.9,
+				"t4_sala_sello: %s lleva una luz cobalto de 4 m, sin sombra" % c.name)
+		_comprobar(c.find_child("Cristal", true, false) != null and c.find_children("*", "MeshInstance3D", true, false).size() >= 2,
+				"t4_sala_sello: %s usa la pieza cristal_drazgo del kit" % c.name)
+	_comprobar(sala.sello.luz != null and sala.sello.luz.visible and sala.sello.luz.light_energy > MapaSelloAtmosfera.SELLO_ENERGIA * 0.6
+			and not sala.sello.luz.shadow_enabled, "t4_sala_sello: el sello da luz cobalto sin sombra mientras arde")
+	for h: HiloLuz in [h_o, h_e]:
+		var motas := h.get_node_or_null(^"Motas") as CPUParticles3D
+		_comprobar(motas != null and motas.emitting and motas.amount == MapaSelloAtmosfera.MOTAS_HILO, "t4_sala_sello: junto a cada hilo suben motas cobalto")
 	var losa_y0 := puerta.losa.position.y
 	await _desde_la_base_del_plinto()
 
@@ -162,6 +175,8 @@ func _pasada_0() -> void:
 	await _esperar(0.8)
 	_comprobar(not is_instance_valid(h_o) and is_instance_valid(h_e), "t4_sala_sello: el hilo de CO se recoge y se borra; el de CE sigue (CA4)")
 	_comprobar(not sala.sello.izq_encendida and sala.sello.der_encendida, "t4_sala_sello: la mitad izquierda del sello se apaga y la derecha, no (CA4)")
+	_comprobar(sala.sello.luz.visible and sala.sello.luz.light_energy < MapaSelloAtmosfera.SELLO_ENERGIA * 0.7 and sala.sello.luz.light_energy > 0.0,
+			"t4_sala_sello: con media marca apagada, la luz del sello baja a la mitad", "%.2f" % sala.sello.luz.light_energy)
 	_comprobar(absf((puerta.losa.position.y - losa_y0) - (-0.05)) < 0.006, "t4_sala_sello: la puerta cede 5 cm (CA4)", "%.3f m" % (puerta.losa.position.y - losa_y0))
 	_comprobar(is_equal_approx(ce.periodo_actual(), 1.0) and is_equal_approx(ce.brillo_base(), 1.6) and is_equal_approx(h_e.factor, 1.5),
 			"t4_sala_sello: CE se intensifica: late cada 1,0 s, brillo ×1,6 y su hilo ×1,5 (CA4)", "%.2f s, ×%.2f, ×%.2f" % [ce.periodo_actual(), ce.brillo_base(), h_e.factor])
@@ -182,6 +197,7 @@ func _pasada_0() -> void:
 	_comprobar(EstadoJuego.puerta_sello_abierta and sala.interactuable != null and not sala.interactuable.activo,
 			"t4_sala_sello: queda anotada `puerta_sello_abierta` y la puerta ya no se puede leer (CA8)")
 	_comprobar(sala.sello.deshecho and not sala.sello.izq.visible and not sala.sello.der.visible, "t4_sala_sello: el sello se ha deshecho del todo (CA5)")
+	_comprobar(not sala.sello.luz.visible, "t4_sala_sello: deshecho el sello, su luz se va")
 	await _esperar(2.0)
 	_comprobar(not jugador.camara.enfocando() and jugador.camara.peso_enfoque < 0.02, "t4_sala_sello: la cámara vuelve al caballero (CA6)",
 			"peso %.2f" % jugador.camara.peso_enfoque)

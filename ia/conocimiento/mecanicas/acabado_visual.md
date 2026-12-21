@@ -74,6 +74,9 @@
 Lo que se ve desde el mirador, todo `visible = false` fuera del plano y sin texturas (no cuesta arranque; se construye al primer plano): **C1** real (1.200 copas cónicas en un `MultiMesh`, `Panoramica.pendiente_ladera` 0,9, por debajo de −20°), **cuatro telones** `TelonPanoramica` (C2 600 m, C3 1.500, C4 3.000, C5 5.000; sector de 195° de −120° a +75° y de −25° a +30°, siluetas planas de `MapaPanoramica`, material sin sombreado, sin niebla, sin escritura de profundidad, `render_priority` de atrás adelante) y el **cielo** (220 estrellas y el disco de luna a +26° / 27°, azul pálido `#687A99` en el dato: el mapa de tonos filmic de la escena lo aclara ≈ 3 veces, y los telones y la luna se ajustaron con la foto). Contrato con el arte definitivo: `res://arte/panoramica/telon_c2.png` … `telon_c5.png` (RGBA, cilíndrica, 195° × 55°); si existen, el telón usa la textura. **Luces lejanas** (≈ 60: 40 cálidas `#FFB45A` en el poblado, tres en el cruce, pesquero, Atalaya violeta-rosa, castillo frío, Galen Lorian violeta, Catedral fría; nunca blanco): `MultiMesh` de billboards con `luces_lejanas.gdshader` (aditivo, titileo en el sombreador). **Aullido**: un cuadrado de 16° × 8° sobre la Catedral con `aullido.gdshader` (ruido 128² desplazado). Lección: los sombreadores propios necesitan `fog_disabled` (la niebla volumétrica los teñía de azul).
 - Archivos: [escenario_tramos](../estructura/escenario_tramos.md).
 
+## El tramo 4 de noche (t4-atmosfera)
+Pasillo, sala del sello y mirador, todo con piezas del kit drazgo (muros `muro_alto` de 2,56 m en el pasillo, monumentales en la sala; el cristal es la pieza `cristal_drazgo`). **Luz (§6 del nivel):** haces de luna (el de la sala es la **única luz con sombra** del tramo), antorcha cálida con parpadeo, luz cobalto de cada cristal (4 m), del sello (3 m de alto, 5 m de alcance, baja con cada mitad apagada) y de las motas de los hilos, brillo turquesa del oratorio y resplandor del valle `#D9A066` muy tenue bajo la balaustrada. **Paso del tiempo:** raíces, hiedra, losas, sillares y musgo, sin colisión y **nunca sobre el relieve ni en la línea de tiro de la sala** (zonas vedadas en `MapaSelloAtmosfera`). **Medido (1080p, con ventana):** 136–175 fps en el pasillo, la sala, la apertura y el mirador; 180 en la panorámica. Archivos: [escenario_tramos](../estructura/escenario_tramos.md). Sonido: [tutorial_04_audio](../../../docs/niveles/tutorial_04_audio.md).
+
 ## Pruebas
 - Unitarias `prueba_modelos`, `prueba_mapas_ruinas_escenario`, `prueba_modelos`, `prueba_mapas_camara_sello`; guiones `poblado_rume`, `equipo`, `tutorial_atmosfera`, `t2_atmosfera`, `t3_atmosfera`, `tutorial_decorado`, `tutorial_rendimiento` (≥ 60 fps).
 
@@ -86,6 +89,7 @@ Lo que se ve desde el mirador, todo `visible = false` fuera del plano y sin text
 - Tarea `t2-atmosfera`: el santuario de noche.
 - Tarea `t3-atmosfera`: la cámara de la llama de noche (piedra monumental, luz, paso del tiempo, partículas y sonido).
 - Tarea `t4-panoramica`: telones, luces lejanas, Aullido y luna de la panorámica de Lordania.
+- Tarea `t4-atmosfera`: el tramo 4 de noche (kit drazgo, luces cobalto, vegetación, partículas y emisores).
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.

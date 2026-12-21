@@ -24,6 +24,7 @@ var der_encendida := true
 var deshecho := false
 
 var _mats: Array[ShaderMaterial] = [null, null]
+var luz: OmniLight3D  ## la luz cobalto del sello: baja con cada mitad apagada y se va al deshacerse (t4-atmosfera)
 var _fuerza := [1.0, 1.0]  ## 0 = apagada, 1 = encendida (se anima al apagar)
 var _flash := 0.0
 var _t := 0.0
@@ -35,6 +36,7 @@ func montar(mitad_izq: Node3D, mitad_der: Node3D) -> void:
 	der = mitad_der
 	_mats[Lado.IZQ] = _propio(izq)
 	_mats[Lado.DER] = _propio(der)
+	_poner_luz()
 	_pintar()
 
 
@@ -110,6 +112,7 @@ func deshacer(segundos: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_luz_viva()
 	if not deshecho or _flash > 0.0:
 		_pintar()
 
@@ -164,3 +167,23 @@ func deshacer_ya() -> void:
 	der_encendida = false
 	izq.visible = false
 	der.visible = false
+
+
+## La luz cobalto del sello, sin sombra, en su centro.
+func _poner_luz() -> void:
+	luz = OmniLight3D.new()
+	luz.name = "LuzSello"
+	luz.light_color = COBALTO
+	luz.light_energy = MapaSelloAtmosfera.SELLO_ENERGIA
+	luz.omni_range = MapaSelloAtmosfera.SELLO_ALCANCE
+	luz.shadow_enabled = false
+	add_child(luz)
+
+
+## Su energía es la media de las dos mitades, con el latido; deshecho el sello, se apaga.
+func _luz_viva() -> void:
+	if luz == null:
+		return
+	var fuerza := 0.0 if deshecho else (float(_fuerza[Lado.IZQ]) + float(_fuerza[Lado.DER])) * 0.5
+	luz.light_energy = MapaSelloAtmosfera.SELLO_ENERGIA * fuerza * (0.85 + 0.15 * sin(TAU * _t / 2.0))
+	luz.visible = luz.light_energy > 0.01

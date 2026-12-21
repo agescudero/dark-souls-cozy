@@ -92,7 +92,7 @@ Choques metálicos de la pelea de ⑪ que guían hacia las ruinas; avisa antes d
 ### `atmosfera.gd` — `Atmosfera` (Node3D)
 Piezas comunes de la atmósfera de cualquier tramo, sin datos de ningún mapa: haces de luna, partículas y sus materiales,
 emisores en bucle y su silencio. Cada tramo la extiende y sobrescribe `_en()` (dónde está su suelo).
-- **Entrada:** `callar_ambiente()`, `emisores`, `quad()` (estática, también la usa el poblado Rume).
+- **Entrada:** `callar_ambiente()`, `emisores`, `quad()` (estática, también la usa el poblado Rume); las mezclas de partículas comunes `_pm_brasas`, `_pm_motas`, `_pm_polvo`, `_pm_luciernagas`, `_pm_rastro` (la cámara de la llama y el tramo 4 las comparten).
 
 ### `atmosfera_tutorial.gd` — `AtmosferaTutorial` (Atmosfera)
 Noche del tramo 1: haces de luna, luces cálidas con parpadeo, partículas, niebla del arroyo y ambientes en bucle.

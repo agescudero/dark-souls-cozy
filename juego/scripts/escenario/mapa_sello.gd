@@ -52,7 +52,7 @@ const PENDIENTES: Array[StringName] = [&"escalinata"]
 
 # --- Muros (cajas) ---------------------------------------------------------------------------------
 
-const ALTO_MURO_PASILLO := 3.5  ## al oeste y al norte del pasillo (también el chaflán del relieve)
+const ALTO_MURO_PASILLO := 2.56  ## al oeste y al norte del pasillo (también el chaflán del relieve): la pieza `muro_alto` del kit (t4-atmosfera; antes 3,5 m en caja)
 const ALTO_MURO_SALA := 5.0  ## norte, noroeste, noreste y oeste de la sala
 const ALTO_PRETIL := 1.0  ## el resto: nunca tapan al caballero
 const LIMITE_MIRADOR := 3.0  ## m: el límite invisible al norte, sobre la balaustrada
@@ -79,7 +79,7 @@ const PEDESTALES := [[Vector2(26.5, 15), 2.4, 1.3], [Vector2(37.5, 15), 2.4, 1.3
 ## Rocas del mirador: [centro, radio].
 const ROCAS := [[Vector2(24.2, 9.6), 0.9], [Vector2(38.6, 3.9), 0.7]]
 ## El panel de relieve del chaflán, de un extremo a otro; mira al sureste.
-const RELIEVE: Array[Vector2] = [Vector2(18.9, 35.6), Vector2(20.6, 33.9)]
+const RELIEVE: Array[Vector2] = [Vector2(18.8, 35.7), Vector2(20.7, 33.8)]  ## 2,7 m: lo que mide la pieza `relieve_baston`
 const ALTO_RELIEVE := 0.4  ## m sobre el suelo del pasillo
 
 # --- Beats y «Continuará…» ---------------------------------------------------------------------------

@@ -98,6 +98,7 @@ func _crear_cristal(lado: int) -> void:
 	c.name = "CristalOeste" if lado == Lado.OESTE else "CristalEste"
 	c.escala = ESCALA
 	c.altura_centro = ALTURA_CENTRO
+	c.alcance_luz = MapaSelloAtmosfera.ALCANCE_LUZ_CRISTAL
 	c.alcance_fijado = ALCANCE_FIJADO
 	c.interactuable = false
 	c.periodo_pulso = 2.0

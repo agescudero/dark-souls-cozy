@@ -45,8 +45,3 @@ func _ready() -> void:
 			Color(0.2, 0.33, 0.13), 0.0), parches)
 
 
-## Un cubo de lado 1, que se escala por sillar.
-static func _malla_sillar() -> Mesh:
-	var m := BoxMesh.new()
-	m.size = Vector3.ONE
-	return m

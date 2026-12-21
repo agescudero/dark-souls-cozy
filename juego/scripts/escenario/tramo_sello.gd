@@ -15,6 +15,7 @@ var fin: FinProvisional
 var panoramica: Panoramica  ## el plano de Lordania del mirador (t4-panoramica)
 var puerta: PuertaDrazga  ## la puerta grande de la sala (cerrada); `abrir_ya()` es el atajo de los guiones y de la tecla F9
 var sala: SalaSello  ## el puzle de la sala (cristales, hilos, sello y secuencia de apertura)
+var atmosfera: AtmosferaSello  ## luz, partículas y sonido de la noche (t4-atmosfera)
 
 var _relieve: CampoSello  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoSello
@@ -43,6 +44,12 @@ func _ready() -> void:
 	fin.puerta = puerta
 	fin.permitido = func() -> bool: return EstadoJuego.panoramica_vista  # el «Continuará…» exige haber visto la panorámica
 	add_child(fin)
+	atmosfera = AtmosferaSello.new()
+	atmosfera.name = "Atmosfera"
+	add_child(atmosfera)
+	var vegetacion := VegetacionSello.new()
+	vegetacion.name = "Vegetacion"
+	add_child(vegetacion)
 	panoramica = Panoramica.new()
 	add_child(panoramica)
 
