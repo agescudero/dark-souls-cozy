@@ -210,3 +210,106 @@ func prueba_copas_de_c1() -> void:
 		if Vector2(c.x, c.z).distance_to(Vector2(asomo.x, asomo.z)) > Vector2(lejos.x, lejos.z).distance_to(Vector2(asomo.x, asomo.z)):
 			lejos = c
 	comprobar(lejos.y < asomo.y - 20.0, "las lejanas están mucho más abajo: baja la ladera", "%.1f" % lejos.y)
+
+
+# --- La vista libre del mirador (contemplar-libre): `MiradaLibre` -------------------------------------------
+
+func _libre(aspecto := 16.0 / 9.0) -> MiradaLibre:
+	var m := MiradaLibre.new(-5.0, -14.0)
+	m.fijar_limites(MiradaLibre.semicampo(43.0, aspecto))
+	return m
+
+
+func _girar(m: MiradaLibre, entrada: Vector2, segundos: float, dt := 1.0 / 60.0) -> void:
+	var t := 0.0
+	while t < segundos:
+		m.actualizar(dt, entrada)
+		t += dt
+
+
+func prueba_libre_arranca_donde_se_pide() -> void:
+	var m := _libre()
+	casi(m.rumbo, -5.0, "arranca mirando al poblado (rumbo −5°)")
+	casi(m.cabeceo, -14.0, "con el cabeceo del final del plano (−14°)")
+	_girar(m, Vector2.ZERO, 2.0)
+	casi(m.rumbo, -5.0, "sin entrada no se mueve (rumbo)")
+	casi(m.cabeceo, -14.0, "ni en cabeceo")
+
+
+func prueba_libre_inercia() -> void:
+	var m := _libre()
+	m.rumbo = m.rumbo_min  # lejos del tope derecho: que el tope blando no cuente aquí
+	_girar(m, Vector2(1, 0), 0.05)
+	comprobar(m.vel_rumbo > 0.0 and m.vel_rumbo < m.vel_max_rumbo * 0.5, "al empezar acelera, no salta a la velocidad máxima", "%.2f" % m.vel_rumbo)
+	_girar(m, Vector2(1, 0), 1.0)
+	comprobar(m.vel_rumbo > m.vel_max_rumbo * 0.95 and m.vel_rumbo <= m.vel_max_rumbo + 0.001, "con la entrada sostenida llega a la velocidad máxima", "%.2f" % m.vel_rumbo)
+	_girar(m, Vector2.ZERO, 2.0)
+	comprobar(absf(m.vel_rumbo) < 0.5, "al soltar, la velocidad decae a 0", "%.3f" % m.vel_rumbo)
+
+
+func prueba_libre_topes_blandos_y_duros() -> void:
+	var m := _libre()
+	var max_vel := 0.0
+	var t := 0.0
+	while t < 12.0:
+		m.actualizar(1.0 / 60.0, Vector2(1, 1))
+		max_vel = maxf(max_vel, m.vel_rumbo)
+		t += 1.0 / 60.0
+	casi(m.rumbo, m.rumbo_max, "el rumbo llega al tope derecho y no lo pasa", 0.01)
+	casi(m.cabeceo, m.cabeceo_max, "el cabeceo, al de arriba", 0.01)
+	_girar(m, Vector2(-1, -1), 20.0)
+	casi(m.rumbo, m.rumbo_min, "y al tope izquierdo", 0.01)
+	casi(m.cabeceo, m.cabeceo_min, "y al de abajo", 0.01)
+	# Blando: lanzado a toda velocidad hacia el tope, frena antes de llegar (sin golpe) y no lo rebasa.
+	var b := _libre()
+	b.rumbo = b.rumbo_max - 10.0
+	b.vel_rumbo = b.vel_max_rumbo
+	var vel_a_1_grado := -1.0
+	var pasa := false
+	t = 0.0
+	while t < 6.0:
+		b.actualizar(1.0 / 60.0, Vector2(1, 0))
+		if vel_a_1_grado < 0.0 and b.rumbo_max - b.rumbo <= 1.0:
+			vel_a_1_grado = b.vel_rumbo
+		pasa = pasa or b.rumbo > b.rumbo_max + 0.0001
+		t += 1.0 / 60.0
+	comprobar(vel_a_1_grado >= 0.0 and vel_a_1_grado < b.vel_max_rumbo * 0.4, "a 1° del tope ya va a menos del 40 % de la velocidad máxima", "%.2f" % vel_a_1_grado)
+	comprobar(not pasa, "y sin rebasarlo en ningún fotograma")
+	# Duro: un paso enorme no lo saca.
+	var d := _libre()
+	d.actualizar(5.0, Vector2(1, 1))
+	comprobar(d.rumbo <= d.rumbo_max and d.cabeceo <= d.cabeceo_max, "un fotograma de 5 s no se pasa del tope")
+	var e := _libre()
+	e.actualizar(5.0, Vector2(-1, -1))
+	comprobar(e.rumbo >= e.rumbo_min and e.cabeceo >= e.cabeceo_min, "ni por el otro lado")
+
+
+func prueba_libre_limites_por_aspecto() -> void:
+	casi(MiradaLibre.semicampo(43.0, 16.0 / 9.0), 35.0, "el semicampo horizontal a 16:9 son ≈ 35°", 0.15)
+	var a := _libre(16.0 / 9.0)
+	var an := _libre(21.0 / 9.0)
+	var c := _libre(4.0 / 3.0)
+	comprobar(a.rumbo_min < -80.0 and a.rumbo_min > -86.0 and a.rumbo_max > 36.0 and a.rumbo_max < 40.0, "a 16:9 el centro va de ≈ −83° a ≈ +38°", "%.1f %.1f" % [a.rumbo_min, a.rumbo_max])
+	comprobar(an.rumbo_max - an.rumbo_min < a.rumbo_max - a.rumbo_min, "a 21:9 el arco de giro se estrecha")
+	comprobar(c.rumbo_max - c.rumbo_min > a.rumbo_max - a.rumbo_min, "y a 4:3 se ensancha")
+	for m: MiradaLibre in [a, an, c]:
+		var semi := MiradaLibre.semicampo(43.0, 16.0 / 9.0) if m == a else (MiradaLibre.semicampo(43.0, 21.0 / 9.0) if m == an else MiradaLibre.semicampo(43.0, 4.0 / 3.0))
+		comprobar(m.rumbo_min - semi >= MapaPanoramica.ARCO_DESDE - 0.001 and m.rumbo_max + semi <= MapaPanoramica.ARCO_HASTA + 0.001,
+				"el encuadre nunca sale del arte (±%.0f°)" % semi, "%.1f %.1f" % [m.rumbo_min - semi, m.rumbo_max + semi])
+	# Con un campo mayor que el arco, se queda quieto en el centro.
+	var ancho := MiradaLibre.new(0.0, 0.0)
+	ancho.fijar_limites(120.0)
+	casi(ancho.rumbo_min, ancho.rumbo_max, "con un campo mayor que el arco no hay giro")
+	# Lo que hay que ver a 16:9: el pueblo pesquero y la Catedral con su Aullido.
+	comprobar(a.rumbo_min - 35.0 <= -108.0 and (a.rumbo_min + 35.0) >= -106.0 - 0.001, "a la izquierda entran el pueblo pesquero y el cementerio (−106° y −109°)")
+	comprobar(a.rumbo_max - 35.0 <= 59.0 - 9.0 and a.rumbo_max + 35.0 >= 59.0 + 9.0, "a la derecha entra la Catedral con su Aullido (59° ± 9°)")
+
+
+func prueba_libre_paralaje() -> void:
+	var m := _libre()
+	m.rumbo = m.rumbo_min
+	casi(m.lateral(), -m.paralaje * 0.5, "el paralaje va de −1 m en el extremo izquierdo")
+	m.rumbo = m.rumbo_max
+	casi(m.lateral(), m.paralaje * 0.5, "a +1 m en el derecho")
+	m.rumbo = (m.rumbo_min + m.rumbo_max) * 0.5
+	casi(m.lateral(), 0.0, "y 0 en el centro")

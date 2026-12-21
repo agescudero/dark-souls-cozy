@@ -226,6 +226,7 @@ juego/scripts/escenario/panoramica | t4_recorrido tutorial_avance tutorial_rendi
 juego/scripts/escenario/telon_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/mapa_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/guion_panoramica | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/mirada_libre | t4_recorrido
 juego/arte/shaders/luces_lejanas | t4_recorrido tutorial_rendimiento
 juego/arte/shaders/aullido | t4_recorrido tutorial_rendimiento
 # t3-cristal-pila: el cristal de la pila, los bloqueos suaves, la pista y el primer fuego
