@@ -1155,11 +1155,14 @@ def recibir_dano():
     ]
 
 
+EN_SUELO = {"BR": br(-0.95, -0.3, 0, "mundo"), "ESP": esp((-0.75, -0.65, 0), (0, 0, 1), "mundo"),
+            "BL": br(0.75, 0.6, -0.25, "mundo"), "ESC": esc((0.15, 0, -1), (1, 0.6, 0), "mundo"),
+            "BAST": bast((-1, -0.3, 0.06), (0, 0, 1), "mundo"), PR: rot(0, 8), PL: rot(0, -8)}
+TENDIDO = {**EN_SUELO, RAIZ: {"rot": (88, 0, 0), "loc": (0, -0.07, 0)}, T: rot(2), C: rot(-6, 0, -70)}
+
+
 def caer_bocabajo():
-    en_suelo = {"BR": br(-0.95, -0.3, 0, "mundo"), "ESP": esp((-0.75, -0.65, 0), (0, 0, 1), "mundo"),
-                "BL": br(0.75, 0.6, -0.25, "mundo"), "ESC": esc((0.15, 0, -1), (1, 0.6, 0), "mundo"),
-                "BAST": bast((-1, -0.3, 0.06), (0, 0, 1), "mundo"), PR: rot(0, 8), PL: rot(0, -8)}
-    tendido = {**en_suelo, RAIZ: {"rot": (88, 0, 0), "loc": (0, -0.07, 0)}, T: rot(2), C: rot(-6, 0, -70)}
+    en_suelo, tendido = EN_SUELO, TENDIDO
     return [
         (1, {}, {}),
         (3, {T: rot(-22, 0, 8), C: rot(-18), R: rot(25, 25), L: rot(25, -25), RAIZ: loc(0, 0.04, 0)}, {}),
@@ -1374,6 +1377,77 @@ def incorporarse():
 
 
 
+# --- Despertar (tarea animacion-despertar): del suelo a la hoguera, malherido y sin armas -------------------------
+# Cuatro clips encadenados: «despertar» (tendido → apoyado en los brazos), «levantarse_dificil» (→ de pie, encorvado),
+# «cojear» (bucle: la pierna izquierda herida) y «lamentar» (mira a los caídos, niega y vuelve al reposo sin armas).
+# La espada y el escudo van aparcados (en el juego no se ven: empieza sin armas). Mano izquierda al hombro derecho.
+HOMBRO = br(-0.75, -0.5, -0.5)  # la mano izquierda cruza el pecho y se agarra el hombro derecho (más arriba se mete en la gola)
+SUELTO_R = {"BR": br(-0.3, 0.04, -0.95), "ESP": HOJA_APARCADA, "ESC": ESCUDO_APARCADO}  # derecha colgando
+CON_HOMBRO = {**SUELTO_R, "BL": HOMBRO}
+CAB = 3  # cabeza algo gacha: con más, la gola se mete en la mano
+APOYO = {"BR": br(-0.35, -0.1, -0.93, "mundo"), "BL": br(0.35, -0.1, -0.93, "mundo"), "ESP": HOJA_APARCADA,
+         "ESC": ESCUDO_APARCADO, PR: rot(0, 8), PL: rot(0, -8)}
+ALTO = {**APOYO, RAIZ: {"rot": (68, 0, 0), "loc": (0, -0.07, 0)}, T: rot(-16), C: rot(-34, 0, 6)}
+
+
+def despertar():
+    """Tendido bocabajo (último fotograma de «caer_bocabajo») → respira (1–24), gira y alza la cabeza (24–50) y se
+    apoya en los brazos levantando el pecho (50–96)."""
+    respira = {**TENDIDO, T: rot(5), C: rot(-6, 0, -68)}
+    cabeza = {**TENDIDO, RAIZ: {"rot": (86, 0, 0), "loc": (0, -0.07, 0)}, T: rot(-4), C: rot(-24, 0, -34)}
+    sube = {**APOYO, RAIZ: {"rot": (78, 0, 0), "loc": (0, -0.07, 0)}, T: rot(-10), C: rot(-30, 0, -10)}
+    s = {"suelo": True}
+    return [(1, TENDIDO, s), (12, respira, s), (24, TENDIDO, s), (36, cabeza, s), (50, cabeza, s),
+            (66, sube, s), (82, ALTO, s), (96, ALTO, s)]
+
+
+def levantarse_dificil():
+    """De apoyado en los brazos a de pie, encorvado, con la mano izquierda ya en el hombro derecho: cuatro apoyos
+    (1–20), de rodillas (20–44), un descanso jadeando (44–56), un pie plantado (56–72) y arriba (72–96)."""
+    cuatro = {**ALTO, RAIZ: {"rot": (52, 0, 0), "loc": (0, -0.05, 0)}, T: rot(-8), C: rot(-22), PR: rot(58, 0, 4),
+              PL: rot(66, 0, -4)}
+    rodillas = {**BRAZOS_LIBRES, **RODILLAS, "BR": br(-0.3, -0.55, -0.78), "BL": br(0.3, -0.55, -0.78), T: rot(18),
+                C: rot(26)}
+    jadea = {**rodillas, T: rot(22), C: rot(30)}
+    jadea2 = {**rodillas, T: rot(17), C: rot(20)}
+    pie = {**BRAZOS_LIBRES, PR: rot(40, 0, 2), PL: rot(82, 0, -4), T: rot(24), C: rot(18), "BR": br(-0.3, -0.45, -0.8),
+           "BL": br(0.25, -0.5, -0.82)}
+    medio = {**BRAZOS_LIBRES, PR: rot(14, 0, 1), PL: rot(56, 0, -2), T: rot(22, 0, -4), C: rot(14),
+             "BR": br(-0.3, -0.2, -0.93), "BL": br(0.15, -0.55, -0.78)}
+    arriba = {**CON_HOMBRO, PR: rot(0), PL: rot(8, 0, -2), T: rot(14, 0, -6), C: rot(CAB, 0, 4)}
+    s = {"suelo": True}
+    return [(1, ALTO, s), (20, cuatro, s), (34, rodillas, s), (44, rodillas, s), (50, jadea, s), (56, jadea2, s),
+            (66, pie, s), (80, medio, s), (96, arriba, s)]
+
+
+def cojear():
+    """Bucle de 36: camina encorvado, hacia la hoguera, con la mano izquierda en el hombro derecho. Cojea de la
+    izquierda: paso corto con esa pierna y se hunde sobre ella; la derecha da el paso largo."""
+    base = {**CON_HOMBRO, C: rot(CAB, 0, 4)}
+    a = {**base, PR: rot(-16), PL: rot(12), T: rot(12, 9, -9), RAIZ: {"rot": (0, 7, 0), "loc": (0, 0, -0.016)},
+         "BR": br(-0.3, 0.2, -0.93)}
+    m1 = {**base, T: {"rot": (13, 3, -4), "loc": (0, 0, 0.004)}, RAIZ: {"rot": (0, 2, 0), "loc": (0, 0, -0.008)},
+          "BR": br(-0.3, 0.06, -0.95)}
+    b = {**base, PR: rot(10), PL: rot(-8), T: rot(12, -6, 6), RAIZ: {"rot": (0, -3, 0), "loc": (0, 0, 0.0)},
+         "BR": br(-0.3, -0.1, -0.95)}
+    m2 = {**base, T: {"rot": (13, -2, 2), "loc": (0, 0, 0.004)}, RAIZ: {"rot": (0, 0, 0), "loc": (0, 0, -0.008)},
+          "BR": br(-0.3, 0.06, -0.95)}
+    s = {"suelo": True}  # los pies siempre a ras: el balanceo no los hunde
+    return [(1, a, s), (10, m1, s), (19, b, s), (28, m2, s), (37, a, s)]
+
+
+def lamentar():
+    """De pie, quieto y encorvado, la mano en el hombro: gira la cabeza hacia los caídos (a su izquierda), la deja
+    ahí, niega dos veces despacio, baja la mano y acaba en la pose de «reposo» (fotograma 1), la normal sin armas."""
+    quieto = {**CON_HOMBRO, T: rot(12, 0, -4), C: rot(CAB, 0, 4), PL: rot(6)}
+    mira = {**quieto, T: rot(12, 0, -2), C: rot(8, 0, 52)}
+    n_der = {**quieto, T: rot(11), C: rot(12, 0, 16)}
+    n_izq = {**quieto, T: rot(11), C: rot(12, 0, -16)}
+    suelta = {**BRAZOS_LIBRES, T: rot(6), C: rot(10), "BR": br(-0.3, 0.0, -0.95), "BL": br(0.26, -0.2, -0.93)}
+    return [(1, quieto, {}), (14, mira, {}), (28, mira, {}), (36, n_der, {}), (44, n_izq, {}), (52, n_der, {}),
+            (58, {**quieto, C: rot(12, 0, 0)}, {}), (66, suelta, {}), (72, {}, {})]  # acaba en el reposo armado (sin armas): sin salto al devolver el control
+
+
 def _solo_claves(fn):
     return lambda: fn()[0]
 
@@ -1422,6 +1496,11 @@ ANIMS = {
     "arrodillarse": (24, False, (235, 14, 2.0, (0, 0, 0.4)), arrodillarse, PERSONAJE == "caballero"),
     "hurgar": (24, True, (235, 14, 2.0, (0, 0, 0.35)), hurgar, PERSONAJE == "caballero"),
     "incorporarse": (18, False, (235, 14, 2.0, (0, 0, 0.4)), incorporarse, PERSONAJE == "caballero"),
+    # Despertar (tarea animacion-despertar): también antes de los tres últimos (ver arriba).
+    "despertar": (96, False, (215, 32, 2.4, (0, -0.4, 0.35)), despertar, PERSONAJE == "caballero"),
+    "levantarse_dificil": (96, False, (215, 24, 2.4, (0, -0.2, 0.4)), levantarse_dificil, PERSONAJE == "caballero"),
+    "cojear": (36, True, (215, 14, 2.0, (0, 0, 0.45)), cojear, PERSONAJE == "caballero"),
+    "lamentar": (72, False, (215, 14, 2.0, (0, 0, 0.45)), lamentar, PERSONAJE == "caballero"),
     "rodar": (22, False, (200, 18, 2.2, (0, 0, 0.4)), rodar, True),
     "recibir_dano": (18, False, (235, 20, 2.0, (-0.1, 0.05, 0.45)), recibir_dano, True),
     "caer_bocabajo": (40, False, (215, 32, 2.4, (0, -0.4, 0.35)), caer_bocabajo, True),  # el último (ver arriba)
@@ -1488,7 +1567,7 @@ def _armas_en_espalda(nombre, f):
         return f < CAMBIO_SACAR
     if nombre == "guardar":
         return f >= CAMBIO_GUARDAR
-    return nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL
+    return nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL or nombre in CLIPS_DESPERTAR  # (el despertar, sin armas)
 
 
 def _ver_armas(espalda):
@@ -1511,15 +1590,31 @@ def _ver_armas(espalda):
             o.hide_render = not (espalda and o.name[6:] in nombres)
 
 
+CLIPS_DESPERTAR = ("despertar", "levantarse_dificil", "cojear", "lamentar")  # sin armas: en el juego no se ven
+
+
+def _sin_armas():
+    """Renders del despertar: ni las armas de la mano ni las de la espalda (el caballero empieza desarmado)."""
+    _ver_armas(True)
+    if "fundas" in bpy.data.objects:
+        for o in bpy.data.objects["fundas"].children_recursive:
+            if o.type == "MESH":
+                o.hide_render = True
+
+
 def renderizar(nombre, n, res):
     _, _, (az, el, escala, objetivo), _, _ = ANIMS[nombre]
     az = float(os.environ.get("AZIMUT", az))  # para ver un clip desde otro lado (p. ej. AZIMUT=180: de perfil)
+    el = float(os.environ.get("ELEV", el))  # elevación de la cámara
     escala = float(os.environ.get("ESCALA", escala))  # zoom (menos = más cerca; los clips usan 1,5–2,6)
+    res = int(os.environ.get("RES", res))
     cam = kit.camera(f"cam_{nombre}", az, el, target=objetivo, ortho=escala)
     carpeta = FRAMES / nombre
     carpeta.mkdir(parents=True, exist_ok=True)
     sc.render.resolution_x = sc.render.resolution_y = res
-    for f in range(1, n + 1):
+    if nombre in CLIPS_DESPERTAR:
+        _sin_armas()
+    for f in range(1, n + 1, int(os.environ.get("PASO", 1))):  # PASO=8: un fotograma de cada 8
         sc.frame_set(f)
         if nombre in ("sacar", "guardar") or nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL:
             _ver_armas(_armas_en_espalda(nombre, f))
@@ -1543,15 +1638,21 @@ if __name__ == "__main__":
         kit.cylinder("suelo", 1.1, 1.1, 0.04, kit.material("suelo", "#5E6857", rough=0.95),
                      segments=18, face_front=False, loc=(0, -0.2, -0.02))
         kit.setup_preview(res=320, samples=10, sun=3.8, ambient=1.0)
+    SOLO = [x for x in os.environ.get("SOLO", "").split(",") if x]  # iterar: solo estos clips y sin exportar
     for nombre, (_, _, _, _, exportar) in ANIMS.items():
         if TELA_SI and CLIPS_PROPIOS is None and nombre not in TELA.CLIPS:
             continue  # la realeza (de momento) solo se pasea
+        if SOLO and nombre not in SOLO:
+            continue
         n = grabar(nombre)
         if nombre in a_renderizar:
             renderizar(nombre, n, 480 if nombre == "combo" else 320)
         archivar(nombre, exportar)
         print("OK", nombre, n)
 
+    if SOLO:
+        print("SOLO: sin exportar")
+        sys.exit(0)
     if PERSONAJE == "mago_enemigo":
         HECH.solo_mago(P[RAIZ])
     bpy.context.view_layer.update()

@@ -102,7 +102,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_salvas` | Santuario ⑪⑫: la primera salva en tiempo normal (sin cámara lenta), el aviso de rodar, una voltereta la esquiva, salvas cada 3 s (un rombo como mucho), zoom lejos obligado, G1 baja pegado al suelo al cruzar z = 34, y la muerte (CP4, G1 a su puesto, el aviso vuelve si no rodó) |
 | `t2_galeria` | Santuario ⑬: los arqueros se reagrupan en línea sin tirar, turnos de 2 s en total y salvas al acercarse, G1 sin correa tras el muro, G3 se alza detrás del caballero, la muerte lo devuelve todo a su sitio, el arquero tapado espera, `grupo_derrotado`, D3; G2 en su puesto |
 | `tutorial_decorado` | Sin cajas de greybox a la vista; tiendas y estandarte con trama de tela (`lona`) |
-| `tutorial_inicio` | Despertar, recoger armas, salida |
+| `tutorial_inicio` | Cinemática del despertar (fases, sin poder saltarla, ≈ 16 s, barras, control al final, una sola vez), recoger armas, salida |
 | `tutorial_memorial` | Memorial sobre el aliado |
 | `tutorial_muerte` | Muerte tipo Souls en el tutorial: reaparece en el inicio, montón, el esqueleto del claro vuelve a dormir, llamita fija una vez, B espera |
 | `muerte_souls` | Muerte tipo Souls en la demo: montón grande, 1 al reaparecer, segunda muerte, recogerlo (sonido y mensaje), sin esperanza |

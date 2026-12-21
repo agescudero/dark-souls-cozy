@@ -333,7 +333,7 @@ def medir_memorial(nombre, n):
     frente a la cabeza y al suelo, y lo que el cuerpo rígido baja por debajo del suelo (piernas plegadas, escarpes),
     con la coraza; con la túnica, también sus piernas. Devuelve la peor holgura (m) de las que deben ser ≥ 0 (el cuerpo
     puede apoyar a ras: −1 cm de margen)."""
-    if nombre not in A.CLIPS_MEMORIAL:
+    if nombre not in A.CLIPS_MEMORIAL + A.CLIPS_DESPERTAR:
         return None
     O = bpy.data.objects
     guantes = [O[f"guantelete_{lado}"] for lado in ("R", "L")]

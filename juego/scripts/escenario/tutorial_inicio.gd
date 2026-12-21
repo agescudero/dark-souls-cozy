@@ -3,8 +3,10 @@ extends Node3D
 ## Tutorial, del despertar a la salida del campamento (beats ① ② ③; ver juego/tasks/tutorial-v1/SPEC.md). Lo crea
 ## NivelTutorial. (El pergamino de ⑦ se quitó en la tarea mejora-tutorial: el aviso de atacar sale al alzarse el
 ## esqueleto del claro, en TutorialCombate.)
-##   ① Despertar: fundido desde negro, toma de cámara desde la hoguera, el caballero tendido sin arma ni escudo; se
-##      levanta con el primer movimiento o a los 4 s y sale «{mover} Moverse».
+##   ① Despertar (tarea animacion-despertar): cinemática de ≈ 16 s, una vez por partida y sin poder saltarla. Fundido
+##      desde negro y toma de cámara desde la hoguera; el caballero, tendido y sin arma ni escudo, despierta, se levanta
+##      con dificultad, cojea 2 m hacia la hoguera con la mano en el hombro, mira a los caídos, niega con la cabeza y
+##      queda en su pose normal. Con barras de cine; al acabar recupera el control y sale «{mover} Moverse».
 ##   ② Recoger: espada y escudo en el suelo junto a un cuerpo (copias de las mallas del caballero), con haz de luna y
 ##      destello; al interactuar se equipan.
 ##   ③ Salida: cruzar desarmado la salida del campamento le para, le hace retroceder 1 m y avisa.
@@ -13,11 +15,13 @@ extends Node3D
 
 @export_group("① Despertar")
 @export var t_fundido := 2.0  ## s del fundido desde negro
-@export var t_toma := 3.0  ## s de la toma de cámara hasta el encuadre normal
+@export var t_toma := 6.0  ## s de la toma de cámara hasta el encuadre normal (se abre mientras despierta)
 @export var toma_alto := 4.5  ## m visibles al empezar la toma (más cerca que el encuadre normal, 8,5)
 @export var toma_inclinacion := 58.0  ## grados al empezar la toma (más alta que la normal, 35)
-@export var t_levantarse_solo := 4.0  ## s tendido sin tocar nada antes de levantarse solo
-@export var ritmo_levantarse := 0.8  ## «caer_bocabajo» al revés a este ritmo (≈ 2,1 s)
+@export var t_tendido := 2.0  ## s inmóvil (con el fundido) antes de despertar
+@export var velocidad_cojera := 0.6  ## m/s al cojear hacia la hoguera
+@export var metros_cojera := 2.0  ## m que anda cojeando, hacia la hoguera
+@export var t_barras_fuera := 0.5  ## s antes del final en que se retiran las barras de cine
 @export var t_aviso_mover := 4.0
 @export var metros_aviso_mover := 2.0  ## andados estos metros, el aviso de mover se va
 
@@ -36,15 +40,24 @@ const ARMAS := Vector2(14.65, 38.3)  ## donde flota el aviso de recoger, entre l
 const ESPADA_SUELO := [Vector2(13.95, 38.55), -98.0]  ## empuñadura y giro (la hoja, hacia el este)
 const ESCUDO_SUELO := [Vector2(15.3, 37.95), 25.0]
 
+## Fotograma (24 fps) en que acaba cada clip del despertar: uno menos que sus claves (ver animaciones_v3.py).
+const F_DESPERTAR := 95.0
+const F_LEVANTARSE := 95.0
+const F_COJEAR := 36.0  ## el ciclo de la cojera: se repite a mano mientras anda
+const F_LAMENTAR := 71.0
+## Fases de la cinemática, en orden.
+enum Fase { NINGUNA, TENDIDO, DESPERTAR, LEVANTARSE, COJEAR, LAMENTAR }
+
 var recogido := false  ## ya recogió las armas: la salida ③ queda libre para siempre
+var fase := Fase.NINGUNA  ## en qué punto está la cinemática del despertar
 
 var _jugador: Jugador
 var _interfaz: Interfaz
 var _camara: CamaraIso
 var _armas: Node3D
 var _omitido := false
-var _despertando := false
-var _t_despertar := 0.0
+var _t_cine := 0.0  ## s desde que empezó la cinemática
+var _barras_fuera := false
 var _vigilar_mover := false
 var _t_mover := 0.0
 var _desde_mover := Vector3.ZERO
@@ -74,21 +87,29 @@ func _empezar() -> void:
 	var b02: Vector2 = MapaTutorial.BEATS[&"B02"]
 	_jugador.orientar(Vector3(b02.x, 0, b02.y) - _jugador.global_position)
 	_jugador.modelo.rotation.y = _jugador.mirada
+	if EstadoJuego.despertar_visto:
+		return  # ya despertó en esta partida (p. ej. se recarga la escena): de pie, sin cinemática
+	EstadoJuego.despertar_visto = true
 	_jugador.guion.tumbar()
 	_interfaz.poner_negro(1.0)
 	_interfaz.fundido(0.0, t_fundido)
+	_interfaz.cine().barras(true)
 	_camara.toma_desde(Vector3(HOGUERA.x, MapaTutorial.altura_pisable(HOGUERA) + 0.45, HOGUERA.y),
 			toma_alto, toma_inclinacion, t_toma)
-	_despertando = true
-	_t_despertar = 0.0
+	fase = Fase.TENDIDO
+	_t_cine = 0.0
+	_barras_fuera = false
+	Sonidos.reproducir(&"despertar_respira")
 
 
 ## Para los guiones del piloto que no prueban el principio: de pie, armado, sin fundido ni toma de cámara.
 func omitir() -> void:
 	_omitido = true
-	_despertando = false
 	_buscar()
-	if _jugador.guion.esta_tendido():
+	if fase != Fase.NINGUNA:
+		fase = Fase.NINGUNA
+		_interfaz.cine().barras(false)
+	if _jugador.guion.esta_tendido() or not _jugador.con_control():
 		_jugador.devolver_control()
 	_recoger_sin_escena()
 	_interfaz.poner_negro(0.0)
@@ -98,11 +119,8 @@ func omitir() -> void:
 func _physics_process(delta: float) -> void:
 	if not _jugador:
 		return
-	if _despertando:
-		_t_despertar += delta
-		if _jugador.entrada_movimiento().length() > 0.2 or _t_despertar >= t_levantarse_solo:
-			_despertando = false
-			_jugador.guion.levantarse(ritmo_levantarse)
+	if fase != Fase.NINGUNA:
+		_avanzar_cine(delta)
 	if _vigilar_mover:
 		_t_mover += delta
 		if _jugador.global_position.distance_to(_desde_mover) >= metros_aviso_mover:
@@ -112,6 +130,85 @@ func _physics_process(delta: float) -> void:
 			_vigilar_mover = false
 	if not recogido and not _retrocediendo and _jugador.con_control() and _cruza_salida():
 		_no_puedo_seguir()
+
+
+# --- ① La cinemática del despertar ----------------------------------------------------------------
+
+## Sonidos de la cinemática: [fase, fotograma del clip, evento, dB extra].
+const SONIDOS_CINE := [
+	[Fase.DESPERTAR, 24.0, &"despertar_quejido", 0.0],
+	[Fase.DESPERTAR, 60.0, &"despertar_respira", 0.0],
+	[Fase.LEVANTARSE, 18.0, &"guardar_armas", -8.0],  # el roce de la armadura al apoyarse
+	[Fase.LEVANTARSE, 34.0, &"despertar_quejido", 0.0],
+	[Fase.LEVANTARSE, 46.0, &"despertar_respira", 0.0],
+	[Fase.LEVANTARSE, 66.0, &"despertar_quejido", -2.0],
+	[Fase.LEVANTARSE, 80.0, &"guardar_armas", -8.0],
+	[Fase.LAMENTAR, 34.0, &"despertar_respira", -2.0],  # el suspiro al negar
+]
+## Fotogramas del ciclo de la cojera en que apoya un pie (el paso largo y el corto).
+const PASOS_COJERA := [1.0, 19.0]
+
+var _f_prev := 0.0  ## fotograma del clip en el fotograma de física anterior
+
+
+## Un fotograma de física de la cinemática: cada fase dura lo que su clip y pasa a la siguiente al acabar.
+func _avanzar_cine(delta: float) -> void:
+	_t_cine += delta
+	var anim := _jugador.anim
+	match fase:
+		Fase.TENDIDO:
+			if _t_cine >= t_tendido:
+				_pasar_a(Fase.DESPERTAR, &"despertar", 0.0)
+		Fase.DESPERTAR:
+			if anim.fotograma() >= F_DESPERTAR:
+				_pasar_a(Fase.LEVANTARSE, &"levantarse_dificil", 0.0)
+		Fase.LEVANTARSE:
+			if anim.fotograma() >= F_LEVANTARSE:
+				_pasar_a(Fase.COJEAR, &"cojear", 0.3)
+				var yo := _jugador.global_position
+				var hacia := Vector3(HOGUERA.x - yo.x, 0.0, HOGUERA.y - yo.z).normalized()
+				_jugador.guion.caminar_a(yo + hacia * metros_cojera, velocidad_cojera)
+		Fase.COJEAR:
+			if anim.fotograma() >= F_COJEAR:
+				anim.buscar(0.0)  # el clip es un bucle: se repite a mano (primera y última clave iguales)
+				_f_prev = 0.0
+			if _jugador.guion.en_destino():
+				_pasar_a(Fase.LAMENTAR, &"lamentar", 0.3)
+		Fase.LAMENTAR:
+			if not _barras_fuera and anim.fotograma() >= F_LAMENTAR - t_barras_fuera * Jugador.FPS:
+				_barras_fuera = true
+				_interfaz.cine().barras(false)
+			if anim.fotograma() >= F_LAMENTAR:
+				_terminar_cine()
+	_sonar_cine(anim.fotograma())
+
+
+func _pasar_a(nueva: Fase, clip: StringName, fundido: float) -> void:
+	fase = nueva
+	_f_prev = 0.0
+	_jugador.anim.poner(clip, 0.0, fundido)
+
+
+## Dispara los sonidos cuyo fotograma se acaba de cruzar en la fase actual (y los pasos de la cojera).
+func _sonar_cine(f: float) -> void:
+	for s: Array in SONIDOS_CINE:
+		if s[0] == fase and _f_prev < (s[1] as float) and f >= (s[1] as float):
+			Sonidos.reproducir(s[2] as StringName, null, s[3] as float)
+	if fase == Fase.COJEAR:
+		for p: float in PASOS_COJERA:
+			if _f_prev < p and f >= p:
+				Sonidos.reproducir(&"pasos_tierra", null, -2.0)
+	_f_prev = f
+
+
+## Acaba la cinemática: de pie en su pose normal, sin barras y con el control. Sale «{mover} Moverse».
+func _terminar_cine() -> void:
+	fase = Fase.NINGUNA
+	if not _barras_fuera:
+		_barras_fuera = true
+		_interfaz.cine().barras(false)
+	_jugador.devolver_control()
+	_al_levantarse()
 
 
 func _al_levantarse() -> void:
