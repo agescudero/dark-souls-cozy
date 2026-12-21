@@ -90,7 +90,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `arte/previews/<nombre>/`: hojas de vistas, GIFs e informes (`fotogramas/` no se versiona).
 
 ## En el juego: `juego/arte/`
-- `juego/arte/panoramica/`: salidas de `arte/escenario/lordania/panoramica.py` (capas `c2..c5.png`, `aullido.png`, `luces.json`). Aún no las usa ningún script del juego (las consumirá `t4-panoramica`).
+- `juego/arte/panoramica/`: salidas de `arte/escenario/lordania/panoramica.py` (capas `c2..c5.png`, `aullido.png`, `luces.json`). Las usan `TelonPanoramica` (`c<N>.png`, `aullido.png`) y `MapaPanoramica.luces()` (`luces.json`), tarea `arreglo-panoramica`.
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
   `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
@@ -121,8 +121,8 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `lona.gdshader` | Telas del decorado del campamento (lona de las tiendas, paño del estandarte): trama de tafetán (`tejido.png`) en triplanar a 1,4 m / 0,9 m por textura (un hilo cada 44 / 28 mm: se lee a la cámara), costuras cada 0,7 m, manchas de `ruido.png` y pie más oscuro (`rozadura`); doble cara y `no_tapar`. Lo monta `DecoradoTutorial._mat_lona()` |
   | `sombra_foso.gdshader` | Pasada a pantalla completa que oscurece la sala del foso antes de entrar (`SombraFoso`) |
   | `pared_foso.gdshader` | Paredes del foso del santuario: sillares en penumbra junto al borde que se funden a negro (`DecoradoRuinas._paredes_foso`) |
-  | `luces_lejanas.gdshader` | Las luces del poblado y otros lugares de la panorámica (`Panoramica`): billboards aditivos en un `MultiMesh`, color por instancia y titileo con fase y frecuencia en `INSTANCE_CUSTOM`; `fog_disabled` (la niebla las teñía de azul) |
-  | `aullido.gdshader` | El Aullido sobre la Catedral (`Panoramica`): dos capas de ruido desplazadas en sentidos opuestos y borde elíptico, azul pálido, `fog_disabled` |
+  | `luces_lejanas.gdshader` | Las luces del poblado y otros lugares de la panorámica (`Panoramica`): billboards aditivos en un `MultiMesh`, color por instancia (el alfa es la intensidad) y titileo con fase y frecuencia en `INSTANCE_CUSTOM` (frecuencia 0 = fija); `fog_disabled` (la niebla las teñía de azul) |
+  | `aullido.gdshader` | El Aullido sobre la Catedral (`Panoramica`): la forma es `aullido.png` (uniform `forma`), retorcida en torbellino alrededor del ojo (uniforms `centro`, `radio_grados`, `giro`), ondulada y «respirando» por dos capas de ruido en sentidos opuestos, con relámpagos (`relampago`); `fog_disabled` |
   | `cinta.gdshader` | Cinta del túmulo que ondea |
   | `desaturar.gdshader` | Desaturado de pantalla (cine) |
   | `vineta.gdshader` | Viñeta de los bordes |

@@ -2,7 +2,7 @@ class_name MapaPanoramica
 extends RefCounted
 ## Datos puros de la panorámica de Lordania (tarea t4-panoramica), transcritos de `tutorial_04_panoramica.json` (Godot no
 ## lee `docs/` en ejecución): los 16 lugares con su rumbo y su capa, el horizonte de cada telón, las siluetas provisionales,
-## las luces lejanas, la luna y el Aullido. Rumbos en grados: 0° = norte (−Z), positivo hacia el este; elevaciones en grados
+## las luces lejanas (del JSON del arte) y la luna. Rumbos en grados: 0° = norte (−Z), positivo hacia el este; elevaciones en grados
 ## sobre el horizonte del mirador.
 
 const ARCO_DESDE := -120.0  ## sector de cilindro de cada telón: 195°
@@ -49,26 +49,20 @@ const LUGARES := [
 	[&"cementerio", -109.0, &"C3", &"mastiles", 7.0, 4.5, -1.2, null],
 ]
 
-const COLOR_CALIDO := Color("FFB45A")
-const COLOR_FRIO := Color("9FC4FF")
-const COLOR_VIOLETA := Color("9A6BFF")
-const COLOR_ATALAYA := Color("C57BF0")  ## violeta-rosa
-
-## Luces lejanas: [lugar, cuántas, color, dispersión en rumbo (°), dispersión en elevación (°), tamaño (°), elevación respecto a la base del lugar].
-const LUCES := [
-	[&"poblado", 40, COLOR_CALIDO, 2.6, 1.3, 0.16, 0.4],
-	[&"cruce", 3, COLOR_CALIDO, 1.2, 0.2, 0.11, 0.3],
-	[&"pesquero", 5, COLOR_CALIDO, 1.8, 0.3, 0.12, 0.3],
-	[&"atalaya", 1, COLOR_ATALAYA, 0.0, 0.0, 0.2, 12.8],
-	[&"castillo", 1, COLOR_FRIO, 0.0, 0.0, 0.2, 9.0],
-	[&"galen_lorian", 5, COLOR_VIOLETA, 3.5, 2.0, 0.2, 2.5],
-	[&"catedral", 6, COLOR_FRIO, 2.5, 1.5, 0.17, 5.0],
-]
+## Arte definitivo (`arte-panoramica-lordania`, `panoramica.py`): cada capa es un PNG de 4096 × 1024 con el rumbo lineal
+## (−120°…+75°) y las filas lineales en tan(elevación) (cilindro verdadero) desde −15° hacia arriba, con píxeles cuadrados:
+## el borde superior sale de ancho_tan = alto / (ancho / rad(195°)). Los telones provisionales siguen en ELEV_MIN…ELEV_MAX.
+const ARTE_ANCHO_PX := 4096
+const ARTE_ALTO_PX := 1024
+const ARTE_ELEV_MIN := -15.0
+const ARTE_ELEV_MAX := 30.2438  ## atan(tan(−15°) + 1024 / (4096 / rad(195°)))
+const ARTE_ELEV_PROLONGA := -40.0  ## el telón sigue hacia abajo hasta aquí repitiendo la última fila del PNG (la cámara de vista mira más abajo de −15°)
+const RUTA_LUCES := "res://arte/panoramica/luces.json"
+const LUZ_HALO := 2.0  ## el cuadrado de una luz mide 2 × su radio × esto (el punto brillante ocupa el centro)
+const HUMO_RADIO_PX := 10.0  ## el humo del poblado no trae radio en el JSON
 
 ## La luna: la luz del tutorial es solo un foco direccional; el disco se pinta en el cielo (color azul pálido, nunca blanco).
 const LUNA := {"rumbo": 26.0, "elevacion": 27.0, "diametro": 2.4, "color": Color("687A99")}  ## #C8D8F0 el mapa de tonos lo dejaba blanco
-## El Aullido sobre la Catedral: quad grande con ruido desplazado.
-const AULLIDO := {"rumbo": 59.0, "elevacion": 17.0, "ancho": 16.0, "alto": 8.0, "color": Color("9FB4D8")}
 
 
 ## El lugar con ese id (Array de LUGARES) o [].
@@ -169,23 +163,47 @@ static func poligonos(id: StringName) -> Array[PackedVector2Array]:
 	return salida
 
 
-## Las luces lejanas: [{"rumbo", "elevacion", "capa", "color", "tamano", "fase", "frecuencia"}], deterministas.
+## Las luces lejanas, de `luces.json` (las puso el arte sobre sus lugares): [{"id", "tipo", "rumbo", "elevacion", "capa",
+## "color" (rgb; el alfa es la intensidad), "ancho" y "alto" (° del cuadrado que se dibuja), "fase", "frecuencia" (rad/s;
+## 0 = no titila)}]. `tipo` es "" para una luz, o "humo" (columnas del poblado: un punto sin radio) / "neblina" (un parche:
+## rumbo y elevación son rangos [desde, hasta]); ambos son tenues y no titilan. Deterministas (la fase sale de un generador
+## con semilla). Sin el JSON, ninguna luz.
 static func luces() -> Array[Dictionary]:
+	var salida: Array[Dictionary] = []
+	var json := load(RUTA_LUCES) as JSON
+	if json == null or not (json.data is Dictionary):
+		return salida
+	var grados_por_px := (ARCO_HASTA - ARCO_DESDE) / ARTE_ANCHO_PX
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
-	var salida: Array[Dictionary] = []
-	for d: Array in LUCES:
-		var l := lugar(d[0] as StringName)
-		var r: float = l[1]
-		var capa: StringName = l[2]
-		var base := horizonte(capa, r) + (l[6] as float) + (d[6] as float)
-		for k in (d[1] as int):
-			salida.append({
-				"rumbo": r + rng.randf_range(-1.0, 1.0) * (d[3] as float),
-				"elevacion": base + rng.randf_range(-1.0, 1.0) * (d[4] as float),
-				"capa": capa, "color": d[2], "tamano": d[5] as float,
-				"fase": rng.randf() * TAU, "frecuencia": rng.randf_range(1.2, 4.5),
-			})
+	for l: Dictionary in (json.data as Dictionary).get("luces", []):
+		var c: Array = l["color"]
+		var tipo := String(l.get("tipo", ""))
+		var rumbo := 0.0
+		var elevacion := 0.0
+		var ancho := 0.0
+		var alto := 0.0
+		if l["rumbo"] is Array:  # un parche (la neblina de Galen Lorian): el cuadrado cubre el rango
+			var r: Array = l["rumbo"]
+			var e: Array = l["elevacion"]
+			rumbo = ((r[0] as float) + (r[1] as float)) * 0.5
+			elevacion = ((e[0] as float) + (e[1] as float)) * 0.5
+			ancho = absf((r[1] as float) - (r[0] as float))
+			alto = absf((e[1] as float) - (e[0] as float))
+		else:
+			rumbo = l["rumbo"] as float
+			elevacion = l["elevacion"] as float
+			var px := l.get("radio_px", HUMO_RADIO_PX if tipo == "humo" else 6) as float
+			ancho = px * grados_por_px * 2.0 * LUZ_HALO
+			alto = ancho
+		var periodo := l.get("periodo", 0.0) as float
+		var titila := bool(l.get("titila", false)) and periodo > 0.0
+		salida.append({
+			"id": String(l["id"]), "tipo": tipo, "rumbo": rumbo, "elevacion": elevacion, "capa": StringName(l["capa"] as String),
+			"color": Color(c[0] as float, c[1] as float, c[2] as float, l.get("intensidad", 1.0) as float),
+			"ancho": ancho, "alto": alto,
+			"fase": rng.randf() * TAU, "frecuencia": TAU / periodo if titila else 0.0,
+		})
 	return salida
 
 
