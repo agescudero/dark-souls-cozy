@@ -69,3 +69,4 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 ## Más detalle
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.
 - Tarea `t3-ritual-fase1`: la cámara del jefe es un tramo con sellos de brasas (`Capas.LIMITES`) que cierran entrada y salida; sigue sin cambio de escena ([jefe_mago_negro](jefe_mago_negro.md)).
+- Tarea `vista-arcana`: la cámara de la llama gana un conjunto arcano (pretil este que se esfuma con la túnica, puente y oratorio a +10 con vasijas y una llamita) y un «paso» en los límites del terreno (`Tramo.caja_paso()`); lo enciende la derrota en el fotograma 84 ([vista_arcana](vista_arcana.md)).

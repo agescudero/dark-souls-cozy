@@ -65,6 +65,18 @@ func hueco(_p: Vector2) -> float:
 	return -INF
 
 
+## La caja que encierra el paso por el que el terreno no levanta su pared invisible (vacía si no hay): una vista arcana
+## (`ConjuntoArcano`) cruza el borde de lo pisable por ahí, con sus propios límites. Ver `paso_limites()`.
+func caja_paso() -> Rect2:
+	return Rect2()
+
+
+## ¿Está este punto (local) en un paso? Los trozos de la pared invisible del terreno que caen ahí no se levantan; el terreno
+## y su colisión no cambian (a diferencia del `hueco`).
+func paso_limites(_p: Vector2) -> bool:
+	return false
+
+
 ## ¿Vale este sitio como «último suelo seguro» al que volver tras caerse?
 func suelo_seguro(_p: Vector2) -> bool:
 	return true

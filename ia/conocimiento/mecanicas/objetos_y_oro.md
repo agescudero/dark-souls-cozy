@@ -43,3 +43,4 @@
 - Tarea `mas-mejoras-tutorial`: oro, monedas y contador.
 - Tarea `t2-desvios-estatuas`: vasijas del santuario y «Observar» en las estatuas de Elanda.
 - Tarea `muerte-souls`: las vasijas y cajas rotas vuelven con el reinicio del mundo (se ocultan en vez de borrarse).
+- Tarea `vista-arcana`: el oratorio arcano del tramo 3 lleva nueve vasijas con 25 monedas en total (`MapaCamara.ARCANO_ORO`); solo existen con la túnica puesta ([vista_arcana](vista_arcana.md)).

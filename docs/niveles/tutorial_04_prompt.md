@@ -163,7 +163,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
 ### ④ El puente etéreo, en (28,5, 18)
 - **La primera vez que el caballero se pone la túnica** (en el tutorial solo puede pasar aquí), se revela el conjunto arcano de la cámara (§5.2):
   - el pretil de (28,5, 16,75) a (28,5, 19,25) se esfuma y deja de chocar;
-  - el puente y el oratorio se materializan en 1,0 s, del muro hacia fuera.
+  - el puente y el oratorio se materializan en 0,6 s (el valor de §5.2 y §7; decidido con Álvaro en `vista-arcana`), del muro hacia fuera.
 - Esa primera vez, la cámara se deja llevar hacia el punto (31, 18) (peso 0,35 durante 2,5 s), **sin quitar el control**.
 - Encima del puente o del oratorio se va de mago a la fuerza: no se puede cambiar de atuendo (§5.2).
 - Para qué: la mecánica aparece donde llevaba un rato sonando el zumbido. Una vez vista, es evidente.
@@ -291,6 +291,7 @@ Tras el pico del jefe, todo esto es un **valle largo**: nada puede herir al caba
   - nada de estado en `static var`;
   - los conjuntos están en el grupo `&"arcanos"`;
   - `Jugador` emite `atuendo_cambiado(id)` y los conjuntos lo escuchan.
+- **Implementado (`vista-arcana`):** el menú de equipo también niega el cambio de vestimenta sobre suelo arcano; `activo` falso deja lo `SIN_TUNICA` como el mundo de siempre (el pretil existe antes de la derrota); el puente nace en x = 28,0 (el borde de la cámara) para que el suelo sea continuo.
 - **Ficha nueva** `ia/conocimiento/mecanicas/vista_arcana.md`: es una mecánica que se va a reutilizar por todo el juego.
 
 ### 5.3 Blancos fijables (`Fijador` y `BolaFuego`)

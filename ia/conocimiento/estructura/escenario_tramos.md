@@ -149,7 +149,7 @@ está de ese lado y taparía al caballero.
 
 ### `tramo_camara.gd` — `TramoCamara` (Tramo), «Tramo3», posición (188, 0, −71)
 El pasillo tras la puerta drazga del foso, la escalinata, la cámara del jefe (octógono de 16 × 16 m) y la salida: suelo (`CampoCamara`), `DecoradoCamara`, bosque, esparcido, un `Marker3D` por beat (`T3_B01`…`T3_B10`). Va antes que el tramo 4 en la lista: en la costura sus celdas ganan a las del tramo 4 (`MapaSello.MAPA` acaba en z = 46) y las del tramo 2 le ceden las suyas (`MapaRuinas.MAPA` acaba en x = 11 de aquí). Zona de enemigos `t3_camara` (solo la cámara). Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`).
-- **Entrada:** el contrato de `Tramo`; `apagar()` (= `apagar_combate()`), `campo()`. `tapa_lo_pisable()` mira lo pisable de todo el nivel (el pasillo del tramo 4 empieza donde acaba su salida). Crea también los dos `SelloBrasas`, la noche (`atmosfera`: `AtmosferaCamara`, antes que el combate; y `VegetacionCamara`) y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`; `atmosfera.vincular()` los enlaza); `apagar_combate()` lo desconecta (guiones de recorrido).
+- **Entrada:** el contrato de `Tramo`; `apagar()` (= `apagar_combate()`), `campo()`. `tapa_lo_pisable()` mira lo pisable de todo el nivel (el pasillo del tramo 4 empieza donde acaba su salida). Crea también la vista arcana (`arcano`: `ArcanoCamara`, antes del combate) y los dos `SelloBrasas`, la noche (`atmosfera`: `AtmosferaCamara`, antes que el combate; y `VegetacionCamara`) y el `CombateMagoNegro` (`combate`, `sello_entrada`, `sello_salida`; `atmosfera.vincular()` los enlaza); `apagar_combate()` lo desconecta (guiones de recorrido).
 
 ### `combate_mago_negro.gd` — `CombateMagoNegro` (Node3D; hijo de `TramoCamara`)
 El director de toda la pelea (`reiniciar_mundo()`: si el caballero murió en pleno combate y el jefe no está vencido, todo desde la fase 1): estados `ESPERA` (umbral z = 25), `CINEMATICA`, `ENTRADA` (entrada corta de 1 s si ya se vio), `FASE1`, `CAMBIO` (2,5 s entre fases), `FASE2`–`FASE4` (vuelo) y `DERROTA`. Reloj de la bola de la fase 1 (8 s; espera a un solo fuego: `fuego_libre()`), aviso `t3_ve_a_por_el` (solo fase 1), retirada tras herir, **cámara de duelo** (`camara.duelo()` desde `_empezar_fase1`), **recordatorio de devolver** en las fases 2–4 (`RecordatorioDevolucion`, `t2_devolver_recordatorio`), bloqueo del director de tiros según el estado (`_bucle_vuelo`), derrota (`_al_derrotar`, `punto_de_caida()`: clip, esqueletos desmoronados, caballero sin poder ser herido) y reinicio absoluto al reaparecer. Hijos: `Cinematica`, `MagoNegro`, `Lacayos`, `FasesVuelo` y `Derrota`. **Entrar por:** `_cruzado`, `_bucle_fase1`, `_bucle_vuelo`, `_al_cambiar_fase`, `_al_terminar_cambio`, `_al_derrotar`, `recargar_vencido`, `_reiniciar_todo`. Con `mago_negro_vencido` la recarga no repite nada (`recargar_vencido`: sin jefe ni esqueletos, la sala como la dejó la derrota). Ayudantes de la derrota: `farolillo_global()`, `ocultar_farolillo()`, `llama_a_la_pila()` (la llamita vuela a la pila y, al llegar, se esconde y sale la señal `llama_llego`: resurge el cristal, no se enciende la llama blanca); el hijo `Derrota` (`DerrotaMago`) lleva el resto. **Pruebas:** `t3_ritual`, `t3_fase1`, `t3_fase2`, `t3_fase4`, `t3_resurreccion`, `t3_muerte_jefe`, `t3_limites`, `t3_derrota`, `t3_sombrero`, `t3_recarga`.
@@ -178,6 +178,7 @@ Anillo de cuenta, montón de huesos y rayo violeta fino e inestable (tres hebras
 
 ### `mapa_camara.gd` — `MapaCamara` (RefCounted; datos puros, coordenadas locales)
 Datos de `docs/niveles/tutorial_03_nivel.json`: `FORMAS` (pasillo, escalinata, cámara, salida), `MUROS` (línea, grosor, alto: 5 m al norte y al oeste, 1 m al sur y al este, 2,5 m junto al pasillo), pila, columnas, media columna, braseros, arco, antorcha, vasija, `BEATS`, `DESPLAZAMIENTO`, `MAPA`.
+- `vista-arcana`: `MUROS` parte el pretil este en dos (el tramo de (28,5, 16,75) a (28,5, 19,25) lo pone `ConjuntoArcano`) y `ARCANO_*` reúne los datos del puente, el oratorio, el altar, la llamita, las vasijas y su oro, los pilares, la deriva y el zumbido; `huellas_arcanas()` y `en_huella_arcana(p, margen)` son las consultas (árboles, esparcido, `pisa`).
 - **Entrada:** `transitable()`, `altura()`, `altura_escalinata()`, `zona_en()`, `suelo_en()`, `losas()`, `admite_arbol()`.
 
 ### `decorado_camara.gd` — `DecoradoCamara` (RefCounted)
@@ -280,3 +281,21 @@ El anillo cobalto del estallido: corre por el suelo a `velocidad` (8 m/s) hasta 
 
 ### `pista_cristal.gd` — `PistaCristal` (RefCounted; regla pura)
 La cuenta de 30 s de la cámara: `avanzar(delta, en_camara, sobre_arcano, cristal_roto, ya_cambio_atuendo)` devuelve `t4_atuendo` / `t4_fijar` una sola vez; `pisa_arcano(arbol, quien)` pregunta al grupo `&"arcanos"` (método `pisa(quien)`: el gancho para `ConjuntoArcano`). **Pruebas:** unitaria `prueba_jefe`, guion `t4_cristal_pila`.
+
+
+## La vista arcana (`vista-arcana`; mecánica en [vista_arcana](../mecanicas/vista_arcana.md))
+
+### `conjunto_arcano.gd` — `ConjuntoArcano` (Node3D; grupo `&"arcanos"`)
+Un contenedor cuyo `contenido` existe solo con la túnica (`CON_TUNICA`) o es lo que la vista arcana quita (`SIN_TUNICA`, el pretil). Fundido de `fundido` s (0,6) con el sombreador `arcano.gdshader`; colisión y proceso del `contenido` se apagan con `process_mode` desde el progreso 0,5; zumbido `zumbido_arcano` mientras `activo`; escucha `Jugador.atuendo_cambiado` y `equipo_cambiado`. No se esfuma bajo los pies de nadie y lo que reaparece espera a que salgan de su huella.
+- **Entrada:** `activo`, `modo`, `huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido`, `contenido`, `vestir(malla, glifos)`, `pisa(quien)`, `ocupado()`, `progreso`, `con_colision`. **Señales:** `revelado`, `revelado_por_primera_vez`, `colision_cambiada(activa)`.
+- **Pruebas:** guion `vista_arcana`; reglas en `prueba_arcano`.
+
+### `reglas_arcano.gd` — `ReglasArcano` (RefCounted; reglas puras, sin estado)
+`existe(sin_tunica, con_tunica, activo)`, `avanzar(progreso, objetivo, delta, duracion)` (el fundido, invertible a medias), `con_colision(progreso)`, `en_huella(p, poligono, margen)`, `pisa(p, y_pies, huellas, y_suelo)`; `MARGEN_HUELLA` 0,3 m y `ALTO_PIES` 1,5 m. **Pruebas:** unitaria `prueba_arcano`.
+
+### `arcano_camara.gd` — `ArcanoCamara` (Node3D; hijo de `Tramo3`, atajo `TramoCamara.arcano`)
+Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TUNICA`: suelo del puente y del oratorio, pretiles de 0,6 m, pilares de los arcos rotos, paredes invisibles de 3 m, altar, `llamita`, nueve `vasijas` con oro, luz turquesa y motas) y el `tapon` (pared invisible que cierra el paso del borde de la cámara mientras no hay puente). `activar()` lo enciende (la derrota en el fotograma 84, `NivelTutorial.aplicar_avance()` y la recarga con el jefe vencido); la primera revelación lleva la cámara (`deriva_*`, sin quitar el control; `derivas` cuenta las veces).
+- **Entrada:** `activar()`, `esta_activo()`, `pretil`, `puente`, `tapon`, `vasijas`, `llamita`, `derivas`. **Pruebas:** guion `vista_arcana`.
+
+### Ganchos del paso de límites (`tramo.gd`, `constructor_terreno.gd`, `tramo_camara.gd`)
+`Tramo.caja_paso()` y `Tramo.paso_limites(p)` (por defecto sin paso): `ConstructorTerreno._limites()` no levanta los trozos de pared invisible cuyo punto medio cae en un paso; el terreno y su suelo no cambian (a diferencia del `hueco`). `TramoCamara` lo usa en la boca del puente (x 27–29, z 16,6–19,4) y filtra los árboles y el esparcido con `MapaCamara.en_huella_arcana()` (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`).

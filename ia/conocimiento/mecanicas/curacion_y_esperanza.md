@@ -72,3 +72,4 @@ imán no coge una llamita que está arriba: hay que subir.
 - Tarea `t3-derrota-sombrero`: el farolillo del mago negro suelta dos llamitas de valor 1 al caballero (`volar_a`, 1,8 s) y la tercera vuelve a la pila; la derrota no sortea ([jefe_mago_negro](jefe_mago_negro.md)).
 - Tarea `t3-ritual-fase1`: los nueve esqueletos del mago negro sortean esperanza al morir y de nuevo tras resucitar (`suelta_esperanza`, 0,25–0,5 según tipo).
 - Tarea `muerte-souls`: la esperanza ya no se conserva al morir: queda en un montón y se reaparece con 1.
+- Tarea `vista-arcana`: una llamita fija (valor 1) sobre el altar del oratorio arcano de la cámara de la llama; solo existe con la túnica puesta ([vista_arcana](vista_arcana.md)).

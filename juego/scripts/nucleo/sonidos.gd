@@ -73,6 +73,10 @@ const EVENTOS := {
 	&"cristal_rompe": ["Un cristal drazgo estalla: cristal que revienta y cae en esquirlas, con un fogonazo grave (crystal shatter, glass burst, magic break)", -3.0],
 	&"cristal_surge": ["Un cristal drazgo resurge de la pila: acorde cristalino suave que sube, con un soplo (crystal rise, soft magic swell, glass chime)", -6.0],
 	&"onda_cristal": ["Onda de luz cobalto que corre por el suelo tras estallar el cristal: soplo largo y suave, sin explosión (soft magic wave whoosh)", -9.0],
+	&"zumbido_arcano": ["Zumbido de la vista arcana: coral etéreo, aireado y agudo, con algo de viento; otro timbre que el del cristal (ethereal choir pad, ghostly hum, airy drone loop)", -16.0],
+	&"arcano_aparece": ["Lo arcano se materializa: soplo luminoso que sube (magic shimmer in)", -8.0],
+	&"arcano_desaparece": ["Lo arcano se esfuma: el mismo soplo luminoso, al revés (reverse shimmer)", -8.0],
+	&"arcano_niega": ["Cambiar de atuendo sobre suelo arcano: chisporroteo apagado y corto (magic fizzle, spell fail soft)", -7.0],
 	&"hilo_luz": ["Hilo de luz cobalto de la sala del sello: zumbido fino que viaja, muy bajo, continuo (thin energy beam loop)", -22.0],
 	&"hilo_recoge": ["Un hilo de luz se recoge hacia la puerta: latigazo de luz hacia dentro (energy snap back, reverse zap)", -6.0],
 	&"sello_mitad_apaga": ["Se apaga media marca del sello: un acorde que pierde una nota (magic seal break, chime fade)", -6.0],
@@ -81,7 +85,7 @@ const EVENTOS := {
 	&"puerta_grande_hunde": ["La losa grande se hunde: retumbo grave continuo y piedra que rechina contra piedra (heavy stone door slide, rumble long, stone grind)", -6.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
-const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"hilo_luz", &"puerta_grande_hunde"]
+const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"zumbido_arcano", &"hilo_luz", &"puerta_grande_hunde"]
 
 signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
@@ -308,6 +312,10 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"cristal_surge": m = _mezclar(_metal(1.2, [523.3, 784.0, 1174.7]), _soplido(0.6, 0.2, 0.25))
 		&"onda_cristal": m = _soplido(0.9, 0.3, 0.25)
 		&"hilo_luz": m = _zumbido(2.0, 880.0)
+		&"zumbido_arcano": m = _coral(4.0, 440.0)
+		&"arcano_aparece": m = _mezclar(_soplido(0.6, 0.5, 0.3), _metal(0.5, [1318.5, 1976.0, 2637.0]))
+		&"arcano_desaparece": m = _inversa(_mezclar(_soplido(0.6, 0.5, 0.3), _metal(0.5, [1318.5, 1976.0, 2637.0])))
+		&"arcano_niega": m = _mezclar(_ruido_corto(0.22, 0.7, 0.5), _metal(0.15, [320.0, 480.0]))
 		&"hilo_recoge": m = _mezclar(_soplido(0.25, 0.6, 0.35), _metal(0.2, [1760.0, 2640.0]))
 		&"sello_mitad_apaga": m = _mezclar(_metal(0.9, [523.3, 784.0, 1046.5]), _retrasar(_metal(0.8, [523.3, 784.0]), 0.25))
 		&"sello_deshace": m = _mezclar(_metal(1.6, [392.0, 587.3, 784.0, 1174.7]), _soplido(1.0, 0.15, 0.3))
@@ -519,6 +527,32 @@ func _piedras() -> PackedFloat32Array:
 		var uno := _mezclar(_golpe_sordo(0.12, g[1] as float), _ruido_corto(0.18, 0.35, 0.45))
 		m = _mezclar(m, _retrasar(uno, g[0] as float))
 	return m
+
+
+## Coral etéreo de la vista arcana: cuatro notas altas con trémolo lento y un soplo de viento. Las frecuencias son
+## múltiplos de 1/dur (el bucle cierra sin chasquido); el soplo es continuo.
+func _coral(dur: float, f0: float) -> PackedFloat32Array:
+	var n := int(dur * MUESTREO)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var notas: Array[float] = [1.0, 1.25, 1.5, 2.0]
+	for i in n:
+		var t := float(i) / MUESTREO
+		var v := 0.0
+		for k in notas.size():
+			var f := roundf(f0 * notas[k] * dur) / dur
+			v += sin(TAU * f * t + sin(TAU * t / dur * (k + 1)) * 0.6) * 0.18 * (0.7 + 0.3 * sin(TAU * (k + 1) * t / dur))
+		out[i] = v
+	return _mezclar(out, _ruido_continuo(dur, 0.05, 0.05, 1.0))
+
+
+## El mismo sonido, al revés.
+func _inversa(a: PackedFloat32Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(a.size())
+	for i in a.size():
+		out[i] = a[a.size() - 1 - i]
+	return out
 
 
 ## Zumbido continuo (cristal drazgo): un tono grave con su quinta y un brillo agudo. Todas las frecuencias son múltiplos

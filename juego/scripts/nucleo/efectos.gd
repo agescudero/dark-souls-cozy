@@ -322,3 +322,9 @@ static func _soltar(padre: Node, p: CPUParticles3D, pos: Vector3) -> void:
 static func chispas_cobalto(padre: Node, pos: Vector3) -> void:
 	var p := _particulas(_caja(&"efecto_chispa_cobalto", 0.03, Color(0.56, 0.69, 1.0)), 12, 0.35, 70.0, Vector2(1.5, 3.0), -9.0)
 	_soltar(padre, p, pos)
+
+
+## Chispas turquesa (la vista arcana niega el cambio de atuendo sobre suelo arcano).
+static func chispas_arcano(padre: Node, pos: Vector3) -> void:
+	var p := _particulas(_caja(&"efecto_chispa_arcano", 0.03, Color(0.37, 0.89, 0.82)), 14, 0.4, 80.0, Vector2(1.0, 2.6), -9.0)
+	_soltar(padre, p, pos)

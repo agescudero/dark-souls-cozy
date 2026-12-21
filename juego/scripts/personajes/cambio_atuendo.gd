@@ -23,7 +23,10 @@ func _init(jugador: Jugador) -> void:
 
 ## Lo llama Jugador al pulsar atuendo_sig (+1) o atuendo_ant (−1). Devuelve true si empieza el cambio.
 func intentar(sentido: int) -> bool:
-	if not _j.puede_cambiar_atuendo():
+	if not _j.puede_cambiar_atuendo_libre():
+		return false
+	if _j.sobre_suelo_arcano():  # vista arcana: allí se va de mago; se niega con ruido, no se ignora
+		_j.negar_arcano()
 		return false
 	var id := RuletaAtuendos.destino(_j.equipo, sentido)
 	if id == &"":

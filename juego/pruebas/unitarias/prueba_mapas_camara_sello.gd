@@ -542,3 +542,30 @@ func prueba_camara_sin_restos_del_tramo_2() -> void:
 		comprobar(m.x > 0.0, "y es pisable", "%s" % p)
 		iguales(n.zona_en(Vector3(_mundo_3(p).x, 10, _mundo_3(p).y)), &"t3_camara", "de la zona t3_camara en %s" % p)
 	n.free()
+
+
+# ══ vista-arcana: los datos arcanos de la cámara de la llama ══
+func prueba_datos_arcanos() -> void:
+	var octogono := MapaCamara.ARCANO_ORATORIO
+	iguales(MapaCamara.ARCANO_VASIJAS.size(), 9, "nueve vasijas en el oratorio")
+	iguales(MapaCamara.ARCANO_ORO.size(), 9, "un dato de oro por vasija")
+	for n: int in MapaCamara.ARCANO_ORO:
+		comprobar(n >= 2 and n <= 4, "cada vasija lleva de 2 a 4 monedas", str(n))
+	for v: Vector2 in MapaCamara.ARCANO_VASIJAS:
+		comprobar(Geometry2D.is_point_in_polygon(v, octogono), "la vasija %s está dentro del oratorio" % v)
+		comprobar(v.distance_to(MapaCamara.ARCANO_ALTAR) > 1.0, "la vasija %s no pisa el altar" % v)
+	comprobar(Geometry2D.is_point_in_polygon(MapaCamara.ARCANO_LLAMITA, octogono), "la llamita está en el oratorio")
+	iguales(MapaCamara.ARCANO_LLAMITA, MapaCamara.ARCANO_ALTAR, "la llamita está sobre el altar")
+	casi(MapaCamara.ARCANO_ALTURA, MapaCamara.ALTURA_CAMARA, "el puente y el oratorio flotan a la altura de la cámara")
+	# El pretil arcano cierra justo el hueco que dejan los dos trozos fijos del pretil este.
+	var este: Array = MapaCamara.MUROS[2]
+	var sur: Array = MapaCamara.MUROS[3]
+	casi((este[0] as Array)[1].y + MapaCamara.ARCANO_PRETIL_GROSOR * 0.5, MapaCamara.ARCANO_PRETIL[0].y, "el pretil fijo del norte acaba donde empieza el arcano")
+	casi((sur[0] as Array)[0].y - MapaCamara.ARCANO_PRETIL_GROSOR * 0.5, MapaCamara.ARCANO_PRETIL[1].y, "el pretil fijo del sur empieza donde acaba el arcano")
+	# Las huellas: el puente nace en el borde de la cámara y entra en el oratorio; nada arcano pisa lo caminable salvo la costura.
+	var huellas := MapaCamara.huellas_arcanas()
+	iguales(huellas.size(), 2, "dos huellas: el puente y el oratorio")
+	comprobar(MapaCamara.en_huella_arcana(Vector2(31, 18), 0.0) and MapaCamara.en_huella_arcana(Vector2(37, 18), 0.0), "el puente y el oratorio están en la huella")
+	comprobar(not MapaCamara.en_huella_arcana(Vector2(20, 18), 2.0), "el centro de la cámara no es huella arcana")
+	comprobar(MapaCamara.en_huella_arcana(Vector2(42.0, 18), MapaCamara.ARCANO_MARGEN_ARBOL), "a 1,5 m del oratorio no se planta un árbol")
+	comprobar(not MapaCamara.en_huella_arcana(Vector2(45.0, 18), MapaCamara.ARCANO_MARGEN_ARBOL), "más lejos sí")
