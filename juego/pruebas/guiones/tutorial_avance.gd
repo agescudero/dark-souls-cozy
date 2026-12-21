@@ -27,6 +27,12 @@ func guion() -> void:
 	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")
 	_comprobar(nivel.sello.puerta.esta_abierta and EstadoJuego.cristal_sello_oeste_roto and EstadoJuego.cristal_sello_este_roto and EstadoJuego.puerta_sello_abierta
 			and nivel.sello.sala.cristales[0] == null and nivel.sello.sala.cristales[1] == null, "tutorial_avance: «mirador» llega con la puerta abierta y los dos cristales rotos")
+	# El atajo deja al caballero justo tras la puerta: un paso al norte y salta la panorámica (t4-panoramica).
+	_comprobar(not nivel.sello.panoramica.en_curso and not EstadoJuego.panoramica_vista, "tutorial_avance: «mirador» llega sin la panorámica vista")
+	await _andar_hasta_perder_control(jugador.global_position + Vector3(0, 0, -3.0), 3.0)
+	await _esperar(0.3)
+	_comprobar(nivel.sello.panoramica.en_curso and EstadoJuego.panoramica_vista and not jugador.con_control(),
+			"tutorial_avance: desde el atajo «mirador», al avanzar salta la panorámica")
 	_terminar()
 
 

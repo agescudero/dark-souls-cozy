@@ -17,10 +17,9 @@ const HASTA_LA_PUERTA := [
 	Vector2(32, 13),
 ]
 ## Con la puerta abierta, hasta la bajada.
-const DESDE_LA_PUERTA := [
-	Vector2(32, 11), "B09_la_puerta_abierta", Vector2(32, 8), Vector2(32, 5.5), Vector2(32, 3.4), "B10_el_mirador",
-	Vector2(27, 5.5), Vector2(22, 5.5), "B11_la_bajada", Vector2(20.5, 5.5),
-]
+const DESDE_LA_PUERTA := [Vector2(32, 11), "B09_la_puerta_abierta"]
+## Tras la panorámica (el caballero vuelve a estar asomado, en (32, 3,6)), hasta la bajada.
+const DESDE_EL_MIRADOR := ["B10_el_mirador", Vector2(27, 5.5), Vector2(22, 5.5), "B11_la_bajada", Vector2(20.5, 5.5)]
 
 var nivel: NivelTutorial
 var _andado := 0.0  ## s
@@ -29,7 +28,7 @@ var _caidas: Array[String] = []
 
 
 func limite_s() -> float:
-	return 240.0
+	return 300.0
 
 
 func inicio() -> Vector3:
@@ -70,6 +69,8 @@ func guion() -> void:
 	await _esperar(0.2)
 	_comprobar(puerta.esta_abierta, "t4_recorrido: el atajo abre la puerta")
 	await _recorrer(DESDE_LA_PUERTA)
+	await _panoramica()
+	await _recorrer(DESDE_EL_MIRADOR)
 	_comprobar(_atascos.is_empty(), "t4_recorrido: llega andando a todos los puntos, de la cámara a la bajada",
 			", ".join(_atascos.slice(0, 4)))
 	_comprobar(_caidas.is_empty(), "t4_recorrido: siempre con los pies en el suelo del sitio", ", ".join(_caidas.slice(0, 4)))
@@ -79,6 +80,17 @@ func guion() -> void:
 	_comprobar(EstadoJuego.memorial_activo == punto_de_reaparicion, "t4_recorrido: ningún checkpoint nuevo")
 	# La línea de «Continuará…»: x = 19, de z = 4 a z = 7. En el tramo 3 ya no hay ninguna.
 	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	# Sin la panorámica vista, el «Continuará…» no salta aunque se pise su línea (la panorámica, apagada para no repetirla).
+	EstadoJuego.panoramica_vista = false
+	nivel.sello.panoramica.apagar()
+	await _andar(_mundo(Vector2(18.6, 5.5)))
+	await _esperar(0.5)
+	_comprobar(not nivel.sello.fin.cruzado and jugador.con_control(), "t4_recorrido: sin la panorámica vista, la línea de la bajada no saca «Continuará…»")
+	EstadoJuego.panoramica_vista = true
+	await _esperar(0.4)
+	_comprobar(nivel.sello.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
+			"t4_recorrido: con la panorámica vista, sí", interfaz.mensajes().aviso_visible())
+	_comprobar(EstadoJuego.esperanza == ESPERANZA and EstadoJuego.oro == ORO, "t4_recorrido: y conserva la esperanza y el oro")
 	await _andar_hasta_perder_control(_mundo(Vector2(17.5, 5.5)))
 	await _esperar(0.4)
 	_comprobar(nivel.sello.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
@@ -174,3 +186,118 @@ func _local(n: Node3D) -> Vector2:
 
 func _local_v(w: Vector2) -> Vector2:
 	return (w - Vector2(MapaSello.DESPLAZAMIENTO.x, MapaSello.DESPLAZAMIENTO.z)).snappedf(0.1)
+
+
+# --- La panorámica (t4-panoramica) -------------------------------------------------------------------------
+
+## Cruza la línea del trigger y mira el plano entero: quita el control, el caballero se asoma, fotos A/B/C, visibilidades,
+## duración, control devuelto; no se repite sola; «Contemplar» lo repite (y no cambia el estado) y se puede cortar.
+func _panoramica() -> void:
+	var pan := nivel.sello.panoramica
+	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	_comprobar(not pan.en_curso and not EstadoJuego.panoramica_vista and not pan.camara_vista, "t4_recorrido: antes del trigger no hay panorámica ni vista")
+	await _andar_hasta_perder_control(_mundo(Vector2(32, 5.5)))
+	await get_tree().physics_frame
+	_comprobar(pan.en_curso and not jugador.con_control() and EstadoJuego.panoramica_vista and interfaz.menu_bloqueado,
+			"t4_recorrido: al cruzar z = 9,5 el caballero pierde el control, el menú se bloquea y la panorámica queda vista")
+	await _esperar(1.0)
+	_comprobar(interfaz.cine().barras_puestas() > 0.9, "t4_recorrido: con barras de cine")
+	_comprobar(pan.estado == Panoramica.Estado.PASEO, "t4_recorrido: el caballero anda hasta la balaustrada")
+	# El paseo es a paso de caballero: se espera a que llegue y la cámara de vista tome el relevo.
+	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.ENTRADA or pan.estado == Panoramica.Estado.PLANO, 8.0)
+	var asomo := _local(jugador)
+	_comprobar(asomo.distance_to(MapaSello.ASOMO) < 0.4, "t4_recorrido: se asoma en (32, 3,6)", str(asomo))
+	var ticks_entrada := Time.get_ticks_msec()
+	# El «saltar» no corta la primera vez.
+	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.PLANO, 4.0)
+	await _evento_accion(&"saltar")
+	await _esperar(0.3)
+	_comprobar(pan.estado == Panoramica.Estado.PLANO and pan.en_curso, "t4_recorrido: la primera vez no se puede cortar")
+	_comprobar(get_viewport().get_camera_3d() == pan.camara_vista and pan.camara_vista.projection == Camera3D.PROJECTION_PERSPECTIVE,
+			"t4_recorrido: la cámara activa es la de vista, en perspectiva")
+	var vacios := _telones_visibles(pan)
+	_comprobar(vacios == pan.telones.size() + 1 and pan.bosque.visible, "t4_recorrido: durante el plano se ven los cuatro telones, el cielo y las copas de C1")
+	_comprobar(not nivel.camara.visible and not nivel.campamento.visible and not nivel.santuario.visible and nivel.sello.visible,
+			"t4_recorrido: durante el plano los demás tramos están ocultos")
+	await _hasta(func() -> bool: return pan.tg >= 2.4, 6.0)
+	await _foto("panoramica_A_la_bahia")
+	await _hasta(func() -> bool: return pan.tg >= 9.6, 12.0)
+	await _foto("panoramica_B_la_catedral")
+	await _hasta(func() -> bool: return pan.tg >= 13.0, 6.0)
+	await _foto("panoramica_C_el_poblado")
+	await _hasta(func() -> bool: return not pan.en_curso, 6.0)
+	var dura := (Time.get_ticks_msec() - ticks_entrada) / 1000.0
+	_comprobar(absf(dura - (pan.t_fin - pan.t_asomado)) < 0.5, "t4_recorrido: desde que se asoma, el plano dura 12,2 s (14,0 en el guion)", "%.2f s" % dura)
+	await _esperar(0.6)
+	_comprobar(_restaurado(pan, interfaz), "t4_recorrido: al terminar, control, cámara del juego, sin barras y todo oculto o a la vista")
+	# No se repite sola.
+	await _andar(_mundo(Vector2(32, 11)))
+	await _andar(_mundo(Vector2(32, 6)))
+	_comprobar(not pan.en_curso and jugador.con_control(), "t4_recorrido: volver a cruzar z = 9,5 no repite la panorámica")
+	await _andar(_mundo(MapaSello.ASOMO))
+	# «Contemplar»
+	jugador.orientar(Vector3(0, 0, -1))
+	await _esperar(0.4)
+	var elegido := Interactuable.elegir(jugador.global_position, jugador.frente_visual(), get_tree().get_nodes_in_group(&"interactuables"))
+	_comprobar(elegido == pan.contemplar and pan.contemplar.texto_clave == &"t4_contemplar" and tr(&"t4_contemplar") == "{interactuar} Contemplar",
+			"t4_recorrido: junto a la balaustrada se elige «Contemplar»")
+	var local_c := _tramo_local(pan.contemplar)
+	_comprobar(local_c.distance_to(MapaSello.CONTEMPLAR) < 0.01, "t4_recorrido: está en (32, 3,3)", str(local_c))
+	EstadoJuego.panoramica_vista = false  # para comprobar que repetir no lo cambia
+	await _evento_accion(&"interactuar")
+	await _esperar(0.3)
+	_comprobar(pan.en_curso and not EstadoJuego.panoramica_vista and pan.estado != Panoramica.Estado.PASEO and not pan.contemplar.activo,
+			"t4_recorrido: «Contemplar» repite el plano sin paseo ni cambiar el estado, y se desactiva mientras dura")
+	_comprobar(absf(pan.tg - 1.8) < 0.8, "t4_recorrido: la repetición empieza en 1,8 s", "%.2f" % pan.tg)
+	await _evento_accion(&"saltar")  # dentro de los primeros 0,5 s: no cuenta
+	await _esperar(0.2)
+	_comprobar(pan.estado != Panoramica.Estado.SALIDA and pan.en_curso, "t4_recorrido: la pulsación de los primeros 0,5 s no la corta")
+	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.PLANO, 3.0)
+	await _esperar(0.8)
+	await _evento_accion(&"rodar")
+	await _esperar(0.1)
+	_comprobar(pan.estado == Panoramica.Estado.SALIDA, "t4_recorrido: una pulsación después la corta")
+	await _hasta(func() -> bool: return not pan.en_curso, 3.0)
+	await _esperar(0.6)
+	_comprobar(_restaurado(pan, interfaz) and pan.contemplar.activo and not EstadoJuego.panoramica_vista,
+			"t4_recorrido: cortada, todo vuelve a su sitio y «Contemplar» se reactiva")
+	EstadoJuego.panoramica_vista = true
+
+
+## Espera a que una condición se cumpla (con tope en segundos).
+func _hasta(condicion: Callable, limite: float) -> void:
+	var t := 0.0
+	while t < limite and not (condicion.call() as bool):
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+
+
+func _telones_visibles(pan: Panoramica) -> int:
+	var n := 0
+	for t in pan.telones:
+		n += 1 if t.visible else 0
+	return n + (1 if pan.cielo.visible else 0)
+
+
+func _restaurado(pan: Panoramica, interfaz: Interfaz) -> bool:
+	return not pan.en_curso and jugador.con_control() and not interfaz.menu_bloqueado and interfaz.cine().barras_puestas() < 0.05 \
+			and get_viewport().get_camera_3d() == jugador.camara and _telones_visibles(pan) == 0 and not pan.bosque.visible \
+			and nivel.camara.visible and nivel.campamento.visible and nivel.santuario.visible
+
+
+func _tramo_local(n: Node3D) -> Vector2:
+	var l := nivel.sello.to_local(n.global_position)
+	return Vector2(l.x, l.z)
+
+
+## Un evento de acción (llega a `_input`, a diferencia de Input.action_press).
+func _evento_accion(accion: StringName) -> void:
+	var e := InputEventAction.new()
+	e.action = accion
+	e.pressed = true
+	Input.parse_input_event(e)
+	await get_tree().process_frame
+	var s := InputEventAction.new()
+	s.action = accion
+	s.pressed = false
+	Input.parse_input_event(s)

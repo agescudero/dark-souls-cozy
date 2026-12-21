@@ -108,7 +108,7 @@ Lo que premia explorar el santuario: las estatuas de Elanda E1–E5 (con musgo, 
 
 ### `fin_provisional.gd` — `FinProvisional` (Node3D)
 Segmento que, al llegar a él, saca «Continuará…» y carga la demo (`a`, `b`, `escena_siguiente`, tiempos; `cruzado`; `puerta` opcional: si la hay, no salta hasta que esté abierta).
-Hoy está al final del tramo 4 (⑪, línea x = 19 de z = 4 a 7; `TramoSello.fin`, con `puerta` = la de la sala del sello). `permitido` (`Callable` opcional, `() -> bool`): si da falso no salta (sin uso hoy; `t4-panoramica` lo pondrá a «panorámica vista»).
+Hoy está al final del tramo 4 (⑪, línea x = 19 de z = 4 a 7; `TramoSello.fin`, con `puerta` = la de la sala del sello). `permitido` (`Callable` opcional, `() -> bool`): si da falso no salta; el tramo 4 lo pone a `EstadoJuego.panoramica_vista` (`t4-panoramica`).
 
 ### `secuencia_foso.gd` — `SecuenciaFoso` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`, atajo `foso`)
 La sala del foso: ⑯ trigger y encuadre, ⑰ la escena de K contra los magos (guion con esperas; todos los tiempos
@@ -200,11 +200,11 @@ Haces, fuegos (cuál lleva sombra), pila y resplandor, partículas, emisores (co
 ## El tramo 4, «El sello drazgo»
 
 ### `tramo_sello.gd` — `TramoSello` (Tramo), «Tramo4», posición (188, 0, −115)
-El pasillo del relieve, la escalinata, la sala del sello, el mirador y el arranque de la bajada (tarea `t4-greybox`, en cajas): suelo (`CampoSello`), `DecoradoSello`, bosque, esparcido, un `Marker3D` por beat (`T4_B06`…`T4_B11`) y el `FinProvisional` («Continuará…», línea x = 19 de z = 4 a 7, con `puerta`). Es el último tramo de la lista; su dibujo (`MapaSello.MAPA = Rect2(0, 0, 48, 46)`) acaba donde empieza el del tramo 3 (que va antes y gana donde se solapan; la salida del tramo 3 llega a (20, 46) y el pasillo empieza en z = 47). Sin zonas de enemigos ni checkpoint. Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`, mirando el eje y los dos lados de la copa).
-- **Entrada:** el contrato de `Tramo`; `fin`, `sala` (la `SalaSello`), `puerta` (la `PuertaDrazga` de la sala; `abrir_ya()` es el atajo de los guiones), `apagar()` (desactiva el `fin`), `campo()`.
+El pasillo del relieve, la escalinata, la sala del sello, el mirador y el arranque de la bajada (tarea `t4-greybox`, en cajas): suelo (`CampoSello`), `DecoradoSello`, bosque, esparcido, un `Marker3D` por beat (`T4_B06`…`T4_B11`) el `FinProvisional` («Continuará…», línea x = 19 de z = 4 a 7, con `puerta` y `permitido` = panorámica vista) y la `Panoramica` (`t4-panoramica`). Es el último tramo de la lista; su dibujo (`MapaSello.MAPA = Rect2(0, 0, 48, 46)`) acaba donde empieza el del tramo 3 (que va antes y gana donde se solapan; la salida del tramo 3 llega a (20, 46) y el pasillo empieza en z = 47). Sin zonas de enemigos ni checkpoint. Un árbol que se pondría entre la cámara de juego y lo pisable se criba (`tapa_lo_pisable()`, mirando el eje y los dos lados de la copa).
+- **Entrada:** el contrato de `Tramo`; `fin`, `panoramica`, `sala` (la `SalaSello`), `puerta` (la `PuertaDrazga` de la sala; `abrir_ya()` es el atajo de los guiones), `apagar()` (desactiva el `fin` y la panorámica), `campo()`.
 
 ### `mapa_sello.gd` — `MapaSello` (RefCounted; datos puros, coordenadas locales)
-Datos de `docs/niveles/tutorial_04_nivel.json`: `FORMAS` (salida del tramo 3, pasillo, escalinata, sala, umbral, mirador, bajada; se solapan ≥ 0,5 m en cada unión porque el límite invisible sigue la línea «distancia = 0»), `MUROS` (línea, grosor, alto: 3,5 m al oeste y al norte del pasillo, 5 m al norte, noroeste, noreste y oeste de la sala, pretil de 1 m en el resto y en la balaustrada del mirador), `PUERTA`/`PUERTA_TAM` (6 × 4,5 × 0,8 m), `PEDESTALES`, `ROCAS`, `RELIEVE`, `BEATS`, `FIN_A`/`FIN_B`, `RUTA` (recorrido de referencia de los guiones), `AVANCE_SALA`/`AVANCE_MIRADOR`, `DESPLAZAMIENTO`, `MAPA`.
+Datos de `docs/niveles/tutorial_04_nivel.json`: `FORMAS` (salida del tramo 3, pasillo, escalinata, sala, umbral, mirador, bajada; se solapan ≥ 0,5 m en cada unión porque el límite invisible sigue la línea «distancia = 0»), `MUROS` (línea, grosor, alto: 3,5 m al oeste y al norte del pasillo, 5 m al norte, noroeste, noreste y oeste de la sala, pretil de 1 m en el resto y en la balaustrada del mirador), `PUERTA`/`PUERTA_TAM` (6 × 4,5 × 0,8 m), `PEDESTALES`, `ROCAS`, `RELIEVE`, `BEATS`, `FIN_A`/`FIN_B`, `RUTA` (recorrido de referencia de los guiones), `AVANCE_SALA`/`AVANCE_MIRADOR` (32, 10,4: justo tras la puerta), `PANORAMICA_A/B` (trigger z = 9,5, x de 29 a 35), `ASOMO` (32, 3,6), `CONTEMPLAR` (32, 3,3), `DESPLAZAMIENTO`, `MAPA`.
 - **Entrada:** `transitable()`, `altura()`, `altura_escalinata()`, `forma_en()`, `zona_en()` (siempre vacía), `suelo_en()`, `losas()`, `admite_arbol()`.
 
 ### `campo_sello.gd` — `CampoSello` (CampoRelieve)
@@ -214,6 +214,21 @@ El relieve del tramo 4 a partir de `MapaSello` (`salida3` es la costura, sin lad
 Muros como cajas partidas en piezas de 2 m, con la piedra del kit (`KitDrazgo.material`, que se desvanece si tapa al caballero), los dos pedestales (pieza `pedestal_alto` del kit: plinto de 2,4 × 1,3 m y columna), las rocas del mirador, el panel liso de relieve del chaflán (`panel_relieve`, sin choque, mirando al sureste) y la puerta grande cerrada (`PuertaDrazga` con la pieza `puerta_losa_grande`, a lo largo de X, sin girar). Los cristales, los hilos y el sello son de `SalaSello`; las luces, de `t4-atmosfera`.
 - **Entrada:** `construir()`, `solidos`, `puerta`.
 
+## La panorámica del mirador (`t4-panoramica`, tutorial 04 ⑩)
+
+### `panoramica.gd` — `Panoramica` (Node3D; hija de `Tramo4`, la crea `TramoSello`)
+El plano de cine de Lordania y «Contemplar». Máquina de estados en `_process` (`Estado`: `INACTIVO`, `PASEO`, `ENTRADA`, `PLANO`, `SALIDA`; se congela con la pausa): el trigger (`_physics_process`, segmento z = 9,5, una vez y solo con control y sin `panoramica_vista`), `_empezar()` (quita el control, barras, menú bloqueado, `EstadoJuego.panoramica_vista`, construye todo al primer plano: cámara de vista, telones, cielo, copas C1, luces y Aullido), `_entrar()` (cámara del juego lejos, centro de los telones), `_poner_pose()` (cámara de vista según `GuionPanoramica`), `_mostrar(vista)` (cámara actual, visibilidades y ocultar los demás tramos y los `Arboles*` del propio), `_salir()`/`_terminar()`/`_restaurar()` (también desde `_exit_tree()` y al morir el caballero). `repetir()` es el de «Contemplar» (desde `t_asomado`, sin paseo, sin cambiar el estado); `_input()` corta la repetición con `saltar`/`rodar`/`atacar` pasados `t_ignorar_corte`. Cámara `CamaraVista` creada perezosamente (si entrase al árbol antes que la de `CamaraIso`, Godot la haría la actual).
+- **Entrada:** `repetir()`, `apagar()`, `en_curso`, `estado`, `tg` (tiempo del guion), `es_primera`, `camara_vista`, `contemplar`, `telones`, `cielo`, `bosque`, `luces`, `aullido`; señales `empezada`, `terminada`; todos los valores `@export`.
+- **Secciones:** «Trigger», «El plano», «C1: las copas…», «Luces lejanas y Aullido». **Pruebas:** `t4_recorrido`, `tutorial_avance`, `tutorial_rendimiento`. **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md), [acabado_visual](../mecanicas/acabado_visual.md).
+
+### `guion_panoramica.gd` — `GuionPanoramica` (RefCounted; lógica pura)
+Tiempo → fase (`PASEO`, `ABRE`, `BARRIDO`, `VUELTA`, `QUIETA`, `FIN`) y pose: `rumbo()`, `cabeceo()`, `lateral()` (`smootherstep`), `pose()`, `duracion()`; estáticas `suave()`, `direccion(rumbo, cabeceo)` (0° = norte, + = este) y `punto_en_cilindro()`. **Pruebas:** unitaria `prueba_guion_panoramica`.
+
+### `mapa_panoramica.gd` — `MapaPanoramica` (RefCounted; datos puros)
+Los 16 lugares del JSON (`LUGARES`: rumbo, capa, tipo de silueta provisional, tamaño, color), `DISTANCIAS`, `HORIZONTE`, `COLORES`, `COLLADO_*`, `LUCES`, `LUNA`, `AULLIDO`; `horizonte(capa, rumbo)`, `poligonos(id)` (siluetas en rumbo/elevación), `luces()` (deterministas), `copas()` (C1 en locales del tramo). **Pruebas:** unitaria `prueba_guion_panoramica`.
+
+### `telon_panoramica.gd` — `TelonPanoramica` (MeshInstance3D)
+Un telón (C2…C5) o el cielo (`&"cielo"`: estrellas y luna): sector de 195° × 55° de radio la distancia de su capa, `construir()` perezoso (malla de siluetas, o la textura `res://arte/panoramica/telon_c<N>.png` si existe), material sin sombreado, sin niebla ni escritura de profundidad, `render_priority` de atrás adelante. Ángulos exactos (esfera, no tangentes de cilindro).
 ## La noche del santuario
 
 ### `atmosfera_ruinas.gd` — `AtmosferaRuinas` (`Atmosfera`; hija de `Tramo2`)

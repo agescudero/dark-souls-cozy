@@ -40,6 +40,7 @@ var cristal_pila_roto := false  ## ya se rompió con magia el cristal de la pila
 var cristal_sello_oeste_roto := false  ## ya se rompió el cristal oeste (CO) de la sala del sello (tutorial 04, ⑧): su hilo recogido y su mitad del sello apagada
 var cristal_sello_este_roto := false  ## ídem, el cristal este (CE)
 var puerta_sello_abierta := false  ## la puerta grande de la sala del sello ya se hundió (tutorial 04, ⑨)
+var panoramica_vista := false  ## ya empezó la panorámica de Lordania del mirador (tutorial 04, ⑩): una vez por partida; el «Continuará…» de la bajada la exige
 var primer_fuego_visto := false  ## ya hizo el gesto de mirar el bastón antes de su primer disparo (tutorial 04, ③): una vez por partida
 var presagio_t2_visto := false  ## ya cayó la flecha del presagio (tutorial 02, ⑧): una sola vez
 var salva_t2_vista := false  ## ya sonó la primera salva en cámara lenta (⑪): una sola vez
@@ -196,6 +197,7 @@ func reiniciar_partida() -> void:
 	cristal_sello_oeste_roto = false
 	cristal_sello_este_roto = false
 	puerta_sello_abierta = false
+	panoramica_vista = false
 	primer_fuego_visto = false
 	presagio_t2_visto = false
 	salva_t2_vista = false
