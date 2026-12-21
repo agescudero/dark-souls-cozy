@@ -1,0 +1,151 @@
+{
+ "_nota": "Forma y altura de cada silueta (en grados de elevación desde el mirador). Los rumbos NO están aquí: salen de docs/niveles/tutorial_04_panoramica.json. Un lugar de una capa sin entrada en 'lugares' hace fallar el script.",
+ "rango": {"az0": -120.0, "az1": 75.0, "ancho": 4096, "alto": 1024, "el_bajo": -15.0, "mirador_altura": 120.0},
+ "luz": {
+  "llave": {"rumbo": 200.0, "elevacion": 28.0, "color": [0.62, 0.70, 1.0], "fuerza": 1.9},
+  "contraluz_luna": {"rumbo": 26.0, "elevacion": 27.0, "color": [0.55, 0.62, 1.0], "fuerza": 1.0},
+  "ambiente": {"color": [0.07, 0.08, 0.16], "fuerza": 1.0}
+ },
+ "capas": {
+  "C2": {
+   "radio": 600,
+   "relieve_base": 0.13,
+   "agua": {"color": [0.06, 0.09, 0.17], "brillo": [0.20, 0.28, 0.46], "e_max": -10.0},
+   "roca": [0.10, 0.12, 0.16], "roca_alta": [0.18, 0.20, 0.26],
+   "paleta": {"tierra": [0.28, 0.20, 0.16], "bosque": [0.04, 0.14, 0.12], "nieve": [0.40, 0.44, 0.60],
+              "filo": [0.40, 0.46, 0.66], "nieve_desde": 99, "oeste": [0.06, 0.16, 0.18], "este": [0.20, 0.24, 0.34]},
+   "neblina": {"color": [0.10, 0.12, 0.20], "valle": [0.16, 0.19, 0.30], "k_alto": 0.02, "k_bajo": 0.10},
+   "cresta": [[-120,-12.5],[-100,-12.0],[-92,-10.5],[-84,-8.2],[-74,-5.5],[-60,-6.5],[-40,-7.0],[-20,-7.6],[-8,-8.0],[0,-7.8],
+              [20,-7.0],[40,-6.0],[60,-5.0],[75,-4.5]],
+   "pinos": {"desde": -95, "hasta": 75, "paso": 0.12, "densidad": 0.5, "e_min": -9.0, "e_max": -3.0, "alto": [0.9, 2.0],
+             "color": [0.03, 0.11, 0.10], "excluir": [[-9, 0.5], [-80, -68]]},
+   "cintas": [
+    {"id": "calzada", "ancho": 0.9, "color": [0.60, 0.58, 0.70], "nodos": [["poblado", 0.40], ["cruce", 0.88], ["puertas", 1.0]]},
+    {"id": "camino_tundra", "ancho": 0.8, "color": [0.58, 0.56, 0.68], "nodos": [["cruce", 0.88], ["tundra", 1.0]]}
+   ]
+  },
+  "C3": {
+   "radio": 1500,
+   "agua": {"color": [0.08, 0.12, 0.22], "brillo": [0.22, 0.32, 0.50], "e_max": -3.8},
+   "roca": [0.11, 0.12, 0.21], "roca_alta": [0.21, 0.22, 0.33],
+   "paleta": {"tierra": [0.30, 0.22, 0.19], "bosque": [0.04, 0.15, 0.14], "nieve": [0.40, 0.44, 0.60],
+              "filo": [0.45, 0.52, 0.75], "nieve_desde": 99, "oeste": [0.06, 0.18, 0.20], "este": [0.26, 0.28, 0.42]},
+   "neblina": {"color": [0.10, 0.11, 0.21], "valle": [0.18, 0.21, 0.34], "k_alto": 0.05, "k_bajo": 0.40},
+   "cresta": [[-120,-4.6],[-110,-4.6],[-107,-3.0],[-98,-2.6],[-90,0.8],[-78,2.5],[-66,2.0],[-58,3.0],[-48,4.5],[-44,3.0],
+              [-28,5.0],[-18,3.0],[-8,2.5],[0,2.8],[14,2.5],[28,3.5],[38,5.5],[75,9.0]],
+   "pinos": {"desde": -98, "hasta": 36, "paso": 0.16, "densidad": 0.75, "e_min": 1.2, "e_max": 6.5, "alto": [0.45, 1.05],
+             "color": [0.03, 0.12, 0.11], "excluir": [[-4, 0], [-57, -51]]},
+   "frentes": [
+    {"radio_f": 0.78, "bruma": 0.0, "oscuro": 0.70,
+     "cresta": [[-120,-5.9],[-110,-5.9],[-106,-3.6],[-90,0.2],[-60,1.0],[-30,1.2],[0,1.0],[30,1.5],[60,2.5],[75,2.5]]}
+   ]
+  },
+  "C4": {
+   "radio": 3000,
+   "agua": {"color": [0.13, 0.18, 0.32], "brillo": [0.24, 0.32, 0.50], "e_max": -1.0},
+   "roca": [0.15, 0.16, 0.26], "roca_alta": [0.25, 0.26, 0.36],
+   "paleta": {"tierra": [0.42, 0.27, 0.20], "bosque": [0.06, 0.20, 0.18], "nieve": [0.50, 0.53, 0.64],
+              "filo": [0.52, 0.58, 0.80], "nieve_desde": 99, "oeste": [0.12, 0.26, 0.28], "este": [0.30, 0.18, 0.40]},
+   "neblina": {"color": [0.12, 0.13, 0.24], "valle": [0.20, 0.23, 0.38], "k_alto": 0.08, "k_bajo": 0.55},
+   "cresta": [[-120,-2.29],[-86,-2.29],[-80,2.0],[-62,5],[-55,8],[-49,6.5],[-44,9],[-38,7],[-33,8.5],[-26,5.5],[-20,8],[-15,6],[-9,9.5],[-3,7],[2,10],
+              [7,8],[12,11.5],[16,9.5],[20,9],[24,9],[29,11],[34,9],[40,12.5],[46,10],[52,7],[60,6]],
+   "picos": [
+    {"rumbo": -52, "el_cima": 11.5, "el_base": 7.0, "ancho": 7.5, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": -28, "el_cima": 10.8, "el_base": 6.3, "ancho": 7.5, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": -7,  "el_cima": 12.8, "el_base": 8.3, "ancho": 8.1, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": 4,   "el_cima": 12.0, "el_base": 7.5, "ancho": 7.5, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": 31,  "el_cima": 13.5, "el_base": 9.0, "ancho": 8.1, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": 43,  "el_cima": 14.8, "el_base": 10.3, "ancho": 9.0, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}},
+    {"rumbo": 55,  "el_cima": 10.5, "el_base": 6.0, "ancho": 7.5, "nieve": {"color": [0.50, 0.53, 0.64], "desde": 0.7}}
+   ],
+   "fondos": [
+    {"radio_f": 1.35, "bruma": 0.40, "oscuro": 1.0,
+     "cresta": [[-120,-1.70],[-90,-1.70],[-82,7],[-66,12],[-58,10],[-46,13.5],[-34,11],[-22,13],[-8,15],[0,12.5],[10,15.5],[18,12],[26,14.5],[36,15.5],[48,13],[60,15],[75,11]]},
+    {"radio_f": 1.18, "bruma": 0.18, "oscuro": 1.0,
+     "cresta": [[-120,-1.94],[-90,-1.94],[-80,6],[-64,10],[-50,8],[-40,11],[-30,8.5],[-18,11.5],[-4,10],[6,13],[14,10],[22,11.5],[34,13],[44,11],[56,10],[75,8]]}
+   ],
+   "frentes": [
+    {"radio_f": 0.80, "bruma": 0.0, "oscuro": 0.62,
+     "cresta": [[-120,-2.86],[-92,-2.86],[-82,1.5],[-62,4],[-50,2.8],[-36,4.5],[-24,2.5],[-12,4],[0,2.5],[10,4.2],[22,3],[34,4.5],[46,3],[60,4.2],[75,3]]}
+   ]
+  },
+  "C5": {
+   "radio": 5000,
+   "agua": {"color": [0.17, 0.22, 0.38], "brillo": [0.26, 0.33, 0.52], "e_max": -0.6},
+   "roca": [0.19, 0.16, 0.30], "roca_alta": [0.29, 0.24, 0.40],
+   "paleta": {"tierra": [0.30, 0.20, 0.30], "bosque": [0.12, 0.14, 0.26], "nieve": [0.46, 0.45, 0.62],
+              "filo": [0.50, 0.50, 0.78], "nieve_desde": 99, "oeste": [0.14, 0.24, 0.32], "este": [0.34, 0.16, 0.42]},
+   "neblina": {"color": [0.17, 0.15, 0.31], "valle": [0.24, 0.20, 0.38], "k_alto": 0.22, "k_bajo": 0.70},
+   "cresta": [[-120,-1.37],[-94,-1.37],[-86,5],[-70,9],[-52,7],[-40,9.5],[-25,7],[-10,10],[4,8],[12,11],[17,9],[30,12],
+              [38,10],[50,13],[58,10],[66,11.5],[75,9]],
+   "picos": [
+    {"rumbo": -60,  "el_cima": 11.5, "el_base": 7.0, "ancho": 8.1, "nieve": {"color": [0.46, 0.45, 0.62], "desde": 0.7}},
+    {"rumbo": -20,  "el_cima": 13.8, "el_base": 9.3, "ancho": 9.9, "nieve": {"color": [0.46, 0.45, 0.62], "desde": 0.7}},
+    {"rumbo": 8,    "el_cima": 14.2, "el_base": 9.7, "ancho": 9.0, "nieve": {"color": [0.46, 0.45, 0.62], "desde": 0.7}},
+    {"rumbo": 55,   "el_cima": 15.0, "el_base": 10.5, "ancho": 10.8, "nieve": {"color": [0.46, 0.45, 0.62], "desde": 0.7}},
+    {"rumbo": 68,   "el_cima": 13.0, "el_base": 8.5, "ancho": 9.0, "nieve": {"color": [0.46, 0.45, 0.62], "desde": 0.7}}
+   ],
+   "fondos": [
+    {"radio_f": 1.30, "bruma": 0.35, "oscuro": 1.0,
+     "cresta": [[-120,-1.06],[-100,-1.06],[-90,8],[-70,10],[-48,13],[-24,11],[-4,9],[10,7],[44,7],[56,13],[66,15],[75,12]]}
+   ],
+   "frentes": [
+    {"radio_f": 0.82, "bruma": 0.0, "oscuro": 0.80,
+     "cresta": [[-120,-1.67],[-100,-1.67],[-88,3.5],[-72,4],[-50,5.5],[-28,4],[-6,6],[14,4.5],[34,6],[56,4.5],[75,5]]}
+   ]
+  }
+ },
+ "lugares": {
+  "poblado": {"tipo": "poblado", "ancho": 3.0, "desp": -1.2, "casas": 30, "fr": [0.88, 0.96], "alto": [0.35, 0.75], "ancho_casa": [0.5, 1.0],
+              "color": [0.15, 0.11, 0.10], "luces_n": 40, "color_luz": [[0.98, 0.62, 0.28], [0.95, 0.50, 0.22]],
+              "humo": 5, "color_humo": [0.30, 0.32, 0.42]},
+  "cruce": {"tipo": "plaza", "ancho": 3.6, "alto": 0.9, "el": -8.7, "color": [0.55, 0.52, 0.62],
+            "lamparas": [-1.4, 0.0, 1.4], "luz_color": [0.95, 0.62, 0.28]},
+  "valle": {"tipo": "boca", "ancho": 1.6, "alto": 0.8, "el": -6.8, "color": [0.02, 0.02, 0.04]},
+  "puertas": {"tipo": "puertas", "separacion": 2.6, "torre_ancho": 1.0, "torre_alto": 2.8, "muro_alto": 1.3,
+              "color": [0.16, 0.17, 0.27], "color_puerta": [0.05, 0.05, 0.09]},
+  "tundra": {"tipo": "meseta", "el_top": 9.0, "ancho": 26.0, "meseta": 0.5, "perfil": 0.8, "color": [0.30, 0.34, 0.48]},
+  "catedral": {"tipo": "espiral", "el_cima": 13.0, "el_base": 6.0, "ancho": 7.0, "achatado": 0.10, "vueltas": 3.0,
+               "color": [0.22, 0.25, 0.38], "color_senda": [0.40, 0.42, 0.58],
+               "capilla": {"color": [0.20, 0.22, 0.34]},
+               "aullido": {"el_centro": 17.0, "radio_az": 9.0, "radio_el": 7.5, "color": [0.52, 0.60, 0.78], "alfa": 0.55},
+               "luces": [{"az_rel": -0.8, "el": 13.7, "color": [0.55, 0.72, 1.0], "radio_px": 6, "intensidad": 0.8, "titila": false},
+                         {"az_rel": 0.8, "el": 13.7, "color": [0.55, 0.72, 1.0], "radio_px": 6, "intensidad": 0.8, "titila": false},
+                         {"az_rel": 0.0, "el": 14.6, "color": [0.55, 0.72, 1.0], "radio_px": 7, "intensidad": 0.9, "titila": false},
+                         {"az_rel": 0.0, "el": 17.0, "color": [0.62, 0.74, 0.95], "radio_px": 22, "intensidad": 0.5, "titila": true, "periodo": 3.0}]},
+  "fiordo": {"tipo": "fiordo", "ancho": 8.0, "el_agua": -4.6,
+             "luces": [{"az_rel": 0.0, "el": -4.8, "color": [0.45, 0.60, 0.85], "radio_px": 16, "intensidad": 0.35, "titila": true, "periodo": 4.0}]},
+  "atalaya": {"tipo": "atalaya", "el_cima": 4.0, "el_base": 2.0, "ancho": 4.0, "torre": {"el_top": 13.0, "ancho": 0.55},
+              "color": [0.13, 0.13, 0.23],
+              "luces": [{"az_rel": 0.0, "el": 11.9, "color": [0.80, 0.42, 0.82], "radio_px": 8, "intensidad": 0.9, "titila": false}]},
+  "pesquero": {"tipo": "costa", "ancho": 9.0, "el": -3.0, "color": [0.12, 0.12, 0.18],
+               "casas": {"n": 16, "alto": [0.2, 0.5], "ancho": [0.25, 0.45]},
+               "luces_auto": {"n": 9, "az_rel": [-3.5, 3.5], "el": [-2.9, -2.1], "color": [0.95, 0.62, 0.28], "radio_px": 4,
+                              "intensidad": 0.8, "titila": true, "periodo": [1.2, 2.4]}},
+  "cementerio": {"tipo": "cementerio", "ancho": 14.0, "dispersion": 5.0, "mastiles": 9, "alto": [1.4, 3.4], "color": [0.09, 0.08, 0.10],
+                 "remolino": {"az_rel": -3.5, "el": -8.2, "radio": 3.6, "frecuencia": 7.0},
+                 "luces": [{"az_rel": -3.5, "el": -8.2, "color": [0.45, 0.55, 0.80], "radio_px": 14, "intensidad": 0.5, "titila": true, "periodo": 3.5}]},
+  "silla": {"tipo": "collado", "el": 5.2, "pendiente": 0.45, "ancho": 7.0},
+  "camino_real": {"tipo": "tajo", "ancho": 2.4, "hondo": 0.45,
+                  "color_tajo": [0.07, 0.07, 0.12], "color_escombro": [0.31, 0.25, 0.20]},
+  "montana_oculta": {"tipo": "pico", "el_cima": 13.8, "el_base": 4.0, "ancho": 9.0, "lados": 6, "achatado": 0.16, "irregular": 0.12,
+                     "color": [0.17, 0.19, 0.28], "color_alto": [0.24, 0.26, 0.36]},
+  "silvafauces": {"tipo": "pico", "el_cima": 15.5, "el_base": 4.0, "ancho": 8.0, "lados": 9, "achatado": 0.0, "irregular": 0.14,
+                  "color": [0.30, 0.14, 0.11], "color_alto": [0.40, 0.20, 0.15],
+                  "nieve": {"color": [0.46, 0.44, 0.50], "desde": 0.80}},
+  "galen_lorian": {"tipo": "ciudad", "el_loma": 15.0, "ancho_loma": 15.0, "color": [0.21, 0.15, 0.31],
+                   "murallas": {"el": 16.0, "desde": -9.0, "hasta": 7.0, "grosor": 0.35},
+                   "torres": [[-7.5,16.8,0.9],[-5.7,18.2,0.7],[-4.0,17.0,1.0],[-2.5,19.8,0.8],[-0.8,17.6,1.0],
+                              [0.6,19.0,0.7],[2.0,17.2,0.9],[3.8,18.4,0.7],[5.5,16.8,0.9]],
+                   "luces": [{"az_rel": -4.0, "el": 16.6, "color": [0.62, 0.30, 0.85], "radio_px": 9, "intensidad": 0.7, "titila": false},
+                             {"az_rel": 0.6, "el": 18.0, "color": [0.62, 0.30, 0.85], "radio_px": 7, "intensidad": 0.6, "titila": false},
+                             {"az_rel": 3.8, "el": 17.4, "color": [0.55, 0.28, 0.80], "radio_px": 7, "intensidad": 0.5, "titila": false}],
+                   "neblina": {"az_rel": [-10, 10], "el": [8, 18], "color": [0.38, 0.14, 0.55], "intensidad": 0.35}},
+  "castillo": {"tipo": "castillo", "el_risco": 19.0, "ancho_risco": 9.0, "meseta": 0.45, "perfil": 0.6, "color": [0.19, 0.16, 0.30],
+               "muralla": {"desde": -3.4, "hasta": 3.4, "alto": 0.8},
+               "cuerpos": [[0.4, 2.2, 2.6, 0], [-0.2, 4.6, 0.9, 1.9], [-2.9, 2.0, 0.8, 1.6], [3.0, 2.3, 0.8, 1.6], [1.5, 3.4, 0.7, 1.8]],
+               "casas": {"desde": -3.8, "hasta": 3.8},
+               "puente": {"largo": 8.0, "el_tablero": 15.5, "el_barranco": 8.5, "pilares": 6},
+               "luces": [{"az_rel": -0.2, "el": 23.0, "color": [0.40, 0.58, 0.95], "radio_px": 10, "intensidad": 0.9, "titila": false}]}
+ }
+}
