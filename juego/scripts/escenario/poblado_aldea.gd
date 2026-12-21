@@ -1,16 +1,28 @@
 class_name PobladoAldea
 extends Node3D
 ## El poblado de la demo (tarea mejorar-aldeanos): lo que rodea a las casas y al pozo de `Nivel`. Pone, con primitivas y
-## colores sin textura, los sitios donde trabajan los vecinos (huerto, leñera, fragua, horno, estanque, corral, taberna,
+## colores sin textura, los sitios donde trabajan los vecinos (huerto, fragua, horno, estanque, corral, taberna,
 ## mercadillo, bancos, garitas) y los `Puesto` que ocupan, más `VidaAldea`, que los reparte. Coordenadas del mundo (el
 ## nodo va en el origen). Solo lo grande choca (fragua, horno, mesas, puestos del mercado, tajo); lo bajo se pisa.
 
 const COLORES := {
 	"tierra": Color("56452f"), "surco": Color("43321f"), "madera": Color("7a5a3c"), "madera_osc": Color("4e3826"),
 	"piedra": Color("8a867c"), "hollin": Color("2c2a2a"), "hierro": Color("4b4e55"), "agua": Color("3b5f6e"),
-	"paja": Color("b79a58"), "hoja": Color("5f7a38"), "lana": Color("d8d2c4"), "toldo_a": Color("9c4a3a"),
-	"toldo_b": Color("4f6d86"), "ladrillo": Color("a2603f"), "fuego": Color("ff9a3c"),
+	"paja": Color("b79a58"), "hoja": Color("5f7a38"), "lana": Color("d8d2c4"),
+	"ladrillo": Color("a2603f"), "fuego": Color("ff9a3c"),
 }
+## Las composiciones del kit y dónde van: [nombre, origen, giro].
+const COMPOSICIONES := [
+	[&"lenador", Vector3(-13.8, 0, -18.5), 0.0],  # el tajo cae en (-14.5, -18.5), donde tala el leñador
+	[&"taberna", Vector3(8.6, 0, -25.0), 0.0],  # las mesas, donde los puestos «mesa»
+	[&"mercado", Vector3(16.5, 0, -23.0), 0.0],  # los mostradores, donde los puestos «mercadillo»
+	[&"corral_huerto", Vector3(-18.5, 0, -19.5), 0.0],
+	[&"patio", Vector3(-8.9, 0, -23.4), 0.0],  # delante de la casa 7
+	[&"camino", Vector3(6.8, 0, -17.8), 0.0],  # junto al muro de la entrada
+	# los bancos, donde los puestos «banco» y con su frente hacia donde miran
+	[&"banco", Vector3(-2.4, 0, -23.8), 61.6], [&"banco", Vector3(2.4, 0, -21.2), -118.4],
+	[&"banco", Vector3(-6.6, 0, -22.0), 90.0], [&"banco", Vector3(6.8, 0, -22.8), -90.0],
+]
 ## Los sitios: [tipo, x, z, mira a (x, z), aforo]. El aldeano se pone en (x, z) y mira a ese punto.
 const PUESTOS := [
 	[&"huerto", -17.5, -24.1, -17.5, -25.0, 1], [&"huerto", -19.3, -24.1, -19.3, -25.0, 1],
@@ -29,17 +41,14 @@ func _ready() -> void:
 	vida.name = "VidaAldea"
 	add_child(vida)
 	_huerto()
-	_lenera()
 	_fragua_y_horno()
 	_estanque()
 	_corral()
 	_taberna()
-	_mercadillo()
 	_farolillos()
+	_decorado()
 	for p: Array in PUESTOS:
 		_puesto(p)
-		if p[0] == &"banco":
-			_banco(Vector3(p[1], 0, p[2]), Vector3(p[3], 0, p[4]))
 
 
 func _mat(clave: String) -> StandardMaterial3D:
@@ -115,17 +124,6 @@ func _puesto(d: Array) -> void:
 	p.look_at_from_position(Vector3(d[1], 0, d[2]), Vector3(d[3], 0, d[4]))
 
 
-## Banco de madera (sin choque: se sientan en él) con el respaldo detrás de quien se sienta.
-func _banco(pos: Vector3, mira: Vector3) -> void:
-	var dir := ((mira - pos) * Vector3(1, 0, 1)).normalized()
-	var giro := rad_to_deg(atan2(-dir.z, dir.x))  # el eje X de la caja, a lo largo del banco
-	var lado := Vector3(-dir.z, 0, dir.x)
-	_caja(Vector3(1.1, 0.06, 0.34), "madera", pos + Vector3(0, 0.14, 0), false, giro)
-	_caja(Vector3(1.1, 0.3, 0.05), "madera_osc", pos - dir * 0.19 + Vector3(0, 0.14, 0), false, giro)
-	for s: float in [-0.45, 0.45]:
-		_caja(Vector3(0.06, 0.14, 0.3), "madera_osc", pos + lado * s, false, giro)
-
-
 func _huerto() -> void:
 	for i in 4:
 		var z := -27.6 + i * 0.9
@@ -135,15 +133,6 @@ func _huerto() -> void:
 	_caja(Vector3(0.06, 1.0, 0.06), "madera", Vector3(-15.6, 0, -26.2))  # espantapájaros
 	_caja(Vector3(0.7, 0.05, 0.05), "madera", Vector3(-15.6, 0.8, -26.2))
 	_esfera(0.14, "paja", Vector3(-15.6, 1.1, -26.2))
-
-
-func _lenera() -> void:
-	_cil(0.32, 0.38, "madera_osc", Vector3(-14.5, 0, -18.5), true)  # el tajo
-	_caja(Vector3(0.1, 0.5, 0.06), "madera", Vector3(-14.5, 0.38, -18.55)).rotation_degrees.z = 20.0  # el hacha clavada
-	for fila in 3:  # la pila de leña
-		for k in 4 - fila:
-			var c := _cil(0.11, 1.0, "madera", Vector3(-12.6 + k * 0.24 + fila * 0.12, 0.11 + fila * 0.2, -18.6), false, 7)
-			c.rotation_degrees.x = 90.0
 
 
 func _fragua_y_horno() -> void:
@@ -174,22 +163,8 @@ func _estanque() -> void:
 		_caja(Vector3(0.08, 0.2, 0.08), "madera_osc", Vector3(-13.6, 0, z))
 
 
+## La cerca es del kit (composición «corral_huerto»); aquí, las ovejas.
 func _corral() -> void:
-	var x0 := -20.4
-	var x1 := -16.6
-	var z0 := -21.4
-	var z1 := -17.6
-	for lado: Array in [[Vector3(x0, 0, z0), Vector3(x1, 0, z0)], [Vector3(x0, 0, z1), Vector3(x1, 0, z1)],
-			[Vector3(x0, 0, z0), Vector3(x0, 0, z1)], [Vector3(x1, 0, z0), Vector3(x1, 0, z1)]]:
-		var a: Vector3 = lado[0]
-		var b: Vector3 = lado[1]
-		var largo := a.distance_to(b)
-		var dir := (b - a) / largo
-		var giro := rad_to_deg(atan2(-dir.z, dir.x))
-		for alto: float in [0.45, 0.22]:
-			_caja(Vector3(largo, 0.07, 0.05), "madera", (a + b) / 2.0 + Vector3(0, alto, 0), false, giro)
-		for k in int(largo / 0.8) + 1:
-			_caja(Vector3(0.07, 0.6, 0.07), "madera_osc", a + dir * minf(k * 0.8, largo))
 	for pos: Vector2 in [Vector2(-19.2, -19.5), Vector2(-17.8, -18.4), Vector2(-18.6, -20.6)]:  # ovejas quietas
 		_esfera(0.26, "lana", Vector3(pos.x, 0.32, pos.y), Vector3(1.2, 0.9, 0.9))
 		_esfera(0.1, "madera_osc", Vector3(pos.x + 0.27, 0.34, pos.y), Vector3(1.0, 1.0, 0.9))
@@ -198,29 +173,10 @@ func _corral() -> void:
 			_caja(Vector3(0.05, 0.14, 0.05), "madera_osc", Vector3(pos.x + s, 0, pos.y - 0.08))
 
 
+## Las mesas, los taburetes y los barriles son del kit (composición «taberna»); aquí, el cartel.
 func _taberna() -> void:
-	for p: Vector2 in [Vector2(7.6, -27.0), Vector2(9.6, -27.0), Vector2(8.6, -23.6)]:
-		_caja(Vector3(1.0, 0.04, 0.6), "madera", Vector3(p.x, 0.62, p.y))
-		_caja(Vector3(0.9, 0.62, 0.5), "madera_osc", Vector3(p.x, 0, p.y), true)
-		for s: float in [-0.7, 0.7]:
-			_cil(0.14, 0.28, "madera", Vector3(p.x + s, 0, p.y), false, 8)  # taburetes
-	_caja(Vector3(0.06, 1.3, 0.06), "madera_osc", Vector3(6.2, 0, -25.0))  # el cartel
+	_caja(Vector3(0.06, 1.3, 0.06), "madera_osc", Vector3(6.2, 0, -25.0))
 	_caja(Vector3(0.6, 0.3, 0.05), "madera", Vector3(6.55, 1.0, -25.0))
-	for k in 3:  # barriles
-		_cil(0.24, 0.5, "madera_osc", Vector3(10.9 + k * 0.1, 0, -23.2 - k * 0.45), true, 10)
-
-
-func _mercadillo() -> void:
-	for i in 2:
-		var x := 15.0 + i * 3.0
-		_caja(Vector3(1.8, 0.55, 0.7), "madera_osc", Vector3(x, 0, -23.0), true)  # mostrador
-		for s: float in [-0.85, 0.85]:
-			_caja(Vector3(0.06, 1.5, 0.06), "madera", Vector3(x + s, 0, -23.35))
-		_caja(Vector3(2.1, 0.05, 1.1), "toldo_a" if i == 0 else "toldo_b", Vector3(x, 1.5, -23.1)).rotation_degrees.x = -10.0
-		for k in 4:  # género: cajas y sacos
-			_caja(Vector3(0.28, 0.14, 0.25), "paja" if k % 2 == 0 else "hoja", Vector3(x - 0.6 + k * 0.4, 0.55, -23.0))
-	for k in 3:  # cestos junto al puesto
-		_cil(0.22, 0.4, "madera_osc", Vector3(13.3, 0, -22.2 + 0.5 * k), false, 8)
 
 
 ## Farolillos: postes con una luz emisiva (material, sin luces dinámicas).
@@ -229,3 +185,13 @@ func _farolillos() -> void:
 			Vector2(-4.0, -22.4), Vector2(4.0, -22.6), Vector2(15.8, -24.2), Vector2(-17.5, -22.9)]:
 		_caja(Vector3(0.06, 1.35, 0.06), "madera_osc", Vector3(p.x, 0, p.y))
 		_caja(Vector3(0.18, 0.22, 0.18), "fuego", Vector3(p.x, 1.2, p.y))
+
+
+## El decorado del kit de poblado (tarea kit-poblado): composiciones de `ComposicionesPoblado` y dónde van aquí.
+func _decorado() -> void:
+	var kit := KitPoblado.new()
+	kit.name = "KitPoblado"
+	add_child(kit)
+	for c: Array in COMPOSICIONES:
+		kit.poner(c[0], c[1], c[2])
+	kit.cerrar()

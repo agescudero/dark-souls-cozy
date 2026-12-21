@@ -21,7 +21,7 @@ const CARPETA_GUIONES := "res://pruebas/guiones"
 const PRIMEROS: Array[String] = ["t2_limites", "t2_recorrido", "t4_limites", "poblado_rume", "sigilo", "equipo"]
 const EN_PARALELO := 4  ## procesos de Godot a la vez (los guiones van en tiempo real)
 ## Guiones que miden o se miran a ojo (fps, capturas, cronometrajes): fuera de la batería normal; se lanzan con «extra».
-const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera"]
+const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera", "aldea_rendimiento"]
 const CIERRE_BRUSCO := -1073741819  ## 0xC0000005 en Windows: acceso a memoria inválido (ver _trabajador)
 
 var _informe: PackedStringArray = []

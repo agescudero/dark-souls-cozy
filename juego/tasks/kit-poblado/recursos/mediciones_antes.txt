@@ -1,0 +1,16 @@
+ventana (1920, 1080) · NVIDIA GeForce RTX 4060 · 2026-12-21
+sitio   zoom    ms_medio  ms_p99  draws  triangulos  video_MB | lo que cuesta el kit: ms draws triangulos || sin vecinos: draws triangulos
+oeste   cerca      20.15   31.86   1563      102971     446.8 ||    727       49819
+oeste   normal     17.59   34.70   2030      113912     446.8 ||    770       52671
+oeste   lejos      14.74   29.69   2300      118005     446.8 ||    807       54450
+centro  cerca      25.71   65.28   3141      159303     446.8 ||    866       58112
+centro  normal     24.27   45.97   3931      186857     446.8 ||   1244       72484
+centro  lejos      17.74   36.95   4904      215865     446.8 ||   1336       76829
+este    cerca      16.61   31.87   3137      159550     448.1 ||    907       51811
+este    normal     23.97   45.15   3821      191092     448.1 ||   1017       59073
+este    lejos      21.32   34.22   4906      215108     448.1 ||   1409       73801
+desglose (centro, normal):  ms_medio  draws  triangulos
+  todo                        24.73   3703      188993
+  sin vecinos                 20.01   1244       72484
+  sin PobladoAldea            23.97   3455      174658
+  sin sombra del sol          25.22   1499      110375

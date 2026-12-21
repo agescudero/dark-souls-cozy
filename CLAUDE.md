@@ -95,7 +95,7 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 
 - `pruebas.bat cambios` (raíz del repo; unitarias + solo los guiones que tocan lo que has cambiado respecto a `main`, según
   `juego/pruebas/cobertura.txt`): es la que se pasa **durante el desarrollo y al terminar un cambio**. `pruebas.bat`
-  a secas (≈ 10 min, todo menos los 5 guiones manuales) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
+  a secas (≈ 10 min, todo menos los 6 guiones manuales) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
   por sí sola. `pruebas.bat unitarias` (30 s), `pruebas.bat <guion>…` para iterar y `pruebas.bat extra` (fps, tiempos y atmósfera a ojo, solo cuando haga falta). Nada se da por terminado sin verla en verde, o
   sin explicar a Álvaro cada fallo que quede.
 - **La batería no debe volver a crecer:** una mecánica nueva añade sus comprobaciones al guion de su zona o a la unitaria de su tema, no un guion nuevo (solo si necesita una escena o configuración que ninguno tiene; se dice en el SPEC). Medidas, fps y capturas van a los manuales (`extra`). Presupuesto: batería completa ≤ 10 min.

@@ -48,7 +48,10 @@ func guion() -> void:
 	var max_trabajando := 0
 	var aforo_roto := ""
 	var fuera := ""
-	for _i in 22 * 60:
+	var anterior := {}
+	var parado := {}
+	var atascado := ""
+	for i in 22 * 60:
 		await get_tree().physics_frame
 		var trabajando := 0
 		for a: Aldeano in gente:
@@ -58,6 +61,13 @@ func guion() -> void:
 			if Nivel.zona_en(a.global_position) != &"aldea":
 				fuera = "%s en %s" % [a.name, a.global_position]
 		max_trabajando = maxi(max_trabajando, trabajando)
+		if i % 60 == 0:
+			for a: Aldeano in gente:
+				var sigue: bool = a.estado == Aldeano.Estado.IR_A_PUESTO and anterior.has(a) and a.global_position.distance_to(anterior[a]) < 0.15
+				parado[a] = parado.get(a, 0) + 1 if sigue else 0
+				if parado[a] >= 3:
+					atascado = "%s en %s" % [a.name, a.global_position]
+				anterior[a] = a.global_position
 		for p: Variant in vida._reservas:
 			if (vida._reservas[p] as Array).size() > (p as Puesto).aforo:
 				aforo_roto = "%s %d" % [(p as Puesto).tipo, (vida._reservas[p] as Array).size()]
@@ -67,6 +77,7 @@ func guion() -> void:
 	_comprobar(max_trabajando >= 6, "poblado: a la vez trabajan varios vecinos", "%d" % max_trabajando)
 	_comprobar(aforo_roto == "", "poblado: ningún puesto pasa de su aforo", aforo_roto)
 	_comprobar(fuera == "", "poblado: nadie sale de la aldea", fuera)
+	_comprobar(atascado == "", "poblado: ningún vecino se queda enganchado yendo a su puesto", atascado)
 	var sentados := 0
 	var en_su_sitio := true
 	for a: Aldeano in gente:
@@ -133,9 +144,60 @@ func guion() -> void:
 			_colocar(lugar[1])
 			await _esperar(2.5)
 			await _foto(lugar[0])
+	await _kit()
 	if DisplayServer.get_name() != "headless":  # solo con ventana: fps con los 21 vecinos a la vista (tarea mejora-modelos-comunes, CA4)
 		await _rendimiento()
 	_terminar()
+
+
+## Tarea kit-poblado: el decorado comparte un material, no trae luces, partículas ni `_process`, lo pequeño no da sombra,
+## y el caballero cruza la aldea andando y llega a cada rincón sin engancharse.
+func _kit() -> void:
+	var kit := get_parent().get_node(^"PobladoAldea/KitPoblado")
+	var materiales := {}
+	var con_sombra := 0
+	var sin_sombra := 0
+	var mal: Array[String] = []
+	for n: Node in kit.find_children("*", "", true, false):
+		if n is Light3D or n is GPUParticles3D or n is CPUParticles3D or n.is_processing() or n.is_physics_processing():
+			mal.append(String(n.name))
+		var g := n as GeometryInstance3D
+		if g == null:
+			continue
+		materiales[g.material_override] = true
+		var pequena := String(g.name).ends_with("_pequenas") or String(g.name) in ["Repetidas_mata", "Repetidas_piedras"]
+		if pequena != (g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
+			mal.append("%s: sombra cambiada" % g.name)
+		if pequena:
+			sin_sombra += 1
+		else:
+			con_sombra += 1
+	_comprobar(materiales.size() == 1 and materiales.has(KitPoblado.material()), "poblado: todo el decorado comparte un material",
+			"%d" % materiales.size())
+	_comprobar(mal.is_empty() and sin_sombra > 0 and con_sombra > 0, "poblado: sin luces, partículas ni procesos; lo pequeño, sin sombra",
+			", ".join(mal))
+	# los vecinos no cuentan aquí: se miran los choques del decorado
+	for a: Node in get_parent().get_node(^"Aldeanos").get_children():
+		(a as Aldeano).collision_layer = 0
+	var ruta := [Vector2(-1.3, -19.5), Vector2(-1.9, -22.2), Vector2(-2.0, -21.8), Vector2(-6.0, -21.2), Vector2(-8.9, -22.4),
+			Vector2(-12.5, -21.4), Vector2(-13.3, -20.6), Vector2(-16.0, -21.0), Vector2(-17.4, -19.6), Vector2(-16.0, -21.0),
+			Vector2(-12.0, -21.4), Vector2(-6.0, -21.2), Vector2(-1.9, -20.6), Vector2(0.0, -20.6), Vector2(2.0, -20.0),
+			Vector2(3.0, -21.6), Vector2(6.0, -21.6), Vector2(6.8, -18.9), Vector2(6.0, -21.6), Vector2(8.6, -22.3),
+			Vector2(12.0, -21.8), Vector2(14.0, -21.6), Vector2(17.0, -21.2), Vector2(12.0, -21.8), Vector2(7.0, -21.6),
+			Vector2(3.0, -21.8), Vector2(1.4, -24.0), Vector2(0.6, -26.0), Vector2(0.0, -28.8)]
+	_colocar(Vector3(-1.5, 0, -16.0))
+	await _esperar(0.3)
+	var atasco := ""
+	for p: Vector2 in ruta:
+		var destino := Vector3(p.x, 0, p.y)
+		await _ir_a(destino, 0.5, 8.0)
+		var falta := Vector2(jugador.global_position.x, jugador.global_position.z).distance_to(p)
+		if falta > 0.7:
+			atasco = "no llega a %s: se queda en %s" % [p, jugador.global_position]
+			break
+	Controles.movimiento_forzado = Vector3.ZERO
+	_comprobar(atasco == "", "poblado: el caballero cruza la aldea y llega a cada rincón sin engancharse", atasco)
+	await _foto("recorrido")
 
 
 ## 5 s en el centro de la aldea, con los 21 vecinos cerca; el fotograma más lento también cuenta.
