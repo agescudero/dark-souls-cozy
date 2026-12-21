@@ -13,7 +13,7 @@ const ORO := 7
 const HASTA_LA_PUERTA := [
 	Vector2(20, 50), Vector2(20, 45), Vector2(20, 42), Vector2(20, 39), Vector2(21, 36.6), "B06_ante_el_relieve",
 	Vector2(24, 35), Vector2(30, 35), Vector2(32, 33), Vector2(32, 27.5), "B06_el_pasillo_a_la_sala", Vector2(32, 22),
-	Vector2(32, 15.5), Vector2(32, 13), "B07_la_puerta_sellada", Vector2(34, 17.5), Vector2(37.5, 17.5), "B08_pedestal_este",
+	Vector2(32, 15.5), Vector2(32, 13), "B07_la_puerta_sellada", Vector2(34, 19.5), Vector2(37.5, 19.5), "B08_pedestal_este",
 	Vector2(32, 13),
 ]
 ## Con la puerta abierta, hasta la bajada.

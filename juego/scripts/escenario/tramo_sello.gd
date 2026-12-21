@@ -14,6 +14,7 @@ const RADIO_COPA := 1.4  ## m: medio ancho de una copa
 var fin: FinProvisional
 var panoramica: Panoramica  ## el plano de Lordania del mirador (t4-panoramica)
 var puerta: PuertaDrazga  ## la puerta grande de la sala (cerrada); `abrir_ya()` es el atajo de los guiones y de la tecla F9
+var sala: SalaSello  ## el puzle de la sala (cristales, hilos, sello y secuencia de apertura)
 
 var _relieve: CampoSello  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 var _decorado: DecoradoSello
@@ -28,6 +29,10 @@ func _ready() -> void:
 	_decorado = DecoradoSello.new(self)
 	_decorado.construir()
 	puerta = _decorado.puerta
+	sala = SalaSello.new()
+	sala.name = "SalaSello"
+	sala.puerta = puerta
+	add_child(sala)
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()

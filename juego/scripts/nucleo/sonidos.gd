@@ -73,9 +73,15 @@ const EVENTOS := {
 	&"cristal_rompe": ["Un cristal drazgo estalla: cristal que revienta y cae en esquirlas, con un fogonazo grave (crystal shatter, glass burst, magic break)", -3.0],
 	&"cristal_surge": ["Un cristal drazgo resurge de la pila: acorde cristalino suave que sube, con un soplo (crystal rise, soft magic swell, glass chime)", -6.0],
 	&"onda_cristal": ["Onda de luz cobalto que corre por el suelo tras estallar el cristal: soplo largo y suave, sin explosión (soft magic wave whoosh)", -9.0],
+	&"hilo_luz": ["Hilo de luz cobalto de la sala del sello: zumbido fino que viaja, muy bajo, continuo (thin energy beam loop)", -22.0],
+	&"hilo_recoge": ["Un hilo de luz se recoge hacia la puerta: latigazo de luz hacia dentro (energy snap back, reverse zap)", -6.0],
+	&"sello_mitad_apaga": ["Se apaga media marca del sello: un acorde que pierde una nota (magic seal break, chime fade)", -6.0],
+	&"sello_deshace": ["El sello entero se deshace en motas: un acorde que se abre y se disuelve (chime dissolve, magic seal release)", -3.0],
+	&"puerta_estremece": ["La puerta grande cede 5 cm: piedra que cruje y polvo que cae (stone creak short, dust fall)", -4.0],
+	&"puerta_grande_hunde": ["La losa grande se hunde: retumbo grave continuo y piedra que rechina contra piedra (heavy stone door slide, rumble long, stone grind)", -6.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
-const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido"]
+const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"hilo_luz", &"puerta_grande_hunde"]
 
 signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
@@ -301,6 +307,12 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"cristal_rompe": m = _mezclar(_metal(0.7, [1480.0, 2220.0, 3330.0, 4400.0]), _mezclar(_golpe_sordo(0.3, 70.0), _ruido_corto(0.12, 0.6, 0.9)))
 		&"cristal_surge": m = _mezclar(_metal(1.2, [523.3, 784.0, 1174.7]), _soplido(0.6, 0.2, 0.25))
 		&"onda_cristal": m = _soplido(0.9, 0.3, 0.25)
+		&"hilo_luz": m = _zumbido(2.0, 880.0)
+		&"hilo_recoge": m = _mezclar(_soplido(0.25, 0.6, 0.35), _metal(0.2, [1760.0, 2640.0]))
+		&"sello_mitad_apaga": m = _mezclar(_metal(0.9, [523.3, 784.0, 1046.5]), _retrasar(_metal(0.8, [523.3, 784.0]), 0.25))
+		&"sello_deshace": m = _mezclar(_metal(1.6, [392.0, 587.3, 784.0, 1174.7]), _soplido(1.0, 0.15, 0.3))
+		&"puerta_estremece": m = _mezclar(_ruido_corto(0.45, 0.2, 0.7), _golpe_sordo(0.35, 80.0))
+		&"puerta_grande_hunde": m = _mezclar(_ruido_continuo(3.0, 0.03, 0.6, 3.0), _zumbido(3.0, 45.0))
 		# Zona con nombre: un soplo que se abre y, en su cresta, una campana muy grave con cola larga («shooon»).
 		&"zona_nueva": m = _mezclar(_soplido(1.5, 0.05, 0.55), _retrasar(_mezclar(_golpe_sordo(1.4, 58.0),
 				_metal(3.4, [65.4, 98.0, 130.8, 196.0])), 0.55))

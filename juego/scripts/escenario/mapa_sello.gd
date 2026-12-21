@@ -86,7 +86,7 @@ const ALTO_RELIEVE := 0.4  ## m sobre el suelo del pasillo
 
 ## Los del JSON caen dentro de un muro, de la puerta o de un plinto: los marcadores quedan delante.
 const BEATS := {
-	&"T4_B06": Vector2(20.6, 35.6), &"T4_B07": Vector2(32, 13), &"T4_B08": Vector2(37.5, 17.5), &"T4_B09": Vector2(32, 13),
+	&"T4_B06": Vector2(20.6, 35.6), &"T4_B07": Vector2(32, 13), &"T4_B08": Vector2(37.5, 19.5), &"T4_B09": Vector2(32, 13),
 	&"T4_B10": Vector2(32, 3.3), &"T4_B11": Vector2(19, 5.5),
 }
 ## La línea donde sale «Continuará…» (⑪).
