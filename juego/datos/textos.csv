@@ -39,6 +39,7 @@ t4_fijar,Puedes fijar objetivos con {fijar}.
 t4_abrir,{interactuar} Abrir
 t4_puerta_sellada,Un conjuro poderoso sella la puerta.
 t4_contemplar,{interactuar} Contemplar
+t4_contemplar_pista,{mover} Mirar    {volver} Volver
 menu_avance_tras_mago,Tras el mago negro
 menu_avance_camara,Batalla del mago negro
 menu_avance_sala,Sala del sello

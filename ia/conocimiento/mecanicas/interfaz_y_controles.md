@@ -17,6 +17,8 @@
 | Cambiar de fijado | stick derecho a un lado | rueda del ratón (con un enemigo fijado) |
 | Guardar / sacar armas | cruceta ↓ | ↓ |
 | Zoom | stick derecho arriba / abajo | Re Pág / Av Pág o rueda (sin enemigo fijado) |
+| Mirar (vista libre del mirador, «Contemplar») | stick izquierdo o derecho | W A S D |
+| Salir de la vista libre | B | Retroceso o Mayús |
 | Interactuar | Y (si hay algo delante) | E |
 | Curarse | Y | F |
 | Confirmar (paneles) | A | Espacio o Intro |
@@ -59,5 +61,6 @@
 
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.
+- Tarea `contemplar-libre`: la vista libre del mirador usa el stick (izquierdo o derecho) / WASD para mirar y B para salir; pista `t4_contemplar_pista` abajo.
 - Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.
 - Tarea `t3-cristal-pila`: textos `t4_atuendo`, `t4_examinar`, `t4_cristal_examinar`, `t4_cristal_acero`, `t4_fijar` (avisos y mensajes del cristal de la pila) y `menu_avance_tras_mago` (punto «Tras el mago negro» del submenú Avanzar).

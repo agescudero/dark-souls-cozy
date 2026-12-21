@@ -296,25 +296,86 @@ func _panoramica() -> void:
 			"t4_recorrido: junto a la balaustrada se elige «Contemplar»")
 	var local_c := _tramo_local(pan.contemplar)
 	_comprobar(local_c.distance_to(MapaSello.CONTEMPLAR) < 0.01, "t4_recorrido: está en (32, 3,3)", str(local_c))
-	EstadoJuego.panoramica_vista = false  # para comprobar que repetir no lo cambia
+	EstadoJuego.panoramica_vista = false  # para comprobar que contemplar no lo cambia
 	await _evento_accion(&"interactuar")
 	await _esperar(0.3)
 	_comprobar(pan.en_curso and not EstadoJuego.panoramica_vista and pan.estado != Panoramica.Estado.PASEO and not pan.contemplar.activo,
-			"t4_recorrido: «Contemplar» repite el plano sin paseo ni cambiar el estado, y se desactiva mientras dura")
-	_comprobar(absf(pan.tg - 1.8) < 0.8, "t4_recorrido: la repetición empieza en 1,8 s", "%.2f" % pan.tg)
-	await _evento_accion(&"saltar")  # dentro de los primeros 0,5 s: no cuenta
+			"t4_recorrido: «Contemplar» no repite el paseo ni cambia el estado, y se desactiva mientras dura")
+	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.LIBRE, 3.0)
+	_comprobar(pan.estado == Panoramica.Estado.LIBRE and get_viewport().get_camera_3d() == pan.camara_vista,
+			"t4_recorrido: «Contemplar» deja la vista libre (cámara de vista), no el plano guionado")
+	await _esperar(0.5)
+	_comprobar("Mirar" in interfaz.aviso_visible(), "t4_recorrido: la pista «Mirar · Volver» está a la vista", interfaz.aviso_visible())
+	_comprobar(_recorte_bajada(pan) > -1.0e8, "t4_recorrido: en la vista libre no se dibuja la bajada (se ve el arte entero)")
+	var libre: MiradaLibre = pan._libre
+	_comprobar(absf(libre.rumbo - pan.rumbo_c) < 0.5 and absf(libre.cabeceo - pan.cabeceo_c) < 0.5,
+			"t4_recorrido: la vista libre arranca mirando al poblado (−5°, −14°)", "%.1f %.1f" % [libre.rumbo, libre.cabeceo])
+	await _evento_accion(&"saltar")
+	await _evento_accion(&"atacar")
+	await _esperar(0.3)
+	_comprobar(pan.estado == Panoramica.Estado.LIBRE and pan.en_curso, "t4_recorrido: saltar y atacar no sacan de la vista libre")
+	# Sin entrada, no se mueve.
+	var r0 := libre.rumbo
+	await _esperar(0.5)
+	_comprobar(absf(libre.rumbo - r0) < 0.01, "t4_recorrido: sin tocar el stick la mirada está quieta")
+	# A la derecha, hasta el tope (la Catedral); la cámara de verdad apunta ahí.
+	await _girar(&"mover_der", func() -> bool: return libre.rumbo >= libre.rumbo_max - 0.05, 10.0)
+	_comprobar(libre.rumbo <= libre.rumbo_max + 0.0001 and libre.rumbo >= libre.rumbo_max - 0.1,
+			"t4_recorrido: a la derecha se llega al tope y no se pasa", "%.2f / %.2f" % [libre.rumbo, libre.rumbo_max])
+	var dir := -pan.camara_vista.global_transform.basis.z
+	var rumbo_cam := rad_to_deg(atan2(dir.x, -dir.z))
+	_comprobar(absf(rumbo_cam - libre.rumbo) < 0.5, "t4_recorrido: la cámara de vista apunta donde dice la mirada", "%.2f / %.2f" % [rumbo_cam, libre.rumbo])
+	var semi := MiradaLibre.semicampo(pan.fov, get_viewport().get_visible_rect().size.x / get_viewport().get_visible_rect().size.y)
+	_comprobar(libre.rumbo_max + semi <= MapaPanoramica.ARCO_HASTA + 0.01 and libre.rumbo_max + semi >= 59.0 + 9.0,
+			"t4_recorrido: en el tope derecho entra la Catedral con su Aullido y el encuadre no sale del arte", "%.1f" % (libre.rumbo_max + semi))
+	await _girar(&"mover_arriba", func() -> bool: return libre.cabeceo >= libre.cabeceo_max - 0.05, 8.0)
+	_comprobar(libre.cabeceo <= libre.cabeceo_max + 0.0001 and libre.cabeceo >= libre.cabeceo_max - 0.1,
+			"t4_recorrido: hacia arriba, tope del cabeceo", "%.2f" % libre.cabeceo)
+	await _esperar(0.3)
+	await _foto("contemplar_extremo_derecho_la_catedral")
+	# A la izquierda, hasta el otro tope (el pueblo pesquero).
+	await _girar(&"mover_izq", func() -> bool: return libre.rumbo <= libre.rumbo_min + 0.05, 14.0)
+	_comprobar(libre.rumbo >= libre.rumbo_min - 0.0001 and libre.rumbo <= libre.rumbo_min + 0.1,
+			"t4_recorrido: a la izquierda se llega al otro tope y no se pasa", "%.2f / %.2f" % [libre.rumbo, libre.rumbo_min])
+	_comprobar(libre.rumbo_min - semi >= MapaPanoramica.ARCO_DESDE - 0.01 and libre.rumbo_min - semi <= -108.0,
+			"t4_recorrido: en el tope izquierdo entran el pueblo pesquero y el cementerio y el encuadre no sale del arte", "%.1f" % (libre.rumbo_min - semi))
+	await _girar(&"mover_abajo", func() -> bool: return libre.cabeceo <= -2.0, 8.0)
+	await _esperar(0.4)
+	await _foto("contemplar_extremo_izquierdo_el_pueblo_pesquero")
+	await _girar(&"mover_abajo", func() -> bool: return libre.cabeceo <= libre.cabeceo_min + 0.05, 8.0)
+	_comprobar(libre.cabeceo >= libre.cabeceo_min - 0.0001, "t4_recorrido: hacia abajo, tope del cabeceo", "%.2f" % libre.cabeceo)
+	# Con la pausa abierta, B cierra la pausa y no saca de la vista.
+	interfaz.pausar(true)
 	await _esperar(0.2)
-	_comprobar(pan.estado != Panoramica.Estado.SALIDA and pan.en_curso, "t4_recorrido: la pulsación de los primeros 0,5 s no la corta")
-	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.PLANO, 3.0)
-	await _esperar(0.8)
-	await _evento_accion(&"rodar")
+	await _evento_accion(&"volver")
+	await _esperar(0.3)
+	_comprobar(not get_tree().paused and pan.estado == Panoramica.Estado.LIBRE and pan.en_curso,
+			"t4_recorrido: B con la pausa abierta cierra la pausa y no saca de la vista libre")
+	# B sale.
+	await _evento_accion(&"volver")
 	await _esperar(0.1)
-	_comprobar(pan.estado == Panoramica.Estado.SALIDA, "t4_recorrido: una pulsación después la corta")
+	_comprobar(pan.estado == Panoramica.Estado.SALIDA, "t4_recorrido: B sale de la vista libre")
 	await _hasta(func() -> bool: return not pan.en_curso, 3.0)
-	await _esperar(0.6)
-	_comprobar(_restaurado(pan, interfaz) and pan.contemplar.activo and not EstadoJuego.panoramica_vista,
-			"t4_recorrido: cortada, todo vuelve a su sitio y «Contemplar» se reactiva")
+	await _esperar(0.7)
+	_comprobar(_restaurado(pan, interfaz) and pan.contemplar.activo and not EstadoJuego.panoramica_vista and interfaz.aviso_visible() == "",
+			"t4_recorrido: al salir todo vuelve a su sitio, la pista se oculta y «Contemplar» se reactiva")
+	_comprobar(_recorte_bajada(pan) < -1.0e8, "t4_recorrido: al salir vuelve a dibujarse la bajada")
 	EstadoJuego.panoramica_vista = true
+
+
+## Mantiene una acción de movimiento pulsada hasta que se cumpla la condición (con tope en segundos) y la suelta.
+## El `recorte_oeste` del suelo del tramo (-1e9: sin recorte).
+func _recorte_bajada(pan: Panoramica) -> float:
+	var terreno := pan.get_parent().get_node(^"Terreno") as MeshInstance3D
+	return float((terreno.material_override as ShaderMaterial).get_shader_parameter(&"recorte_oeste"))
+
+func _girar(accion: StringName, condicion: Callable, limite: float) -> void:
+	Input.action_press(accion)
+	var t := 0.0
+	while t < limite and not (condicion.call() as bool):
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	Input.action_release(accion)
 
 
 ## Espera a que una condición se cumpla (con tope en segundos).

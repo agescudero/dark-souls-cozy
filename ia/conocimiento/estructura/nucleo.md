@@ -13,7 +13,7 @@ Autoloads, en este orden (`project.godot`, sección `[autoload]`): `Controles`, 
 Registra por código el mapa de entrada (teclado y mando) y lee el movimiento. La cabecera del archivo es la tabla de
 botones de referencia (ver [interfaz_y_controles](../mecanicas/interfaz_y_controles.md)).
 - **Acciones nuevas** (`atuendo-rapido`): `atuendo_sig` / `atuendo_ant` (cruceta ← →, flechas), `rueda_arriba` / `rueda_abajo` (rueda del ratón; las leen `Jugador` (fijado) y `CamaraIso` (zoom) como evento); `fijar_izq` / `fijar_der` solo en el stick derecho.
-- **Entrada:** `movimiento()`, `derecho_vertical()`; construcción del mapa a partir de «# --- Construcción del mapa».
+- **Entrada:** `movimiento()`, `derecho_vertical()`, `mirada()` (la vista libre del mirador: stick izquierdo / WASD + stick derecho, x derecha, y arriba, zona muerta 0,18); construcción del mapa a partir de «# --- Construcción del mapa».
 - **Pruebas:** unitaria `prueba_interfaz`.
 
 ### `sonidos.gd` — autoload `Sonidos` (Node; 477 l.)
