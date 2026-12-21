@@ -71,11 +71,26 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
 - `trono/trono_v1.py` (los dos tronos), `memorial/memorial_v1.py` (túmulo), `armas_rotas/armas_rotas_v1.py`
   (trozos de la espada y el escudo del caballero).
 
+- `lordania/panoramica.py` + `lordania/siluetas.json` (tarea `arte-panoramica-lordania`, telón del tutorial 04): maqueta
+  low-poly de Lordania vista desde el mirador. Los rumbos y capas salen de `docs/niveles/tutorial_04_panoramica.json`
+  (cambiar un rumbo y volver a ejecutar mueve el lugar); la **forma** (cresta por capa, paleta, neblina, lugares, cintas,
+  luces) vive en `siluetas.json`. Rumbo 0° = norte, positivo al este; cámara en el origen; Cycles CPU de noche.
+  Salidas en `juego/arte/panoramica/`: `c2..c5.png` (RGBA 4096×1024, −120°…+75°, cilindro verdadero: filas lineales en
+  tan(elevación), borde inferior −15°), `aullido.png` (capa aparte con alfa) y `luces.json` (datos para sprites de Godot:
+  `id`, `capa`, `rumbo`, `elevacion`, `color`, `radio_px`, `intensidad`, `titila`, `periodo`; `tipo: humo` para el humo).
+  Funciones: `cordillera()` (campo de altura polar con ruido ridged cizallado + color por cara), `hacer_el_cresta()`
+  (los picos/lugares modifican la cresta), `lugar_*` (un constructor por tipo de lugar: ciudad, castillo, puertas,
+  catedral, atalaya, costa, cementerio, poblado, plaza), `renderizar_capa`, `renderizar_aullido` (numpy),
+  `escribir_luces`, `compuesto`/`encuadres` (hoja en perspectiva A/B/C), `comprobar`.
+  Comandos: `blender -b --python arte/escenario/lordania/panoramica.py -- capa C2 C3 C4 C5 AULLIDO` ·
+  `-- hoja C2 C3 C4 C5 AULLIDO` · `-- encuadres` · `-- comprobar`. Vistas en `arte/previews/lordania/`.
+
 ### Resultados
 - `arte/exportados/<nombre>/`: `.glb` generados (resultado, no fuente). `anterior/`: versión previa pendiente de aprobar.
 - `arte/previews/<nombre>/`: hojas de vistas, GIFs e informes (`fotogramas/` no se versiona).
 
 ## En el juego: `juego/arte/`
+- `juego/arte/panoramica/`: salidas de `arte/escenario/lordania/panoramica.py` (capas `c2..c5.png`, `aullido.png`, `luces.json`). Aún no las usa ningún script del juego (las consumirá `t4-panoramica`).
 - `juego/arte/<personaje>/`: copia del `.glb` (Godot solo importa lo que está dentro del proyecto). Carpetas:
   `caballero`, `esqueleto`, `arquero`, `esqueleto_sin_escudo`, `esqueleto_mago`, `aldeano`, `realeza`, `trono`,
   `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
