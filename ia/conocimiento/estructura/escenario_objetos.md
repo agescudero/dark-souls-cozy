@@ -113,7 +113,8 @@ llega con `kit-drazgo-sello`.
   brillo ×1,6, `hilo_intensidad` 1,5), `parpadear()` / `eco_explosion()`, `punto_fijado()`, `se_puede_fijar()`;
   señales `roto`, `examinado`, `golpeado_con_acero`; lecturas para pruebas: `periodo_actual()`, `zumbido_db()`,
   `aro_visible()`, `parpadeando()`, `esta_roto()`.
-- **Al romperse:** fogonazo, `Efectos.parada`, sacudida, 9 esquirlas con física que se deshacen, sonido `cristal_rompe`,
+- **Surgir y latir fuerte (`t3-cristal-pila`):** `surgir(segundos, hundimiento)` lo sube desde dentro de la pila (escala ×0,2 → la suya) y, mientras tanto, `lista` es falso (golpe `ESQUIVADO`, no fijable, no examinable; señal `listo` al acabar); `latir_fuerte(veces)` (brillo ×2 y zumbido +3 dB, el bloqueo suave con el cristal pendiente) y `late_fuerte()`.
+- **Al romperse:** fogonazo, `Efectos.parada` (0,1 s; sin temblor de cámara), 9 esquirlas con física que se deshacen, sonido `cristal_rompe`,
   y se borra solo. **Pruebas:** guion `fijar_cristal`. **Mecánicas:** [cristal_drazgo](../mecanicas/cristal_drazgo.md).
 
 ### `muestra_cristal.gd` — `MuestraCristal` (escena `escenas/muestra_cristal.tscn`; F6)

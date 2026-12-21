@@ -12,9 +12,16 @@ func guion() -> void:
 	await _avance(nivel, &"camara", Vector2(20, 29.5), MapaCamara.DESPLAZAMIENTO, "ante la cámara", "arriba de la escalinata")
 	_comprobar(nivel.camara.sello_salida.esta_bloqueando(), "tutorial_avance: «camara» deja los sellos como estaban (ardiendo)")
 	_comprobar(not nivel.sello.puerta.esta_abierta, "tutorial_avance: «camara» deja cerrada la puerta de la sala del sello")
+	await _avance(nivel, &"tras_mago", Vector2(20, 24.0), MapaCamara.DESPLAZAMIENTO, "mirando al norte", "dentro de la cámara")
+	var cp := nivel.camara.combate.derrota.cristal_pila
+	_comprobar(EstadoJuego.mago_negro_vencido and not EstadoJuego.sombrero_inspeccionado and not EstadoJuego.cristal_pila_roto and is_instance_valid(cp.cristal) and cp.cristal.lista,
+			"tutorial_avance: «tras_mago» llega con el jefe vencido, el sombrero sin inspeccionar y el cristal de la pila flotando")
+	_comprobar(nivel.camara.sello_salida.esta_bloqueando() and not nivel.camara.sello_entrada.esta_bloqueando() and is_instance_valid(nivel.camara.combate.derrota.inspeccion.interactuable),
+			"tutorial_avance: «tras_mago»: la salida arde, la entrada está abierta y el sombrero se puede inspeccionar")
 	await _avance(nivel, &"sala_sello", MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, "ante la puerta", "en la sala del sello")
 	_comprobar(not nivel.camara.sello_salida.esta_bloqueando() and not nivel.camara.sello_entrada.esta_bloqueando(),
 			"tutorial_avance: «sala_sello» llega con los sellos de la cámara apagados")
+	_comprobar(EstadoJuego.cristal_pila_roto and EstadoJuego.sombrero_inspeccionado, "tutorial_avance: «sala_sello» deja anotados el sombrero y el cristal roto (recarga coherente)")
 	_comprobar(not nivel.sello.puerta.esta_abierta, "tutorial_avance: «sala_sello» llega con la puerta cerrada")
 	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")
 	_comprobar(nivel.sello.puerta.esta_abierta, "tutorial_avance: «mirador» llega con la puerta abierta")
@@ -32,14 +39,14 @@ func _menu() -> void:
 	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: el submenú empieza cerrado")
 	avanzar.pressed.emit()
 	_comprobar(avances.visible and not (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Avanzar» abre el submenú")
-	var esperados := {&"AvanceCamara": "camara", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador"}
+	var esperados := {&"AvanceCamara": "camara", &"AvanceTrasMago": "tras_mago", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador"}
 	for nombre: StringName in esperados:
 		var b := avances.get_node_or_null(NodePath(String(nombre))) as Button
 		_comprobar(b != null and String(b.get_meta(&"avance", "")) == esperados[nombre]
 				and String(b.get_meta(&"escena", "")) == "res://escenas/tutorial.tscn",
 				"tutorial_avance: el submenú tiene el salto «%s»" % esperados[nombre])
 	_comprobar((avances.get_node(^"AvanceCamara") as Button).text == "menu_avance_camara"
-			and tr(&"menu_avance_camara") == "Batalla del mago negro" and tr(&"menu_avance_sala") == "Sala del sello"
+			and tr(&"menu_avance_camara") == "Batalla del mago negro" and tr(&"menu_avance_tras_mago") == "Tras el mago negro" and tr(&"menu_avance_sala") == "Sala del sello"
 			and tr(&"menu_avance_mirador") == "Mirador" and tr(&"menu_volver") == "Volver",
 			"tutorial_avance: los textos de los saltos están traducidos")
 	(avances.get_node(^"Volver") as Button).pressed.emit()
