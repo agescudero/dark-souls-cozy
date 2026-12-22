@@ -52,7 +52,7 @@ la sala del foso (`SecuenciaFoso`, atajo `foso`), su `PuertaDrazga` (atajo `puer
 ### `tramo_ruinas_combates.gd` — `TramoRuinasCombates` (Node3D; hijo de `Tramo2`, lo crea `TramoRuinas`)
 Los combates del santuario: ③ patio (P1, P2) y ⑥ plaza (F1–F4), con sus triggers, el recorrido de F1, las tres salidas de la plaza (F2 oeste, F3 este, F4 sur) y el cerco que cierran,
 el zoom ×1,15, la llamita de F1 (fija) y `reiniciar_mundo()` (todo vuelve a su estado inicial al morir o descansar). Modelo: `TutorialCombate`.
-- **Entrada:** `apagar()` (los guiones `t2_limites` y `t2_limites` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`); estado público `p1`…`f4`,
+- **Entrada:** `apagar()` (los guiones `t2_limites` y `t2_limites` juegan sin enemigos), `crear()` (estática: pone un enemigo del tutorial en su puesto; también la usa `TramoRuinasArqueros`; toma la altura de `MapaRuinas`, así que solo sirve en el tramo 2); estado público `p1`…`f4`,
   `patio_activado`, `plaza_activada`, `combate_activo`; todos los valores, exportados.
 - **Secciones:** «Construcción» (`_crear_patio()`, `_crear_plaza()`), «Bucle» (`_physics_process()`, `_mover_ruta()`,
   `_sacar_f4()`, `_vigilar_zoom()`).
@@ -321,7 +321,14 @@ Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TU
 ## El tramo 5, «El Descenso de los Caídos» (`t5-greybox`)
 
 ### `tramo_descenso.gd` — `TramoDescenso` (Tramo), «Tramo5», posición (184, 0, −295)
-La bajada del mirador al poblado, en greybox. El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
+La bajada del mirador al poblado, en greybox; monta el campo de los troncos (`troncos`) y `apagar()` lo quita junto con el «Continuará…». El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
+
+### `tramo_descenso_troncos.gd` — `TramoDescensoTroncos` (Node3D; hijo de `Tramo5`, atajo `TramoDescenso.troncos`; `troncos-rodantes`)
+El campo de los troncos (⑥ ⑦): L1 y L2 (leñeros, `vista = 0` hasta sacar la espada), A1 y A2 con su `DirectorDisparos` por turnos, E (con escudo) y la `CunaTronco`. Empieza al pisar `t5_troncos` al oeste de `TRONCOS_X_INICIO`; fuera de la zona se pausa. `_empujar()` elige calle (`ReglasTronco.elegir_calle`) y `_gesto()` prepara el `TroncoRodante` 0,8 s; `_vigilar_leneros()` los arma (terraplén o heridos). Fuerza el encuadre lejos (`forzar_lejos(&"t5_troncos")`).
+- **Entrada:** `apagar()`, `enemigos()`, `reiniciar_mundo()`; estado público `l1`, `l2`, `a1`, `a2`, `escudo`, `director`, `cuna`, `iniciado`, `armados`, `turnos`, `preparado`; valores exportados. **Pruebas:** guiones `t5_troncos`, `t5_terraplen`. **Mecánicas:** [troncos_rodantes](../mecanicas/troncos_rodantes.md).
+
+### `tronco_rodante.gd` — `TroncoRodante` (Node3D), `cuna_tronco.gd` — `CunaTronco` (StaticBody3D) y `reglas_tronco.gd` — `ReglasTronco` (pura)
+`TroncoRodante`: quieto hasta `rodar()`; va de `desde` a `hasta` siguiendo `suelo` (cae si se acaba), golpea una vez a cada uno y se rompe al final o contra `rocas`; señales `golpeo(quien, resultado)` y `roto`. Sin física: reutilizable en cualquier calle recta. `CunaTronco`: golpeable en capa `CRISTALES` (no estorba ni se fija) con el tronco quieto y su choque; `golpes` (3, uno fuerte vale 2) → `soltado`; bola de fuego → `quemado`; `reponer()`. `ReglasTronco`: `toca()`, `elegir_calle()`, `golpes_de_cuna()`, `choca_roca()`, `UMBRAL_SALTO`. **Pruebas:** unitarias `prueba_combate`, `prueba_mapas_descenso`; guiones `t5_troncos`, `t5_terraplen`.
 
 ### `entrada_descenso.gd` — `EntradaDescenso` (Node3D; hijo de `TramoDescenso`, `entrada`)
 La entrada del tramo (`t5-titulo-caido`): el rótulo al cruzar `MapaDescenso.TITULO` hacia el oeste, el caído verde con su

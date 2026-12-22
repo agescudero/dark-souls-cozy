@@ -13,6 +13,33 @@ func _a(grados: float, d: float, y := 0.0) -> Vector3:
 	return Vector3(sin(r) * d, y, -cos(r) * d)
 
 
+## Troncos rodantes (ReglasTronco): a quién toca uno que va de s = 4,0 a 4,1.
+func prueba_tronco_toca() -> void:
+	comprobar(ReglasTronco.toca(4.3, 0.0, 0.0, 4.0, 4.1, 2.0), "de pie en la calle, le toca")
+	comprobar(ReglasTronco.toca(4.0, 1.2, 0.0, 4.0, 4.1, 2.0), "con medio cuerpo en la calle, también")
+	comprobar(not ReglasTronco.toca(4.0, 1.3, 0.0, 4.0, 4.1, 2.0), "fuera de la calle, no")
+	comprobar(not ReglasTronco.toca(5.0, 0.0, 0.0, 4.0, 4.1, 2.0), "por delante, todavía no")
+	comprobar(not ReglasTronco.toca(3.2, 0.0, 0.0, 4.0, 4.1, 2.0), "ya pasado, no")
+	comprobar(not ReglasTronco.toca(4.0, 0.0, 0.4, 4.0, 4.1, 2.0), "saltando (pies a 0,4), no")
+	comprobar(ReglasTronco.toca(4.0, 0.0, 0.3, 4.0, 4.1, 2.0), "con los pies a 0,3, sí")
+	comprobar(ReglasTronco.toca(4.0, 0.0, 0.4, 4.0, 4.1, 2.0, 0.5), "a un esqueleto le pilla hasta arriba del tronco")
+	comprobar(not ReglasTronco.toca(4.0, 0.0, -3.0, 4.0, 4.1, 2.0), "muy por debajo (el tronco va por arriba), no")
+
+
+func prueba_tronco_busca_calle() -> void:
+	var calles := PackedFloat32Array([125.0, 120.0])
+	var elegir := func(p: Vector2, vz: float) -> int:
+		return ReglasTronco.elegir_calle(p, vz, calles, 36.3, 5.0, 0.8, 2.0, 2.0)
+	iguales(elegir.call(Vector2(46, 125.5), 0.0), 0, "parado en la calle 125")
+	iguales(elegir.call(Vector2(46, 119.0), 0.0), 1, "parado en la calle 120")
+	iguales(elegir.call(Vector2(46, 129.0), 0.0), -1, "lejos de las dos y quieto: alternan")
+	iguales(elegir.call(Vector2(46, 129.0), -2.7), 0, "subiendo desde el sur: a donde va a estar (z 123,6)")
+	iguales(elegir.call(Vector2(46, 124.5), -2.7), 1, "a punto de salir de la 125: la siguiente")
+	iguales(elegir.call(Vector2(46, 126.0), 3.8), 0, "si se va fuera, cuenta dónde está")
+	iguales(ReglasTronco.golpes_de_cuna(1.4), 1, "un golpe flojo de cuña")
+	iguales(ReglasTronco.golpes_de_cuna(Golpe.ROMPE_DE_UNA), 2, "uno fuerte vale por dos")
+
+
 func prueba_cono() -> void:
 	comprobar(Devolucion.valido(O, FRENTE, _a(59.0, 5.0), true), "a 59° del frente vale")
 	comprobar(not Devolucion.valido(O, FRENTE, _a(61.0, 5.0), true), "a 61° del frente no vale")
