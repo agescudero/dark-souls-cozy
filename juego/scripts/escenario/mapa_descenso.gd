@@ -76,6 +76,12 @@ const ZARZAL_RADIO := 6.5
 const HOYO := Rect2(64, 47.5, 5, 4)
 const HOYO_FORMA: PackedVector2Array = [Vector2(64, 47.5), Vector2(69, 47.5), Vector2(69, 51.5), Vector2(64, 51.5)]
 const PASO_ZARZAS: PackedVector2Array = [Vector2(67.5, 44), Vector2(74, 43)]
+## El zarzal (t5-zarzal): zarzas [centro, radio, cierra el paso], vasijas del hoyo [sitio, monedas], la llamita y el
+## agujero de las tablas por el que se ve su luz (corrido hacia la cámara).
+const ZARZAS := [[Vector2(57.6, 44.6), 1.5, false], [Vector2(65.6, 40.8), 1.5, false], [Vector2(70.6, 43.6), 1.4, true]]
+const VASIJAS_HOYO := [[Vector2(65.7, 48.0), 3], [Vector2(67.4, 48.7), 2], [Vector2(65.8, 49.0), 3]]
+const LLAMITA_HOYO := Vector2(66.9, 48.0)
+const HOYO_HUECO := Vector2(67.4, 48.5)
 const RINCON := Vector2(76.5, 42.5)
 const RINCON_RADIO := 3.2
 const UMBRAL: PackedVector2Array = [Vector2(61, 38.5), Vector2(60, 32)]
@@ -265,7 +271,7 @@ const ZONAS := {
 	&"t5_troncos": [&"campo", &"pie_rocas", &"terraplen"],
 	&"t5_ejercito": [&"explanada"],
 	&"t5_vado": [&"orilla_sur", &"vado", &"orilla_norte"],
-	&"t5_zarzal": [&"zarzal"],
+	&"t5_zarzal": [&"zarzal", &"hoyo"],
 	&"t5_muro": [&"rellano", &"pie_senda", &"senda", &"garganta", &"rellano_senda", &"retaguardia"],
 }
 const BEATS := {

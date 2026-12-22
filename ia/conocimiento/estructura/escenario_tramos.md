@@ -352,3 +352,6 @@ señal `cuerno_tocado`. `ReposoLejanos`: su lista de enemigos sin física ni ani
 
 ### `arcano_isla.gd` — `ArcanoIsla` (VistaArcana; hija de `Tramo5`, atajo `TramoDescenso.arcano`)
 El puente y la isla que solo existen con la túnica ([mecánica](../mecanicas/vista_arcana_isla.md)), con `MapaDescenso.ARCANO_*`. **Entrada:** `puente`, `tapon`, `vasijas`, `altar`, `objeto_pendiente`. **Pruebas:** guion `t5_isla`.
+
+### `zarzal_descenso.gd` — `ZarzalDescenso`, `zarza.gd` — `Zarza`, `tablones_podridos.gd` — `TablonesPodridos` (`t5-zarzal`)
+El zarzal (⑪), hijo de `TramoDescenso` (`zarzal`; `apagar()` lo retira). `ZarzalDescenso` monta las zarzas, los tablones, las vasijas y la llamita del hoyo desde `MapaDescenso`, y los dos dormidos (que reinicia él, con su `ReposoLejanos`). **Entrada:** `zarzas`, `tablones`, `vasijas`, `llamita`; `Zarza.recibir_golpe()`, `prender()`, `alcanzada_por_fuego()`, señal `prendida`; `TablonesPodridos.recibir_golpe()`, `encima()`, señal `roto_ahora`. **Mecánica:** `mecanicas/zarzas_y_tablones.md`.

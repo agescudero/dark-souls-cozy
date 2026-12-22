@@ -57,6 +57,9 @@ también (se le activa el bucle al cargarlo).
 | `tronco_rueda` | un tronco rueda cuesta abajo (bucle que va con él; campo de los troncos) | log rolling loop, wooden rumble |
 | `tronco_astillas` | el tronco se deshace al final de su calle | wood splinter, log break |
 | `cuna_golpe` | la cuña del tronco del caballero recibe un golpe | wood knock, wedge hit |
+| `zarza_arde` | una zarza seca prende | dry bush ignite, fire crackle |
+| `tablon_cruje` | tablas podridas al pisarlas | old wood creak step |
+| `tablon_rompe` | las tablas ceden | wood floor collapse, planks break |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

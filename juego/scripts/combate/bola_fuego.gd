@@ -360,6 +360,7 @@ func _explotar_hostil(centro: Vector3, excluido: Node = null, acierto := false) 
 		var res: StringName = c.recibir_golpe(golpe)
 		resuelta.emit(res)
 		acierto = res == Golpe.HERIDO or acierto
+	get_tree().call_group(Zarza.GRUPO, &"alcanzada_por_fuego", centro, _radio_m())  # el fuego de un mago también las prende
 	Sonidos.reproducir(&"fuego_explota", centro)
 	Efectos.sacudir(get_tree(), 0.1 if acierto else 0.05)
 	_destello(centro)
