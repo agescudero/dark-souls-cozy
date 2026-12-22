@@ -156,7 +156,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Un campo abierto de 18 m, en cuesta hacia el este. Al oeste, el **terraplén**, 3 m más alto, con un brasero en (31,5, 127).
 - **Trigger** en la línea z = 130, de x = 44,5 a x = 47,5: empieza el acoso.
 - **A1** (35,6, 127,3) y **A2** (35,6, 118), arqueros, con `DirectorDisparos` por turnos: una flecha cada 2,5 s en total.
-- **L1** (34,4, 125) y **L2** (34,4, 120), espadachines leñeros, sueltan **troncos** desde (36,3, 125) y (36,3, 120): uno cada 3,5 s, **por la calle en la que está el caballero o a la que va** (si por ninguna, alternándose), con 0,8 s de aviso. Ruedan hacia el este por las calles z = 125 y z = 120, hasta x = 57. **Se saltan.**
+- **L1** (34,4, 125) y **L2** (34,4, 120), espadachines leñeros, sueltan **troncos** desde (36,3, 125) y (36,3, 120): uno cada 2,5 s, **por la calle en la que está el caballero o a la que va** (si por ninguna, alternándose), con 0,8 s de aviso. El primero aguarda (1,5 s como mucho) a que, a su paso, el caballero vaya a coincidir con él. Ruedan hacia el este por las calles z = 125 y z = 120, hasta x = 57. **Se saltan.**
 - **Un esqueleto con escudo** en (51, 115,8) cierra la salida. Pelea cuerpo a cuerpo mientras todo lo demás sigue cayendo.
 - **Rocas de cobertura** en (44,5, 127,5), (48,5, 122,5) y (54,5, 118): paran flechas y quedan entre las calles, así que nunca les llega un tronco.
 - Encuadre lejos durante el combate, para que se vea el terraplén.
@@ -165,7 +165,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 ### ⑦ Tomar la altura, en (40,2, 109,4)
 - **Tres rocas** de 2,2 × 2,2 m suben desde el pie: (43, 110,4) a +6,8; (40,2, 109,4) a +7,7; y (37,3, 109,8) a +8,5. De ahí al terraplén. El pie está a +6. Los huecos son de 0,6 a 1,1 m. Si te caes, vuelves al pie.
 - Arriba, los arqueros y los leñeros quedan de espaldas o de lado. Los leñeros sacan la espada en cuanto el caballero pisa el terraplén.
-- Queda **un tronco con cuña** en (36,3, 115,5). Golpear la cuña lo suelta por la calle z = 115,5, donde está el del escudo.
+- Queda **un tronco con cuña** en (36,3, 115,5). Golpear la cuña lo suelta por la calle z = 115,5, donde está el del escudo. Mientras rueda, la cámara se va a medio camino entre el caballero y el del escudo, se abre un 15 % y vuelve sola (antes si le hieren).
 - Es opcional: se puede salir del campo sin subir. El mago también puede fijar a los arqueros desde abajo, a 9 m.
 - Para qué: dar la vuelta a la situación. Lo que te hacían a ti ahora lo haces tú, y aprendes el tronco antes de necesitarlo en el muro.
 

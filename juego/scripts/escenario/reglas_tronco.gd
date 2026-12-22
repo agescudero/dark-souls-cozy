@@ -41,6 +41,23 @@ static func elegir_calle(p: Vector2, vz: float, calles: PackedFloat32Array, x_in
 	return -1
 
 
+## ¿Conviene que el primer tronco aguarde? Sí mientras el caballero vaya hacia una calle a la que, a su velocidad, aún no
+## habrá llegado cuando el tronco le pase por delante («t_llegada» s desde que se empieza a empujar). Quieto, o si ya
+## coinciden en alguna, no. Sin esto el primero solo alcanzaba a quien andaba a la velocidad para la que se ajustó.
+static func conviene_esperar(z: float, vz: float, calles: PackedFloat32Array, t_llegada: float) -> bool:
+	if absf(vz) < 1.0:
+		return false
+	var espera := false
+	for calle: float in calles:
+		var falta := (z + vz * t_llegada - calle) * -signf(vz)  # m que le faltarán para la calle; < 0, ya pasada
+		if falta < -0.8:
+			continue
+		if falta <= 0.3:
+			return false
+		espera = true
+	return espera
+
+
 ## Cuántos golpes de la cuña vale un golpe de esta fuerza.
 static func golpes_de_cuna(fuerza: float) -> int:
 	return 2 if fuerza >= Golpe.ROMPE_DE_UNA else 1
