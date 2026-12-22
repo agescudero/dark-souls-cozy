@@ -21,8 +21,17 @@ Los textos: aviso abajo (no bloquea), mensaje narrativo arriba (no bloquea), avi
 panel modal que pausa y espera *confirmar*. Todo pasa por `IconosEntrada.formatear()`.
 - **Entrada:** `mostrar_aviso()`, `ocultar_aviso()`, `mostrar_mensaje_narrativo()`, `mostrar_flotante(objetivo)`,
   `mostrar_panel(texto, estilo)`, `panel_abierto()`, `entrada_panel()`; consultas para pruebas `aviso_visible()`,
-  `narrativo_visible()`, `flotante_visible()`, `texto_panel()`.
+  `narrativo_visible()`, `flotante_visible()`, `texto_panel()`; `narrativo_en_marcha()` (también mientras entra).
 - **Señales:** `panel_cerrado`.
+
+### `rotulo_zona.gd` — `RotuloZona` (Control; componente de `Interfaz`, `Interfaz.rotulo_zona()`)
+El nombre de una zona en grande (84 px, hueso, a 0,3 de la altura) con un filete a cada lado. `PROCESS_MODE_PAUSABLE`: en
+pausa o menú se oculta y se congela. Espera mientras haya mensaje narrativo, panel, barras de cine, fundido o pausa
+(`debe_esperar()`, estática); `zona_nueva` suena al salir de verdad.
+- **Entrada:** `mostrar(clave)` (desde fuera, `Interfaz.mostrar_rotulo_zona(clave)`); para pruebas `texto_visible()`,
+  `esperando()`.
+- **Lo usan:** `SecuenciaRuinas` («Ruinas Drazgas») y `EntradaDescenso` («El Descenso de los Caídos»).
+- **Pruebas:** unitaria `prueba_interfaz`, guiones `t5_memorial` y `tutorial_ruinas`.
 
 ### `contador_esperanza.gd` — `ContadorEsperanza` (Control; componente de `Interfaz`)
 Arriba a la derecha: llama blanca y número. Oculto hasta la primera llamita; late al subir y parpadea sin esperanza.
@@ -43,8 +52,6 @@ Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador
 
 ### `menu_inicio.gd` — `MenuInicio` (Control; escena `escenas/menu_inicio.tscn`, escena principal)
 Elige tutorial o demo; cada botón con destino lleva en su metadato `escena` adónde va. «Avanzar» (`Caja/Avanzar`) abre el submenú `Avances` (un botón por salto: `AvanceCamara`, `AvanceSala`, `AvanceMirador`, y `Volver`; `ui_cancel` también regresa).
-
-El nombre de una zona en grande («Ruinas Drazgas»): `Interfaz.mostrar_rotulo_zona()`, que pinta `Mensajes.mostrar_rotulo_zona()` y suena `zona_nueva`.
 
 ### `barra_jefe.gd` — `BarraJefe` (Control; la crea `Interfaz`, `Interfaz.barra_jefe()`)
 La barra de un jefe, genérica: `mostrar(nombre, maxima, marcas)`, `poner(vida)`, `ocultar(tras)`, `vincular(fuente, nombre, marcas)` (escucha `vida_cambiada` y `derrotado`).

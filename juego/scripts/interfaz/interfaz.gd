@@ -29,6 +29,7 @@ var _contador: ContadorEsperanza
 var _aviso_curar := false  ## el aviso «Cúrate» está en pantalla
 var _oro: ContadorOro
 var _cine: Cine
+var _rotulo_zona: RotuloZona
 var _barra_jefe: BarraJefe
 var _t_negro: Tween
 
@@ -116,6 +117,12 @@ func _ready() -> void:
 	_cine.name = "Cine"
 	add_child(_cine)
 	move_child(_cine, 0)  # por debajo de todo: el desaturado no tiñe la vida ni los textos
+
+	_rotulo_zona = RotuloZona.new()
+	_rotulo_zona.name = "RotuloZona"
+	_rotulo_zona.vigilar(_mensajes, _cine, _negro)
+	add_child(_rotulo_zona)
+	move_child(_rotulo_zona, _mensajes.get_index())  # por debajo de los textos y del fundido
 
 	if jugador:
 		jugador.vida_cambiada.connect(_on_vida)
@@ -229,14 +236,17 @@ func mostrar_mensaje_narrativo(texto: String) -> void:
 	_mensajes.mostrar_mensaje_narrativo(texto)
 
 
+## El nombre de la zona a la que se acaba de llegar, en grande y con su sonido (clave de textos.csv).
+func mostrar_rotulo_zona(clave: StringName) -> void:
+	_rotulo_zona.mostrar(clave)
+
+
+func rotulo_zona() -> RotuloZona:
+	return _rotulo_zona
+
+
 ## Panel modal (estilo «pergamino» o «tutorial»): pausa el juego hasta que se cierra con «confirmar» (no antes de
 ## 0,8 s). Con await, espera a que se cierre.
-## El nombre de la zona a la que se acaba de llegar, en grande, con su sonido.
-func mostrar_rotulo_zona(texto: String) -> void:
-	_mensajes.mostrar_rotulo_zona(texto)
-	Sonidos.reproducir(&"zona_nueva")
-
-
 func mostrar_panel(texto: String, estilo: StringName) -> void:
 	await _mensajes.mostrar_panel(texto, estilo)
 	if jugador:
