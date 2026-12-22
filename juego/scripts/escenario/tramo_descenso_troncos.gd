@@ -5,7 +5,8 @@ extends Node3D
 ##     «intervalo» s: por la calle en la que está o va el caballero y, si no, alternando (ReglasTronco.elegir_calle).
 ##     Sacan la espada si el caballero pisa el terraplén (los dos) o si les hieren (cada uno), y no tiran más.
 ##   - A1 y A2 (arqueros) disparan por turnos (DirectorDisparos); E (con escudo) cierra la salida.
-##   - El tronco del caballero, con su cuña (CunaTronco).
+##   - El tronco del caballero, con su cuña (CunaTronco). Al soltarlo, la cámara se va a medio camino del del escudo
+##     para que se vea el atropello, y vuelve sola (antes si hieren al caballero).
 ## Muerte y descanso: reiniciar_mundo() lo devuelve todo a su estado inicial.
 
 const ESQUELETO := "res://escenas/esqueleto.tscn"
@@ -13,13 +14,21 @@ const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
 const ARQUERO := "res://escenas/arquero.tscn"
 const ZONA := &"t5_troncos"
 
-@export var intervalo := 3.5  ## s entre tronco y tronco de los leñeros
-@export var primer_turno := 0.5  ## s desde que empieza hasta el primer gesto
+@export var intervalo := 2.5  ## s entre tronco y tronco de los leñeros
+@export var primer_turno := 0.15  ## s desde que empieza hasta el primer gesto
+@export var espera_primero := 1.5  ## s que se aguarda como mucho el primero a que coincida con el caballero
 @export var t_gesto := 0.8  ## s de aviso: el tronco a la vista, ojos encendidos y el gesto de empujar
 @export var radio_calle := 2.0  ## m de una calle a los que se cuenta que el caballero está en ella
 @export var anticipacion_max := 4.0  ## s que se adelanta como mucho al apuntar (el tronco tarda ≈ 2,7 s en llegar)
 @export var intervalo_flechas := 2.5
 @export var vista_lenero := 10.0  ## m, una vez saca la espada
+@export_group("Atropello")
+@export var peso_atropello := 0.5  ## del caballero (0) al del escudo (1): a medias se ven los dos
+@export var apertura_atropello := 1.15  ## cuánto se abre además el encuadre: a medias solo, quedan pegados a los bordes
+@export var t_camara := 0.6  ## s de ida y de vuelta del encuadre
+@export var t_camara_herido := 0.3  ## s de vuelta si hieren al caballero
+@export var pausa_atropello := 0.8  ## s que se queda el encuadre después de que pase el tronco
+@export_group("")
 
 var jugador: Jugador
 var l1: Esqueleto
@@ -38,6 +47,11 @@ var preparado: TroncoRodante  ## el que se está empujando
 var _t := 0.0
 var _t_gesto := 0.0
 var _calle := 1  ## la última (así el primero de la alternancia es L1)
+var _enfocando := false  ## el encuadre del atropello es nuestro (nunca se corta el de una cinemática)
+var _mi_tronco: TroncoRodante  ## el que soltó el caballero, mientras se le mira
+var _x_atropello := 0.0  ## dónde estaba el del escudo al soltarlo
+var _t_pasado := -1.0  ## s desde que el tronco pasó por ahí (o se rompió); < 0, aún no
+var _vida_antes := 0  ## la del caballero en el fotograma anterior
 
 
 func _ready() -> void:
@@ -62,7 +76,7 @@ func _ready() -> void:
 	cuna.desde = MapaDescenso.TRONCO_CABALLERO
 	cuna.hasta = Vector2(MapaDescenso.FIN_CALLE, MapaDescenso.TRONCO_CABALLERO.y)
 	cuna.suelo = MapaDescenso.altura
-	cuna.soltado.connect(func() -> void: _tronco(cuna.desde).rodar())
+	cuna.soltado.connect(_soltar_el_mio)
 	add_child(cuna)
 
 
@@ -100,11 +114,52 @@ func _tronco(desde: Vector2) -> TroncoRodante:
 	return t
 
 
+## El tronco de la cuña. Si va a arrollar al del escudo (vivo y en su calle), la cámara se va a medio camino.
+func _soltar_el_mio() -> void:
+	var t := _tronco(cuna.desde)
+	t.rodar()
+	if not jugador or not jugador.camara or escudo.estado == Enemigo.Estado.MUERTO \
+			or absf(escudo.position.z - cuna.desde.y) > t.largo * 0.5 + ReglasTronco.RADIO_PERSONAJE:
+		return
+	_enfocando = true
+	_mi_tronco = t
+	_x_atropello = escudo.position.x
+	_t_pasado = -1.0
+	_vida_antes = jugador.vida
+	jugador.camara.enfocar(escudo.global_position, t_camara, peso_atropello)
+	jugador.camara.ajustar_zoom(apertura_atropello, t_camara)
+
+
+func _vigilar_atropello(delta: float) -> void:
+	if not _enfocando:
+		return
+	if not jugador.esta_vivo() or jugador.vida < _vida_antes:
+		_soltar_camara(t_camara_herido)
+		return
+	_vida_antes = jugador.vida
+	if _t_pasado >= 0.0:
+		_t_pasado += delta
+		if _t_pasado >= pausa_atropello:
+			_soltar_camara(t_camara)
+	elif not is_instance_valid(_mi_tronco) or _mi_tronco.is_queued_for_deletion() or _mi_tronco.position.x > _x_atropello:
+		_t_pasado = 0.0
+
+
+func _soltar_camara(duracion: float) -> void:
+	if not _enfocando:
+		return
+	_enfocando = false
+	_mi_tronco = null
+	jugador.camara.volver_al_jugador(duracion)
+	jugador.camara.ajustar_zoom(1.0, maxf(duracion, 0.01))
+
+
 ## Para los guiones que cruzan este tramo probando otra cosa: sin nadie ni nada que ruede.
 func apagar() -> void:
 	if apagado:
 		return
 	apagado = true
+	_soltar_camara(0.0)
 	director.pausar()
 	_quitar_troncos()
 	for e: Enemigo in enemigos():
@@ -129,6 +184,7 @@ func _physics_process(delta: float) -> void:
 		iniciado = true
 		_t = intervalo - primer_turno
 	_vigilar_leneros(p)
+	_vigilar_atropello(delta)
 	var corriendo := iniciado and en_zona
 	if corriendo and not director.activo and director.vivos() > 0:
 		director.activar(DirectorDisparos.Modo.TURNOS, intervalo_flechas - 1.0)
@@ -177,8 +233,12 @@ func _empujar(delta: float, p: Vector3, corriendo: bool) -> void:
 	_t += delta
 	if _t < intervalo or preparado:
 		return
-	_t = 0.0
 	var calles := PackedFloat32Array([MapaDescenso.LENEROS[0].y, MapaDescenso.LENEROS[1].y])
+	# El primero apunta: aguarda a que, a su paso, el caballero vaya a coincidir con él.
+	if turnos.is_empty() and _t < intervalo + espera_primero and ReglasTronco.conviene_esperar(p.z, jugador.velocity.z,
+			calles, t_gesto + (p.x - MapaDescenso.X_CALLES) / 5.0):
+		return
+	_t = 0.0
 	var elegida := ReglasTronco.elegir_calle(Vector2(p.x, p.z), jugador.velocity.z, calles, MapaDescenso.X_CALLES, 5.0,
 			t_gesto, radio_calle, anticipacion_max)
 	_calle = elegida if elegida >= 0 else 1 - _calle
@@ -213,6 +273,7 @@ func _quitar_troncos() -> void:
 func reiniciar_mundo() -> void:
 	if apagado:
 		return
+	_soltar_camara(0.0)
 	director.pausar()
 	_quitar_troncos()
 	for e: Enemigo in enemigos():

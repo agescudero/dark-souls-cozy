@@ -91,8 +91,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t5_recorrido` | El tramo 5 (`t5-greybox`): el escalón de 0,8 m (corte limpio, esqueletos en el borde), los 24 saltos con coraza y túnica, el tramo entero ida y vuelta, el «Continuará…» y fotos por beat |
 | `t5_cornisa` | Tramo 5 ④ (`t5-tabas-vigia`): los de las tabas no oyen trotar (sin distraer, sí), juegan, saltar sin atacar alerta, el ataque en caída mata a uno de un golpe furtivo (también cayendo encima) y el reinicio; con `--capturas`, fotogramas de la partida |
 | `t5_vigia` | Tramo 5 ⑤: corriendo se le alcanza y no suena; trotando o dejándole, toca y los tres se alzan y acuden; tropieza y sigue; siluetas con la túnica; reinicio a media carrera y a medio alzar; reposo a más de 40 m; con `--capturas`, fotos |
-| `t5_troncos` | El campo de los troncos (`troncos-rodantes`): el tronco (calle, caída, daño, salto, voltereta, guardia rota), turnos de los leñeros, cruce sin reaccionar, flechas y rocas; fotos `salto_*` |
-| `t5_terraplen` | Las tres rocas, los leñeros arriba, la cuña y el atropello, el fuego y el reinicio; fotos `atropello_*` |
+| `t5_troncos` | El campo de los troncos (`troncos-rodantes`): el tronco (calle, caída, daño, salto, voltereta, guardia rota), turnos de los leñeros, cruce sin reaccionar (coraza y túnica), flechas y rocas; fotos `salto_*` |
+| `t5_terraplen` | Las tres rocas, los leñeros arriba, la cuña, el atropello y su encuadre, el fuego y el reinicio; fotos `atropello_*` |
 | `t5_limites` | Los límites del tramo 5: no se sale andando ni saltando, el vado rescata sin daño, ni árboles ni orla en el camino y nada lo tapa |
 | `t5_ejercito_espada` | El ejército a espada: espera, aviso, marcha, rotura a 6 m, anillos y tajos de uno en uno, huida, morir y vencerlos |
 | `t5_ejercito_fuego` | Dos bolas al bloque: rompen filas y caen ≥ 3 |
