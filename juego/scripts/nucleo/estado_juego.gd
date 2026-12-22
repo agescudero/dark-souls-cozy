@@ -50,6 +50,7 @@ var parry_visto := false  ## ya contraatacó con un parry en las ruinas: su lecc
 var fijar_visto := false  ## ya fijó a un enemigo en el combate del claro: su aviso «Fija al enemigo» no vuelve a salir
 var despertar_visto := false  ## ya salió la cinemática del despertar del caballero (tutorial ①): una sola vez por partida
 var rotulo_drazgas_visto := false  ## ya salió «Ruinas Drazgas» al cruzar el arco: una sola vez
+var titulo_descenso_visto := false  ## ya salió «El Descenso de los Caídos» al empezar el tramo 5: una vez por partida
 var _azar := RandomNumberGenerator.new()  ## dado del sorteo de esperanza (se siembra solo; fijar_semilla() en guiones)
 var memoriales := {}  ## memoriales formados (tarea mecanica-memorial): "<escena>#<id>" → giro del túmulo (rad). Morir no los borra.
 
@@ -209,6 +210,7 @@ func reiniciar_partida() -> void:
 	fijar_visto = false
 	despertar_visto = false
 	rotulo_drazgas_visto = false
+	titulo_descenso_visto = false
 	if habia != 0:
 		esperanza_cambiada.emit(esperanza)
 	var oro_habia := oro
