@@ -259,3 +259,16 @@ func prueba_puestos_de_los_encuentros() -> void:
 			and MapaDescenso.transitable(b + (b - a).normalized() * 0.4) < 0.0,
 			"el trigger del vigía cierra la boca de la barranquera de lado a lado",
 			"%.2f y %.2f" % [MapaDescenso.transitable(a), MapaDescenso.transitable(b)])
+
+
+func prueba_puestos_del_vado() -> void:
+	var puestos: Array[Vector2] = [MapaDescenso.VADO_MAGOS[0], MapaDescenso.VADO_MAGOS[1], MapaDescenso.VADO_ESCUDO]
+	for p: Vector2 in puestos:
+		comprobar(MapaDescenso.transitable(p) > 0.4 and MapaDescenso.zona_en(p) == &"t5_vado"
+				and not MapaDescenso.AGUA_VADO.grow(MapaDescenso.MARGEN_SEGURO).has_point(p),
+				"vado: %s se pisa, es de la zona y está lejos del agua" % p)
+		casi(MapaDescenso.altura(p), MapaDescenso.ALTURA_VADO, "vado: %s en la orilla" % p, 0.02)
+	# La línea del combate cae en la orilla sur: entre el agua y la bajada.
+	comprobar(MapaDescenso.VADO_TRIGGER_Z > MapaDescenso.AGUA_VADO.end.y
+			and MapaDescenso.zona_en(Vector2(49.5, MapaDescenso.VADO_TRIGGER_Z)) == &"t5_vado",
+			"vado: la línea cruza la orilla sur, también por el este")

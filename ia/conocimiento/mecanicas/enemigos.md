@@ -26,6 +26,8 @@
   de otros tramos, no). Ver [vista_arcana](vista_arcana.md).
 - **Lejanos en reposo** (tramo 5): a más de 40 m, sin física ni animación; vuelven a menos de 38 m.
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
+- **El vado (tramo 5):** dos magos en la orilla norte, por turnos (una bola cada 2,6 s en total), y uno con escudo al final de las piedras que no cruza. Empiezan al pasar z = 76 y callan al salir de la zona; cámara de lejos y desplazada hacia los magos. Tiran aunque el del escudo esté en medio (otro mago sí tapa) y su fuego les hiere. Los tres sortean esperanza.
+- **Al agua:** el enemigo que cae por debajo de la cota de rescate del nivel (en el vado, +1,5; en el resto, −6) se desmorona; su llamita sale en la orilla.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
 - **Vida y muerte:** 3 golpes (el mago, 2). Al morir caen bocabajo, se desmoronan y quedan bajo tierra; **no se rearman
   solos**: vuelven con el reinicio del mundo (al descansar en un memorial o al morir el caballero; salvo jefes, lacayos y los de la zona de un memorial formado).
@@ -48,6 +50,7 @@
 | Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
 | Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
 | Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
+| Vado: cadencia total, primera bola, tras un rescate | 2,6 s, 1,0 s, 1,5 s | `EncuentroVado.cadencia`, `t_primera_bola`, `t_espera_rescate` |
 | Salva: periodo, desfase, adelanto | 3,0 s, 0,15 s, 0,7 | `DirectorDisparos.periodo`, `desfase`, `adelanto` |
 | Vigía: velocidad / respingo / toque | 2,6 m/s / 0,3 s / 0,8 s | `Vigia.velocidad`, `t_respingo`, `t_tocar` |
 | Vista y correa de los alzados por el cuerno | 12 m | `EncuentrosDescenso.VISTA_ALZADOS` |
@@ -69,7 +72,7 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`.
+- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`, `t5_vado`.
 - Unitarias `prueba_combate`, `prueba_planes`; guiones del santuario `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`; del tramo 5, `t5_cornisa` y `t5_vigia`.
 
 ## Relacionadas
@@ -89,6 +92,8 @@
 - Tarea `troncos-rodantes`: el campo de los troncos del tramo 5 (dos leñeros que no persiguen hasta sacar la espada, dos arqueros por turnos, uno con escudo): [troncos_rodantes](troncos_rodantes.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
 - Tarea `t5-tabas-vigia`: los seis primeros del tramo 5, `Vigia` + `Cuerno`, dormidos delatables y reposo de lejanos.
+
+- Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».

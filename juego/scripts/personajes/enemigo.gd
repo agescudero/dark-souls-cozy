@@ -211,15 +211,16 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 30.0 * delta
 	move_and_slide()
-	if global_position.y < -6.0:  # empujado al vacío: cae y se rearma en su puesto
+	var cota := _cota_caida()
+	if global_position.y < cota:  # empujado al vacío o al agua: cae, se desmorona y queda bajo tierra
 		if estado != Estado.MUERTO:
 			vida = 0
 			_morir()
 		velocity = Vector3.ZERO
-	if suelta_esperanza and estado != Estado.MUERTO and global_position.y > -6.0:
+	if suelta_esperanza and estado != Estado.MUERTO and global_position.y > cota:
 		var s := AparicionEsperanza.suelo_bajo(get_world_3d(), global_position,
 				ultimo_suelo.y if ultimo_suelo.is_finite() else global_position.y)
-		if s.is_finite():
+		if s.is_finite() and _suelo_seguro(s):
 			ultimo_suelo = s
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor(), _direccion_local())
 	_girar_modelo(delta, 10.0)
@@ -647,6 +648,18 @@ func vector_al_objetivo() -> Vector3:
 	if not objetivo:
 		return Vector3(0, 0, 1e6)
 	return (objetivo.global_position - global_position) * Vector3(1, 0, 1)
+
+
+# Por debajo de esta altura se ha caído (vacío, agua): la del nivel, como el caballero (Jugador._cota_rescate).
+func _cota_caida() -> float:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	return nivel.call(&"cota_rescate_en", global_position) if nivel and nivel.has_method(&"cota_rescate_en") else -6.0
+
+
+# El nivel veta sitios (el borde del agua o de un foso): no valen como «último suelo» donde dejar la llamita.
+func _suelo_seguro(p: Vector3) -> bool:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	return not nivel or not nivel.has_method(&"suelo_seguro") or nivel.call(&"suelo_seguro", p)
 
 
 ## ¿Está el punto en la zona de este enemigo? Los pasillos no son de nadie: ahí no se le puede seguir.
