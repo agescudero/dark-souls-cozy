@@ -59,8 +59,9 @@ cierre **al salir** ya descrito en `juego/pruebas/LEEME.md`: aquí el guion no l
 **Otros, vistos antes:** `tutorial_ruinas` («A cae entre 0,2 y 0,4 s…», 0,44 s; 4 repeticiones en verde).
 `tutorial_combate1` (aviso de fijar) tenía causa en el propio guion y quedó corregido.
 
-**Pendiente tras `clips-esqueleto-descenso`:** `partida_tabas.gd` y `vigia.gd` siguen con los movimientos provisionales
-(falta usar `jugar_tabas` y `tocar_cuerno`).
+**Al fusionar `clips-tabas-vigia` (2026-12-22):** ya usan `jugar_tabas` y `tocar_cuerno`. En su batería,
+`t3_derrota` se cerró una vez con el fallo B (4 de 4 en verde al repetirlo) y `sigilo` falló una vez («el vigía se
+alerta por su grupo entre 0,25 y 0,5 s después», 0,22 s; 4 de 4 en verde; no comparado con `main`).
 
 **Pendiente de probar jugando:** CA1 (salto sobre las tabas) y CA6 (perseguir al vigía).
 
