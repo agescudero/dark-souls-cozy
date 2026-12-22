@@ -127,6 +127,7 @@ var _t_ruido_aterrizaje := 0.0  ## > 0: acaba de aterrizar y se le oye (tarea si
 var _salto_propio := false  ## está en el aire por un salto suyo (no por caer de un borde): habilita el ataque en caída
 var _caida_en_suelo := false  ## el ataque en caída ya ha tocado suelo (mandoble en curso)
 var _onda_hecha := false
+var _caida_sonada := false  ## la ventana del mandoble ya pasó: desde aquí se le vuelve a ver y oír
 var _aterrizado_en := -1.0  ## t del clip saltar en que se aterrizó (-1 = no)
 var _t_suelo := 0.0
 var _dir_rodar := Vector3.FORWARD
@@ -668,6 +669,7 @@ func _empezar_caida() -> void:
 	_salto_propio = false
 	_caida_en_suelo = false
 	_onda_hecha = false
+	_caida_sonada = false
 	_rebotado = false
 	_espadazo_sonado = false
 	_golpeados.clear()
@@ -707,6 +709,9 @@ func _estado_caida(delta: float, dir: Vector3) -> void:
 			_onda_hecha = true
 			_onda_caida()
 		_golpear(_golpe_caida(), 0.3)  # el mandoble, delante (llega más lejos que la onda)
+	if not _caida_sonada and f > CAIDA_IMPACTO + 2.0:  # el aterrizaje se oye con el golpe, no antes
+		_caida_sonada = true
+		_t_ruido_aterrizaje = T_RUIDO_ATERRIZAJE
 	if f > CAIDA_IMPACTO + 4.0 and _t_buffer_rodar > 0.0:
 		_empezar_rodar(dir)
 	elif f >= CAIDA_FIN or (f > 20.0 and dir.length() > 0.2):
@@ -769,11 +774,16 @@ func esta_vivo() -> bool:
 	return estado != Estado.MUERTO and estado != Estado.BLOQUEADO
 
 
+## En pleno ataque en caída, hasta que el tajo cae: los desprevenidos no le ven ni le oyen (t5-tabas-vigia).
+func indetectable() -> bool:
+	return estado == Estado.CAIDA and not _caida_sonada
+
+
 ## Ruido que hace ahora, en personajes (0 = silencio): lo oyen los enemigos desprevenidos (tarea sigilo; reglas en
 ## Percepcion). Andar despacio, con la guardia alzada o con el gesto de curarse no suena; trotar, rodar, aterrizar y
 ## correr, sí. Los tajos no hacen ruido por sí mismos (el impacto ya alerta a la víctima).
 func ruido_radio() -> int:
-	if not esta_vivo() or estado == Estado.GUION:
+	if not esta_vivo() or estado == Estado.GUION or indetectable():
 		return Percepcion.RUIDO_NADA
 	var por_su_cuenta := estado == Estado.LIBRE or estado == Estado.CURAR or estado == Estado.ATUENDO
 	var vel_h := Vector2(velocity.x, velocity.z).length() if por_su_cuenta else 0.0

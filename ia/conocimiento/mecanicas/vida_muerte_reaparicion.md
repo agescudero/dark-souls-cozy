@@ -15,7 +15,7 @@
     el alivio (`esperanza_recuperada`) y sale «Has recuperado la esperanza». Si se muere antes de recogerlo, **se
     pierde para siempre** y se crea uno nuevo con lo que se llevaba (con 0, ninguno).
   - **El mundo se reinicia** en el sitio (sin recargar la escena): ver [Reinicio del mundo](#reinicio-del-mundo).
-  - **Caída al vacío:** se vuelve al último suelo firme pisado; junto a un foso no cuenta como firme (a < 1 m). Se cae al vacío por debajo de −6, salvo donde el tramo lo sube (`Tramo.cota_rescate()`: en el vado del tramo 5, +1,5, y rescata sin daño).
+  - **Caída al vacío:** se vuelve al último suelo firme pisado; junto a un foso no cuenta como firme (a < 1 m). Se cae al vacío por debajo de −6, salvo donde el tramo lo sube (`Tramo.cota_rescate()`: en el vado del tramo 5, +1,5, y rescata sin daño). Durante el rescate no se le puede herir (`esta_vivo()` es falso).
   - **En el santuario de Elanda, caer quita 1 rombo** al reaparecer en el borde, sin empujón (con el último, muerte normal). Es del tramo: `Tramo.dano_caida()`, 0 en el resto del juego. Un cadáver no se rescata.
 - **Reiniciar** (menú de pausa o R) recarga la escena y pone la partida a cero (esperanza, montón, oro, memorial activo).
 - El oro se conserva al morir.
@@ -38,6 +38,8 @@ formar un memorial** (`Memorial._descansar()`), con las mismas reglas.
   partida** (`EstadoJuego.llamitas_fijas`, `ReinicioMundo.toca_soltar_fija()`); sin recoger, siguen donde cayeron.
 - El trigger del umbral de los arqueros (`salva_disparada`, local) sí se repite; `EstadoJuego.salva_t2_vista` solo
   recuerda que ya se vio la primera salva.
+
+- **Excepción del ejército (`t5-ejercito`):** sus ocho llevan `reinicio_memorial = false` y los devuelve `Ejercito.reiniciar_mundo()` (todos, o ninguno si ya están vencidos).
 
 ## Reglas y números
 | Regla | Valor | Dónde |

@@ -26,6 +26,7 @@ var modo := Modo.SALVA
 var activo := false
 var bloqueado := false  ## true: no avanza el reloj ni da turnos (alguien más tiene el fuego); no cancela un tiro ya pedido
 var tiradores: Array[Enemigo] = []
+var no_tapan: Array[Enemigo] = []  ## esqueletos que no cuentan para la línea libre: se tira aunque estén en medio
 var salvas := 0  ## salvas empezadas desde que se activó (las cuenta el piloto)
 var turnos := 0  ## disparos de turno pedidos
 
@@ -139,7 +140,11 @@ func _linea_libre(a: Enemigo) -> bool:
 	var desde := a.global_position + Vector3.UP * ALTURA_LINEA
 	var hasta := a.objetivo.global_position + Vector3.UP * ALTURA_LINEA
 	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Capas.ENEMIGOS)
-	q.exclude = [a.get_rid()]
+	var fuera: Array[RID] = [a.get_rid()]
+	for e: Enemigo in no_tapan:
+		if is_instance_valid(e):
+			fuera.append(e.get_rid())
+	q.exclude = fuera
 	return a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 

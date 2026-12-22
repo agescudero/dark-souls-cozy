@@ -47,6 +47,7 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 ## Con escudo: hace parry a los golpes de frente mientras prepara su tajo (ver arriba). Sin escudo no tiene efecto.
 @export var parry_al_atacar := true
 @export var vista := 7.0  ## m a los que empieza a perseguir
+var vigia: Vigia  ## componente que corre a un cuerno en vez de pelear (lo pone él mismo)
 @export var correa := 10.0  ## m máximos que se aleja de su puesto
 @export var vel_persecucion := 2.3  ## el caballero corre a 3,8: se le puede dejar atrás
 @export var vel_regreso := 1.0  ## m/s al volver a su puesto cuando no persigue (los escoltas del mago, más deprisa)
@@ -60,6 +61,7 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 @export var giro_ataque := 3.0  ## rad/s mientras prepara el tajo; tras descargarlo ya no gira (se compromete)
 @export var t_recuperacion := 0.5  ## s tras atacar sin escudo, quieto y sin girar: la ventana para castigarle
 @export var angulo_escudo := 75.0  ## grados a cada lado del frente que cubre su escudo
+@export var desnivel_max := 0.8  ## m de diferencia de altura a partir de los que no le persigue (en una ladera larga, más)
 @export var recupera_vida := false  ## true: al volver a su puesto (el caballero se fue) recupera la vida entera
 @export var avisa_con_sonido := false  ## true: al empezar a preparar el tajo suena «aviso_ataque»
 @export var brillo_aviso := 4.0  ## cuánto se encienden los ojos al preparar el tajo (× el brillo normal)
@@ -91,10 +93,15 @@ var _canto_escudo: Array[MeshInstance3D] = []  ## mallas que brillan al abrirse 
 var _en_flanco := false  ## FLANQUEAR: ha llegado a su punto de flanco y acecha desde ahí
 var _t_flanco := 0.0  ## s buscando su flanco
 var _flanco_cedido := false  ## no llegó a tiempo: acecha como cualquiera hasta volver a su puesto
+## En formación (tarea t5-ejercito): quien le manda (Ejercito) dice a qué velocidad va y hacia dónde mira; no decide ni
+## ataca, pero sigue siendo sólido y se le puede golpear.
+var en_formacion := false
+var paso_formacion := Vector3.ZERO
+var mirada_formacion := Vector3.ZERO
 
 
 func _clips_accion() -> Array[StringName]:
-	return [&"atacar_2_tajo_izq_der", &"bloquear", &"recibir_dano", &"caer_bocabajo"]
+	return [&"atacar_2_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo"]
 
 
 func _usa_guardia() -> bool:
@@ -164,10 +171,25 @@ func _physics_process(delta: float) -> void:
 
 
 func _comportamiento(delta: float) -> void:
+	if vigia and vigia.manda() and estado in [Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO]:
+		vigia.avanzar(delta)
+		return
+	if en_formacion and estado != Estado.ATAQUE:
+		_en_formacion(delta)
+		return
 	match estado:
 		Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO: _moverse(delta)
 		Estado.ATAQUE: _atacando(delta)
 		Estado.BLOQUEO: _bloqueando(delta)
+
+
+func _en_formacion(delta: float) -> void:
+	estado = Estado.REPOSO
+	anim.guardia_obj = 0.0
+	girar_hacia(mirada_formacion, 8.0, delta)
+	velocity.x = paso_formacion.x + _empuje.x
+	velocity.z = paso_formacion.z + _empuje.z
+	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 
 
 func _moverse(delta: float) -> void:
@@ -175,7 +197,7 @@ func _moverse(delta: float) -> void:
 	var dist := obj.length()
 	var a_casa := _casa - global_position
 	a_casa.y = 0.0
-	var mismo_nivel := objetivo != null and absf(objetivo.global_position.y - global_position.y) < 0.8
+	var mismo_nivel := objetivo != null and absf(objetivo.global_position.y - global_position.y) < desnivel_max
 	var lejos_de_casa := ((objetivo.global_position - ancla_correa) * Vector3(1, 0, 1)).length() > correa \
 			if objetivo else true
 	var en_zona := objetivo_vivo() and en_mi_zona(objetivo.global_position)
@@ -229,14 +251,19 @@ func _moverse(delta: float) -> void:
 	if deseada.length() > 0.05 and not _hay_suelo_delante(deseada.normalized()):
 		deseada = Vector3.ZERO  # borde: mejor quedarse quieto que caer
 		_sentido = -_sentido
+	desplazar(deseada, delta)
+
+	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
+		_empezar_ataque()
+
+
+## Acelera hacia la velocidad horizontal «deseada», sumando el empuje de los golpes.
+func desplazar(deseada: Vector3, delta: float) -> void:
 	var v := Vector3(velocity.x, 0, velocity.z).move_toward(deseada, 12.0 * delta)
 	v += _empuje
 	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 	velocity.x = v.x
 	velocity.z = v.z
-
-	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
-		_empezar_ataque()
 
 
 ## ACORRALAR: avanza hacia el caballero a vel_acorralar, pero no se mete a menos de radio_cerco del centro de su zona:

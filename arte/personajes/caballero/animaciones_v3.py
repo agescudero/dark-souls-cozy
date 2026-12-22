@@ -1516,6 +1516,15 @@ if PERSONAJE == "mago_negro" or PERSONAJE in RUMES or PERSONAJE in ALDEANOS_V2: 
 else:
     CLIPS_PROPIOS = None
 
+CLIPS_ESQ = None
+if PERSONAJE == "esqueleto":  # sus clips del descenso (clips_esqueleto.py), antes de los tres últimos (ver ANIMS)
+    import types  # noqa: E402
+    import clips_esqueleto as CLIPS_ESQ  # noqa: E402
+    _filas = list(ANIMS.items())
+    _i = [k for k, _ in _filas].index("rodar")
+    _filas[_i:_i] = CLIPS_ESQ.filas(types.SimpleNamespace(**globals())).items()
+    ANIMS = dict(_filas)
+
 
 def grabar(nombre):
     global CLIP_ACTUAL
@@ -1614,8 +1623,12 @@ def renderizar(nombre, n, res):
     sc.render.resolution_x = sc.render.resolution_y = res
     if nombre in CLIPS_DESPERTAR:
         _sin_armas()
+    if CLIPS_ESQ is not None:
+        CLIPS_ESQ.preparar_render(sys.modules[__name__], nombre)
     for f in range(1, n + 1, int(os.environ.get("PASO", 1))):  # PASO=8: un fotograma de cada 8
         sc.frame_set(f)
+        if CLIPS_ESQ is not None:
+            CLIPS_ESQ.mover_sustitutos(nombre, f)
         if nombre in ("sacar", "guardar") or nombre.endswith("_libre") or nombre in CLIPS_MEMORIAL:
             _ver_armas(_armas_en_espalda(nombre, f))
         kit.render(cam, str(carpeta / f"{f:03d}.png"))

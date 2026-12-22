@@ -46,18 +46,18 @@ juego/datos/ | -
 
 # --- Combate ---
 juego/scripts/combate/ | fijar_cristal combate contraparry bloqueo_fuego arquero arena t2_salvas t2_limites t2_foso_devolver t2_foso_cinematica t2_foso_muerte
-juego/scripts/combate/percepcion | sigilo combate arena arquero
+juego/scripts/combate/percepcion | sigilo combate arena arquero t5_cornisa
 juego/scripts/personajes/aturdimiento | combate contraparry
 juego/scripts/personajes/devolver_proyectil | bloqueo_fuego contraparry
 juego/scripts/personajes/fijador | combate fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida
 juego/scripts/personajes/pulsacion_esquivar | carrera combate
 juego/scripts/personajes/guion_jugador | combate t4_recorrido
-juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
+juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza t5_cornisa t5_vigia t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/personajes/arquero | arquero t2_limites sigilo t2_salvas t2_galeria
-juego/scripts/personajes/director_disparos | t2_salvas t2_galeria t2_foso_devolver t2_foso_muerte
+juego/scripts/personajes/director_disparos | t2_salvas t2_galeria t2_foso_devolver t2_foso_muerte t5_vado
 juego/scripts/personajes/plan_disparos | t2_salvas t2_galeria t2_foso_devolver
-juego/scripts/personajes/vigilancia | sigilo combate
+juego/scripts/personajes/vigilancia | sigilo combate t5_cornisa t5_vigia
 juego/scripts/personajes/conducta_vistazos | sigilo
 juego/scripts/personajes/aliado | tutorial_memorial tutorial_inicio tutorial_combate1 t2_foso_cinematica
 juego/scripts/personajes/aldeano | poblado poblado_rume
@@ -116,19 +116,31 @@ juego/scripts/escenario/campo_ruinas | t2_limites t2_salvas tutorial_ruinas tuto
 juego/scripts/escenario/desvios_ruinas | t2_limites t2_salvas
 juego/scripts/escenario/secuencia_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_memorial
 juego/scripts/escenario/tramo | t2_limites t2_salvas tutorial_memorial tutorial_ruinas poblado_rume tutorial_inicio t3_limites t3_ritual
-juego/scripts/escenario/mapa_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial
-juego/scripts/escenario/campo_descenso | t5_recorrido t5_limites
-juego/scripts/escenario/decorado_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen
-juego/scripts/escenario/tramo_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial
+juego/scripts/escenario/mapa_descenso | t5_recorrido t5_limites t5_isla t5_cornisa t5_vigia t5_memorial t5_troncos t5_terraplen t5_vado t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
+juego/scripts/escenario/campo_descenso | t5_recorrido t5_limites t5_isla
+juego/scripts/escenario/decorado_descenso | t5_recorrido t5_limites t5_isla t5_troncos t5_terraplen
+juego/scripts/escenario/tramo_descenso | t5_recorrido t5_limites t5_isla t5_cornisa t5_vigia t5_memorial t5_troncos t5_terraplen t5_vado t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
+juego/scripts/escenario/encuentros_descenso | t5_cornisa t5_vigia
+juego/scripts/escenario/cuerno | t5_vigia
+juego/scripts/escenario/reposo_lejanos | t5_vigia
+juego/scripts/personajes/vigia | t5_vigia
+juego/scripts/personajes/partida_tabas | t5_cornisa
+juego/scripts/personajes/marca_delatora | t5_vigia
+juego/arte/shaders/silueta_arcana | t5_vigia
 juego/scripts/escenario/reglas_tronco | t5_troncos t5_terraplen
 juego/scripts/escenario/tronco_rodante | t5_troncos t5_terraplen
 juego/scripts/escenario/cuna_tronco | t5_terraplen
 juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
+juego/scripts/escenario/encuentro_vado | t5_vado t5_recorrido t5_limites
+juego/scripts/escenario/ejercito | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
+juego/scripts/escenario/monton_huesos | t5_ejercito_memorial
+juego/scripts/personajes/formacion_marcha | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/reinicio_mundo | tutorial_muerte reinicio tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
 juego/scripts/escenario/monton_esperanza | muerte_souls tutorial_muerte
 juego/scripts/escenario/reglas_reinicio | -
-juego/scripts/escenario/cuerpo_caido | tutorial_combate1 t5_memorial tutorial_decorado
+juego/scripts/escenario/cuerpo_caido | tutorial_combate1 t5_ejercito_memorial t5_memorial tutorial_decorado
 juego/scripts/escenario/memorial | tutorial_memorial t5_memorial
+juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
 juego/scripts/escenario/reglas_memorial | tutorial_memorial
 juego/scripts/escenario/moneda_oro | tutorial_combate1 t2_limites carrera foso
 juego/scripts/escenario/destructible | carrera foso tutorial_combate1 t2_limites
@@ -259,11 +271,13 @@ juego/scripts/escenario/pista_sello | t4_sala_sello
 juego/pruebas/guiones/t4_sala_sello | t4_sala_sello
 
 # --- vista-arcana (el conjunto arcano: pretil, puente y oratorio de la cámara de la llama) ---
-juego/scripts/escenario/conjunto_arcano | vista_arcana t4_cristal_pila t3_recarga
-juego/scripts/escenario/reglas_arcano | vista_arcana
+juego/scripts/escenario/conjunto_arcano | vista_arcana t4_cristal_pila t3_recarga t5_isla
+juego/scripts/escenario/reglas_arcano | vista_arcana t5_isla
 juego/scripts/escenario/arcano_camara | vista_arcana t3_recarga t3_limites t4_recorrido
+juego/scripts/escenario/arcano_isla | t5_isla t5_recorrido t5_limites
+juego/scripts/escenario/vista_arcana_base | vista_arcana t5_isla t3_recarga t3_limites t4_recorrido
 juego/arte/shaders/arcano | vista_arcana
-juego/scripts/escenario/ruina_arcana | vista_arcana t3_recarga t3_limites t4_recorrido
+juego/scripts/escenario/ruina_arcana | vista_arcana t3_recarga t3_limites t4_recorrido t5_isla
 juego/pruebas/guiones/vista_arcana | vista_arcana
 # --- t4-atmosfera: la noche del tramo 4 ---
 juego/scripts/escenario/atmosfera_sello | t4_recorrido t4_sala_sello tutorial_rendimiento

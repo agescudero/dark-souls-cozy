@@ -194,13 +194,7 @@ def _construir(variante="espada"):
 
     # --- Espada oxidada (mismas medidas que la del caballero) ------------------------------------
     mano_r = kit.empty("mano_R", loc=(-0.02, 0, -0.165), parent=hombros["R"])
-    kit.cylinder("empunadura", 0.02, 0.02, 0.11, CUERO, face_front=False, parent=mano_r)
-    kit.sphere("pomo", 0.031, BRONCE, u=6, v=4, loc=(0, 0, -0.075), parent=mano_r)
-    kit.box("guarda", (0.25, 0.04, 0.035), BRONCE, bevel=0.009, loc=(0, 0, 0.075), parent=mano_r)
-    kit.prism("hoja", [(-0.0475, 0.09), (0.0475, 0.09), (0.0475, 0.74), (0.0, 0.86), (-0.0475, 0.70)],
-              0.018, HOJA, parent=mano_r)
-    kit.box("acanaladura", (0.018, 0.0195, 0.5), HOJA_OSC, loc=(0, 0, 0.4), parent=mano_r)
-    _espada_detalle(mano_r, CUERO, BRONCE, HOJA, CUENCA)
+    _espada(mano_r, CUERO, BRONCE, HOJA, HOJA_OSC, CUENCA)
     kit.orient(mano_r, z_dir=(-0.85, -0.45, -0.15), y_hint=(0.0, 1.0, 0.0))
 
     # --- Escudo desconchado: le falta una esquina y el emblema; una grieta lo cruza --------------
@@ -209,20 +203,36 @@ def _construir(variante="espada"):
         _daga_y_nudillos(torso, hombros["L"], mano_l, BRONCE, CUERO, HOJA, HIERRO_OSC)
         bpy.context.view_layer.update()
         return {n: bpy.data.objects[n] for n in PIVOTES + RIGS}
-    E = 1.25
-    contorno = [(x * E, z * E) for x, z in [(-0.18, 0.18), (0.08, 0.18), (0.18, 0.08), (0.15, -0.10),
-                                            (0.085, -0.19), (0.0, -0.24), (-0.085, -0.19),
-                                            (-0.15, -0.10), (-0.18, 0.03)]]
-    kit.prism("escudo_borde", contorno, 0.034, BRONCE, loc=(0.05, -0.10, 0.08), parent=mano_l)
-    kit.prism("escudo_campo", [(x * 0.86, z * 0.86 - 0.01) for x, z in contorno], 0.012, AZUL,
-              loc=(0.05, -0.123, 0.08), parent=mano_l)
-    kit.box("escudo_grieta", (0.012, 0.008, 0.24), CUENCA, loc=(0.07, -0.131, 0.09), rot=(0, 28, 0),
-            parent=mano_l)
-    _escudo_detalle(mano_l, BRONCE, AZUL, CUENCA, CUERO)
+    _escudo(mano_l, BRONCE, AZUL, CUENCA, CUERO)
     kit.orient(mano_l, z_dir=(0, 0, 1), y_hint=(-0.78, 0.62, 0.0))
 
     bpy.context.view_layer.update()
     return {n: bpy.data.objects[n] for n in PIVOTES + RIGS}
+
+
+def _espada(mano_r, cuero, bronce, hoja, hoja_osc, cuenca):
+    """La espada oxidada, en el marco de «mano_r» (la comparte el atrezo: atrezo_esqueleto_v1.py)."""
+    kit.cylinder("empunadura", 0.02, 0.02, 0.11, cuero, face_front=False, parent=mano_r)
+    kit.sphere("pomo", 0.031, bronce, u=6, v=4, loc=(0, 0, -0.075), parent=mano_r)
+    kit.box("guarda", (0.25, 0.04, 0.035), bronce, bevel=0.009, loc=(0, 0, 0.075), parent=mano_r)
+    kit.prism("hoja", [(-0.0475, 0.09), (0.0475, 0.09), (0.0475, 0.74), (0.0, 0.86), (-0.0475, 0.70)],
+              0.018, hoja, parent=mano_r)
+    kit.box("acanaladura", (0.018, 0.0195, 0.5), hoja_osc, loc=(0, 0, 0.4), parent=mano_r)
+    _espada_detalle(mano_r, cuero, bronce, hoja, cuenca)
+
+
+def _escudo(mano_l, bronce, azul, cuenca, cuero):
+    """El escudo desconchado, en el marco de «mano_l» (lo comparte el atrezo)."""
+    E = 1.25
+    contorno = [(x * E, z * E) for x, z in [(-0.18, 0.18), (0.08, 0.18), (0.18, 0.08), (0.15, -0.10),
+                                            (0.085, -0.19), (0.0, -0.24), (-0.085, -0.19),
+                                            (-0.15, -0.10), (-0.18, 0.03)]]
+    kit.prism("escudo_borde", contorno, 0.034, bronce, loc=(0.05, -0.10, 0.08), parent=mano_l)
+    kit.prism("escudo_campo", [(x * 0.86, z * 0.86 - 0.01) for x, z in contorno], 0.012, azul,
+              loc=(0.05, -0.123, 0.08), parent=mano_l)
+    kit.box("escudo_grieta", (0.012, 0.008, 0.24), cuenca, loc=(0.07, -0.131, 0.09), rot=(0, 28, 0),
+            parent=mano_l)
+    _escudo_detalle(mano_l, bronce, azul, cuenca, cuero)
 
 
 # --- Detalle compartido (tarea mejora-modelos-comunes: presupuesto común de 12.000 triángulos) --------------------

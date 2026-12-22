@@ -135,7 +135,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Sin enemigos ni textos. Para qué: aprender qué se baja y qué se salta donde fallar no cuesta nada.
 
 ### ④ La cornisa y las tabas, en (41,2, 152,8)
-- En el corrillo, **dos espadachines** en (40,6, 152,2) y (41,9, 153,3) juegan a las tabas: están **desprevenidos** (sigilo encendido), frente a frente, y cada 3–5 s uno lanza y el otro protesta con un chasquido.
+- En el corrillo, **dos espadachines** en (40,6, 154) y (42, 152,8) juegan a las tabas: están **desprevenidos** (sigilo encendido), frente a frente, y cada 3–5 s uno lanza y el otro protesta con un chasquido.
 - La cornisa está 1,8 m más alta, justo al oeste, bajo un haz de luna en (36, 156). Saltando desde el borde, x = 38, el caballero cae a unos 2,5 m: encima de ellos.
 - **Están distraídos** (§5.2): con el oído normal oirían trotar al caballero por la cornisa, a 4,25 m, y se perdería la sorpresa.
 - **El ataque en caída es furtivo:** 2 de daño × 2. Mata al que acierta. El ruido de aterrizar no puede alertarlos antes de que entre el golpe.
@@ -178,9 +178,8 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### ⑨ El ejército, en (45, 92)
 - Una explanada de unos 23 × 23 m bajo una luna grande en (46, 92). Al fondo, **ocho espadachines** formados y quietos, mirando al sureste:
-  - primera fila: (40, 88), (43, 88), (46, 88), (49, 88);
-  - segunda fila: (41,5, 85,6), (44,5, 85,6), (47,5, 85,6), (50,5, 85,6).
-- **Trigger** en la línea z = 98, de x = 35 a x = 57: se encienden los dieciséis ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
+  - en bloque a 1,2 m, centrado en (46, 87): cuatro delante y cuatro detrás, desplazados 0,6.
+- **Trigger** en la línea z = 101, dentro de la explanada: se encienden los dieciséis ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
 - A 6 m del caballero rompen filas y cargan.
 - **Vida 3** (decisión de Álvaro: se van mermando, no se regalan). Dos bolas bien puestas tumban al grupo que pillen; hay maná para tres antes de tener que correr o sacar la espada.
 - Encuadre lejos ×1,2 mientras quede más de uno.
@@ -193,10 +192,10 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### ⑩ El vado, en (46,4, 68,4)
 - El camino baja al arroyo. **Tres piedras** de 1,6 m, a +2,8, cruzan el remanso: (45, 70,8), (46,4, 68,4) y (44,8, 66,1). Los huecos no llegan a 1 m.
-- **Trigger** en la línea z = 76, de x = 40 a x = 44. En la otra orilla:
+- **Trigger** en la línea z = 76, a todo lo ancho de la orilla. En la otra orilla:
   - **M1** (42, 61) y **M2** (50,5, 61,5), magos, por turnos: una bola cada 2,6 s en total, junto a un brasero en (52,6, 59);
   - un esqueleto **con escudo** en (46, 62), que espera al final de las piedras. No cruza.
-- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: el del escudo está en medio.
+- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: basta con ponerlo entre ellos y tú (desde las piedras no queda en medio).
 - **Caer al agua** no quita vida: rescate de siempre a la orilla (`dano_caida()` = 0). Los magos esperan 1,5 s tras un rescate. Las piedras no cuentan como último suelo firme.
 - Tras morir más adelante se vuelve a cruzar, desde el memorial de ⑨, con los tres otra vez en su puesto. Con las piedras ya aprendidas es un trámite corto, y se puede pasar corriendo sin matarlos.
 - Para qué: un salto con consecuencias suaves.
@@ -256,14 +255,20 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - `Vigia` (componente): al alertarse no pelea; corre a su `cuerno` por una ruta dada y emite `cuerno_tocado`. Si el cuerno ya sonó, pelea como un espadachín normal.
 - `Cuerno`: `alza` es la lista de dormidos que despierta. Reutilizable en otras zonas.
 
+- **Hecho (`t5-tabas-vigia`):** el ataque en caída sorprende en todo el juego (ni vista ni oído hasta que pega); el vigía
+  tropieza con cada golpe y sigue; los de las tabas, de lado a la cámara y libres de los pilares.
+
 ### 5.3 La túnica delata a los dormidos
 - `Enemigo` en `DORMIDO` con `delatable = true` tiene una marca arcana: sus huesos bajo tierra, en turquesa, con el material de `arcano.gdshader` y un pulso cada 2 s. Es un `ConjuntoArcano` pequeño, sin suelo ni zumbido.
 - Solo se ve con la túnica y hasta 12 m. Se apaga al alzarse.
 - **No se les puede golpear** mientras duermen, salvo los del zarzal con su zarza.
 - Vale para todo el juego. Los dormidos de los tramos anteriores **no** cambian. Actualiza la ficha `vista_arcana`.
 
+- **Hecho (`t5-tabas-vigia`):** silueta tumbada de sus huesos, sin armas ni armadura (`MarcaDelatora`).
+
 ### 5.4 `FormacionMarcha` (el ejército)
 - Clase pura con pruebas: puestos relativos de 2 × 4, centro y rumbo. Los ocho andan a 1,6 m/s sin perder el sitio, con el paso acompasado, girando el bloque hacia el caballero como mucho 40°/s.
+- **Huida:** si el caballero sale de la zona 1,5 s, vuelven andando y se recompactan con los que queden.
 - **Rompe filas** a 6 m del caballero, si una bola da a alguno, o si le hieren. Entonces cada uno pasa a su conducta normal de espadachín.
 - **Dos anillos** para que no se amontonen: los cuatro más cercanos acechan a 1,4 m; los demás, a 2,8 m, y ocupan el hueco de quien cae.
 - Sigue atacando **uno a la vez**, con `cadencia_grupo` de 0,5 s (0,9 en el resto del juego).
@@ -312,7 +317,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **La cuesta:** troncos inclinados ladera abajo entre 5° y 10°, piedrecillas que ruedan solas de vez en cuando y espuma en los saltos del arroyo.
 - **Partículas:** luciérnagas en (33, 167), (62, 45) y (62, 3); niebla baja en el vado; polvo de los troncos; chispas de las zarzas.
 - **Sonidos que faltan** (emisores con nombre, sin grabación si no la hay): `zona_nueva` (el rótulo), `tabas`, `cuerno_vigia`, `tronco_rueda`, `tronco_astillas`, `cuna_golpe`, `marcha_huesos`, `golpe_escudos`, `zarza_arde`, `tablon_cruje`, `tablon_rompe`, `sollozo`, `poblado_lejano`. **No descargues nada sin preguntarme.**
-- **Clips que faltan:** `jugar_tabas`, `tocar_cuerno`, `empujar` y `golpear_escudo` (esqueleto). Mientras no existan: `reposo` con la cabeza girando, `conjurar`, un tajo sin daño y `bloquear`.
+- **Clips que faltan:** `jugar_tabas`, `tocar_cuerno`, `empujar`, `golpear_escudo` y `golpear_suelo` (esqueleto; hechos en `clips-esqueleto-descenso`, ver `docs/esqueleto.md`). Sustitutos anteriores: `reposo` con la cabeza girando, `conjurar`, un tajo sin daño y `bloquear`.
 
 ## 7. Valores de ajuste iniciales
 
@@ -324,9 +329,9 @@ En un Resource o en variables exportadas, para cambiarlos jugando.
 | Vigía: velocidad / tiempo de tocar | 2,6 m/s / 0,8 s |
 | Dormidos delatados: distancia / pulso | 12 m / 2 s |
 | Arqueros del terraplén | una flecha cada 2,5 s en total |
-| Troncos: velocidad / intervalo / daño al caballero / a esqueletos | 5 m/s / 3,5 s / 1 / 2 |
+| Troncos: velocidad / intervalo / daño al caballero / a esqueletos | 5 m/s / 2,5 s / 1 / 2 |
 | Cuña | 3 golpes |
-| Leñeros: primer tronco / aviso / anticipación al apuntar | 0,5 / 0,8 / 4 s |
+| Leñeros: primer tronco (espera máxima) / aviso / anticipación al apuntar | 0,15 (+1,5) / 0,8 / 4 s |
 | Ejército: marcha / rompe filas / cadencia / anillos | 1,6 m/s / 6 m / 0,5 s / 1,4 y 2,8 m |
 | Ejército: vida | 3 |
 | Magos del vado | una bola cada 2,6 s en total |

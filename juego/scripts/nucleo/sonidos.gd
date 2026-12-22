@@ -44,6 +44,8 @@ const EVENTOS := {
 	&"parry_esqueleto": ["Un esqueleto desvía la espada del caballero con el escudo: choque metálico seco y agudo (parry, sword deflect, sharp metal clash)", -1.0],
 	&"aturdido": ["El caballero queda aturdido: zumbido breve y tintineo que da vueltas (stun, dizzy, short ringing)", -6.0],
 	&"huesos": ["Huesos que se mueven y entrechocan: un esqueleto que se alza o camina (bones rattle, skeleton rise)", -3.0],
+	&"tabas": ["Huesecillos que caen y chocan sobre tierra: dos esqueletos jugando a las tabas (knucklebones, small bones dice)", -10.0],
+	&"cuerno_vigia": ["Cuerno de alarma, un toque largo y grave (war horn, alarm call, low)", -2.0],
 	# Ambiente del tutorial (F6). Los cuatro primeros suenan en bucle desde un emisor 3D (reproducir_bucle).
 	&"grillos": ["Grillos de noche, continuo (crickets night ambience loop)", -14.0],
 	&"viento": ["Viento suave entre las hojas, continuo (wind leaves forest loop)", -16.0],
@@ -312,6 +314,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"memorial_acorde": m = _mezclar(_metal(2.2, [130.8, 196.0, 261.6]), _retrasar(_metal(1.8, [329.6, 392.0]), 0.12))
 		&"memorial_descanso": m = _metal(1.1, [196.0, 293.7, 392.0])
 		&"memorial_candil": m = _mezclar(_ruido_continuo(3.0, 0.04, 0.08, 0.5), _chasquidos(3.0, 7))
+		&"tabas": m = _chasquidos(0.35, 9)
+		&"cuerno_vigia": m = _zumbido(1.4, 165.0)
 		&"cristal_zumbido": m = _zumbido(3.0, 110.0)
 		&"cristal_rompe": m = _mezclar(_metal(0.7, [1480.0, 2220.0, 3330.0, 4400.0]), _mezclar(_golpe_sordo(0.3, 70.0), _ruido_corto(0.12, 0.6, 0.9)))
 		&"cristal_surge": m = _mezclar(_metal(1.2, [523.3, 784.0, 1174.7]), _soplido(0.6, 0.2, 0.25))

@@ -194,6 +194,16 @@ func prueba_oido() -> void:
 	iguales(Percepcion.MULT_FURTIVO, 2, "el golpe furtivo hace el doble")
 
 
+func prueba_distraido() -> void:
+	comprobar(Percepcion.oye(2.12, 8, true), "distraído: el trote (radio 8) se oye a 2,12 m")
+	comprobar(not Percepcion.oye(2.6, 8, true), "distraído: desde el borde de la cornisa (2,6 m) no oye trotar")
+	comprobar(Percepcion.oye(2.6, 8, false), "sin estar distraído, a 2,6 m sí oye trotar")
+	comprobar(Percepcion.oye(3.1, 12, true), "distraído: esprintar sí se oye a 3,1 m")
+	casi(Percepcion.vista(7.0, true), 1.5, "distraído: ve a 1,5 m")
+	casi(Percepcion.vista(7.0, false), 7.0, "sin distraerse, su vista de siempre")
+	casi(Percepcion.vista(1.0, true), 1.0, "distraerse nunca amplía la vista")
+
+
 func prueba_ruido_jugador() -> void:
 	var vc := 1.06  # andar con coraza y escudo
 	iguales(Percepcion.ruido_jugador(0.0, vc, true, false, false, false), 0, "quieto: sin ruido")

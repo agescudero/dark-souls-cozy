@@ -3,7 +3,8 @@
 > Los esqueletos: de espada (con y sin escudo), arquero y mago. Cómo persiguen, acechan, atacan, mueren y vuelven.
 > **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
 > correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe, flanquear, flanco, emboscada,
-> cadencia de grupo, director de disparos, salva, turnos, adelanto.
+> cadencia de grupo, director de disparos, salva, turnos, adelanto, vigía, cuerno, alarma, tabas, delatable, lejanos,
+> ejército, formación, marcha.
 
 ## Qué hace (para el jugador)
 - **Esqueleto de espada:** lejos, persigue con el escudo bajado (más lento que el caballero corriendo); cerca, **acecha**
@@ -16,8 +17,23 @@
   2,2 m del caballero y ±90° del eje caballero–frontal (uno a cada lado) y acecha desde ahí; el punto se recalcula cada
   fotograma y sale de él a 2,3 m/s, así que si el caballero retrocede se quedan atrás y acaban delante. Los del mismo
   `grupo_ataque` esperan 0,9 s entre el inicio de sus ataques; sigue atacando solo uno a la vez.
+- **El ejército (tramo 5, `t5-ejercito`):** ocho sin escudo en bloque en la explanada, quietos y con los ojos casi
+  apagados. Al cruzar z = 101 encienden los ojos, golpean el suelo (1,2 s) y marchan a 1,6 m/s girando a ≤ 40°/s; rompen
+  filas a 6 m, o si hieren a uno. Sueltos, cuatro acechan a 1,4 m y el resto a 2,8; un tajo cada vez, cada 0,5 s. Si el
+  caballero sale de la zona 1,5 s, vuelven a formar (con su daño). Morir los devuelve; vencidos los ocho, no vuelven
+  nunca. `Ejercito`, `FormacionMarcha`.
 - **Arquero:** no se mueve (salvo la marcha guionizada de A1–A3 a su línea); dispara con aviso si el caballero entra en su mitad del escenario o dentro de su `alcance`, y solo con **línea de tiro libre** (sin escenario entre su mano y el caballero: el borde de la repisa le tapa a quien sube por la rampa y entonces espera, en vez de clavar flechas en el parapeto) ([proyectiles](proyectiles.md)). En el tutorial 02 manda su zona y los arqueros son A1–A3 (la repisa de arriba de la rampa no tiene ninguno: son dos esqueletos con espada), bajo un **director de disparos**: **salva** (los tres encienden los ojos a la vez y sueltan con 0,15 s de desfase, una salva cada 3 s, con adelanto 0,7 de la velocidad del caballero; la primera, sin adelanto) o **turnos** (uno cada 2 s en total, rotando; si otro esqueleto tapa la línea, ese turno pasa o espera; en la galería, salvas si el caballero está a menos de 9 m de la línea). Una salva hiere con un solo rombo como mucho (gracia de 0,9 s del caballero). Las flechas atraviesan a los esqueletos.
+- **Vigía y cuerno** (tramo 5): al alertarse, o al cruzar la boca de la barranquera, no pelea: respingo de 0,3 s, corre a
+  2,6 m/s al cuerno y lo toca en 0,8 s; entonces se alzan a la vez sus tres dormidos y él pelea como los demás. Si le
+  hieren tropieza y sigue; un golpe mientras toca corta el toque. Muerto antes, los dormidos siguen dormidos.
+  Corriendo se le alcanza; trotando, no.
+- **Las tabas** (tramo 5): dos sin escudo, distraídos ([sigilo](sigilo.md)), lanzan huesecillos cada 3–5 s.
+- **Dormidos delatables:** con la túnica, a 12 m o menos, se ve su silueta tumbada bajo tierra (solo los marcados; los
+  de otros tramos, no). Ver [vista_arcana](vista_arcana.md).
+- **Lejanos en reposo** (tramo 5): a más de 40 m, sin física ni animación; vuelven a menos de 38 m.
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
+- **El vado (tramo 5):** dos magos en la orilla norte, por turnos (una bola cada 2,6 s en total), y uno con escudo al final de las piedras que no cruza. Empiezan al pasar z = 76 y callan al salir de la zona; cámara de lejos y desplazada hacia los magos. Tiran aunque el del escudo esté en medio (otro mago sí tapa) y su fuego les hiere. Los tres sortean esperanza.
+- **Al agua:** el enemigo que cae por debajo de la cota de rescate del nivel (en el vado, +1,5; en el resto, −6) se desmorona; su llamita sale en la orilla.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
 - **Vida y muerte:** 3 golpes (el mago, 2). Al morir caen bocabajo, se desmoronan y quedan bajo tierra; **no se rearman
   solos**: vuelven con el reinicio del mundo (al descansar en un memorial o al morir el caballero; salvo jefes, lacayos y los de la zona de un memorial formado).
@@ -39,8 +55,14 @@
 | Rearmarse solo | no (por defecto) | `Enemigo.rearmarse` |
 | Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
 | Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
-| Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
+| Cadencia de grupo | 0,9 s (sin grupo: nada). Se mide entre inicios; como el turno es único y un tajo dura ≈ 1 s, un valor menor no tiene efecto | `Esqueleto.cadencia_grupo`, `grupo_ataque`, `_turno` |
+| Ejército | vida 3, vista y correa 22 m, `grupo_ataque = ejercito`, cadencia 0,5, paciencia 0–0,3, encuadre lejos ×1,2 | `Ejercito` (`@export`) |
+| Vado: cadencia total, primera bola, tras un rescate | 2,6 s, 1,0 s, 1,5 s | `EncuentroVado.cadencia`, `t_primera_bola`, `t_espera_rescate` |
 | Salva: periodo, desfase, adelanto | 3,0 s, 0,15 s, 0,7 | `DirectorDisparos.periodo`, `desfase`, `adelanto` |
+| Vigía: velocidad / respingo / toque | 2,6 m/s / 0,3 s / 0,8 s | `Vigia.velocidad`, `t_respingo`, `t_tocar` |
+| Vista y correa de los alzados por el cuerno | 12 m | `EncuentrosDescenso.VISTA_ALZADOS` |
+| Tabas: intervalo | 3–5 s | `PartidaTabas.intervalo` |
+| Lejanos: se paran / vuelven | > 40 m / < 38 m | `ReposoLejanos.DORMIR`, `DESPERTAR` |
 | Turnos: intervalo en total | 2,0 s, o por tiradores vivos (magos del foso: 1,8 / 2,0 / 2,4 s con 1 / 2 / 3) | `DirectorDisparos.intervalo`, `intervalos_por_vivos` |
 
 ## Cómo está hecho
@@ -57,8 +79,8 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`.
-- Unitarias `prueba_combate`, `prueba_planes`; guiones del santuario `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
+- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`, `t5_vado`.
+- Unitarias `prueba_combate`, `prueba_planes`; guiones del santuario `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`; del tramo 5, `t5_cornisa` y `t5_vigia`.
 
 ## Relacionadas
 - [defensa](defensa.md), [sigilo](sigilo.md), [proyectiles](proyectiles.md), [niveles_demo](niveles_demo.md) (dónde está cada uno),
@@ -76,6 +98,9 @@
 - Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
 - Tarea `troncos-rodantes`: el campo de los troncos del tramo 5 (dos leñeros que no persiguen hasta sacar la espada, dos arqueros por turnos, uno con escudo): [troncos_rodantes](troncos_rodantes.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
+- Tarea `t5-tabas-vigia`: los seis primeros del tramo 5, `Vigia` + `Cuerno`, dormidos delatables y reposo de lejanos.
+
+- Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».

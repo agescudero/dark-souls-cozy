@@ -41,7 +41,7 @@ const IDA := [["f", "B01"], Vector2(13, 185.5), Vector2(10, 180), Vector2(10.4, 
 	Vector2(33.5, 164), Vector2(34, 160), Vector2(34, 153), Vector2(41.2, 152.8), ["f", "B04"], Vector2(46, 151),
 	Vector2(47.3, 148), Vector2(48.5, 142), ["f", "B05"], Vector2(45, 136), Vector2(46, 129), Vector2(46, 125), ["f", "B06"],
 	Vector2(46, 116), Vector2(45.2, 112), ["s", 4], ["s", 5], ["f", "B07"], ["s", 6], ["s", 7], Vector2(33, 120),
-	Vector2(27.2, 120), ["f", "B08"], Vector2(18, 120), Vector2(30, 120), Vector2(40, 120), Vector2(50, 118), Vector2(55.5, 115),
+	["f", "B08"], Vector2(40, 120), Vector2(50, 118), Vector2(55.5, 115),
 	Vector2(58, 109), Vector2(54.5, 103.5), Vector2(45, 92), ["f", "B09"], Vector2(42, 84), Vector2(42, 77), Vector2(45, 74),
 	["s", 8], ["s", 9], ["f", "B10"], ["s", 10], ["s", 11], Vector2(50, 61), Vector2(53, 61), Vector2(59, 57), Vector2(60, 50),
 	Vector2(62, 45.4), ["f", "B11"], Vector2(67.5, 44), Vector2(74, 43), Vector2(76.5, 42.5), ["f", "B12"], Vector2(74, 43),
@@ -96,6 +96,8 @@ func _lado(p: Vector3) -> float:
 func guion() -> void:
 	Controles.forzado = true
 	nivel.inicio.omitir()
+	jugador.equipo.obtener(Equipo.TUNICA)  # el tutorial empieza solo con la coraza: sin esto, los saltos «con túnica» iban con coraza
+	jugador.equipo.obtener(Equipo.BASTON)
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
 	nivel.santuario.foso.apagar()

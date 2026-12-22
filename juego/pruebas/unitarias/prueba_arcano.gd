@@ -29,6 +29,13 @@ func prueba_fundido() -> void:
 	comprobar(ReglasArcano.con_colision(0.5), "con progreso 0,5 ya hay colisión")
 
 
+func prueba_volumen_del_zumbido() -> void:
+	casi(ReglasArcano.volumen_zumbido(0.0, 7.0), 1.0, "encima suena entero")
+	casi(ReglasArcano.volumen_zumbido(2.4, 7.0), 1.0, "en el primer tercio del radio, entero")
+	comprobar(ReglasArcano.volumen_zumbido(5.0, 7.0) > 0.2 and ReglasArcano.volumen_zumbido(5.0, 7.0) < 0.6, "a 5 de 7 m, a medias")
+	casi(ReglasArcano.volumen_zumbido(8.0, 7.0), 0.0, "fuera del radio no se oye")
+
+
 func prueba_huella() -> void:
 	comprobar(ReglasArcano.en_huella(Vector2(37, 18), OCTOGONO, 0.0), "el centro del oratorio está en su huella")
 	comprobar(not ReglasArcano.en_huella(Vector2(41.0, 18), OCTOGONO, 0.3), "0,5 m fuera no cuenta con margen 0,3")
