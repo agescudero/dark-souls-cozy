@@ -16,6 +16,7 @@ const INCLINACION := Vector2(5.0, 10.0)  ## grados
 
 var fin: FinProvisional
 var troncos: TramoDescensoTroncos  ## el campo de los troncos (⑥ y ⑦)
+var entrada: EntradaDescenso
 var decorado: DecoradoDescenso
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 
@@ -35,11 +36,14 @@ func _ready() -> void:
 	troncos = TramoDescensoTroncos.new()
 	troncos.name = "Troncos"
 	add_child(troncos)
-	fin =FinProvisional.new()
+	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
 	fin.b = MapaDescenso.FIN_B
 	add_child(fin)
+	entrada = EntradaDescenso.new()
+	entrada.name = "Entrada"
+	add_child(entrada)
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni enemigos.

@@ -20,3 +20,4 @@
 
 ## Última sesión
 Implementada. Pendiente de Álvaro: jugarlo, validar los GIF y decidir la cámara del atropello. `tutorial_combate1` falló una vez en la batería completa (aviso «Fija al enemigo») y pasó al repetirlo.
+Batería completa tras traer `main` (2026-12-22): 4 fallos en `equipo` (bola de fuego), `esperanza_enemigos` y `tutorial_combate1`; los tres guiones pasan solos (intermitencia por carga, ya anotada en otras tareas salvo la de `equipo`).

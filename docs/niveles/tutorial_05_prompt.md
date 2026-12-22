@@ -97,7 +97,7 @@ Hasta ahora siempre se subía alejándose de la cámara. Aquí se baja hacia el 
 | **Z30 El muro** | Umbral de 4 m (61, 38,5) → (60, 33). Rellano: (54, 33), (66, 33), (67, 26), (65, 22), (55, 22), (53, 26). Garganta de 4 m (60, 23) → (60, 12). Retaguardia: (54, 13), (66, 13), (66, 7), (54, 7). Pie de la senda: (49, 30,5), (54, 30,5), (53,2, 23,5), (49, 23,5). Senda alta de 2 m (51,8, 22,2) → (55,4, 19) → (55,8, 15) | Segundo pico, el reto | muy alta |
 | **Z31 Último recodo** | Camino de 4 m (60, 8) → (62, 4) → (62, 0) | Calma | baja |
 
-**Zonas de enemigos** (`zona_en()`): `t5_corrillo` (cornisa y corrillo), `t5_barranquera`, `t5_troncos` (campo, pie de las rocas y terraplén), `t5_ejercito` (explanada), `t5_vado` (las dos orillas y las piedras), `t5_zarzal` (claro) y `t5_muro` (rellano, pie de la senda, senda alta, garganta y retaguardia). El resto no es de nadie. La isla tampoco: desde ella no se pelea.
+**Zonas de enemigos** (`zona_en()`): `t5_caido` (el claro, sin enemigos: es la zona del memorial), `t5_corrillo` (cornisa y corrillo), `t5_barranquera`, `t5_troncos` (campo, pie de las rocas y terraplén), `t5_ejercito` (explanada), `t5_vado` (las dos orillas y las piedras), `t5_zarzal` (claro) y `t5_muro` (rellano, pie de la senda, senda alta, garganta y retaguardia). El resto no es de nadie. La isla tampoco: desde ella no se pelea.
 
 **Enemigos: 31.** Todos con su vida de siempre: 3, los magos 2.
 
@@ -247,8 +247,8 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### 5.1 `RotuloZona` (componente de `Interfaz`)
 - `mostrar(clave)`: el nombre en grande, centrado en el tercio superior, con dos filetes finos a los lados. Entra en 0,8 s, se queda 2,4 s y sale en 1,0 s. No pausa ni quita el control.
-- Color hueso cálido, **no blanco puro**. Un golpe grave y largo (`rotulo_zona`).
-- Pensado para todas las zonas del juego. Si hay un mensaje narrativo a la vez, el rótulo espera.
+- Color hueso cálido, **no blanco puro**. Un golpe grave y largo (`zona_nueva`).
+- Para todas las zonas del juego (componente `RotuloZona`). Espera si hay un mensaje, un panel, una cinemática o un fundido; en pausa se oculta.
 
 ### 5.2 Sigilo, vigía y cuerno
 - El sigilo ya existe, pero el tutorial lo apaga. En este tramo se enciende para los dos del corrillo y el vigía. El resto actúa por sus triggers.
@@ -311,7 +311,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **El poblado se acerca:** grupos de luces cálidas (*sprites* que titilan) entre los árboles, al norte y más abajo, que se ven desde ①, el terraplén, el vado y ⑭. Cada vez más, más grandes y con más sonido: 5, 9, 15 y unas 40 con tejados. Ninguna blanca.
 - **La cuesta:** troncos inclinados ladera abajo entre 5° y 10°, piedrecillas que ruedan solas de vez en cuando y espuma en los saltos del arroyo.
 - **Partículas:** luciérnagas en (33, 167), (62, 45) y (62, 3); niebla baja en el vado; polvo de los troncos; chispas de las zarzas.
-- **Sonidos que faltan** (emisores con nombre, sin grabación si no la hay): `rotulo_zona`, `tabas`, `cuerno_vigia`, `tronco_rueda`, `tronco_astillas`, `cuna_golpe`, `marcha_huesos`, `golpe_escudos`, `zarza_arde`, `tablon_cruje`, `tablon_rompe`, `sollozo`, `poblado_lejano`. **No descargues nada sin preguntarme.**
+- **Sonidos que faltan** (emisores con nombre, sin grabación si no la hay): `zona_nueva` (el rótulo), `tabas`, `cuerno_vigia`, `tronco_rueda`, `tronco_astillas`, `cuna_golpe`, `marcha_huesos`, `golpe_escudos`, `zarza_arde`, `tablon_cruje`, `tablon_rompe`, `sollozo`, `poblado_lejano`. **No descargues nada sin preguntarme.**
 - **Clips que faltan:** `jugar_tabas`, `tocar_cuerno`, `empujar` y `golpear_escudo` (esqueleto). Mientras no existan: `reposo` con la cabeza girando, `conjurar`, un tajo sin daño y `bloquear`.
 
 ## 7. Valores de ajuste iniciales

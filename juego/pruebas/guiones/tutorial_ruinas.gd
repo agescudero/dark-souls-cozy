@@ -317,7 +317,7 @@ func _fin() -> void:
 		await _boton_mando(JOY_BUTTON_A)
 		await _esperar(0.3)
 		_comprobar(mem.esta_formado() and jugador.con_control(), "tutorial_ruinas: el memorial queda formado")
-	_comprobar(not EstadoJuego.rotulo_drazgas_visto and m.rotulo_zona_visible() == "",
+	_comprobar(not EstadoJuego.rotulo_drazgas_visto and interfaz.rotulo_zona().texto_visible() == "",
 			"tutorial_ruinas: antes de cruzar el arco no sale «Ruinas Drazgas»")
 	var sonados: Array[StringName] = []
 	var oir := func(e: StringName) -> void: sonados.append(e)
@@ -330,8 +330,8 @@ func _fin() -> void:
 	_comprobar(not fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_ruinas: con el memorial formado, el arco del norte se cruza sin más")
 	await _esperar(1.6)
-	_comprobar(tr(&"zona_ruinas_drazgas") in m.rotulo_zona_visible(),
-			"tutorial_ruinas: tras el memorial, cruzar el arco saca «Ruinas Drazgas»", m.rotulo_zona_visible())
+	_comprobar(tr(&"zona_ruinas_drazgas") in interfaz.rotulo_zona().texto_visible(),
+			"tutorial_ruinas: tras el memorial, cruzar el arco saca «Ruinas Drazgas»", interfaz.rotulo_zona().texto_visible())
 	_comprobar(sonados.count(&"zona_nueva") == 1, "tutorial_ruinas: el rótulo suena, una vez", str(sonados.count(&"zona_nueva")))
 	Sonidos.reproducido.disconnect(oir)
 	# Por el derrumbe hasta el final del camino de entrada; el santuario lo anda t2_recorrido: de ahí, a la línea del tramo 5.

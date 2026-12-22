@@ -330,5 +330,9 @@ El campo de los troncos (⑥ ⑦): L1 y L2 (leñeros, `vista = 0` hasta sacar la
 ### `tronco_rodante.gd` — `TroncoRodante` (Node3D), `cuna_tronco.gd` — `CunaTronco` (StaticBody3D) y `reglas_tronco.gd` — `ReglasTronco` (pura)
 `TroncoRodante`: quieto hasta `rodar()`; va de `desde` a `hasta` siguiendo `suelo` (cae si se acaba), golpea una vez a cada uno y se rompe al final o contra `rocas`; señales `golpeo(quien, resultado)` y `roto`. Sin física: reutilizable en cualquier calle recta. `CunaTronco`: golpeable en capa `CRISTALES` (no estorba ni se fija) con el tronco quieto y su choque; `golpes` (3, uno fuerte vale 2) → `soltado`; bola de fuego → `quemado`; `reponer()`. `ReglasTronco`: `toca()`, `elegir_calle()`, `golpes_de_cuna()`, `choca_roca()`, `UMBRAL_SALTO`. **Pruebas:** unitarias `prueba_combate`, `prueba_mapas_descenso`; guiones `t5_troncos`, `t5_terraplen`.
 
+### `entrada_descenso.gd` — `EntradaDescenso` (Node3D; hijo de `TramoDescenso`, `entrada`)
+La entrada del tramo (`t5-titulo-caido`): el rótulo al cruzar `MapaDescenso.TITULO` hacia el oeste, el caído verde con su
+`Memorial` (`descenso`) y la vasija del bancal C (`CAIDO`, `CAIDO_GIRO`, `VASIJA`, `VASIJA_ORO`). **Pruebas:** guion `t5_memorial`.
+
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites`.
