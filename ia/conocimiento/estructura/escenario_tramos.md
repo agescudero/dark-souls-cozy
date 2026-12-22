@@ -301,15 +301,18 @@ La cuenta de 30 s de la cámara: `avanzar(delta, en_camara, sobre_arcano, crista
 ## La vista arcana (`vista-arcana`; mecánica en [vista_arcana](../mecanicas/vista_arcana.md))
 
 ### `conjunto_arcano.gd` — `ConjuntoArcano` (Node3D; grupo `&"arcanos"`)
-Un contenedor cuyo `contenido` existe solo con la túnica (`CON_TUNICA`) o es lo que la vista arcana quita (`SIN_TUNICA`, el pretil). Fundido de `fundido` s (0,6) con el sombreador `arcano.gdshader`; colisión y proceso del `contenido` se apagan con `process_mode` desde el progreso 0,5; zumbido `zumbido_arcano` mientras `activo`; escucha `Jugador.atuendo_cambiado` y `equipo_cambiado`. No se esfuma bajo los pies de nadie y lo que reaparece espera a que salgan de su huella.
+Un contenedor cuyo `contenido` existe solo con la túnica (`CON_TUNICA`) o es lo que la vista arcana quita (`SIN_TUNICA`, el pretil). Fundido de `fundido` s (0,6) con el sombreador `arcano.gdshader` (`vestir(malla, suelo)`); colisión y proceso del `contenido` se apagan con `process_mode` desde el progreso 0,5; zumbido `zumbido_arcano` mientras `activo`; escucha `Jugador.atuendo_cambiado` y `equipo_cambiado`. No se esfuma bajo los pies de nadie y lo que reaparece espera a que salgan de su huella.
 - **Entrada:** `activo`, `modo`, `huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido`, `contenido`, `vestir(malla, glifos)`, `pisa(quien)`, `ocupado()`, `progreso`, `con_colision`. **Señales:** `revelado`, `revelado_por_primera_vez`, `colision_cambiada(activa)`.
 - **Pruebas:** guion `vista_arcana`; reglas en `prueba_arcano`.
+
+### `ruina_arcana.gd` — `RuinaArcana` (RefCounted; mallas puras y deterministas, sin estado)
+La ruina espectral de lo arcano (`sala-magica`): `pilar(alto, semilla)` (fuste de 7 caras con la cabeza rota), `muro(largo, alto, grosor, semilla)` (pretil de sillares mellados), `altar(lado, alto)` y `losa(poli, abiertas, y, semilla)` (suelo de un polígono convexo con reborde, jirones hasta `FUERA` 0,4 m y canto colgante; las aristas `abiertas` enlazan con otro suelo). Escriben en UV2 cuánto se deshace (x) y el reborde (y), que lee `arcano.gdshader`. Solo dibujan: las colisiones las pone `ArcanoCamara`. **Pruebas:** unitaria `prueba_arcano`.
 
 ### `reglas_arcano.gd` — `ReglasArcano` (RefCounted; reglas puras, sin estado)
 `existe(sin_tunica, con_tunica, activo)`, `avanzar(progreso, objetivo, delta, duracion)` (el fundido, invertible a medias), `con_colision(progreso)`, `en_huella(p, poligono, margen)`, `pisa(p, y_pies, huellas, y_suelo)`; `MARGEN_HUELLA` 0,3 m y `ALTO_PIES` 1,5 m. **Pruebas:** unitaria `prueba_arcano`.
 
 ### `arcano_camara.gd` — `ArcanoCamara` (Node3D; hijo de `Tramo3`, atajo `TramoCamara.arcano`)
-Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TUNICA`: suelo del puente y del oratorio, pretiles de 0,6 m, pilares de los arcos rotos, paredes invisibles de 3 m, altar, `llamita`, nueve `vasijas` con oro, luz turquesa y motas) y el `tapon` (pared invisible que cierra el paso del borde de la cámara mientras no hay puente). `activar()` lo enciende (la derrota en el fotograma 84, `NivelTutorial.aplicar_avance()` y la recarga con el jefe vencido); la primera revelación lleva la cámara (`deriva_*`, sin quitar el control; `derivas` cuenta las veces).
+Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TUNICA`: suelo del puente y del oratorio, mallas de `RuinaArcana` (losas, pretiles mellados, pilares rotos), paredes invisibles de 3 m, altar, `llamita`, nueve `vasijas` con oro, luz turquesa violácea, volutas y niebla a ras de suelo) y el `tapon` (pared invisible que cierra el paso del borde de la cámara mientras no hay puente). `activar()` lo enciende (la derrota en el fotograma 84, `NivelTutorial.aplicar_avance()` y la recarga con el jefe vencido); la primera revelación lleva la cámara (`deriva_*`, sin quitar el control; `derivas` cuenta las veces).
 - **Entrada:** `activar()`, `esta_activo()`, `pretil`, `puente`, `tapon`, `vasijas`, `llamita`, `derivas`. **Pruebas:** guion `vista_arcana`.
 
 ### Ganchos del paso de límites (`tramo.gd`, `constructor_terreno.gd`, `tramo_camara.gd`)

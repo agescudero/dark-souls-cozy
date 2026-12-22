@@ -71,6 +71,17 @@ func guion() -> void:
 	puente.revelado_por_primera_vez.connect(func() -> void: _primeras += 1)
 	EstadoJuego.vista_arcana_vista = false
 
+	# 0. Es una ruina espectral, no cajas (tarea sala-magica).
+	var cajas: Array[String] = []
+	var suelos := 0
+	for m: MeshInstance3D in puente.contenido.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh is BoxMesh and m.material_override is ShaderMaterial:
+			cajas.append(String(m.name))
+		if String(m.name).begins_with("Suelo") and (m.material_override as ShaderMaterial).get_shader_parameter(&"suelo") == 1.0:
+			suelos += 1
+	_comprobar(cajas.is_empty(), "vista_arcana: ni pilares ni pretiles arcanos son cajas (sala-magica)", ", ".join(cajas))
+	_comprobar(suelos == 2, "vista_arcana: el puente y el oratorio llevan el material de suelo (losas y fondo deformado)", "%d" % suelos)
+
 	# 1. Antes de vencer al mago: nada suena, el pretil es el muro de siempre y no hay puente (CA1, CA2).
 	_comprobar(not arc.esta_activo() and puente._zumbido != null and not puente._zumbido.playing,
 			"vista_arcana: antes de la derrota la vista está apagada y no suena el zumbido (CA1)")

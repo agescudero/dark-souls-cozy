@@ -3,8 +3,9 @@ extends Node3D
 ## La vista arcana de la cámara de la llama (tutorial 04 ④ y ⑤; tarea vista-arcana). Hijo de `Tramo3`, en sus coordenadas
 ## locales. Monta dos `ConjuntoArcano` con los datos de `MapaCamara.ARCANO_*`:
 ## - `pretil`  (`SIN_TUNICA`): el tramo del pretil este de (28,5, 16,75) a (28,5, 19,25). Con la túnica se esfuma y deja de chocar.
-## - `puente`  (`CON_TUNICA`): el puente de (28, 18) a (33,5, 18) y el oratorio octogonal, flotando a +10, con pretiles, arcos
-##   rotos, límites invisibles de 3 m, el altar, la llamita (37, 18), las nueve vasijas con oro, su luz y sus motas.
+## - `puente`  (`CON_TUNICA`): el puente de (28, 18) a (33,5, 18) y el oratorio octogonal, flotando a +10, una ruina
+##   espectral (`RuinaArcana`): losas, pretiles mellados y pilares rotos; límites invisibles de 3 m, el altar, la llamita
+##   (37, 18), las nueve vasijas con oro, su luz, sus volutas y la niebla a ras de suelo.
 ## - el `tapon`: la pared invisible que cierra el paso del borde de la cámara (el terreno no levanta la suya ahí:
 ##   `TramoCamara.paso_limites`) mientras el puente no existe. Se apaga con la colisión del puente.
 ## `activar()` enciende la vista (el zumbido empieza): la derrota del mago en su fotograma 84, o desde el principio al recargar
@@ -13,6 +14,7 @@ extends Node3D
 const LLAMA := preload("res://escenas/llama_esperanza.tscn")
 const PIEDRA_KIT := "drazgo_verde"
 const COLOR_TURQUESA := Color("5FE3D0")
+const COLOR_VIOLETA := Color("8E6FE0")
 const BORDE_PRETIL := 0.4  ## m: medio grosor del pretil (su huella llega a 28,1–28,9)
 
 @export var deriva_peso := 0.35  ## cuánto se deja llevar la cámara hacia ARCANO_DERIVA (0 = nada, 1 = del todo)
@@ -106,19 +108,40 @@ func _montar_puente() -> void:
 func _suelo_puente(c: Node3D) -> void:
 	var a := MapaCamara.ARCANO_PUENTE[0]
 	var b := MapaCamara.ARCANO_PUENTE[1]
+	var m := MapaCamara.ARCANO_ANCHO_PUENTE * 0.5
 	var tam := Vector3(a.distance_to(b), MapaCamara.ARCANO_GRUESO, MapaCamara.ARCANO_ANCHO_PUENTE)
 	var centro := Vector3((a.x + b.x) * 0.5, MapaCamara.ARCANO_ALTURA - tam.y * 0.5, a.y)
-	_pieza(c, "SueloPuente", tam, centro, Capas.ESCENARIO, true)
+	var poli := PackedVector2Array([Vector2(a.x, a.y - m), Vector2(b.x, b.y - m), Vector2(b.x, b.y + m), Vector2(a.x, a.y + m)])
+	_losa(c, "SueloPuente", poli, PackedInt32Array([1, 3]), 1)  # los dos extremos enlazan con la cámara y el oratorio
+	c.add_child(_cuerpo("SueloPuenteChoque", Capas.ESCENARIO, tam, centro))
+
+
+func _losa(c: Node3D, nombre: String, poli: PackedVector2Array, abiertas: PackedInt32Array, semilla: int) -> void:
+	var malla := MeshInstance3D.new()
+	malla.name = nombre
+	malla.mesh = Recursos.obtener(StringName("arcano_losa_%d" % semilla),
+			func() -> ArrayMesh: return RuinaArcana.losa(poli, abiertas, MapaCamara.ARCANO_ALTURA, semilla)) as ArrayMesh
+	puente.vestir(malla, true)
+	c.add_child(malla)
 
 
 func _suelo_oratorio(c: Node3D) -> void:
 	var y := MapaCamara.ARCANO_ALTURA
 	var poli := MapaCamara.ARCANO_ORATORIO
-	var malla := MeshInstance3D.new()
-	malla.name = "SueloOratorio"
-	malla.mesh = _prisma(poli, y - MapaCamara.ARCANO_GRUESO, y)
-	puente.vestir(malla, true)
-	c.add_child(malla)
+	# Para el dibujo, la boca del puente es una arista aparte (sin reborde ni jirones).
+	var contorno := PackedVector2Array()
+	var abiertas := PackedInt32Array()
+	for i in poli.size():
+		var p := poli[i]
+		var q := poli[(i + 1) % poli.size()]
+		contorno.append(p)
+		if _sin_boca(p, q).size() == 2:
+			var m := MapaCamara.ARCANO_ANCHO_PUENTE * 0.5 * signf(q.y - p.y)
+			var z := MapaCamara.ARCANO_PUENTE[1].y
+			contorno.append(Vector2(p.x, z - m))
+			abiertas.append(contorno.size() - 1)
+			contorno.append(Vector2(p.x, z + m))
+	_losa(c, "SueloOratorio", contorno, abiertas, 2)
 	var puntos := PackedVector3Array()
 	for p in poli:
 		puntos.append(Vector3(p.x, y - MapaCamara.ARCANO_GRUESO, p.y))
@@ -135,7 +158,7 @@ func _suelo_oratorio(c: Node3D) -> void:
 	c.add_child(cuerpo)
 
 
-## Pretiles de 0,6 m en todo el borde del oratorio salvo la boca del puente.
+## Pretiles mellados (0,6 m como mucho) en todo el borde del oratorio salvo la boca del puente.
 func _bordes_oratorio(c: Node3D) -> void:
 	var poli := MapaCamara.ARCANO_ORATORIO
 	for i in poli.size():
@@ -150,7 +173,9 @@ func _pilares(c: Node3D) -> void:
 		var p: Vector2 = MapaCamara.ARCANO_PILARES[n][0]
 		var alto: float = MapaCamara.ARCANO_PILARES[n][1]
 		var tam := Vector3(0.35, alto, 0.35)
-		_pieza(c, "Pilar%d" % n, tam, Vector3(p.x, MapaCamara.ARCANO_ALTURA + alto * 0.5, p.y), Capas.ESCENARIO, true)
+		var malla := Recursos.obtener(StringName("arcano_pilar_%d" % n),
+				func() -> ArrayMesh: return RuinaArcana.pilar(alto, n)) as ArrayMesh
+		_pieza(c, "Pilar%d" % n, malla, tam, Vector3(p.x, MapaCamara.ARCANO_ALTURA + alto * 0.5, p.y))
 
 
 ## Las paredes invisibles de 3 m (capa LIMITES: paran a quien anda, no a las flechas): el borde del oratorio salvo la boca
@@ -171,7 +196,9 @@ func _altar_y_llamita(c: Node3D) -> void:
 	var p := MapaCamara.ARCANO_ALTAR
 	var y := MapaCamara.ARCANO_ALTURA
 	var tam := Vector3(0.9, MapaCamara.ARCANO_ALTO_ALTAR, 0.9)
-	altar = _pieza(c, "Altar", tam, Vector3(p.x, y + tam.y * 0.5, p.y), Capas.ESCENARIO, true)
+	var malla := Recursos.obtener(&"arcano_altar",
+			func() -> ArrayMesh: return RuinaArcana.altar(tam.x, tam.y)) as ArrayMesh
+	altar = _pieza(c, "Altar", malla, tam, Vector3(p.x, y + tam.y * 0.5, p.y))
 	llamita = LLAMA.instantiate() as LlamaEsperanza
 	llamita.name = "LlamitaOratorio"
 	llamita.valor = 1
@@ -191,44 +218,95 @@ func _vasijas(c: Node3D) -> void:
 		vasijas.append(v)
 
 
-## El brillo turquesa suave del oratorio (una luz de `luz_oratorio` m, baja) y unas motas que suben.
+## El brillo turquesa suave del oratorio (una luz de `luz_oratorio` m, baja), unas volutas que suben y la niebla a ras de
+## suelo, casi quieta, sobre el oratorio y el puente.
 func _luz_y_motas(c: Node3D) -> void:
 	var y := MapaCamara.ARCANO_ALTURA
 	var centro := Vector3(MapaCamara.ARCANO_ALTAR.x, y + 1.2, MapaCamara.ARCANO_ALTAR.y)
 	luz = OmniLight3D.new()
 	luz.name = "LuzOratorio"
-	luz.light_color = COLOR_TURQUESA
+	luz.light_color = COLOR_TURQUESA.lerp(COLOR_VIOLETA, 0.3)
 	luz.light_energy = 0.8
 	luz.omni_range = luz_oratorio
 	luz.shadow_enabled = false
 	luz.position = centro
 	c.add_child(luz)
-	var motas := CPUParticles3D.new()
-	motas.name = "Motas"
-	motas.amount = 18
-	motas.lifetime = 3.0
-	motas.preprocess = 3.0
-	motas.local_coords = false
-	motas.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	motas.emission_sphere_radius = 2.6
+
+	var voluta := QuadMesh.new()
+	voluta.size = Vector2(0.16, 0.16)
+	voluta.material = _material_voluta(true)
+	var motas := _particulas("Motas", voluta, 26, 4.5, Vector3(2.6, 0.2, 2.6), 0.7)
 	motas.direction = Vector3.UP
-	motas.spread = 10.0
-	motas.gravity = Vector3.ZERO
-	motas.initial_velocity_min = 0.25
-	motas.initial_velocity_max = 0.5
+	motas.spread = 35.0
+	motas.initial_velocity_min = 0.08
+	motas.initial_velocity_max = 0.28
+	motas.position = Vector3(centro.x, y + 0.4, centro.z)
+	c.add_child(motas)
+
+	var jiron := PlaneMesh.new()
+	jiron.size = Vector2(1.5, 1.5)
+	jiron.material = _material_voluta(false)
+	var a := MapaCamara.ARCANO_PUENTE[0]
+	var b := MapaCamara.ARCANO_PUENTE[1]
+	var zonas := [["NieblaOratorio", Vector3(centro.x, y + 0.08, centro.z), Vector3(2.8, 0.03, 2.8), 16],
+			["NieblaPuente", Vector3((a.x + b.x) * 0.5, y + 0.08, a.y), Vector3((b.x - a.x) * 0.45, 0.03, 0.8), 8]]
+	for z: Array in zonas:
+		var niebla := _particulas(z[0], jiron, z[3], 7.0, z[2], 0.2)
+		niebla.direction = Vector3(1.0, 0.0, 0.4)
+		niebla.spread = 20.0
+		niebla.flatness = 1.0
+		niebla.initial_velocity_min = 0.04
+		niebla.initial_velocity_max = 0.12
+		niebla.position = z[1]
+		c.add_child(niebla)
+
+
+## Partículas que aparecen y se van poco a poco, turquesa unas y violeta otras, repartidas en una caja.
+func _particulas(nombre: String, malla: Mesh, cuantas: int, vida: float, caja: Vector3, opacidad: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = nombre
+	p.mesh = malla
+	p.amount = cuantas
+	p.lifetime = vida
+	p.preprocess = vida
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = caja
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.3
+	var vida_alfa := Gradient.new()
+	vida_alfa.offsets = PackedFloat32Array([0.0, 0.35, 0.65, 1.0])
+	vida_alfa.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, opacidad), Color(1, 1, 1, opacidad), Color(1, 1, 1, 0)])
+	p.color_ramp = vida_alfa
+	var tonos := Gradient.new()
+	tonos.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
+	tonos.colors = PackedColorArray([COLOR_TURQUESA, COLOR_TURQUESA.lerp(COLOR_VIOLETA, 0.4), COLOR_VIOLETA])
+	p.color_initial_ramp = tonos
+	return p
+
+
+## Una mancha redonda y difusa (mira a la cámara o queda tumbada), teñida por el color de la partícula.
+func _material_voluta(de_cara: bool) -> StandardMaterial3D:
+	var degradado := Gradient.new()
+	degradado.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	degradado.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	var mancha := GradientTexture2D.new()
+	mancha.gradient = degradado
+	mancha.fill = GradientTexture2D.FILL_RADIAL
+	mancha.fill_from = Vector2(0.5, 0.5)
+	mancha.fill_to = Vector2(1.0, 0.5)
+	mancha.width = 64
+	mancha.height = 64
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(COLOR_TURQUESA, 0.7)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var esfera := SphereMesh.new()
-	esfera.radius = 0.04
-	esfera.height = 0.08
-	esfera.radial_segments = 6
-	esfera.rings = 3
-	esfera.material = mat
-	motas.mesh = esfera
-	motas.position = Vector3(centro.x, y + 0.2, centro.z)
-	c.add_child(motas)
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = mancha
+	if de_cara:
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		mat.billboard_keep_scale = true
+	return mat
 
 
 ## El tapón: pared invisible de 3 m en el borde de la cámara, en el paso que el terreno deja abierto. Existe mientras no
@@ -303,7 +381,9 @@ func _borde(c: Node3D, nombre: String, a: Vector2, b: Vector2, alto: float, gros
 	if con_malla:
 		var mi := MeshInstance3D.new()
 		mi.name = n + "Malla"
-		mi.mesh = _caja(tam)
+		var semilla := c.get_child_count()
+		mi.mesh = Recursos.obtener(StringName("arcano_muro_%d_%d" % [roundi(largo * 100), semilla]),
+				func() -> ArrayMesh: return RuinaArcana.muro(largo, alto, grosor, semilla)) as ArrayMesh
 		mi.transform = t
 		puente.vestir(mi)
 		c.add_child(mi)
@@ -316,16 +396,15 @@ func _borde(c: Node3D, nombre: String, a: Vector2, b: Vector2, alto: float, gros
 		c.add_child(cuerpo)
 
 
-## Caja con malla arcana y choque. Devuelve la malla.
-func _pieza(c: Node3D, nombre: String, tam: Vector3, centro: Vector3, capa: int, vestir: bool) -> MeshInstance3D:
+## Malla arcana con su choque de caja. Devuelve la malla.
+func _pieza(c: Node3D, nombre: String, malla: Mesh, tam: Vector3, centro: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = nombre
-	mi.mesh = _caja(tam)
+	mi.mesh = malla
 	mi.position = centro
-	if vestir:
-		puente.vestir(mi, nombre.begins_with("Suelo"))
+	puente.vestir(mi)
 	c.add_child(mi)
-	c.add_child(_cuerpo(nombre + "Choque", capa, tam, centro))
+	c.add_child(_cuerpo(nombre + "Choque", Capas.ESCENARIO, tam, centro))
 	return mi
 
 
@@ -351,32 +430,6 @@ func _caja(tam: Vector3) -> BoxMesh:
 				var m := BoxMesh.new()
 				m.size = tam
 				return m) as BoxMesh
-
-
-## Un prisma recto de la base poligonal `poli` (XZ) entre las alturas `y0` e `y1`.
-func _prisma(poli: PackedVector2Array, y0: float, y1: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var tri := Geometry2D.triangulate_polygon(poli)
-	for i in range(0, tri.size(), 3):
-		for k: int in [0, 2, 1]:  # cara de arriba, mirando a +Y
-			var p := poli[tri[i + k]]
-			st.add_vertex(Vector3(p.x, y1, p.y))
-	for i in range(0, tri.size(), 3):
-		for k: int in [0, 1, 2]:  # cara de abajo
-			var p := poli[tri[i + k]]
-			st.add_vertex(Vector3(p.x, y0, p.y))
-	for i in poli.size():
-		var a := poli[i]
-		var b := poli[(i + 1) % poli.size()]
-		var a0 := Vector3(a.x, y0, a.y)
-		var b0 := Vector3(b.x, y0, b.y)
-		var a1 := Vector3(a.x, y1, a.y)
-		var b1 := Vector3(b.x, y1, b.y)
-		for v: Vector3 in [a0, b1, b0, a0, a1, b1]:
-			st.add_vertex(v)
-	st.generate_normals()
-	return st.commit()
 
 
 ## Espera ligada a este nodo (se congela con la pausa y desaparece con él al reiniciar).
