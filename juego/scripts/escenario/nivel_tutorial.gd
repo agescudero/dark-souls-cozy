@@ -60,7 +60,7 @@ const AVANCES := {
 	&"sala_sello": [MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en la sala del sello, ante la puerta cerrada
 	&"mirador": [MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el mirador, con la puerta abierta
 	&"descenso": [Vector2(11, 176), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el claro del caído
-	&"ejercito": [Vector2(55, 114), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # antes del ejército
+	&"ejercito": [Vector2(57.3, 110.5), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # antes del ejército
 	&"vado": [Vector2(42, 82), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # bajando al vado
 	&"muro": [Vector2(61, 40), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # ante el umbral del muro
 }
