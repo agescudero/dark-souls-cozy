@@ -54,6 +54,12 @@ func suelo_seguro(p: Vector3) -> bool:
 	return t.suelo_seguro(Vector2(p.x, p.z) - t.desplazamiento()) if t else true
 
 
+## Por debajo de qué altura del mundo se rescata a quien está en este punto (Jugador).
+func cota_rescate_en(p: Vector3) -> float:
+	var t := tramo_en(Vector2(p.x, p.z))
+	return t.cota_rescate(Vector2(p.x, p.z) - t.desplazamiento()) + t.position.y if t else -6.0
+
+
 ## Rombos que quita caer a un vacío junto a este punto del mundo (Jugador, tras el rescate).
 func dano_caida_en(p: Vector3) -> int:
 	var t := tramo_en(Vector2(p.x, p.z))
@@ -86,10 +92,11 @@ func tramo_en(p: Vector2) -> Tramo:
 
 
 ## De quién es la celda de suelo en «p» (la construye uno solo): el primero que lo tiene en su dibujo; si ninguno, el
-## primero cuyo margen de bosque lo tiene. Null fuera de todos.
+## primero cuyo margen de bosque lo tiene. Null fuera de todos. Un tramo puede ceder parte de su dibujo (Tramo.cede) a uno
+## posterior de la lista.
 func dueno(p: Vector2) -> Tramo:
 	for i in tramos.size():
-		if _mapas[i].has_point(p):
+		if _mapas[i].has_point(p) and not tramos[i].cede(p - tramos[i].desplazamiento()):
 			return tramos[i]
 	for i in tramos.size():
 		if _fondos[i].has_point(p):

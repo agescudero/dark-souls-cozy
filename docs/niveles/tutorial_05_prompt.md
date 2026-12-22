@@ -42,8 +42,7 @@ Tono «dark souls cozy»: travieso y melancólico, nunca gore. Los esqueletos ti
 |---|---|
 | Entrada | de +11,5 a +11 |
 | Claro del caído | +11 |
-| Bancales A / B / zanja / C | +10,2 / +9,4 / +8,4 / +9 |
-| Rampa de servicio | de +11 a +9 |
+| Bancales A / B / zanja / C | +10,2 / +9,4 / +8,5 / +9 |
 | Cornisa / corrillo | +9 / +7,2 |
 | Barranquera | de +7,2 a +6 |
 | Campo de los troncos | de +6 (oeste) a +5,2 (este) |
@@ -67,8 +66,15 @@ Hasta ahora siempre se subía alejándose de la cámara. Aquí se baja hacia el 
 
 - El salto sube 1,0 m y, a 3,8 m/s, mide unos **1,9 m de largo en llano**. En carrera mide lo mismo (`Jugador._saltar`).
 - **Todo hueco obligatorio mide 1,5 m o menos** y todo escalón que haya que subir, 0,9 m o menos.
-- Lo que se baja de golpe (cornisa, terraplén, senda alta) tiene siempre un camino de vuelta andando.
+- **Lo que se baja de golpe se vuelve a subir saltando riscos** (plataformas y pilares de roca), nunca por un camino o una
+  rampa paralelos al desnivel: el jugador no entendería qué le aporta uno u otro para bajar (decisión de Álvaro, 22-12-2026;
+  vale para cualquier nivel). Por eso no existen la rampa de servicio ni la de la cornisa que dibuja el mapa; en la
+  cornisa hay dos pilares, a +7,8 en (40,4, 151,5) y a +8,4 en (38,7, 151,5).
 - **El terreno es una rejilla de 0,5 m:** un escalón de 1 m saldría como una rampa de 63°. Haz los cortes con cajas de roca de cara vertical, como el muro de contención del tramo 2. **Prueba primero uno solo**, con el salto y con un esqueleto parado en el borde, antes de hacer los demás.
+- **Ajustes del greybox** (`t5-greybox`; mandan sobre §3 y sobre el JSON; los datos reales, en `MapaDescenso`): la zanja
+  a +8,5 (desde +8,4 el salto de vuelta era de 1 m); el campo de los troncos llega hasta el pie del terraplén (x = 36,5);
+  la senda alta se une a la garganta por un rellano (x 56,2–58,5, z 13,6–15,4) con pared en x = 56,9; las rocas de la
+  senda a +2,8 y +3,6 (la segunda, de 2 × 2,4 m); hay pared de roca al pie de la senda (z = 23,5).
 
 ### Límites
 
@@ -80,8 +86,8 @@ Hasta ahora siempre se subía alejándose de la cámara. Aquí se baja hacia el 
 | Zona | Geometría | Función | Intensidad |
 |---|---|---|---|
 | **Z21 El caído** | Entrada: camino de 3 m (21, 185,5) → (13, 185,5) → (10, 180). Claro de 6 m de radio con centro en (11, 173) | Título y memorial | baja |
-| **Z22 Bancales** | A: (15, 175), (21,5, 174), (21,5, 164), (16, 164), (14, 168). B: (21,5, 174), (27,5, 172), (27,5, 163), (21,5, 164). Zanja: (27,5, 172), (30,5, 171), (30,5, 162,5), (27,5, 163). C: (30,5, 171), (36,5, 169), (36,5, 160), (30,5, 162,5). Rampa de servicio de 2,6 m: (11, 168) → (15, 161) → (24, 159,5) → (32, 161,5) | Aprender a saltar | baja |
-| **Z23 Cornisa y corrillo** | Paso de 4 m (34, 162) → (34, 155). Cornisa: (31, 157), (38, 157), (38, 149), (31, 149). Corrillo: (38, 157), (48, 155,5), (49,5, 148), (38, 147). Rampa de 3 m (33, 150) → (35, 145,5) → (40, 147,5) | Caer sobre alguien | media |
+| **Z22 Bancales** | A: (15, 175), (21,5, 174), (21,5, 164), (16, 164), (14, 168). B: (21,5, 174), (27,5, 172), (27,5, 163), (21,5, 164). Zanja: (27,5, 172), (30,5, 171), (30,5, 162,5), (27,5, 163). C: (30,5, 171), (36,5, 169), (36,5, 160), (30,5, 162,5). | Aprender a saltar | baja |
+| **Z23 Cornisa y corrillo** | Paso de 4 m (34, 162) → (34, 155). Cornisa: (31, 157), (38, 157), (38, 149), (31, 149). Corrillo: (38, 157), (48, 155,5), (49,5, 148), (38, 147). Pilares de vuelta a +7,8 en (40,4, 151,5) y +8,4 en (38,7, 151,5) | Caer sobre alguien | media |
 | **Z24 Barranquera** | Camino de 3 m (47, 149) → (48,5, 142) → (45, 136) → (46, 129) | Persecución o emboscada | media-alta |
 | **Z25 Campo de los troncos** | Campo: (40, 130), (52, 130), (58, 124), (58, 114), (46, 112), (40, 114). Terraplén: (30, 129), (37, 129), (37, 112), (30, 112). Pie de las rocas: (36, 112), (36, 108), (45, 108,6), (45,5, 113) | Cruzar bajo el fuego y tomar la altura | alta |
 | **Z26 Isla arcana** | Puente de 2,5 m (30,5, 120) → (24, 120). Isla: (15,5, 114), (20,5, 114), (24, 117,5), (24, 122,5), (20,5, 126), (15,5, 126), (12, 122,5), (12, 117,5) | Secreto | respiro |
@@ -125,7 +131,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Del claro al bancal A se bajan 0,8 m, y otros 0,8 m hasta el B.
 - Después hay una **zanja** de 3 m de ancho y 1 m de hondo, con un **tronco caído** que la cruza en (29, 166,6). Se puede pasar por el tronco, o bajar a la zanja y subir de un salto al C (0,6 m).
 - En el bancal C, una vasija con oro en (33,6, 166,3) y luciérnagas en (33, 167).
-- La rampa de servicio rodea todo por el norte. Es el camino de vuelta y el de quien no quiera saltar.
+- Se vuelve saltando los mismos bancales: no hay camino paralelo.
 - Sin enemigos ni textos. Para qué: aprender qué se baja y qué se salta donde fallar no cuesta nada.
 
 ### ④ La cornisa y las tabas, en (41,2, 152,8)
@@ -133,7 +139,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - La cornisa está 1,8 m más alta, justo al oeste, bajo un haz de luna en (36, 156). Saltando desde el borde, x = 38, el caballero cae a unos 2,5 m: encima de ellos.
 - **Están distraídos** (§5.2): con el oído normal oirían trotar al caballero por la cornisa, a 4,25 m, y se perdería la sorpresa.
 - **El ataque en caída es furtivo:** 2 de daño × 2. Mata al que acierta. El ruido de aterrizar no puede alertarlos antes de que entre el golpe.
-- Quien no salte baja por la rampa del norte y los pilla de lado o le oyen.
+- Todos bajan por la cornisa: se les cae encima.
 - Para qué: enseña que la altura es un arma y regala una sonrisa antes del primer susto.
 
 ### ⑤ El vigía y su cuerno, en (48,2, 143)
@@ -225,7 +231,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
   | **Estocada en carrera** | Rompe la guardia de uno: 1 s de hueco | Correr de frente entre dos salvas |
   | **Fuego** | Cada bola quita 1 a cada escudo. Hacen falta tres, y la explosión no llega a los arqueros | Todo el maná, a pecho descubierto |
   | **El tronco con cuña** de (60, 30,8), de 3 m | Barre la garganta: 2 de daño a los tres y guardia rota 2 s | Tres golpes a la cuña bajo las flechas. El propio tronco cubre un poco |
-  | **La senda alta** | Dos rocas de 2 m, (52,2, 28,6) a +2,9 y (50,6, 25,4) a +3,8, y la cornisa a +4,4. Desde su final se cae encima de los arqueros | Saltar mientras los arqueros te siguen |
+  | **La senda alta** | Dos rocas de 2 m, (52,2, 28,6) a +2,8 y (50,9, 25,7) a +3,6, y la cornisa a +4,4. Desde su final se cae encima de los arqueros | Saltar mientras los arqueros te siguen |
 
 - Las cuatro se combinan. Lo que no funciona es pegar de frente: el escudo para, y el que ataca hace parry.
 - El muro no cierra la salida: si el caballero se va del rellano, vuelve a su sitio y se recompone.

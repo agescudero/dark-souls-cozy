@@ -12,6 +12,8 @@ const DESPLAZAMIENTO := Vector3(188.0, 0.0, -115.0)
 ## lista y gana donde se solapan (NivelPorTramos.dueno).
 const MAPA := Rect2(0, 0, 48, 46)
 const MARGEN := 15.0
+## Al oeste de x = 14, muy lejos de la bajada, el dibujo es del tramo 5 (ver Tramo.cede).
+const CEDE_OESTE := 14.0
 
 # --- Lo pisable -------------------------------------------------------------------------------------
 
@@ -89,9 +91,6 @@ const BEATS := {
 	&"T4_B06": Vector2(20.6, 35.6), &"T4_B07": Vector2(32, 13), &"T4_B08": Vector2(37.5, 19.5), &"T4_B09": Vector2(32, 13),
 	&"T4_B10": Vector2(32, 3.3), &"T4_B11": Vector2(19, 5.5),
 }
-## La línea donde sale «Continuará…» (⑪).
-const FIN_A := Vector2(19, 4)
-const FIN_B := Vector2(19, 7)
 ## Un recorrido de referencia, de la salida del tramo 3 a la bajada (los guiones).
 const RUTA: PackedVector2Array = [Vector2(20, 50), Vector2(20, 38), Vector2(23, 35), Vector2(32, 35), Vector2(32, 27),
 		Vector2(32, 20), Vector2(32, 13), Vector2(32, 8), Vector2(26, 5.5), Vector2(20, 5.5)]

@@ -127,9 +127,15 @@ func _medir_fila(j: int) -> void:
 		var losa: bool = f[4] == &"losas"
 		var techo := _techo(id)
 		var levanta := _levanta_ladera(id)
+		var rect := _caja(f)
 		for i in range(caja.position.x, caja.end.x + 1):
 			var k := j * (_nx + 1) + i
 			var p := _origen + Vector2(i, j) * CELDA
+			# Atajo sin cambiar el resultado: si ya desde su caja esta forma está lejos y no puede mejorar ni la distancia ni
+			# la ladera de este vértice, no hace falta medirla (medir un polígono es lo caro del relieve).
+			var fuera := p.distance_to(p.clamp(rect.position, rect.end))
+			if fuera > BORDE and -fuera <= _s[k] and not losa and (not levanta or techo - fuera * CAIDA <= _h[k]):
+				continue
 			var d := _distancia(f, p)
 			_s[k] = maxf(_s[k], d)
 			if losa:

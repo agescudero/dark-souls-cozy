@@ -104,7 +104,11 @@ func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
 		var h := _tramo.altura(p)
 		if _tramo.terreno.s_en(p) > _tramo.terreno.s_propio_en(p) + 0.001:
 			h = _tramo.altura_mundo(p)
-		var t := Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * esc), Vector3(p.x, h - 0.05, p.y))
+		var base := Basis(Vector3.UP, giro)
+		var caida := _tramo.inclinacion_arbol(p)
+		if caida != Vector2.ZERO:
+			base = Basis(Vector3.UP.cross(Vector3(caida.x, 0.0, caida.y).normalized()), caida.length()) * base
+		var t := Transform3D(base.scaled_local(Vector3.ONE * esc), Vector3(p.x, h - 0.05, p.y))
 		if fijo or _tramo.arbol_muerto(p):
 			variante = 3  # sin copa: la arboleda muerta y los árboles de los caballeros sentados (que no los tape)
 		(por_variante[variante] as Array).append(t)

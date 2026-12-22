@@ -9,7 +9,7 @@
   el **santuario de Elanda** (de momento en greybox; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
   y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras
   ella, el pasillo, la escalinata y la **cámara de la llama** (tramo 3: piedra monumental y noche de `t3-atmosfera`, con el mago negro como jefe) y, al
-  cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), el **tramo 4**: el pasillo del relieve con su escalinata, la sala del sello (con la puerta grande, cerrada por ahora) y el mirador (en greybox, sin enemigos); al final, la bajada: «Continuará…» y la demo (provisional).
+  cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), el **tramo 4**: el pasillo del relieve con su escalinata, la sala del sello (con la puerta grande, cerrada por ahora) y el mirador (en greybox, sin enemigos); al final, la bajada, que sigue en el **tramo 5** (`t5-greybox`: el descenso hasta el poblado, en greybox y sin enemigos); en su último recodo, «Continuará…» y la demo (provisional).
 - Caer al foso devuelve a la plataforma, lejos del borde, con un rombo menos.
 
 ## Reglas (norma para todo el proyecto)
@@ -22,7 +22,8 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Desplazamiento del Tramo2 | (74, 0, −55,5) | `MapaRuinas.DESPLAZAMIENTO` |
 | Camino de entrada | 4 m de ancho, a Y +0,5 | `MapaRuinas.CAMINO`, `ANCHO_CAMINO`, `ALTURA` |
 | Rocas del derrumbe (mundo) | (83,5, 5,7) y (88,8, 4,9); paso ≈ 2,66 m | `MapaTutorial.ROCAS` |
-| «Continuará…» (local del Tramo4) | segmento (19, 4)–(19, 7), a ≤ 0,8 m; solo con la puerta de la sala abierta **y la panorámica vista** (`EstadoJuego.panoramica_vista`) | `MapaSello.FIN_A`, `FIN_B`, `FinProvisional.distancia`, `.puerta` |
+| «Continuará…» (local del Tramo5) | segmento (60, 2,5)–(64, 2,5), a ≤ 0,8 m, sin condiciones | `MapaDescenso.FIN_A`, `FIN_B`, `FinProvisional.distancia` |
+| Desplazamiento del Tramo5 | (184, 0, −295); el tramo 4 le cede su dibujo al oeste de x₄ = 14 | `MapaDescenso.DESPLAZAMIENTO`, `MapaSello.CEDE_OESTE`, `Tramo.cede()` |
 | Desplazamiento del Tramo3 | (188, 0, −71) | `MapaCamara.DESPLAZAMIENTO` |
 | Dibujo del Tramo2 / del Tramo3 | el del 2 acaba en x = 125 (x = 11 del 3); el del 3 es `Rect2(11, 0, 40, 58)`: las celdas de la cámara son del 3 | `MapaRuinas.MAPA`, `MapaCamara.MAPA` |
 | Alturas de la cámara de la llama | pasillo +8,5; escalinata de z = 35 a z = 29 (14°); cámara y salida +10 | `MapaCamara.altura_escalinata()` |
@@ -70,3 +71,5 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - `docs/niveles/tutorial_02_prompt.md`, §5.1 y §5.2.
 - Tarea `t3-ritual-fase1`: la cámara del jefe es un tramo con sellos de brasas (`Capas.LIMITES`) que cierran entrada y salida; sigue sin cambio de escena ([jefe_mago_negro](jefe_mago_negro.md)).
 - Tarea `vista-arcana`: la cámara de la llama gana un conjunto arcano (pretil este que se esfuma con la túnica, puente y oratorio a +10 con vasijas y una llamita) y un «paso» en los límites del terreno (`Tramo.caja_paso()`); lo enciende la derrota en el fotograma 84 ([vista_arcana](vista_arcana.md)).
+
+- **Antes de añadir un sexto tramo:** hay que hacer `juego/tasks/arranque-suelo` (lo vigila `prueba_salud`).

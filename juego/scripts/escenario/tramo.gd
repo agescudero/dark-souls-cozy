@@ -77,9 +77,20 @@ func paso_limites(_p: Vector2) -> bool:
 	return false
 
 
+## ¿Deja esta parte de su dibujo (las celdas de suelo y su bosque) a otro tramo? Solo vale frente a otro que la tenga en
+## el suyo; si ninguno la tiene, sigue siendo de quien le toque por margen.
+func cede(_p: Vector2) -> bool:
+	return false
+
+
 ## ¿Vale este sitio como «último suelo seguro» al que volver tras caerse?
 func suelo_seguro(_p: Vector2) -> bool:
 	return true
+
+
+## Por debajo de qué altura se rescata a quien ha caído (agua, vacío) en este punto (local).
+func cota_rescate(_p: Vector2) -> float:
+	return -6.0
 
 
 ## Rombos que quita caer a un vacío de este tramo (se cobran al reaparecer en el borde; ver Jugador._reaparecer).
@@ -137,6 +148,11 @@ func arboles_forzados() -> PackedVector2Array:
 
 func arbol_muerto(_p: Vector2) -> bool:
 	return false
+
+
+## Cuánto se inclina el árbol que hay en «p»: hacia dónde (x, z) y, de largo, cuántos radianes.
+func inclinacion_arbol(_p: Vector2) -> Vector2:
+	return Vector2.ZERO
 
 
 # --- Esparcido ------------------------------------------------------------------------------------------

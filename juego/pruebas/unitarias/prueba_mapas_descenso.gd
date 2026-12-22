@@ -1,0 +1,215 @@
+extends "res://pruebas/prueba.gd"
+## Los datos del tramo 5 (MapaDescenso): alturas, cortes, beats y que se pueda ir y volver a todas partes.
+
+const CELDA := 0.5
+const HOLGURA := 0.2  ## m dentro de lo pisable para contar una celda (la cápsula; y que las formas se solapen de verdad)
+const SUBE_ANDANDO := 0.3  ## m entre dos celdas contiguas (rampas)
+const SUBE_SALTANDO := 0.95  ## Jugador.altura_salto, con un respiro
+const ALCANCE_SALTO := 2.2  ## m
+
+var _alturas := {}  ## celda → altura del suelo que se pisa (solo las celdas en las que se puede estar)
+var _dentro := {}  ## celda → está en lo pisable (también el agua, que se salta por encima)
+
+
+func prueba_alturas_de_la_tabla() -> void:
+	var casos := {
+		Vector2(17, 185.5): 11.5, Vector2(11, 173): 11.0, Vector2(19, 170): 10.2, Vector2(24, 169): 9.4, Vector2(29, 169): 8.5,
+		Vector2(33, 166): 9.0, Vector2(34.5, 153): 9.0, Vector2(43, 151): 7.2, Vector2(42, 120): 6.0, Vector2(57, 119): 5.2,
+		Vector2(33, 120): 9.0, Vector2(18, 120): 9.0, Vector2(45, 98): 4.6, Vector2(45, 84): 3.6, Vector2(46, 75): 2.8,
+		Vector2(43.5, 68): 1.0, Vector2(62, 43): 2.2, Vector2(66, 49.5): 0.8, Vector2(60, 27): 2.0, Vector2(54.5, 20): 4.4,
+		Vector2(60, 10): 1.4, Vector2(62, 0.5): 0.0,
+	}
+	for p: Vector2 in casos:
+		casi(MapaDescenso.altura(p), casos[p], "altura en %s" % p, 0.02)
+
+
+func prueba_cortes_con_su_cota_a_cada_lado() -> void:
+	for c: Array in MapaDescenso.CORTES:
+		var n := MapaDescenso.normal_corte(c)
+		var medio: Vector2 = ((c[1] as Vector2) + (c[2] as Vector2)) * 0.5
+		var arriba := medio + n * (MapaDescenso.grosor_corte(c) + 0.1)
+		var abajo := medio - n * 0.3
+		if MapaDescenso.transitable(arriba) > 0.0:
+			casi(MapaDescenso.altura(arriba), c[3], "corte %s, lado alto" % c[0], 0.05)
+		if MapaDescenso.transitable(abajo) > 0.0 and not MapaDescenso.forma_en(abajo)[0] in MapaDescenso.PENDIENTES:  # al pie puede haber rampa
+			casi(MapaDescenso.altura(abajo), c[4], "corte %s, lado bajo" % c[0], 0.25)
+		comprobar(c[3] > c[4], "corte %s: lo alto es más alto" % c[0])
+
+
+## Dos puntos vecinos de lo pisable a distinta altura: o es una rampa, o hay una roca de corte que lo tapa.
+func prueba_ningun_desnivel_sin_roca() -> void:
+	var sin_roca: Array[Vector2] = []
+	var m := MapaDescenso.MAPA
+	for iz in int(m.size.y / CELDA):
+		for ix in int(m.size.x / CELDA):
+			var p := Vector2(ix, iz) * CELDA
+			if MapaDescenso.transitable(p) < 0.0:
+				continue
+			for paso: Vector2 in [Vector2(CELDA, 0), Vector2(0, CELDA)]:
+				var q := p + paso
+				if MapaDescenso.transitable(q) >= 0.0 and absf(MapaDescenso.altura(p) - MapaDescenso.altura(q)) > 0.35 \
+						and not _en_un_corte(p) and not _en_un_corte(q):
+					sin_roca.append(p)
+	comprobar(sin_roca.is_empty(), "todo desnivel de lo pisable tiene su roca",
+			"%d puntos, p. ej. %s" % [sin_roca.size(), sin_roca.slice(0, 8)])
+
+
+func _en_un_corte(p: Vector2) -> bool:
+	for c: Array in MapaDescenso.CORTES:
+		var n := MapaDescenso.normal_corte(c)
+		var d := (p - (c[1] as Vector2)).dot(n)
+		var q := p - n * d
+		if d >= -0.05 and d <= MapaDescenso.grosor_corte(c) + 0.05 and Geometry2D.get_closest_point_to_segment(q, c[1], c[2]).distance_to(q) < 0.3:
+			return true
+	return false
+
+
+## Andando, ninguna cuesta de lo pisable pasa de 12° (medida en 1 m; en los cortes hay roca y se salta).
+func prueba_rampas_suaves() -> void:
+	var peor := 0.0
+	var donde := Vector2.ZERO
+	var m := MapaDescenso.MAPA
+	for iz in int(m.size.y):
+		for ix in int(m.size.x):
+			var p := Vector2(ix, iz)
+			if MapaDescenso.transitable(p) < 0.5 or MapaDescenso.AGUA_VADO.grow(1.0).has_point(p):
+				continue
+			for paso: Vector2 in [Vector2(1, 0), Vector2(0, 1)]:
+				var q := p + paso
+				if MapaDescenso.transitable(q) < 0.5 or _en_un_corte(p) or _en_un_corte(q) or _en_un_corte(p.lerp(q, 0.5)):
+					continue
+				var d := absf(MapaDescenso.altura(p) - MapaDescenso.altura(q))
+				if d > peor:
+					peor = d
+					donde = p
+	comprobar(rad_to_deg(atan(peor)) <= 14.0, "las rampas no pasan de 12° (con 2° de margen en los recodos)",
+			"%.1f° en %s" % [rad_to_deg(atan(peor)), donde])
+
+
+## En la costura con el tramo 4 (x = 21 de este) la entrada llega llana a la cota de la bajada, y el tramo 4 cede su oeste.
+func prueba_costura_con_el_tramo_4() -> void:
+	var p := Vector2(21, 185.5)
+	var en4 := p + Vector2(MapaDescenso.DESPLAZAMIENTO.x - MapaSello.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z - MapaSello.DESPLAZAMIENTO.z)
+	casi(MapaDescenso.altura(p), MapaSello.ALTURA_SALA, "misma altura en la costura", 0.01)
+	comprobar(MapaDescenso.transitable(p) > 0.0 or MapaSello.transitable(en4) > 0.0, "se pisa", str(en4))
+	var tramo := TramoSello.new()
+	comprobar(tramo.cede(Vector2(MapaSello.CEDE_OESTE - 0.5, 5)) and not tramo.cede(Vector2(MapaSello.CEDE_OESTE + 0.5, 5)),
+			"las celdas al oeste de x₄ = 14 son del tramo 5")
+	tramo.free()
+
+
+## Arriba se vuelve saltando rocas, nunca por un camino paralelo al desnivel (decisión de Álvaro): sin las rocas, a la
+## cornisa no se sube desde el corrillo.
+func prueba_a_la_cornisa_solo_se_sube_saltando() -> void:
+	_rejilla()
+	for c: Vector2i in _alturas.keys():
+		if Rect2(38, 150.7, 3.2, 1.6).has_point(Vector2(c) * CELDA):
+			_alturas[c] = MapaDescenso.ALTURA_CORRILLO
+	var desde_abajo := _recorrer(_celda(MapaDescenso.BEATS[&"T5_B04"]), false)
+	comprobar(not desde_abajo.has(_celda(Vector2(34.5, 153))), "sin los pilares no se sube a la cornisa")
+
+
+func prueba_beats_y_zonas() -> void:
+	iguales(MapaDescenso.BEATS.size(), 14, "catorce beats")
+	for b: StringName in MapaDescenso.BEATS:
+		var p: Vector2 = MapaDescenso.BEATS[b]
+		comprobar(MapaDescenso.transitable(p) > 0.2, "%s está en lo pisable" % b, "distancia al borde %.2f" % MapaDescenso.transitable(p))
+	for zona: StringName in MapaDescenso.ZONAS:
+		for id: StringName in MapaDescenso.ZONAS[zona]:
+			comprobar(MapaDescenso.FORMAS.any(func(f: Array) -> bool: return f[0] == id), "la forma %s de la zona %s existe" % [id, zona])
+	iguales(MapaDescenso.zona_en(Vector2(45, 95)), &"t5_ejercito", "el campo del ejército es su zona")
+	iguales(MapaDescenso.zona_en(Vector2(18, 120)), &"", "la isla no es de ninguna zona")
+
+
+## Desde la entrada se llega a todos los beats, y desde cualquier sitio al que se llega se puede volver a la entrada.
+func prueba_se_va_y_se_vuelve() -> void:
+	_rejilla()
+	var salida := _celda(MapaDescenso.BEATS[&"T5_B01"])
+	var ida := _recorrer(salida, false)
+	for b: StringName in MapaDescenso.BEATS:
+		comprobar(ida.has(_celda(MapaDescenso.BEATS[b])), "a %s se llega desde la entrada" % b)
+	var vuelta := _recorrer(salida, true)
+	var encerrado: Array[Vector2] = []
+	for c: Vector2i in ida:
+		if not vuelta.has(c):
+			encerrado.append(Vector2(c) * CELDA)
+	comprobar(encerrado.is_empty(), "desde todas partes se puede volver a la entrada",
+			"%d celdas sin vuelta, p. ej. %s" % [encerrado.size(), encerrado.slice(0, 4)])
+
+
+func prueba_rescate_y_arboles() -> void:
+	comprobar(MapaDescenso.ALTURA_LECHO < MapaDescenso.COTA_RESCATE and MapaDescenso.COTA_RESCATE < MapaDescenso.ALTURA_AGUA_VADO,
+			"en el vado se rescata bajo el agua y antes de hacer pie")
+	var r := MapaDescenso.AGUA_VADO
+	comprobar(MapaDescenso.ALTURA_HOYO > -6.0 and not r.has_point(Vector2(66, 49.5)), "en el hoyo no se rescata")
+	for p: Vector2 in [Vector2(20, 170), Vector2(27, 120), Vector2(46, 68)]:
+		comprobar(not MapaDescenso.admite_arbol(p), "sin árbol en %s" % p)
+	comprobar(MapaDescenso.admite_arbol(Vector2(70, 120)), "con árbol en mitad del bosque")
+
+
+func _celda(p: Vector2) -> Vector2i:
+	return Vector2i((p / CELDA).round())
+
+
+func _superficie(p: Vector2) -> float:
+	if MapaDescenso.en_pasarela(p):
+		return MapaDescenso.ALTURA_TERRAPLEN
+	for b: Array in MapaDescenso.BLOQUES:
+		if Rect2((b[1] as Vector2) - (b[2] as Vector2) * 0.5, b[2]).has_point(p):
+			return b[3]
+	var h := MapaDescenso.altura(p)
+	for c: Array in MapaDescenso.CORTES:
+		var n := MapaDescenso.normal_corte(c)
+		var d := (p - (c[1] as Vector2)).dot(n)
+		var q := p - n * d
+		if d >= 0.0 and d <= MapaDescenso.grosor_corte(c) and Geometry2D.get_closest_point_to_segment(q, c[1], c[2]).distance_to(q) < 0.01:
+			h = maxf(h, c[3])
+	return h
+
+
+func _rejilla() -> void:
+	var m := MapaDescenso.MAPA
+	for iz in int(m.size.y / CELDA) + 1:
+		for ix in int(m.size.x / CELDA) + 1:
+			var c := Vector2i(ix, iz)
+			var p := Vector2(c) * CELDA
+			if MapaDescenso.transitable(p) < HOLGURA:
+				continue
+			_dentro[c] = true
+			var h := _superficie(p)
+			if not (MapaDescenso.AGUA_VADO.has_point(p) and h < MapaDescenso.COTA_RESCATE):
+				_alturas[c] = h
+
+
+## ¿Se puede pasar de «a» a «b»? Andando a la de al lado (bajando lo que sea) o de un salto, sin salirse de lo pisable.
+func _pasa(a: Vector2i, b: Vector2i) -> bool:
+	var sube: float = _alturas[b] - _alturas[a]
+	var lejos := Vector2(b - a).length() * CELDA
+	if lejos <= CELDA * 1.5 and sube <= SUBE_ANDANDO:
+		return true
+	if sube > SUBE_SALTANDO or lejos > ALCANCE_SALTO:
+		return false
+	var pasos := ceili(lejos / CELDA)
+	for i in range(1, pasos):
+		if not _dentro.has(Vector2i(Vector2(a).lerp(Vector2(b), float(i) / pasos).round())):
+			return false
+	return true
+
+
+func _recorrer(desde: Vector2i, al_reves: bool) -> Dictionary:
+	var alcance := ceili(ALCANCE_SALTO / CELDA)
+	var vistas := {desde: true}
+	var cola: Array[Vector2i] = [desde]
+	var i := 0
+	while i < cola.size():
+		var a := cola[i]
+		i += 1
+		for dz in range(-alcance, alcance + 1):
+			for dx in range(-alcance, alcance + 1):
+				var b := a + Vector2i(dx, dz)
+				if vistas.has(b) or not _alturas.has(b):
+					continue
+				if _pasa(b, a) if al_reves else _pasa(a, b):
+					vistas[b] = true
+					cola.append(b)
+	return vistas

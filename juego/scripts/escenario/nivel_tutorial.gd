@@ -1,13 +1,14 @@
 class_name NivelTutorial
 extends NivelPorTramos
 ## El nivel tutorial, un único escenario hecho de tramos (NivelPorTramos): «El campamento caído» (TramoCampamento) y,
-## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas) y, tras su puerta drazga, «La cámara de la llama» (TramoCamara) y «El sello drazgo» (TramoSello). Aquí solo se componen los tramos; la
+## unido por el derrumbe de la salida norte, «El santuario de Elanda» (TramoRuinas) y, tras su puerta drazga, «La cámara de la llama» (TramoCamara) , «El sello drazgo» (TramoSello) y «El Descenso de los Caídos» (TramoDescenso). Aquí solo se componen los tramos; la
 ## muerte y el reinicio del mundo los llevan Jugador, ReinicioMundo y cada encuentro.
 
 var campamento: TramoCampamento
 var santuario: TramoRuinas
 var camara: TramoCamara
 var sello: TramoSello
+var descenso: TramoDescenso
 
 ## Atajos a las secuencias y datos del tramo 1.
 var inicio: TutorialInicio:
@@ -35,6 +36,8 @@ func _init() -> void:
 	agregar_tramo(camara, "Tramo3", MapaCamara.DESPLAZAMIENTO)
 	sello = TramoSello.new()  # el último; su dibujo acaba donde empieza el de la cámara (MapaSello.MAPA)
 	agregar_tramo(sello, "Tramo4", MapaSello.DESPLAZAMIENTO)
+	descenso = TramoDescenso.new()  # el último: se queda con lo que el tramo 4 le cede al oeste
+	agregar_tramo(descenso, "Tramo5", MapaDescenso.DESPLAZAMIENTO)
 
 
 func _enter_tree() -> void:
@@ -56,10 +59,15 @@ const AVANCES := {
 	&"tras_mago": [Vector2(20, 24.0), MapaCamara.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # dentro de la cámara con el jefe vencido, el sombrero sin inspeccionar y el cristal ya surgido
 	&"sala_sello": [MapaSello.AVANCE_SALA, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en la sala del sello, ante la puerta cerrada
 	&"mirador": [MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el mirador, con la puerta abierta
+	&"descenso": [Vector2(11, 176), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # en el claro del caído
+	&"ejercito": [Vector2(55, 114), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # antes del ejército
+	&"vado": [Vector2(42, 82), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # bajando al vado
+	&"muro": [Vector2(61, 40), MapaDescenso.DESPLAZAMIENTO, Vector3(0, 0, -1)],  # ante el umbral del muro
 }
 const AVANCE_ESPERANZA := 5  ## esperanza con la que se llega a un avance
 ## Los avances que se alcanzan tras vencer al mago negro: llegan con los sellos de la cámara apagados y sin jefe.
-const AVANCES_TRAS_EL_JEFE: Array[StringName] = [&"sala_sello", &"mirador"]
+const AVANCES_DEL_DESCENSO: Array[StringName] = [&"descenso", &"ejercito", &"vado", &"muro"]
+const AVANCES_TRAS_EL_JEFE: Array[StringName] = [&"sala_sello", &"mirador", &"descenso", &"ejercito", &"vado", &"muro"]
 
 
 ## Salta a un punto del tutorial sin jugarlo entero: sin el despertar, con el equipo que se recoge al inicio (espada y
@@ -97,7 +105,9 @@ func aplicar_avance() -> void:
 		j.equipo.obtener(Equipo.TUNICA)
 		j.equipo.obtener(Equipo.BASTON)
 		j.equipar_atuendo(&"hechicero")
-		if id == &"mirador":
+		if id in AVANCES_DEL_DESCENSO:
+			EstadoJuego.panoramica_vista = true  # se llega después del mirador
+		if id == &"mirador" or id in AVANCES_DEL_DESCENSO:
 			sello.sala.abrir_ya()
 	EstadoJuego.sumar_esperanza(AVANCE_ESPERANZA)
 	EstadoJuego.fijar_memorial_activo(get_tree().current_scene.scene_file_path, &"avance", Transform3D(Basis.looking_at(datos[2]), p))

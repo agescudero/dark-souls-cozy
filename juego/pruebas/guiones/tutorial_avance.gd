@@ -1,6 +1,6 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Opción «Avanzar» del menú (tareas mago-negro-jefe y t4-greybox): el botón abre un submenú con tres saltos («Batalla del
-## mago negro», «Sala del sello» y «Mirador») y «Volver»; al aplicar cada avance el caballero aparece en su sitio, de pie, con
+## mago negro», «Sala del sello», «Mirador» y los cuatro del descenso) y «Volver»; al aplicar cada avance el caballero aparece en su sitio, de pie, con
 ## espada y escudo, 5 de esperanza y ese punto como sitio de reaparición; el avance se consume. Los dos del tramo 4 llegan con
 ## los sellos de la cámara apagados (el del mirador, además, con la puerta de la sala abierta).
 
@@ -24,6 +24,10 @@ func guion() -> void:
 	_comprobar(EstadoJuego.cristal_pila_roto and EstadoJuego.sombrero_inspeccionado, "tutorial_avance: «sala_sello» deja anotados el sombrero y el cristal roto (recarga coherente)")
 	_comprobar(not nivel.sello.puerta.esta_abierta and not EstadoJuego.cristal_sello_oeste_roto and not EstadoJuego.cristal_sello_este_roto and nivel.sello.sala.cristales[0] != null and nivel.sello.sala.cristales[1] != null,
 			"tutorial_avance: «sala_sello» llega con la puerta cerrada y los dos cristales enteros")
+	# Los cuatro del descenso, con la túnica y el bastón.
+	for salto: Array in [[&"descenso", Vector2(11, 176)], [&"ejercito", Vector2(55, 114)], [&"vado", Vector2(42, 82)], [&"muro", Vector2(61, 40)]]:
+		await _avance(nivel, salto[0], salto[1], MapaDescenso.DESPLAZAMIENTO, "al norte", "en el descenso")
+	EstadoJuego.panoramica_vista = false  # el descenso la da por vista
 	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")
 	_comprobar(nivel.sello.puerta.esta_abierta and EstadoJuego.cristal_sello_oeste_roto and EstadoJuego.cristal_sello_este_roto and EstadoJuego.puerta_sello_abierta
 			and nivel.sello.sala.cristales[0] == null and nivel.sello.sala.cristales[1] == null, "tutorial_avance: «mirador» llega con la puerta abierta y los dos cristales rotos")
@@ -47,7 +51,8 @@ func _menu() -> void:
 	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: el submenú empieza cerrado")
 	avanzar.pressed.emit()
 	_comprobar(avances.visible and not (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Avanzar» abre el submenú")
-	var esperados := {&"AvanceCamara": "camara", &"AvanceTrasMago": "tras_mago", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador"}
+	var esperados := {&"AvanceCamara": "camara", &"AvanceTrasMago": "tras_mago", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador",
+			&"AvanceDescenso": "descenso", &"AvanceEjercito": "ejercito", &"AvanceVado": "vado", &"AvanceMuro": "muro"}
 	for nombre: StringName in esperados:
 		var b := avances.get_node_or_null(NodePath(String(nombre))) as Button
 		_comprobar(b != null and String(b.get_meta(&"avance", "")) == esperados[nombre]
@@ -74,7 +79,7 @@ func _avance(nivel: NivelTutorial, id: StringName, local: Vector2, desp: Vector3
 	_comprobar(absf(jugador.global_position.y - nivel.altura_pisable(en + d)) < 0.5, "tutorial_avance: «%s», con los pies en el suelo" % id,
 			"y %.2f, suelo %.2f" % [jugador.global_position.y, nivel.altura_pisable(en + d)])
 	_comprobar(jugador.con_control() and jugador.esta_vivo(), "tutorial_avance: «%s», de pie y con el control" % id)
-	if id in [&"sala_sello", &"mirador"]:  # la sala del sello se prueba de hechicero (t4-sala-sello)
+	if id in NivelTutorial.AVANCES_TRAS_EL_JEFE:  # la sala del sello se prueba de hechicero (t4-sala-sello)
 		_comprobar(jugador.equipo.vestimenta == Equipo.TUNICA and jugador.equipo.arma == Equipo.BASTON and jugador.equipo.tiene(Equipo.BASTON),
 				"tutorial_avance: «%s», con la túnica puesta y el bastón en la mano" % id)
 	else:
