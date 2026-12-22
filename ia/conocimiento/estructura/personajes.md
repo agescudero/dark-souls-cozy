@@ -62,8 +62,13 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 
 ### `vigia.gd` — `Vigia` (Node; componente de un `Esqueleto`), `partida_tabas.gd` — `PartidaTabas` (Node3D)
 `Vigia`: al alertarse, el esqueleto corre por `ruta` a su `Cuerno` y lo toca en vez de pelear (`Esqueleto.vigia`,
-`desplazar()`). **Entrada:** `disparar()`, `manda()`, `reiniciar()`, `avanzar()`. `PartidaTabas`: dos jugadores, huesecillos
-que saltan; `jugando()`, `lanzamientos`. **Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
+`desplazar()`). **Entrada:** `disparar()`, `manda()`, `reiniciar()`, `avanzar()`; toca con `tocar_cuerno`, el cuerno en la
+mano. `PartidaTabas`: dos jugadores sentados (`jugar_tabas*`), huesecillos que saltan; `jugando()`, `lanzamientos`.
+**Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
+
+### `armas_dejadas.gd` — `ArmasDejadas` (Node3D; hijo de un `Esqueleto`)
+Manos libres para los gestos sin armas: `dejar()` esconde las de las manos y las pone en el suelo (`atrezo_esqueleto_v1`),
+`tomar()` las devuelve; `cuerno()` da la pieza del atrezo. Lo usan `PartidaTabas`, `Vigia` y `Cuerno`.
 
 ### `marca_delatora.gd` — `MarcaDelatora` (Node3D; la crea un `Enemigo` con `delatable`)
 La silueta de huesos de un dormido vista con la túnica (copia del modelo en la pose final de `caer_bocabajo`, sin armas ni

@@ -104,7 +104,8 @@ var mirada_formacion := Vector3.ZERO
 
 
 func _clips_accion() -> Array[StringName]:
-	return [&"atacar_2_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo"]
+	return [&"atacar_2_tajo_izq_der", &"atacar_5_golpe_final", &"bloquear", &"recibir_dano", &"caer_bocabajo",
+			&"jugar_tabas", &"jugar_tabas_lanzar", &"jugar_tabas_protestar", &"tocar_cuerno"]
 
 
 func _usa_guardia() -> bool:

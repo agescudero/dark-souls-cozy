@@ -8,11 +8,10 @@ signal cuerno_tocado
 
 const ALTO_POSTE := 1.5
 const MADERA := Color(0.29, 0.2, 0.13)
-const HUESO := Color(0.76, 0.68, 0.52)  ## hueso cálido: nada en blanco puro
-const TRAMOS := 8  ## trozos con los que se curva el cuerno
 
 var alza: Array[Enemigo] = []
 var sonado := false
+var pieza: Node3D  ## el cuerno colgado del poste
 
 
 func _ready() -> void:
@@ -46,19 +45,22 @@ func reponer() -> void:
 	sonado = false
 
 
-## Un cuerno curvo: trozos cada vez más finos a lo largo de un arco, colgando del brazo.
+## El cuerno del atrezo (el mismo que se lleva a la boca quien lo toca), colgando del brazo por una cuerda.
 func _colgar_cuerno() -> void:
-	var centro := Vector3(0.42, ALTO_POSTE - 0.22, 0.0)
-	var radio := 0.24
-	for i in TRAMOS:
-		var u := float(i) / (TRAMOS - 1)
-		var a := lerpf(-0.2, PI * 0.95, u)
-		var p := centro + Vector3(cos(a) * radio, -sin(a) * radio, 0.0)
-		var grosor := lerpf(0.11, 0.025, u)
-		var m := _pieza(StringName("cuerno_trozo_%d" % i), _cono.bind(grosor, grosor * 0.85, 0.13), HUESO, p)
-		m.rotation.z = -a
-	_pieza(&"cuerno_cuerda", _caja.bind(Vector3(0.025, 0.2, 0.025)), MADERA.darkened(0.4),
-			Vector3(0.42, ALTO_POSTE - 0.18, 0))
+	pieza = ArmasDejadas.cuerno()
+	pieza.position = Vector3(0.42, ALTO_POSTE - 0.34, 0)
+	pieza.rotation.y = PI * 0.5  # la curva, a la vista
+	add_child(pieza)
+	_pieza(&"cuerno_cuerda", _caja.bind(Vector3(0.025, 0.16, 0.025)), MADERA.darkened(0.4),
+			Vector3(0.42, ALTO_POSTE - 0.15, 0))
+
+
+func descolgar() -> void:
+	pieza.visible = false
+
+
+func colgar() -> void:
+	pieza.visible = true
 
 
 func _pieza(clave: StringName, crear: Callable, color: Color, donde: Vector3) -> MeshInstance3D:
@@ -73,16 +75,6 @@ func _pieza(clave: StringName, crear: Callable, color: Color, donde: Vector3) ->
 static func _caja(medidas: Vector3) -> BoxMesh:
 	var c := BoxMesh.new()
 	c.size = medidas
-	return c
-
-
-static func _cono(abajo: float, arriba: float, alto: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.bottom_radius = abajo
-	c.top_radius = arriba
-	c.height = alto
-	c.radial_segments = 6
-	c.rings = 1
 	return c
 
 
