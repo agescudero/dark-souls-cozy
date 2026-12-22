@@ -64,3 +64,4 @@
 - Tarea `contemplar-libre`: la vista libre del mirador usa el stick (izquierdo o derecho) / WASD para mirar y B para salir; pista `t4_contemplar_pista` abajo.
 - Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.
 - Tarea `t3-cristal-pila`: textos `t4_atuendo`, `t4_examinar`, `t4_cristal_examinar`, `t4_cristal_acero`, `t4_fijar` (avisos y mensajes del cristal de la pila) y `menu_avance_tras_mago` (punto «Tras el mago negro» del submenú Avanzar).
+- Tarea `t5-greybox`: cuatro puntos más en «Avanzar» (`menu_avance_descenso`, `_ejercito`, `_vado`, `_muro`), con túnica y bastón.

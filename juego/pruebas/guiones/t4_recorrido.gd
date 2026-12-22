@@ -76,27 +76,27 @@ func guion() -> void:
 			", ".join(_atascos.slice(0, 4)))
 	_comprobar(_caidas.is_empty(), "t4_recorrido: siempre con los pies en el suelo del sitio", ", ".join(_caidas.slice(0, 4)))
 	print("t4_recorrido · %.0f s andando" % _andado)
-	_comprobar(get_tree().current_scene == escena and jugador.con_control() and not nivel.sello.fin.cruzado,
+	_comprobar(get_tree().current_scene == escena and jugador.con_control() and not nivel.descenso.fin.cruzado,
 			"t4_recorrido: sin carga, fundido ni «Continuará…» hasta el final del mirador")
 	_comprobar(EstadoJuego.memorial_activo == punto_de_reaparicion, "t4_recorrido: ningún checkpoint nuevo")
-	# La línea de «Continuará…»: x = 19, de z = 4 a z = 7. En el tramo 3 ya no hay ninguna.
 	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
-	# Sin la panorámica vista, el «Continuará…» no salta aunque se pise su línea (la panorámica, apagada para no repetirla).
-	EstadoJuego.panoramica_vista = false
+	# La bajada ya no es un final: se pisa la línea de antes (x = 19) y se sigue (la panorámica, apagada para no repetirla).
+	EstadoJuego.panoramica_vista = true
 	nivel.sello.panoramica.apagar()
 	await _andar(_mundo(Vector2(18.6, 5.5)))
+	await _andar(_mundo(Vector2(17.0, 5.5)))
 	await _esperar(0.5)
-	_comprobar(not nivel.sello.fin.cruzado and jugador.con_control(), "t4_recorrido: sin la panorámica vista, la línea de la bajada no saca «Continuará…»")
-	EstadoJuego.panoramica_vista = true
-	await _esperar(0.4)
-	_comprobar(nivel.sello.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
-			"t4_recorrido: con la panorámica vista, sí", interfaz.mensajes().aviso_visible())
+	_comprobar(not nivel.descenso.fin.cruzado and jugador.con_control(), "t4_recorrido: la bajada del mirador sigue, sin «Continuará…»")
 	_comprobar(EstadoJuego.esperanza == ESPERANZA and EstadoJuego.oro == ORO, "t4_recorrido: y conserva la esperanza y el oro")
-	await _andar_hasta_perder_control(_mundo(Vector2(17.5, 5.5)))
+	# El «Continuará…» está en el último recodo del tramo 5, que anda t5_recorrido: aquí, a dos pasos de la línea.
+	var recodo := Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z) + Vector2(62, 4.5)
+	_colocar(Vector3(recodo.x, nivel.altura_pisable(recodo), recodo.y))
 	await _esperar(0.4)
-	_comprobar(nivel.sello.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
-			"t4_recorrido: al cruzar la línea de la bajada sale «Continuará…»", interfaz.mensajes().aviso_visible())
-	if not nivel.sello.fin.cruzado:
+	await _andar_hasta_perder_control(Vector3(recodo.x, nivel.altura_pisable(recodo), recodo.y - 3.0))
+	await _esperar(0.4)
+	_comprobar(nivel.descenso.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),
+			"t4_recorrido: al cruzar la línea del último recodo sale «Continuará…»", interfaz.mensajes().aviso_visible())
+	if not nivel.descenso.fin.cruzado:
 		_terminar()
 		return
 	await _foto("continuara")
@@ -184,8 +184,8 @@ func _marcadores() -> void:
 		var bien := Vector2(m.global_position.x, m.global_position.z).distance_to(w) < 0.01 \
 				and absf(m.global_position.y - nivel.altura_pisable(w)) < 0.1
 		_comprobar(bien, "t4_recorrido: %s está en %s, a ras de suelo" % [nombre, p], str(m.global_position))
-	_comprobar(tramo.get_node_or_null(^"FinProvisional") != null and nivel.camara.get_node_or_null(^"FinProvisional") == null,
-			"t4_recorrido: el «Continuará…» está en el tramo 4 y no en el 3")
+	_comprobar(nivel.descenso.get_node_or_null(^"FinProvisional") != null and tramo.get_node_or_null(^"FinProvisional") == null and nivel.camara.get_node_or_null(^"FinProvisional") == null,
+			"t4_recorrido: el «Continuará…» está en el tramo 5, y no en el 3 ni en el 4")
 
 
 func _mundo(p: Vector2) -> Vector3:

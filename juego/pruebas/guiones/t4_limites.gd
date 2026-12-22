@@ -18,7 +18,7 @@ const BORDES := [
 	[Vector2(25, 14), Vector2(22, 11)], [Vector2(39, 14), Vector2(42, 11)], [Vector2(27, 13), Vector2(27, 8)],
 	[Vector2(37, 13), Vector2(37, 8)], [Vector2(32, 4.5), Vector2(32, -1)], [Vector2(24, 4), Vector2(24, -1)],
 	[Vector2(39, 5), Vector2(44, 5)], [Vector2(38, 8), Vector2(41, 11)], [Vector2(18, 4.3), Vector2(18, 0)],
-	[Vector2(18, 6.7), Vector2(18, 11)], [Vector2(17.5, 5.5), Vector2(10, 5.5)],
+	[Vector2(18, 6.7), Vector2(18, 11)],
 ]
 
 var nivel: NivelTutorial

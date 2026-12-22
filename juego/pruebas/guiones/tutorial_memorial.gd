@@ -220,23 +220,22 @@ func _tras_recargar() -> void:
 	await _esperar(0.2)
 	await _ir_a(_en(Vector2(86.0, 12.0)), 0.15, 3.0)
 	await _esperar(0.4)
-	_comprobar(not nivel.sello.fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
+	_comprobar(not nivel.descenso.fin.cruzado and not ruinas.en_salida_cerrada and jugador.con_control(),
 			"tutorial_memorial: con el memorial formado, la salida norte se cruza sin más")
 	_colocar(Vector3(86.3, 0.5, 2.0))
 	await _esperar(0.2)
 	await _ir_a(Vector3(86.4, 0.5, -0.8), 0.25, 6.0)
-	# El santuario lo anda t2_recorrido y la cámara de la llama t3_recorrido: aquí, a la línea del «Continuará…» del tramo 4.
-	var linea := Vector2(MapaSello.DESPLAZAMIENTO.x, MapaSello.DESPLAZAMIENTO.z) + (MapaSello.FIN_A + MapaSello.FIN_B) * 0.5
+	# El santuario lo anda t2_recorrido y la cámara de la llama t3_recorrido: aquí, a la línea del «Continuará…» del tramo 5.
+	var linea := Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z) + (MapaDescenso.FIN_A + MapaDescenso.FIN_B) * 0.5
 	nivel.santuario.foso.apagar()  # aquí se prueba el final, no la sala del foso
 	nivel.camara.apagar_combate()  # ni el combate del jefe
-	nivel.sello.puerta.abrir_ya()  # «Continuará…» solo salta con la puerta de la sala del sello abierta (t4-greybox)
-	EstadoJuego.panoramica_vista = true  # y con la panorámica vista (t4-panoramica): aquí se salta el mirador
-	_colocar(_en_santuario(linea + Vector2(2.5, 0)))
+	nivel.sello.panoramica.apagar()
+	_colocar(_en_santuario(linea + Vector2(0, 2.5)))
 	await _esperar(0.2)
-	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(-2.0, 0)))
+	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(0, -2.0)))
 	await _esperar(0.4)
-	_comprobar(nivel.sello.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
-			"tutorial_memorial: tras la puerta del santuario sale «Continuará…»", m.aviso_visible())
+	_comprobar(nivel.descenso.fin.cruzado and tr(&"fin_seccion") in m.aviso_visible(),
+			"tutorial_memorial: en el último recodo sale «Continuará…»", m.aviso_visible())
 	_fase = 0
 	_terminar()
 
@@ -256,7 +255,7 @@ func _salida_sin_memorial() -> void:
 		await get_tree().physics_frame
 		t0 += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
-	_comprobar(ruinas.en_salida_cerrada and not nivel.sello.fin.cruzado and not jugador.con_control(),
+	_comprobar(ruinas.en_salida_cerrada and not nivel.descenso.fin.cruzado and not jugador.con_control(),
 			"tutorial_memorial: sin memorial, cruzar la salida no acaba la sección: escena de los caídos")
 	_comprobar(b.process_mode == Node.PROCESS_MODE_DISABLED, "tutorial_memorial: con B vivo, los enemigos se congelan")
 	var caido := ruinas.memorial.global_position

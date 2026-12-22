@@ -284,9 +284,7 @@ func prueba_beats_en_lo_pisable_mapa_sello() -> void:
 	for b: StringName in MapaSello.BEATS:
 		var p: Vector2 = MapaSello.BEATS[b]
 		comprobar(MapaSello.transitable(p) > 0.2, "%s está en lo pisable" % b, "distancia al borde %.2f" % MapaSello.transitable(p))
-	for p: Vector2 in [MapaSello.FIN_A, MapaSello.FIN_B]:
-		comprobar(MapaSello.transitable(p) >= -0.01, "la línea del «Continuará…» está en lo pisable", str(p))
-	comprobar(MapaSello.transitable(Vector2(19.8, 5.5)) > 0.0, "y se llega a ella andando desde el mirador")
+	comprobar(MapaSello.transitable(Vector2(19.8, 5.5)) > 0.0, "a la bajada se llega andando desde el mirador")
 
 
 func prueba_sin_zona_de_enemigos() -> void:

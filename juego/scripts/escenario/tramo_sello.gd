@@ -2,7 +2,7 @@ class_name TramoSello
 extends Tramo
 ## Tramo 4 del tutorial, «El sello drazgo», construido desde MapaSello: el pasillo del relieve, la escalinata, la sala del
 ## sello con su puerta grande, el mirador y el arranque de la bajada (CampoSello), el decorado en greybox (DecoradoSello),
-## bosque, un Marker3D por beat (T4_B06…T4_B11) y, en la bajada, el «Continuará…» provisional. Sin enemigos ni checkpoint.
+## bosque, un Marker3D por beat (T4_B06…T4_B11) y el arranque de la bajada. Sin enemigos ni checkpoint.
 ## Es el último tramo de la lista; el dibujo acaba en z = 46, donde empieza el del tramo 3 (ver MapaSello.MAPA).
 
 const SEMILLA := 29
@@ -11,7 +11,6 @@ const ALTO_ARBOL := 7.5  ## m: lo más alto que llega un árbol (copa incluida)
 const ALCANCE_TAPA := 12.0  ## m: más lejos de lo pisable que esto, un árbol no tapa nada
 const RADIO_COPA := 1.4  ## m: medio ancho de una copa
 
-var fin: FinProvisional
 var panoramica: Panoramica  ## el plano de Lordania del mirador (t4-panoramica)
 var puerta: PuertaDrazga  ## la puerta grande de la sala (cerrada); `abrir_ya()` es el atajo de los guiones y de la tecla F9
 var sala: SalaSello  ## el puzle de la sala (cristales, hilos, sello y secuencia de apertura)
@@ -37,13 +36,6 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
-	fin = FinProvisional.new()
-	fin.name = "FinProvisional"
-	fin.a = MapaSello.FIN_A
-	fin.b = MapaSello.FIN_B
-	fin.puerta = puerta
-	fin.permitido = func() -> bool: return EstadoJuego.panoramica_vista  # el «Continuará…» exige haber visto la panorámica
-	add_child(fin)
 	atmosfera = AtmosferaSello.new()
 	atmosfera.name = "Atmosfera"
 	add_child(atmosfera)
@@ -54,14 +46,17 @@ func _ready() -> void:
 	add_child(panoramica)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni panorámica.
+## Para los guiones que cruzan este tramo probando otra cosa: sin panorámica.
 func apagar() -> void:
-	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	panoramica.apagar()
 
 
 func mapa() -> Rect2:
 	return MapaSello.MAPA
+
+
+func cede(p: Vector2) -> bool:
+	return p.x < MapaSello.CEDE_OESTE
 
 
 func margen() -> float:
@@ -111,7 +106,8 @@ func estorba_arbol(p: Vector2) -> bool:
 ## ±RADIO_COPA de ancho: se mira el eje y los dos lados.
 func tapa_lo_pisable(p: Vector2) -> bool:
 	var c := campo()
-	if c.s(p) < -ALCANCE_TAPA:
+	var w := p + desplazamiento()
+	if c.s(p) < -ALCANCE_TAPA and nivel.transitable(w) < -ALCANCE_TAPA:
 		return false
 	var h := c.h(p) + ALTO_ARBOL
 	var sube := tan(deg_to_rad(VISTA))
@@ -122,8 +118,10 @@ func tapa_lo_pisable(p: Vector2) -> bool:
 			var q := p + lado * ancho - Vector2(d, d) * sqrt(0.5)  # detrás del árbol, mirando desde la cámara
 			if c.s(q) > 0.0 and h - c.h(q) > d * sube:
 				return true
+			var qm := q + desplazamiento()  # y lo pisable de los vecinos (la entrada del tramo 5 queda detrás)
+			if nivel.transitable(qm) > 0.0 and h + position.y - nivel.altura_pisable(qm) > d * sube:
+				return true
 			d += 0.5
-	return false
 	return false
 
 

@@ -317,3 +317,11 @@ Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TU
 
 ### Ganchos del paso de límites (`tramo.gd`, `constructor_terreno.gd`, `tramo_camara.gd`)
 `Tramo.caja_paso()` y `Tramo.paso_limites(p)` (por defecto sin paso): `ConstructorTerreno._limites()` no levanta los trozos de pared invisible cuyo punto medio cae en un paso; el terreno y su suelo no cambian (a diferencia del `hueco`). `TramoCamara` lo usa en la boca del puente (x 27–29, z 16,6–19,4) y filtra los árboles y el esparcido con `MapaCamara.en_huella_arcana()` (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`).
+
+## El tramo 5, «El Descenso de los Caídos» (`t5-greybox`)
+
+### `tramo_descenso.gd` — `TramoDescenso` (Tramo), «Tramo5», posición (184, 0, −295)
+La bajada del mirador al poblado, en greybox. El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
+
+### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
+Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites`.

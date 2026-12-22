@@ -126,6 +126,42 @@ text = "menu_avance_mirador"
 metadata/escena = "res://escenas/tutorial.tscn"
 metadata/avance = "mirador"
 
+[node name="AvanceDescenso" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_descenso"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "descenso"
+
+[node name="AvanceEjercito" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_ejercito"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "ejercito"
+
+[node name="AvanceVado" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_vado"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "vado"
+
+[node name="AvanceMuro" type="Button" parent="Avances"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+text = "menu_avance_muro"
+metadata/escena = "res://escenas/tutorial.tscn"
+metadata/avance = "muro"
+
 [node name="Volver" type="Button" parent="Avances"]
 custom_minimum_size = Vector2(380, 52)
 layout_mode = 2

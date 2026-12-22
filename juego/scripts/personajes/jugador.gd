@@ -1013,8 +1013,14 @@ func _tras_mover(estaba_en_suelo: bool, delta: float) -> void:
 			if anim.accion == &"saltar" and _aterrizado_en < 0.0 and anim.fotograma() >= 19.0:
 				anim.ritmo_accion = 0.0  # congelar la pose de vuelo hasta tocar suelo
 	# Un cadáver no se rescata: ya le espera la reaparición de _morir().
-	if global_position.y < -6.0 and estado != Estado.BLOQUEADO and estado != Estado.MUERTO:
+	if global_position.y < _cota_rescate() and estado != Estado.BLOQUEADO and estado != Estado.MUERTO:
 		_reaparecer(false)
+
+
+# Por debajo de esta altura se ha caído (agua, vacío): el nivel puede subirla en un sitio concreto.
+func _cota_rescate() -> float:
+	var nivel := get_tree().get_first_node_in_group(&"nivel")
+	return nivel.call(&"cota_rescate_en", global_position) if nivel and nivel.has_method(&"cota_rescate_en") else -6.0
 
 
 # El nivel puede vetar un sitio (el filo de un foso): volver ahí sería volver a caer.

@@ -111,7 +111,7 @@ func prueba_menu_inicio() -> void:
 	var botones: Array[Button] = []
 	for n: Node in menu.find_children("*", "Button", true, false):
 		botones.append(n as Button)
-	iguales(botones.size(), 8, "el menú tiene ocho botones: tres en el principal y cinco en el submenú de Avanzar")
+	iguales(botones.size(), 12, "el menú tiene doce botones: tres en el principal y nueve en el submenú de Avanzar")
 	var destinos: Array[String] = []
 	for b: Button in botones:
 		destinos.append(String(b.get_meta(&"escena", "")))
@@ -119,8 +119,11 @@ func prueba_menu_inicio() -> void:
 	for d: String in destinos:
 		if d != "":
 			con_destino.append(d)
-	iguales(con_destino, ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn", "res://escenas/tutorial.tscn"],
-			"el primero lleva al tutorial, el segundo a la demo y los cuatro saltos de Avanzar otra vez al tutorial (Avanzar y Volver no llevan a ninguna escena)")
+	var esperados: Array[String] = ["res://escenas/tutorial.tscn", "res://escenas/demo.tscn"]
+	for i in 8:
+		esperados.append("res://escenas/tutorial.tscn")
+	iguales(con_destino, esperados,
+			"el primero lleva al tutorial, el segundo a la demo y los ocho saltos de Avanzar otra vez al tutorial (Avanzar y Volver no llevan a ninguna escena)")
 	menu.free()
 
 
@@ -354,3 +357,13 @@ func _glbs_de_personaje() -> Array[String]:
 			if f.ends_with("_animado.glb"):
 				lista.append("%s%s/%s" % [CARPETA, sub, f])
 	return lista
+
+
+## Deuda con disparador: el suelo de los tramos alarga el arranque (juego/tasks/arranque-suelo/SPEC.md). Antes de añadir
+## un sexto tramo se hace esa tarea.
+func prueba_arranque_pendiente() -> void:
+	var nivel := NivelTutorial.new()
+	var tramos := nivel.tramos.size()
+	nivel.free()
+	var hecha := FileAccess.get_file_as_string("res://tasks/arranque-suelo/SPEC.md").contains("**Estado:** implementada")
+	comprobar(tramos <= 5 or hecha, "hay %d tramos: toca la tarea arranque-suelo antes (/game-refine arranque-suelo)" % tramos)
