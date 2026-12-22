@@ -53,6 +53,8 @@
   conservan con `export_optimize_animation_keep_anim_object`. (2) Si un hijo compensa la escala del padre, el padre no
   debe cambiar más de ×1,5 por fotograma, o el hijo se hincha entre claves. (3) Al saltar de clip con esas escalas,
   `reset_physics_interpolation()`; en scripts de captura, `physics_interpolation = false`.
+  El (1) vale también para los esqueletos con los clips del descenso: en `jugar_tabas` la raíz y las piernas no
+  cambian en todo el clip y salían de pie. El render de Blender no lo enseña: una pose nueva se comprueba en Godot.
 - **Cuerpos con otras proporciones (Rumes).** Los clips del caballero no valen tal cual: clips propios
   (`clips_<carpeta>.py`) y las colisiones de los muelles leen `medidas()` (`pierna`, `pie`, `tronco_perfil`). El
   `Animador` estira la marcha según los metros por ciclo: si el paso no mide 1 m, hay que dárselo (`zancadas`) o los

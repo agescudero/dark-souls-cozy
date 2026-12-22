@@ -147,8 +147,8 @@ Los cuatro esqueletos suben a la categoría común (10.200–12.000): espada y e
 
 ## Clips del descenso (tarea `clips-esqueleto-descenso`)
 
-Solo en `esqueleto_v1_animado.glb` (espada y escudo). Fuente: `arte/personajes/esqueleto/clips_esqueleto.py`. Aún no
-los usa el juego. A 24 fps; cada script del juego copia como constante el fotograma que necesite.
+En `esqueleto_v1_animado.glb` y en el sin escudo (el de las tabas y el vigía). Fuente:
+`arte/personajes/esqueleto/clips_esqueleto.py`. El juego usa los de las tabas y `tocar_cuerno`. A 24 fps; cada script del juego copia como constante el fotograma que necesite.
 
 | Clip | Fotogramas | Bucle | Fotograma marcado |
 |---|---|---|---|

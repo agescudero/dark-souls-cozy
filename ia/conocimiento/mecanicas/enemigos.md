@@ -24,7 +24,7 @@
   nunca. `Ejercito`, `FormacionMarcha`.
 - **Arquero:** no se mueve (salvo la marcha guionizada de A1–A3 a su línea); dispara con aviso si el caballero entra en su mitad del escenario o dentro de su `alcance`, y solo con **línea de tiro libre** (sin escenario entre su mano y el caballero: el borde de la repisa le tapa a quien sube por la rampa y entonces espera, en vez de clavar flechas en el parapeto) ([proyectiles](proyectiles.md)). En el tutorial 02 manda su zona y los arqueros son A1–A3 (la repisa de arriba de la rampa no tiene ninguno: son dos esqueletos con espada), bajo un **director de disparos**: **salva** (los tres encienden los ojos a la vez y sueltan con 0,15 s de desfase, una salva cada 3 s, con adelanto 0,7 de la velocidad del caballero; la primera, sin adelanto) o **turnos** (uno cada 2 s en total, rotando; si otro esqueleto tapa la línea, ese turno pasa o espera; en la galería, salvas si el caballero está a menos de 9 m de la línea). Una salva hiere con un solo rombo como mucho (gracia de 0,9 s del caballero). Las flechas atraviesan a los esqueletos.
 - **Vigía y cuerno** (tramo 5): al alertarse, o al cruzar la boca de la barranquera, no pelea: respingo de 0,3 s, corre a
-  2,6 m/s al cuerno y lo toca en 0,8 s; entonces se alzan a la vez sus tres dormidos y él pelea como los demás. Si le
+  2,6 m/s al cuerno, deja las armas en el suelo y lo toca en 0,8 s (girado hacia el corrillo); entonces se alzan a la vez sus tres dormidos y él pelea como los demás. Si le
   hieren tropieza y sigue; un golpe mientras toca corta el toque. Muerto antes, los dormidos siguen dormidos.
   Corriendo se le alcanza; trotando, no.
 - **Las tabas** (tramo 5): dos sin escudo, distraídos ([sigilo](sigilo.md)), lanzan huesecillos cada 3–5 s.

@@ -187,7 +187,12 @@ const BUCLES_DESCENSO: Array[String] = ["jugar_tabas", "golpear_escudo"]
 
 
 func prueba_clips_del_descenso() -> void:
-	_modelo = (load(ESQUELETO) as PackedScene).instantiate() as Node3D
+	_clips_del_descenso(ESQUELETO)
+	_clips_del_descenso("res://arte/esqueleto_sin_escudo/esqueleto_sin_escudo_v1_animado.glb")  # tabas y vigía
+
+
+func _clips_del_descenso(ruta: String) -> void:
+	_modelo = (load(ruta) as PackedScene).instantiate() as Node3D
 	_animador = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	for clip: String in ["reposo", "guardia", "rodar", "caer_bocabajo"]:
 		comprobar(_animador.has_animation(clip), "el esqueleto conserva el clip %s" % clip)
@@ -198,6 +203,11 @@ func prueba_clips_del_descenso() -> void:
 		var dura := _animador.get_animation(clip).length * FPS
 		var quiere: float = CLIPS_DESCENSO[clip] if clip in BUCLES_DESCENSO else CLIPS_DESCENSO[clip] - 1
 		comprobar(absf(dura - quiere) < 0.1, "%s dura %d fotogramas" % [clip, quiere], "dura %.2f" % dura)
+	# Sentado de verdad: la raíz baja (el exportador tiraba las poses que no cambian en todo el clip).
+	var sentado := _animador.get_animation("jugar_tabas")
+	var pista := sentado.find_track(NodePath("Esqueleto"), Animation.TYPE_POSITION_3D) if sentado else -1
+	var baja: float = (sentado.track_get_key_value(pista, 0) as Vector3).y if pista >= 0 else 0.0
+	comprobar(baja < -0.1, "jugar_tabas sienta al esqueleto", "raíz a %.3f" % baja)
 	if _animador.has_animation("golpear_escudo"):
 		var fin := _animador.get_animation("golpear_escudo").length
 		for nodo: String in ["torso", "cabeza", "hombro_R", "hombro_L", "mano_R", "mano_L"]:

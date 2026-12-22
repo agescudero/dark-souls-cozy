@@ -192,17 +192,26 @@ func _rama_tarde() -> void:
 	while enc.carrera.fase != Vigia.Fase.TOCANDO and t < 8.0:
 		await _esperar(0.05)
 		t += 0.05
+	await _esperar(0.3)
+	_comprobar(v.anim.accion == Vigia.CLIP_TOCAR and enc.carrera.armas.dejadas and enc.carrera.en_la_mano.visible \
+			and not enc.cuerno.pieza.visible, "t5_vigia: toca con el cuerno en la mano y las armas en el suelo", str(v.anim.accion))
+	_comprobar(enc.carrera.en_la_mano.find_children("*", "MeshInstance3D", true, false).all(
+			func(m: MeshInstance3D) -> bool: return m.is_visible_in_tree()), "t5_vigia: el cuerno se ve en su mano")
 	await _foto("tocando")
 	g = Golpe.new(jugador.global_position, 1.0, 1)
 	g.atacante = jugador
 	v.recibir_golpe(g)
 	await _esperar(0.7)
 	_comprobar(_toques == 0, "t5_vigia: un golpe mientras toca le corta el toque", str(_toques))
+	_comprobar(_toques == 1 or not enc.carrera.en_la_mano.visible or v.anim.accion == Vigia.CLIP_TOCAR,
+			"t5_vigia: cortado, el cuerno no se le queda en la mano")
 	while _toques == 0 and t < 12.0:
 		await _esperar(0.05)
 		t += 0.05
 	_comprobar(_toques == 1, "t5_vigia: llegando tarde, suena el cuerno una vez", str(_toques))
-	await _esperar(0.3)
+	await _esperar(0.7)
+	_comprobar(not enc.carrera.armas.dejadas and not enc.carrera.en_la_mano.visible and enc.cuerno.pieza.visible,
+			"t5_vigia: después recupera las armas y cuelga el cuerno")
 	_comprobar(enc.dormidos.all(func(e: Esqueleto) -> bool: return e.esta_alzandose()), "t5_vigia: los tres se alzan a la vez")
 	_colocar(_mundo(Vector2(45.7, 132.6)))
 	var cerca := {}

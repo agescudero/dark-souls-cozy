@@ -83,6 +83,16 @@ func _partida() -> void:
 		await _esperar(0.1)
 		t += 0.1
 	_comprobar(enc.partida.lanzamientos > antes, "t5_cornisa: juegan: alguien lanza en menos de 7 s", "%.1f s" % t)
+	_comprobar(enc.tabas.all(func(e: Esqueleto) -> bool: return String(e.anim.accion).begins_with("jugar_tabas")) \
+			and enc.partida.armas.all(func(a: ArmasDejadas) -> bool: return a.dejadas),
+			"t5_cornisa: juegan sentados y con las armas en el suelo", str(enc.tabas.map(func(e: Esqueleto) -> StringName: return e.anim.accion)))
+	var alto := func(e: Esqueleto) -> float:
+		return (e.modelo.find_child("cabeza", true, false) as Node3D).global_position.y - e.global_position.y
+	var sentados: Array = enc.tabas.map(alto)
+	var de_pie: float = alto.call(enc.vigia)
+	print("alto de la cabeza: sentados ", sentados, ", de pie ", de_pie)
+	_comprobar(sentados.all(func(y: float) -> bool: return y < de_pie - 0.07), "t5_cornisa: sentados, la cabeza queda más baja",
+			"%s frente a %.2f" % [str(sentados), de_pie])
 	if _capturas != "":
 		for i in 18:
 			await _foto("tabas")
@@ -97,6 +107,9 @@ func _sin_distraer() -> void:
 	var antes := enc.partida.lanzamientos
 	await _esperar(5.5)
 	_comprobar(enc.partida.lanzamientos == antes, "t5_cornisa: alertados, se acaba la partida")
+	_comprobar(enc.partida.armas.all(func(a: ArmasDejadas) -> bool: return not a.dejadas) and enc.tabas.all(
+			func(e: Esqueleto) -> bool: return not String(e.anim.accion).begins_with("jugar_tabas")),
+			"t5_cornisa: alertados, se levantan y recuperan las armas")
 	for e: Esqueleto in enc.tabas:
 		e.distraido = true
 	await _reiniciar()
