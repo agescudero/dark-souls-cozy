@@ -40,6 +40,18 @@ func prueba_tronco_busca_calle() -> void:
 	iguales(ReglasTronco.golpes_de_cuna(Golpe.ROMPE_DE_UNA), 2, "uno fuerte vale por dos")
 
 
+func prueba_tronco_primero_espera() -> void:
+	var calles := PackedFloat32Array([125.0, 120.0])
+	var espera := func(z: float, vz: float) -> bool:
+		return ReglasTronco.conviene_esperar(z, vz, calles, 2.74)
+	comprobar(not espera.call(129.5, 0.0), "quieto: tira ya")
+	comprobar(espera.call(129.5, -2.66), "con coraza aún no habría llegado a la 120: espera")
+	comprobar(not espera.call(127.3, -2.66), "ya coinciden en la 120: tira")
+	comprobar(not espera.call(129.5, -3.8), "con túnica ya coinciden: tira")
+	comprobar(not espera.call(118.0, -2.66), "las dos calles atrás: tira")
+	comprobar(espera.call(115.0, 2.66), "lo mismo viniendo del norte: aún no habría llegado a la 120")
+
+
 func prueba_cono() -> void:
 	comprobar(Devolucion.valido(O, FRENTE, _a(59.0, 5.0), true), "a 59° del frente vale")
 	comprobar(not Devolucion.valido(O, FRENTE, _a(61.0, 5.0), true), "a 61° del frente no vale")

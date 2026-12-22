@@ -8,6 +8,7 @@ signal roto  ## llegó al final o dio contra una roca
 signal golpeo(quien: Personaje, resultado: StringName)
 
 const GRAVEDAD := 24.0
+const FILA := 0.8  ## m por delante que entran en el mismo golpe al reventar contra un muro (uno puede estar adelantado)
 
 @export var velocidad := 5.0
 @export var largo := 2.0
@@ -15,6 +16,7 @@ const GRAVEDAD := 24.0
 @export var dano_esqueleto := 2
 @export var t_guardia_rota := 2.0
 @export var retroceso_esqueleto := 0.8  ## m
+@export var revienta_en_escudos := false  ## true: al dar en un escudo golpea a los que estén en su línea y se hace astillas
 
 var desde := Vector2.ZERO  ## (x, z) del arranque, en coordenadas del padre
 var hasta := Vector2.ZERO
@@ -72,6 +74,8 @@ func _physics_process(delta: float) -> void:
 		_t_polvo = 0.0
 		Efectos.polvo(get_parent(), global_position + Vector3.DOWN * ReglasTronco.RADIO)
 	_golpear(antes)
+	if not rodando:
+		return
 	if recorrido >= desde.distance_to(hasta) or _contra_roca(p):
 		romper()
 
@@ -95,6 +99,9 @@ func _golpear(antes: float) -> void:
 	var dir3 := global_basis.x
 	var candidatos := get_tree().get_nodes_in_group(&"enemigos")
 	candidatos.append_array(get_tree().get_nodes_in_group(&"jugador"))
+	var alcanzado := recorrido
+	if revienta_en_escudos and candidatos.any(func(n: Node) -> bool: return _es_escudo(n) and _toca(n as Personaje, antes, recorrido)):
+		alcanzado += FILA
 	for n: Node in candidatos:
 		var quien := n as Personaje
 		if not quien or quien in _golpeados:
@@ -102,10 +109,7 @@ func _golpear(antes: float) -> void:
 		var enemigo := quien as Enemigo
 		if enemigo and not enemigo.esta_vivo():
 			continue
-		var local: Vector3 = (get_parent() as Node3D).to_local(quien.global_position)
-		var rel := Vector2(local.x, local.z) - desde
-		var alcance := ReglasTronco.RADIO * 2.0 if enemigo else ReglasTronco.UMBRAL_SALTO
-		if not ReglasTronco.toca(rel.dot(dir), rel.dot(dir.orthogonal()), local.y - (position.y - ReglasTronco.RADIO), antes, recorrido, largo, alcance):
+		if not _toca(quien, antes, alcanzado):
 			continue
 		_golpeados.append(quien)
 		var golpe := Golpe.new(quien.global_position - dir3, 2.0, dano_esqueleto if enemigo else dano_caballero)
@@ -114,3 +118,19 @@ func _golpear(antes: float) -> void:
 		if enemigo and enemigo.esta_vivo():
 			enemigo.aturdir(golpe.origen, t_guardia_rota, retroceso_esqueleto, 0.3)
 		golpeo.emit(quien, res)
+	if alcanzado > recorrido:
+		romper()
+
+
+func _es_escudo(n: Node) -> bool:
+	var e := n as Esqueleto
+	return e != null and e.con_escudo and e.esta_vivo()
+
+
+func _toca(quien: Personaje, antes: float, hasta_aqui: float) -> bool:
+	var dir := direccion()
+	var local: Vector3 = (get_parent() as Node3D).to_local(quien.global_position)
+	var rel := Vector2(local.x, local.z) - desde
+	var alcance := ReglasTronco.RADIO * 2.0 if quien is Enemigo else ReglasTronco.UMBRAL_SALTO
+	return ReglasTronco.toca(rel.dot(dir), rel.dot(dir.orthogonal()), local.y - (position.y - ReglasTronco.RADIO), antes,
+			hasta_aqui, largo, alcance)
