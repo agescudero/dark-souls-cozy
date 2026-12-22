@@ -53,7 +53,7 @@ juego/scripts/personajes/fijador | combate fijar_cristal
 juego/scripts/personajes/carrera | carrera foso caida
 juego/scripts/personajes/pulsacion_esquivar | carrera combate
 juego/scripts/personajes/guion_jugador | combate t4_recorrido
-juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza
+juego/scripts/personajes/esqueleto | arena combate contraparry sigilo poblado tutorial_combate1 t2_emboscada t2_muerte_plaza t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/personajes/arquero | arquero t2_limites sigilo t2_salvas t2_galeria
 juego/scripts/personajes/director_disparos | t2_salvas t2_galeria t2_foso_devolver t2_foso_muerte t5_vado
 juego/scripts/personajes/plan_disparos | t2_salvas t2_galeria t2_foso_devolver
@@ -116,20 +116,24 @@ juego/scripts/escenario/campo_ruinas | t2_limites t2_salvas tutorial_ruinas tuto
 juego/scripts/escenario/desvios_ruinas | t2_limites t2_salvas
 juego/scripts/escenario/secuencia_ruinas | t2_limites t2_salvas tutorial_ruinas tutorial_memorial
 juego/scripts/escenario/tramo | t2_limites t2_salvas tutorial_memorial tutorial_ruinas poblado_rume tutorial_inicio t3_limites t3_ritual
-juego/scripts/escenario/mapa_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial t5_vado
+juego/scripts/escenario/mapa_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial t5_vado t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/campo_descenso | t5_recorrido t5_limites
 juego/scripts/escenario/decorado_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen
-juego/scripts/escenario/tramo_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial t5_vado
+juego/scripts/escenario/tramo_descenso | t5_recorrido t5_limites t5_troncos t5_terraplen t5_memorial t5_vado t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/reglas_tronco | t5_troncos t5_terraplen
 juego/scripts/escenario/tronco_rodante | t5_troncos t5_terraplen
 juego/scripts/escenario/cuna_tronco | t5_terraplen
 juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
 juego/scripts/escenario/encuentro_vado | t5_vado t5_recorrido t5_limites
+juego/scripts/escenario/ejercito | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
+juego/scripts/escenario/monton_huesos | t5_ejercito_memorial
+juego/scripts/personajes/formacion_marcha | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/reinicio_mundo | tutorial_muerte reinicio tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
 juego/scripts/escenario/monton_esperanza | muerte_souls tutorial_muerte
 juego/scripts/escenario/reglas_reinicio | -
-juego/scripts/escenario/cuerpo_caido | tutorial_combate1 t5_memorial tutorial_decorado
+juego/scripts/escenario/cuerpo_caido | tutorial_combate1 t5_ejercito_memorial t5_memorial tutorial_decorado
 juego/scripts/escenario/memorial | tutorial_memorial t5_memorial
+juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
 juego/scripts/escenario/reglas_memorial | tutorial_memorial
 juego/scripts/escenario/moneda_oro | tutorial_combate1 t2_limites carrera foso
 juego/scripts/escenario/destructible | carrera foso tutorial_combate1 t2_limites
