@@ -7,7 +7,7 @@ extends Node3D
 ##
 ## - `activo` (falso por defecto): con la vista apagada no suena nada, nada `CON_TUNICA` existe y lo `SIN_TUNICA` es el
 ##   mundo de siempre (existe). El tramo lo enciende cuando toca (tramo 3: la derrota del mago).
-## - Transición de `fundido` s con un sombreador de disolución turquesa (arcano.gdshader) que avanza desde `origen_barrido`.
+## - Transición de `fundido` s con un sombreador de niebla (arcano.gdshader) que avanza desde `origen_barrido`.
 ## - Zumbido propio (`zumbido_arcano`) que suena mientras `activo`, con túnica o sin ella.
 ## - Escucha `Jugador.atuendo_cambiado` y `Jugador.equipo_cambiado` y mira `equipo.vestimenta == TUNICA`: el menú de
 ##   equipo también cambia la túnica sin pasar por la ruleta.
@@ -69,9 +69,9 @@ func _ready() -> void:
 	_fijar(ReglasArcano.existe(modo == Modo.SIN_TUNICA, false, activo))  # sin fundido: la escena empieza como está
 
 
-## Una malla con el aspecto arcano propio (translúcido turquesa; `glifos`: rayas tenues, el suelo del oratorio).
-func vestir(malla: MeshInstance3D, glifos := false) -> void:
-	malla.material_override = _material(glifos)
+## Una malla con el aspecto arcano propio (piedra espectral; `suelo`: losas, niebla debajo y fondo deformado).
+func vestir(malla: MeshInstance3D, suelo := false) -> void:
+	malla.material_override = _material(suelo)
 	malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not _propias.has(malla):
 		_propias.append(malla)
@@ -192,13 +192,15 @@ func _aplicar() -> void:
 				m.material_overlay = _material(false) if con_velo else null
 
 
-func _material(glifos: bool) -> ShaderMaterial:
+func _material(suelo: bool) -> ShaderMaterial:
 	for m in _materiales:
-		if (m.get_shader_parameter(&"glifos") as float) == (1.0 if glifos else 0.0):
+		if (m.get_shader_parameter(&"suelo") as float) == (1.0 if suelo else 0.0):
 			return m
 	var m := ShaderMaterial.new()
 	m.shader = Recursos.obtener(&"arcano_sombreador", func() -> Shader: return load(SOMBREADOR) as Shader) as Shader
-	m.set_shader_parameter(&"glifos", 1.0 if glifos else 0.0)
+	m.set_shader_parameter(&"suelo", 1.0 if suelo else 0.0)
+	# El suelo compone él mismo el fondo (lo deforma): se pinta antes que los demás transparentes para no taparlos.
+	m.render_priority = -1 if suelo else 0
 	m.set_shader_parameter(&"progreso", progreso)
 	m.set_shader_parameter(&"origen", to_global(origen_barrido) if is_inside_tree() else origen_barrido)
 	m.set_shader_parameter(&"alcance", alcance_barrido)
