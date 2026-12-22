@@ -178,9 +178,8 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### ⑨ El ejército, en (45, 92)
 - Una explanada de unos 23 × 23 m bajo una luna grande en (46, 92). Al fondo, **ocho espadachines** formados y quietos, mirando al sureste:
-  - primera fila: (40, 88), (43, 88), (46, 88), (49, 88);
-  - segunda fila: (41,5, 85,6), (44,5, 85,6), (47,5, 85,6), (50,5, 85,6).
-- **Trigger** en la línea z = 98, de x = 35 a x = 57: se encienden los dieciséis ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
+  - en bloque a 1,2 m, centrado en (46, 87): cuatro delante y cuatro detrás, desplazados 0,6.
+- **Trigger** en la línea z = 101, dentro de la explanada: se encienden los dieciséis ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
 - A 6 m del caballero rompen filas y cargan.
 - **Vida 3** (decisión de Álvaro: se van mermando, no se regalan). Dos bolas bien puestas tumban al grupo que pillen; hay maná para tres antes de tener que correr o sacar la espada.
 - Encuadre lejos ×1,2 mientras quede más de uno.
@@ -264,6 +263,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### 5.4 `FormacionMarcha` (el ejército)
 - Clase pura con pruebas: puestos relativos de 2 × 4, centro y rumbo. Los ocho andan a 1,6 m/s sin perder el sitio, con el paso acompasado, girando el bloque hacia el caballero como mucho 40°/s.
+- **Huida:** si el caballero sale de la zona 1,5 s, vuelven andando y se recompactan con los que queden.
 - **Rompe filas** a 6 m del caballero, si una bola da a alguno, o si le hieren. Entonces cada uno pasa a su conducta normal de espadachín.
 - **Dos anillos** para que no se amontonen: los cuatro más cercanos acechan a 1,4 m; los demás, a 2,8 m, y ocupan el hueco de quien cae.
 - Sigue atacando **uno a la vez**, con `cadencia_grupo` de 0,5 s (0,9 en el resto del juego).

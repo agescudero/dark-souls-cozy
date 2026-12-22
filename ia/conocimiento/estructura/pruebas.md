@@ -19,6 +19,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
 - `piloto/piloto_camara.gd`: base de los guiones `t3_*` (los `t4_*` van con `piloto.gd` y su `_mundo()` del tramo 4; `Arranque.PREFIJOS_TUTORIAL` los juega en el tutorial) (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`, `_cruzar_a(fase)`, `_esperar_cerca`, `_guardia_contra_el_jefe`).
+- `piloto/piloto_ejercito.gd`: base de los `t5_ejercito_*` (tutorial con el tramo 5, coordenadas locales, esperar un estado, morir).
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
 - Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
@@ -31,6 +32,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
 | `prueba_equipo_y_curas` | `Equipo` y `Pieza` (catálogo, compatibilidad, velocidad, vida y maná, radios), `Equipo.ATUENDOS` y `RuletaAtuendos`, `VidaPorEquipo`, `Curacion` y `EstadoFunda` |
 | `prueba_estado` | `EstadoJuego` (esperanza, oro, checkpoints, reiniciar), muerte tipo Souls, `ReglasReinicio`, `ReglasMemorial`, `SorteoEsperanza` y `CuentasResurreccion` |
+| `prueba_formacion_marcha` | `FormacionMarcha`: puestos (1–8), lo que alcanza una bola, giro, activación, rotura, huida y anillos |
 | `prueba_combate` | `Devolucion` (cono, elección, rebote), `PulsacionEsquivar`, `Percepcion` y `ConductaVistazos`, `TacticaFlanqueo` |
 | `prueba_planes` | `PlanVuelo`, `PlanEsquinas`, `PlanEscolta`, `PlanDisparos` y `PlanRutina` |
 | `prueba_jefe` | `FasesJefe` (umbrales 30/20/10, daño por tipo, tope de 5), `BarraJefe`, clips y duraciones del mago negro (final de `derrota` = `sombrero_caido_v1.glb`) y `RecordatorioDevolucion`, `PistaCristal` (toca a los 30 s, una vez, solo en la cámara) y `PrimerFuego` (gesto solo la primera vez, cristal en el fotograma 8, clip de 22) |
@@ -84,6 +86,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t5_troncos` | El campo de los troncos (`troncos-rodantes`): el tronco (calle, caída, daño, salto, voltereta, guardia rota), turnos de los leñeros, cruce sin reaccionar, flechas y rocas; fotos `salto_*` |
 | `t5_terraplen` | Las tres rocas, los leñeros arriba, la cuña y el atropello, el fuego y el reinicio; fotos `atropello_*` |
 | `t5_limites` | Los límites del tramo 5: no se sale andando ni saltando, el vado rescata sin daño, ni árboles ni orla en el camino y nada lo tapa |
+| `t5_ejercito_espada` | El ejército a espada: espera, aviso, marcha, rotura a 6 m, anillos y tajos de uno en uno, huida, morir y vencerlos |
+| `t5_ejercito_fuego` | Dos bolas al bloque: rompen filas y caen ≥ 3 |
+| `t5_ejercito_memorial` | El caído ocre y el memorial; vencidos no vuelven (sin formarlo y formado); con uno en pie, los ocho |
 | `t5_isla` | La isla arcana (`t5-isla-arcana`): volumen del zumbido arriba y abajo, sin túnica no se pasa, ponerse y quitarse la túnica en la boca, cruzar, bordes, vasijas y oro, altar, primera vez, árboles y recarga |
 | `t5_memorial` | La entrada del tramo 5 (`t5-titulo-caido`): el título solo hacia el oeste y una vez, oculto en pausa y esperando a un mensaje; el caído verde y su memorial; la vasija con 3 monedas; morir y reaparecer en él; recarga con el túmulo |
 | `t5_vado` | El vado (`t5-vado`): puestos, la línea, turnos de 2,6 s, rescate y respiro, bola devuelta, cruce a saltos y hasta el zarzal, fuego amigo, el del escudo no cruza y al agua se desmorona (llamita en la orilla), reinicio al morir |

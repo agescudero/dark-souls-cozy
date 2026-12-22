@@ -324,7 +324,7 @@ Lo común de montar un puente arcano y su plataforma: `_losa()`, `_plataforma()`
 ## El tramo 5, «El Descenso de los Caídos» (`t5-greybox`)
 
 ### `tramo_descenso.gd` — `TramoDescenso` (Tramo), «Tramo5», posición (184, 0, −295)
-La bajada del mirador al poblado, en greybox; monta el campo de los troncos (`troncos`) y `apagar()` lo quita junto con el «Continuará…» y el encuentro del vado. `suelo_seguro()` veta el agua del vado (y 1 m) y, a ≤ 6 m, todo lo que no es pisable (el cauce). El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
+La bajada del mirador al poblado, en greybox; monta el campo de los troncos (`troncos`) y en la explanada, el ejército (`Ejercito`, [escenario_objetos](escenario_objetos.md)). `apagar()` quita los troncos, el «Continuará…», el vado y el ejército. `suelo_seguro()` veta el agua del vado (y 1 m) y, a ≤ 6 m, todo lo que no es pisable (el cauce). El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
 
 ### `tramo_descenso_troncos.gd` — `TramoDescensoTroncos` (Node3D; hijo de `Tramo5`, atajo `TramoDescenso.troncos`; `troncos-rodantes`)
 El campo de los troncos (⑥ ⑦): L1 y L2 (leñeros, `vista = 0` hasta sacar la espada), A1 y A2 con su `DirectorDisparos` por turnos, E (con escudo) y la `CunaTronco`. Empieza al pisar `t5_troncos` al oeste de `TRONCOS_X_INICIO`; fuera de la zona se pausa. `_empujar()` elige calle (`ReglasTronco.elegir_calle`) y `_gesto()` prepara el `TroncoRodante` 0,8 s; `_vigilar_leneros()` los arma (terraplén o heridos). Fuerza el encuadre lejos (`forzar_lejos(&"t5_troncos")`).
