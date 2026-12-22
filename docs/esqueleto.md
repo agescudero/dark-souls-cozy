@@ -144,3 +144,28 @@ puras, `Percepcion` y `ConductaVistazos` (prueba `prueba_combate.gd`, guion `sig
 
 ## Presupuesto (tarea `mejora-modelos-comunes`)
 Los cuatro esqueletos suben a la categoría común (10.200–12.000): espada y escudo 10.888, arquero 11.134, sin escudo 10.888, mago 11.080. `DETALLE = 3.5` (wrapper `construir` → `_construir`; opción `detalle` para el desglose). Los recuentos antiguos de arriba son históricos. Capa: `FILAS = 11`, y cerca del cuerpo para no cruzar el escudo en `atacar_4`.
+
+## Clips del descenso (tarea `clips-esqueleto-descenso`)
+
+Solo en `esqueleto_v1_animado.glb` (espada y escudo). Fuente: `arte/personajes/esqueleto/clips_esqueleto.py`. Aún no
+los usa el juego. A 24 fps; cada script del juego copia como constante el fotograma que necesite.
+
+| Clip | Fotogramas | Bucle | Fotograma marcado |
+|---|---|---|---|
+| `jugar_tabas` (sentado) | 48 | sí | — |
+| `jugar_tabas_lanzar` | 30 | no | `F_LANZAR_TABAS` = 14 |
+| `jugar_tabas_protestar` (tuerce el torso a su izquierda) | 30 | no | `F_PROTESTA` = 8 |
+| `tocar_cuerno` | 20 (0,79 s) | no | `F_SOPLIDO` = 9 |
+| `empujar` | 24 | no | `F_SOLTAR_TRONCO` = 14 |
+| `golpear_escudo` (empieza y acaba en `guardia`) | 12 (0,5 s) | sí, ×3 seguidos | `F_GOLPE_ESCUDO` = 7 |
+| `golpear_suelo` | 13 (0,5 s) | no | `F_GOLPE_SUELO` = 8 |
+
+- **Manos vacías** en `jugar_tabas*`, `tocar_cuerno` y `empujar`: el juego oculta las mallas de `mano_R`/`mano_L` y muestra
+  `espada_clavada` y `escudo_apoyado` de `atrezo_esqueleto_v1.glb`, instanciados con la transformación del esqueleto.
+- **Cuerno:** nodo `cuerno` del mismo `.glb`, como hijo de `mano_R` con transformación identidad. El vigía sopla vuelto
+  hacia el corrillo.
+- **Tronco** (0,5 m de diámetro, eje a 0,25 m): el eje, **0,45 m** por delante del origen del esqueleto, quieto hasta
+  `F_SOLTAR_TRONCO`. `troncos-rodantes` ya está hecha con el leñero a 1,9 m de la salida (`MapaDescenso.LENEROS` y
+  `X_CALLES`): al enchufar el clip hay que acercarlos.
+- **Cruces conocidos, aceptados:** ≤ 5 mm con el ribete de la gola; sentado, faldón y bolsas bajan hasta 15 cm del suelo y
+  la capa hasta 5,4 cm (no se ven).

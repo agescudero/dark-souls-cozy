@@ -104,7 +104,7 @@ Hecha cuando: cruzo el campo saltando troncos entre flechas; ningún tronco se s
 ## 5. `t5-ejercito`
 
 ```
-t5-ejercito Ocho espadachines que marchan en formación y cargan, y el caballero al que mataron, que será el segundo memorial. Lee docs/niveles/tutorial_05_prompt.md, beat ⑨, §5.4, §5.9 y §7. Fichas: enemigos, proyectiles, camara_y_fijado, memorial, vida_muerte_reaparicion.
+t5-ejercito (clip del golpe en el suelo: golpear_suelo) Ocho espadachines que marchan en formación y cargan, y el caballero al que mataron, que será el segundo memorial. Lee docs/niveles/tutorial_05_prompt.md, beat ⑨, §5.4, §5.9 y §7. Fichas: enemigos, proyectiles, camara_y_fijado, memorial, vida_muerte_reaparicion.
 
 Alcance:
 - FormacionMarcha, clase pura con pruebas (puestos, giro, cuándo rompe filas), y el nodo que la aplica.
