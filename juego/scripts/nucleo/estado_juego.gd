@@ -28,6 +28,7 @@ var memorial_activo := {}
 ## recogerlo lo pierde para siempre.
 var monton := {}
 var llamitas_fijas := {}  ## «<escena>#<id>» de las llamitas fijas del tutorial ya soltadas: cada una cae una vez por partida
+var tablones_descenso := false  ## el hoyo del zarzal ya está abierto (t5-zarzal)
 var muertes_sin_esperanza := 0  ## muertes seguidas con sorteo encendido y sin premio (ver SorteoEsperanza)
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
@@ -166,6 +167,11 @@ func soltar_llamita_fija(escena: String, id: StringName) -> bool:
 	return false
 
 
+## ¿Está ya marcada la llamita fija «id»? Solo consulta (la del hoyo del zarzal se marca al recogerla).
+func llamita_fija_soltada(escena: String, id: StringName) -> bool:
+	return llamitas_fijas.has("%s#%s" % [escena, id])
+
+
 ## Marca como formado el memorial «id» de la escena «escena» (ruta del .tscn), con su túmulo girado «giro» rad (en Y).
 func formar_memorial(escena: String, id: StringName, giro := 0.0) -> void:
 	memoriales["%s#%s" % [escena, id]] = giro
@@ -184,6 +190,7 @@ func reiniciar_partida() -> void:
 	memoriales.clear()
 	memorial_activo = {}
 	llamitas_fijas = {}
+	tablones_descenso = false
 	if not monton.is_empty():
 		monton = {}
 		monton_cambiado.emit()

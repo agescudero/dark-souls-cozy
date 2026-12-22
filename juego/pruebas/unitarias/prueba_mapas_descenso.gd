@@ -334,3 +334,23 @@ func prueba_puestos_del_vado() -> void:
 	comprobar(MapaDescenso.VADO_TRIGGER_Z > MapaDescenso.AGUA_VADO.end.y
 			and MapaDescenso.zona_en(Vector2(49.5, MapaDescenso.VADO_TRIGGER_Z)) == &"t5_vado",
 			"vado: la línea cruza la orilla sur, también por el este")
+
+
+## t5-zarzal: el hoyo es de la zona del zarzal y lo suyo cae dentro, sin pisar la piedra de salida; andando por el centro
+## del camino al norte no se llega a 3 m de ningún dormido.
+func prueba_zarzal() -> void:
+	iguales(MapaDescenso.zona_en(Vector2(68, 51)), &"t5_zarzal", "el hoyo es de la zona del zarzal")
+	var piedra := Rect2()
+	for b: Array in MapaDescenso.BLOQUES:
+		if b[0] == &"piedra_hoyo":
+			piedra = Rect2((b[1] as Vector2) - (b[2] as Vector2) * 0.5, b[2])
+	var dentro: Array = MapaDescenso.VASIJAS_HOYO.map(func(v: Array) -> Vector2: return v[0])
+	dentro.append(MapaDescenso.LLAMITA_HOYO)
+	for p: Vector2 in dentro:
+		comprobar(MapaDescenso.HOYO.grow(-0.2).has_point(p) and not piedra.grow(0.22).has_point(p),
+				"%s está dentro del hoyo y libre de la piedra" % p)
+	var camino := [Vector2(60, 50), Vector2(62, 44), Vector2(61, 38.5)]
+	for z: Array in MapaDescenso.ZARZAS.slice(0, 2):
+		for i in camino.size() - 1:
+			var cerca := Geometry2D.get_closest_point_to_segment(z[0], camino[i], camino[i + 1])
+			comprobar(cerca.distance_to(z[0]) > 3.0, "el camino pasa a más de 3 m de la zarza %s" % z[0])

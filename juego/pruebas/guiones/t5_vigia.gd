@@ -111,7 +111,8 @@ func _siluetas() -> void:
 	await _foto("con_tunica_cerca")
 	var ajenos := 0
 	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
-		if n is Esqueleto and not enc.dormidos.has(n as Esqueleto) and _marca(n as Enemigo) != null:
+		if n is Esqueleto and not enc.dormidos.has(n as Esqueleto) and not nivel.descenso.zarzal.dormidos.has(n as Esqueleto) \
+				and _marca(n as Enemigo) != null:
 			ajenos += 1
 	_comprobar(ajenos == 0, "t5_vigia: los demás enemigos del nivel no tienen silueta", str(ajenos))
 	jugador.equipar_atuendo(&"caballero")

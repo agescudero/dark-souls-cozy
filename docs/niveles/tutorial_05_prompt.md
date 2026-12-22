@@ -285,6 +285,8 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Al romperse quita su colisión, caen astillas y se ve el hoyo. No vuelve: es un secreto abierto (`EstadoJuego.tablones_descenso`).
 - El hoyo es a cielo abierto, sin techo: la cámara no podría ver una cueva de verdad.
 
+**Implementado (`t5-zarzal`):** la espada solo rebota en la zarza que cierra el paso; las tablas solo se rompen desde la roca (en llano el salto no llega al ataque en caída) y dejan ver la luz de la llamita; vasijas en (65,7, 48), (67,4, 48,7) y (65,8, 49). Los dos dormidos se alzan a 3 m y, quemada su zarza antes de estar de pie, asoman, se desmoronan y dejan un montoncito.
+
 ### 5.7 `FormacionMuro` (el muro de escudos)
 - Clase pura con pruebas, más un nodo que la aplica. Estados: `ESPERA`, `AVANCE`, `FIRME`, `ROTO`.
 - **Avance:** los tres a la vez, 0,6 m/s, de z = 16 a z = 21,5, siempre con el escudo alzado y mirando al sur. Los arqueros los siguen a 2,5 m, con la marcha guionizada que ya tienen los del tramo 2, y se paran en z = 19.

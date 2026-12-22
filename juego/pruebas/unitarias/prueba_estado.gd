@@ -554,3 +554,16 @@ func prueba_sorteo_en_rango_y_separado() -> void:
 		d.alta(&"a", 10.0)
 		var n := d.alta_sorteada(&"b", rng, 9.0, 12.0)
 		comprobar(n >= 11.0 - 0.0001 and n <= 12.0, "acaba al menos 1 s después de la otra (%.2f)" % n)
+
+
+## t5-zarzal: el hoyo abierto y su llamita se olvidan al empezar partida; la consulta de la llamita no la marca.
+func prueba_hoyo_del_zarzal() -> void:
+	var e := (load("res://scripts/nucleo/estado_juego.gd") as GDScript).new() as Node
+	comprobar(not e.llamita_fija_soltada("x", &"LlamitaHoyo") and not e.llamita_fija_soltada("x", &"LlamitaHoyo"),
+			"consultar la llamita del hoyo no la marca")
+	e.soltar_llamita_fija("x", &"LlamitaHoyo")
+	comprobar(e.llamita_fija_soltada("x", &"LlamitaHoyo"), "recogida, queda marcada")
+	e.tablones_descenso = true
+	e.reiniciar_partida()
+	comprobar(not e.tablones_descenso and not e.llamita_fija_soltada("x", &"LlamitaHoyo"), "partida nueva: tablas y llamita")
+	e.free()

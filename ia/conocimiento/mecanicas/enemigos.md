@@ -101,6 +101,8 @@
 - Tarea `troncos-rodantes`: el campo de los troncos del tramo 5 (dos leñeros que no persiguen hasta sacar la espada, dos arqueros por turnos, uno con escudo): [troncos_rodantes](troncos_rodantes.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
 - Tarea `t5-tabas-vigia`: los seis primeros del tramo 5, `Vigia` + `Cuerno`, dormidos delatables y reposo de lejanos.
+- Tarea `t5-zarzal`: dos dormidos bajo las zarzas, que mueren asomando si se quema la suya antes de estar de pie
+  ([zarzas_y_tablones](zarzas_y_tablones.md)). Un empujón puede tirar a un esqueleto al hoyo; allí se queda.
 
 - Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
 - Tarea `t5-muro-escudos`: el muro de escudos del tramo 5 con su tronco.

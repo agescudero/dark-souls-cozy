@@ -27,7 +27,7 @@ PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; c
   `_morir(false)`. `ultimo_suelo` (último punto con suelo bajo su centro) y `ha_parado()` los usa la aparición.
 - **Señales:** `murio`, `alzado`, `alertado(motivo)`, `golpe_furtivo`.
 - **Secciones:** «Para sobrescribir», «Sigilo» (`alertar()`, `ruido_en()`), «Bucle común», «Contrato golpeable»
-  (`recibir_golpe()`, `aturdir()`), «Dormido, alzarse y guion» (`dormir()`, `alzarse()`, `guionizar()`,
+  (`recibir_golpe()`, `aturdir()`), «Dormido, alzarse y guion» (`dormir()`, `alzarse()`, `morir_asomando()`, `guionizar()`,
   `reiniciar()`, `morir_ya()`, `revivir()`, `en_mi_zona()`).
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [sigilo](../mecanicas/sigilo.md).
 

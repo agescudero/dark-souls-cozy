@@ -26,6 +26,7 @@ var decorado: DecoradoDescenso
 var encuentros: EncuentrosDescenso  ## null si un guion lo ha apagado
 var arcano: ArcanoIsla
 var ejercito: Ejercito
+var zarzal: ZarzalDescenso  ## null si un guion lo ha apagado
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 
 
@@ -48,6 +49,9 @@ func _ready() -> void:
 	troncos = TramoDescensoTroncos.new()
 	troncos.name = "Troncos"
 	add_child(troncos)
+	zarzal = ZarzalDescenso.new()
+	zarzal.name = "Zarzal"
+	add_child(zarzal)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
@@ -68,8 +72,8 @@ func _ready() -> void:
 	add_child(muro)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni enemigos (cuerno, troncos, vado,
-## ejército y muro).
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…», enemigos (cuerno, troncos, vado,
+## ejército y muro) ni zarzal (hoyo abierto y paso libre).
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	troncos.apagar()
@@ -79,6 +83,9 @@ func apagar() -> void:
 	if encuentros:
 		encuentros.queue_free()
 		encuentros = null
+	if zarzal:
+		zarzal.queue_free()
+		zarzal = null
 
 
 func mapa() -> Rect2:

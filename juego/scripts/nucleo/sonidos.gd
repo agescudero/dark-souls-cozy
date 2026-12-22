@@ -83,6 +83,9 @@ const EVENTOS := {
 	&"zumbido_arcano": ["Zumbido de la vista arcana: coral etéreo, aireado y agudo, con algo de viento; otro timbre que el del cristal (ethereal choir pad, ghostly hum, airy drone loop)", -16.0],
 	&"arcano_aparece": ["Lo arcano se materializa: soplo luminoso que sube (magic shimmer in)", -8.0],
 	&"arcano_desaparece": ["Lo arcano se esfuma: el mismo soplo luminoso, al revés (reverse shimmer)", -8.0],
+	&"zarza_arde": ["Una zarza seca prende: fogonazo y crepitar de ramas (dry bush ignite, fire crackle)", -5.0],
+	&"tablon_cruje": ["Tabla podrida que cruje al pisarla (old wood creak step)", -10.0],
+	&"tablon_rompe": ["Suelo de tablas podridas que cede: madera que se parte y cae (wood floor collapse, planks break)", -2.0],
 	&"arcano_niega": ["Cambiar de atuendo sobre suelo arcano: chisporroteo apagado y corto (magic fizzle, spell fail soft)", -7.0],
 	&"hilo_luz": ["Hilo de luz cobalto de la sala del sello: zumbido fino que viaja, muy bajo, continuo (thin energy beam loop)", -22.0],
 	&"hilo_recoge": ["Un hilo de luz se recoge hacia la puerta: latigazo de luz hacia dentro (energy snap back, reverse zap)", -6.0],
@@ -292,6 +295,9 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"parry_esqueleto": m = _mezclar(_metal(0.3, [880.0, 1975.0, 3010.0]), _ruido_corto(0.025, 0.85, 1.0))
 		&"aturdido": m = _mezclar(_metal(0.55, [1568.0, 2349.0]), _retrasar(_metal(0.45, [1760.0, 2637.0]), 0.18))
 		&"huesos": m = _chasquidos(1.1, 30)
+		&"zarza_arde": m = _mezclar(_soplido(1.4, 0.15, 0.5), _chasquidos(1.4, 26))
+		&"tablon_cruje": m = _chasquidos(0.25, 3)
+		&"tablon_rompe": m = _mezclar(_golpe_sordo(0.4, 80.0), _chasquidos(0.6, 14))
 		# Ambientes en bucle (2–4 s; sin chasquido al volver al principio: empiezan y acaban en silencio o en ruido).
 		&"grillos": m = _grillos(3.0)
 		&"viento": m = _ruido_continuo(4.0, 0.02, 0.5, 0.25)

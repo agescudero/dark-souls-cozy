@@ -20,7 +20,7 @@
 - Nunca se cae uno ni se queda empotrado: lo arcano no se esfuma bajo los pies de nadie y lo que reaparece (el pretil) no choca con
   quien está dentro hasta que salga.
 
-- **La túnica delata a los dormidos** marcados como delatables (hoy, los tres del cuerno del tramo 5): a 12 m o menos se
+- **La túnica delata a los dormidos** marcados como delatables (hoy, los tres del cuerno y los dos del zarzal, en el tramo 5): a 12 m o menos se
   ve bajo tierra la silueta de sus huesos, turquesa y con un pulso de 2 s. No se les puede golpear; se apaga al alzarse.
   Es aparte de `ConjuntoArcano`: componente `MarcaDelatora` (`Enemigo.delatable`), sombreador `silueta_arcana`.
 
@@ -88,6 +88,7 @@
 
 ## Historia
 - Tarea `t5-tabas-vigia`: la túnica delata a los dormidos (guion `t5_vigia`).
+- Tarea `t5-zarzal`: también a los dos dormidos del zarzal (guion `t5_zarzas`).
 - Tarea `vista-arcana`: la mecánica y su primer uso (el puente y el oratorio de la cámara). Decisión de Álvaro: fundido de 0,6 s (no 1,0 s) y negar también la vestimenta del menú de equipo.
   El SPEC está en `juego/tasks/vista-arcana/`.
 

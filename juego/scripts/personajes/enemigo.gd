@@ -361,7 +361,7 @@ func esta_dormido() -> bool:
 ## Sale del suelo en t_alzarse s, entre polvo y ruido de huesos; al final se le encienden los ojos y empieza a pelear
 ## (mientras sube sigue DORMIDO: ni ataca ni se le puede golpear). Con await, espera a que esté de pie.
 func alzarse() -> void:
-	if estado != Estado.DORMIDO:
+	if estado != Estado.DORMIDO or _alzando:
 		return
 	var n := _alzar_n
 	modelo.visible = true
@@ -382,6 +382,33 @@ func alzarse() -> void:
 	alzado.emit()
 
 
+
+
+## Muere sin llegar a levantarse (la zarza que le tapa arde, t5-zarzal): asoma medio cuerpo en t s y cae como
+## cualquiera (sortea esperanza). Vale dormido o a medio alzarse. Con await: false si no ha muerto así (ya estaba de pie
+## o un reinicio lo ha devuelto a dormir entretanto).
+func morir_asomando(t := 0.6) -> bool:
+	if estado != Estado.DORMIDO:
+		return false
+	_alzar_n += 1  # el alzarse a medias se calla
+	if _tween_alzar:
+		_tween_alzar.kill()
+	_alzando = true  # ya no puede alzarse ni se le ve la silueta
+	var n := _vida_n
+	modelo.visible = true
+	Efectos.polvo(get_parent(), global_position + Vector3.UP * 0.1)
+	Sonidos.reproducir(&"huesos", global_position)
+	_tween_alzar = create_tween()
+	_tween_alzar.tween_property(modelo, "position:y", -hondo_dormido * 0.1, t).set_ease(Tween.EASE_OUT)
+	await esperar(t)
+	if n != _vida_n:
+		return false
+	_alzando = false
+	vida = 0
+	_actualizar_marcador()
+	_marcador.visible = false
+	_morir()
+	return true
 
 
 ## ¿Está saliendo del suelo ahora mismo (entre `alzarse()` y `alzado`)?
