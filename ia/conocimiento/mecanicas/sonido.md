@@ -38,6 +38,8 @@
 - Guiones `carrera`, `t2_atmosfera`; unitaria `prueba_modelos`; muchos guiones escuchan `Sonidos.reproducido`.
 
 ## Historia
+- Tarea `t5-refugiado`: evento `sollozo` (bucle en el refugiado; provisional `Sonidos._sollozo()`). El oyente es la
+  cámara, a 30 m del caballero: el alcance de un bucle 3D tiene que contar con ello.
 - Tarea `pasos`: pasos con los pies (sustituyó a `PasosTutorial`).
 - Tarea `t2-atmosfera`: emisores del santuario.
 - Tarea `t3-atmosfera`: emisores de la cámara de la llama.

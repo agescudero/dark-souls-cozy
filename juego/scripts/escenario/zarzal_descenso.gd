@@ -35,6 +35,9 @@ func _ready() -> void:
 			z.rotation.y = -rumbo.angle() + PI * 0.5
 		add_child(z)
 		zarzas.append(z)
+		if z.cierra_paso:  # la del rincón: con el refugiado a salvo, no vuelve
+			z.no_vuelve = func() -> bool: return EstadoJuego.refugiado_descenso
+			z.reiniciar_mundo()
 		if not z.cierra_paso:
 			_crear_dormido(z)
 	var reposo := ReposoLejanos.new()

@@ -47,6 +47,7 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.md`. Un WAV se repite solo; un OGG o MP3
 también (se le activa el bucle al cargarlo).
 | `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
+| `sollozo` | el refugiado del árbol hueco llora (bucle 3D, hasta que se le ayuda) | child sobbing quietly, soft weeping, loop |
 | `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
 | `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
 | `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |

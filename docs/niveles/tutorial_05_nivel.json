@@ -1467,10 +1467,10 @@
   {
    "tipo": "arbol_hueco",
    "pos": [
-    78.3,
-    41.2
+    76.86,
+    42.28
    ],
-   "radio": 1.5
+   "radio": 1.0
   },
   {
    "tipo": "aliado",

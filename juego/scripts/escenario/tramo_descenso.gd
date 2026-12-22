@@ -27,6 +27,7 @@ var encuentros: EncuentrosDescenso  ## null si un guion lo ha apagado
 var arcano: ArcanoIsla
 var ejercito: Ejercito
 var zarzal: ZarzalDescenso  ## null si un guion lo ha apagado
+var refugio: RefugioDescenso  ## null si un guion lo ha apagado
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 
 
@@ -52,6 +53,8 @@ func _ready() -> void:
 	zarzal = ZarzalDescenso.new()
 	zarzal.name = "Zarzal"
 	add_child(zarzal)
+	refugio = RefugioDescenso.new(self)
+	add_child(refugio)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
@@ -73,7 +76,7 @@ func _ready() -> void:
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…», enemigos (cuerno, troncos, vado,
-## ejército y muro) ni zarzal (hoyo abierto y paso libre).
+## ejército y muro), zarzal (hoyo abierto y paso libre) ni refugiado.
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	troncos.apagar()
@@ -86,6 +89,9 @@ func apagar() -> void:
 	if zarzal:
 		zarzal.queue_free()
 		zarzal = null
+	if refugio:
+		refugio.queue_free()
+		refugio = null
 
 
 func mapa() -> Rect2:
@@ -146,7 +152,8 @@ func admite_arbol(p: Vector2) -> bool:
 ## Después del reparto: se aclara el bosque (según la posición, sin consumir azar) y se quitan los que taparían.
 func estorba_arbol(p: Vector2) -> bool:
 	return hash(Vector2i((p * 10.0).round())) % 100 >= ARBOLES_QUE_QUEDAN or not admite_arbol(p) \
-			or MapaDescenso.distancia_arcana(p) < MapaDescenso.ARCANO_MARGEN_ARBOL or tapa_lo_pisable(p)
+			or MapaDescenso.distancia_arcana(p) < MapaDescenso.ARCANO_MARGEN_ARBOL \
+			or MapaDescenso.distancia_huida(p) < MapaDescenso.DESPEJE_HUIDA or tapa_lo_pisable(p)
 
 
 ## Hacia el norte, que es hacia donde se baja, con algo de desorden.

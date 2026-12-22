@@ -7,7 +7,8 @@
 - **Zarzas secas (tres):** solo les afecta el fuego (bola del bastón, devuelta o explosión de un mago). Arden 1,5 s,
   quitan 1 (una vez por quema, el escudo no lo para) a quien las toque y dejan ceniza. La espada no les hace nada: en la
   que **cierra el paso** al rincón rebota; las otras dos se atraviesan andando y solo sueltan ramitas, sin frenar el brazo.
-  Vuelven con el mundo (morir o descansar).
+  Vuelven con el mundo (morir o descansar), salvo la que cierra el paso cuando el refugiado ya está a salvo
+  (`Zarza.no_vuelve`, [npc](npc.md)).
 - **Tablones:** se pisan como suelo, crujen y sueltan polvo; por un hueco se ve la luz de la llamita. Solo los rompe el
   **ataque en caída** (en llano el salto no llega: desde la roca de al lado). Se quedan rotos toda la partida.
 - **Hoyo (1,4 m, sin daño):** tres vasijas (3, 2 y 3 monedas) y una llamita (valor 1), **una por partida**. Con las

@@ -346,6 +346,12 @@ El beat ⑬ (`t5-muro-escudos`): crea los tres esqueletos, los cuatro arqueros y
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites` (y `t5_vado`).
 
+### `refugio_descenso.gd` — `RefugioDescenso` (Node3D, `TramoDescenso.refugio`), `arbol_refugio.gd` — `ArbolRefugio`
+El rincón del refugiado (⑫, `t5-refugiado`): `RefugioDescenso` crea el `Refugiado` si no está a salvo y lo repone con
+`ReinicioMundo`; `apagar()` lo retira. `ArbolRefugio` genera el tocón hueco (malla por código, boca, choque de cajas en
+U); lo coloca `DecoradoDescenso._arbol_hueco()` con `MapaDescenso.ARBOL_HUECO`, `ARBOL_RADIO` y `BOCA_ARBOL`. La ruta de
+huida (`RUTA_REFUGIADO`) despeja árboles (`distancia_huida()`). **Pruebas:** guion `t5_refugiado`, `prueba_mapas_descenso`.
+
 ### `encuentros_descenso.gd` — `EncuentrosDescenso` (Node3D, hijo «Encuentros» del tramo 5), `cuerno.gd` — `Cuerno`, `reposo_lejanos.gd` — `ReposoLejanos`
 Los encuentros del tramo 5 desde los datos de `MapaDescenso` (`TABA_*`, `VIGIA*`, `RUTA_VIGIA`, `TRIGGER_VIGIA_*`, `CUERNO`,
 `ANTORCHA`, `DORMIDOS`): las tabas, el vigía, los dormidos, la antorcha y el trigger. Reinicia él (grupo `reiniciables`) al

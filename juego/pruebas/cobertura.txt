@@ -287,5 +287,12 @@ juego/scripts/escenario/atmosfera_sello | t4_recorrido t4_sala_sello tutorial_re
 juego/scripts/escenario/vegetacion_sello | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/mapa_sello_atmosfera | t4_recorrido t4_sala_sello tutorial_rendimiento
 juego/scripts/escenario/zarzal_descenso | t5_recorrido t5_limites t5_zarzas t5_tablones
-juego/scripts/escenario/zarza | t5_zarzas
+juego/scripts/escenario/zarza | t5_zarzas t5_refugiado
+juego/scripts/personajes/refugiado | t5_refugiado
+juego/escenas/refugiado | t5_refugiado
+juego/scripts/escenario/refugio_descenso | t5_refugiado
+juego/scripts/escenario/arbol_refugio | t5_refugiado t5_recorrido t5_limites
+juego/scripts/escenario/zarzal_descenso | t5_refugiado
+juego/scripts/escenario/mapa_descenso | t5_refugiado
+juego/scripts/escenario/tramo_descenso | t5_refugiado
 juego/scripts/escenario/tablones_podridos | t5_tablones

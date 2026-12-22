@@ -27,6 +27,9 @@ tut_parry,"Cúbrete con {bloquear}.
 Mientras te proteges, pulsa {atacar} en el momento justo para contraatacar"
 zona_ruinas_drazgas,Ruinas Drazgas
 t5_titulo,El Descenso de los Caídos
+t5_ofrecer,{interactuar} Ofrecer esperanza
+t5_refugiado_gracias,Creí que ya no quedaba nadie…
+t5_refugiado_miedo,Está demasiado asustado para moverse.
 t3_jefe,El mago negro
 t3_ve_a_por_el,El mago negro los levanta. Ve a por él.
 t3_inspeccionar,{interactuar} Inspeccionar

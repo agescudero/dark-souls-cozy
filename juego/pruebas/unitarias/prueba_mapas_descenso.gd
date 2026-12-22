@@ -338,6 +338,32 @@ func prueba_puestos_del_vado() -> void:
 
 ## t5-zarzal: el hoyo es de la zona del zarzal y lo suyo cae dentro, sin pisar la piedra de salida; andando por el centro
 ## del camino al norte no se llega a 3 m de ningún dormido.
+func prueba_refugiado() -> void:
+	var puesto := MapaDescenso.REFUGIADO
+	comprobar(puesto.distance_to(MapaDescenso.RINCON) < MapaDescenso.RINCON_RADIO - 0.5, "el refugiado está dentro del rincón")
+	comprobar(puesto.distance_to(MapaDescenso.ARBOL_HUECO) < MapaDescenso.ARBOL_RADIO - 0.4, "y dentro del árbol hueco")
+	var ruta := MapaDescenso.RUTA_REFUGIADO
+	comprobar(ruta[0] == puesto and ruta[ruta.size() - 1].y < puesto.y - 15.0, "la huida sale de su puesto y va al norte")
+	var campo := CampoDescenso.new()
+	var antes := campo.h(puesto)
+	var salto := 0.0
+	var choca := ""
+	for i in ruta.size() - 1:
+		var pasos := ceili(ruta[i].distance_to(ruta[i + 1]) / 0.5)
+		for k in range(1, pasos + 1):
+			var p := ruta[i].lerp(ruta[i + 1], float(k) / pasos)
+			var y := campo.h(p)
+			salto = maxf(salto, absf(y - antes))
+			antes = y
+			for r: Array in MapaDescenso.ROCAS:
+				if p.distance_to(r[0]) < float(r[1]) + 0.2:
+					choca = "roca en %s" % p
+	comprobar(salto <= 0.75, "la huida no tiene cortes (baja la ladera del norte; él la suaviza)", str(salto))
+	comprobar(choca == "", "ni atraviesa rocas", choca)
+	comprobar(MapaDescenso.distancia_huida(Vector2(78.8, 39)) < 0.1 and MapaDescenso.distancia_huida(Vector2(70, 39)) > 3.0,
+			"distancia a la ruta, para quitar los árboles")
+
+
 func prueba_zarzal() -> void:
 	iguales(MapaDescenso.zona_en(Vector2(68, 51)), &"t5_zarzal", "el hoyo es de la zona del zarzal")
 	var piedra := Rect2()

@@ -29,6 +29,7 @@ var memorial_activo := {}
 var monton := {}
 var llamitas_fijas := {}  ## «<escena>#<id>» de las llamitas fijas del tutorial ya soltadas: cada una cae una vez por partida
 var tablones_descenso := false  ## el hoyo del zarzal ya está abierto (t5-zarzal)
+var refugiado_descenso := false  ## el niño del árbol hueco ya está a salvo (t5-refugiado)
 var muertes_sin_esperanza := 0  ## muertes seguidas con sorteo encendido y sin premio (ver SorteoEsperanza)
 var esperanza_vista := false  ## ya salió el mensaje de la primera llamita
 var curar_visto := false  ## ya salió el aviso «Cúrate con Y» (poca vida; una sola vez en toda la partida)
@@ -191,6 +192,7 @@ func reiniciar_partida() -> void:
 	memorial_activo = {}
 	llamitas_fijas = {}
 	tablones_descenso = false
+	refugiado_descenso = false
 	if not monton.is_empty():
 		monton = {}
 		monton_cambiado.emit()
