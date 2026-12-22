@@ -233,6 +233,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
   | **La senda alta** | Dos rocas de 2 m, (52,2, 28,6) a +2,8 y (50,9, 25,7) a +3,6, y la cornisa a +4,4. Desde su final se cae encima de los arqueros | Saltar mientras los arqueros te siguen |
 
 - Las cuatro se combinan. Lo que no funciona es pegar de frente: el escudo para, y el que ataca hace parry.
+- Implementado (`t5-muro-escudos`): con los tres en pie y en guardia no se cruza la línea; cada bola que les da trae otra salva; si huye, los vivos se curan del todo. El tronco revienta en los escudos (no llega a los arqueros) y se repone al huir o morir; su cuña va detrás, al sur.
 - El muro no cierra la salida: si el caballero se va del rellano, vuelve a su sitio y se recompone.
 - Para qué: todo lo aprendido en el tramo, en un solo problema. Tiene que costar algún intento.
 
@@ -291,6 +292,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **Los arqueros:** `DirectorDisparos` en modo salva, una cada 3 s. Se ve venir por los ojos y el crujido de los arcos. Las flechas atraviesan a los esqueletos, como siempre.
 - **Cierran filas:** si cae uno, los otros dos se juntan en x = 59,3 y x = 60,7 en 1,2 s. Ese es el hueco para colarse.
 - **Se rompe** (`ROTO`) cuando queda un solo escudo, cuando el caballero está detrás de la línea o cuando los cuatro arqueros han caído. Entonces cada uno pelea como siempre. Con el caballero a menos de 3 m, los arqueros disparan por turnos, uno cada 2 s.
+- **Tal como está hecho:** un tope impide cruzar la línea mientras los tres estén en pie y en guardia (con uno aturdido o fuera de sitio hay hueco); los arqueros solo tiran por turnos con el muro roto; una bola que daña a un escudo adelanta la salva.
 - **Recomponer:** si el caballero sale de `t5_muro` sin haberlos vencido, los vivos vuelven a su puesto de `ESPERA`.
 
 ### 5.8 `TroncoRodante` y su cuña

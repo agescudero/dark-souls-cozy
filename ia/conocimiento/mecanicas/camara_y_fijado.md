@@ -8,7 +8,7 @@
   con suavizado y se adelanta un poco hacia donde va. Con un enemigo fijado, el encuadre se desplaza hacia él.
 - **Zoom** en tres niveles: cerca (más a nivel), normal y lejos (más cenital). Solo cambia la vista. Con el stick derecho ↑ ↓, Re Pág / Av Pág o la rueda (esta solo sin enemigo fijado).
 - **Sala del foso** (santuario): la cámara pasa sola a lejos y no deja acercarse; al salir vuelve el zoom que había.
-  Un combate puede sostenerlo (`EncuadreZona.sostener`, `CamaraIso.forzar_lejos`); lo usará `t2-sala-foso`.
+  Un combate puede sostenerlo (`EncuadreZona.sostener`, `CamaraIso.forzar_lejos`); lo usará `t2-sala-foso`. El muro de escudos del tramo 5 (`t5-muro-escudos`) pide lejos ×1,15 (`MuroEscudos.zoom`) mientras dura.
 - **Fijar enemigo o cristal:** también se fijan los «fijables» que no son enemigos ([cristal_drazgo](cristal_drazgo.md)), cada uno con su alcance; fija el más cercano (lo que está a la espalda cuenta como más lejos), marca ▼ encima; con fijado
   se anda de lado mirándole y los ataques apuntan a él. Se cambia con el stick derecho a un lado o con la rueda del ratón (solo con algo fijado: sin fijado, la rueda hace zoom); la cruceta ya no (cambia de atuendo); se
   suelta al morir el fijado o alejarse.

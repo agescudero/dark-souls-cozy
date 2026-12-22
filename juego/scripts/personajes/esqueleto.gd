@@ -41,6 +41,7 @@ const SALIDA_FLANCO := 1.0  ## m del punto de flanco a los que deja de darse por
 signal ataque_empezado ## empieza a preparar un tajo (la lección de bloqueo del tutorial lo espera)
 signal golpe_resuelto(resultado: StringName)  ## su tajo alcanzó al caballero: herido, bloqueado o parry (ver Golpe)
 signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballero queda aturdido
+signal quemado  ## una bola del bastón le ha quitado vida (a través del escudo o no)
 
 @export var ataca := true  ## false = muñeco pasivo que solo recibe golpes
 @export var con_escudo := true  ## false: no se cubre ni para golpes (esqueleto sin escudo)
@@ -80,6 +81,8 @@ var vigia: Vigia  ## componente que corre a un cuerno en vez de pelear (lo pone 
 ## Centro de la correa: a más de «correa» m de aquí no persigue. Si nadie lo pone antes de entrar en el árbol, es su
 ## puesto. (El esqueleto del claro del tutorial se alza a un lado del claro, pero su correa rodea el claro entero.)
 var ancla_correa := Vector3.INF
+## Finito: va en formación (MuroEscudos): escudo alzado mirando al sur, a ese punto, y solo ataca lo que tenga a su alcance.
+var puesto_formacion := Vector3.INF
 
 var _t_desde_ataque := 99.0
 var _ha_golpeado := false
@@ -193,6 +196,9 @@ func _en_formacion(delta: float) -> void:
 
 
 func _moverse(delta: float) -> void:
+	if puesto_formacion.is_finite():
+		_en_puesto_del_muro(delta)
+		return
 	var obj := vector_al_objetivo()
 	var dist := obj.length()
 	var a_casa := _casa - global_position
@@ -264,6 +270,29 @@ func desplazar(deseada: Vector3, delta: float) -> void:
 	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 	velocity.x = v.x
 	velocity.z = v.z
+
+
+## En formación: en ACECHO (así cubre el escudo) va a su puesto sin dejar de mirar al sur; con el caballero a su alcance
+## le encara y, si le toca el turno y hay brecha, ataca.
+func _en_puesto_del_muro(delta: float) -> void:
+	var obj := vector_al_objetivo()
+	var cerca := objetivo_vivo() and obj.length() < alcance_ataque
+	estado = Estado.ACECHO
+	var deseada := Vector3.ZERO
+	if _t_sin_guardia > 0.0:
+		anim.guardia_obj = 0.0
+	else:
+		anim.guardia_obj = 1.0
+		_girar_despacio(obj if cerca else Vector3.BACK, delta)  # BACK = +Z, el sur
+		if cerca:
+			_t_paciencia -= delta
+		deseada = ((puesto_formacion - global_position) * Vector3(4, 0, 4)).limit_length(1.2)
+	var v := Vector3(velocity.x, 0, velocity.z).move_toward(deseada, 12.0 * delta) + _empuje
+	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
+	velocity.x = v.x
+	velocity.z = v.z
+	if cerca and _puede_atacar(obj) and _hay_brecha():
+		_empezar_ataque()
 
 
 ## ACORRALAR: avanza hacia el caballero a vel_acorralar, pero no se mete a menos de radio_cerco del centro de su zona:
@@ -427,6 +456,8 @@ func _atacando(delta: float) -> void:
 	else:
 		hv = _empuje  # si el golpe fue parado, el empuje lo hace retroceder
 		_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
+	if puesto_formacion.is_finite() and global_position.z > puesto_formacion.z + 0.6:
+		hv.z = minf(hv.z, 0.0)  # el muro no sale de su sitio persiguiendo un tajo
 	velocity.x = hv.x
 	velocity.z = hv.z
 	if not _ha_golpeado and f >= impacto - 1.0 and f <= impacto + 1.0:
@@ -482,6 +513,14 @@ func guion_atacar(t_impacto: float) -> void:
 ## Con la guardia alzada para lo que le llega de frente (salvo lo imbloqueable). Si el golpe quema a través
 ## del escudo (golpe.dano_bloqueado), pierde esa vida igualmente, sin tambalearse.
 func recibir_golpe(golpe: Golpe) -> StringName:
+	var antes := vida
+	var resultado := _resolver_golpe(golpe)
+	if vida < antes and golpe.tipo in [Golpe.TIPO_BOLA, Golpe.TIPO_BOLA_DEVUELTA]:
+		quemado.emit()
+	return resultado
+
+
+func _resolver_golpe(golpe: Golpe) -> StringName:
 	if en_ventana_parry() and cubre(golpe.origen, angulo_escudo) and not golpe.imbloqueable:
 		return _parar_atacando(golpe)
 	var cubierto :=con_escudo and ((estado == Estado.ACECHO and _t_sin_guardia <= 0.0) or estado == Estado.BLOQUEO)
@@ -493,7 +532,7 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 		if golpe.dano_bloqueado > 0:
 			danar_a_traves(golpe.dano_bloqueado)
 		return Golpe.BLOQUEADO
-	return super(golpe)
+	return super.recibir_golpe(golpe)
 
 
 ## Golpe de frente mientras prepara el tajo (en_ventana_parry): la estocada en carrera le rompe la guardia; un espadazo

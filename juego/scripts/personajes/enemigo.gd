@@ -479,6 +479,14 @@ func reiniciar() -> void:
 		vigilancia.calmar(true)
 
 
+## La vida entera sin moverse de donde está (los del muro de escudos, cuando el caballero se va).
+func curar_del_todo() -> void:
+	if estado == Estado.MUERTO:
+		return
+	vida = vida_maxima
+	_actualizar_marcador()
+
+
 ## Su puesto (a donde vuelve al reiniciarse o al dejar de perseguir) pasa a ser «p».
 func cambiar_puesto(p: Vector3) -> void:
 	_casa = p

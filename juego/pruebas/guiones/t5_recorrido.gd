@@ -49,7 +49,7 @@ const IDA := [["f", "B01"], Vector2(13, 185.5), Vector2(10, 180), Vector2(10.4, 
 	Vector2(60, 12), Vector2(60, 9), Vector2(62, 4.5), ["f", "B14"]]
 ## La vuelta: por la senda alta, el vado, las rocas del pie, la barranquera, los pilares de la cornisa y el tronco.
 const VUELTA := [Vector2(60, 9), Vector2(60, 23), Vector2(60, 29), Vector2(52.6, 30.4), ["s", 18], ["s", 19], ["s", 20],
-	Vector2(55.4, 19), Vector2(55.8, 15), Vector2(57.6, 14.3), Vector2(60, 20), Vector2(60, 32), Vector2(60.8, 35),
+	Vector2(55.4, 19), Vector2(57.8, 19), Vector2(60, 20), Vector2(60, 32), Vector2(60.8, 35),
 	Vector2(61, 40), Vector2(60, 50), Vector2(59, 57), Vector2(53, 61), Vector2(45, 63), ["s", 12], ["s", 13], ["s", 14],
 	["s", 15], Vector2(42, 77), Vector2(42, 84), Vector2(45, 92), Vector2(54.5, 103.5), Vector2(58, 109), Vector2(55.5, 115),
 	Vector2(46, 118), Vector2(46, 125), Vector2(46, 129), Vector2(45, 136), Vector2(48.5, 142), Vector2(47.3, 148), Vector2(42.6, 151.5),

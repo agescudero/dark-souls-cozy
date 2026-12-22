@@ -26,6 +26,9 @@
 ## Dónde está
 `scripts/escenario/`: `reglas_tronco.gd`, `tronco_rodante.gd`, `cuna_tronco.gd`, `tramo_descenso_troncos.gd` (ver [escenario_tramos](../estructura/escenario_tramos.md)). Un tronco en otra parte: `desde`, `hasta`, `suelo`, `rocas`, `add_child()` y `rodar()`.
 
+## El tronco del muro de escudos (`t5-muro-escudos`)
+En (60, 30,8), de 3 m (`MuroEscudos.largo_tronco`), rueda al norte hasta z = 12. La cuña va detrás (`CunaTronco.lado` = -1). Con `TroncoRodante.revienta_en_escudos`, al dar en un escudo golpea a los de su línea (hasta `FILA` = 0,8 m por delante) y se rompe: los arqueros no lo reciben. Huir o morir lo reponen.
+
 ## Pruebas
 Unitarias en `prueba_combate` y `prueba_mapas_descenso`; guiones `t5_troncos` (tronco, turnos, flechas, rocas, cruce con las dos vestimentas) y `t5_terraplen` (subir, leñeros, cuña, encuadre del atropello, fuego, reinicio).
 
