@@ -213,3 +213,31 @@ func _recorrer(desde: Vector2i, al_reves: bool) -> Dictionary:
 					vistas[b] = true
 					cola.append(b)
 	return vistas
+
+
+## Tramo 5, encuentros ④ y ⑤: todos los puestos y la carrera del vigía se pisan, y el trigger cierra la barranquera.
+func prueba_puestos_de_los_encuentros() -> void:
+	var puestos: Array[Vector2] = [MapaDescenso.TABA_1, MapaDescenso.TABA_2, MapaDescenso.VIGIA, MapaDescenso.CUERNO,
+			MapaDescenso.ANTORCHA]
+	puestos.append_array(MapaDescenso.DORMIDOS)
+	for p: Vector2 in puestos:
+		comprobar(MapaDescenso.transitable(p) > (-0.2 if p == MapaDescenso.ANTORCHA else 0.0), "puesto en lo pisable %s" % p, "%.2f" % MapaDescenso.transitable(p))
+	var carrera: Array[Vector2] = [MapaDescenso.VIGIA]
+	carrera.append_array(MapaDescenso.RUTA_VIGIA)
+	var largo := 0.0
+	var fuera: Array[Vector2] = []
+	for i in carrera.size() - 1:
+		var tramo := carrera[i].distance_to(carrera[i + 1])
+		largo += tramo
+		for k in int(tramo / 0.5) + 1:
+			var p := carrera[i].lerp(carrera[i + 1], k * 0.5 / tramo)
+			if MapaDescenso.transitable(p) < 0.3:
+				fuera.append(p)
+	comprobar(fuera.is_empty(), "la carrera del vigía se pisa entera", str(fuera.slice(0, 6)))
+	comprobar(largo > 10.0 and largo < 16.0, "la carrera del vigía da tiempo a alcanzarle y no se eterniza", "%.1f m" % largo)
+	var a := MapaDescenso.TRIGGER_VIGIA_A
+	var b := MapaDescenso.TRIGGER_VIGIA_B
+	comprobar(MapaDescenso.transitable(a - (b - a).normalized() * 0.4) < 0.0
+			and MapaDescenso.transitable(b + (b - a).normalized() * 0.4) < 0.0,
+			"el trigger del vigía cierra la boca de la barranquera de lado a lado",
+			"%.2f y %.2f" % [MapaDescenso.transitable(a), MapaDescenso.transitable(b)])

@@ -2,7 +2,7 @@
 
 > Lo que solo existe con la túnica puesta (o lo que ella hace desaparecer). Mecánica para todo el juego; su primer uso es el
 > puente y el oratorio de la cámara de la llama. **Palabras clave:** arcano, vista arcana, conjunto arcano, túnica, puente
-> etéreo, oratorio, pretil, zumbido, disolución, niebla, ruina espectral, piedra fantasma, distorsión, turquesa, violeta, suelo arcano, negar el cambio de atuendo.
+> etéreo, oratorio, pretil, zumbido, disolución, delatable, dormidos, silueta, niebla, ruina espectral, piedra fantasma, distorsión, turquesa, violeta, suelo arcano, negar el cambio de atuendo.
 
 ## Qué hace (para el jugador)
 - Tras vencer al mago negro (fotograma 84 de la derrota) suena junto al pretil este de la cámara un **zumbido** etéreo (coral
@@ -20,10 +20,15 @@
 - Nunca se cae uno ni se queda empotrado: lo arcano no se esfuma bajo los pies de nadie y lo que reaparece (el pretil) no choca con
   quien está dentro hasta que salga.
 
+- **La túnica delata a los dormidos** marcados como delatables (hoy, los tres del cuerno del tramo 5): a 12 m o menos se
+  ve bajo tierra la silueta de sus huesos, turquesa y con un pulso de 2 s. No se les puede golpear; se apaga al alzarse.
+  Es aparte de `ConjuntoArcano`: componente `MarcaDelatora` (`Enemigo.delatable`), sombreador `silueta_arcana`.
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
 | Fundido | 0,6 s (invertible a medias) | `ConjuntoArcano.fundido` |
+| Delatar dormidos: distancia / pulso / fundido | 12 m / 2 s / 0,6 s | `MarcaDelatora.ALCANCE`, `periodo` del sombreador, `FUNDIDO` |
 | Colores | vetas #5FE3D0, piedra #1F6E78, violeta #6E4FC4 (≈ 1/3) | `arte/shaders/arcano.gdshader` (`color`, `color_hondo`, `color_violeta`) |
 | Alfa de la piedra | 0,35–0,7 (más en vetas, reborde y costados) | ídem (`alfa_min`, `alfa_max`) |
 | Losas y flujo | 0,8 m; 0,1 m/s | ídem (`tam_losa`, `flujo`) |
@@ -77,6 +82,7 @@
 - [mundo_continuo](mundo_continuo.md): el tramo 3. [jefe_mago_negro](jefe_mago_negro.md): la derrota que la activa.
 
 ## Historia
+- Tarea `t5-tabas-vigia`: la túnica delata a los dormidos (guion `t5_vigia`).
 - Tarea `vista-arcana`: la mecánica y su primer uso (el puente y el oratorio de la cámara). Decisión de Álvaro: fundido de 0,6 s (no 1,0 s) y negar también la vestimenta del menú de equipo.
   El SPEC está en `juego/tasks/vista-arcana/`.
 

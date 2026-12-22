@@ -2,8 +2,8 @@ class_name TramoDescenso
 extends Tramo
 ## Tramo 5 del tutorial, «El Descenso de los Caídos», en greybox, construido desde MapaDescenso: la bajada del mirador al
 ## poblado. Suelo (CampoDescenso), rocas, arroyo y orla del límite (DecoradoDescenso), un bosque despejado que se inclina
-## ladera abajo, un Marker3D por beat (T5_B01…T5_B14) y el «Continuará…» provisional. Sin enemigos todavía. Es el último
-## tramo de la lista.
+## ladera abajo, un Marker3D por beat (T5_B01…T5_B14), sus encuentros (EncuentrosDescenso) y el «Continuará…»
+## provisional. Es el último tramo de la lista.
 
 const SEMILLA := 21
 const VISTA := 35.264  ## grados: lo que baja la cámara
@@ -16,6 +16,7 @@ const INCLINACION := Vector2(5.0, 10.0)  ## grados
 
 var fin: FinProvisional
 var decorado: DecoradoDescenso
+var encuentros: EncuentrosDescenso  ## null si un guion lo ha apagado
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 
 
@@ -31,6 +32,8 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
+	encuentros = EncuentrosDescenso.new(self)
+	add_child(encuentros)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
@@ -38,9 +41,12 @@ func _ready() -> void:
 	add_child(fin)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni encuentros (enemigos, cuerno).
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
+	if encuentros:
+		encuentros.queue_free()
+		encuentros = null
 
 
 func mapa() -> Rect2:

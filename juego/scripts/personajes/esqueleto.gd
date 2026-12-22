@@ -47,6 +47,7 @@ signal parry_hecho  ## ha desviado un espadazo al empezar a atacar y el caballer
 ## Con escudo: hace parry a los golpes de frente mientras prepara su tajo (ver arriba). Sin escudo no tiene efecto.
 @export var parry_al_atacar := true
 @export var vista := 7.0  ## m a los que empieza a perseguir
+var vigia: Vigia  ## componente que corre a un cuerno en vez de pelear (lo pone él mismo)
 @export var correa := 10.0  ## m máximos que se aleja de su puesto
 @export var vel_persecucion := 2.3  ## el caballero corre a 3,8: se le puede dejar atrás
 @export var vel_regreso := 1.0  ## m/s al volver a su puesto cuando no persigue (los escoltas del mago, más deprisa)
@@ -164,6 +165,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _comportamiento(delta: float) -> void:
+	if vigia and vigia.manda() and estado in [Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO]:
+		vigia.avanzar(delta)
+		return
 	match estado:
 		Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO: _moverse(delta)
 		Estado.ATAQUE: _atacando(delta)
@@ -229,14 +233,19 @@ func _moverse(delta: float) -> void:
 	if deseada.length() > 0.05 and not _hay_suelo_delante(deseada.normalized()):
 		deseada = Vector3.ZERO  # borde: mejor quedarse quieto que caer
 		_sentido = -_sentido
+	desplazar(deseada, delta)
+
+	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
+		_empezar_ataque()
+
+
+## Acelera hacia la velocidad horizontal «deseada», sumando el empuje de los golpes.
+func desplazar(deseada: Vector3, delta: float) -> void:
 	var v := Vector3(velocity.x, 0, velocity.z).move_toward(deseada, 12.0 * delta)
 	v += _empuje
 	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 	velocity.x = v.x
 	velocity.z = v.z
-
-	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
-		_empezar_ataque()
 
 
 ## ACORRALAR: avanza hacia el caballero a vel_acorralar, pero no se mete a menos de radio_cerco del centro de su zona:

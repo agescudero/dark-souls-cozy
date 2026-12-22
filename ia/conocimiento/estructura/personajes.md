@@ -60,6 +60,15 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
 
 
+### `vigia.gd` — `Vigia` (Node; componente de un `Esqueleto`), `partida_tabas.gd` — `PartidaTabas` (Node3D)
+`Vigia`: al alertarse, el esqueleto corre por `ruta` a su `Cuerno` y lo toca en vez de pelear (`Esqueleto.vigia`,
+`desplazar()`). **Entrada:** `disparar()`, `manda()`, `reiniciar()`, `avanzar()`. `PartidaTabas`: dos jugadores, huesecillos
+que saltan; `jugando()`, `lanzamientos`. **Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
+
+### `marca_delatora.gd` — `MarcaDelatora` (Node3D; la crea un `Enemigo` con `delatable`)
+La silueta de huesos de un dormido vista con la túnica (copia del modelo en la pose final de `caer_bocabajo`, sin armas ni
+armadura, sombreador `arte/shaders/silueta_arcana.gdshader`). **Pruebas:** guion `t5_vigia`.
+
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
 - **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y
