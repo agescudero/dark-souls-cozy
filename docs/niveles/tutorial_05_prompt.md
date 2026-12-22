@@ -312,7 +312,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **La cuesta:** troncos inclinados ladera abajo entre 5° y 10°, piedrecillas que ruedan solas de vez en cuando y espuma en los saltos del arroyo.
 - **Partículas:** luciérnagas en (33, 167), (62, 45) y (62, 3); niebla baja en el vado; polvo de los troncos; chispas de las zarzas.
 - **Sonidos que faltan** (emisores con nombre, sin grabación si no la hay): `rotulo_zona`, `tabas`, `cuerno_vigia`, `tronco_rueda`, `tronco_astillas`, `cuna_golpe`, `marcha_huesos`, `golpe_escudos`, `zarza_arde`, `tablon_cruje`, `tablon_rompe`, `sollozo`, `poblado_lejano`. **No descargues nada sin preguntarme.**
-- **Clips que faltan:** `jugar_tabas`, `tocar_cuerno`, `empujar` y `golpear_escudo` (esqueleto). Mientras no existan: `reposo` con la cabeza girando, `conjurar`, un tajo sin daño y `bloquear`.
+- **Clips que faltan:** `jugar_tabas`, `tocar_cuerno`, `empujar`, `golpear_escudo` y `golpear_suelo` (esqueleto; hechos en `clips-esqueleto-descenso`, ver `docs/esqueleto.md`). Sustitutos anteriores: `reposo` con la cabeza girando, `conjurar`, un tajo sin daño y `bloquear`.
 
 ## 7. Valores de ajuste iniciales
 
