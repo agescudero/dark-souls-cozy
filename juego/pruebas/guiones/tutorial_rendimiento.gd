@@ -6,6 +6,7 @@ extends "res://pruebas/piloto/piloto.gd"
 ## con ventana:
 ##   Godot_..._console.exe --path juego --resolution 1920x1080 res://escenas/tutorial.tscn -- --piloto --guion=tutorial_rendimiento
 ## Con vsync, el máximo es el refresco del monitor: lo que importa es que no baje de 60.
+## También la explanada del tramo 5 con los ocho marchando y peleando (`--solo_t5`: solo eso).
 ## Con `--solo_t3` (tras `--piloto --guion=tutorial_rendimiento`) mide solo la cámara de la llama (≈ 1 min).
 
 const SEGUNDOS := 5.0
@@ -49,6 +50,10 @@ func guion() -> void:
 	EstadoJuego.cinematica_ruinas_vista = true  # medir el sitio, no la cinemática
 	nivel.santuario.foso.set_physics_process(false)
 	jugador.invulnerable_guion = true
+	if "--solo_t5" in OS.get_cmdline_user_args():  # para iterar: solo el ejército del descenso
+		await _ejercito()
+		_terminar()
+		return
 	if "--solo_t4" in OS.get_cmdline_user_args():  # para iterar: solo el tramo 4 y su panorámica
 		await _tramo4()
 		await _panoramica()
@@ -80,7 +85,17 @@ func guion() -> void:
 	await _camara_de_la_llama()
 	await _tramo4()
 	await _panoramica()
+	await _ejercito()
 	_terminar()
+
+
+## Tramo 5 (tarea t5-ejercito): los ocho en pie, marchando, rompiendo filas y rodeando al caballero.
+func _ejercito() -> void:
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	var d := Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z)
+	await _medir(&"t5_ejercito", _en(Vector2(52, 100.5) + d), 15.0)
+	_comprobar(nivel.descenso.ejercito.estado == FormacionMarcha.Estado.SUELTOS and nivel.descenso.ejercito.vivos() == 8,
+			"tutorial_rendimiento: medido con los ocho encima", str(nivel.descenso.ejercito.estado))
 
 
 ## Tramo 4 (tarea t4-atmosfera): cinco sitios andando (la sala con los dos cristales, los hilos y el sello encendidos), la apertura de la

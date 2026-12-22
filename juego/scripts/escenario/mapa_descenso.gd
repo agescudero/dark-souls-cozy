@@ -212,6 +212,15 @@ const MARGEN_SEGURO := 1.0  ## m alrededor del agua del vado que no valen como �
 const PASARELA := Rect2(24, 118.75, 6.2, 2.5)
 const CAUCE_PASARELA := Rect2(25.5, 118, 3.0, 4)
 
+# --- El ejército y el segundo caído (tarea t5-ejercito) ------------------------------------------------
+
+const EJERCITO_CENTRO := Vector2(46, 87)  ## centro del bloque formado
+const EJERCITO_RUMBO := PI / 4.0  ## formados, miran al sureste
+const EJERCITO_ANCLA := Vector2(46, 92)  ## centro de la correa: la explanada
+const EJERCITO_LINEA_Z := 101.0  ## al norte de esta z, dentro de la explanada, se ponen en marcha
+const CAIDO_OCRE := Vector2(46.5, 83.8)
+const HUESOS := [Vector2(44.6, 83.7), Vector2(48.3, 84.2)]
+
 # --- Zonas, beats y «Continuará…» ---------------------------------------------------------------------
 
 ## Zona de enemigos → las formas que la componen. El resto no es de nadie (la isla tampoco: desde ella no se pelea).

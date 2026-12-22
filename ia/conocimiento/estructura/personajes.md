@@ -69,6 +69,10 @@ que saltan; `jugando()`, `lanzamientos`. **Pruebas:** guiones `t5_vigia`, `t5_co
 La silueta de huesos de un dormido vista con la túnica (copia del modelo en la pose final de `caer_bocabajo`, sin armas ni
 armadura, sombreador `arte/shaders/silueta_arcana.gdshader`). **Pruebas:** guion `t5_vigia`.
 
+### `formacion_marcha.gd` — `FormacionMarcha` (RefCounted; funciones estáticas puras, `t5-ejercito`)
+Reglas del bloque que marcha: `puestos()`, `en_mundo()`, `girar()`, `siguiente()` (ESPERA → AVISO → MARCHA → SUELTOS → REGRESO) e `interiores()` (los dos anillos). Lo aplica `Ejercito` (escenario). **Pruebas:** `prueba_formacion_marcha`.
+- **Esqueleto en formación:** `en_formacion`, `paso_formacion`, `mirada_formacion` (`_en_formacion()`: se mueve como le dicen, sin decidir ni atacar) y `desnivel_max` (0,8 m; el ejército, 2).
+
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
 - **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y

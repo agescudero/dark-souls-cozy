@@ -22,6 +22,8 @@
 - **En la demo:** un caído en la zona de inicio.
 - Todos los cadáveres de caballero son sólidos.
 
+- **El caído ocre (tramo 5, `t5-ejercito`):** memorial `ejercito`, cinta `#8A6A2A`; se ofrece cuando caen los ocho que lo vigilan (`Ejercito`).
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -36,7 +38,7 @@
   memoriales formados y su giro (`formar_memorial()`, `memorial_formado()`, `giro_memorial()`).
 - Reinicio: `Memorial._descansar()` → `ReinicioMundo.ejecutar()` (la zona de un memorial formado, `Memorial.zona()`, no se reinicia). Los esqueletos ya no se rearman solos
   (`Enemigo.rearmarse = false`).
-- Lo crea el nivel sobre el cuerpo: `Nivel._caido_de_inicio()` (demo) `SecuenciaRuinas` («⑭b», tutorial) y `EntradaDescenso._caido()` (tramo 5).
+- Lo crea el nivel sobre el cuerpo: `Nivel._caido_de_inicio()` (demo) `SecuenciaRuinas` («⑭b», tutorial) `EntradaDescenso._caido()` y `Ejercito._poner_caido()` (tramo 5).
 - Modelo del túmulo: `arte/escenario/memorial/memorial_v1.py`; cinta: `cinta.gdshader`; los cuatro clips del
   caballero, en `animaciones_v3.py`.
 - Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [nucleo](../estructura/nucleo.md), [arte](../estructura/arte.md).

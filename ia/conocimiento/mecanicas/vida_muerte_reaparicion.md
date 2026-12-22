@@ -39,6 +39,8 @@ formar un memorial** (`Memorial._descansar()`), con las mismas reglas.
 - El trigger del umbral de los arqueros (`salva_disparada`, local) sí se repite; `EstadoJuego.salva_t2_vista` solo
   recuerda que ya se vio la primera salva.
 
+- **Excepción del ejército (`t5-ejercito`):** sus ocho llevan `reinicio_memorial = false` y los devuelve `Ejercito.reiniciar_mundo()` (todos, o ninguno si ya están vencidos).
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|

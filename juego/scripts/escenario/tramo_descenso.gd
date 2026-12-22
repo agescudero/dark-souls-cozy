@@ -3,8 +3,8 @@ extends Tramo
 ## Tramo 5 del tutorial, «El Descenso de los Caídos», en greybox, construido desde MapaDescenso: la bajada del mirador al
 ## poblado. Suelo (CampoDescenso), rocas, arroyo y orla del límite (DecoradoDescenso), un bosque despejado que se inclina
 ## ladera abajo, un Marker3D por beat (T5_B01…T5_B14), sus encuentros (EncuentrosDescenso), el campo de los troncos
-## (TramoDescensoTroncos), el «Continuará…» provisional y los enemigos del vado (EncuentroVado). Es el último tramo
-## de la lista.
+## (TramoDescensoTroncos), el «Continuará…» provisional, los enemigos del vado (EncuentroVado) y el ejército de la
+## explanada (Ejercito). Es el último tramo de la lista.
 
 const SEMILLA := 21
 const VISTA := 35.264  ## grados: lo que baja la cámara
@@ -22,6 +22,7 @@ var entrada: EntradaDescenso
 var vado: EncuentroVado
 var decorado: DecoradoDescenso
 var encuentros: EncuentrosDescenso  ## null si un guion lo ha apagado
+var ejercito: Ejercito
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
 
 
@@ -53,13 +54,19 @@ func _ready() -> void:
 	entrada = EntradaDescenso.new()
 	entrada.name = "Entrada"
 	add_child(entrada)
+	ejercito = Ejercito.new()
+	ejercito.name = "Ejercito"
+	ejercito.tramo = self
+	add_child(ejercito)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni enemigos (tampoco el cuerno).
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni enemigos (cuerno, troncos, vado y
+## ejército).
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	troncos.apagar()
 	vado.apagar()
+	ejercito.apagar()
 	if encuentros:
 		encuentros.queue_free()
 		encuentros = null

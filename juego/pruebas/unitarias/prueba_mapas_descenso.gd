@@ -123,6 +123,16 @@ func prueba_beats_y_zonas() -> void:
 
 
 ## Desde la entrada se llega a todos los beats, y desde cualquier sitio al que se llega se puede volver a la entrada.
+func prueba_sitios_del_ejercito() -> void:
+	var sitios: Array[Vector2] = [MapaDescenso.CAIDO_OCRE, MapaDescenso.EJERCITO_ANCLA]
+	sitios.append_array(MapaDescenso.HUESOS)
+	for local in FormacionMarcha.puestos(8):
+		sitios.append(FormacionMarcha.en_mundo(MapaDescenso.EJERCITO_CENTRO, MapaDescenso.EJERCITO_RUMBO, local))
+	for p in sitios:
+		comprobar(MapaDescenso.transitable(p) > 0.3 and MapaDescenso.zona_en(p) == &"t5_ejercito",
+				"%s: pisable y en la zona del ejército" % p, "borde %.2f" % MapaDescenso.transitable(p))
+
+
 func prueba_se_va_y_se_vuelve() -> void:
 	_rejilla()
 	var salida := _celda(MapaDescenso.BEATS[&"T5_B01"])
