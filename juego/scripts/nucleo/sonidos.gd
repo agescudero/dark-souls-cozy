@@ -85,9 +85,12 @@ const EVENTOS := {
 	&"sello_deshace": ["El sello entero se deshace en motas: un acorde que se abre y se disuelve (chime dissolve, magic seal release)", -3.0],
 	&"puerta_estremece": ["La puerta grande cede 5 cm: piedra que cruje y polvo que cae (stone creak short, dust fall)", -4.0],
 	&"puerta_grande_hunde": ["La losa grande se hunde: retumbo grave continuo y piedra que rechina contra piedra (heavy stone door slide, rumble long, stone grind)", -6.0],
+	&"tronco_rueda": ["Un tronco que rueda cuesta abajo: retumbo grave de madera sobre tierra, continuo (log rolling loop, wooden rumble)", -5.0],
+	&"tronco_astillas": ["El tronco se deshace: madera que se parte en astillas (wood splinter, log break)", -5.0],
+	&"cuna_golpe": ["La cuña del tronco recibe un golpe: taco de madera que cede (wood knock, wedge hit)", -4.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
-const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"zumbido_arcano", &"hilo_luz", &"puerta_grande_hunde"]
+const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"zumbido_arcano", &"hilo_luz", &"puerta_grande_hunde", &"tronco_rueda"]
 
 signal reproducido(evento: StringName)  ## cada sonido que suena (lo escuchan las pruebas)
 
@@ -338,6 +341,9 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"aldeano_muere": m = _voz(0.6, 120.0, 66.0, Vector2(520, 920), Vector2(330, 700), 0.75)
 		&"despertar_respira": m = _mezclar(_soplido(1.1, 0.08, 0.35), _voz(0.9, 90.0, 80.0, Vector2(300, 700), Vector2(280, 650), 0.12))
 		&"despertar_quejido": m = _voz(0.55, 110.0, 78.0, Vector2(480, 900), Vector2(360, 760), 0.7)
+		&"tronco_rueda": m = _mezclar(_ruido_continuo(2.0, 0.02, 0.8, 6.0), _zumbido(2.0, 55.0))
+		&"tronco_astillas": m = _mezclar(_chasquidos(0.45, 18), _golpe_sordo(0.3, 85.0))
+		&"cuna_golpe": m = _mezclar(_golpe_sordo(0.14, 240.0), _ruido_corto(0.05, 0.35, 0.6))
 		_: m = _ruido_corto(0.05, 0.5, 0.5)
 	var datos := PackedByteArray()
 	datos.resize(m.size() * 2)
