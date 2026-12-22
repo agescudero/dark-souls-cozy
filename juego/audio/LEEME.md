@@ -31,6 +31,9 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
 | `esperanza_recuperada` | el caballero recoge el montón de esperanza que dejó al morir (muerte-souls): alivio, acorde cálido descendente | relief chime, warm soft chord, gentle restore |
 | `moneda` | el caballero recoge una moneda de oro pisándola (cajas del campamento del tutorial) | coin pickup, small metal clink, coins |
+| `golpe_escudos` | el muro de escudos golpea antes de avanzar (tutorial 05 ⑬) | shields bang, war drum |
+| `marcha_huesos` | pasos del muro al avanzar | bone footsteps marching |
+| `arco_tensa` | los arqueros del muro empiezan a tensar | bow draw, creaking wood |
 | `aviso_ataque` | el esqueleto del claro prepara su tajo (tutorial ⑨) | bone creak, low whoosh, warning swell |
 | `huesos` | un esqueleto se alza de sus huesos o cruza a lo lejos (tutorial ⑥ ⑧) | bones rattle, skeleton rise, bone debris |
 | `grillos` | ambiente en bucle del tutorial: grillos por el camino (emisor 3D) | crickets night loop, insects night |

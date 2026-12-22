@@ -87,10 +87,11 @@ const RINCON_RADIO := 3.2
 const UMBRAL: PackedVector2Array = [Vector2(61, 38.5), Vector2(60, 32)]
 const RELLANO: PackedVector2Array = [Vector2(54, 33), Vector2(66, 33), Vector2(67, 26), Vector2(65, 22), Vector2(55, 22), Vector2(53, 26)]
 const PIE_SENDA: PackedVector2Array = [Vector2(49, 30.5), Vector2(54, 30.5), Vector2(54, 23.5), Vector2(49, 23.5)]
-const SENDA: PackedVector2Array = [Vector2(51.8, 22.6), Vector2(55.4, 19), Vector2(55.8, 15)]
+const SENDA: PackedVector2Array = [Vector2(51.8, 22.6), Vector2(55.4, 19), Vector2(55.8, 19)]
 const GARGANTA: PackedVector2Array = [Vector2(60, 23), Vector2(60, 12)]
-## Donde acaba la senda alta, abierto a la garganta por detrás de la línea de los escudos (no más al sur: se rodearía el muro).
-const RELLANO_SENDA: PackedVector2Array = [Vector2(56.2, 15.4), Vector2(58.5, 15.4), Vector2(58.5, 13.6), Vector2(56.2, 13.6)]
+## Donde acaba la senda alta, abierto a la garganta: desde su borde (x = 56,75) se cae sobre los arqueros del muro, que se
+## paran en z = 19 (tarea t5-muro-escudos). Por detrás de la línea de los escudos (z = 21,5): no se rodea el muro.
+const RELLANO_SENDA: PackedVector2Array = [Vector2(56.2, 20), Vector2(58.5, 20), Vector2(58.5, 17.8), Vector2(56.2, 17.8)]
 const RETAGUARDIA: PackedVector2Array = [Vector2(54, 13), Vector2(66, 13), Vector2(66, 7), Vector2(54, 7)]
 const RECODO: PackedVector2Array = [Vector2(60, 8), Vector2(62, 4), Vector2(62, 0)]
 
@@ -289,6 +290,13 @@ const VASIJA := Vector2(33.6, 166.3)  ## ③: en el bancal C
 const VASIJA_ORO := 3
 
 ## La línea donde sale «Continuará…» (⑭).
+## El muro de escudos (⑬, tarea t5-muro-escudos): puestos en ESPERA, línea de activación y encuentro. Las x de los escudos
+## las manda FormacionMuro.
+const MURO_ZONA := &"t5_muro"
+const MURO_TRONCO := Vector2(60, 30.8)  ## el tronco de 3 m, con la cuña detrás
+const MURO_TRONCO_FIN := Vector2(60, 12)
+const MURO_ARQUEROS: PackedVector2Array = [Vector2(58.5, 13.5), Vector2(59.5, 13.5), Vector2(60.5, 13.5), Vector2(61.5, 13.5)]
+
 const FIN_A := Vector2(60, 2.5)
 const FIN_B := Vector2(64, 2.5)
 

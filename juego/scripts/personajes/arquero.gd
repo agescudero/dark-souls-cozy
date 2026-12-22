@@ -21,10 +21,14 @@ const F_FIN := 24.0
 @export var alcance := 0.0  ## m a los que empieza a tirar (0: sin límite): no dispara a un caballero que está lejos
 @export var vel_flecha := 13.0
 @export var gravedad_flecha := 4.0
+@export var sonido_tensar := false  ## true: al empezar a tensar suena «arco_tensa» (las salvas del muro se oyen venir)
 @export var escena_flecha: PackedScene = preload("res://escenas/flecha.tscn")
 
 ## Segundos de vuelo de la última flecha (lo lee quien quiere seguirla, como la cámara lenta de la primera salva).
 var ultimo_t_vuelo := 0.0
+## Finito: entre tiro y tiro anda hasta ese punto (los arqueros que siguen al muro de escudos).
+var puesto_marcha := Vector3.INF
+var vel_marcha := 1.2
 
 var _t_desde_tiro := 1.0
 var _disparada := false
@@ -92,6 +96,14 @@ func _comportamiento(delta: float) -> void:
 		if _retardo < 0.0:
 			_empezar_tiro()
 		return
+	if puesto_marcha.is_finite():
+		var falta := (puesto_marcha - global_position) * Vector3(1, 0, 1)
+		var v := (falta * 4.0).limit_length(vel_marcha)
+		velocity.x += v.x
+		velocity.z += v.z
+		if falta.length() > 0.3:
+			girar_hacia(falta, 6.0, delta)
+			return
 	if a_tiro():
 		girar_hacia(vector_al_objetivo(), 6.0, delta)
 		var de_frente := vector_al_objetivo().normalized().dot(frente_visual()) > 0.9
@@ -143,6 +155,8 @@ func _empezar_tiro() -> void:
 	_disparada = false
 	anim.poner(CLIP, 0.0, 0.1)
 	_brillar(3.0, 0.4)
+	if sonido_tensar:
+		Sonidos.reproducir(&"arco_tensa", global_position)
 
 
 func _disparando(delta: float) -> void:

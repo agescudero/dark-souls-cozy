@@ -33,6 +33,7 @@ var turnos := 0  ## disparos de turno pedidos
 var _t := 0.0
 var _ultimo := -1
 var _primera_sin_adelanto := false
+var _adelantada := false  ## hay una salva pedida fuera de reloj (adelantar_salva)
 
 
 ## Mete a un tirador en el grupo: desde ya no dispara por su cuenta.
@@ -51,6 +52,7 @@ func activar(nuevo_modo: Modo, espera := 0.0, primera_sin_adelanto := false) -> 
 	_primera_sin_adelanto = primera_sin_adelanto
 	_t = (periodo if modo == Modo.SALVA else intervalo_actual()) - espera
 	_ultimo = -1
+	_adelantada = false
 	salvas = 0
 	turnos = 0
 
@@ -58,9 +60,16 @@ func activar(nuevo_modo: Modo, espera := 0.0, primera_sin_adelanto := false) -> 
 ## Deja de repartir (el caballero salió de la zona o murió) y anula lo que estuviera pedido y sin soltar.
 func pausar() -> void:
 	activo = false
+	_adelantada = false
 	for a: Enemigo in tiradores:
 		if is_instance_valid(a):
 			a.cancelar_tiro()
+
+
+## Una salva fuera de reloj (una bola contra el muro): sale ya o, si están tensando, al acabar. Como mucho una pendiente;
+## el reloj de las salvas vuelve a empezar con ella.
+func adelantar_salva() -> void:
+	_adelantada = activo
 
 
 ## Regala «segundos» de calma (una bola devuelta): el siguiente turno se retrasa eso, y un tiro que se estuviera
@@ -91,6 +100,11 @@ func _physics_process(delta: float) -> void:
 	if not activo or bloqueado:
 		return
 	_t += delta
+	if _adelantada and not tiradores.any(func(a: Enemigo) -> bool: return is_instance_valid(a) and a.tirando()):
+		var antes := salvas
+		_empezar_salva()
+		_adelantada = salvas == antes
+		return
 	if modo == Modo.SALVA:
 		if PlanDisparos.toca_salva(_t, periodo):
 			_empezar_salva()

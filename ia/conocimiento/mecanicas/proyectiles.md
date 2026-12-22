@@ -26,6 +26,7 @@
 | Flecha clavada | 10 s | `Flecha.DURACION_CLAVADA` |
 
 ## Cómo está hecho
+- Muro de escudos (`t5-muro-escudos`): una bola que daña a un escudo adelanta la salva de sus arqueros (`DirectorDisparos.adelantar_salva()`, una pendiente como mucho).
 - Ambos proyectiles comprueban cada paso de física con un **rayo** (no con un área) para no «saltarse» al objetivo.
 - Devolución: `Jugador._resolver_golpe()` ve un `Golpe.rebotable` parado a tiempo → `PARRY`; quien lanzó pide la
   dirección a `Jugador.devolver_proyectil()` → `DevolverProyectil` → `Devolucion` (pura) → `BolaFuego.devolver()`.

@@ -1517,7 +1517,7 @@ else:
     CLIPS_PROPIOS = None
 
 CLIPS_ESQ = None
-if PERSONAJE == "esqueleto":  # sus clips del descenso (clips_esqueleto.py), antes de los tres últimos (ver ANIMS)
+if PERSONAJE in ("esqueleto", "esqueleto_sin_escudo"):  # clips del descenso (clips_esqueleto.py), antes de los tres últimos
     import types  # noqa: E402
     import clips_esqueleto as CLIPS_ESQ  # noqa: E402
     _filas = list(ANIMS.items())
@@ -1677,7 +1677,7 @@ if __name__ == "__main__":
     # vuelo del mago negro se perdía la escala de las piernas recogidas y salían las botas. Se conservan solo en los que
     # tienen clips propios (él y los Rumes).
     bpy.ops.export_scene.gltf(filepath=str(OUT / ARCHIVO), export_format="GLB",
-                              export_optimize_animation_keep_anim_object=CLIPS_PROPIOS is not None,
+                              export_optimize_animation_keep_anim_object=CLIPS_PROPIOS is not None or CLIPS_ESQ is not None,
                               use_selection=True, export_animations=True,
                               export_animation_mode="NLA_TRACKS", export_anim_slide_to_zero=True)
     print("EXPORT OK")

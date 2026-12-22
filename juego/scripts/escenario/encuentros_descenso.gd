@@ -112,6 +112,7 @@ func _crear_vigia() -> void:
 	carrera.cuerno = cuerno
 	for p: Vector2 in MapaDescenso.RUTA_VIGIA:
 		carrera.ruta.append(_tramo.to_global(_en(p)))
+	carrera.mira = _tramo.to_global(_en(MapaDescenso.VIGIA_MIRA))
 	vigia.add_child(carrera)
 	add_child(vigia)
 	vigia.set_meta(&"puesto", vigia.global_position)

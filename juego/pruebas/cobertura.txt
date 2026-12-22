@@ -127,9 +127,12 @@ juego/scripts/personajes/vigia | t5_vigia
 juego/scripts/personajes/partida_tabas | t5_cornisa
 juego/scripts/personajes/marca_delatora | t5_vigia
 juego/arte/shaders/silueta_arcana | t5_vigia
-juego/scripts/escenario/reglas_tronco | t5_troncos t5_terraplen
-juego/scripts/escenario/tronco_rodante | t5_troncos t5_terraplen
-juego/scripts/escenario/cuna_tronco | t5_terraplen
+juego/scripts/escenario/reglas_tronco | t5_troncos t5_terraplen t5_muro_tronco
+juego/scripts/escenario/tronco_rodante | t5_troncos t5_terraplen t5_muro_tronco
+juego/scripts/escenario/cuna_tronco | t5_terraplen t5_muro_tronco
+juego/scripts/escenario/muro_escudos | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_recorrido t5_limites t5_muro_tronco
+juego/scripts/personajes/formacion_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_muro_tronco
+juego/pruebas/piloto/piloto_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_muro_tronco
 juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
 juego/scripts/escenario/encuentro_vado | t5_vado t5_recorrido t5_limites
 juego/scripts/escenario/ejercito | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial

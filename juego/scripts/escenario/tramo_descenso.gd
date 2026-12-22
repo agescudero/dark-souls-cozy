@@ -4,8 +4,8 @@ extends Tramo
 ## poblado. Suelo (CampoDescenso), rocas, arroyo y orla del límite (DecoradoDescenso), el puente y la isla arcanos
 ## (ArcanoIsla), un bosque despejado que se inclina ladera abajo, un Marker3D por beat (T5_B01…T5_B14), sus encuentros
 ## (EncuentrosDescenso), el campo de los troncos (TramoDescensoTroncos), el «Continuará…» provisional, los enemigos del
-## vado (EncuentroVado) y el ejército de la
-## explanada (Ejercito). Es el último tramo de la lista.
+## vado (EncuentroVado), el ejército de la explanada (Ejercito) y el muro de escudos (MuroEscudos). Es el último tramo
+## de la lista.
 
 const SEMILLA := 21
 const VISTA := 35.264  ## grados: lo que baja la cámara
@@ -21,6 +21,7 @@ var fin: FinProvisional
 var troncos: TramoDescensoTroncos  ## el campo de los troncos (⑥ y ⑦)
 var entrada: EntradaDescenso
 var vado: EncuentroVado
+var muro: MuroEscudos
 var decorado: DecoradoDescenso
 var encuentros: EncuentrosDescenso  ## null si un guion lo ha apagado
 var arcano: ArcanoIsla
@@ -66,15 +67,19 @@ func _ready() -> void:
 	ejercito.name = "Ejercito"
 	ejercito.tramo = self
 	add_child(ejercito)
+	muro = MuroEscudos.new()
+	muro.name = "Muro"
+	add_child(muro)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…», enemigos (cuerno, troncos, vado y
-## ejército) ni zarzal (hoyo abierto y paso libre).
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…», enemigos (cuerno, troncos, vado,
+## ejército y muro) ni zarzal (hoyo abierto y paso libre).
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
 	troncos.apagar()
 	vado.apagar()
 	ejercito.apagar()
+	muro.apagar()
 	if encuentros:
 		encuentros.queue_free()
 		encuentros = null

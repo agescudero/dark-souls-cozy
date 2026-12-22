@@ -62,8 +62,13 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 
 ### `vigia.gd` — `Vigia` (Node; componente de un `Esqueleto`), `partida_tabas.gd` — `PartidaTabas` (Node3D)
 `Vigia`: al alertarse, el esqueleto corre por `ruta` a su `Cuerno` y lo toca en vez de pelear (`Esqueleto.vigia`,
-`desplazar()`). **Entrada:** `disparar()`, `manda()`, `reiniciar()`, `avanzar()`. `PartidaTabas`: dos jugadores, huesecillos
-que saltan; `jugando()`, `lanzamientos`. **Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
+`desplazar()`). **Entrada:** `disparar()`, `manda()`, `reiniciar()`, `avanzar()`; toca con `tocar_cuerno`, el cuerno en la
+mano. `PartidaTabas`: dos jugadores sentados (`jugar_tabas*`), huesecillos que saltan; `jugando()`, `lanzamientos`.
+**Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
+
+### `armas_dejadas.gd` — `ArmasDejadas` (Node3D; hijo de un `Esqueleto`)
+Manos libres para los gestos sin armas: `dejar()` esconde las de las manos y las pone en el suelo (`atrezo_esqueleto_v1`),
+`tomar()` las devuelve; `cuerno()` da la pieza del atrezo. Lo usan `PartidaTabas`, `Vigia` y `Cuerno`.
 
 ### `marca_delatora.gd` — `MarcaDelatora` (Node3D; la crea un `Enemigo` con `delatable`)
 La silueta de huesos de un dormido vista con la túnica (copia del modelo en la pose final de `caer_bocabajo`, sin armas ni
@@ -72,6 +77,9 @@ armadura, sombreador `arte/shaders/silueta_arcana.gdshader`). **Pruebas:** guion
 ### `formacion_marcha.gd` — `FormacionMarcha` (RefCounted; funciones estáticas puras, `t5-ejercito`)
 Reglas del bloque que marcha: `puestos()`, `en_mundo()`, `girar()`, `siguiente()` (ESPERA → AVISO → MARCHA → SUELTOS → REGRESO) e `interiores()` (los dos anillos). Lo aplica `Ejercito` (escenario). **Pruebas:** `prueba_formacion_marcha`.
 - **Esqueleto en formación:** `en_formacion`, `paso_formacion`, `mirada_formacion` (`_en_formacion()`: se mueve como le dicen, sin decidir ni atacar) y `desnivel_max` (0,8 m; el ejército, 2).
+
+### `formacion_muro.gd` — `FormacionMuro` (RefCounted, regla pura)
+El muro de escudos del tramo 5 (`t5-muro-escudos`): `Estado` `ESPERA/AVANCE/FIRME/ROTO`, `activar()`, `avanzar()`, `golpes_dados()`, `revisar()` (rotura), `detras()`, `tope()`, `puestos_x()` (cerrar filas), `z_arqueros()`, `huida()`, `recomponer()`. La aplica `MuroEscudos` ([escenario_tramos](escenario_tramos.md)). Ganchos en los enemigos: `Esqueleto.puesto_formacion` (`_en_puesto_del_muro()`) y señal `quemado`, `Arquero.puesto_marcha`/`vel_marcha`/`sonido_tensar`, `DirectorDisparos.adelantar_salva()`, `Enemigo.curar_del_todo()`. **Pruebas:** `prueba_formacion_muro`, guiones `t5_muro_*`.
 
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.

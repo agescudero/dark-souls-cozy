@@ -205,8 +205,8 @@ func _turnos() -> void:
 	var antes: float = (await _siguiente_turno())[0]
 	var uno := await _siguiente_turno()
 	var dos := await _siguiente_turno()
-	_comprobar(antes < 1.0 and absf(uno[0] - 3.5) < 0.1 and uno[1] == 0 and dos[1] == 0,
-			"t5_troncos: cada 3,5 s y, parado en la calle 125, siempre por ella",
+	_comprobar(antes < 1.0 and absf(uno[0] - 2.5) < 0.1 and uno[1] == 0 and dos[1] == 0,
+			"t5_troncos: cada 2,5 s y, parado en la calle 125, siempre por ella",
 			"primero %.2f, luego %.2f; calles %s" % [antes, uno[0], campo.turnos])
 	_comprobar(jugador.camara._bloqueos.has(&"t5_troncos"), "t5_troncos: la cámara se pone lejos")
 	_colocar(_mundo(Vector2(46, 120)))
@@ -227,20 +227,31 @@ func _turnos() -> void:
 	jugador.invulnerable_guion = false
 
 
-## Cruza el campo andando a paso constante, sin mirar lo que viene: algún tronco le da.
+## Cruza el campo andando a paso constante, sin mirar lo que viene: con cualquiera de las dos vestimentas, algún tronco
+## le da (con túnica corre más, y el primero tiene que salir pronto).
 func _cruzar_sin_reaccionar() -> void:
-	_colocar(_mundo(Vector2(46, 131.5)))  # fuera del campo: entra andando, como en el juego
-	ReinicioMundo.ejecutar(get_tree())
-	campo.escudo.set_physics_process(false)
-	campo.director.bloqueado = true
-	jugador.vida = jugador.vida_max()
-	_golpes.clear()
-	await _esperar(0.3)
-	for p: Vector2 in [Vector2(46, 125), Vector2(46, 119), Vector2(55, 115.5), Vector2(57.3, 110.5)]:
-		await _ir_a(_mundo(p), 0.3, 8.0)
-	var dados := _golpes.filter(func(g: Array) -> bool: return g[0] == jugador and g[1] == Golpe.HERIDO).size()
-	_comprobar(dados >= 1, "t5_troncos: cruzando sin reaccionar, un tronco le alcanza", "golpes %d, turnos %s" % [dados, campo.turnos])
-	campo.director.bloqueado = false
+	jugador.equipo.obtener(Equipo.TUNICA)
+	for con: String in ["coraza", "túnica"]:
+		jugador.equipar_atuendo(&"caballero" if con == "coraza" else &"hechicero")
+		await _esperar(1.0)
+		_colocar(_mundo(Vector2(46, 131.5)))  # fuera del campo: entra andando, como en el juego
+		ReinicioMundo.ejecutar(get_tree())
+		campo.escudo.set_physics_process(false)
+		campo.director.bloqueado = true
+		jugador.vida = jugador.vida_max()
+		jugador._t_gracia = 0.0
+		_golpes.clear()
+		await _esperar(0.3)
+		for p: Vector2 in [Vector2(46, 125), Vector2(46, 119), Vector2(55, 115.5), Vector2(57.3, 110.5)]:
+			await _ir_a(_mundo(p), 0.3, 8.0)
+		var dados := _golpes.filter(func(g: Array) -> bool: return g[0] == jugador and g[1] == Golpe.HERIDO).size()
+		var puesta := jugador.equipo.pieza(Equipo.Ranura.VESTIMENTA)
+		_comprobar(dados >= 1 and (puesta == Equipo.TUNICA) == (con == "túnica"),
+				"t5_troncos: cruzando sin reaccionar con %s, un tronco le alcanza" % con,
+				"lleva %s, golpes %d, turnos %s" % [puesta, dados, campo.turnos])
+		campo.director.bloqueado = false
+	jugador.equipar_atuendo(&"caballero")
+	await _esperar(1.0)
 
 
 func _flechas() -> void:
