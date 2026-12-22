@@ -214,3 +214,17 @@ func _recorrer(desde: Vector2i, al_reves: bool) -> Dictionary:
 					vistas[b] = true
 					cola.append(b)
 	return vistas
+
+
+## ⑬ (tarea t5-muro-escudos): los puestos del muro son suyos, y la senda alta desemboca encima de donde paran los arqueros.
+func prueba_el_muro_de_escudos() -> void:
+	var f := FormacionMuro.new()
+	f.linea = f.z_fin
+	for i in 3:
+		iguales(MapaDescenso.zona_en(Vector2(FormacionMuro.X_TRES[i], f.z_ini)), &"t5_muro", "escudo %d en su zona" % i)
+	for p: Vector2 in MapaDescenso.MURO_ARQUEROS:
+		comprobar(MapaDescenso.transitable(p) > 0.2, "arquero en lo pisable en %s" % p)
+	var borde := Vector2(FormacionMuro.X_GARGANTA.x - 0.25, f.z_arqueros())
+	casi(MapaDescenso.altura(borde), MapaDescenso.ALTURA_SENDA, "la senda llega hasta la altura de los arqueros", 0.02)
+	comprobar(MapaDescenso.altura(borde) - MapaDescenso.altura(Vector2(58.5, f.z_arqueros())) > 2.0, "se cae desde arriba")
+	comprobar(borde.y < f.linea - 1.0, "por detrás de la línea")

@@ -19,6 +19,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.
   Lo añade el autoload `Arranque` con `-- --piloto --guion=<nombre>`.
 - `piloto/piloto_camara.gd`: base de los guiones `t3_*` (los `t4_*` van con `piloto.gd` y su `_mundo()` del tramo 4; `Arranque.PREFIJOS_TUTORIAL` los juega en el tutorial) (preparar la cámara de la llama, `_andar_local`, `_hasta`, `_matar`, `_golpear_al_mago`, `_cruzar_a(fase)`, `_esperar_cerca`, `_guardia_contra_el_jefe`).
+- `piloto/piloto_muro.gd`: base de los guiones `t5_muro_*` (`_preparar`, `_activar`, `_equipar`, `_estocada`, `_tras_la_salva`, `_vencer_con_espada`, `_sin_morir`).
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
 - Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
@@ -30,6 +31,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_interfaz` | Mapa de botones (`Controles`: pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda), `IconosEntrada` y `datos/textos.csv` (claves, traducciones y marcas de botón) |
 | `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
 | `prueba_equipo_y_curas` | `Equipo` y `Pieza` (catálogo, compatibilidad, velocidad, vida y maná, radios), `Equipo.ATUENDOS` y `RuletaAtuendos`, `VidaPorEquipo`, `Curacion` y `EstadoFunda` |
+| `prueba_formacion_muro` | `FormacionMuro`: estados, golpes de escudo, cerrar filas, rotura, tope, puestos de los arqueros, huida y recomposición |
 | `prueba_estado` | `EstadoJuego` (esperanza, oro, checkpoints, reiniciar), muerte tipo Souls, `ReglasReinicio`, `ReglasMemorial`, `SorteoEsperanza` y `CuentasResurreccion` |
 | `prueba_combate` | `Devolucion` (cono, elección, rebote), `PulsacionEsquivar`, `Percepcion` y `ConductaVistazos`, `TacticaFlanqueo` |
 | `prueba_planes` | `PlanVuelo`, `PlanEsquinas`, `PlanEscolta`, `PlanDisparos` y `PlanRutina` |
@@ -80,6 +82,9 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t2_limites` | Santuario: bordes, foso, flechas desde la galería, ni troncos ni límites en lo pisable |
 | `t3_atmosfera` (manual, `extra`) | Cámara de la llama de noche (`t3-atmosfera`): muros del kit sin cajas, cinco grabados en su `Hueco`, vegetación, ≤ 2 luces con sombra, pila y resplandor que se apagan con la llama, emisores con nombre (cántico mudo), derrota (braseros bajos, ambiente callado, haz de la salida). Con `--capturas`, una foto por beat y fase |
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
+| `t5_muro_estocada` | El muro (`t5-muro-escudos`): espera, tres golpes, avance, firme, salvas cada 3 s, no se cruza la línea, a lo loco se muere, y se gana con la estocada |
+| `t5_muro_fuego` | El muro: esperanza, encuadre, cerrar filas, huida y reinicio; tres bolas tumban los escudos, no llegan a los arqueros y cada una trae su salva |
+| `t5_muro_senda` | El muro: por las dos rocas a la senda, caer sobre un arquero y romper el muro por detrás |
 | `t5_recorrido` | El tramo 5 (`t5-greybox`): el escalón de 0,8 m (corte limpio, esqueletos en el borde), los 24 saltos con coraza y túnica, el tramo entero ida y vuelta, el «Continuará…» y fotos por beat |
 | `t5_limites` | Los límites del tramo 5: no se sale andando ni saltando, el vado rescata sin daño, ni árboles ni orla en el camino y nada lo tapa |
 | `t5_memorial` | La entrada del tramo 5 (`t5-titulo-caido`): el título solo hacia el oeste y una vez, oculto en pausa y esperando a un mensaje; el caído verde y su memorial; la vasija con 3 monedas; morir y reaparecer en él; recarga con el túmulo |

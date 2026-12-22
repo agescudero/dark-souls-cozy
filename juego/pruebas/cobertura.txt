@@ -119,6 +119,9 @@ juego/scripts/escenario/tramo | t2_limites t2_salvas tutorial_memorial tutorial_
 juego/scripts/escenario/mapa_descenso | t5_recorrido t5_limites t5_memorial
 juego/scripts/escenario/campo_descenso | t5_recorrido t5_limites
 juego/scripts/escenario/decorado_descenso | t5_recorrido t5_limites
+juego/scripts/escenario/muro_escudos | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_recorrido t5_limites
+juego/scripts/personajes/formacion_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda
+juego/pruebas/piloto/piloto_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda
 juego/scripts/escenario/tramo_descenso | t5_recorrido t5_limites t5_memorial
 juego/scripts/escenario/entrada_descenso | t5_memorial tutorial_decorado
 juego/scripts/escenario/reinicio_mundo | tutorial_muerte reinicio tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe

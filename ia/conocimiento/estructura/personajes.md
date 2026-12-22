@@ -60,6 +60,9 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
 
 
+### `formacion_muro.gd` — `FormacionMuro` (RefCounted, regla pura)
+El muro de escudos del tramo 5 (`t5-muro-escudos`): `Estado` `ESPERA/AVANCE/FIRME/ROTO`, `activar()`, `avanzar()`, `golpes_dados()`, `revisar()` (rotura), `detras()`, `tope()`, `puestos_x()` (cerrar filas), `z_arqueros()`, `huida()`, `recomponer()`. La aplica `MuroEscudos` ([escenario_tramos](escenario_tramos.md)). Ganchos en los enemigos: `Esqueleto.puesto_formacion` (`_en_formacion()`) y señal `quemado`, `Arquero.puesto_marcha`/`vel_marcha`/`sonido_tensar`, `DirectorDisparos.adelantar_salva()`, `Enemigo.curar_del_todo()`. **Pruebas:** `prueba_formacion_muro`, guiones `t5_muro_*`.
+
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
 - **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y

@@ -327,5 +327,8 @@ La bajada del mirador al poblado, en greybox. El último de la lista; el tramo 4
 La entrada del tramo (`t5-titulo-caido`): el rótulo al cruzar `MapaDescenso.TITULO` hacia el oeste, el caído verde con su
 `Memorial` (`descenso`) y la vasija del bancal C (`CAIDO`, `CAIDO_GIRO`, `VASIJA`, `VASIJA_ORO`). **Pruebas:** guion `t5_memorial`.
 
+### `muro_escudos.gd` — `MuroEscudos` (Node3D; hijo de `TramoDescenso`, `muro`)
+El beat ⑬ (`t5-muro-escudos`): crea los tres esqueletos, los cuatro arqueros y su `DirectorDisparos`, aplica `FormacionMuro`, pone el tope que no deja cruzar la línea, adelanta la salva con cada bola, encuadra lejos ×1,15 y se reinicia con `ReinicioMundo`. **Entrada:** `_physics_process`, `_formar`, `_frenar`, `_disparos`, `_recomponer`, `reiniciar_mundo()`, `apagar()`. **Pendiente:** el tronco con su cuña (espera a `troncos-rodantes`). **Pruebas:** guiones `t5_muro_estocada`, `t5_muro_fuego`, `t5_muro_senda`.
+
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites`.
