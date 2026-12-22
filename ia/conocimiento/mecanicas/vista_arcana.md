@@ -2,13 +2,16 @@
 
 > Lo que solo existe con la túnica puesta (o lo que ella hace desaparecer). Mecánica para todo el juego; su primer uso es el
 > puente y el oratorio de la cámara de la llama. **Palabras clave:** arcano, vista arcana, conjunto arcano, túnica, puente
-> etéreo, oratorio, pretil, zumbido, disolución, turquesa, suelo arcano, negar el cambio de atuendo.
+> etéreo, oratorio, pretil, zumbido, disolución, niebla, ruina espectral, piedra fantasma, distorsión, turquesa, violeta, suelo arcano, negar el cambio de atuendo.
 
 ## Qué hace (para el jugador)
 - Tras vencer al mago negro (fotograma 84 de la derrota) suena junto al pretil este de la cámara un **zumbido** etéreo (coral
   aireado, otro timbre que el del cristal). Es la única pista: mirando no hay nada.
 - Con la **túnica** puesta, el pretil de (28,5, 16,75)–(28,5, 19,25) se esfuma y el **puente** (de (28, 18) a (33,5, 18)) y el
-  **oratorio** (octógono de 7 × 7 m, a +10) se materializan en 0,6 s, translúcido turquesa, del muro hacia fuera. En el oratorio:
+  **oratorio** (octógono de 7 × 7 m, a +10) se forman como niebla en 0,6 s, del muro hacia fuera. Son una
+  **ruina espectral** translúcida, turquesa con remolinos violetas que fluyen despacio: losas irregulares con las juntas como vetas
+  de luz, niebla debajo y a ras, el fondo deformado al mirar a través, bordes deshilachados, pretiles mellados y pilares rotos.
+  En el oratorio:
   un altar con una **llamita** de esperanza (valor 1) y **nueve vasijas** con oro (2–4 monedas cada una). Sin túnica no hay nada
   de eso (ni las monedas sueltas ni la llamita) y el pretil vuelve a ser un muro.
 - La primera vez que ocurre en la partida, la cámara se deja llevar un poco hacia el oratorio (peso 0,35, 2,5 s) **sin quitar el control**.
@@ -21,7 +24,11 @@
 | Regla | Valor | Dónde |
 |---|---|---|
 | Fundido | 0,6 s (invertible a medias) | `ConjuntoArcano.fundido` |
-| Color y alfa | #5FE3D0, alfa 0,45 + fresnel | `arte/shaders/arcano.gdshader` (`color`, `alfa`, `fresnel_potencia`) |
+| Colores | vetas #5FE3D0, piedra #1F6E78, violeta #6E4FC4 (≈ 1/3) | `arte/shaders/arcano.gdshader` (`color`, `color_hondo`, `color_violeta`) |
+| Alfa de la piedra | 0,35–0,7 (más en vetas, reborde y costados) | ídem (`alfa_min`, `alfa_max`) |
+| Losas y flujo | 0,8 m; 0,1 m/s | ídem (`tam_losa`, `flujo`) |
+| Deformación del fondo | 0,006 (UV de pantalla), solo suelos | ídem (`distorsion`) |
+| Jirones del borde | hasta 0,4 m por fuera; reborde claro de 0,28 m por dentro | `RuinaArcana.FUERA`, `REBORDE` |
 | Colisión del conjunto | desde el progreso 0,5 del fundido | `ReglasArcano.con_colision()` |
 | Qué existe | `CON_TUNICA`: activo y con túnica; `SIN_TUNICA`: salvo activo y con túnica | `ReglasArcano.existe()` |
 | Suelo pisado | en planta, huella + 0,3 m; pies hasta 1,5 m sobre el suelo | `ReglasArcano.MARGEN_HUELLA`, `ALTO_PIES`, `pisa()` |
@@ -40,8 +47,11 @@
   Lee `jugador.equipo.vestimenta == TUNICA` al oír `atuendo_cambiado` **y** `equipo_cambiado` (el menú también cambia de túnica).
   Al arrancar o recargar se pone ya en su estado (sin fundido, sin sonido, sin deriva). Señales: `revelado`, `revelado_por_primera_vez`
   (`EstadoJuego.vista_arcana_vista`, solo `CON_TUNICA`), `colision_cambiada(activa)`.
-- **Sombreador** `arcano.gdshader`: disolución desde `origen` (mundo) con borde luminoso; con progreso 1 queda el translúcido fijo.
-  `vestir(malla, glifos)` pone el material arcano propio; lo demás (vasijas, piedra) recibe un velo (`material_overlay`) solo durante el fundido.
+- **Mallas** `RuinaArcana` (puras y deterministas, en `Recursos`): solo dibujan; las colisiones siguen siendo cajas y el prisma del oratorio.
+- **Sombreador** `arcano.gdshader`: se forma como niebla desde `origen` (mundo); con progreso 1 queda la piedra fantasma. Lee UV2
+  (jirones, reborde). Con `suelo` = 1 compone él mismo el fondo deformado (`ALPHA` 1, `render_priority` −1) y descarta con la
+  profundidad las muestras más cercanas (sin fantasmas del caballero); los transparentes que queden detrás de un suelo no se ven a través.
+  `vestir(malla, suelo)` pone el material arcano propio; lo demás (vasijas, piedra) recibe un velo (`material_overlay`) solo durante el fundido.
 - **Seguridad simétrica:** lo que se esfuma no lo hace mientras `pisa(jugador)`; lo que reaparece espera a que `ocupado()` sea falso.
 - **Negar:** `Jugador.puede_cambiar_atuendo()` = libre y `not sobre_suelo_arcano()`; `CambioAtuendo.intentar()` distingue «se ignora» de «se niega»
   (`negar_arcano()`: `Efectos.chispas_arcano` + `arcano_niega`); `Interfaz._cambiar_pieza()` niega la vestimenta con `puede_cambiar_vestimenta()`.
@@ -52,11 +62,12 @@
   `ConjuntoArcano`, rellena `huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido` y cuelga mallas (con `vestir`), cuerpos y objetos de `contenido`;
   (3) `activar()` cuando toque; (4) si cruza el borde de lo pisable, `caja_paso()`/`paso_limites()` y un tapón; (5) árboles y esparcido fuera de la huella
   (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`). Los objetos de dentro van como hijos de `contenido` (las monedas que caen se quedan dentro).
-- Archivos: `ConjuntoArcano`, `ReglasArcano`, `ArcanoCamara` → [escenario_tramos](../estructura/escenario_tramos.md); `Jugador`, `CambioAtuendo` → [jugador](../estructura/jugador.md);
+- Archivos: `ConjuntoArcano`, `ReglasArcano`, `ArcanoCamara`, `RuinaArcana` → [escenario_tramos](../estructura/escenario_tramos.md); `Jugador`, `CambioAtuendo` → [jugador](../estructura/jugador.md);
   sonidos y `EstadoJuego` → [nucleo](../estructura/nucleo.md); sombreador → [arte](../estructura/arte.md).
 
 ## Pruebas
-- Unitaria `prueba_arcano` (`ReglasArcano`: modos, fundido e inversión, huella con margen y altura; datos de `MapaCamara.ARCANO_*` en `prueba_mapas_camara_sello`).
+- Unitaria `prueba_arcano` (`ReglasArcano`: modos, fundido e inversión, huella con margen y altura; `RuinaArcana`: determinismo,
+  medidas y ≤ 2.000 triángulos; datos de `MapaCamara.ARCANO_*` en `prueba_mapas_camara_sello`).
 - Guion `vista_arcana` (con `--capturas`: fotos con y sin túnica y fotogramas para el GIF): zumbido en el fotograma 84, puente y pretil con y sin túnica, tapón, deriva
   de cámara sin quitar el control, cruzar y no caerse, negación (cruceta y menú) sobre el puente, vasijas, oro y llamita, cambio forzado sobre el puente y en el pretil,
   recarga activa, árboles.
@@ -68,6 +79,9 @@
 ## Historia
 - Tarea `vista-arcana`: la mecánica y su primer uso (el puente y el oratorio de la cámara). Decisión de Álvaro: fundido de 0,6 s (no 1,0 s) y negar también la vestimenta del menú de equipo.
   El SPEC está en `juego/tasks/vista-arcana/`.
+
+- Tarea `sala-magica`: de cajas turquesa con rejilla («ciberespacio») a ruina espectral. Álvaro eligió piedra fantasma (no niebla ni
+  agua), formas de ruina y turquesa con violeta. La isla arcana del tramo 5 hereda el aspecto.
 
 ## Más detalle
 - `docs/niveles/tutorial_04_prompt.md`, §5.2 (vista arcana) y beats ④ y ⑤; `docs/niveles/tutorial_04_camara.png` y `.json`.
