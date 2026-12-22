@@ -42,7 +42,27 @@ que en reposo será menos. Por debajo del umbral de 1 s. No hay medida limpia de
   la batería; `esperanza_enemigos`, verde en la pasada 1 y en 2 de 3 repeticiones (en la otra, al caballero lo matan a
   mitad del guion). No se ha comprobado si `main` falla igual.
 
-## Problemas abiertos
+## Problemas abiertos (fallos intermitentes, por analizar)
+Se fusionó en `main` el 2026-12-22 con estos fallos, por decisión de Álvaro. Ninguna batería completa salió limpia.
+
+**A. `esperanza_enemigos` falla a ratos.** No se ha comprobado si `main` falla igual sin esta tarea, que sí cambia
+`jugador.gd` y `enemigo.gd`.
+- Comprobaciones vistas fallar: «el caballero muere y reaparece (14.0 s)»; en la última batería, «la segunda llamita no
+  repite el mensaje (esperanza 0, «», estado 5, vida 0, montón { "escena": "res://escenas/demo.tscn", "posicion":
+  (1.2, 0.0, 0.680323), "valor": 2 }, llamas 1)» (69 bien, 1 fallo). En otra pasada, al caballero lo matan a mitad.
+- Frecuencia al repetirlo solo: 3 de 4 en verde (antes, 2 de 3).
+
+**B. Godot se cierra al arrancar un guion (código -1073741819).** Visto en `t3_recarga`, `t3_derrota` y `t3_ritual`
+(este, a los 4 s, «el guion no llegó al final», 0 comprobaciones). Repetidos solos: 6/6, 5/5 y 5/5 en verde. No es el
+cierre **al salir** ya descrito en `juego/pruebas/LEEME.md`: aquí el guion no llega a ejecutarse.
+
+**Otros, vistos antes:** `tutorial_ruinas` («A cae entre 0,2 y 0,4 s…», 0,44 s; 4 repeticiones en verde).
+`tutorial_combate1` (aviso de fijar) tenía causa en el propio guion y quedó corregido.
+
+**Pendiente tras `clips-esqueleto-descenso`:** `partida_tabas.gd` y `vigia.gd` siguen con los movimientos provisionales
+(falta usar `jugar_tabas` y `tocar_cuerno`).
+
+**Pendiente de probar jugando:** CA1 (salto sobre las tabas) y CA6 (perseguir al vigía).
 
 ## Última sesión
-2026-12-22 — implementada, sin commit.
+2026-12-22 — implementada y fusionada en `main`.
