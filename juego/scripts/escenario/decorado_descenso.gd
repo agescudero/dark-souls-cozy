@@ -1,7 +1,7 @@
 class_name DecoradoDescenso
 extends RefCounted
 ## El greybox del tramo 5: la roca de cada corte (cara vertical en la línea del desnivel y tapa a ras del suelo alto), las
-## rocas que se pisan y las de cobertura, el tronco de la zanja, el árbol hueco, la pasarela arcana, el arroyo y la orla de
+## rocas que se pisan y las de cobertura, el tronco de la zanja, el árbol hueco, el arroyo y la orla de
 ## matas y piedras que marca el límite de lo pisable.
 
 const HUNDIDO := 0.3  ## m que las cajas de los cortes bajan por debajo del suelo bajo
@@ -35,9 +35,6 @@ func construir() -> void:
 	_coberturas()
 	_tronco()
 	_arbol_hueco()
-	var pasarela := MapaDescenso.PASARELA
-	_caja("pasarela", pasarela.get_center(), MapaDescenso.ALTURA_TERRAPLEN - 0.15,
-			Vector3(pasarela.size.x, 0.3, pasarela.size.y), 0.0, &"arcano")
 	_arroyo()
 
 
@@ -170,6 +167,8 @@ func construir_orla() -> void:
 		while x < zona.end.x:
 			var p := Vector2(x, z) + Vector2(azar.randf_range(-0.35, 0.35), azar.randf_range(-0.35, 0.35))
 			x += PASO_ORLA
+			if MapaDescenso.distancia_arcana(p) < 0.5:
+				continue  # ni en la boca del puente ni debajo de lo arcano
 			var s := _padre.transitable(p)
 			if s > -ORLA_DESDE or s < -ORLA_HASTA or _padre.nivel.transitable(p + _padre.desplazamiento()) > -ORLA_DESDE:
 				continue
@@ -233,7 +232,7 @@ func _choque(nombre: String, tam: Vector3, t: Transform3D) -> void:
 
 
 func _material(clase: StringName) -> StandardMaterial3D:
-	const COLORES := {&"roca": Color("56524c"), &"madera": Color("4a3628"), &"mata": Color("2f4a34"), &"arcano": Color("2d6e66")}
+	const COLORES := {&"roca": Color("56524c"), &"madera": Color("4a3628"), &"mata": Color("2f4a34")}
 	return Recursos.obtener(StringName("descenso_" + clase), func() -> StandardMaterial3D:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = COLORES[clase]

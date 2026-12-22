@@ -1,7 +1,7 @@
 # Vista arcana — mecánica
 
 > Lo que solo existe con la túnica puesta (o lo que ella hace desaparecer). Mecánica para todo el juego; su primer uso es el
-> puente y el oratorio de la cámara de la llama. **Palabras clave:** arcano, vista arcana, conjunto arcano, túnica, puente
+> puente y el oratorio de la cámara de la llama; el segundo, [la isla del tramo 5](vista_arcana_isla.md). **Palabras clave:** arcano, vista arcana, conjunto arcano, túnica, puente
 > etéreo, oratorio, pretil, zumbido, disolución, niebla, ruina espectral, piedra fantasma, distorsión, turquesa, violeta, suelo arcano, negar el cambio de atuendo.
 
 ## Qué hace (para el jugador)
@@ -33,7 +33,7 @@
 | Qué existe | `CON_TUNICA`: activo y con túnica; `SIN_TUNICA`: salvo activo y con túnica | `ReglasArcano.existe()` |
 | Suelo pisado | en planta, huella + 0,3 m; pies hasta 1,5 m sobre el suelo | `ReglasArcano.MARGEN_HUELLA`, `ALTO_PIES`, `pisa()` |
 | Alguien dentro (al reaparecer) | huella + 0,3 m; entre −1 y +3 m del suelo | `ConjuntoArcano.ocupado()`, `ALTO_DENTRO` |
-| Zumbido | radio 9 m, bucle `zumbido_arcano` | `ConjuntoArcano.radio_zumbido`, `punto_zumbido` |
+| Zumbido | 9 m **desde el caballero** (no la cámara, que es el oyente); entero en el 35 % del radio; bucle `zumbido_arcano` | `ConjuntoArcano.radio_zumbido`, `punto_zumbido`, `ReglasArcano.volumen_zumbido()` |
 | Negación del cambio | enfriamiento 0,4 s (reloj real) | `Jugador.ENFRIA_NIEGA`, `negar_arcano()` |
 | Deriva de cámara | peso 0,35 hacia (31, 18); ida 0,8 s, total 2,5 s, vuelta 1,0 s | `ArcanoCamara.deriva_*` |
 | Oro de las vasijas | 3,2,4,2,3,4,2,3,2 (25) | `MapaCamara.ARCANO_ORO` |
@@ -42,6 +42,8 @@
 
 ## Cómo está hecho
 - **`ConjuntoArcano`** (Node3D, grupo `&"arcanos"`): lo suyo cuelga de `contenido`. Existir = `contenido` visible y con su proceso
+  `anuncia_primera_vez` = falso: ese conjunto no marca `vista_arcana_vista` (uno activo desde el principio anularía la
+  deriva de cámara del mago). El volumen del zumbido lo pone él (`_oir()`), sin `max_distance`.
   activo (apagarlo saca a sus cuerpos del espacio físico y para sus procesos sin tocar el estado de juego: una vasija rota sigue rota).
   Modo `CON_TUNICA` / `SIN_TUNICA`, `activo` (con la vista apagada nada `CON_TUNICA` existe y lo `SIN_TUNICA` es el mundo de siempre).
   Lee `jugador.equipo.vestimenta == TUNICA` al oír `atuendo_cambiado` **y** `equipo_cambiado` (el menú también cambia de túnica).
@@ -58,11 +60,14 @@
 - **Límites del terreno:** el puente nace donde el terreno levanta su pared invisible. `Tramo.caja_paso()` / `paso_limites()` dejan sin pared ese
   tramo del borde (el terreno y su colisión no cambian) y `ArcanoCamara` pone un **tapón** (capa `LIMITES`) que cierra el paso mientras el puente
   no existe (se apaga con `colision_cambiada`). Con el puente, sus propias paredes (arcanas) cierran los lados.
-- **Montar otra vista en otra zona:** (1) datos de planta en el `Mapa…` del tramo; (2) un nodo hijo del tramo (como `ArcanoCamara`) que crea los
+- **Montar otra vista en otra zona:** (1) datos de planta en el `Mapa…` del tramo; (2) un nodo hijo del tramo que herede de
+  `VistaArcana` (losas, plataforma, pretiles, pilares, límites, tapón, vasijas, luz y niebla), como `ArcanoCamara` o
+  `ArcanoIsla`; cree su `ConjuntoArcano` (`huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido`) y cuelgue todo de
+  `contenido`; (3) `activo` cuando toque; (4) si cruza el borde de lo pisable, `caja_paso()`/`paso_limites()` y `_tapon()`;
   `ConjuntoArcano`, rellena `huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido` y cuelga mallas (con `vestir`), cuerpos y objetos de `contenido`;
   (3) `activar()` cuando toque; (4) si cruza el borde de lo pisable, `caja_paso()`/`paso_limites()` y un tapón; (5) árboles y esparcido fuera de la huella
   (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`). Los objetos de dentro van como hijos de `contenido` (las monedas que caen se quedan dentro).
-- Archivos: `ConjuntoArcano`, `ReglasArcano`, `ArcanoCamara`, `RuinaArcana` → [escenario_tramos](../estructura/escenario_tramos.md); `Jugador`, `CambioAtuendo` → [jugador](../estructura/jugador.md);
+- Archivos: `ConjuntoArcano`, `ReglasArcano`, `VistaArcana`, `ArcanoCamara`, `ArcanoIsla`, `RuinaArcana` → [escenario_tramos](../estructura/escenario_tramos.md); `Jugador`, `CambioAtuendo` → [jugador](../estructura/jugador.md);
   sonidos y `EstadoJuego` → [nucleo](../estructura/nucleo.md); sombreador → [arte](../estructura/arte.md).
 
 ## Pruebas

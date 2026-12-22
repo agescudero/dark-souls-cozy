@@ -103,8 +103,6 @@ const FORMAS := [
 	[&"campo", &"poligono", CAMPO, 0.0, &"tierra"],
 	[&"pie_rocas", &"poligono", PIE_ROCAS, 0.0, &"tierra"],
 	[&"terraplen", &"poligono", TERRAPLEN, 0.0, &"piedra"],
-	[&"puente", &"camino", PUENTE, 2.5, &"piedra"],
-	[&"isla", &"poligono", ISLA, 0.0, &"piedra"],
 	[&"paso_ejercito", &"camino", PASO_EJERCITO, 5.0, &"tierra"],
 	[&"explanada", &"poligono", EXPLANADA, 0.0, &"tierra"],
 	[&"bajada_vado", &"camino", BAJADA_VADO, 4.0, &"tierra"],
@@ -192,9 +190,30 @@ const LEJOS_AGUA := 6.0
 const AGUA_VADO := Rect2(42, 64.5, 8, 7.5)
 const COTA_RESCATE := 1.5
 const MARGEN_SEGURO := 1.0  ## m alrededor del agua del vado que no valen como «último suelo firme»
-## El tramo del puente arcano que salva el arroyo: debajo el terreno baja y encima va una losa.
-const PASARELA := Rect2(24, 118.75, 6.2, 2.5)
-const CAUCE_PASARELA := Rect2(25.5, 118, 3.0, 4)
+
+# --- Vista arcana (beat ⑧, `ArcanoIsla`) --------------------------------------------------------------
+
+## El puente y la isla solo existen con la túnica: no son terreno (no están en FORMAS), flotan a ALTURA_TERRAPLEN.
+const ARCANO_ANCHO_PUENTE := 2.5
+const ARCANO_GRUESO := 0.3  ## m de losa
+const ARCANO_PRETIL := 0.6  ## m, lo que se ve del borde
+const ARCANO_ALTO_LIMITE := 3.0  ## m, pared invisible (capa LIMITES)
+const ARCANO_CERCA := Rect2(-2, 100, 46, 40)  ## la planta de lo arcano con 14 m de margen
+const ARCANO_BOCA := 30.0  ## el borde oeste del terraplén
+const ARCANO_BOCA_HUELLA := 29.8  ## con el margen de 0,3 no alcanza a quien está en el terraplén contra el tapón
+const ARCANO_TAPON_X := 29.75  ## el centro del tapón (0,3 de grosor)
+const ARCANO_ALTAR := Vector2(15, 120)
+const ARCANO_ALTO_ALTAR := 0.7
+const ARCANO_VASIJAS: Array[Vector2] = [Vector2(16.4, 115.2), Vector2(19.8, 115.2), Vector2(22.6, 118.2), Vector2(22.6, 122),
+		Vector2(19.8, 124.8), Vector2(16.4, 124.8), Vector2(13.2, 123.2)]
+const ARCANO_ORO: Array[int] = [3, 2, 4, 3, 2, 4, 3]  ## monedas por vasija
+const ARCANO_PILARES := [[Vector2(15.7, 114.5), 2.2], [Vector2(12.5, 117.7), 1.5], [Vector2(15.7, 125.5), 1.8],
+		[Vector2(20.4, 114.5), 1.1]]
+const ARCANO_ZUMBIDO := Vector2(30.8, 118.4)
+const ARCANO_RADIO_ZUMBIDO := 7.0  ## m: desde el campo de abajo (a 8 m) no se oye
+const ARCANO_MARGEN_ARBOL := 2.0  ## m alrededor de lo arcano sin árboles
+const ARCANO_MARGEN_HONDO := 2.0  ## m alrededor en los que el terreno está en el fondo; más allá sube 1 m por metro
+const ARCANO_FONDO := 5.8  ## lo más alto que queda el terreno debajo
 
 # --- Zonas, beats y «Continuará…» ---------------------------------------------------------------------
 
@@ -280,8 +299,6 @@ static func altura_forma(id: StringName, p: Vector2) -> float:
 			return rampa(p, BARRANQUERA, 2.0, 1.5, ALTURA_CORRILLO, altura_campo(p))
 		&"campo", &"pie_rocas", &"terraplen":
 			return altura_campo(p)
-		&"puente", &"isla":
-			return ALTURA_TERRAPLEN
 		&"paso_ejercito":
 			return rampa(p, PASO_EJERCITO, 4.0, 1.5, altura_campo(p), ALTURA_EJERCITO_SUR)
 		&"explanada":
@@ -397,8 +414,25 @@ static func agua_en(p: Vector2) -> Vector3:
 	return mejor
 
 
-static func en_pasarela(p: Vector2) -> bool:
-	return PASARELA.grow(0.5).has_point(p)  # con el borde: las paredes del límite miden desde aquí
+# --- Vista arcana: consultas --------------------------------------------------------------------------
+
+## La planta de lo arcano (el puente y la isla), en planta. `desde`: la x donde se hace empezar el puente.
+static func huellas_arcanas(desde := ARCANO_BOCA_HUELLA) -> Array[PackedVector2Array]:
+	var m := ARCANO_ANCHO_PUENTE * 0.5
+	var z := PUENTE[0].y
+	var fin := PUENTE[1].x
+	return [PackedVector2Array([Vector2(desde, z - m), Vector2(desde, z + m), Vector2(fin, z + m), Vector2(fin, z - m)]), ISLA]
+
+
+## m en planta desde «p» hasta lo arcano (0 = encima o debajo). INF si está lejos: se pregunta por cada vértice del
+## relieve y por cada árbol, y a esa distancia ya no le importa a nadie.
+static func distancia_arcana(p: Vector2) -> float:
+	var d := INF
+	if not ARCANO_CERCA.has_point(p):
+		return d
+	for h in huellas_arcanas(PUENTE[0].x):
+		d = minf(d, maxf(0.0, -Geometria.distancia_forma([&"arcano", &"poligono", h, 0.0, &"piedra"], p)))
+	return d
 
 
 ## ¿Puede haber un árbol aquí? Ni sobre lo pisable ni pegado a él, ni en el arroyo. «s»: la distancia a lo pisable,
