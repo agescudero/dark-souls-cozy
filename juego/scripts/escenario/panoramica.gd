@@ -12,7 +12,7 @@ extends Node3D
 signal empezada
 signal terminada
 
-enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
+enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, LIBRE, SALIDA }
 
 @export_group("Cámara de vista")
 @export var fov := 43.0  ## grados verticales (≈ 70° horizontales en 16:9)
@@ -38,6 +38,13 @@ enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, SALIDA }
 @export var cabeceo_ab := 11.0  ## con +4° (esquema) y las barras de cine, la luna (a +27°) nunca entraba en el encuadre
 @export var cabeceo_c := -14.0
 @export var t_ignorar_corte := 0.5  ## s al repetir en que una pulsación no corta (la de «Contemplar»)
+@export_group("Vista libre (Contemplar)")
+@export var libre_vel_rumbo := 35.0  ## °/s con el stick a fondo
+@export var libre_vel_cabeceo := 20.0
+@export var libre_respuesta := 8.0  ## 1/s: inercia del giro (más alto = más seco)
+@export var libre_cabeceo_min := -14.0  ## el de arriba da el borde superior del arte (+30°) y el de abajo la prolongación (−40°)
+@export var libre_cabeceo_max := 8.0
+@export var libre_recorte_x := 21.5  ## m (x local del tramo): en la vista libre no se dibuja el suelo al oeste de aquí (la bajada, por donde seguirá el juego)
 @export var zoom_abierto := 1.15
 @export_group("Mundo")
 @export var copas := 1200
@@ -61,6 +68,7 @@ var _tramo: Tramo
 var _jugador: Jugador
 var _interfaz: Interfaz
 var _t_real := 0.0  ## s desde que empezó el plano actual
+var _libre: MiradaLibre  ## la mirada de la vista libre (solo en la repetición)
 var _t_salida := 0.0
 var _centro := Vector3.ZERO  ## el punto de asomo en el mundo (centro de los telones)
 var _base := Vector3.ZERO  ## posición del caballero al asomarse
@@ -245,9 +253,12 @@ func _process(delta: float) -> void:
 				_fundido_hecho = true
 				_fundido(1.0)
 			if _fundido_hecho and tg >= t_a - t_corte * 0.5:
+				if es_primera:
+					estado = Estado.PLANO
+				else:
+					_empezar_libre()
 				_mostrar(true)
 				_fundido(0.0)
-				estado = Estado.PLANO
 		Estado.PLANO:
 			tg += delta
 			_t_real += delta
@@ -255,6 +266,12 @@ func _process(delta: float) -> void:
 			_vigilar_corte()
 			if tg >= t_fin - t_corte:
 				_salir()
+		Estado.LIBRE:
+			_t_real += delta
+			_libre.fijar_limites(_semicampo())
+			_libre.actualizar(delta, Controles.mirada())
+			_poner_pose_libre()
+			_vigilar_corte()
 		Estado.SALIDA:
 			_t_salida += delta
 			if _t_salida >= t_corte * 0.5 and _fundido_hecho:
@@ -289,6 +306,7 @@ func _vigilar_corte() -> void:
 
 func _salir() -> void:
 	estado = Estado.SALIDA
+	_ocultar_pista()
 	_t_salida = 0.0
 	_fundido_hecho = true
 	_fundido(1.0)
@@ -306,6 +324,39 @@ func _poner_pose(t: float) -> void:
 	camara_vista.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
 
 
+## La vista libre: arranca donde acaba el plano (poblado, rumbo_c / cabeceo_c) y deja la pista a la vista.
+func _empezar_libre() -> void:
+	estado = Estado.LIBRE
+	_libre = MiradaLibre.new(rumbo_c, cabeceo_c)
+	_libre.vel_max_rumbo = libre_vel_rumbo
+	_libre.vel_max_cabeceo = libre_vel_cabeceo
+	_libre.respuesta = libre_respuesta
+	_libre.cabeceo_min = libre_cabeceo_min
+	_libre.cabeceo_max = libre_cabeceo_max
+	_libre.paralaje = paralaje
+	_libre.fijar_limites(_semicampo())
+	_t_real = 0.0
+	if _interfaz:
+		_interfaz.mostrar_aviso(tr(&"t4_contemplar_pista"), 3600.0)  # hasta que se salga (`_ocultar_pista()`)
+
+
+## Semicampo horizontal (°) de la cámara de vista con la ventana actual.
+func _semicampo() -> float:
+	var v := get_viewport().get_visible_rect().size
+	return MiradaLibre.semicampo(fov, v.x / maxf(v.y, 1.0))
+
+
+func _poner_pose_libre() -> void:
+	var pos := _base + Vector3(_libre.lateral(), altura_ojos, retroceso)
+	var dir := GuionPanoramica.direccion(_libre.rumbo, _libre.cabeceo)
+	camara_vista.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
+
+
+func _ocultar_pista() -> void:
+	if _interfaz and is_instance_valid(_interfaz) and _interfaz.is_inside_tree():
+		_interfaz.ocultar_aviso()
+
+
 ## Pasa a la cámara de vista (visible = true en todo lo suyo) o vuelve a la del juego.
 func _mostrar(vista: bool) -> void:
 	camara_vista.current = vista
@@ -318,7 +369,10 @@ func _mostrar(vista: bool) -> void:
 		aullido.visible = vista
 	_ocultar_otros_tramos(vista)
 	if vista:
-		_poner_pose(tg)
+		if estado == Estado.LIBRE:
+			_poner_pose_libre()
+		else:
+			_poner_pose(tg)
 	else:
 		var cam := _jugador.camara if is_instance_valid(_jugador) else null
 		if cam:
@@ -328,6 +382,7 @@ func _mostrar(vista: bool) -> void:
 
 ## Mientras dura, los demás tramos no se ven (la perspectiva enseñaría las ruinas y la cámara de la llama).
 func _ocultar_otros_tramos(ocultar: bool) -> void:
+	_recortar_bajada(ocultar and estado == Estado.LIBRE)
 	if ocultar:
 		for n in _tramo.get_parent().get_children():
 			if n is Node3D and n != _tramo and n is Tramo:
@@ -345,6 +400,13 @@ func _ocultar_otros_tramos(ocultar: bool) -> void:
 		_ocultos.clear()
 
 
+## La vista libre quita el suelo de la bajada (el camino al oeste del mirador): así se ve el arte entero, el pueblo pesquero incluido.
+func _recortar_bajada(si: bool) -> void:
+	var terreno := _tramo.get_node_or_null(^"Terreno") as MeshInstance3D
+	var m := terreno.material_override as ShaderMaterial if terreno else null
+	if m:
+		m.set_shader_parameter(&"recorte_oeste", _tramo.to_global(Vector3(libre_recorte_x, 0.0, 0.0)).x if si else -1.0e9)
+
 func _terminar() -> void:
 	_restaurar()
 	if is_instance_valid(_jugador) and _jugador.murio.is_connected(_al_morir):
@@ -358,6 +420,7 @@ func _terminar() -> void:
 func _restaurar() -> void:
 	en_curso = false
 	estado = Estado.INACTIVO
+	_ocultar_pista()
 	_mostrar_fuera()
 	if is_instance_valid(_jugador) and _jugador.camara:
 		_jugador.camara.forzar_lejos(&"panoramica", false)
@@ -395,7 +458,8 @@ func _al_morir() -> void:
 func _input(evento: InputEvent) -> void:
 	if not en_curso or es_primera or estado == Estado.SALIDA or _t_real < t_ignorar_corte:
 		return
-	for a: StringName in [&"saltar", &"rodar", &"atacar"]:
+	# Solo se sale con B (o Mayús / Retroceso): saltar y atacar ya no cortan, para no salir sin querer.
+	for a: StringName in [&"volver", &"rodar"]:
 		if evento.is_action_pressed(a):
 			_cortado = true
 			get_viewport().set_input_as_handled()

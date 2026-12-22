@@ -42,6 +42,7 @@ const CLIPS_ACCION: Array[StringName] = [
 	&"lanzar", &"ataque_caida", &"ataque_carrera", &"curar",
 	&"respetos", &"arrodillarse", &"hurgar", &"incorporarse",  # memorial (tarea mecanica-memorial)
 	&"mirar_baston",  # primer fuego (tarea t3-cristal-pila; solo con la túnica)
+	&"despertar", &"levantarse_dificil", &"cojear", &"lamentar",  # cinemática del despertar (tarea animacion-despertar)
 ]
 ## Bastón: el clip «lanzar» suelta la bola en el fotograma 9 y dura 24.
 const ENFRIA_NIEGA := 0.4  ## s entre dos chisporroteos de la vista arcana (cambio de atuendo negado)

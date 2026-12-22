@@ -25,6 +25,8 @@ elige uno al azar en cada disparo, con una pequeña variación de tono: varias t
 | `aldeano_susto` | un aldeano se asusta del hechicero: «uoooh» grave | male gasp, scared oh, surprised low voice |
 | `aldeano_herido` | un aldeano recibe un golpe (extra) | male grunt, pain short |
 | `aldeano_muere` | un aldeano cae (extra) | male death groan, dying |
+| `despertar_respira` | el caballero respira hondo al despertar y al levantarse (cinemática del tutorial ①) | heavy breath, labored breathing, male inhale exhale |
+| `despertar_quejido` | el caballero se queja, herido, al incorporarse (cinemática del tutorial ①) | male pained groan low, effort grunt |
 | `armas_recoger` | el caballero recoge espada y escudo en el tutorial (②) | sword equip, armor pickup, metal gear |
 | `esperanza` | el caballero recoge una llamita de esperanza (tutorial ⑨) | chime, soft bell, magic pickup, sparkle |
 | `esperanza_recuperada` | el caballero recoge el montón de esperanza que dejó al morir (muerte-souls): alivio, acorde cálido descendente | relief chime, warm soft chord, gentle restore |

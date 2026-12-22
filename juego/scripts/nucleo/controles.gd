@@ -13,6 +13,7 @@ extends Node
 ##   ratón cambia de enemigo fijado si hay uno (y si no, acerca y aleja la cámara) ·
 ##   E interactuar · F curarse · I o Tab equipo ·
 ##   Esc o P pausa · R reiniciar.
+## En la vista libre del mirador (`Contemplar`), `mirada()` lee el stick izquierdo / WASD y el stick derecho; B (Retroceso, Mayús) sale.
 
 ## El piloto automático (capturas de vídeo) puede imponer una dirección en coordenadas de mundo.
 var forzado := false
@@ -71,6 +72,17 @@ func movimiento() -> Vector2:
 	if Input.is_action_pressed(&"caminar"):
 		v = v.limit_length(0.4)
 	return v
+
+
+## La mirada de la vista libre del mirador (`contemplar-libre`): x = derecha, y = arriba, longitud 0..1. Suma el stick
+## izquierdo / WASD (`mover_*`) y el stick derecho (ejes crudos: ahí no hay jugador que cambie de fijado ni haga zoom).
+func mirada() -> Vector2:
+	var v := Input.get_vector(&"mover_izq", &"mover_der", &"mover_abajo", &"mover_arriba", ZONA_MUERTA)
+	for dispositivo: int in Input.get_connected_joypads():
+		var d := Vector2(Input.get_joy_axis(dispositivo, JOY_AXIS_RIGHT_X), -Input.get_joy_axis(dispositivo, JOY_AXIS_RIGHT_Y))
+		if d.length() > ZONA_MUERTA:
+			v += d
+	return v.limit_length(1.0)
 
 
 ## El stick derecho hace dos cosas: a los lados cambia de fijado y arriba / abajo hace zoom. Un golpe en diagonal

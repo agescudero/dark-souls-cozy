@@ -32,6 +32,8 @@ func prueba_tabla_de_maderas() -> void:
 func prueba_modelos_de_madera() -> void:
 	var vistos := 0
 	for ruta in _glbs("res://arte/"):
+		if ruta.begins_with("res://arte/poblado/"):  # su material lo pone KitPoblado (poblado.gdshader)
+			continue
 		var base := ruta.get_file().get_basename()
 		var escena := (load(ruta) as PackedScene).instantiate()
 		var con_madera := 0
@@ -514,3 +516,32 @@ func prueba_rota_sin_trozos() -> void:
 
 func _cuantos_de(n: Node, tipo: String) -> int:
 	return n.find_children("*", tipo, true, false).size()
+
+
+# ══ Kit de poblado (tarea kit-poblado) ══
+func prueba_piezas_del_poblado() -> void:
+	var mal: Array[String] = []
+	for pieza: StringName in ComposicionesPoblado.PIEZAS:
+		var escena := (load("res://arte/poblado/poblado_%s_v1.glb" % pieza) as PackedScene).instantiate()
+		var mallas := escena.find_children("*", "MeshInstance3D", true, false)
+		if mallas.size() != 1 or (mallas[0] as MeshInstance3D).mesh.get_surface_count() != 1:
+			mal.append("%s: no es una malla con un material" % pieza)
+			escena.free()
+			continue
+		var malla := (mallas[0] as MeshInstance3D).mesh
+		var datos := malla.surface_get_arrays(0)
+		var indices: PackedInt32Array = datos[Mesh.ARRAY_INDEX]
+		var colores: PackedColorArray = datos[Mesh.ARRAY_COLOR]
+		var triangulos := indices.size() / 3
+		var tope := 150 if pieza in ComposicionesPoblado.PEQUENAS else (1500 if pieza in [&"carro", &"puesto_a", &"puesto_b", &"telar"] else 500)
+		if triangulos > tope:
+			mal.append("%s: %d triángulos (tope %d)" % [pieza, triangulos, tope])
+		if colores.is_empty():
+			mal.append("%s: sin color en el vértice" % pieza)
+		for c: Color in colores:
+			var v := c.linear_to_srgb()
+			if maxf(v.r, maxf(v.g, v.b)) > 0.9:
+				mal.append("%s: un color pasa de 0,90" % pieza)
+				break
+		escena.free()
+	comprobar(mal.is_empty(), "poblado: cada pieza cabe en su tope, con un material, color por vértice y sin blanco", "; ".join(mal))

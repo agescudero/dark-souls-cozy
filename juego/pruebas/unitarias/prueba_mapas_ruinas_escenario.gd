@@ -297,6 +297,8 @@ func prueba_modelos_con_acabado() -> void:
 	var modelos := _glbs("res://arte/")
 	comprobar(modelos.size() >= 8, "hay modelos que revisar", "%d" % modelos.size())
 	for ruta in modelos:
+		if ruta.begins_with("res://arte/poblado/"):  # su material lo pone KitPoblado (poblado.gdshader)
+			continue
 		var escena := (load(ruta) as PackedScene).instantiate()
 		var lisos: Array[String] = []
 		for n: Node in escena.find_children("*", "MeshInstance3D", true, false):
@@ -357,3 +359,35 @@ func prueba_zonas_pobladas() -> void:
 	comprobar(not tutorial.zona_poblada_en(Vector3(centro_aldea.x, 0, centro_aldea.y)),
 			"en el tutorial nada es poblado, aunque caiga en el rectángulo de la aldea de la demo")
 	tutorial.free()
+
+
+# ══ Kit de poblado (tarea kit-poblado): dónde caen las composiciones en la aldea ══
+func prueba_composiciones_dejan_libres_los_pasos() -> void:
+	var rompibles: Array[Vector2] = [Vector2(-2.6, -21.0), Vector2(2.65, -18.3), Vector2(2.7, -27.2), Vector2(-2.5, -27.4)]
+	var guardias: Array[Vector2] = [Vector2(-1.5, -17.9), Vector2(0.0, -27.2)]
+	var mal: Array[String] = []
+	for sitio: Array in PobladoAldea.COMPOSICIONES:
+		for d: Array in ComposicionesPoblado.colocadas(sitio[0], sitio[1], sitio[2]):
+			var pieza: StringName = d[0]
+			var p := Vector2((d[1] as Transform3D).origin.x, (d[1] as Transform3D).origin.z)
+			var planta: Vector2 = ComposicionesPoblado.PIEZAS[pieza][0]
+			var radio := minf(planta.x, planta.y) / 2.0
+			var quien := "%s/%s (%.1f, %.1f)" % [sitio[0], pieza, p.x, p.y]
+			if not (Nivel.ZONAS[&"aldea"] as Rect2).grow(-radio).has_point(p):
+				mal.append(quien + " fuera de la aldea")
+			if not pieza in ComposicionesPoblado.PEQUENAS:
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(-1.5, -16.5), Vector2(0, -28.5))) < 1.2 + radio:
+					mal.append(quien + " en el paso")
+			if ComposicionesPoblado.PIEZAS[pieza][1] != Vector3.ZERO and p.distance_to(Nivel.POZO) < 2.5:
+				mal.append(quien + " junto al pozo")
+			for g: Vector2 in guardias:
+				if p.distance_to(g) < 1.2:
+					mal.append(quien + " en un puesto de guardia")
+			for r: Vector2 in rompibles:
+				if p.distance_to(r) < 1.2:
+					mal.append(quien + " junto a un rompible")
+			for puesto: Array in PobladoAldea.PUESTOS:
+				var usada: bool = pieza in [&"tajo", &"mesa", &"banco", &"puesto_a", &"puesto_b"]
+				if not usada and p.distance_to(Vector2(puesto[1], puesto[2])) < 0.6:
+					mal.append("%s en el puesto %s" % [quien, puesto[0]])
+	comprobar(mal.is_empty(), "poblado: las composiciones dejan libres pasos, guardias, pozo, puestos y rompibles", "; ".join(mal))

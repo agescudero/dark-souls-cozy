@@ -154,6 +154,16 @@ func prueba_fijar_visto() -> void:
 	e.free()
 
 
+## Tarea animacion-despertar: la cinemática del despertar es una sola vez por partida; «Reiniciar» la devuelve.
+func prueba_despertar_visto() -> void:
+	var e: Node = SCRIPT.new()
+	comprobar(not e.despertar_visto, "la partida empieza sin haber despertado")
+	e.despertar_visto = true
+	e.reiniciar_partida()
+	comprobar(not e.despertar_visto, "reiniciar_partida lo pone a cero")
+	e.free()
+
+
 # ══ de prueba_muerte_souls ══
 const SCRIPT_muerte_souls := preload("res://scripts/nucleo/estado_juego.gd")
 const ESCENA := "res://escenas/tutorial.tscn"

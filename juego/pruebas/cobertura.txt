@@ -67,6 +67,11 @@ juego/scripts/personajes/plan_rutina | poblado
 juego/scripts/personajes/puesto | poblado
 juego/scripts/personajes/vida_aldea | poblado
 juego/scripts/escenario/poblado_aldea | poblado
+juego/scripts/escenario/composiciones_poblado | poblado
+juego/scripts/escenario/kit_poblado | poblado
+juego/arte/poblado/ | poblado
+juego/arte/shaders/poblado | poblado
+juego/pruebas/guiones/aldea_rendimiento | aldea_rendimiento
 juego/datos/aldeanos | poblado
 juego/scripts/personajes/figurante | poblado poblado_rume
 juego/scripts/personajes/deambulante | poblado poblado_rume zonas
@@ -230,6 +235,7 @@ juego/scripts/escenario/panoramica | t4_recorrido tutorial_avance tutorial_rendi
 juego/scripts/escenario/telon_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/mapa_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/guion_panoramica | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/mirada_libre | t4_recorrido
 juego/arte/shaders/luces_lejanas | t4_recorrido tutorial_rendimiento
 juego/arte/shaders/aullido | t4_recorrido tutorial_rendimiento
 # t3-cristal-pila: el cristal de la pila, los bloqueos suaves, la pista y el primer fuego

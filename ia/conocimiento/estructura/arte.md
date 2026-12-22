@@ -16,11 +16,12 @@
   `cabellera`, `tiras_pelo`, `pesos_banda`), cámaras y render (`setup_preview`, `camera`, `render`), `tri_count`.
   Una pieza que sirve para más de un personaje va aquí.
 - `huella.py`: hash de un modelo para comprobar que una refactorización no lo cambia.
+- `hoja_png.py`: junta los PNG de una carpeta en una hoja de contactos con el Python de Blender (sin Pillow): `blender -b --python arte/kit/hoja_png.py -- <carpeta absoluta> <salida.png> [columnas]`. Con las variables `SOLO=<clips>` (sin exportar, ≈ 6 s), `PASO`, `ELEV`, `RES`, `ESCALA` y `AZIMUT` de `animaciones_v3.py` sirve para iterar un clip.
 - `gif.py`: GIF de vista previa (necesita Pillow, que no está instalado; alternativa: `utilidades/hoja_fotogramas.gd`).
 
 ### `arte/personajes/caballero/` (el muñeco base que comparten casi todos)
 - `caballero_v3.py`: el caballero (modelo, penacho `penacho()`, capa con esqueleto).
-- `animaciones_v3.py` (1600 l.: **nunca entero**): todos los clips de todos los personajes del muñeco; lista `ANIMS`
+- `animaciones_v3.py` (1700 l.: **nunca entero**): todos los clips de todos los personajes del muñeco (el protagonista, además, los del despertar: `despertar`, `levantarse_dificil`, `cojear`, `lamentar`, sin armas, medidos con `comprobar_choques.py` como los del memorial); lista `ANIMS`
   (el orden importa: ver lecciones), muelles por personaje (`MUELLES`), medidas (`medidas()`), modos `render` y
   `personaje <nombre>`.
 - `comprobar_choques.py` (743 l.): holguras fotograma a fotograma (control de calidad obligatorio).
@@ -53,6 +54,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   maleza y cojines de musgo); sus colores en el juego, `EstatuaDiosa.PLANTAS`.
 - `poblado_rume/poblado_rume_v1.py` (piezas del poblado Rume: `PIEZAS`, una función por pieza, `raiz()`, `fundir()`; paredes,
   túnel y pasarela van modeladas en su sitio con `P(x, alto, z)` de Godot; la planta, la misma que `PobladoRume`).
+- `poblado/poblado_v1.py` (kit de decorado de aldeas, tarea kit-poblado: `PIEZAS` con su tope de triángulos, clase `Pieza` (formas y color por vértice), `medir()`, `hoja()`; exporta `poblado_<id>_v1.glb` y lo copia a `juego/arte/poblado/`; sombreador `juego/arte/shaders/poblado.gdshader`).
 - `drazgo/drazgo_v1.py` (kit drazgo, `docs/drazgos.md`: `PIEZAS`, una función por pieza, `construir()`, `medir()`, `hoja()`;
   admite ids o `hoja` como argumentos) y `drazgo/tallas.py` (las formas compartidas: `sillar()`, `dovela()`, `fuste()`,
   `carnero()`, `emblema()`, `friso()`, `PALETA`). Exporta `drazgo_<id>_v1.glb`. Los **grabados** salen de
@@ -147,6 +149,7 @@ blender --background --python arte/personajes/caballero/fundas.py               
 blender --background --python arte/personajes/esqueleto/esqueleto_v1.py -- arquero    # vistas (igual: aldeano_v2.py -- granjero,
                                                                                       # realeza_v2.py rey reina, capitan_v1.py…)
 blender --background --python arte/escenario/trono/trono_v1.py                   # vistas y .glb de los tronos (igual: memorial_v1.py, estatua_diosa_v1.py, poblado_rume_v1.py)
+blender --background --python arte/escenario/poblado/poblado_v1.py                 # kit de poblado: .glb (también a juego/arte/poblado/) y hoja
 blender --background --python arte/kit/huella.py -- realeza/realeza_v2 rey reina # huella: ¿cambió el modelo?
 blender --background --python arte/escenario/estatua_diosa/estatua_diosa_v1.py -- variante rota   # o musgo (Elanda)
 ```
