@@ -43,6 +43,7 @@ func guion() -> void:
 	await _esperar(1.0)
 	await _herir_a_un_lenero()
 	await _atropello()
+	await _camara_sin_atropello()
 	await _fuego()
 	await _reinicio()
 	_terminar()
@@ -117,12 +118,71 @@ func _atropello() -> void:
 		if i % 3 == 0:
 			await _foto("atropello")
 		i += 1
-	for k in 16:
+	var arrollado := e.vida == 1 and e.estado == Enemigo.Estado.ATURDIDO  # la guardia rota dura 2 s: se mira ya
+	_comprobar(_margen(jugador) > 0.5 and _margen(e) > 0.5 and jugador.camara.enfocando(),
+			"t5_terraplen: en el golpe se ven enteros el caballero y el del escudo",
+			"peso %.2f, margen %.2f y %.2f m" % [jugador.camara.peso_enfoque, _margen(jugador), _margen(e)])
+	for k in 44:
 		await _esperar(0.05)
 		await _foto("atropello")
-	_comprobar(en_su_puesto and e.vida == 1 and e.estado == Enemigo.Estado.ATURDIDO,
-			"t5_terraplen: el tronco arrolla al del escudo en su puesto",
-			"en su puesto %s, vida %d, %s" % [en_su_puesto, e.vida, Enemigo.Estado.keys()[e.estado]])
+	_comprobar(not jugador.camara.enfocando() and is_equal_approx(jugador.camara.factor_zoom, 1.0),
+			"t5_terraplen: después la cámara vuelve al caballero, con su encuadre",
+			"peso %.2f" % jugador.camara.peso_enfoque)
+	_comprobar(en_su_puesto and arrollado, "t5_terraplen: el tronco arrolla al del escudo en su puesto",
+			"en su puesto %s, vida %d" % [en_su_puesto, e.vida])
+	jugador.invulnerable_guion = false
+
+
+## Lo que sobra (m) hasta los bordes de un encuadre 16:9, desde los pies y desde lo alto: negativo, se sale. A mano y no
+## con el viewport, para no depender del tamaño de la ventana de la batería.
+func _margen(n: Node3D) -> float:
+	var cam := jugador.camara
+	var menor := INF
+	for alto: float in [0.0, 1.3]:
+		var q := cam.global_transform.affine_inverse() * (n.global_position + Vector3.UP * alto)
+		menor = minf(menor, minf(cam.size * 8.0 / 9.0 - absf(q.x), cam.size * 0.5 - absf(q.y)))
+	return menor
+
+
+## Deja solo al del escudo (quieto, en «donde»), pone al caballero arriba y suelta la cuña de un golpe.
+func _soltar_con_el_del_escudo(donde: Vector2, muerto := false) -> void:
+	ReinicioMundo.ejecutar(get_tree())
+	jugador.invulnerable_guion = true
+	for e: Enemigo in campo.enemigos():
+		if e != campo.escudo or muerto:
+			e.morir_ya()
+	campo.escudo.set_physics_process(false)
+	campo.escudo.global_position = _mundo(donde)
+	_colocar(_mundo(Vector2(35.6, 115.5)))
+	await _esperar(0.3)
+	for k in 2:  # dos golpes fuertes valen cuatro
+		campo.cuna.recibir_golpe(Golpe.new(campo.cuna.global_position, Golpe.ROMPE_DE_UNA, 1))
+	await _esperar(0.8)
+
+
+## Cuándo no se mueve la cámara al soltar el tronco y cuándo vuelve antes de tiempo.
+func _camara_sin_atropello() -> void:
+	await _soltar_con_el_del_escudo(MapaDescenso.ESCUDO_TRONCOS, true)
+	_comprobar(campo.cuna.gastado and not jugador.camara.enfocando(),
+			"t5_terraplen: con el del escudo muerto, la cámara no se mueve", "peso %.2f" % jugador.camara.peso_enfoque)
+	await _soltar_con_el_del_escudo(Vector2(51, 120))
+	_comprobar(campo.cuna.gastado and not jugador.camara.enfocando(),
+			"t5_terraplen: con el del escudo fuera de la calle, tampoco", "peso %.2f" % jugador.camara.peso_enfoque)
+	for caso: String in ["herirle", "reiniciar"]:
+		await _soltar_con_el_del_escudo(MapaDescenso.ESCUDO_TRONCOS)
+		var antes := jugador.camara.peso_enfoque
+		if caso == "herirle":
+			jugador.invulnerable_guion = false
+			jugador._t_gracia = 0.0
+			jugador.recibir_golpe(Golpe.new(jugador.global_position + Vector3.RIGHT, 1.0, 1))
+		else:
+			ReinicioMundo.ejecutar(get_tree())
+		await _esperar(0.45)  # antes de que el tronco llegue (≈ 2,9 s)
+		_comprobar(absf(antes - 0.5) < 0.02 and not jugador.camara.enfocando(),
+				"t5_terraplen: con el encuadre puesto, %s devuelve la cámara" % caso,
+				"peso %.2f → %.2f" % [antes, jugador.camara.peso_enfoque])
+	campo.escudo.set_physics_process(true)
+	jugador.vida = jugador.vida_max()
 	jugador.invulnerable_guion = false
 
 
