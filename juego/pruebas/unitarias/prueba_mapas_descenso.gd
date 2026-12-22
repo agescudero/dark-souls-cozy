@@ -113,6 +113,9 @@ func prueba_beats_y_zonas() -> void:
 	iguales(MapaDescenso.BEATS.size(), 14, "catorce beats")
 	for b: StringName in MapaDescenso.BEATS:
 		var p: Vector2 = MapaDescenso.BEATS[b]
+		if b == &"T5_B08":  # la isla arcana: sobre el puente, que no es terreno
+			comprobar(MapaDescenso.distancia_arcana(p) <= 0.0, "%s está sobre lo arcano" % b)
+			continue
 		comprobar(MapaDescenso.transitable(p) > 0.2, "%s está en lo pisable" % b, "distancia al borde %.2f" % MapaDescenso.transitable(p))
 	for zona: StringName in MapaDescenso.ZONAS:
 		for id: StringName in MapaDescenso.ZONAS[zona]:
@@ -138,6 +141,8 @@ func prueba_se_va_y_se_vuelve() -> void:
 	var salida := _celda(MapaDescenso.BEATS[&"T5_B01"])
 	var ida := _recorrer(salida, false)
 	for b: StringName in MapaDescenso.BEATS:
+		if b == &"T5_B08":
+			continue  # solo con la túnica: lo cubre el guion t5_isla
 		comprobar(ida.has(_celda(MapaDescenso.BEATS[b])), "a %s se llega desde la entrada" % b)
 	var vuelta := _recorrer(salida, true)
 	var encerrado: Array[Vector2] = []
@@ -175,13 +180,39 @@ func prueba_rescate_y_arboles() -> void:
 	comprobar(MapaDescenso.admite_arbol(Vector2(70, 120)), "con árbol en mitad del bosque")
 
 
+func prueba_vista_arcana() -> void:
+	for id: StringName in [&"puente", &"isla"]:
+		comprobar(not MapaDescenso.FORMAS.any(func(f: Array) -> bool: return f[0] == id), "%s no es terreno" % id)
+	comprobar(MapaDescenso.transitable(Vector2(27, 120)) < 0.0 and MapaDescenso.transitable(Vector2(18, 120)) < 0.0, "sin túnica no hay suelo pisable ahí")
+	iguales(MapaDescenso.ARCANO_VASIJAS.size(), 7, "siete vasijas")
+	iguales(MapaDescenso.ARCANO_ORO.size(), 7, "con su oro")
+	var total := 0
+	for n: int in MapaDescenso.ARCANO_ORO:
+		total += n
+		comprobar(n >= 2 and n <= 4, "de 2 a 4 monedas", "%d" % n)
+	iguales(total, 21, "21 monedas")
+	for p: Vector2 in MapaDescenso.ARCANO_VASIJAS + [MapaDescenso.ARCANO_ALTAR]:
+		comprobar(Geometry2D.is_point_in_polygon(p, MapaDescenso.ISLA), "dentro de la isla: %s" % p)
+	var campo := CampoDescenso.new()
+	var alto := -INF
+	for h in MapaDescenso.huellas_arcanas(MapaDescenso.ARCANO_BOCA - 0.75):
+		var x := 11.0
+		while x <= 29.25:
+			var z := 113.0
+			while z <= 127.0:
+				var p := Vector2(x, z)
+				if Geometry2D.is_point_in_polygon(p, h):
+					alto = maxf(alto, campo.h(p))
+				z += 0.5
+			x += 0.5
+	comprobar(alto <= 6.0, "debajo de lo arcano el terreno queda a +6 o menos", "%.2f" % alto)
+
+
 func _celda(p: Vector2) -> Vector2i:
 	return Vector2i((p / CELDA).round())
 
 
 func _superficie(p: Vector2) -> float:
-	if MapaDescenso.en_pasarela(p):
-		return MapaDescenso.ALTURA_TERRAPLEN
 	for b: Array in MapaDescenso.BLOQUES:
 		if Rect2((b[1] as Vector2) - (b[2] as Vector2) * 0.5, b[2]).has_point(p):
 			return b[3]
