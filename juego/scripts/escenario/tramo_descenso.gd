@@ -15,6 +15,7 @@ const ARBOLES_QUE_QUEDAN := 55  ## % del bosque de los otros tramos
 const INCLINACION := Vector2(5.0, 10.0)  ## grados
 
 var fin: FinProvisional
+var entrada: EntradaDescenso
 var decorado: DecoradoDescenso
 var arcano: ArcanoIsla
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
@@ -39,6 +40,9 @@ func _ready() -> void:
 	fin.a = MapaDescenso.FIN_A
 	fin.b = MapaDescenso.FIN_B
 	add_child(fin)
+	entrada = EntradaDescenso.new()
+	entrada.name = "Entrada"
+	add_child(entrada)
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…».

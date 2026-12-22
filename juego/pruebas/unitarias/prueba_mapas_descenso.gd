@@ -122,6 +122,7 @@ func prueba_beats_y_zonas() -> void:
 			comprobar(MapaDescenso.FORMAS.any(func(f: Array) -> bool: return f[0] == id), "la forma %s de la zona %s existe" % [id, zona])
 	iguales(MapaDescenso.zona_en(Vector2(45, 95)), &"t5_ejercito", "el campo del ejército es su zona")
 	iguales(MapaDescenso.zona_en(Vector2(18, 120)), &"", "la isla no es de ninguna zona")
+	iguales(MapaDescenso.zona_en(MapaDescenso.CAIDO), &"t5_caido", "el claro del caído tiene su zona, sin enemigos")
 
 
 ## Desde la entrada se llega a todos los beats, y desde cualquier sitio al que se llega se puede volver a la entrada.

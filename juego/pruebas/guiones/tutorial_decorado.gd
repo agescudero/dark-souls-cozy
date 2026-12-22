@@ -48,7 +48,7 @@ func _cajas_ocultas(objetos: Node) -> void:
 
 func _cuerpos() -> void:
 	var cuerpos := get_tree().get_nodes_in_group(&"cuerpos")
-	_comprobar(cuerpos.size() == 12, "8 cuerpos tendidos y 4 sentados: ④ y tres más (hay %d)" % cuerpos.size())
+	_comprobar(cuerpos.size() == 13, "8 cuerpos tendidos y 4 sentados (④ y tres más) y el caído del tramo 5 (hay %d)" % cuerpos.size())
 	var con_rotas := 0
 	var sentados := 0
 	var con_armas: Array[String] = []
@@ -74,7 +74,8 @@ func _cuerpos() -> void:
 					brillan.append(nombre)
 				if m == original and not nombre in no_apagados:
 					no_apagados.append(nombre)
-				elif m is BaseMaterial3D and original is BaseMaterial3D:
+				elif m is BaseMaterial3D and original is BaseMaterial3D \
+						and not (cc.tinte_capa.a > 0.0 and mi.name in [&"capa_tela", &"penacho"]):  # el verde del tramo 5, a propósito
 					var l := (m as BaseMaterial3D).albedo_color.get_luminance()
 					if l > (original as BaseMaterial3D).albedo_color.get_luminance() * 0.75 + 0.001 and not nombre in no_apagados:
 						no_apagados.append(nombre)

@@ -77,6 +77,7 @@ registro de `EstadoJuego.monton`.
 Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) o sentado (`pose`), con materiales
 apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
+  `tinte_capa` (exportado): color propio de capa y penacho, sin apagar (el verde del tramo 5).
 - **Pruebas:** guiones `tutorial_combate1`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)

@@ -36,7 +36,7 @@ const SALTOS := [
 	["segundo pilar → cornisa", Vector2(38.7, 151.5), 8.4, Vector2(36, 151.5), 9.0, 9.0],
 ]
 ## La ida, de la entrada al último recodo: un punto (andando) o ["s", i] (el salto i) o ["f", beat] (foto).
-const IDA := [["f", "B01"], Vector2(13, 185.5), Vector2(10, 180), Vector2(10.4, 177), Vector2(8.5, 172), ["f", "B02"],
+const IDA := [["f", "B01"], Vector2(13, 185.5), Vector2(10, 180), Vector2(10.4, 177), Vector2(10.5, 174.5), ["f", "B02"],
 	Vector2(13, 171), Vector2(19, 169), Vector2(24, 167), Vector2(26.8, 166.6), Vector2(31.5, 166.6), ["f", "B03"],
 	Vector2(33.5, 164), Vector2(34, 160), Vector2(34, 153), Vector2(41.2, 152.8), ["f", "B04"], Vector2(46, 151),
 	Vector2(47.3, 148), Vector2(48.5, 142), ["f", "B05"], Vector2(45, 136), Vector2(46, 129), Vector2(46, 125), ["f", "B06"],

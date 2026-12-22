@@ -219,6 +219,7 @@ const ARCANO_FONDO := 5.8  ## lo más alto que queda el terreno debajo
 
 ## Zona de enemigos → las formas que la componen. El resto no es de nadie (la isla tampoco: desde ella no se pelea).
 const ZONAS := {
+	&"t5_caido": [&"claro"],  ## sin enemigos: la del memorial (sin zona, contaría a todos los que no tienen)
 	&"t5_corrillo": [&"cornisa", &"corrillo"],
 	&"t5_barranquera": [&"barranquera"],
 	&"t5_troncos": [&"campo", &"pie_rocas", &"terraplen"],
@@ -233,6 +234,14 @@ const BEATS := {
 	&"T5_B09": Vector2(45, 92), &"T5_B10": Vector2(46.4, 68.4), &"T5_B11": Vector2(62, 45.4), &"T5_B12": Vector2(77, 42.6),
 	&"T5_B13": Vector2(60, 21.5), &"T5_B14": Vector2(62, 4),
 }
+# --- La entrada (tarea t5-titulo-caido) ----------------------------------------------------------------
+
+const TITULO := Rect2(16, 184, 1, 3)  ## ①: al cruzarlo hacia el oeste sale el nombre del tramo
+const CAIDO := Vector2(8.5, 172)  ## ②: el caballero de la capa verde, primer memorial del tramo
+const CAIDO_GIRO := 60.0  ## grados
+const VASIJA := Vector2(33.6, 166.3)  ## ③: en el bancal C
+const VASIJA_ORO := 3
+
 ## La línea donde sale «Continuará…» (⑭).
 const FIN_A := Vector2(60, 2.5)
 const FIN_B := Vector2(64, 2.5)

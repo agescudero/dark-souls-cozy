@@ -2,7 +2,7 @@
 
 > El mapa de botones, el HUD, los menús (inicio, pausa, equipo) y los textos en pantalla. **Palabras clave:** botón,
 > mando, teclado, ratón, Xbox, PlayStation, HUD, rombos, maná, menú, pausa, equipo, inicio, mensaje, aviso, panel,
-> texto, traducción, icono de botón, chuleta.
+> texto, traducción, icono de botón, chuleta, rótulo de zona, título de zona.
 
 ## Mapa de botones (fuente: cabecera de `Controles`)
 | Acción | Mando (Xbox) | Teclado / ratón |
@@ -36,6 +36,9 @@
 - **Textos:** aviso abajo (no bloquea, p. ej. «{mover} Moverse»), mensaje narrativo arriba, aviso flotante sobre lo que
   se puede usar y panel modal que pausa y espera *confirmar*. Las marcas `{accion}` salen como iconos de botón. Marcas: mover, atacar, bloquear, interactuar, confirmar, saltar, rodar, volver, equipo, pausa, curar, **fijar** (R3 / Q; icono `r3.svg` generado por `generar_iconos.gd`) y **atuendo** (cruceta ← →, icono `cruceta_lr.svg`; en teclado ← →).
 - **Cine:** barras negras y desaturado para cinemáticas.
+- **Rótulo de zona:** al llegar a un sitio con nombre, el nombre en grande con un filete a cada lado, sin pausar ni quitar
+  el control, con un golpe grave (`zona_nueva`). Espera a que no haya mensaje, panel, cinemática ni fundido; en pausa se
+  oculta. Salen «Ruinas Drazgas» y «El Descenso de los Caídos», una vez por partida ([interfaz](../estructura/interfaz.md)).
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -43,6 +46,7 @@
 | Zona muerta de los sticks | 0,18 (cambiar de fijado y zoom: 0,5, un paso por golpe) | `Controles` |
 | Iconos | familia Xbox forzada | `IconosEntrada` |
 | Barras de cine | entran y salen en 0,4 s | `Cine` |
+| Rótulo de zona: espera / entra / queda / sale | 0,35 / 0,8 / 2,4 / 1,0 s | `RotuloZona.T_*` |
 
 ## Cómo está hecho
 - `Controles` registra las acciones por código (teclas por posición física: valen en teclado español).
@@ -63,5 +67,6 @@
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.
 - Tarea `contemplar-libre`: la vista libre del mirador usa el stick (izquierdo o derecho) / WASD para mirar y B para salir; pista `t4_contemplar_pista` abajo.
 - Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.
+- Tarea `t5-titulo-caido`: el rótulo de zona pasa de `Mensajes` a `RotuloZona` (filetes, espera y pausa).
 - Tarea `t3-cristal-pila`: textos `t4_atuendo`, `t4_examinar`, `t4_cristal_examinar`, `t4_cristal_acero`, `t4_fijar` (avisos y mensajes del cristal de la pila) y `menu_avance_tras_mago` (punto «Tras el mago negro» del submenú Avanzar).
 - Tarea `t5-greybox`: cuatro puntos más en «Avanzar» (`menu_avance_descenso`, `_ejercito`, `_vado`, `_muro`), con túnica y bastón.
