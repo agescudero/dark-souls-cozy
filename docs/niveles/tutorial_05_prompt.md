@@ -193,10 +193,10 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### ⑩ El vado, en (46,4, 68,4)
 - El camino baja al arroyo. **Tres piedras** de 1,6 m, a +2,8, cruzan el remanso: (45, 70,8), (46,4, 68,4) y (44,8, 66,1). Los huecos no llegan a 1 m.
-- **Trigger** en la línea z = 76, de x = 40 a x = 44. En la otra orilla:
+- **Trigger** en la línea z = 76, a todo lo ancho de la orilla. En la otra orilla:
   - **M1** (42, 61) y **M2** (50,5, 61,5), magos, por turnos: una bola cada 2,6 s en total, junto a un brasero en (52,6, 59);
   - un esqueleto **con escudo** en (46, 62), que espera al final de las piedras. No cruza.
-- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: el del escudo está en medio.
+- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: basta con ponerlo entre ellos y tú (desde las piedras no queda en medio).
 - **Caer al agua** no quita vida: rescate de siempre a la orilla (`dano_caida()` = 0). Los magos esperan 1,5 s tras un rescate. Las piedras no cuentan como último suelo firme.
 - Tras morir más adelante se vuelve a cruzar, desde el memorial de ⑨, con los tres otra vez en su puesto. Con las piedras ya aprendidas es un trámite corto, y se puede pasar corriendo sin matarlos.
 - Para qué: un salto con consecuencias suaves.

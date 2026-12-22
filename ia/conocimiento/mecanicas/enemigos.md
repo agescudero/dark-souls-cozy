@@ -18,6 +18,8 @@
   `grupo_ataque` esperan 0,9 s entre el inicio de sus ataques; sigue atacando solo uno a la vez.
 - **Arquero:** no se mueve (salvo la marcha guionizada de A1–A3 a su línea); dispara con aviso si el caballero entra en su mitad del escenario o dentro de su `alcance`, y solo con **línea de tiro libre** (sin escenario entre su mano y el caballero: el borde de la repisa le tapa a quien sube por la rampa y entonces espera, en vez de clavar flechas en el parapeto) ([proyectiles](proyectiles.md)). En el tutorial 02 manda su zona y los arqueros son A1–A3 (la repisa de arriba de la rampa no tiene ninguno: son dos esqueletos con espada), bajo un **director de disparos**: **salva** (los tres encienden los ojos a la vez y sueltan con 0,15 s de desfase, una salva cada 3 s, con adelanto 0,7 de la velocidad del caballero; la primera, sin adelanto) o **turnos** (uno cada 2 s en total, rotando; si otro esqueleto tapa la línea, ese turno pasa o espera; en la galería, salvas si el caballero está a menos de 9 m de la línea). Una salva hiere con un solo rombo como mucho (gracia de 0,9 s del caballero). Las flechas atraviesan a los esqueletos.
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
+- **El vado (tramo 5):** dos magos en la orilla norte, por turnos (una bola cada 2,6 s en total), y uno con escudo al final de las piedras que no cruza. Empiezan al pasar z = 76 y callan al salir de la zona; cámara de lejos y desplazada hacia los magos. Tiran aunque el del escudo esté en medio (otro mago sí tapa) y su fuego les hiere. Los tres sortean esperanza.
+- **Al agua:** el enemigo que cae por debajo de la cota de rescate del nivel (en el vado, +1,5; en el resto, −6) se desmorona; su llamita sale en la orilla.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
 - **Vida y muerte:** 3 golpes (el mago, 2). Al morir caen bocabajo, se desmoronan y quedan bajo tierra; **no se rearman
   solos**: vuelven con el reinicio del mundo (al descansar en un memorial o al morir el caballero; salvo jefes, lacayos y los de la zona de un memorial formado).
@@ -40,6 +42,7 @@
 | Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
 | Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
 | Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
+| Vado: cadencia total, primera bola, tras un rescate | 2,6 s, 1,0 s, 1,5 s | `EncuentroVado.cadencia`, `t_primera_bola`, `t_espera_rescate` |
 | Salva: periodo, desfase, adelanto | 3,0 s, 0,15 s, 0,7 | `DirectorDisparos.periodo`, `desfase`, `adelanto` |
 | Turnos: intervalo en total | 2,0 s, o por tiradores vivos (magos del foso: 1,8 / 2,0 / 2,4 s con 1 / 2 / 3) | `DirectorDisparos.intervalo`, `intervalos_por_vivos` |
 
@@ -57,7 +60,7 @@
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md).
 
 ## Pruebas
-- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`.
+- Guiones `combate`, `contraparry`, `arena`, `arquero`, `zonas`, `sigilo`, `tutorial_memorial`, `t5_vado`.
 - Unitarias `prueba_combate`, `prueba_planes`; guiones del santuario `t2_emboscada`, `t2_muerte_plaza`, `t2_salvas`, `t2_galeria`.
 
 ## Relacionadas
@@ -75,6 +78,8 @@
 - Tarea `t3-fases-vuelo`: en la fase 4 del jefe los nueve se alzan a la vez en el corro (`LacayosMago.alzar_en_corro`) y L4 y L5 acosan; L6–L9 tiran solo en el hueco entre ráfagas del jefe (el director se bloquea fuera de él; intervalo `intervalo_tiro_f4`).
 - Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
+
+- Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
 
 ## Más detalle
 - `docs/esqueleto.md`, «Comportamiento en la demo», «Esqueleto sin escudo», «Esqueleto mago», «Zonas».
