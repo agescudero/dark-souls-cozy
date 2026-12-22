@@ -52,13 +52,14 @@ func _coberturas() -> void:
 		var p: Vector2 = MapaDescenso.ROCAS[i][0]
 		var radio: float = MapaDescenso.ROCAS[i][1]
 		var suelo := MapaDescenso.altura(p)
-		var tam := Vector3(radio * 1.5, MapaDescenso.ALTO_ROCA, radio * 1.5)
+		var alto: float = MapaDescenso.ROCAS[i][2]
+		var tam := Vector3(radio * 1.5, alto, radio * 1.5)
 		_choque("cobertura%d" % i, tam, Transform3D(Basis(Vector3.UP, i * 0.7), Vector3(p.x, suelo + tam.y * 0.5, p.y)))
 		var mi := MeshInstance3D.new()
 		mi.name = "Cobertura%d" % i
 		mi.mesh = Geometria.roca(31 + i)
 		mi.material_override = _material(&"roca")
-		mi.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3(radio * 2.0, MapaDescenso.ALTO_ROCA * 1.6, radio * 2.0)),
+		mi.transform = Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3(radio * 2.0, alto * 1.6, radio * 2.0)),
 				Vector3(p.x, suelo + 0.3, p.y))
 		_padre.add_child(mi)
 		solidos.append(["cobertura%d" % i, p, tam, rad_to_deg(i * 0.7), true])

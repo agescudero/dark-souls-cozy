@@ -63,6 +63,7 @@ func guion() -> void:
 	await _en_la_boca()
 	await _bordes()
 	await _vasijas_y_altar()
+	await _nadie_le_sigue()
 	await _quitarsela_en_la_boca()
 	await _arboles_y_recarga()
 	_terminar()
@@ -199,6 +200,30 @@ func _vasijas_y_altar() -> void:
 	var usables := get_tree().get_nodes_in_group(&"interactuables").filter(func(n: Node) -> bool: return isla.is_ancestor_of(n))
 	var luz_cerca := isla.luz.global_position.distance_to(m.global_position) < 2.0
 	_comprobar(usables.is_empty() and m.get_child_count() == 0 and not luz_cerca, "t5_isla: el altar no se usa ni brilla (CA6)")
+
+
+## Con los enemigos del campo de los troncos en el terraplén: ninguno sigue al caballero por el puente (§3: desde la isla
+## no se pelea, y quitarse la túnica desde el terraplén lo tiraría a la hondonada).
+func _nadie_le_sigue() -> void:
+	_colocar(_mundo(Vector2(27, 120), Y + 0.05))
+	await _esperar(0.3)
+	var e := (load(TramoRuinasCombates.ESQUELETO) as PackedScene).instantiate() as Esqueleto
+	e.sigilo = false
+	e.rearmarse = false
+	e.reinicio_memorial = false
+	e.suelta_esperanza = false
+	e.position = _mundo(Vector2(32.5, 120), Y + 0.02)
+	e.rotation.y = -PI * 0.5
+	e.vista = 12.0
+	e.correa = 20.0
+	nivel.get_parent().add_child(e)
+	e.objetivo = jugador
+	await _esperar(4.0)
+	var x := e.global_position.x - _d().x
+	_comprobar(e.zona == &"t5_troncos" and x > 29.9 and e.global_position.y > Y - 0.2,
+			"t5_isla: un esqueleto del terraplén no sigue al caballero por el puente", "zona %s, x %.2f, y %.2f" % [e.zona, x, e.global_position.y])
+	e.queue_free()
+	await get_tree().physics_frame
 
 
 ## Cruzar de vuelta y quitársela contra la boca, ya en el terraplén: el tapón vuelve sin dejarlo dentro.
