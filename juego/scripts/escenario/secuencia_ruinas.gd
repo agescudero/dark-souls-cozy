@@ -204,7 +204,7 @@ func _physics_process(_delta: float) -> void:
 	if not EstadoJuego.rotulo_drazgas_visto and memorial and memorial.esta_formado() and _jugador.con_control() \
 			and p.y <= ROTULO_Z and p.x >= FIN_X.x and p.x <= FIN_X.y:
 		EstadoJuego.rotulo_drazgas_visto = true
-		_interfaz.mostrar_rotulo_zona(tr(&"zona_ruinas_drazgas"))
+		_interfaz.mostrar_rotulo_zona(&"zona_ruinas_drazgas")
 	if b_esperando and is_instance_valid(b) and _jugador.esta_vivo() \
 			and b.global_position.distance_to(_jugador.global_position) <= dist_activar_b:
 		b_esperando = false

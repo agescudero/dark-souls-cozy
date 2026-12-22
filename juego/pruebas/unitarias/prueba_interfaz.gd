@@ -244,3 +244,16 @@ func prueba_sin_texto_a_mano() -> void:
 				comprobar(not letra.search(resto), "%s:%d no escribe texto visible a mano" % [ruta.get_file(), n], linea.strip_edges())
 	var escena := FileAccess.get_file_as_string(ESCENA)
 	comprobar(not RegEx.create_from_string("(?m)^text\\s*=").search(escena), "tutorial.tscn no lleva textos escritos a mano")
+
+
+# ══ Rótulo de zona (t5-titulo-caido) ══
+func prueba_rotulo_de_zona() -> void:
+	comprobar(RotuloZona.COLOR != Color.WHITE and RotuloZona.COLOR.b < 0.95, "el rótulo es hueso, nunca blanco puro")
+	comprobar(not RotuloZona.debe_esperar(false, false, false, 0.0, false), "sin nada encima, el rótulo sale")
+	comprobar(RotuloZona.debe_esperar(true, false, false, 0.0, false), "espera a un mensaje narrativo")
+	comprobar(RotuloZona.debe_esperar(false, true, false, 0.0, false), "espera a un panel")
+	comprobar(RotuloZona.debe_esperar(false, false, true, 0.0, false), "espera a las barras de cine")
+	comprobar(RotuloZona.debe_esperar(false, false, false, 1.0, false), "espera al fundido a negro")
+	comprobar(RotuloZona.debe_esperar(false, false, false, 0.0, true), "espera a la pausa")
+	var csv := FileAccess.get_file_as_string("res://datos/textos.csv")
+	comprobar("\nt5_titulo,El Descenso de los Caídos" in csv, "textos.csv tiene el título del tramo 5")

@@ -2,8 +2,8 @@ class_name TramoDescenso
 extends Tramo
 ## Tramo 5 del tutorial, «El Descenso de los Caídos», en greybox, construido desde MapaDescenso: la bajada del mirador al
 ## poblado. Suelo (CampoDescenso), rocas, arroyo y orla del límite (DecoradoDescenso), un bosque despejado que se inclina
-## ladera abajo, un Marker3D por beat (T5_B01…T5_B14) y el «Continuará…» provisional. Enemigos, de momento, solo los del vado (EncuentroVado).
-## Es el último tramo de la lista.
+## ladera abajo, un Marker3D por beat (T5_B01…T5_B14), el campo de los troncos (TramoDescensoTroncos), el «Continuará…»
+## provisional y los enemigos del vado (EncuentroVado). Es el último tramo de la lista.
 
 const SEMILLA := 21
 const VISTA := 35.264  ## grados: lo que baja la cámara
@@ -16,6 +16,8 @@ const MARGEN_CAUCE := 6.0  ## m alrededor del agua del vado en los que solo lo p
 const INCLINACION := Vector2(5.0, 10.0)  ## grados
 
 var fin: FinProvisional
+var troncos: TramoDescensoTroncos  ## el campo de los troncos (⑥ y ⑦)
+var entrada: EntradaDescenso
 var vado: EncuentroVado
 var decorado: DecoradoDescenso
 var _relieve: CampoDescenso  ## se calcula la primera vez que se pregunta (también sin árbol de escena)
@@ -33,6 +35,9 @@ func _ready() -> void:
 	construir_bosque()
 	construir_esparcido()
 	_marcadores()
+	troncos = TramoDescensoTroncos.new()
+	troncos.name = "Troncos"
+	add_child(troncos)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
@@ -41,11 +46,15 @@ func _ready() -> void:
 	vado = EncuentroVado.new()
 	vado.name = "EncuentroVado"
 	add_child(vado)
+	entrada = EntradaDescenso.new()
+	entrada.name = "Entrada"
+	add_child(entrada)
 
 
-## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» y sin enemigos.
+## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…» ni enemigos.
 func apagar() -> void:
 	fin.process_mode = Node.PROCESS_MODE_DISABLED
+	troncos.apagar()
 	vado.apagar()
 
 

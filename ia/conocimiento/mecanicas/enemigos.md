@@ -77,6 +77,7 @@
 - Tarea `esperanza-enemigos`: sorteo de esperanza al morir (`suelta_esperanza`, `prob_esperanza`; `morir_ya()` no sortea).
 - Tarea `t3-fases-vuelo`: en la fase 4 del jefe los nueve se alzan a la vez en el corro (`LacayosMago.alzar_en_corro`) y L4 y L5 acosan; L6–L9 tiran solo en el hueco entre ráfagas del jefe (el director se bloquea fuera de él; intervalo `intervalo_tiro_f4`).
 - Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
+- Tarea `troncos-rodantes`: el campo de los troncos del tramo 5 (dos leñeros que no persiguen hasta sacar la espada, dos arqueros por turnos, uno con escudo): [troncos_rodantes](troncos_rodantes.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
 
 - Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
