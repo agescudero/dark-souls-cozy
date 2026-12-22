@@ -8,6 +8,8 @@ signal soltado
 signal quemado
 
 @export var golpes := 3
+@export var largo := 2.0  ## m del tronco
+@export var lado := 1.0  ## dónde va la cuña: 1, cuesta abajo (delante del tronco); -1, arriba (detrás)
 
 const AVANCE := 0.06  ## m que cede la cuña con cada golpe
 
@@ -39,13 +41,14 @@ func _ready() -> void:
 	claro.albedo_color = Color("c09a62")
 	claro.roughness = 1.0
 	_taco.material_override = claro
-	_taco.position = Vector3(0.4, 0.15, 0)
+	_taco.position = Vector3(0.4 * lado, 0.15, 0)
+	_taco.rotation.y = 0.0 if lado > 0.0 else PI
 	add_child(_taco)
 	var forma := BoxShape3D.new()
 	forma.size = Vector3(0.45, 1.0, 0.9)  # alto: la bola de fuego vuela por encima del tronco
 	_choque_cuna = CollisionShape3D.new()
 	_choque_cuna.shape = forma
-	_choque_cuna.position = Vector3(0.4, 0.5, 0)
+	_choque_cuna.position = Vector3(0.4 * lado, 0.5, 0)
 	add_child(_choque_cuna)
 	reponer()
 
@@ -54,30 +57,26 @@ func reponer() -> void:
 	dados = 0
 	gastado = false
 	_taco.visible = true
-	_taco.position.x = 0.4
+	_taco.position.x = 0.4 * lado
 	_choque_cuna.set_deferred(&"disabled", false)
 	if _quieto:
 		_quieto.queue_free()
 	_quieto = Node3D.new()
 	_quieto.name = "Quieto"
 	add_child(_quieto)
-	_quieto.add_child(DecoradoTutorial._tronco("Madera", ReglasTronco.RADIO, _largo(),
+	_quieto.add_child(DecoradoTutorial._tronco("Madera", ReglasTronco.RADIO, largo,
 			Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, ReglasTronco.RADIO, 0))))
 	# La tapa es plana (una caja): sobre un cilindro la cápsula resbala.
 	var cuerpo := StaticBody3D.new()
 	cuerpo.collision_layer = Capas.ESCENARIO
 	cuerpo.collision_mask = 0
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(ReglasTronco.RADIO * 2.0, ReglasTronco.RADIO * 2.0, _largo())
+	caja.size = Vector3(ReglasTronco.RADIO * 2.0, ReglasTronco.RADIO * 2.0, largo)
 	var col := CollisionShape3D.new()
 	col.shape = caja
 	col.position.y = ReglasTronco.RADIO
 	cuerpo.add_child(col)
 	_quieto.add_child(cuerpo)
-
-
-func _largo() -> float:
-	return 2.0
 
 
 ## Contrato «golpeable» (ver Golpe).
@@ -95,7 +94,7 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 		_gastar()
 		soltado.emit()
 	else:
-		_taco.position.x = 0.4 + AVANCE * dados
+		_taco.position.x = 0.4 * lado + AVANCE * dados
 	return Golpe.HERIDO
 
 

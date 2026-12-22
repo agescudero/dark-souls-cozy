@@ -54,9 +54,10 @@ func _equipar(mago: bool) -> void:
 
 ## Entra en el rellano y deja el muro activado.
 func _activar(z := 30.0) -> void:
-	_colocar(_en(Vector2(60, 33)))
+	_colocar(_en(Vector2(57.5, 32.4)))  # al lado del tronco, que corta el paso por el centro
 	await _esperar(0.3)
-	await _ir_a(_en(Vector2(60, z)), 0.25, 4.0)
+	await _ir_a(_en(Vector2(57.5, 31.8)), 0.15, 2.0)  # cruza la línea
+	_colocar(_en(Vector2(60, z)))  # y ya pasado el tronco
 
 
 func _esperar_estado(estado: FormacionMuro.Estado, limite: float) -> bool:
@@ -134,6 +135,11 @@ func _rematar(e: Enemigo) -> void:
 	_mover(Vector3.ZERO)
 
 
+func escudos_vivos_en_guardia() -> int:
+	return muro.escudos.filter(func(e: Esqueleto) -> bool:
+		return e.esta_vivo() and e.estado != Enemigo.Estado.ATURDIDO and e.estado != Enemigo.Estado.HERIDO).size()
+
+
 ## Con espada: acaba con los que queden. A un escudo se le rodea a la carrera (en guardia gira despacio) y se le pega por
 ## la espalda. El piloto no esquiva ni bloquea: primero se deja pegar (no sale gratis) y luego remata sin que le alcancen,
 ## para que el resultado no dependa de la suerte. Si es fácil o difícil se juzga jugando.
@@ -148,7 +154,10 @@ func _vencer_con_espada(limite := 90.0) -> bool:
 		var e := _mas_cercano()
 		var d := (e.global_position - jugador.global_position) * Vector3(1, 0, 1)
 		var cubierto := e is Esqueleto and e.cubre(jugador.global_position, 100.0)
-		if d.length() > 1.1:
+		# Con los tres en guardia no se les puede rodear (el tope de la línea): primero se abre hueco con la estocada.
+		if cubierto and escudos_vivos_en_guardia() == 3 and muro.reglas.estado != FormacionMuro.Estado.ROTO:
+			await _estocada(e)
+		elif d.length() > 1.1:
 			_mover(d.normalized())
 			await get_tree().physics_frame
 		elif cubierto:

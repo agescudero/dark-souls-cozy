@@ -3,7 +3,7 @@ extends Node3D
 ## El muro de escudos del tramo 5 (tarea t5-muro-escudos, beat ⑬): tres esqueletos con escudo en línea y cuatro arqueros
 ## detrás. Crea a los siete, les aplica las reglas de FormacionMuro, gobierna a los arqueros con un DirectorDisparos (salva,
 ## turnos si el caballero está encima y una salva de respuesta a cada bola contra el muro), frena al caballero en la línea
-## mientras estén los tres, abre el encuadre y lo reinicia todo (ReinicioMundo). Hijo de TramoDescenso: coordenadas locales.
+## mientras estén los tres, pone el tronco con su cuña (CunaTronco), abre el encuadre y lo reinicia todo (ReinicioMundo). Hijo de TramoDescenso: coordenadas locales.
 
 const ESCENA_ESCUDO := preload("res://escenas/esqueleto.tscn")
 const ESCENA_ARQUERO := preload("res://escenas/arquero.tscn")
@@ -15,11 +15,13 @@ const VISTA_SUELTOS := 22.0  ## m de vista y correa de los escudos con el muro r
 @export var t_zoom := 0.8
 @export var tope_holgura := 0.6  ## m que puede haberse ido atrás un escudo sin dejar hueco
 @export var t_cerrar := 1.2  ## s en juntarse los dos que quedan
+@export var largo_tronco := 3.0
 
 var reglas := FormacionMuro.new()
 var escudos: Array[Esqueleto] = []
 var arqueros: Array[Arquero] = []
 var director: DirectorDisparos
+var cuna: CunaTronco
 var apagado := false
 
 var _casas := {}  ## Enemigo → su puesto de partida, en el mundo
@@ -45,7 +47,37 @@ func _ready() -> void:
 		var a := _crear(ESCENA_ARQUERO, "Arquero%d" % i, MapaDescenso.MURO_ARQUEROS[i]) as Arquero
 		director.registrar(a)
 		arqueros.append(a)
+	cuna = CunaTronco.new()
+	cuna.name = "Cuna"
+	cuna.largo = largo_tronco
+	cuna.lado = -1.0
+	cuna.desde = MapaDescenso.MURO_TRONCO
+	cuna.hasta = MapaDescenso.MURO_TRONCO_FIN
+	cuna.suelo = MapaDescenso.altura
+	cuna.soltado.connect(_soltar_tronco)
+	add_child(cuna)
 	_buscar.call_deferred()  # el jugador aún no está listo
+
+
+func _soltar_tronco() -> void:
+	var t := TroncoRodante.new()
+	t.largo = largo_tronco
+	t.revienta_en_escudos = true
+	t.desde = cuna.desde
+	t.hasta = cuna.hasta
+	t.suelo = cuna.suelo
+	t.rocas = MapaDescenso.ROCAS
+	add_child(t)
+	t.rodar()
+
+
+## Cada intento es entero: sin troncos rodando y con el de la cuña otra vez en su sitio.
+func _reponer_tronco() -> void:
+	for n: Node in get_children():
+		if n is TroncoRodante:
+			n.queue_free()
+	if cuna.gastado or cuna.dados > 0:
+		cuna.reponer()
 
 
 func _crear(escena: PackedScene, nombre: String, p: Vector2) -> Enemigo:
@@ -84,6 +116,10 @@ func apagar() -> void:
 	_encuadrar(false)
 	for e: Enemigo in _todos():
 		e.queue_free()
+	for n: Node in get_children():
+		if n is TroncoRodante:
+			n.queue_free()
+	cuna.queue_free()
 	escudos.clear()
 	arqueros.clear()
 
@@ -213,6 +249,7 @@ func _soltar() -> void:
 ## El caballero se ha ido: los vivos se curan del todo y vuelven andando a su sitio; los muertos siguen muertos.
 func _recomponer() -> void:
 	director.pausar()
+	_reponer_tronco()
 	reglas.recomponer(escudos_vivos(), arqueros_vivos())
 	_golpes = 0
 	_responder = false

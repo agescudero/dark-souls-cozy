@@ -255,6 +255,13 @@ func prueba_el_muro_de_escudos() -> void:
 	casi(MapaDescenso.altura(borde), MapaDescenso.ALTURA_SENDA, "la senda llega hasta la altura de los arqueros", 0.02)
 	comprobar(MapaDescenso.altura(borde) - MapaDescenso.altura(Vector2(58.5, f.z_arqueros())) > 2.0, "se cae desde arriba")
 	comprobar(borde.y < f.linea - 1.0, "por detrás de la línea")
+	# El tronco de 3 m llega a los escudos firmes sin dar antes en ninguna roca.
+	var dir := (MapaDescenso.MURO_TRONCO_FIN - MapaDescenso.MURO_TRONCO).normalized()
+	var z := MapaDescenso.MURO_TRONCO.y
+	while z > f.linea:
+		for r: Array in MapaDescenso.ROCAS:
+			comprobar(not ReglasTronco.choca_roca(Vector2(60, z), dir, 3.0, r[0], r[1]), "el tronco pasa en z=%.1f" % z)
+		z -= 0.5
 
 
 func prueba_puestos_del_vado() -> void:

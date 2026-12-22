@@ -86,6 +86,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t5_muro_estocada` | El muro (`t5-muro-escudos`): espera, tres golpes, avance, firme, salvas cada 3 s, no se cruza la línea, a lo loco se muere, y se gana con la estocada |
 | `t5_muro_fuego` | El muro: esperanza, encuadre, cerrar filas, huida y reinicio; tres bolas tumban los escudos, no llegan a los arqueros y cada una trae su salva |
+| `t5_muro_tronco` | El muro: la cuña de su tronco (el fuego lo quema; huir o morir lo reponen), 2 a los tres escudos y guardia rota, revienta sin llegar a los arqueros |
 | `t5_muro_senda` | El muro: por las dos rocas a la senda, caer sobre un arquero y romper el muro por detrás |
 | `t5_recorrido` | El tramo 5 (`t5-greybox`): el escalón de 0,8 m (corte limpio, esqueletos en el borde), los 24 saltos con coraza y túnica, el tramo entero ida y vuelta, el «Continuará…» y fotos por beat |
 | `t5_troncos` | El campo de los troncos (`troncos-rodantes`): el tronco (calle, caída, daño, salto, voltereta, guardia rota), turnos de los leñeros, cruce sin reaccionar, flechas y rocas; fotos `salto_*` |

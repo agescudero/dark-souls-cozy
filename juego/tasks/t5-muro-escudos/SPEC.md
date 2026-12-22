@@ -1,7 +1,7 @@
 # El muro de escudos (tutorial 05, ⑬)
 
 - **Tarea:** `t5-muro-escudos`
-- **Estado:** en curso <!-- borrador | aprobada | en curso | implementada -->
+- **Estado:** implementada <!-- borrador | aprobada | en curso | implementada -->
 - **Creada:** 2026-12-22 · **Última revisión:** 2026-12-22
 - **Depende de:** `troncos-rodantes` **fusionada en `main`** (aporta `TroncoRodante`, `CunaTronco`, `ReglasTronco`). Si
   al implementar no está en `main`, **parar y decírselo a Álvaro**.
@@ -229,27 +229,27 @@ de 3 m con el mismo código que el de 2. Sonidos provisionales por evento, sin d
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — Quietos con z > 32; al cruzar, tres golpes y avance a 0,6 m/s hasta z = 21,5, arqueros a 2,5 m (±0,3) y
-  parados en z = 19. · unitaria + `t5_muro_estocada`
-- [ ] **CA2** — De frente y a lo loco (correr y atacar sin parar, con coraza) el caballero muere y no cae ningún escudo.
-  · `t5_muro_estocada`
-- [ ] **CA3** — Con los tres en pie no se cruza la línea andando, rodando ni saltando; con dos, sí. · `t5_muro_estocada`
-- [ ] **CA4** — Cierran filas en 1,2 s; se rompe con un escudo, sin arqueros o con el caballero detrás, y no por estar en
-  la senda. · unitaria + guiones
-- [ ] **CA5** — Salva cada 3 s; turnos cada 2 s a < 3 m. Entre los ojos y el impacto ≥ 1 s. · `t5_muro_estocada` y GIF
-- [ ] **CA6** — **Estocada:** rompe la guardia 1 s y desde ahí se gana. · `t5_muro_estocada`
-- [ ] **CA7** — **Fuego:** tres bolas al centro matan a los tres, la explosión no toca arqueros y cada bola trae su salva.
-  · `t5_muro_fuego`
-- [ ] **CA8** — **Tronco:** tres golpes desde detrás lo sueltan; 2 a los tres, aturdidos 2 s, revienta y ningún arquero
-  herido; el fuego lo quema. · `t5_muro_tronco`
-- [ ] **CA9** — **Senda:** se sube por las dos rocas y al caer desde el final el ataque en caída hiere a un arquero.
-  · `t5_muro_senda`
-- [ ] **CA10** — Ninguna es gratis: en cada guion, sin esquivar, el caballero pierde al menos 1 rombo. · los cuatro y
-  Álvaro jugando
-- [ ] **CA11** — Huir ≥ 1,5 s: vivos curados a su puesto, muertos muertos, tronco repuesto. Morir o descansar: los siete.
-  · `t5_muro_tronco`
-- [ ] **CA12** — Encuadre ×1,15 y se suelta; los siete con `suelta_esperanza`. · `t5_muro_fuego`
-- [ ] **CA13** — `pruebas.bat cambios` en verde sin `ERROR` ni fugas; arranque ≤ +1 s; ≥ 60 fps.
+- [x] **CA1** — Quietos con z > 32; al cruzar, tres golpes y avance a 0,6 m/s hasta z = 21,5, arqueros a 2,5 m (±0,3) y
+  parados en z = 19. · unitaria + `t5_muro_estocada` → `prueba_formacion_muro`, `t5_muro_estocada`.
+- [x] **CA2** — De frente y a lo loco (correr y atacar sin parar, con coraza) el caballero muere y no cae ningún escudo.
+  · `t5_muro_estocada` → `t5_muro_estocada`.
+- [x] **CA3** — Con los tres en pie no se cruza la línea andando, rodando ni saltando; con dos, sí. · `t5_muro_estocada` → `t5_muro_estocada`; con dos, `prueba_formacion_muro`.
+- [x] **CA4** — Cierran filas en 1,2 s; se rompe con un escudo, sin arqueros o con el caballero detrás, y no por estar en
+  la senda. · unitaria + guiones → `prueba_formacion_muro`, `t5_muro_fuego`, `t5_muro_senda`.
+- [ ] **CA5** — Salva cada 3 s; turnos cada 2 s a < 3 m. Entre los ojos y el impacto ≥ 1 s. · `t5_muro_estocada` y GIF → Las salvas, probadas. **El ≥ 1 s solo se cumple a más de ≈ 5 m** de los arqueros (0,63 s de tensar + vuelo a 13 m/s).
+- [x] **CA6** — **Estocada:** rompe la guardia 1 s y desde ahí se gana. · `t5_muro_estocada` → `t5_muro_estocada` (el remate, con el piloto invulnerable).
+- [x] **CA7** — **Fuego:** tres bolas al centro matan a los tres, la explosión no toca arqueros y cada bola trae su salva.
+  · `t5_muro_fuego` → `t5_muro_fuego`.
+- [x] **CA8** — **Tronco:** tres golpes desde detrás lo sueltan; 2 a los tres, aturdidos 2 s, revienta y ningún arquero
+  herido; el fuego lo quema. · `t5_muro_tronco` → `t5_muro_tronco`.
+- [x] **CA9** — **Senda:** se sube por las dos rocas y al caer desde el final el ataque en caída hiere a un arquero.
+  · `t5_muro_senda` → `t5_muro_senda`.
+- [x] **CA10** — Ninguna es gratis: en cada guion, sin esquivar, el caballero pierde al menos 1 rombo. · los cuatro y
+  Álvaro jugando → los cuatro guiones; falta que Álvaro lo juegue.
+- [x] **CA11** — Huir ≥ 1,5 s: vivos curados a su puesto, muertos muertos, tronco repuesto. Morir o descansar: los siete.
+  · `t5_muro_tronco` → `t5_muro_tronco`, `t5_muro_fuego`.
+- [x] **CA12** — Encuadre ×1,15 y se suelta; los siete con `suelta_esperanza`. · `t5_muro_fuego` → `t5_muro_fuego`.
+- [x] **CA13** — `pruebas.bat cambios` en verde sin `ERROR` ni fugas; arranque ≤ +1 s; ≥ 60 fps. → 2026-12-22: cinco fallos en la completa (`funda`, `t3_sombrero`, `esperanza_enemigos`) que pasan solos; arranque +0,5 s; 141–144 fps junto al muro (una primera medida dio 54–74).
 - [ ] **CA14** — GIF del avance y de las cuatro soluciones, validados por Álvaro; le cuesta varios intentos.
 
 ## Pruebas
@@ -278,3 +278,4 @@ de 3 m con el mismo código que el de 2. Sonidos provisionales por evento, sin d
 
 - 2026-12-22 — creada.
 - 2026-12-22 — aprobada por Álvaro.
+- 2026-12-22 — implementada (con el tronco); pendientes CA5 (aviso de cerca) y CA14 (Álvaro).

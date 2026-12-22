@@ -233,7 +233,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
   | **La senda alta** | Dos rocas de 2 m, (52,2, 28,6) a +2,8 y (50,9, 25,7) a +3,6, y la cornisa a +4,4. Desde su final se cae encima de los arqueros | Saltar mientras los arqueros te siguen |
 
 - Las cuatro se combinan. Lo que no funciona es pegar de frente: el escudo para, y el que ataca hace parry.
-- Implementado (`t5-muro-escudos`): con los tres en pie y en guardia no se cruza la línea; cada bola que les da trae otra salva; si huye, los vivos se curan del todo. El tronco con cuña está pendiente.
+- Implementado (`t5-muro-escudos`): con los tres en pie y en guardia no se cruza la línea; cada bola que les da trae otra salva; si huye, los vivos se curan del todo. El tronco revienta en los escudos (no llega a los arqueros) y se repone al huir o morir; su cuña va detrás, al sur.
 - El muro no cierra la salida: si el caballero se va del rellano, vuelve a su sitio y se recompone.
 - Para qué: todo lo aprendido en el tramo, en un solo problema. Tiene que costar algún intento.
 

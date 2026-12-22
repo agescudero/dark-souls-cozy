@@ -253,6 +253,8 @@ const VASIJA_ORO := 3
 ## El muro de escudos (⑬, tarea t5-muro-escudos): puestos en ESPERA, línea de activación y encuentro. Las x de los escudos
 ## las manda FormacionMuro.
 const MURO_ZONA := &"t5_muro"
+const MURO_TRONCO := Vector2(60, 30.8)  ## el tronco de 3 m, con la cuña detrás
+const MURO_TRONCO_FIN := Vector2(60, 12)
 const MURO_ARQUEROS: PackedVector2Array = [Vector2(58.5, 13.5), Vector2(59.5, 13.5), Vector2(60.5, 13.5), Vector2(61.5, 13.5)]
 
 const FIN_A := Vector2(60, 2.5)
