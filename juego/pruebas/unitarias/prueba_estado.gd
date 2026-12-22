@@ -40,13 +40,14 @@ func prueba_reiniciar_partida() -> void:
 	e.panoramica_vista = true
 	e.vista_arcana_vista = true
 	e.ejercito_vencido = true
+	e.titulo_descenso_visto = true
 	e.fijar_memorial_activo(TUTORIAL, &"aliado", Transform3D(Basis(), Vector3(30.3, 0, 8)))
 	var avisos: Array[int] = []
 	e.esperanza_cambiada.connect(func(total: int) -> void: avisos.append(total))
 	e.reiniciar_partida()
 	comprobar(e.esperanza == 0 and not e.esperanza_vista and not e.curar_visto and not e.cinematica_ruinas_vista \
 			and not e.presagio_t2_visto and not e.salva_t2_vista and not e.rodar_visto
-			and not e.mago_negro_vencido and not e.sombrero_inspeccionado and not e.panoramica_vista and not e.vista_arcana_vista and not e.ejercito_vencido
+			and not e.mago_negro_vencido and not e.sombrero_inspeccionado and not e.panoramica_vista and not e.vista_arcana_vista and not e.ejercito_vencido and not e.titulo_descenso_visto
 			and not e.memorial_activo_en(TUTORIAL),
 			"reiniciar_partida lo pone todo a cero (memorial activo incluido)")
 	iguales(avisos, [0] as Array[int], "y avisa de que la esperanza vuelve a 0")

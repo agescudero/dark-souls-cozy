@@ -77,13 +77,13 @@ registro de `EstadoJuego.monton`.
 Un caballero de la compañía caída: tendido (fotograma 39 de `caer_bocabajo`) o sentado (`pose`), con materiales
 apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESCENARIO`).
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
+  `tinte_capa` (exportado): color propio de capa y penacho, sin apagar (el verde del tramo 5).
 - **Pruebas:** guiones `tutorial_combate1`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
 ### `ejercito.gd` — `Ejercito` (Node3D, grupo `reiniciables`; hijo de `TramoDescenso`, `t5-ejercito`)
 Los ocho espadachines de la explanada, el caído ocre, sus dos `MontonHuesos`, el haz de luna y el memorial `ejercito`. Aplica `FormacionMarcha`; vencidos (`EstadoJuego.ejercito_vencido`) no se crean ni reviven. **Entrada:** `reiniciar_mundo()`, `_entrar()`, `_marchar()`, `_romper()`, `_recompactar()`, `apagar()`. **Pruebas:** guiones `t5_ejercito_*`.
 ### `monton_huesos.gd` — `MontonHuesos` (Node3D)
 Piezas rígidas del modelo del esqueleto tiradas por el suelo (decorado, sin colisión).
-- **`CuerpoCaido.tinte_capa`:** capa y penacho de otro color sin apagar (`tenido()`, conserva el tejido).
 
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
 El kit de arquitectura drazga (`docs/drazgos.md`): 39 piezas en rejilla de 1 m, con el acabado y un choque simple. Siete

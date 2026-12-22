@@ -17,6 +17,8 @@
 - **En el tutorial:** va sobre el aliado (cinta azul noche). La salida
   queda cerrada hasta formarlo («Presenta tus respetos a los caídos»).
 - **En la sala del foso** hay otro, sobre K (cinta burdeos, id `foso`); se ofrece cuando caen los magos ([tutorial](tutorial.md)).
+- **En el tramo 5:** el caballero de la capa verde musgo (id `descenso`, cinta verde), en el claro de la entrada,
+  zona `t5_caido` sin enemigos: se puede formar nada más llegar.
 - **En la demo:** un caído en la zona de inicio.
 - Todos los cadáveres de caballero son sólidos.
 
@@ -36,13 +38,13 @@
   memoriales formados y su giro (`formar_memorial()`, `memorial_formado()`, `giro_memorial()`).
 - Reinicio: `Memorial._descansar()` → `ReinicioMundo.ejecutar()` (la zona de un memorial formado, `Memorial.zona()`, no se reinicia). Los esqueletos ya no se rearman solos
   (`Enemigo.rearmarse = false`).
-- Lo crea el nivel sobre el cuerpo: `Nivel._caido_de_inicio()` (demo) y `SecuenciaRuinas` («⑭b», tutorial).
+- Lo crea el nivel sobre el cuerpo: `Nivel._caido_de_inicio()` (demo) `SecuenciaRuinas` («⑭b», tutorial) `EntradaDescenso._caido()` y `Ejercito._poner_caido()` (tramo 5).
 - Modelo del túmulo: `arte/escenario/memorial/memorial_v1.py`; cinta: `cinta.gdshader`; los cuatro clips del
   caballero, en `animaciones_v3.py`.
 - Archivos: [escenario_objetos](../estructura/escenario_objetos.md), [nucleo](../estructura/nucleo.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Unitaria `prueba_estado`; guiones `tutorial_memorial`, `tutorial_combate1`.
+- Unitaria `prueba_estado`; guiones `tutorial_memorial`, `tutorial_combate1`, `t5_memorial`.
 
 ## Relacionadas
 - [vida_muerte_reaparicion](vida_muerte_reaparicion.md), [enemigos](enemigos.md), [armas_guardadas](armas_guardadas.md), [tutorial](tutorial.md).
@@ -50,6 +52,7 @@
 ## Historia
 - Tarea `mecanica-memorial`. Tarea `t2-mundo-continuo`: orden propio y «descansar manda». Tarea `muerte-souls`: sin `orden` ni `reinicia_enemigos`; formar y descansar reinicia el mundo también en el tutorial y fija `memorial_activo`.
 - Tarea `t3-derrota-sombrero`: el ritual de inspeccionar el sombrero del mago negro (`InspeccionSombrero`) copia este patrón (armas, puesto, `arrodillarse`, `hurgar`, `incorporarse`, panel) sin túmulo ni fundido.
+- Tarea `t5-titulo-caido`: cuarto memorial del tutorial, `descenso`.
 
 ## Más detalle
 - `juego/README.md`, «El memorial».
