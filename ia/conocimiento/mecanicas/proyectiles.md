@@ -10,6 +10,7 @@
   para de frente y rodar la esquiva. Parada con **parry o defensa perfecta, sale devuelta**: al fijado si está en el
   cono; si no, al enemigo más cercano en ±60° y ≤ 15 m a la vista; si no, rebota a 45°. Devuelta ya es del caballero
   (blanco dorada, 20,25 m/s = 9 × 2,25 — la bola del bastón normal sigue a 9 m/s —, 2 de daño: mata a su mago).
+- **Fuego amigo:** la bola hostil (de un mago o del jefe) estalla al rozar a un esqueleto y quita 2 a cada uno que pille la explosión; no hiere a quien la lanzó ni al jefe.
 - **Flecha del arquero:** parábola. Con adelanto, apunta a donde estará el caballero (`PlanDisparos`); rodando se esquiva y la flecha sigue hasta clavarse en el escenario. La del presagio del tutorial es inofensiva y no se desvanece. Si hiere, se queda clavada en el torso 10 s; bloqueada, la mitad de las veces se
   clava en el escudo y si no cae partida. Las flechas solo se bloquean (no hay parry).
 
@@ -18,6 +19,7 @@
 |---|---|---|
 | Bola del bastón: velocidad, alcance, radio, daño | 9 m/s, 14 m, radio 2,5 (1,5 m), 2 (1 si escudo) | `BolaFuego.VEL`, `ALCANCE`, `RADIO`, `DANO`, `DANO_BLOQUEADA` |
 | Bola del mago: velocidad, radio, daño | 9 m/s, radio 1 (0,75 m), 2 | `BolaFuego.VEL_HOSTIL`, `RADIO_HOSTIL`, `DANO_HOSTIL` |
+| Fuego amigo: daño a esqueletos | 2 | `BolaFuego.DANO_AMIGO` |
 | Devolución: cono, alcance, rebote | ±60°, 15 m, 45° | `Devolucion.ANGULO_CONO`, `ALCANCE_BUSQUEDA`, `ANGULO_REBOTE` |
 | Mago: cadencia, salida | 3 s, fotograma 12 de `conjurar` | `EsqueletoMago.cadencia`, `F_SOLTAR` |
 | Arquero: cadencia, velocidad, gravedad, alcance de tiro | 2 s, 13 m/s, 4, sin límite (0; A1–A3 26 m) | `Arquero.cadencia`, `vel_flecha`, `gravedad_flecha`, `alcance` |
@@ -31,7 +33,7 @@
 - Archivos: [combate](../estructura/combate.md), [jugador](../estructura/jugador.md), [personajes](../estructura/personajes.md) (`Arquero`, `EsqueletoMago`).
 
 ## Pruebas
-- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`, `t2_salvas`; unitarias `prueba_combate`, `prueba_planes`.
+- Guiones `equipo`, `arena`, `arquero`, `bloqueo_fuego`, `memoria`, `t2_salvas`, `t5_vado`; unitarias `prueba_combate`, `prueba_planes`.
 
 ## Relacionadas
 - [defensa](defensa.md), [equipo](equipo.md) (maná), [sigilo](sigilo.md) (la explosión hace ruido), [enemigos](enemigos.md).

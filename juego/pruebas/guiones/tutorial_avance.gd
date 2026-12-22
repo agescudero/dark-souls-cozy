@@ -25,7 +25,7 @@ func guion() -> void:
 	_comprobar(not nivel.sello.puerta.esta_abierta and not EstadoJuego.cristal_sello_oeste_roto and not EstadoJuego.cristal_sello_este_roto and nivel.sello.sala.cristales[0] != null and nivel.sello.sala.cristales[1] != null,
 			"tutorial_avance: «sala_sello» llega con la puerta cerrada y los dos cristales enteros")
 	# Los cuatro del descenso, con la túnica y el bastón.
-	for salto: Array in [[&"descenso", Vector2(11, 176)], [&"ejercito", Vector2(55, 114)], [&"vado", Vector2(42, 82)], [&"muro", Vector2(61, 40)]]:
+	for salto: Array in [[&"descenso", Vector2(11, 176)], [&"ejercito", Vector2(57.3, 110.5)], [&"vado", Vector2(42, 82)], [&"muro", Vector2(61, 40)]]:
 		await _avance(nivel, salto[0], salto[1], MapaDescenso.DESPLAZAMIENTO, "al norte", "en el descenso")
 	EstadoJuego.panoramica_vista = false  # el descenso la da por vista
 	await _avance(nivel, &"mirador", MapaSello.AVANCE_MIRADOR, MapaSello.DESPLAZAMIENTO, "en el mirador", "en el mirador")

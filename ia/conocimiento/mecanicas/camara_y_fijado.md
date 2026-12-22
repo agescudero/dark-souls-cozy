@@ -16,6 +16,8 @@
 - Sacudidas al golpear, recibir o aterrizar fuerte.
 - **Cinemáticas:** tomas desde un punto, enfocar un punto y volver, barras negras y desaturado ([interfaz_y_controles](interfaz_y_controles.md)).
 
+- **El ejército (`t5-ejercito`):** lejos ×1,2 mientras están en marcha o sueltos, el caballero en la explanada y quedan ≥ 2 (`Ejercito._encuadrar()`).
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|

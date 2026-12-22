@@ -57,6 +57,9 @@ también (se le activa el bucle al cargarlo).
 | `zona_nueva` | el «shooon» al llegar a una zona con nombre, con su rótulo («Ruinas Drazgas») | area reveal, deep whoosh, low gong, boom reverb tail |
 | `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
 | `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |
+| `tronco_rueda` | un tronco rueda cuesta abajo (bucle que va con él; campo de los troncos) | log rolling loop, wooden rumble |
+| `tronco_astillas` | el tronco se deshace al final de su calle | wood splinter, log break |
+| `cuna_golpe` | la cuña del tronco del caballero recibe un golpe | wood knock, wedge hit |
 
 Los tres `fuego_*` no estaban en la lista de la tarea, pero la bola de fuego necesitaba sonido.
 

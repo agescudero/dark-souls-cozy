@@ -47,7 +47,10 @@ func _cajas_ocultas(objetos: Node) -> void:
 
 
 func _cuerpos() -> void:
-	var cuerpos := get_tree().get_nodes_in_group(&"cuerpos")
+	# El caído ocre del ejército (tramo 5) solo existe con su encuentro y lleva sus armas enteras: lo prueba
+	# t5_ejercito_memorial.
+	var cuerpos := get_tree().get_nodes_in_group(&"cuerpos").filter(
+			func(c: Node) -> bool: return not c.get_parent() is Ejercito)
 	_comprobar(cuerpos.size() == 13, "8 cuerpos tendidos y 4 sentados (④ y tres más) y el caído del tramo 5 (hay %d)" % cuerpos.size())
 	var con_rotas := 0
 	var sentados := 0

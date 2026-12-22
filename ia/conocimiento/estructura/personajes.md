@@ -60,8 +60,12 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 - **Mecánicas:** [enemigos](../mecanicas/enemigos.md), [defensa](../mecanicas/defensa.md).
 
 
+### `formacion_marcha.gd` — `FormacionMarcha` (RefCounted; funciones estáticas puras, `t5-ejercito`)
+Reglas del bloque que marcha: `puestos()`, `en_mundo()`, `girar()`, `siguiente()` (ESPERA → AVISO → MARCHA → SUELTOS → REGRESO) e `interiores()` (los dos anillos). Lo aplica `Ejercito` (escenario). **Pruebas:** `prueba_formacion_marcha`.
+- **Esqueleto en formación:** `en_formacion`, `paso_formacion`, `mirada_formacion` (`_en_formacion()`: se mueve como le dicen, sin decidir ni atacar) y `desnivel_max` (0,8 m; el ejército, 2).
+
 ### `formacion_muro.gd` — `FormacionMuro` (RefCounted, regla pura)
-El muro de escudos del tramo 5 (`t5-muro-escudos`): `Estado` `ESPERA/AVANCE/FIRME/ROTO`, `activar()`, `avanzar()`, `golpes_dados()`, `revisar()` (rotura), `detras()`, `tope()`, `puestos_x()` (cerrar filas), `z_arqueros()`, `huida()`, `recomponer()`. La aplica `MuroEscudos` ([escenario_tramos](escenario_tramos.md)). Ganchos en los enemigos: `Esqueleto.puesto_formacion` (`_en_formacion()`) y señal `quemado`, `Arquero.puesto_marcha`/`vel_marcha`/`sonido_tensar`, `DirectorDisparos.adelantar_salva()`, `Enemigo.curar_del_todo()`. **Pruebas:** `prueba_formacion_muro`, guiones `t5_muro_*`.
+El muro de escudos del tramo 5 (`t5-muro-escudos`): `Estado` `ESPERA/AVANCE/FIRME/ROTO`, `activar()`, `avanzar()`, `golpes_dados()`, `revisar()` (rotura), `detras()`, `tope()`, `puestos_x()` (cerrar filas), `z_arqueros()`, `huida()`, `recomponer()`. La aplica `MuroEscudos` ([escenario_tramos](escenario_tramos.md)). Ganchos en los enemigos: `Esqueleto.puesto_formacion` (`_en_puesto_del_muro()`) y señal `quemado`, `Arquero.puesto_marcha`/`vel_marcha`/`sonido_tensar`, `DirectorDisparos.adelantar_salva()`, `Enemigo.curar_del_todo()`. **Pruebas:** `prueba_formacion_muro`, guiones `t5_muro_*`.
 
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.

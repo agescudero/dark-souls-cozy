@@ -170,10 +170,21 @@ const BLOQUES := [
 	[&"roca_senda_1", Vector2(52.2, 28.6), Vector2(2, 2), 2.8, 1.7],
 	[&"roca_senda_2", Vector2(50.9, 25.7), Vector2(2, 2.4), 3.6, 1.7],
 ]
-## Rocas de cobertura (no se suben): [centro, radio].
-const ROCAS := [[Vector2(44.5, 127.5), 0.9], [Vector2(48.5, 122.5), 0.9], [Vector2(54.5, 118), 0.7], [Vector2(57.4, 33.6), 0.8],
-		[Vector2(63, 33.6), 0.8], [Vector2(56, 27), 0.9], [Vector2(64.4, 26.6), 0.9]]
+## Rocas de cobertura (no se suben): [centro, radio, alto]. Las tres primeras, las del campo de los troncos, son más altas:
+## las flechas les bajan desde el terraplén.
+const ROCAS := [[Vector2(44.5, 127.5), 0.9, 1.4], [Vector2(48.5, 122.5), 0.9, 1.4], [Vector2(54.5, 118), 0.7, 1.4],
+		[Vector2(57.4, 33.6), 0.8, ALTO_ROCA], [Vector2(63, 33.6), 0.8, ALTO_ROCA], [Vector2(56, 27), 0.9, ALTO_ROCA],
+		[Vector2(64.4, 26.6), 0.9, ALTO_ROCA]]
 const ALTO_ROCA := 1.1
+
+# --- El campo de los troncos (⑥ y ⑦) -----------------------------------------------------------------
+const LENEROS: PackedVector2Array = [Vector2(34.4, 125), Vector2(34.4, 120)]  ## L1 y L2: su z es la de su calle
+const ARQUEROS_TRONCOS: PackedVector2Array = [Vector2(35.6, 127.3), Vector2(35.6, 118)]
+const ESCUDO_TRONCOS := Vector2(51, 115.8)
+const X_CALLES := 36.3  ## de dónde salen los troncos de los leñeros
+const FIN_CALLE := 57.0
+const TRONCO_CABALLERO := Vector2(36.3, 115.5)
+const TRONCOS_X_INICIO := 52.0  ## el encuentro empieza al entrar al campo por el oeste de esta x
 const ARBOL_HUECO := Vector2(78.3, 41.2)
 ## El tronco caído que cruza la zanja, de B a C: la tapa de su colisión es plana.
 const TRONCO_A := Vector2(27.2, 166.6)
@@ -188,6 +199,11 @@ const AGUA := [
 	[33.0, 80.0, 2.4, 2.2], [39.5, 69.5, ALTURA_AGUA_VADO, 5.4], [45.0, 68.5, ALTURA_AGUA_VADO, 5.4],
 	[52.0, 67.8, ALTURA_AGUA_VADO, 2.6], [66.0, 70.0, 1.1, 2.6], [84.0, 75.0, 0.5, 2.6],
 ]
+## El combate del vado (EncuentroVado): puestos, y la línea a partir de la cual (hacia el norte) se entabla.
+const VADO_MAGOS: PackedVector2Array = [Vector2(42, 61), Vector2(50.5, 61.5)]
+const VADO_ESCUDO := Vector2(46, 62)
+const VADO_TRIGGER_Z := 76.0
+
 ## La parte del vado en la que se cae al agua, y por debajo de qué altura rescata.
 const LEJOS_AGUA := 6.0
 const AGUA_VADO := Rect2(42, 64.5, 8, 7.5)
@@ -196,6 +212,15 @@ const MARGEN_SEGURO := 1.0  ## m alrededor del agua del vado que no valen como �
 ## El tramo del puente arcano que salva el arroyo: debajo el terreno baja y encima va una losa.
 const PASARELA := Rect2(24, 118.75, 6.2, 2.5)
 const CAUCE_PASARELA := Rect2(25.5, 118, 3.0, 4)
+
+# --- El ejército y el segundo caído (tarea t5-ejercito) ------------------------------------------------
+
+const EJERCITO_CENTRO := Vector2(46, 87)  ## centro del bloque formado
+const EJERCITO_RUMBO := PI / 4.0  ## formados, miran al sureste
+const EJERCITO_ANCLA := Vector2(46, 92)  ## centro de la correa: la explanada
+const EJERCITO_LINEA_Z := 101.0  ## al norte de esta z, dentro de la explanada, se ponen en marcha
+const CAIDO_OCRE := Vector2(46.5, 83.8)
+const HUESOS := [Vector2(44.6, 83.7), Vector2(48.3, 84.2)]
 
 # --- Zonas, beats y «Continuará…» ---------------------------------------------------------------------
 
