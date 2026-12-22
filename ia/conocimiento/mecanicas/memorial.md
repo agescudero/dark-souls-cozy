@@ -20,6 +20,8 @@
 - **En la demo:** un caído en la zona de inicio.
 - Todos los cadáveres de caballero son sólidos.
 
+- **El caído ocre (tramo 5, `t5-ejercito`):** memorial `ejercito`, cinta `#8A6A2A`; se ofrece cuando caen los ocho que lo vigilan (`Ejercito`).
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|

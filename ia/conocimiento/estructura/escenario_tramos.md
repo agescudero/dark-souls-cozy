@@ -321,7 +321,7 @@ Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TU
 ## El tramo 5, «El Descenso de los Caídos» (`t5-greybox`)
 
 ### `tramo_descenso.gd` — `TramoDescenso` (Tramo), «Tramo5», posición (184, 0, −295)
-La bajada del mirador al poblado, en greybox. El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
+La bajada del mirador al poblado, en greybox. En la explanada, el ejército (`Ejercito`, [escenario_objetos](escenario_objetos.md)); `apagar()` lo quita para los guiones que cruzan. El último de la lista; el tramo 4 le cede su dibujo al oeste (`Tramo.cede()`, `MapaSello.CEDE_OESTE`). Sus árboles y los del tramo 4 miran lo pisable de todo el nivel.
 
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites`.

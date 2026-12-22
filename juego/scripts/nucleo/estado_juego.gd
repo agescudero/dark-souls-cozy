@@ -40,6 +40,7 @@ var cristal_pila_roto := false  ## ya se rompió con magia el cristal de la pila
 var cristal_sello_oeste_roto := false  ## ya se rompió el cristal oeste (CO) de la sala del sello (tutorial 04, ⑧): su hilo recogido y su mitad del sello apagada
 var cristal_sello_este_roto := false  ## ídem, el cristal este (CE)
 var puerta_sello_abierta := false  ## la puerta grande de la sala del sello ya se hundió (tutorial 04, ⑨)
+var ejercito_vencido := false  ## cayeron los ocho del descenso (tutorial 05, ⑨): no vuelven nunca (Ejercito)
 var panoramica_vista := false  ## ya empezó la panorámica de Lordania del mirador (tutorial 04, ⑩): una vez por partida; el «Continuará…» de la bajada la exige
 var vista_arcana_vista := false  ## ya se reveló por primera vez un conjunto arcano con la túnica (vista arcana): una vez por partida; la deriva de cámara de ④ la usa
 var primer_fuego_visto := false  ## ya hizo el gesto de mirar el bastón antes de su primer disparo (tutorial 04, ③): una vez por partida
@@ -199,6 +200,7 @@ func reiniciar_partida() -> void:
 	cristal_sello_oeste_roto = false
 	cristal_sello_este_roto = false
 	puerta_sello_abierta = false
+	ejercito_vencido = false
 	panoramica_vista = false
 	vista_arcana_vista = false
 	primer_fuego_visto = false

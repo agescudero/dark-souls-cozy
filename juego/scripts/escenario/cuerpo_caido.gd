@@ -22,6 +22,8 @@ const MARGEN := 0.03  ## m que se recorta la caja por cada lado (que no se note 
 ## &"ladeado_der" / &"ladeado_izq" (cabeza ladeada a su derecha o a su izquierda y algo atrás, contra el tronco) o
 ## &"gacho" (cabeza muy gacha y el brazo derecho caído al suelo).
 @export var pose: StringName = &""
+## Capa y penacho de este color, sin apagar (tarea t5-ejercito); transparente: los del modelo, apagados como el resto.
+@export var tinte_capa := Color(0, 0, 0, 0)
 
 var modelo: Node3D
 var colision: StaticBody3D
@@ -166,9 +168,22 @@ func _apagar_materiales() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for i in mi.mesh.get_surface_count():
 			var original := mi.get_active_material(i)
-			if original:
+			if not original:
+				continue
+			if tinte_capa.a > 0.0 and String(mi.name) in ["capa_tela", "penacho"]:
+				mi.set_surface_override_material(i, Recursos.obtener(StringName("tinte_%d_%s" % [original.get_instance_id(),
+						tinte_capa.to_html()]), tenido.bind(original, tinte_capa)))
+			else:
 				mi.set_surface_override_material(i, Recursos.obtener(
 						StringName("cuerpo_%d" % original.get_instance_id()), apagado.bind(original)))
+
+
+## Copia del material con ese color (conserva la textura del tejido).
+static func tenido(original: Material, color: Color) -> Material:
+	var m := original.duplicate() as Material
+	if m is BaseMaterial3D:
+		(m as BaseMaterial3D).albedo_color = color
+	return m
 
 
 static func apagado(original: Material) -> Material:

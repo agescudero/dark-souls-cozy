@@ -3,7 +3,7 @@
 > Los esqueletos: de espada (con y sin escudo), arquero y mago. Cómo persiguen, acechan, atacan, mueren y vuelven.
 > **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
 > correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe, flanquear, flanco, emboscada,
-> cadencia de grupo, director de disparos, salva, turnos, adelanto.
+> cadencia de grupo, director de disparos, salva, turnos, adelanto, ejército, formación, marcha.
 
 ## Qué hace (para el jugador)
 - **Esqueleto de espada:** lejos, persigue con el escudo bajado (más lento que el caballero corriendo); cerca, **acecha**
@@ -16,6 +16,11 @@
   2,2 m del caballero y ±90° del eje caballero–frontal (uno a cada lado) y acecha desde ahí; el punto se recalcula cada
   fotograma y sale de él a 2,3 m/s, así que si el caballero retrocede se quedan atrás y acaban delante. Los del mismo
   `grupo_ataque` esperan 0,9 s entre el inicio de sus ataques; sigue atacando solo uno a la vez.
+- **El ejército (tramo 5, `t5-ejercito`):** ocho sin escudo en bloque en la explanada, quietos y con los ojos casi
+  apagados. Al cruzar z = 101 encienden los ojos, golpean el suelo (1,2 s) y marchan a 1,6 m/s girando a ≤ 40°/s; rompen
+  filas a 6 m, o si hieren a uno. Sueltos, cuatro acechan a 1,4 m y el resto a 2,8; un tajo cada vez, cada 0,5 s. Si el
+  caballero sale de la zona 1,5 s, vuelven a formar (con su daño). Morir los devuelve; vencidos los ocho, no vuelven
+  nunca. `Ejercito`, `FormacionMarcha`.
 - **Arquero:** no se mueve (salvo la marcha guionizada de A1–A3 a su línea); dispara con aviso si el caballero entra en su mitad del escenario o dentro de su `alcance`, y solo con **línea de tiro libre** (sin escenario entre su mano y el caballero: el borde de la repisa le tapa a quien sube por la rampa y entonces espera, en vez de clavar flechas en el parapeto) ([proyectiles](proyectiles.md)). En el tutorial 02 manda su zona y los arqueros son A1–A3 (la repisa de arriba de la rampa no tiene ninguno: son dos esqueletos con espada), bajo un **director de disparos**: **salva** (los tres encienden los ojos a la vez y sueltan con 0,15 s de desfase, una salva cada 3 s, con adelanto 0,7 de la velocidad del caballero; la primera, sin adelanto) o **turnos** (uno cada 2 s en total, rotando; si otro esqueleto tapa la línea, ese turno pasa o espera; en la galería, salvas si el caballero está a menos de 9 m de la línea). Una salva hiere con un solo rombo como mucho (gracia de 0,9 s del caballero). Las flechas atraviesan a los esqueletos.
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
 - **Zonas:** solo actúan dentro de la suya; **nadie sigue al caballero por un pasillo** (vuelve a su puesto).
@@ -39,7 +44,8 @@
 | Rearmarse solo | no (por defecto) | `Enemigo.rearmarse` |
 | Alzarse (dormido) | 1,5 s | `Enemigo.t_alzarse` |
 | Flanqueo: distancia, ángulo, llegada, tiempo máximo buscándolo | 2,2 m, 90°, 0,4 m, 5 s | `Esqueleto.dist_flanqueo`, `angulo_flanqueo`, `radio_llegada`, `T_FLANCO_MAX` |
-| Cadencia de grupo | 0,9 s (sin grupo: nada) | `Esqueleto.cadencia_grupo`, `grupo_ataque` |
+| Cadencia de grupo | 0,9 s (sin grupo: nada). Se mide entre inicios; como el turno es único y un tajo dura ≈ 1 s, un valor menor no tiene efecto | `Esqueleto.cadencia_grupo`, `grupo_ataque`, `_turno` |
+| Ejército | vida 3, vista y correa 22 m, `grupo_ataque = ejercito`, cadencia 0,5, paciencia 0–0,3, encuadre lejos ×1,2 | `Ejercito` (`@export`) |
 | Salva: periodo, desfase, adelanto | 3,0 s, 0,15 s, 0,7 | `DirectorDisparos.periodo`, `desfase`, `adelanto` |
 | Turnos: intervalo en total | 2,0 s, o por tiradores vivos (magos del foso: 1,8 / 2,0 / 2,4 s con 1 / 2 / 3) | `DirectorDisparos.intervalo`, `intervalos_por_vivos` |
 

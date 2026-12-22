@@ -79,6 +79,12 @@ apagados por copia y armas rotas al lado. Sólido (caja de silueta en `Capas.ESC
 - **Entrada:** `caja_silueta()`, `crear_colision()`, `apagado(material)`, `armas_enteras()` (estáticas), `color_capa()`.
 - **Pruebas:** guiones `tutorial_combate1`, `tutorial_decorado`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
 
+### `ejercito.gd` — `Ejercito` (Node3D, grupo `reiniciables`; hijo de `TramoDescenso`, `t5-ejercito`)
+Los ocho espadachines de la explanada, el caído ocre, sus dos `MontonHuesos`, el haz de luna y el memorial `ejercito`. Aplica `FormacionMarcha`; vencidos (`EstadoJuego.ejercito_vencido`) no se crean ni reviven. **Entrada:** `reiniciar_mundo()`, `_entrar()`, `_marchar()`, `_romper()`, `_recompactar()`, `apagar()`. **Pruebas:** guiones `t5_ejercito_*`.
+### `monton_huesos.gd` — `MontonHuesos` (Node3D)
+Piezas rígidas del modelo del esqueleto tiradas por el suelo (decorado, sin colisión).
+- **`CuerpoCaido.tinte_capa`:** capa y penacho de otro color sin apagar (`tenido()`, conserva el tejido).
+
 ### `kit_drazgo.gd` — `KitDrazgo` (RefCounted)
 El kit de arquitectura drazga (`docs/drazgos.md`): 39 piezas en rejilla de 1 m, con el acabado y un choque simple. Siete
   son las del **sello** del tutorial 04 (`kit-drazgo-sello`): `cristal_drazgo` (0,75 m, origen en su centro: `"centrado"`;
