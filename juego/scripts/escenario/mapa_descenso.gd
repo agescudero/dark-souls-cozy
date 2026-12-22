@@ -196,6 +196,11 @@ const AGUA := [
 	[33.0, 80.0, 2.4, 2.2], [39.5, 69.5, ALTURA_AGUA_VADO, 5.4], [45.0, 68.5, ALTURA_AGUA_VADO, 5.4],
 	[52.0, 67.8, ALTURA_AGUA_VADO, 2.6], [66.0, 70.0, 1.1, 2.6], [84.0, 75.0, 0.5, 2.6],
 ]
+## El combate del vado (EncuentroVado): puestos, y la línea a partir de la cual (hacia el norte) se entabla.
+const VADO_MAGOS: PackedVector2Array = [Vector2(42, 61), Vector2(50.5, 61.5)]
+const VADO_ESCUDO := Vector2(46, 62)
+const VADO_TRIGGER_Z := 76.0
+
 ## La parte del vado en la que se cae al agua, y por debajo de qué altura rescata.
 const LEJOS_AGUA := 6.0
 const AGUA_VADO := Rect2(42, 64.5, 8, 7.5)

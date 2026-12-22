@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		_pos = _cuerpo.global_position
 		if _pos.y > -6.0:  # sigue anotando el último suelo bajo su centro (resbala, cae, rueda)
 			var s := suelo_bajo(get_world_3d(), _pos, _ultimo_suelo.y if _ultimo_suelo.is_finite() else _pos.y)
-			if s.is_finite():
+			if s.is_finite() and not _vetado(_nivel(), s):
 				_ultimo_suelo = s
 	if _t >= ESPERA_MAX or (_t >= ESPERA_MIN and (vivo_otra_vez or _cuerpo_parado())):
 		_soltar()
