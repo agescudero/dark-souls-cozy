@@ -156,7 +156,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Un campo abierto de 18 m, en cuesta hacia el este. Al oeste, el **terraplén**, 3 m más alto, con un brasero en (31,5, 127).
 - **Trigger** en la línea z = 130, de x = 44,5 a x = 47,5: empieza el acoso.
 - **A1** (35,6, 127,3) y **A2** (35,6, 118), arqueros, con `DirectorDisparos` por turnos: una flecha cada 2,5 s en total.
-- **L1** (34,4, 125) y **L2** (34,4, 120), espadachines leñeros, sueltan **troncos** desde (36,3, 125) y (36,3, 120): uno cada 3,5 s, alternándose. Ruedan hacia el este por las calles z = 125 y z = 120, hasta x = 57. **Se saltan.**
+- **L1** (34,4, 125) y **L2** (34,4, 120), espadachines leñeros, sueltan **troncos** desde (36,3, 125) y (36,3, 120): uno cada 3,5 s, **por la calle en la que está el caballero o a la que va** (si por ninguna, alternándose), con 0,8 s de aviso. Ruedan hacia el este por las calles z = 125 y z = 120, hasta x = 57. **Se saltan.**
 - **Un esqueleto con escudo** en (51, 115,8) cierra la salida. Pelea cuerpo a cuerpo mientras todo lo demás sigue cayendo.
 - **Rocas de cobertura** en (44,5, 127,5), (48,5, 122,5) y (54,5, 118): paran flechas y quedan entre las calles, así que nunca les llega un tronco.
 - Encuadre lejos durante el combate, para que se vea el terraplén.
@@ -192,10 +192,10 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 
 ### ⑩ El vado, en (46,4, 68,4)
 - El camino baja al arroyo. **Tres piedras** de 1,6 m, a +2,8, cruzan el remanso: (45, 70,8), (46,4, 68,4) y (44,8, 66,1). Los huecos no llegan a 1 m.
-- **Trigger** en la línea z = 76, de x = 40 a x = 44. En la otra orilla:
+- **Trigger** en la línea z = 76, a todo lo ancho de la orilla. En la otra orilla:
   - **M1** (42, 61) y **M2** (50,5, 61,5), magos, por turnos: una bola cada 2,6 s en total, junto a un brasero en (52,6, 59);
   - un esqueleto **con escudo** en (46, 62), que espera al final de las piedras. No cruza.
-- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: el del escudo está en medio.
+- Las bolas se devuelven con el escudo desde cualquier piedra. Las de los magos también hieren a los suyos: basta con ponerlo entre ellos y tú (desde las piedras no queda en medio).
 - **Caer al agua** no quita vida: rescate de siempre a la orilla (`dano_caida()` = 0). Los magos esperan 1,5 s tras un rescate. Las piedras no cuentan como último suelo firme.
 - Tras morir más adelante se vuelve a cruzar, desde el memorial de ⑨, con los tres otra vez en su puesto. Con las piedras ya aprendidas es un trámite corto, y se puede pasar corriendo sin matarlos.
 - Para qué: un salto con consecuencias suaves.
@@ -294,13 +294,13 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **A los esqueletos** (sea de quien sea el tronco): 2 de daño, imbloqueable, y guardia rota 2 s.
 - Se rompe en astillas al final de su calle o contra una roca.
 - **`Cuña`:** golpeable, 3 golpes de espada (cualquiera; uno de fuerza ≥ 1,5 cuenta por dos). El fuego no la suelta: quema el tronco sin más, y se pierde. Se repone con `ReinicioMundo`.
-- **Leñero:** un espadachín en modo guion que hace `empujar` cada vez que el director le da turno. Si el caballero entra en el terraplén o le hieren, pasa a su conducta normal y deja de soltar troncos.
+- **Leñero:** un espadachín en modo guion que hace `empujar` cada vez que le toca: 0,8 s de gesto con el tronco a la vista, por la calle que busca al caballero. Si el caballero entra en el terraplén o le hieren, pasa a su conducta normal y deja de soltar troncos.
 
 ### 5.9 Estado y reinicio
 - **`EstadoJuego`**, todos a cero en `reiniciar_partida()`: `titulo_descenso_visto`, `ejercito_vencido`, `refugiado_descenso`, `tablones_descenso`.
 - **`ReinicioMundo`** repone los troncos, las cuñas y las zarzas, y devuelve a su puesto a todos los enemigos (los dormidos, a dormir), **salvo al ejército ya vencido**. Cada encuentro va en su nodo, dentro del grupo `reiniciables`.
 - La llamita del hoyo cae una sola vez por partida (`llamitas_fijas`).
-- **Menú «Avanzar»:** cuatro puntos nuevos, con túnica y bastón: «descenso» (11, 176), «ejército» (55, 114), «vado» (42, 82) y «muro» (61, 40).
+- **Menú «Avanzar»:** cuatro puntos nuevos, con túnica y bastón: «descenso» (11, 176), «ejército» (57,3, 110,5), «vado» (42, 82) y «muro» (61, 40).
 - **Rendimiento:** 31 esqueletos en un tramo. Los de zonas a más de 40 m, sin proceso ni animación. Mide el arranque antes y después: si sube más de 1 s, pregúntame antes de optimizar.
 
 ## 6. Atmósfera, luz y sonido
@@ -326,6 +326,7 @@ En un Resource o en variables exportadas, para cambiarlos jugando.
 | Arqueros del terraplén | una flecha cada 2,5 s en total |
 | Troncos: velocidad / intervalo / daño al caballero / a esqueletos | 5 m/s / 3,5 s / 1 / 2 |
 | Cuña | 3 golpes |
+| Leñeros: primer tronco / aviso / anticipación al apuntar | 0,5 / 0,8 / 4 s |
 | Ejército: marcha / rompe filas / cadencia / anillos | 1,6 m/s / 6 m / 0,5 s / 1,4 y 2,8 m |
 | Ejército: vida | 3 |
 | Magos del vado | una bola cada 2,6 s en total |

@@ -148,6 +148,23 @@ func prueba_se_va_y_se_vuelve() -> void:
 			"%d celdas sin vuelta, p. ej. %s" % [encerrado.size(), encerrado.slice(0, 4)])
 
 
+## Las calles de los troncos (dos de los leñeros y la del caballero) no tocan ninguna roca de cobertura y van por lo
+## pisable de principio a fin.
+func prueba_calles_de_los_troncos() -> void:
+	var calles: Array[Vector2] = [Vector2(MapaDescenso.X_CALLES, MapaDescenso.LENEROS[0].y),
+			Vector2(MapaDescenso.X_CALLES, MapaDescenso.LENEROS[1].y), MapaDescenso.TRONCO_CABALLERO]
+	for c: Vector2 in calles:
+		var x := c.x
+		while x <= MapaDescenso.FIN_CALLE:
+			var p := Vector2(x, c.y)
+			comprobar(MapaDescenso.transitable(p) >= 0.0, "la calle z %.1f va por lo pisable" % c.y, "en x %.1f" % x)
+			for r: Array in MapaDescenso.ROCAS:
+				comprobar(not ReglasTronco.choca_roca(p, Vector2.RIGHT, 2.0, r[0], r[1]),
+						"la calle z %.1f no toca la roca %s" % [c.y, r[0]], "en x %.1f" % x)
+			x += 0.25
+	iguales(MapaDescenso.zona_en(MapaDescenso.ESCUDO_TRONCOS), &"t5_troncos", "el del escudo vive en el campo")
+
+
 func prueba_rescate_y_arboles() -> void:
 	comprobar(MapaDescenso.ALTURA_LECHO < MapaDescenso.COTA_RESCATE and MapaDescenso.COTA_RESCATE < MapaDescenso.ALTURA_AGUA_VADO,
 			"en el vado se rescata bajo el agua y antes de hacer pie")
@@ -224,3 +241,16 @@ func _recorrer(desde: Vector2i, al_reves: bool) -> Dictionary:
 					vistas[b] = true
 					cola.append(b)
 	return vistas
+
+
+func prueba_puestos_del_vado() -> void:
+	var puestos: Array[Vector2] = [MapaDescenso.VADO_MAGOS[0], MapaDescenso.VADO_MAGOS[1], MapaDescenso.VADO_ESCUDO]
+	for p: Vector2 in puestos:
+		comprobar(MapaDescenso.transitable(p) > 0.4 and MapaDescenso.zona_en(p) == &"t5_vado"
+				and not MapaDescenso.AGUA_VADO.grow(MapaDescenso.MARGEN_SEGURO).has_point(p),
+				"vado: %s se pisa, es de la zona y está lejos del agua" % p)
+		casi(MapaDescenso.altura(p), MapaDescenso.ALTURA_VADO, "vado: %s en la orilla" % p, 0.02)
+	# La línea del combate cae en la orilla sur: entre el agua y la bajada.
+	comprobar(MapaDescenso.VADO_TRIGGER_Z > MapaDescenso.AGUA_VADO.end.y
+			and MapaDescenso.zona_en(Vector2(49.5, MapaDescenso.VADO_TRIGGER_Z)) == &"t5_vado",
+			"vado: la línea cruza la orilla sur, también por el este")

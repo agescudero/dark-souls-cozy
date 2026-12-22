@@ -25,6 +25,8 @@ func _preparar() -> void:
 	nivel.santuario.foso.apagar()
 	nivel.sello.apagar()
 	nivel.descenso.fin.process_mode = Node.PROCESS_MODE_DISABLED
+	nivel.descenso.troncos.apagar()
+	nivel.descenso.vado.apagar()
 	ejercito = nivel.descenso.ejercito
 	jugador.reaparecio.connect(func(_r: bool) -> void: _reapariciones += 1)
 	_colocar(_mundo(PASO))
