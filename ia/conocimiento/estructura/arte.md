@@ -2,7 +2,7 @@
 
 > Modelos y animaciones como código (Python sobre Blender), lo exportado y cómo entra en Godot. **Palabras clave:**
 > Blender, modelo, animación, clip, kit, glb, exportar, importar, render, vistas, GIF, holguras, sombreador, textura,
-> madera, muelles, tela, mago negro, mago enemigo, hechicero, estatua, diosa, piedra tallada.
+> madera, muelles, tela, tabas, cuerno, empujar, atrezo, mago negro, mago enemigo, hechicero, estatua, diosa, piedra tallada.
 
 **Antes de tocar un modelo o una animación, lee [arte_reglas](arte_reglas.md).** Blender:
 `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (abajo, `blender`).
@@ -28,10 +28,16 @@
 - `fundas.py`: copias de las armas a la espalda («cruz baja»).
 - `hechicero_v2.py`: túnica de mago del protagonista (la que usa el juego). `hechicero_v1.py`: el mago enemigo o «mago negro»
   (`docs/mago_enemigo.md`): exportado en `arte/exportados/mago_enemigo/`, fuera del juego y sustituido por `mago_negro`.
+- El esqueleto de espada suma sus clips del descenso desde `esqueleto/clips_esqueleto.py` (tarea `clips-esqueleto-descenso`):
+  `filas()` los mete en `ANIMS` antes de `rodar`; sus constantes `F_…`, `SIN_ARMAS`, `TRONCO_DIST` y `preparar_render()`
+  (armas en el suelo, cuerno y sustitutos de tronco y tabas en los renders). Holguras: `medir_sin_armas()` y
+  `medir_golpe()` de `comprobar_choques.py`.
 - `historico/`: versiones antiguas (no se usan; no leer).
 
 ### Otros personajes (`arte/personajes/<nombre>/<nombre>_v1.py`)
 Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `animaciones_v3.py -- personaje <nombre>`.
+- `esqueleto/atrezo_esqueleto_v1.py`: `montar()`/`exportar()` de `atrezo_esqueleto_v1.glb` (espada clavada, escudo apoyado
+  y cuerno); usa `_espada()` y `_escudo()` de `esqueleto_v1.py`.
 - `aldeano/aldeano_v2.py` (tarea `mejorar-aldeanos`): los 12 tipos del poblado (`VARIANTES`, `TOCADOS`, `UTENSILIOS`); vistas con `-- <tipo>` en `arte/previews/aldeano/` (`hoja_plantel_v2.png`, `con_realeza.png`). Sustituirá a `aldeano_v1.py`.
 - `aldeano/clips_aldeano.py` (tarea `mejorar-aldeanos`): clips propios de los 12 tipos (`anims(A)`; `OFICIO` = los de cada tipo, `COMUNES`, `F_GOLPE`); los carga `animaciones_v3.py -- personaje aldeano_<tipo>` (`ALDEANOS_V2`) y exporta `aldeano_<tipo>_v1_animado.glb`.
 - `esqueleto/esqueleto_v1.py` (variantes: espada, `arquero`, sin escudo, mago),

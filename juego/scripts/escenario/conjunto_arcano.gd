@@ -26,7 +26,8 @@ const ALTO_DENTRO := 3.0  ## m sobre el suelo hasta los que alguien cuenta como 
 
 @export var modo := Modo.CON_TUNICA
 @export var fundido := 0.6  ## s que dura la transición
-@export var radio_zumbido := 9.0  ## m a los que deja de oírse el zumbido
+@export var radio_zumbido := 9.0  ## m del caballero a `punto_zumbido` a los que deja de oírse el zumbido
+@export var anuncia_primera_vez := true  ## falso: revelarlo no cuenta como la primera vez de la partida (`vista_arcana_vista`)
 @export var punto_zumbido := Vector3.ZERO  ## de dónde suena (local)
 @export var origen_barrido := Vector3.ZERO  ## de dónde parte la disolución (local)
 @export var alcance_barrido := 14.0  ## m hasta el borde más lejano del conjunto
@@ -50,6 +51,7 @@ var _materiales: Array[ShaderMaterial] = []
 var _propias: Array[MeshInstance3D] = []  ## mallas con el material arcano propio (las demás reciben un velo durante el fundido)
 var _velo := false
 var _zumbido: AudioStreamPlayer3D
+var _zumbido_db := 0.0  ## su volumen sin distancia
 
 
 func _init() -> void:
@@ -63,6 +65,11 @@ func _ready() -> void:
 	_zumbido = Sonidos.reproducir_bucle(&"zumbido_arcano", self, 0.0, radio_zumbido)
 	if _zumbido:
 		_zumbido.position = punto_zumbido
+		# La distancia la pone `_oir()`, medida desde el caballero: el oyente es la cámara y aquí no vale.
+		_zumbido.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		_zumbido.max_distance = 0.0
+		_zumbido_db = _zumbido.volume_db
+		_oir()
 		if not activo:
 			_zumbido.stop()  # el emisor arranca solo al entrar en el árbol: callado hasta que se active la vista
 	_listo = true
@@ -108,6 +115,17 @@ func _process(delta: float) -> void:
 		progreso = nuevo
 		_aplicar()
 	_actualizar_colision()
+	_oir()
+
+
+## El volumen del zumbido según lo lejos que esté el caballero.
+func _oir() -> void:
+	if _zumbido == null or not activo:
+		return
+	var f := 0.0
+	if _jugador:
+		f = ReglasArcano.volumen_zumbido(_jugador.global_position.distance_to(to_global(punto_zumbido)), radio_zumbido)
+	_zumbido.volume_db = _zumbido_db + linear_to_db(maxf(f, 0.0001))
 
 
 func _buscar_jugador() -> void:
@@ -141,7 +159,7 @@ func _evaluar() -> void:
 	if quiere:
 		Sonidos.reproducir(&"arcano_aparece", to_global(origen_barrido))
 		revelado.emit()
-		if modo == Modo.CON_TUNICA and not EstadoJuego.vista_arcana_vista:
+		if modo == Modo.CON_TUNICA and anuncia_primera_vez and not EstadoJuego.vista_arcana_vista:
 			EstadoJuego.vista_arcana_vista = true
 			revelado_por_primera_vez.emit()
 	elif progreso > 0.0:
