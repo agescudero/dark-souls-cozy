@@ -12,7 +12,8 @@
 - **Estocada en carrera** (solo espada, tras ≥ 0,3 s corriendo): 1 de daño, empuje de 1,5 m solo hacia delante y,
   contra un escudo alzado, **rompe la guardia** (aturde 1 s sin daño). No encadena ni se cancela antes del fotograma 16.
 - **Bastón:** lanza bolas de fuego en vez de golpear ([proyectiles](proyectiles.md)).
-- Un golpe a un enemigo desprevenido hace **el doble** ([sigilo](sigilo.md)).
+- Un golpe a un enemigo desprevenido hace **el doble** ([sigilo](sigilo.md)). El ataque en caída **sorprende**: hasta que
+  pega, los desprevenidos no le ven ni le oyen (4 de daño: mata a un esqueleto).
 
 ## Reglas y números
 | Regla | Valor | Dónde |
@@ -43,6 +44,7 @@
 
 ## Historia
 - Tarea `fijar-blancos`: el contrato golpeable también lo cumple el cristal drazgo ([cristal_drazgo](cristal_drazgo.md)): la espada, la estocada y la onda de la caída reciben `BLOQUEADO` (el caballero rebota) y no lo rompen.
+- Tarea `t5-tabas-vigia`: la sorpresa del ataque en caída (`Jugador.indetectable()`).
 - Tarea `mejora-esqueletos`: estocada y caída entran por la espalda; guion `contraparry`. Tarea `correr`: estocada en
   carrera. Tarea `sigilo`: golpe furtivo.
 

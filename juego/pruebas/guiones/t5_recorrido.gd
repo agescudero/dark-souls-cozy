@@ -96,6 +96,8 @@ func _lado(p: Vector3) -> float:
 func guion() -> void:
 	Controles.forzado = true
 	nivel.inicio.omitir()
+	jugador.equipo.obtener(Equipo.TUNICA)  # el tutorial empieza solo con la coraza: sin esto, los saltos «con túnica» iban con coraza
+	jugador.equipo.obtener(Equipo.BASTON)
 	nivel.santuario.combates.apagar()
 	nivel.santuario.arqueros.apagar()
 	nivel.santuario.foso.apagar()

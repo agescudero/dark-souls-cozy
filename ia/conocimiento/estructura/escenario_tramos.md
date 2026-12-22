@@ -343,5 +343,12 @@ M1, M2 y el del escudo, su `DirectorDisparos` (turnos, `cadencia`, `no_tapan` = 
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites` (y `t5_vado`).
 
+### `encuentros_descenso.gd` — `EncuentrosDescenso` (Node3D, hijo «Encuentros» del tramo 5), `cuerno.gd` — `Cuerno`, `reposo_lejanos.gd` — `ReposoLejanos`
+Los encuentros del tramo 5 desde los datos de `MapaDescenso` (`TABA_*`, `VIGIA*`, `RUTA_VIGIA`, `TRIGGER_VIGIA_*`, `CUERNO`,
+`ANTORCHA`, `DORMIDOS`): las tabas, el vigía, los dormidos, la antorcha y el trigger. Reinicia él (grupo `reiniciables`) al
+vigía, el cuerno y los dormidos. Los encuentros siguientes del tramo se añaden aquí. `Cuerno`: `alza`, `sonar()`, `reponer()`,
+señal `cuerno_tocado`. `ReposoLejanos`: su lista de enemigos sin física ni animación a más de 40 m.
+`TramoDescenso.apagar()` los retira (guiones que prueban otra cosa). **Pruebas:** guiones `t5_cornisa` y `t5_vigia`.
+
 ### `arcano_isla.gd` — `ArcanoIsla` (VistaArcana; hija de `Tramo5`, atajo `TramoDescenso.arcano`)
 El puente y la isla que solo existen con la túnica ([mecánica](../mecanicas/vista_arcana_isla.md)), con `MapaDescenso.ARCANO_*`. **Entrada:** `puente`, `tapon`, `vasijas`, `altar`, `objeto_pendiente`. **Pruebas:** guion `t5_isla`.

@@ -126,6 +126,7 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
   | `arcano.gdshader` | Vista arcana (`ConjuntoArcano`): piedra fantasma turquesa y violeta que fluye, formándose como niebla desde un origen del mundo (`progreso`, `origen`, `alcance`); con `suelo` = 1, losas de Voronoi, niebla debajo y fondo deformado (textura de pantalla y profundidad); UV2 = jirones y reborde (`RuinaArcana`); ruido de gradiente (el de valores deja manchas cuadradas); con `no_tapar` |
+  | `silueta_arcana.gdshader` | La silueta de un dormido delatado (`MarcaDelatora`): turquesa sumada, sin prueba de profundidad, con más luz en el contorno de cada hueso y un pulso de 2 s; `presencia` por instancia |
   | `lona.gdshader` | Telas del decorado del campamento (lona de las tiendas, paño del estandarte): trama de tafetán (`tejido.png`) en triplanar a 1,4 m / 0,9 m por textura (un hilo cada 44 / 28 mm: se lee a la cámara), costuras cada 0,7 m, manchas de `ruido.png` y pie más oscuro (`rozadura`); doble cara y `no_tapar`. Lo monta `DecoradoTutorial._mat_lona()` |
   | `sombra_foso.gdshader` | Pasada a pantalla completa que oscurece la sala del foso antes de entrar (`SombraFoso`) |
   | `pared_foso.gdshader` | Paredes del foso del santuario: sillares en penumbra junto al borde que se funden a negro (`DecoradoRuinas._paredes_foso`) |

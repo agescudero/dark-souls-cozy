@@ -30,10 +30,12 @@ var bajo_director := false
 @export var alcance_fijado := 0.0  ## m a los que se le puede fijar; 0 = el del caballero (9 m). El jefe: 20
 @export var t_alzarse := 1.5  ## s que tarda en salir del suelo
 @export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
+@export var delatable := false  ## dormido, la túnica enseña su silueta bajo tierra (MarcaDelatora)
 
 @export_group("Sigilo")
 @export var sigilo := true  ## false: nunca está desprevenido (siempre alerta, como antes de la tarea sigilo)
 @export var conducta := Conducta.ESTATICO
+@export var distraido := false  ## desprevenido ve a 1,5 m y oye a la mitad (Percepcion.DISTRAIDO_*)
 @export var semiangulo_vista := Percepcion.SEMIANGULO  ## grados a cada lado del frente que abarca su vista
 @export var alcance_vista := -1.0  ## m que alcanza su vista; < 0: el de su clase (_alcance_vista_defecto())
 ## VISTAZOS: alterna entre la orientación de la escena (base) y esta (rotación Y absoluta, en grados).
@@ -95,6 +97,8 @@ func _ready() -> void:
 	_actualizar_marcador()
 	vigilancia = Vigilancia.new(self)
 	_estrellas = Efectos.estrellas(self)
+	if delatable:
+		add_child(MarcaDelatora.new())
 
 
 # --- Para sobrescribir ------------------------------------------------------------
@@ -174,7 +178,7 @@ static func ruido_en(arbol: SceneTree, punto: Vector3, radio: int) -> void:
 		var e := n as Enemigo
 		if not e.esta_desprevenido() or not e.esta_vivo() or not e.en_mi_zona(punto):
 			continue
-		if Percepcion.oye(((punto - e.global_position) * Vector3(1, 0, 1)).length(), radio):
+		if Percepcion.oye(((punto - e.global_position) * Vector3(1, 0, 1)).length(), radio, e.distraido):
 			e.alertar(Vigilancia.RUIDO)
 
 

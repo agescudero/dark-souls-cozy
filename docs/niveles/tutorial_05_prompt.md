@@ -135,7 +135,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Sin enemigos ni textos. Para qué: aprender qué se baja y qué se salta donde fallar no cuesta nada.
 
 ### ④ La cornisa y las tabas, en (41,2, 152,8)
-- En el corrillo, **dos espadachines** en (40,6, 152,2) y (41,9, 153,3) juegan a las tabas: están **desprevenidos** (sigilo encendido), frente a frente, y cada 3–5 s uno lanza y el otro protesta con un chasquido.
+- En el corrillo, **dos espadachines** en (40,6, 154) y (42, 152,8) juegan a las tabas: están **desprevenidos** (sigilo encendido), frente a frente, y cada 3–5 s uno lanza y el otro protesta con un chasquido.
 - La cornisa está 1,8 m más alta, justo al oeste, bajo un haz de luna en (36, 156). Saltando desde el borde, x = 38, el caballero cae a unos 2,5 m: encima de ellos.
 - **Están distraídos** (§5.2): con el oído normal oirían trotar al caballero por la cornisa, a 4,25 m, y se perdería la sorpresa.
 - **El ataque en caída es furtivo:** 2 de daño × 2. Mata al que acierta. El ruido de aterrizar no puede alertarlos antes de que entre el golpe.
@@ -255,11 +255,16 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - `Vigia` (componente): al alertarse no pelea; corre a su `cuerno` por una ruta dada y emite `cuerno_tocado`. Si el cuerno ya sonó, pelea como un espadachín normal.
 - `Cuerno`: `alza` es la lista de dormidos que despierta. Reutilizable en otras zonas.
 
+- **Hecho (`t5-tabas-vigia`):** el ataque en caída sorprende en todo el juego (ni vista ni oído hasta que pega); el vigía
+  tropieza con cada golpe y sigue; los de las tabas, de lado a la cámara y libres de los pilares.
+
 ### 5.3 La túnica delata a los dormidos
 - `Enemigo` en `DORMIDO` con `delatable = true` tiene una marca arcana: sus huesos bajo tierra, en turquesa, con el material de `arcano.gdshader` y un pulso cada 2 s. Es un `ConjuntoArcano` pequeño, sin suelo ni zumbido.
 - Solo se ve con la túnica y hasta 12 m. Se apaga al alzarse.
 - **No se les puede golpear** mientras duermen, salvo los del zarzal con su zarza.
 - Vale para todo el juego. Los dormidos de los tramos anteriores **no** cambian. Actualiza la ficha `vista_arcana`.
+
+- **Hecho (`t5-tabas-vigia`):** silueta tumbada de sus huesos, sin armas ni armadura (`MarcaDelatora`).
 
 ### 5.4 `FormacionMarcha` (el ejército)
 - Clase pura con pruebas: puestos relativos de 2 × 4, centro y rumbo. Los ocho andan a 1,6 m/s sin perder el sitio, con el paso acompasado, girando el bloque hacia el caballero como mucho 40°/s.

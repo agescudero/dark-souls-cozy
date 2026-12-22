@@ -243,6 +243,21 @@ const HUESOS := [Vector2(44.6, 83.7), Vector2(48.3, 84.2)]
 # --- Zonas, beats y «Continuará…» ---------------------------------------------------------------------
 
 ## Zona de enemigos → las formas que la componen. El resto no es de nadie (la isla tampoco: desde ella no se pelea).
+# --- Encuentros (t5-tabas-vigia) ----------------------------------------------------------------------
+## Los dos de las tabas (corrillo), frente a frente y de lado a la cámara (si no, uno tapa la partida). Más al sur que
+## en el dibujo: en z = 152,2 los pilares de vuelta a la cornisa paraban el salto.
+const TABA_1 := Vector2(40.6, 154.0)
+const TABA_2 := Vector2(42.0, 152.8)
+## El vigía y hacia dónde mira; su carrera hasta el cuerno (~12,1 m) y el trigger de la boca de la barranquera.
+const VIGIA := Vector2(48.2, 143)
+const VIGIA_MIRA := Vector2(41.2, 152.8)
+const RUTA_VIGIA := [Vector2(48.2, 143), Vector2(45, 136), Vector2(45.7, 131.6)]
+const TRIGGER_VIGIA_A := Vector2(45.4, 147)
+const TRIGGER_VIGIA_B := Vector2(49.6, 147)
+const CUERNO := Vector2(45.7, 131)
+const ANTORCHA := Vector2(47.4, 130.4)
+const DORMIDOS := [Vector2(47.4, 139.4), Vector2(44.4, 136.4), Vector2(46.3, 133.2)]
+
 const ZONAS := {
 	&"t5_caido": [&"claro"],  ## sin enemigos: la del memorial (sin zona, contaría a todos los que no tienen)
 	&"t5_corrillo": [&"cornisa", &"corrillo"],

@@ -70,13 +70,14 @@ func _conducta(delta: float) -> void:
 
 func _detectar() -> void:
 	var j := _e.objetivo
-	if not _e.objetivo_vivo() or not _e.en_mi_zona(j.global_position):
+	# Cayendo con la espada alzada no se le ve ni se le oye: el ataque en caída sorprende (t5-tabas-vigia).
+	if not _e.objetivo_vivo() or not _e.en_mi_zona(j.global_position) or j.indetectable():
 		return
 	var dist := _e.vector_al_objetivo().length()
-	if Percepcion.oye(dist, j.ruido_radio()):
+	if Percepcion.oye(dist, j.ruido_radio(), _e.distraido):
 		alertar(RUIDO)
 	elif Percepcion.en_cono(_e.global_position, _e.frente_visual(), j.global_position, _e.semiangulo_vista,
-			_e.alcance_de_vista()) and _linea_de_vision(j):
+			Percepcion.vista(_e.alcance_de_vista(), _e.distraido)) and _linea_de_vision(j):
 		alertar(VISTA)
 
 
