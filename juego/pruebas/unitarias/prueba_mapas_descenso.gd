@@ -119,6 +119,7 @@ func prueba_beats_y_zonas() -> void:
 			comprobar(MapaDescenso.FORMAS.any(func(f: Array) -> bool: return f[0] == id), "la forma %s de la zona %s existe" % [id, zona])
 	iguales(MapaDescenso.zona_en(Vector2(45, 95)), &"t5_ejercito", "el campo del ejército es su zona")
 	iguales(MapaDescenso.zona_en(Vector2(18, 120)), &"", "la isla no es de ninguna zona")
+	iguales(MapaDescenso.zona_en(MapaDescenso.CAIDO), &"t5_caido", "el claro del caído tiene su zona, sin enemigos")
 
 
 ## Desde la entrada se llega a todos los beats, y desde cualquier sitio al que se llega se puede volver a la entrada.
@@ -135,6 +136,23 @@ func prueba_se_va_y_se_vuelve() -> void:
 			encerrado.append(Vector2(c) * CELDA)
 	comprobar(encerrado.is_empty(), "desde todas partes se puede volver a la entrada",
 			"%d celdas sin vuelta, p. ej. %s" % [encerrado.size(), encerrado.slice(0, 4)])
+
+
+## Las calles de los troncos (dos de los leñeros y la del caballero) no tocan ninguna roca de cobertura y van por lo
+## pisable de principio a fin.
+func prueba_calles_de_los_troncos() -> void:
+	var calles: Array[Vector2] = [Vector2(MapaDescenso.X_CALLES, MapaDescenso.LENEROS[0].y),
+			Vector2(MapaDescenso.X_CALLES, MapaDescenso.LENEROS[1].y), MapaDescenso.TRONCO_CABALLERO]
+	for c: Vector2 in calles:
+		var x := c.x
+		while x <= MapaDescenso.FIN_CALLE:
+			var p := Vector2(x, c.y)
+			comprobar(MapaDescenso.transitable(p) >= 0.0, "la calle z %.1f va por lo pisable" % c.y, "en x %.1f" % x)
+			for r: Array in MapaDescenso.ROCAS:
+				comprobar(not ReglasTronco.choca_roca(p, Vector2.RIGHT, 2.0, r[0], r[1]),
+						"la calle z %.1f no toca la roca %s" % [c.y, r[0]], "en x %.1f" % x)
+			x += 0.25
+	iguales(MapaDescenso.zona_en(MapaDescenso.ESCUDO_TRONCOS), &"t5_troncos", "el del escudo vive en el campo")
 
 
 func prueba_rescate_y_arboles() -> void:
@@ -213,3 +231,16 @@ func _recorrer(desde: Vector2i, al_reves: bool) -> Dictionary:
 					vistas[b] = true
 					cola.append(b)
 	return vistas
+
+
+func prueba_puestos_del_vado() -> void:
+	var puestos: Array[Vector2] = [MapaDescenso.VADO_MAGOS[0], MapaDescenso.VADO_MAGOS[1], MapaDescenso.VADO_ESCUDO]
+	for p: Vector2 in puestos:
+		comprobar(MapaDescenso.transitable(p) > 0.4 and MapaDescenso.zona_en(p) == &"t5_vado"
+				and not MapaDescenso.AGUA_VADO.grow(MapaDescenso.MARGEN_SEGURO).has_point(p),
+				"vado: %s se pisa, es de la zona y está lejos del agua" % p)
+		casi(MapaDescenso.altura(p), MapaDescenso.ALTURA_VADO, "vado: %s en la orilla" % p, 0.02)
+	# La línea del combate cae en la orilla sur: entre el agua y la bajada.
+	comprobar(MapaDescenso.VADO_TRIGGER_Z > MapaDescenso.AGUA_VADO.end.y
+			and MapaDescenso.zona_en(Vector2(49.5, MapaDescenso.VADO_TRIGGER_Z)) == &"t5_vado",
+			"vado: la línea cruza la orilla sur, también por el este")

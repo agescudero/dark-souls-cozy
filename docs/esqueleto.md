@@ -165,6 +165,7 @@ los usa el juego. A 24 fps; cada script del juego copia como constante el fotogr
 - **Cuerno:** nodo `cuerno` del mismo `.glb`, como hijo de `mano_R` con transformación identidad. El vigía sopla vuelto
   hacia el corrillo.
 - **Tronco** (0,5 m de diámetro, eje a 0,25 m): el eje, **0,45 m** por delante del origen del esqueleto, quieto hasta
-  `F_SOLTAR_TRONCO`. El diseño del nivel separa leñero y salida 1,9 m: hay que acercarlos.
+  `F_SOLTAR_TRONCO`. `troncos-rodantes` ya está hecha con el leñero a 1,9 m de la salida (`MapaDescenso.LENEROS` y
+  `X_CALLES`): al enchufar el clip hay que acercarlos.
 - **Cruces conocidos, aceptados:** ≤ 5 mm con el ribete de la gola; sentado, faldón y bolsas bajan hasta 15 cm del suelo y
   la capa hasta 5,4 cm (no se ven).
