@@ -177,6 +177,44 @@ func prueba_enlaces() -> void:
 	_modelo.free()
 
 
+# ══ clips y atrezo del esqueleto (tarea clips-esqueleto-descenso) ══
+const ESQUELETO := "res://arte/esqueleto/esqueleto_v1_animado.glb"
+const ATREZO := "res://arte/esqueleto/atrezo_esqueleto_v1.glb"
+## Fotogramas de cada clip del descenso (docs/esqueleto.md); los bucles llevan una clave más.
+const CLIPS_DESCENSO := {"jugar_tabas": 48, "jugar_tabas_lanzar": 30, "jugar_tabas_protestar": 30, "tocar_cuerno": 20,
+	"empujar": 24, "golpear_escudo": 12, "golpear_suelo": 13}
+const BUCLES_DESCENSO: Array[String] = ["jugar_tabas", "golpear_escudo"]
+
+
+func prueba_clips_del_descenso() -> void:
+	_modelo = (load(ESQUELETO) as PackedScene).instantiate() as Node3D
+	_animador = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	for clip: String in ["reposo", "guardia", "rodar", "caer_bocabajo"]:
+		comprobar(_animador.has_animation(clip), "el esqueleto conserva el clip %s" % clip)
+	for clip: String in CLIPS_DESCENSO:
+		if not _animador.has_animation(clip):
+			comprobar(false, "el esqueleto trae el clip %s" % clip)
+			continue
+		var dura := _animador.get_animation(clip).length * FPS
+		var quiere: float = CLIPS_DESCENSO[clip] if clip in BUCLES_DESCENSO else CLIPS_DESCENSO[clip] - 1
+		comprobar(absf(dura - quiere) < 0.1, "%s dura %d fotogramas" % [clip, quiere], "dura %.2f" % dura)
+	if _animador.has_animation("golpear_escudo"):
+		var fin := _animador.get_animation("golpear_escudo").length
+		for nodo: String in ["torso", "cabeza", "hombro_R", "hombro_L", "mano_R", "mano_L"]:
+			var salto := _lejos(_pose("golpear_escudo", 0.0, nodo), _pose("golpear_escudo", fin, nodo))
+			comprobar(salto < 0.01, "golpear_escudo encadena sin salto (%s)" % nodo, "a %.3f" % salto)
+	_modelo.free()
+
+
+func prueba_atrezo_del_esqueleto() -> void:
+	var atrezo := (load(ATREZO) as PackedScene).instantiate() as Node3D
+	for nombre: String in ["espada_clavada", "escudo_apoyado", "cuerno"]:
+		var nodo := atrezo.find_child(nombre, true, false) as Node3D
+		comprobar(nodo != null and not nodo.find_children("*", "MeshInstance3D", true, false).is_empty(),
+				"el atrezo trae «%s» con sus mallas" % nombre)
+	atrezo.free()
+
+
 ## Solo las mallas rígidas (las de tela y pelo van en el marco de su esqueleto); la coronilla lo es en los tres.
 func prueba_alturas() -> void:
 	for variante: String in ALTURAS:

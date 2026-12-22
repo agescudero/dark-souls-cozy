@@ -5,6 +5,7 @@ extends RefCounted
 
 const MARGEN_HUELLA := 0.3  ## m que la huella se ensancha en planta al preguntar si alguien la pisa
 const ALTO_PIES := 1.5  ## m sobre el suelo del conjunto hasta los que alguien cuenta como «encima»
+const ZUMBIDO_PLENO := 0.35  ## fracción del radio dentro de la que el zumbido suena entero
 
 
 ## ¿Existe el conjunto? `CON_TUNICA` existe con la túnica y solo si la vista está activa. `SIN_TUNICA` es lo que la vista
@@ -22,6 +23,14 @@ static func avanzar(progreso: float, objetivo_existe: bool, delta: float, duraci
 	if duracion <= 0.0:
 		return meta
 	return move_toward(progreso, meta, delta / duracion)
+
+
+## Cuánto del zumbido (0 = nada, 1 = entero) oye el caballero a «distancia» m de donde suena, con ese radio. Se mide desde
+## él y no desde la cámara, que es el oyente de Godot y está a 30 m.
+static func volumen_zumbido(distancia: float, radio: float) -> float:
+	if radio <= 0.0:
+		return 0.0
+	return clampf((radio - distancia) / (radio * (1.0 - ZUMBIDO_PLENO)), 0.0, 1.0)
 
 
 ## ¿Tiene ya (o todavía) colisión? Mitad del fundido: existe desde progreso ≥ 0,5.

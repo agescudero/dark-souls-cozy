@@ -113,6 +113,9 @@ func prueba_beats_y_zonas() -> void:
 	iguales(MapaDescenso.BEATS.size(), 14, "catorce beats")
 	for b: StringName in MapaDescenso.BEATS:
 		var p: Vector2 = MapaDescenso.BEATS[b]
+		if b == &"T5_B08":  # la isla arcana: sobre el puente, que no es terreno
+			comprobar(MapaDescenso.distancia_arcana(p) <= 0.0, "%s está sobre lo arcano" % b)
+			continue
 		comprobar(MapaDescenso.transitable(p) > 0.2, "%s está en lo pisable" % b, "distancia al borde %.2f" % MapaDescenso.transitable(p))
 	for zona: StringName in MapaDescenso.ZONAS:
 		for id: StringName in MapaDescenso.ZONAS[zona]:
@@ -138,6 +141,8 @@ func prueba_se_va_y_se_vuelve() -> void:
 	var salida := _celda(MapaDescenso.BEATS[&"T5_B01"])
 	var ida := _recorrer(salida, false)
 	for b: StringName in MapaDescenso.BEATS:
+		if b == &"T5_B08":
+			continue  # solo con la túnica: lo cubre el guion t5_isla
 		comprobar(ida.has(_celda(MapaDescenso.BEATS[b])), "a %s se llega desde la entrada" % b)
 	var vuelta := _recorrer(salida, true)
 	var encerrado: Array[Vector2] = []
@@ -175,13 +180,39 @@ func prueba_rescate_y_arboles() -> void:
 	comprobar(MapaDescenso.admite_arbol(Vector2(70, 120)), "con árbol en mitad del bosque")
 
 
+func prueba_vista_arcana() -> void:
+	for id: StringName in [&"puente", &"isla"]:
+		comprobar(not MapaDescenso.FORMAS.any(func(f: Array) -> bool: return f[0] == id), "%s no es terreno" % id)
+	comprobar(MapaDescenso.transitable(Vector2(27, 120)) < 0.0 and MapaDescenso.transitable(Vector2(18, 120)) < 0.0, "sin túnica no hay suelo pisable ahí")
+	iguales(MapaDescenso.ARCANO_VASIJAS.size(), 7, "siete vasijas")
+	iguales(MapaDescenso.ARCANO_ORO.size(), 7, "con su oro")
+	var total := 0
+	for n: int in MapaDescenso.ARCANO_ORO:
+		total += n
+		comprobar(n >= 2 and n <= 4, "de 2 a 4 monedas", "%d" % n)
+	iguales(total, 21, "21 monedas")
+	for p: Vector2 in MapaDescenso.ARCANO_VASIJAS + [MapaDescenso.ARCANO_ALTAR]:
+		comprobar(Geometry2D.is_point_in_polygon(p, MapaDescenso.ISLA), "dentro de la isla: %s" % p)
+	var campo := CampoDescenso.new()
+	var alto := -INF
+	for h in MapaDescenso.huellas_arcanas(MapaDescenso.ARCANO_BOCA - 0.75):
+		var x := 11.0
+		while x <= 29.25:
+			var z := 113.0
+			while z <= 127.0:
+				var p := Vector2(x, z)
+				if Geometry2D.is_point_in_polygon(p, h):
+					alto = maxf(alto, campo.h(p))
+				z += 0.5
+			x += 0.5
+	comprobar(alto <= 6.0, "debajo de lo arcano el terreno queda a +6 o menos", "%.2f" % alto)
+
+
 func _celda(p: Vector2) -> Vector2i:
 	return Vector2i((p / CELDA).round())
 
 
 func _superficie(p: Vector2) -> float:
-	if MapaDescenso.en_pasarela(p):
-		return MapaDescenso.ALTURA_TERRAPLEN
 	for b: Array in MapaDescenso.BLOQUES:
 		if Rect2((b[1] as Vector2) - (b[2] as Vector2) * 0.5, b[2]).has_point(p):
 			return b[3]
@@ -262,6 +293,34 @@ func prueba_el_muro_de_escudos() -> void:
 		for r: Array in MapaDescenso.ROCAS:
 			comprobar(not ReglasTronco.choca_roca(Vector2(60, z), dir, 3.0, r[0], r[1]), "el tronco pasa en z=%.1f" % z)
 		z -= 0.5
+
+
+## Tramo 5, encuentros ④ y ⑤: todos los puestos y la carrera del vigía se pisan, y el trigger cierra la barranquera.
+func prueba_puestos_de_los_encuentros() -> void:
+	var puestos: Array[Vector2] = [MapaDescenso.TABA_1, MapaDescenso.TABA_2, MapaDescenso.VIGIA, MapaDescenso.CUERNO,
+			MapaDescenso.ANTORCHA]
+	puestos.append_array(MapaDescenso.DORMIDOS)
+	for p: Vector2 in puestos:
+		comprobar(MapaDescenso.transitable(p) > (-0.2 if p == MapaDescenso.ANTORCHA else 0.0), "puesto en lo pisable %s" % p, "%.2f" % MapaDescenso.transitable(p))
+	var carrera: Array[Vector2] = [MapaDescenso.VIGIA]
+	carrera.append_array(MapaDescenso.RUTA_VIGIA)
+	var largo := 0.0
+	var fuera: Array[Vector2] = []
+	for i in carrera.size() - 1:
+		var tramo := carrera[i].distance_to(carrera[i + 1])
+		largo += tramo
+		for k in int(tramo / 0.5) + 1:
+			var p := carrera[i].lerp(carrera[i + 1], k * 0.5 / tramo)
+			if MapaDescenso.transitable(p) < 0.3:
+				fuera.append(p)
+	comprobar(fuera.is_empty(), "la carrera del vigía se pisa entera", str(fuera.slice(0, 6)))
+	comprobar(largo > 10.0 and largo < 16.0, "la carrera del vigía da tiempo a alcanzarle y no se eterniza", "%.1f m" % largo)
+	var a := MapaDescenso.TRIGGER_VIGIA_A
+	var b := MapaDescenso.TRIGGER_VIGIA_B
+	comprobar(MapaDescenso.transitable(a - (b - a).normalized() * 0.4) < 0.0
+			and MapaDescenso.transitable(b + (b - a).normalized() * 0.4) < 0.0,
+			"el trigger del vigía cierra la boca de la barranquera de lado a lado",
+			"%.2f y %.2f" % [MapaDescenso.transitable(a), MapaDescenso.transitable(b)])
 
 
 func prueba_puestos_del_vado() -> void:

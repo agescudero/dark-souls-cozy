@@ -1,7 +1,7 @@
 class_name CampoDescenso
 extends CampoRelieve
 ## El relieve del tramo 5, a partir de MapaDescenso (el cálculo, en CampoRelieve): además, el cauce del arroyo (con sus
-## orillas donde la ladera quedaría por debajo del agua) y el hueco bajo la pasarela arcana.
+## orillas donde la ladera quedaría por debajo del agua) y la hondonada bajo el puente y la isla arcanos.
 
 const HONDO_CAUCE := 0.8  ## m de agua bajo la superficie
 const ORILLA := 1.0  ## m a cada lado del cauce en los que el terreno asoma sobre el agua
@@ -36,14 +36,13 @@ func _es_pendiente(id: StringName) -> bool:
 
 
 func _retocar(p: Vector2, s_p: float, h: float) -> float:
-	var cauce := MapaDescenso.CAUCE_PASARELA.has_point(p)
-	if s_p >= -0.25 and not cauce:  # lo pisable (y su celda del borde) no se toca
+	if s_p >= -0.25:  # lo pisable (y su celda del borde) no se toca
 		return h
 	var w := MapaDescenso.agua_en(p)
-	if cauce:
-		return minf(h, w.y - HONDO_CAUCE)
 	if w.x <= w.z + 0.25:
-		return minf(h, w.y - HONDO_CAUCE)
-	if w.x <= w.z + ORILLA:
-		return maxf(h, w.y + 0.1)
-	return h
+		h = minf(h, w.y - HONDO_CAUCE)
+	elif w.x <= w.z + ORILLA:
+		h = maxf(h, w.y + 0.1)
+	# Bajo lo arcano, una hondonada vacía: sin túnica se ve caer el terreno.
+	var d := MapaDescenso.distancia_arcana(p)
+	return minf(h, MapaDescenso.ARCANO_FONDO + maxf(0.0, d - MapaDescenso.ARCANO_MARGEN_HONDO))

@@ -539,6 +539,119 @@ def medir_rume(nombre, n):
         f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in peor.items()))
 
 
+# --- Esqueleto: los clips del descenso (tarea clips-esqueleto-descenso; clips_esqueleto.py) -------------------------
+# Sin armas (tabas, cuerno, empujar): manos (guanteletes) frente a cabeza, torso y suelo; cuerpo y capa frente al suelo;
+# el atrezo del suelo frente al cuerpo; el cuerno frente a la calavera (y su boquilla, en la mandíbula al soplar); el
+# tronco (cilindro exacto) frente a cada parte del cuerpo y las manos apoyadas en él hasta soltar. Con armas
+# (golpear_*): la hoja se muestrea entera (sus vértices solo están en los extremos) contra escudo, cabeza, coraza y
+# suelo. Todo en cm; negativo = dentro.
+ESQ = A.CLIPS_ESQ
+if ESQ is not None:
+    import atrezo_esqueleto_v1 as AT  # noqa: E402
+    ATREZO = AT.montar()
+    ATREZO["cuerno"].parent = A.P[A.MR]
+    CUERNO = [o for o in ATREZO["cuerno"].children_recursive if o.type == "MESH"]
+    SUELTO = [o for n in ("espada_clavada", "escudo_apoyado") for o in ATREZO[n].children_recursive if o.type == "MESH"]
+
+
+def _hoja_muestras():
+    M = hoja.matrix_world
+    return [M @ Vector((x * 0.0475, y, 0.09 + 0.01 * k)) for x in (-1, 0, 1) for y in (-0.009, 0.009)
+            for k in range(78) if 0.09 + 0.01 * k <= 0.70 + 0.16 * (x + 1) / 2 or x == 0]
+
+
+class Peores(dict):
+    def anota(self, k, h, f, que=""):
+        if h < self.get(k, (1e9,))[0]:
+            self[k] = (h, f, que)
+
+    def informe(self, nombre):
+        print(f"{nombre}: [esqueleto] " + "; ".join(
+            f"{k} = {h * 100:.1f} cm (fotograma {f}{', ' + q if q else ''})" for k, (h, f, q) in self.items()))
+
+
+def medir_sin_armas(nombre, n):
+    O = bpy.data.objects
+    guantes = [O["guantelete_R"], O["guantelete_L"]]
+    en_cuerno = set(CUERNO)
+    armas = {o for m in (A.MR, A.ML) for o in A.P[m].children_recursive if o not in en_cuerno}
+    rigido = [o for o in A.P[A.RAIZ].children_recursive
+              if o.type == "MESH" and not o.modifiers and o not in armas and o not in en_cuerno]
+    piernas = [o for lado in ("R", "L") for o in A.P[f"pierna_{lado}"].children_recursive if o.type == "MESH"]
+    brazos = [o for lado in ("R", "L") for o in A.P[f"hombro_{lado}"].children_recursive
+              if o.type == "MESH" and o in rigido]
+    de_cabeza = [o for o in rigido if o in cabeza_mallas]
+    torso = [o for o in rigido if o not in de_cabeza and o not in brazos and o not in piernas]
+    capa = O["capa_tela"]
+    peor = Peores()
+    for f in range(1, n + 1):
+        A.sc.frame_set(f)
+        bpy.context.view_layer.update()
+        peor.anota("manos–cabeza", *_con_fotograma(guantes, arbol_mundo(de_cabeza), f))
+        peor.anota("manos–torso", *_con_fotograma(guantes, arbol_mundo(torso), f))
+        peor.anota("manos–suelo", min(p.z for p in vertices_mundo(guantes)), f)
+        z, que = min((min(p.z for p in vertices_mundo([o])), o.name) for o in rigido)
+        peor.anota("cuerpo–suelo", z, f, que)
+        peor.anota("cuerpo sin faldón–suelo", *min((min(p.z for p in vertices_mundo([o])), f, o.name) for o in rigido
+                                                    if "faldon" not in o.name and "amuleto" not in o.name))
+        peor.anota("capa–suelo", min(p.z for p in vertices_mundo([capa])), f)
+        arb = arbol_mundo(rigido) + arbol_deformado([capa])
+        peor.anota("atrezo–cuerpo", *_con_fotograma(SUELTO, arb, f))
+        peor.anota("cuerpo–atrezo", *_con_fotograma(rigido, arbol_mundo(SUELTO), f))
+        if nombre == "tocar_cuerno":
+            cuerpo_cuerno = [o for o in CUERNO if o.name != "cuerno_boquilla"]
+            peor.anota("cuerno–cabeza", *_con_fotograma(cuerpo_cuerno, arbol_mundo(de_cabeza), f))
+            if ESQ.F_SOPLIDO + 1 <= f <= 15:
+                punta = O["cuerno_boquilla"].matrix_world @ Vector((0, 0, 0.118))
+                h, que = holgura_mallas(punta, arbol_mundo(de_cabeza))
+                peor.anota("boquilla–mandíbula (contacto: −1,5…0,5)", -abs(h), f, f"{h * 100:.1f} cm con {que}")
+        if nombre == "empujar" and f <= ESQ.F_SOLTAR_TRONCO:
+            def tronco(o):
+                return min(((p.y + ESQ.TRONCO_DIST) ** 2 + (p.z - ESQ.TRONCO_RADIO) ** 2) ** 0.5 - ESQ.TRONCO_RADIO
+                           for p in vertices_mundo([o]))
+            for k, grupo in (("tronco–cabeza", de_cabeza), ("tronco–torso", torso), ("tronco–piernas", piernas),
+                             ("tronco–brazos", [o for o in brazos if o not in guantes]), ("tronco–atrezo", SUELTO)):
+                peor.anota(k, *min((tronco(o), f, o.name) for o in grupo))
+            for g in guantes:
+                h = tronco(g)
+                peor.anota("manos hundidas en el tronco", h, f, g.name)
+                if f >= 7:
+                    peor.anota(f"separación {g.name}–tronco (≤ 1)", -h, f)
+    peor.informe(nombre)
+
+
+def _con_fotograma(origen, arboles, f):
+    h, que = peor_contra(origen, arboles)
+    return h, f, que
+
+
+def medir_golpe(nombre, n):
+    O = bpy.data.objects
+    partes = [o for o in A.P[A.ML].children_recursive if o.type == "MESH" and o.name.startswith("escudo_")]
+    peor = Peores()
+    contacto = ESQ.F_GOLPE_ESCUDO if nombre == "golpear_escudo" else ESQ.F_GOLPE_SUELO
+    for f in range(1, n + 1):
+        A.sc.frame_set(f)
+        bpy.context.view_layer.update()
+        pts = _hoja_muestras()
+        arb = arbol_mundo(partes)
+        d_esc = min(holgura_mallas(p, arb) for p in pts)
+        d_cab = min(holgura_mallas(p, arbol_mundo(cabeza_mallas)) for p in pts)
+        d_tor = min(holgura_mallas(p, arbol_mundo([torso_caja])) for p in pts)
+        peor.anota("hoja–cabeza", d_cab[0], f, d_cab[1])
+        peor.anota("hoja–coraza", d_tor[0], f)
+        punta = min(p.z for p in pts)
+        peor.anota("hoja–suelo", punta, f)
+        if f == contacto:
+            if nombre == "golpear_escudo":
+                print(f"{nombre}: contacto hoja–escudo en el fotograma {f} = {d_esc[0] * 100:.1f} cm ({d_esc[1]})")
+            else:
+                print(f"{nombre}: punta de la hoja en el fotograma {f} = {punta * 100:.1f} cm del suelo")
+        elif nombre == "golpear_suelo":
+            peor.anota("hoja–escudo", d_esc[0], f, d_esc[1])
+    peor.informe(nombre)
+
+
 ARGS = A.ARGS
 for nombre in ARGS:
     n = A.grabar(nombre)
@@ -550,6 +663,12 @@ for nombre in ARGS:
         medir_negro(nombre, n)
         A.archivar(nombre, False)
         continue
+    if ESQ is not None and nombre in ESQ.SIN_ARMAS:
+        medir_sin_armas(nombre, n)
+        A.archivar(nombre, False)
+        continue
+    if ESQ is not None and nombre.startswith("golpear_"):
+        medir_golpe(nombre, n)  # y además, las medidas de siempre
     peor_escudo, peor_hoja, peor_hoja_suelo = (1e9, None), (1e9, None), (1e9, None)
     peor_escudo_capa = (1e9, None)
     peor_arco = (1e9, None)

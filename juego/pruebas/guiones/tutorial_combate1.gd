@@ -134,7 +134,7 @@ func _alzarse(esq: Esqueleto) -> void:
 			"tutorial_combate1: ya de pie, se ve, se le puede golpear y pelea")
 	_comprobar(combate.combate_activo and is_equal_approx(jugador.camara.factor_zoom, combate.zoom_combate),
 			"tutorial_combate1: durante el combate el encuadre se abre un 15 %", "factor %.3f" % jugador.camara.factor_zoom)
-	await get_tree().physics_frame
+	await _esperar(0.1)  # el aviso entra con un fundido: con el equipo cargado, un solo tic de física no llega a pintarlo
 	_comprobar(not aviso_pronto and _aviso_fijar() and not _aviso_atacar(),
 			"tutorial_combate1: en cuanto está de pie (no antes) sale «Fija al enemigo con {fijar}» (R3), y todavía no «Atacar»", m.aviso_visible())
 	esq.ataca = false  # que no ataque mientras se prueba el aviso de fijar (el telegrafiado se mide en el paso siguiente)

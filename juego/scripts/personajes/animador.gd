@@ -228,6 +228,11 @@ func _clip(nombre: StringName, duracion: float, bucle: bool) -> AnimationNodeAni
 	return c
 
 
+## Para los que están lejos (ReposoLejanos): sin animar.
+func activar(si: bool) -> void:
+	_arbol.active = si
+
+
 ## Reproduce un clip de acción desde un fotograma (24 fps) con un fundido de entrada en segundos.
 func poner(clip: StringName, desde_fotograma: float, fundido: float) -> void:
 	# Si no había ninguna acción visible, no hay nada de lo que fundir dentro del selector.
