@@ -154,6 +154,7 @@ de acciones.
 | `t5_cornisa` | tramo 5 (`t5-tabas-vigia`): los dos de las tabas, sin escudo, distraídos y con sorteo de esperanza; trotando por la cornisa no se enteran y sin distraer sí; juegan y al alertarse paran; saltar a su lado sin atacar les alerta; el ataque en caída mata a uno de un golpe furtivo, también cayendo encima; el reinicio los repone. Con `--capturas`, la partida fotograma a fotograma (`arte/previews/tutorial_05/encuentros/`) |
 | `t5_vigia` | tramo 5 (`t5-tabas-vigia`): el vigía y sus tres dormidos. Corriendo se le alcanza y muere sin sonar el cuerno (con un golpe tropieza y sigue); trotando o dejándole, toca, los tres se alzan a la vez y acuden; un golpe mientras toca corta el toque; siluetas con la túnica a 12 m o menos; reinicio a media carrera y a medio alzar; a más de 40 m, sin proceso. Con `--capturas`, siluetas, cuerno y pelea |
 | `t5_zarzas` | tarea `t5-zarzal`: las zarzas solo arden con fuego, la del rincón cierra el paso, queman 1 y vuelven con el mundo; los dos dormidos se alzan a 3 m, la túnica los delata, mueren asomando si arde su zarza y vuelven a dormir |
+| `t5_refugiado` | tarea `t5-refugiado`: el niño del árbol hueco: miedo y sollozo, invulnerable, «Ofrecer esperanza» con y sin ella, marcha al norte fuera de cuadro y persistencia (ni él ni su zarza vuelven). Con `--capturas`, la secuencia |
 | `t5_tablones` | tarea `t5-zarzal`: los tablones solo ceden al ataque en caída; hoyo, llamita, vasijas, salida y esqueleto empujado |
 
 ## Añadir pruebas

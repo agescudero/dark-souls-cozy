@@ -1,7 +1,7 @@
 # NPC — mecánica
 
 > Personajes no hostiles: aldeanos, los que pasean por la sala del trono y el aliado del tutorial.
-> **Palabras clave:** NPC, aldeano, reverencia, susto, huir, rey, reina, corrupción, capitán, sacerdote, curandero,
+> **Palabras clave:** NPC, refugiado, niño, árbol hueco, ofrecer esperanza, aldeano, reverencia, susto, huir, rey, reina, corrupción, capitán, sacerdote, curandero,
 > hechicero oscuro, corte, pasear, deambular, aliado, neutral, rume, raza, anciano, artesano, orejas, barba, trenzas, gesto.
 
 ## Qué hace (para el jugador)
@@ -9,6 +9,12 @@
   - Con la **coraza**, si el caballero se acerca, hacen una reverencia con un «hum»; con la **túnica**, se asustan con
     un «uoooh». Una vez por encuentro.
   - Al primer golpe huyen, y los vecinos cercanos con ellos. Con 2 golpes mueren y el cuerpo se queda.
+- **El refugiado** (tramo 5, beat ⑫; `t5-refugiado`): un niño dentro de un árbol hueco, tras la zarza que cierra el
+  rincón ([zarzas_y_tablones](zarzas_y_tablones.md)). Tiembla (clip de miedo) y solloza. No se le puede herir ni fijar y
+  los enemigos no le ven. «Ofrecer esperanza» cuesta 1: una llamita vuela hasta él, hace una reverencia, da las gracias y
+  se va andando al norte hasta perderse de vista; queda a salvo en el acto y ni él ni su zarza vuelven. Sin esperanza:
+  «toc», parpadea el contador y «Está demasiado asustado para moverse». Sin ayudarle, morir o descansar lo repone todo.
+  Junto a él, Y ofrece en vez de curar.
 - **Sala del trono** (el «probador» de personajes): pasean sin hacer nada más el rey y la reina, antes y después de la
   corrupción, el capitán de la guardia y la corte (alto sacerdote, curandero y hechicero oscuro, que flota y lleva una
   llama violeta que ilumina). No reciben golpes ni se pueden fijar; el caballero choca con ellos.
@@ -28,16 +34,21 @@
 | Gesto al empezar una pausa | 50 % (solo si tiene `gestos`) | `Deambulante.prob_gesto`, `gestos` |
 | Metros por ciclo de marcha | 1 / 2 (anciano Rume, 0,5 / 1,07) | `Deambulante.zancadas` → `Animador.zancadas` |
 | Capa de colisión | `NEUTRALES` | `Capas` |
+| Refugiado: coste / vuelo de la llamita / paso al irse | 1 / 0,9 s / 1,2 m/s | `Refugiado.COSTE`, `T_VUELO`, `VEL` |
+| Refugiado: anda antes de poder desaparecer / sollozo | 4 m / 44 m desde la cámara | `Refugiado.MINIMO_ANDADO`, `ALCANCE_SOLLOZO` |
+| Refugiado: puesto y ruta | (77, 42,6) → (75, 24) | `MapaDescenso.REFUGIADO`, `RUTA_REFUGIADO` |
 
 ## Cómo está hecho
 - `Aldeano` (estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO`; `PerfilAldeano`, `PlanRutina`, `Puesto`, `VidaAldea`; contrato golpeable), `Deambulante`
   (`PARADO`, `CAMINANDO`, `CORRIENDO`, `GESTO`; sin contrato golpeable), `Figurante` (quieto, `reposo` en bucle), `Aliado` (lo mueve `SecuenciaRuinas`), `LuzLlama`.
 - Todos usan el mismo muñeco y clips del caballero (la realeza y la corte, solo `reposo`, `caminar`, `correr`; los
   aldeanos añaden `reverencia` y `asustarse`); los Rumes tienen otras proporciones y clips propios (`clips_rume.py`). Caras: rostro estándar; pieles de madera.
+- `Refugiado` (no es un `Aldeano`: caso de guion) y `RefugioDescenso`, que lo pone y lo repone; el estado, en
+  `EstadoJuego.refugiado_descenso`.
 - Archivos: [personajes](../estructura/personajes.md), [escenas](../estructura/escenas.md), [arte](../estructura/arte.md).
 
 ## Pruebas
-- Guiones `poblado`, `poblado_rume` (los Rumes), `equipo`. Unitaria `prueba_modelos`.
+- Guiones `poblado`, `poblado_rume` (los Rumes), `equipo`, `t5_refugiado`. Unitaria `prueba_modelos`.
 
 ## Relacionadas
 - [armas_guardadas](armas_guardadas.md) (zonas pobladas), [niveles_demo](niveles_demo.md), [acabado_visual](acabado_visual.md).

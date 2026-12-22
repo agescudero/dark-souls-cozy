@@ -209,8 +209,8 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Para qué: el fuego explora y la caída también. Es el respiro antes del reto.
 
 ### ⑫ El refugiado, en (77, 42,6)
-- Quemada la zarza de (70,6, 43,6), un rincón con un **árbol hueco** en (78,3, 41,2), bajo la luna en (78, 43). Se oye un sollozo desde (79,6, 43,6) ya en el claro.
-- Dentro, **un aldeano encogido** en (77, 42,6). «{interactuar} Ofrecer esperanza» cuesta 1:
+- Quemada la zarza de (70,6, 43,6), un rincón con un **árbol hueco** en (76,9, 42,3), de 1 m de radio, bajo la luna en (78, 43). Se oye un sollozo desde (79,6, 43,6) ya en el claro.
+- Dentro, **un niño asustado** (clip de miedo, de pie) en (77, 42,6). «{interactuar} Ofrecer esperanza» cuesta 1:
   - se levanta, hace la reverencia, dice `t5_refugiado_gracias` y se va andando hacia el norte. Cuando sale de la vista, desaparece;
   - queda `EstadoJuego.refugiado_descenso = true`. Cuando se diseñe la entrada del poblado, estará allí, esperando.
 - Sin esperanza: el «toc» de siempre y `t5_refugiado_miedo`.

@@ -189,7 +189,15 @@ const X_CALLES := 36.3  ## de dónde salen los troncos de los leñeros
 const FIN_CALLE := 57.0
 const TRONCO_CABALLERO := Vector2(36.3, 115.5)
 const TRONCOS_X_INICIO := 52.0  ## el encuentro empieza al entrar al campo por el oeste de esta x
-const ARBOL_HUECO := Vector2(78.3, 41.2)
+## El árbol hueco del refugiado (t5-refugiado): centro, radio, hacia dónde abre (a la cámara y algo al sur), el niño
+## dentro y por dónde se va (al norte, por el bosque).
+const ARBOL_HUECO := Vector2(76.86, 42.28)
+const ARBOL_RADIO := 1.0
+const BOCA_ARBOL := Vector2(0.4, 0.92)
+const REFUGIADO := Vector2(77, 42.6)
+const RUTA_REFUGIADO: PackedVector2Array = [REFUGIADO, Vector2(77.5, 43.7), Vector2(78.8, 43), Vector2(78.8, 39),
+		Vector2(76.5, 31), Vector2(75, 24)]
+const DESPEJE_HUIDA := 1.5  ## m sin árboles a los lados de la ruta
 ## El tronco caído que cruza la zanja, de B a C: la tapa de su colisión es plana.
 const TRONCO_A := Vector2(27.2, 166.6)
 const TRONCO_B := Vector2(30.8, 166.6)
@@ -489,6 +497,13 @@ static func huellas_arcanas(desde := ARCANO_BOCA_HUELLA) -> Array[PackedVector2A
 
 ## m en planta desde «p» hasta lo arcano (0 = encima o debajo). INF si está lejos: se pregunta por cada vértice del
 ## relieve y por cada árbol, y a esa distancia ya no le importa a nadie.
+static func distancia_huida(p: Vector2) -> float:
+	var d := INF
+	for i in RUTA_REFUGIADO.size() - 1:
+		d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, RUTA_REFUGIADO[i], RUTA_REFUGIADO[i + 1])))
+	return d
+
+
 static func distancia_arcana(p: Vector2) -> float:
 	var d := INF
 	if not ARCANO_CERCA.has_point(p):

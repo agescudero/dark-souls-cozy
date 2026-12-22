@@ -91,27 +91,13 @@ func _tronco() -> void:
 
 func _arbol_hueco() -> void:
 	var p := MapaDescenso.ARBOL_HUECO
-	var suelo := MapaDescenso.ALTURA_ZARZAL
-	var forma := CylinderShape3D.new()
-	forma.radius = 1.0
-	forma.height = 2.2
-	var col := CollisionShape3D.new()
-	col.name = "arbol_hueco"
-	col.shape = forma
-	col.position = Vector3(p.x, suelo + 1.1, p.y)
-	_rocas.add_child(col)
-	var malla := CylinderMesh.new()
-	malla.top_radius = 1.0
-	malla.bottom_radius = 1.3
-	malla.height = 2.2
-	malla.radial_segments = 9
-	var mi := MeshInstance3D.new()
-	mi.name = "ArbolHueco"
-	mi.mesh = malla
-	mi.material_override = _material(&"madera")
-	mi.position = col.position
-	_padre.add_child(mi)
-	solidos.append(["arbol_hueco", p, Vector3(2.6, 2.2, 2.6), 0.0, true])
+	var arbol := ArbolRefugio.new()
+	arbol.name = "ArbolHueco"
+	arbol.radio = MapaDescenso.ARBOL_RADIO
+	arbol.boca = MapaDescenso.BOCA_ARBOL.angle()
+	arbol.position = Vector3(p.x, MapaDescenso.ALTURA_ZARZAL, p.y)
+	_padre.add_child(arbol)
+	solidos.append(["arbol_hueco", p, Vector3(2.6, 2.6, 2.6), 0.0, true])
 
 
 ## La superficie del arroyo: una cinta que sigue su recorrido y baja con él.

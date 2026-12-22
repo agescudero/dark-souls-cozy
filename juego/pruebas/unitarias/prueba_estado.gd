@@ -566,4 +566,8 @@ func prueba_hoyo_del_zarzal() -> void:
 	e.tablones_descenso = true
 	e.reiniciar_partida()
 	comprobar(not e.tablones_descenso and not e.llamita_fija_soltada("x", &"LlamitaHoyo"), "partida nueva: tablas y llamita")
+	comprobar(not e.refugiado_descenso, "partida nueva: el refugiado empieza sin salvar")
+	e.refugiado_descenso = true
+	e.reiniciar_partida()
+	comprobar(not e.refugiado_descenso, "reiniciar olvida al refugiado")
 	e.free()

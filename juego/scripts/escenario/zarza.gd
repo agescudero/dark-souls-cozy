@@ -22,6 +22,7 @@ var cierra_paso := false
 var ancho_pared := 3.4  ## m, a lo ancho del paso (eje X del nodo: el nivel lo gira)
 var t_ardiendo := 1.5
 var dano := 1
+var no_vuelve: Callable  ## () -> bool: si da verdadero, el mundo no la repone y queda en ceniza
 var estado := Estado.SECA
 
 var _t := 0.0
@@ -98,7 +99,10 @@ func prender() -> void:
 
 
 func reiniciar_mundo() -> void:
-	_poner_seca()
+	if no_vuelve.is_valid() and no_vuelve.call():
+		_consumir()
+	else:
+		_poner_seca()
 
 
 func _poner_seca() -> void:

@@ -63,6 +63,7 @@ const EVENTOS := {
 	&"aterrizaje_piedra": ["Caída sobre piedra: golpe seco con roce de armadura (landing stone, armor thud)", -7.0],
 	&"curar": ["Curarse con esperanza: campanilla grave y cálida con un soplo suave (heal, warm chime, magic restore)", -5.0],
 	&"atuendo_cambio": ["Cambio rápido de atuendo: soplo suave con un tintineo cálido y corto (quick outfit change, soft whoosh, warm chime)", -7.0],
+	&"sollozo": ["Un niño que solloza bajito, con pausas, en bucle (child sobbing quietly, soft weeping, loop)", -4.0],
 	&"curar_no": ["No se puede curar (vida llena o sin esperanza): toc sordo y corto (dull knock, ui deny)", -8.0],
 	&"guardar_armas": ["Guardar las armas a la espalda: roce de cuero y golpe sordo (sheath, holster)", -6.0],
 	&"sacar_armas": ["Sacar las armas: raspado metálico corto y brillante (sword draw)", -6.0],
@@ -316,6 +317,7 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"curar": m = _mezclar(_metal(1.1, [659.3, 987.8]), _soplido(0.5, 0.1, 0.25))
 		&"atuendo_cambio": m = _mezclar(_soplido(0.28, 0.35, 0.3), _metal(0.3, [880.0, 1318.5]))
 		&"curar_no": m = _golpe_sordo(0.09, 140.0)
+		&"sollozo": m = _sollozo()
 		&"guardar_armas": m = _mezclar(_ruido_corto(0.22, 0.25, 0.4), _golpe_sordo(0.12, 120.0))
 		&"sacar_armas": m = _mezclar(_soplido(0.22, 0.5, 0.3), _metal(0.25, [1650.0, 2480.0, 3300.0]))
 		# Más agudo y con un pellizco de metal que curar_no, para no confundirlos.
@@ -543,6 +545,17 @@ func _mezclar(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Arra
 	for i in otro.size():
 		out[i] += otro[i]
 	return out
+
+
+## Tres hipidos de niño y un silencio: en bucle, un llanto bajito.
+func _sollozo() -> PackedFloat32Array:
+	var m := PackedFloat32Array()
+	var hipos := [[0.0, 0.28, 520.0, 410.0, 0.5], [0.45, 0.22, 560.0, 470.0, 0.4], [0.82, 0.5, 500.0, 330.0, 0.45]]
+	for h: Array in hipos:
+		var voz := _voz(h[1], h[2], h[3], Vector2(700, 1400), Vector2(550, 1100), h[4])
+		m = _mezclar(m, _retrasar(voz, h[0]))
+	m.resize(int(2.6 * MUESTREO))
+	return m
 
 
 ## Piedras que se apilan (memorial, ≈ 1,8 s): cinco golpes secos de piedra, cada uno con su roce de grava.

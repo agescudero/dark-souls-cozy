@@ -125,10 +125,15 @@ Reloj del vigía: BASE → AVISO → IDA → ALTERNA → VUELTA. **Entrada:** `a
 **Pruebas:** unitaria `prueba_combate`.
 
 ### `aldeano.gd` — `Aldeano` (extends `Personaje`; doce escenas `aldeano_<tipo>.tscn`)
-Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO`. Reverencia con coraza y susto con túnica (radio 3), huye al
+Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO`. Reverencia con coraza y susto con túnica (radio 3), huye al
 primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
 - **Pruebas:** guion `poblado`. **Mecánicas:** [npc](../mecanicas/npc.md).
+
+### `refugiado.gd` — `Refugiado` (extends `Personaje`; escena `refugiado.tscn`)
+El niño del árbol hueco del tramo 5 (`t5-refugiado`): `ESCONDIDO → RECIBIENDO → AGRADECIENDO → HUYENDO`. No golpeable.
+Anda por `ruta` sin colisión y desaparece fuera de cuadro (señal `se_fue`). **Entrada:** `_ofrecer()`, `_volar_llamita()`,
+`_andar_ruta()`, `a_la_vista()`. **Pruebas:** guion `t5_refugiado`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
 ### `deambulante.gd` — `Deambulante` (extends `Personaje`)
 Personaje de exhibición que pasea por su zona (`PARADO`, `CAMINANDO`, `CORRIENDO`) y, si tiene `gestos`, hace alguno al pararse (`GESTO`); no recibe golpes ni se puede

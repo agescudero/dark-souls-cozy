@@ -11,6 +11,7 @@
   (hoy, llena la vida). El gesto deja expuesto: se anda al 30 % y no se ataca, rueda, salta, corre ni alza la guardia.
   Un golpe antes del momento de la cura lo corta **sin gastar**.
 - Con la vida llena o sin esperanza no hay gesto: un «toc» (y sin esperanza el contador parpadea).
+- **Dar esperanza:** al refugiado del árbol hueco se le ofrece 1 ([npc](npc.md)); es el único gasto que no es curarse.
 - **Contador** arriba a la derecha, oculto hasta la primera llamita. **Al morir** la esperanza queda en un montón (llamita grande) donde se cayó y se reaparece con 1; recoger el montón la devuelve («Has recuperado la esperanza»), morir antes de recogerlo la pierde ([vida_muerte_reaparicion](vida_muerte_reaparicion.md)). Se conserva al pasar a la demo.
 - **Aviso «Cúrate con Y»:** la primera vez en toda la partida que quedan 2 rombos o menos (en cualquier zona), sale abajo 6 s
   (se quita al curarse). Dice «Cúrate con Y. Necesitas esperanza»: quien pierde vida antes de tener llamitas sabe por qué Y no cura. «Reiniciar» lo rearma.
@@ -66,6 +67,7 @@ imán no coge una llamita que está arriba: hay que subir.
 - [memorial](memorial.md): descansar llena la vida sin tocar la esperanza. [interfaz_y_controles](interfaz_y_controles.md).
 
 ## Historia
+- Tarea `t5-refugiado`: se puede dar 1 de esperanza al niño del tramo 5.
 - Tarea `curar-tutorial-esperanza-menus`: curarse, menús del mando (Start equipo, Back pausa).
 - Tarea `t2-emboscada`: aviso «Cúrate con Y» con poca vida, una vez.
 - Tarea `esperanza-enemigos`: los enemigos de la demo sueltan esperanza al morir (sorteo con seguro); el mensaje de la primera llamita pasa a `Interfaz`.

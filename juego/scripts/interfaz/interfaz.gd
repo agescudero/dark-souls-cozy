@@ -231,6 +231,11 @@ func aviso_visible() -> String:
 	return _mensajes.aviso_visible()
 
 
+## El contador de esperanza parpadea: se ha pedido gastar la que no hay.
+func parpadear_esperanza() -> void:
+	_contador.parpadear()
+
+
 ## Mensaje centrado en el tercio superior: entra en 0,6 s, se queda 3,5 s y sale en 0,8 s. No bloquea.
 func mostrar_mensaje_narrativo(texto: String) -> void:
 	_mensajes.mostrar_mensaje_narrativo(texto)

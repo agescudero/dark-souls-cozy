@@ -132,3 +132,4 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `tutorial_ruinas` | De las ruinas al final del camino nuevo |
 | `t5_zarzas` | Zarzas (`t5-zarzal`): la espada no las daña (rebota solo en la del rincón), la del rincón cierra andando y saltando, prenden con la bola (también desde dentro y con la de un mago), 1 de daño una vez a caballero y esqueleto, vuelven con el mundo; con `--capturas`, fotos; los dos dormidos (delatados por la túnica, a 3 m, muerte asomando, reinicio) |
 | `t5_tablones` | Tablones y hoyo (`t5-zarzal`): aguantan andar, saltar, espada y fuego, nada de abajo se toca, la caída desde la roca los rompe, llamita y vasijas, salida por la piedra, esqueleto que solo cae empujado, reinicio |
+| `t5_refugiado` | El niño del árbol hueco (`t5-refugiado`): miedo y sollozo, ni espada ni fuego, el tronco no se atraviesa, sin y con esperanza, la marcha fuera de cuadro y qué vuelve al morir; `--capturas` |
