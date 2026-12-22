@@ -23,7 +23,7 @@
 - Las roturas a propósito (sin tapón, huella en la boca, sin límites, primera vez, corte por la cámara, sin hondonada) fallaron todas.
 
 ## Problemas abiertos
-- Ninguno. Pendiente de Álvaro: CA1 y CA10 de oído, CA9 a ojo.
+- Ninguno. CA1, CA9 y CA10 validados por Álvaro.
 
 ## Última sesión
-2026-12-22 — implementada; falta solo lo que valida Álvaro y `/game-commit`.
+2026-12-22 — validada por Álvaro y fusionada en `main` (bf31ed0). Cerrada.

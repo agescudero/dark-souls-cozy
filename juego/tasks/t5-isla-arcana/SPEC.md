@@ -158,9 +158,9 @@ existentes: `zumbido_arcano`, `arcano_aparece`, `arcano_desaparece`, `arcano_nie
 
 ## Criterios de aceptación
 
-- [ ] **CA1** — En el terraplén junto a la boca el zumbido suena (volumen audible respecto al caballero); desde el campo,
+- [x] **CA1** — En el terraplén junto a la boca el zumbido suena (volumen audible respecto al caballero); desde el campo,
   pegado al pie del terraplén, no. · guion `t5_isla` (mide el volumen, no solo `playing`) y Álvaro de oído
-  → `t5_isla`: entero en la boca, audible arriba, mudo al pie. **Falta Álvaro de oído.**
+  → `t5_isla`: entero en la boca, audible arriba, mudo al pie. Validado por Álvaro.
 - [x] **CA2** — Sin túnica no hay puente, isla, vasijas, altar ni monedas, y no se pasa de la boca, ni saltando. · guion
   → `t5_isla`.
 - [x] **CA3** — Con túnica se cruza, se rompen las siete vasijas y sueltan 21 monedas. · guion
@@ -177,10 +177,10 @@ existentes: `zumbido_arcano`, `arcano_aparece`, `arcano_desaparece`, `arcano_nie
 - [x] **CA8** — El terreno bajo la huella está a +6 o menos y no hay árboles a menos de 2 m ni árboles que la tapen. ·
   `prueba_mapas_descenso` y guion
   → `prueba_mapas_descenso` y `t5_isla`.
-- [ ] **CA9** — Se ve bien: hondonada sin túnica; ruina flotante con ella. · capturas, las valida Álvaro
-  → Capturas en `recursos/0[1-3]_*.png`; **las valida Álvaro**.
-- [ ] **CA10** — El zumbido de la cámara del mago se oye junto a su pretil. · guion `vista_arcana` y Álvaro de oído
-  → `vista_arcana` mide el volumen junto al pretil (entero). **Falta Álvaro de oído.**
+- [x] **CA9** — Se ve bien: hondonada sin túnica; ruina flotante con ella. · capturas, las valida Álvaro
+  → Capturas en `recursos/0[1-3]_*.png`; validadas por Álvaro.
+- [x] **CA10** — El zumbido de la cámara del mago se oye junto a su pretil. · guion `vista_arcana` y Álvaro de oído
+  → `vista_arcana` mide el volumen junto al pretil (entero). Validado por Álvaro.
 - [x] **CA11** — `pruebas.bat cambios` en verde y el arranque no sube más de 1 s.
   → `pruebas.bat cambios`: 0 fallos, 15 guiones. Arranque: 12,3–13,6 s con la isla, 13,3–13,8 s sin nada arcano.
 
