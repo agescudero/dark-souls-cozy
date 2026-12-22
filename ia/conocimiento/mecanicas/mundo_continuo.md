@@ -9,7 +9,7 @@
   el **santuario de Elanda** (de momento en greybox; con estatuas de Elanda, vasijas y llamitas): atrio, patio de las raíces, hornacina, plaza, paso
   y patio del arquero con su rampa, pasaje, escalinata con galería, terraza, sala del foso y puerta de salida. Tras
   ella, el pasillo, la escalinata y la **cámara de la llama** (tramo 3: piedra monumental y noche de `t3-atmosfera`, con el mago negro como jefe) y, al
-  cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), el **tramo 4**: el pasillo del relieve con su escalinata, la sala del sello (con la puerta grande, cerrada por ahora) y el mirador (en greybox, sin enemigos); al final, la bajada, que sigue en el **tramo 5** (`t5-greybox`: el descenso hasta el poblado, en greybox; de momento, solo con enemigos en [el campo de los troncos](troncos_rodantes.md)); en su último recodo, «Continuará…» y la demo (provisional).
+  cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), el **tramo 4**: el pasillo del relieve con su escalinata, la sala del sello (con la puerta grande, cerrada por ahora) y el mirador (en greybox, sin enemigos); al final, la bajada, que sigue en el **tramo 5** (`t5-greybox`: el descenso hasta el poblado, en greybox; de momento, solo con enemigos en [el campo de los troncos](troncos_rodantes.md), y la [isla arcana](vista_arcana_isla.md) al oeste del terraplén); en su último recodo, «Continuará…» y la demo (provisional).
 - Caer al foso devuelve a la plataforma, lejos del borde, con un rombo menos.
 
 ## Reglas (norma para todo el proyecto)

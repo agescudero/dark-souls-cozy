@@ -306,7 +306,7 @@ Un contenedor cuyo `contenido` existe solo con la túnica (`CON_TUNICA`) o es lo
 - **Pruebas:** guion `vista_arcana`; reglas en `prueba_arcano`.
 
 ### `ruina_arcana.gd` — `RuinaArcana` (RefCounted; mallas puras y deterministas, sin estado)
-La ruina espectral de lo arcano (`sala-magica`): `pilar(alto, semilla)` (fuste de 7 caras con la cabeza rota), `muro(largo, alto, grosor, semilla)` (pretil de sillares mellados), `altar(lado, alto)` y `losa(poli, abiertas, y, semilla)` (suelo de un polígono convexo con reborde, jirones hasta `FUERA` 0,4 m y canto colgante; las aristas `abiertas` enlazan con otro suelo). Escriben en UV2 cuánto se deshace (x) y el reborde (y), que lee `arcano.gdshader`. Solo dibujan: las colisiones las pone `ArcanoCamara`. **Pruebas:** unitaria `prueba_arcano`.
+La ruina espectral de lo arcano (`sala-magica`): `pilar(alto, semilla)` (fuste de 7 caras con la cabeza rota), `muro(largo, alto, grosor, semilla)` (pretil de sillares mellados), `altar(lado, alto)` y `losa(poli, abiertas, y, semilla)` (suelo de un polígono convexo con reborde, jirones hasta `FUERA` 0,4 m y canto colgante; las aristas `abiertas` enlazan con otro suelo). Escriben en UV2 cuánto se deshace (x) y el reborde (y), que lee `arcano.gdshader`. Solo dibujan: las colisiones las pone `VistaArcana`. **Pruebas:** unitaria `prueba_arcano`.
 
 ### `reglas_arcano.gd` — `ReglasArcano` (RefCounted; reglas puras, sin estado)
 `existe(sin_tunica, con_tunica, activo)`, `avanzar(progreso, objetivo, delta, duracion)` (el fundido, invertible a medias), `con_colision(progreso)`, `en_huella(p, poligono, margen)`, `pisa(p, y_pies, huellas, y_suelo)`; `MARGEN_HUELLA` 0,3 m y `ALTO_PIES` 1,5 m. **Pruebas:** unitaria `prueba_arcano`.
@@ -317,6 +317,9 @@ Monta con `MapaCamara.ARCANO_*` el `pretil` (`SIN_TUNICA`), el `puente` (`CON_TU
 
 ### Ganchos del paso de límites (`tramo.gd`, `constructor_terreno.gd`, `tramo_camara.gd`)
 `Tramo.caja_paso()` y `Tramo.paso_limites(p)` (por defecto sin paso): `ConstructorTerreno._limites()` no levanta los trozos de pared invisible cuyo punto medio cae en un paso; el terreno y su suelo no cambian (a diferencia del `hueco`). `TramoCamara` lo usa en la boca del puente (x 27–29, z 16,6–19,4) y filtra los árboles y el esparcido con `MapaCamara.en_huella_arcana()` (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`).
+
+### `vista_arcana_base.gd` — `VistaArcana` (Node3D; base de `ArcanoCamara` y `ArcanoIsla`)
+Lo común de montar un puente arcano y su plataforma: `_losa()`, `_plataforma()`, `_pretiles()`, `_pilares()`, `_limite_plataforma()`, `_limite_puente()`, `_vasijas()`, `_luz()`, `_motas()`, `_niebla()`, `_tapon()`, `_enlazar_tapon()`. La hija rellena `prefijo`, `altura`, `grueso`, `ancho_puente` y `boca`. **Entrada:** `puente`, `tapon`, `vasijas`, `luz`.
 
 ## El tramo 5, «El Descenso de los Caídos» (`t5-greybox`)
 
@@ -339,3 +342,6 @@ M1, M2 y el del escudo, su `DirectorDisparos` (turnos, `cadencia`, `no_tapan` = 
 
 ### `mapa_descenso.gd` — `MapaDescenso` (datos puros), `campo_descenso.gd` — `CampoDescenso` (CampoRelieve) y `decorado_descenso.gd` — `DecoradoDescenso`
 Formas, alturas y **cortes** (`CORTES`: el terreno cambia de cota por detrás de la línea, en el lado alto, y una caja de roca lo tapa con la cara en la línea). El contrato de `Tramo` suma `cede()`, `cota_rescate()` e `inclinacion_arbol()`. **Pruebas:** `prueba_mapas_descenso` (todo desnivel de lo pisable tiene su roca; se va y se vuelve a todas partes), guiones `t5_recorrido` y `t5_limites` (y `t5_vado`).
+
+### `arcano_isla.gd` — `ArcanoIsla` (VistaArcana; hija de `Tramo5`, atajo `TramoDescenso.arcano`)
+El puente y la isla que solo existen con la túnica ([mecánica](../mecanicas/vista_arcana_isla.md)), con `MapaDescenso.ARCANO_*`. **Entrada:** `puente`, `tapon`, `vasijas`, `altar`, `objeto_pendiente`. **Pruebas:** guion `t5_isla`.

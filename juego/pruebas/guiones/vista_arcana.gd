@@ -117,6 +117,8 @@ func guion() -> void:
 	# 3. Junto al pretil, con la túnica: la cruceta cambia, aparece el puente y la cámara deriva sin quitar el control (CA2, CA7).
 	_colocar(_mundo(Vector2(26, 18)))
 	await _esperar(0.4)
+	_comprobar(puente._zumbido.volume_db - puente._zumbido_db > -3.0, "vista_arcana: junto al pretil el zumbido se oye entero (t5-isla-arcana)",
+			"%.1f dB" % (puente._zumbido.volume_db - puente._zumbido_db))
 	await _foto("sin_tunica_antes")
 	_midiendo = true
 	_grabando = _capturas != ""
