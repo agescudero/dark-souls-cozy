@@ -10,6 +10,7 @@ const GROSOR := 0.1
 const ENFRIA_CRUJIDO := 0.6  ## s entre dos crujidos
 const COLOR_A := Color("6A5238")
 const COLOR_B := Color("4E3C2A")
+const COLOR_PODRIDO := Color("39392a")  ## verdinegra
 const ANCHO_TABLA := 0.34
 const RENDIJA := 0.07
 
@@ -75,8 +76,8 @@ func _tablas() -> void:
 			var mi := MeshInstance3D.new()
 			mi.name = "Tabla"
 			var m := BoxMesh.new()
-			m.size = Vector3(t.y - t.x, GROSOR * 0.7, ANCHO_TABLA - RENDIJA)
-			m.material = _material(COLOR_A if i % 2 == 0 else COLOR_B)
+			m.size = Vector3(t.y - t.x, GROSOR * 0.7, ANCHO_TABLA - RENDIJA * azar.randf_range(0.8, 1.6))
+			m.material = _material([COLOR_A, COLOR_B, COLOR_PODRIDO][azar.randi() % 3])
 			mi.mesh = m
 			mi.position = Vector3((t.x + t.y) * 0.5, -GROSOR * 0.35 + 0.012 + azar.randf_range(-0.012, 0.008), z)
 			mi.rotation.y = azar.randf_range(-0.006, 0.006)

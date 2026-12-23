@@ -73,3 +73,4 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - Tarea `vista-arcana`: la cámara de la llama gana un conjunto arcano (pretil este que se esfuma con la túnica, puente y oratorio a +10 con vasijas y una llamita) y un «paso» en los límites del terreno (`Tramo.caja_paso()`); lo enciende la derrota en el fotograma 84 ([vista_arcana](vista_arcana.md)).
 
 - **Antes de añadir un sexto tramo:** hay que hacer `juego/tasks/arranque-suelo` (lo vigila `prueba_salud`).
+- Tarea `t5-atmosfera`: el remate de ⑭. Antes del «Continuará…» (`FinProvisional.antes` → `RemateDescenso`): el caballero sin control y a salvo, mirando al norte; la cámara va al poblado (2 s) y espera (4 s). No se salta; la pausa lo congela.

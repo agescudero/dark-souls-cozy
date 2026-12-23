@@ -380,3 +380,42 @@ func prueba_zarzal() -> void:
 		for i in camino.size() - 1:
 			var cerca := Geometry2D.get_closest_point_to_segment(z[0], camino[i], camino[i + 1])
 			comprobar(cerca.distance_to(z[0]) > 3.0, "el camino pasa a más de 3 m de la zarza %s" % z[0])
+
+
+func prueba_el_poblado() -> void:
+	var luces := 0
+	var tam := 0.0
+	var cuantas: Array[int] = []
+	for h: Array in MapaDescensoAtmosfera.POBLADO:
+		var centro: Vector2 = h[1]
+		var radio: float = h[2]
+		cuantas.append(h[4])
+		comprobar(int(h[4]) > luces and float(h[5]) > tam, "la hondonada de %s: más luces y más grandes que la anterior" % centro)
+		luces = h[4]
+		tam = h[5]
+		var dentro := false  # nada de ella pisa el camino
+		for k in 16:
+			for r: float in [0.0, radio * 0.5, radio]:
+				dentro = dentro or MapaDescenso.transitable(centro + Vector2.from_angle(TAU * k / 16.0) * r) > -0.5
+		comprobar(not dentro, "la hondonada de %s queda fuera de lo pisable" % centro)
+		comprobar(MapaDescensoAtmosfera.hundido(centro) > 0.5 and MapaDescensoAtmosfera.en_hondonada(centro),
+				"la hondonada de %s hunde el terreno y no deja crecer nada encima" % centro)
+	comprobar(cuantas.slice(0, 3) == [5, 9, 15] and cuantas[3] >= 36, "5, 9, 15 y unas 40 luces", str(cuantas))
+	for c: Color in MapaDescensoAtmosfera.COLORES_POBLADO:
+		comprobar(c.b < 0.3 and c.r > c.g * 1.4, "luz cálida, nunca blanca: %s" % c)
+
+
+func prueba_la_noche() -> void:
+	var haces := MapaDescensoAtmosfera.HACES
+	comprobar(haces.size() == 4 and (haces[MapaDescensoAtmosfera.HAZ_SOMBRA][0] as Vector2) == Vector2(46, 92),
+			"cuatro haces (el quinto es el del caído ocre) y la sombra, en el del ejército")
+	comprobar(MapaDescensoAtmosfera.BRASEROS.size() == 3, "tres braseros")
+	for p in MapaDescensoAtmosfera.BRASEROS:
+		comprobar(MapaDescenso.transitable(p) > 0.0 and MapaDescensoAtmosfera.ALTO_BRASERO > 1.0, "el brasero de %s está a la vista" % p)
+	comprobar(AtmosferaDescenso.factor_ambiente(MapaDescenso.ALTURA_ENTRADA) == 1.0
+			and is_equal_approx(AtmosferaDescenso.factor_ambiente(0.0), 1.15), "la noche clarea un 15 % al bajar")
+	var nombres := {}
+	for d: Array in MapaDescensoAtmosfera.EMISORES + MapaDescensoAtmosfera.EMISORES_MUDOS:
+		nombres[d[0]] = true
+	comprobar(nombres.size() == MapaDescensoAtmosfera.EMISORES.size() + MapaDescensoAtmosfera.EMISORES_MUDOS.size(),
+			"cada emisor, con su nombre")

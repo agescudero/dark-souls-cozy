@@ -18,6 +18,11 @@ const MARGEN_CAUCE := 6.0  ## m alrededor del agua del vado en los que solo lo p
 const INCLINACION := Vector2(5.0, 10.0)  ## grados
 
 var fin: FinProvisional
+var atmosfera: AtmosferaDescenso
+var vegetacion: VegetacionDescenso
+var piedrecillas: Piedrecillas
+var poblado: PobladoLejos
+var remate: RemateDescenso
 var troncos: TramoDescensoTroncos  ## el campo de los troncos (⑥ y ⑦)
 var entrada: EntradaDescenso
 var vado: EncuentroVado
@@ -55,11 +60,31 @@ func _ready() -> void:
 	add_child(zarzal)
 	refugio = RefugioDescenso.new(self)
 	add_child(refugio)
+	atmosfera = AtmosferaDescenso.new()
+	atmosfera.name = "Atmosfera"
+	add_child(atmosfera)
+	vegetacion = VegetacionDescenso.new()
+	vegetacion.name = "Vegetacion"
+	add_child(vegetacion)
+	piedrecillas = Piedrecillas.new()
+	piedrecillas.name = "Piedrecillas"
+	add_child(piedrecillas)
+	poblado = PobladoLejos.new()
+	poblado.name = "Poblado"
+	add_child(poblado)
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
 	fin.b = MapaDescenso.FIN_B
+	fin.permitido = func() -> bool:  # el remate empieza con los pies en el suelo
+		var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
+		return j != null and j.is_on_floor()
 	add_child(fin)
+	remate = RemateDescenso.new()
+	remate.name = "Remate"
+	remate.tramo = self
+	add_child(remate)
+	fin.antes = remate.mostrar
 	vado = EncuentroVado.new()
 	vado.name = "EncuentroVado"
 	add_child(vado)
@@ -153,7 +178,8 @@ func admite_arbol(p: Vector2) -> bool:
 func estorba_arbol(p: Vector2) -> bool:
 	return hash(Vector2i((p * 10.0).round())) % 100 >= ARBOLES_QUE_QUEDAN or not admite_arbol(p) \
 			or MapaDescenso.distancia_arcana(p) < MapaDescenso.ARCANO_MARGEN_ARBOL \
-			or MapaDescenso.distancia_huida(p) < MapaDescenso.DESPEJE_HUIDA or tapa_lo_pisable(p)
+			or MapaDescenso.distancia_huida(p) < MapaDescenso.DESPEJE_HUIDA \
+			or MapaDescensoAtmosfera.en_hondonada(p) or tapa_lo_pisable(p)
 
 
 ## Hacia el norte, que es hacia donde se baja, con algo de desorden.
@@ -218,14 +244,14 @@ func esparcido_hasta() -> float:
 ## Nada sobre lo pisable ni en el agua.
 func admite_esparcido(p: Vector2, _en_hueco: bool) -> bool:
 	var w := MapaDescenso.agua_en(p)
-	return campo().s(p) < -0.3 and w.x > w.z and MapaDescenso.distancia_arcana(p) >= MapaDescenso.ARCANO_MARGEN_ARBOL
+	return campo().s(p) < -0.3 and w.x > w.z and MapaDescenso.distancia_arcana(p) >= MapaDescenso.ARCANO_MARGEN_ARBOL \
+			and not MapaDescensoAtmosfera.en_hondonada(p)
 
 
-## El suelo se aclara arriba y se oscurece abajo (provisional, para leer la bajada; lo quita t5-atmosfera).
+## Más verdín que en el resto: es el fondo de un barranco.
 func material_suelo() -> ShaderMaterial:
 	var m := super()
 	m.set_shader_parameter(&"mas_musgo", 0.3)
-	m.set_shader_parameter(&"tinte", Vector3(MapaDescenso.ALTURA_FIN, MapaDescenso.ALTURA_ENTRADA, 0.3))
 	return m
 
 

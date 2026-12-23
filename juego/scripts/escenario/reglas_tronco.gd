@@ -16,6 +16,8 @@ static func toca(s: float, lado: float, pies: float, s_antes: float, s_ahora: fl
 		alcance_vertical := UMBRAL_SALTO) -> bool:
 	if absf(lado) > largo * 0.5 + RADIO_PERSONAJE:
 		return false
+	if s < -RADIO:
+		return false  # detrás del arranque no hay golpe: ahí está quien lo empuja
 	var holgura := RADIO + RADIO_PERSONAJE
 	if s < s_antes - holgura or s > s_ahora + holgura:
 		return false

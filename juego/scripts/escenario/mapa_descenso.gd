@@ -59,7 +59,10 @@ const BARRANQUERA: PackedVector2Array = [Vector2(47, 149), Vector2(48.5, 142), V
 const CAMPO: PackedVector2Array = [Vector2(36.5, 130), Vector2(52, 130), Vector2(58, 124), Vector2(58, 114),
 		Vector2(46, 112), Vector2(40, 112.5), Vector2(36.5, 112.5)]
 const PIE_ROCAS: PackedVector2Array = [Vector2(36, 113), Vector2(36, 108), Vector2(45, 108.6), Vector2(45.5, 113)]
-const TERRAPLEN: PackedVector2Array = [Vector2(30, 129), Vector2(37.5, 129), Vector2(37.5, 112), Vector2(30, 112)]
+## Las dos esquinas del norte, curvas (en pico, el terraplén se veía como una caja). La del este, cerrada: en ella se
+## aterriza al saltar desde "roca_pie_3".
+const TERRAPLEN: PackedVector2Array = [Vector2(30, 129), Vector2(37.5, 129), Vector2(37.5, 113), Vector2(37.37, 112.5),
+		Vector2(37, 112.13), Vector2(36.5, 112), Vector2(32.5, 112), Vector2(31.25, 112.33), Vector2(30.33, 113.25), Vector2(30, 114.5)]
 const PUENTE: PackedVector2Array = [Vector2(30.5, 120), Vector2(24, 120)]
 const ISLA: PackedVector2Array = [Vector2(15.5, 114), Vector2(20.5, 114), Vector2(24, 117.5), Vector2(24, 122.5),
 		Vector2(20.5, 126), Vector2(15.5, 126), Vector2(12, 122.5), Vector2(12, 117.5)]
@@ -145,8 +148,11 @@ const CORTES := [
 	[&"b_zanja", Vector2(27.5, 162.5), Vector2(27.5, 172.5), ALTURA_BANCAL_B, ALTURA_ZANJA, Vector2(-1, 0)],
 	[&"zanja_c", Vector2(30.5, 162.5), Vector2(30.5, 171.5), ALTURA_BANCAL_C, ALTURA_ZANJA, Vector2(1, 0)],
 	[&"cornisa", Vector2(38, 146.5), Vector2(38, 157.5), ALTURA_CORNISA, ALTURA_CORRILLO, Vector2(-1, 0)],
-	[&"terraplen", Vector2(37, 112), Vector2(37, 129.5), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(-1, 0)],
-	[&"terraplen_norte", Vector2(30, 112), Vector2(37, 112), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(0, 1)],
+	[&"terraplen", Vector2(37, 113), Vector2(37, 129.5), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(-1, 0)],
+	[&"terraplen_curva_1", Vector2(37, 113), Vector2(36.87, 112.5), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(-1, 0)],
+	[&"terraplen_curva_2", Vector2(36.87, 112.5), Vector2(36.5, 112.13), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(-1, 1)],
+	[&"terraplen_curva_3", Vector2(36.5, 112.13), Vector2(36, 112), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(0, 1)],
+	[&"terraplen_norte", Vector2(32.5, 112), Vector2(36, 112), ALTURA_TERRAPLEN, ALTURA_CAMPO_OESTE, Vector2(0, 1)],
 	[&"vado_sur", Vector2(41.5, 72), Vector2(50.5, 72), ALTURA_VADO, ALTURA_LECHO, Vector2(0, 1)],
 	[&"vado_norte", Vector2(41.5, 64.5), Vector2(50.5, 64.5), ALTURA_VADO, ALTURA_LECHO, Vector2(0, -1)],
 	[&"hoyo_norte", Vector2(63.5, 47.5), Vector2(69.5, 47.5), ALTURA_ZARZAL, ALTURA_HOYO, Vector2(0, -1)],
@@ -182,7 +188,7 @@ const ROCAS := [[Vector2(44.5, 127.5), 0.9, 1.4], [Vector2(48.5, 122.5), 0.9, 1.
 const ALTO_ROCA := 1.1
 
 # --- El campo de los troncos (⑥ y ⑦) -----------------------------------------------------------------
-const LENEROS: PackedVector2Array = [Vector2(34.4, 125), Vector2(34.4, 120)]  ## L1 y L2: su z es la de su calle
+const LENEROS: PackedVector2Array = [Vector2(35.85, 125), Vector2(35.85, 120)]  ## L1 y L2: su z es la de su calle; a 0,45 m del tronco
 const ARQUEROS_TRONCOS: PackedVector2Array = [Vector2(35.6, 127.3), Vector2(35.6, 118)]
 const ESCUDO_TRONCOS := Vector2(51, 115.8)
 const X_CALLES := 36.3  ## de dónde salen los troncos de los leñeros
@@ -410,9 +416,16 @@ static func altura_bancales(p: Vector2) -> float:
 
 ## El campo de los troncos (baja al este) y el terraplén, 3 m más alto.
 static func altura_campo(p: Vector2) -> float:
-	if p.x <= 36.75 and p.y >= 112.25 and p.y <= 129.25:
+	if p.x <= 36.75 and p.y >= 112.25 and p.y <= 129.25 and not _esquina_quitada(p):
 		return ALTURA_TERRAPLEN
 	return lerpf(ALTURA_CAMPO_OESTE, ALTURA_CAMPO_ESTE, clampf((p.x - 46.0) / 10.0, 0.0, 1.0))
+
+
+## Lo que las curvas le quitan al terraplén en sus dos esquinas del norte (siguen a los cortes "terraplen_curva_…").
+static func _esquina_quitada(p: Vector2) -> bool:
+	if p.x > 36.0 and p.y < 113.0:
+		return p.distance_to(Vector2(36, 113)) > 0.75
+	return p.x < 32.5 and p.y < 114.5 and Vector2((32.5 - p.x) / 2.5, (114.5 - p.y) / 2.25).length() > 1.0
 
 
 static func altura_explanada(p: Vector2) -> float:

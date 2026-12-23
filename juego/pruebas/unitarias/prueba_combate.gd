@@ -24,6 +24,8 @@ func prueba_tronco_toca() -> void:
 	comprobar(ReglasTronco.toca(4.0, 0.0, 0.3, 4.0, 4.1, 2.0), "con los pies a 0,3, sí")
 	comprobar(ReglasTronco.toca(4.0, 0.0, 0.4, 4.0, 4.1, 2.0, 0.5), "a un esqueleto le pilla hasta arriba del tronco")
 	comprobar(not ReglasTronco.toca(4.0, 0.0, -3.0, 4.0, 4.1, 2.0), "muy por debajo (el tronco va por arriba), no")
+	comprobar(not ReglasTronco.toca(-0.45, 0.0, 0.0, 0.0, 0.1, 2.0), "quien empuja, detrás del arranque, no")
+	comprobar(ReglasTronco.toca(0.0, 0.0, 0.0, 0.0, 0.1, 2.0), "en el mismo arranque, sí")
 
 
 func prueba_tronco_busca_calle() -> void:

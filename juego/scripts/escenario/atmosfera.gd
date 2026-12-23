@@ -237,6 +237,15 @@ static func _mancha() -> Texture2D:
 
 # --- Sonido --------------------------------------------------------------------------------------------
 
+## Material de una niebla local (FogVolume).
+static func _mat_fog(densidad: float, color: Color) -> FogMaterial:
+	var m := FogMaterial.new()
+	m.density = densidad
+	m.albedo = color
+	m.edge_fade = 0.3
+	return m
+
+
 ## Un punto del que sale un bucle; devuelve el nodo (el emisor es su hijo).
 func _emisor(padre: Node3D, nombre: String, evento: StringName, pos: Vector3, db: float, dist: float) -> Node3D:
 	var n := Node3D.new()

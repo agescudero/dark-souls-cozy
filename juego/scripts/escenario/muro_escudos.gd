@@ -8,6 +8,8 @@ extends Node3D
 const ESCENA_ESCUDO := preload("res://escenas/esqueleto.tscn")
 const ESCENA_ARQUERO := preload("res://escenas/arquero.tscn")
 const MOTIVO := &"t5_muro"
+const CLIP_ESCUDO := &"golpear_escudo"
+const F_GOLPE_ESCUDO := 7  ## fotograma del clip en que la espada toca el escudo
 const VISTA_SUELTOS := 22.0  ## m de vista y correa de los escudos con el muro roto
 
 @export var dist_encima := 3.0  ## m a un arquero por debajo de los que disparan por turnos
@@ -28,6 +30,7 @@ var _casas := {}  ## Enemigo → su puesto de partida, en el mundo
 var _x: Array[float] = []  ## la x (local) por la que va cada escudo
 var _jugador: Jugador
 var _golpes := 0
+var _sonados := 0  ## golpes de escudo que ya han sonado
 var _responder := false
 var _encuadrando := false
 var _t_paso := 0.0
@@ -150,6 +153,7 @@ func _physics_process(delta: float) -> void:
 		_recomponer()
 	if reglas.activar(en_zona, p.z):
 		_golpes = 0
+		_sonados = 0
 		director.activar(DirectorDisparos.Modo.SALVA, reglas.t_golpes + 2.0)
 	reglas.avanzar(delta)
 	_tambores(delta)
@@ -172,9 +176,14 @@ func _tambores(delta: float) -> void:
 		_golpes = reglas.golpes_dados()
 		for e: Esqueleto in escudos:
 			if e.esta_vivo():
-				e.anim.poner(&"bloquear", 0.0, 0.04)
+				e.anim.poner(CLIP_ESCUDO, 0.0, 0.04)
+	if _sonados < _golpes and reglas.t >= _sonados * reglas.t_golpes / 3.0 + F_GOLPE_ESCUDO / Personaje.FPS:
+		_sonados += 1
 		Sonidos.reproducir(&"golpe_escudos", to_global(_en(Vector2(60, reglas.linea))), 4.0)
 	if marchando:
+		for e: Esqueleto in escudos:
+			if e.anim.accion == CLIP_ESCUDO:
+				e.anim.soltar(0.15)
 		_t_paso -= delta
 		if _t_paso <= 0.0:
 			_t_paso = 0.6
@@ -252,6 +261,7 @@ func _recomponer() -> void:
 	_reponer_tronco()
 	reglas.recomponer(escudos_vivos(), arqueros_vivos())
 	_golpes = 0
+	_sonados = 0
 	_responder = false
 	for i in escudos.size():
 		var e := escudos[i]

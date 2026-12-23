@@ -136,15 +136,7 @@ func _crear_antorcha() -> void:
 	antorcha.name = "Antorcha"
 	antorcha.position = _en(MapaDescenso.ANTORCHA)
 	add_child(antorcha)
-	var palo := MeshInstance3D.new()
-	var caja := BoxMesh.new()
-	caja.size = Vector3(0.09, 1.2, 0.09)
-	var madera := StandardMaterial3D.new()
-	madera.albedo_color = Cuerno.MADERA
-	caja.material = madera
-	palo.mesh = caja
-	palo.position.y = 0.6
-	antorcha.add_child(palo)
+	antorcha.add_child(DecoradoTutorial.antorcha(Vector3(0.2, 1.3, 0.2)))
 	var luz := LuzParpadeo.new()
 	luz.name = "Luz"
 	luz.grupo = &"luces_descenso"

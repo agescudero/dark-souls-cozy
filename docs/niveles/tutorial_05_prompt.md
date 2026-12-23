@@ -318,6 +318,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **Haces de luna:** (8,5, 172), 2,4 m; (36, 156), 2,2 m; (46, 92), 4 m; (46,5, 83,8), 1,8 m; (78, 43), 2 m. Sombras solo en el del ejército.
 - **Luces cálidas:** antorcha en (47,4, 130,4) y braseros en (31,5, 127), (52,6, 59) y (64,6, 9).
 - **El poblado se acerca:** grupos de luces cálidas (*sprites* que titilan) entre los árboles, al norte y más abajo, que se ven desde ①, el terraplén, el vado y ⑭. Cada vez más, más grandes y con más sonido: 5, 9, 15 y unas 40 con tejados. Ninguna blanca.
+  *(Implementado en `t5-atmosfera`: cada grupo es decorado para su mirador, en una hondonada fuera de lo pisable; el cuarto se ve entero en el remate.)*
 - **La cuesta:** troncos inclinados ladera abajo entre 5° y 10°, piedrecillas que ruedan solas de vez en cuando y espuma en los saltos del arroyo.
 - **Partículas:** luciérnagas en (33, 167), (62, 45) y (62, 3); niebla baja en el vado; polvo de los troncos; chispas de las zarzas.
 - **Sonidos que faltan** (emisores con nombre, sin grabación si no la hay): `zona_nueva` (el rótulo), `tabas`, `cuerno_vigia`, `tronco_rueda`, `tronco_astillas`, `cuna_golpe`, `marcha_huesos`, `golpe_escudos`, `zarza_arde`, `tablon_cruje`, `tablon_rompe`, `sollozo`, `poblado_lejano`. **No descargues nada sin preguntarme.**

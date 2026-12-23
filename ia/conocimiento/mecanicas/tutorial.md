@@ -121,3 +121,4 @@ Se elige en el menú de inicio (o `-- --tutorial`). De noche y sin sigilo.
   `juego/README.md`, «El nivel tutorial».
 - Tarea `t3-ritual-fase1`: la cámara de la llama ya tiene ritual y fase 1 del mago negro (corro de nueve, cinemática, resurrecciones; sellos de fuego de entrada y salida): [jefe_mago_negro](jefe_mago_negro.md). Sin carga ni fundidos.
 - Tarea `muerte-souls`: sin checkpoints; muerte y descanso reinician todo el tutorial (cada encuentro, `reiniciar_mundo()`); las llamitas fijas caen una sola vez; reaparece en el inicio hasta formar el memorial del aliado.
+- Tarea `t5-atmosfera`: el final del tramo 5 es una escena corta con vistas al poblado antes del «Continuará…» ([mundo_continuo](mundo_continuo.md)).
