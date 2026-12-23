@@ -13,7 +13,7 @@ const GRUPO := &"quemables"  ## lo que consulta la explosión de la bola hostil
 const ALTO := 1.2  ## m de la maraña que se atraviesa
 const ALTO_PARED := 3.0  ## m: la que cierra el paso no se salta
 const FONDO_PARED := 1.2  ## m
-const RAMAS := 70
+const RAMAS := 46
 const COLOR_RAMA := Color("5A4632")
 const COLOR_CENIZA := Color("35302E")
 
@@ -51,8 +51,9 @@ func _ready() -> void:
 	var alto := ALTO * (1.45 if cierra_paso else 1.0)
 	_maranya = MeshInstance3D.new()
 	_maranya.name = "Maranya"
-	_maranya.mesh = Recursos.obtener(StringName("zarza_%.2f_%.2f" % [radio, alto]), _malla.bind(radio, alto)) as Mesh
-	_maranya.material_override = Recursos.obtener(&"zarza_rama", _material.bind(COLOR_RAMA))
+	_maranya.mesh = Recursos.obtener(StringName("zarza_%.2f_%.2f" % [radio, alto]),
+			MallasDescenso.zarza.bind(radio, alto, RAMAS)) as Mesh
+	_maranya.material_override = Recursos.obtener(&"zarza_mata", MallasDescenso.material_mata)
 	add_child(_maranya)
 	_ceniza = MeshInstance3D.new()
 	_ceniza.name = "Ceniza"
@@ -229,20 +230,3 @@ static func _material(color: Color) -> StandardMaterial3D:
 	m.roughness = 1.0
 	return m
 
-
-## Maraña de ramas secas: listones finos cruzados en una cúpula. Determinista (misma medida, misma malla).
-static func _malla(r: float, alto: float) -> ArrayMesh:
-	var azar := RandomNumberGenerator.new()
-	azar.seed = 11
-	var st := SurfaceTool.new()
-	var rama := BoxMesh.new()
-	rama.size = Vector3(1.0, 0.045, 0.045)
-	for i in RAMAS:
-		var ang := azar.randf() * TAU
-		var d := sqrt(azar.randf()) * r * 0.75
-		var largo := azar.randf_range(0.5, 1.1)
-		var base := Basis(Vector3.UP, azar.randf() * TAU) * Basis(Vector3.BACK, azar.randf_range(-1.1, 1.1))
-		var techo := alto * (1.0 - 0.5 * d / r)
-		var pos := Vector3(cos(ang) * d, azar.randf_range(0.1, techo), sin(ang) * d)
-		st.append_from(rama, 0, Transform3D(base * Basis.from_scale(Vector3(largo, 1.0, 1.0)), pos))
-	return st.commit()

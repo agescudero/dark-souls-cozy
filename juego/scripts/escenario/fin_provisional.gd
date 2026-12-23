@@ -13,6 +13,7 @@ extends Node3D
 
 var puerta: PuertaDrazga  ## si la hay, no salta hasta que esté abierta del todo
 var permitido := Callable()  ## opcional, `() -> bool`: si da falso, no salta (la salida de la cámara de la llama, hasta que se apaguen los sellos)
+var antes := Callable()  ## opcional, `(jugador: Jugador) -> void`: se espera antes del «Continuará…» (el remate del tramo 5)
 var cruzado := false
 
 
@@ -36,6 +37,8 @@ func _fin(jugador: Jugador) -> void:
 	jugador.tomar_control()
 	interfaz.menu_bloqueado = true
 	Efectos.poner_escala(1.0)
+	if antes.is_valid():
+		await antes.call(jugador)
 	interfaz.mostrar_aviso(tr(&"fin_seccion"), t_continuara)
 	var espera := create_tween()  # del nodo: se congela con la pausa y muere con él
 	espera.tween_interval(t_continuara)

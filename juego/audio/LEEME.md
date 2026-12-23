@@ -48,6 +48,8 @@ Los ambientes en bucle y su lista completa, en `docs/niveles/tutorial_01_audio.m
 también (se le activa el bucle al cargarlo).
 | `curar` | el caballero se cura gastando una esperanza (Y / F) | heal, warm chime, magic restore, soft bell |
 | `sollozo` | el refugiado del árbol hueco llora (bucle 3D, hasta que se le ayuda) | child sobbing quietly, soft weeping, loop |
+
+Los eventos del tutorial 05 (el descenso), incluidos los emisores aún mudos (`poblado_lejano`, `perro`, `puerta_poblado`, `voces`), en `docs/niveles/tutorial_05_audio.md`.
 | `curar_no` | quiere curarse con la vida llena o sin esperanza | dull knock, ui deny, wood tap |
 | `guardar_armas` | se echa las armas a la espalda (abajo en la cruceta, o al entrar en una zona poblada) | sheath, holster, leather rustle |
 | `sacar_armas` | saca las armas de la espalda | sword draw, unsheath, metal scrape |

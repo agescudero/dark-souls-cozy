@@ -15,8 +15,9 @@ var pieza: Node3D  ## el cuerno colgado del poste
 
 
 func _ready() -> void:
-	_pieza(&"cuerno_poste", _caja.bind(Vector3(0.14, ALTO_POSTE, 0.14)), MADERA, Vector3(0, ALTO_POSTE * 0.5, 0))
-	_pieza(&"cuerno_brazo", _caja.bind(Vector3(0.6, 0.09, 0.09)), MADERA, Vector3(0.22, ALTO_POSTE - 0.08, 0))
+	add_child(DecoradoTutorial._tronco("Poste", 0.08, ALTO_POSTE, Transform3D(Basis(Vector3.BACK, 0.03), Vector3(0, ALTO_POSTE * 0.5, 0))))
+	add_child(DecoradoTutorial._tronco("Brazo", 0.05, 0.62,
+			Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.22, ALTO_POSTE - 0.08, 0))))
 	_colgar_cuerno()
 	var cuerpo := StaticBody3D.new()
 	cuerpo.collision_layer = Capas.ESCENARIO

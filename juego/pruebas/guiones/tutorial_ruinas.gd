@@ -344,6 +344,8 @@ func _fin() -> void:
 	nivel.sello.panoramica.apagar()
 	_colocar(_en_santuario(linea + Vector2(0, 2.5)))
 	await _esperar(0.2)
+	nivel.descenso.remate.t_viaje = 0.05  # aquí solo se mira el «Continuará…»; el remate, en t5_recorrido
+	nivel.descenso.remate.t_quieta = 0.05
 	await _andar_hasta_perder_control(_en_santuario(linea + Vector2(0, -2.0)))
 	await _esperar(0.4)
 	_comprobar(fin.cruzado and not jugador.con_control(), "tutorial_ruinas: la línea del tramo 5 acaba la sección")

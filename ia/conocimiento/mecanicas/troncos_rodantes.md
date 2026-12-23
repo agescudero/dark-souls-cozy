@@ -34,3 +34,4 @@ Unitarias en `prueba_combate` y `prueba_mapas_descenso`; guiones `t5_troncos` (t
 
 ## Historia
 - `troncos-rodantes`: creado. `troncos-ajustes`: cadencia 2,5 s, el primero apunta, encuadre del atropello.
+- `t5-atmosfera`: los leñeros empujan con su clip (el tronco sale en el fotograma 14) y dejan la espada a los pies; están en x = 35,85. Un tronco no alcanza lo que queda a más de 0,25 m por detrás de él (`ReglasTronco.toca`). El terraplén tiene curvas las esquinas del norte.

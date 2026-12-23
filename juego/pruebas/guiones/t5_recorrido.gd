@@ -103,6 +103,7 @@ func guion() -> void:
 	nivel.santuario.foso.apagar()
 	nivel.sello.apagar()
 	await _esperar(0.5)
+	_noche()
 	_perfil()
 	await _foto("escalon_desde_arriba")
 	await _bajar_andando()
@@ -116,6 +117,25 @@ func guion() -> void:
 	await _saltos()
 	await _andar_todo()
 	_terminar()
+
+
+## La noche del tramo (tarea t5-atmosfera): cuatro haces y el del caído, una sola sombra, antorcha, braseros y emisores.
+func _noche() -> void:
+	var tramo := nivel.descenso
+	var haces := tramo.find_children("*", "SpotLight3D", true, false)
+	_comprobar(haces.size() == 5, "t5_recorrido: cinco haces de luna", str(haces.size()))
+	var con_sombra := tramo.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return l.shadow_enabled)
+	_comprobar(con_sombra.size() == 1 and con_sombra[0] == tramo.atmosfera.haces[2],
+			"t5_recorrido: una sola sombra, la del haz del ejército", str(con_sombra))
+	_comprobar(tramo.atmosfera.braseros.size() == 3 and tramo.find_children("Brasero?", "Node3D", true, false).size() == 3
+			and tramo.encuentros.find_child("Antorcha", false, false) != null, "t5_recorrido: antorcha y tres braseros")
+	var suenan := tramo.atmosfera.emisores
+	_comprobar(suenan.size() >= 10 and suenan.all(func(e: AudioStreamPlayer3D) -> bool: return e.stream != null),
+			"t5_recorrido: viento, grillos, arroyo y brasas suenan", str(suenan.size()))
+	_comprobar(tramo.atmosfera.mudos.size() == 7 and tramo.atmosfera.mudos.all(func(e: AudioStreamPlayer3D) -> bool:
+			return e.stream == null and not Sonidos.EVENTOS.has(e.get_meta(&"evento"))),
+			"t5_recorrido: el poblado, el perro, la puerta y las voces, con nombre y mudos")
+	_comprobar(tramo.vegetacion.regueros != null and tramo.vegetacion.matas > 0, "t5_recorrido: el suelo dibuja la bajada: regueros e hierba peinada")
 
 
 ## El suelo que se pisa, medido con rayos a través del corte: o el alto o el bajo, sin rampa a la vista.
@@ -323,14 +343,54 @@ func _andar_todo() -> void:
 	jugador.equipar_atuendo(&"hechicero")
 	await _esperar(1.0)
 	await _ruta(VUELTA, "vuelta, con túnica")
-	# Y el final: cruzar z = 2,5 saca «Continuará…».
-	_colocar(_mundo(Vector2(62, 4.5)))
+	await _poblado()
+	# Y el final: cruzar z = 2,5 empieza el remate.
+	await _remate()
+
+
+## Desde cada mirador, a zoom normal, su hondonada entera está en pantalla (la cuarta se ve en el remate).
+func _poblado() -> void:
+	_comprobar(nivel.descenso.piedrecillas.tandas > 0, "t5_recorrido: ruedan piedrecillas ladera abajo")
+	for i in 3:
+		var h: Array = MapaDescensoAtmosfera.POBLADO[i]
+		_colocar(_mundo(h[0]))
+		await _esperar(1.2)
+		_comprobar(_fuera_de_pantalla(i) == 0, "t5_recorrido: desde su mirador se ve la hondonada %d" % (i + 1),
+				"%d luces fuera" % _fuera_de_pantalla(i))
+
+
+func _fuera_de_pantalla(i: int) -> int:
+	var nodo := nivel.descenso.poblado.luces[i]
+	var camara := get_viewport().get_camera_3d()
+	var fuera := 0
+	for punto in nivel.descenso.poblado.puntos[i]:
+		var en_camara := camara.to_local(nodo.global_transform * punto)  # medido en metros de la cámara a 16:9, sea cual sea la ventana
+		if absf(en_camara.x) > camara.size * 8.0 / 9.0 or absf(en_camara.y) > camara.size * 0.5:
+			fuera += 1
+	return fuera
+
+
+## El remate de ⑭: calla el viento en el recodo; al cruzar la línea, el caballero a salvo, la cámara al poblado y, después,
+## «Continuará…».
+func _remate() -> void:
+	var remate := nivel.descenso.remate
 	nivel.descenso.fin.process_mode = Node.PROCESS_MODE_INHERIT
 	nivel.descenso.fin.escena_siguiente = "res://escenas/tutorial.tscn"
 	nivel.descenso.fin.t_continuara = 60.0  # solo se mira que salte: no se llega a cambiar de escena
-	await _esperar(0.3)
+	_colocar(_mundo(Vector2(62, 4.5)))
+	await _esperar(2.0)
+	var vientos := nivel.descenso.atmosfera.emisores.filter(func(e: AudioStreamPlayer3D) -> bool:
+		return String(e.get_parent().name).begins_with("Viento"))
+	_comprobar(vientos.size() == 3 and vientos.all(func(e: AudioStreamPlayer3D) -> bool: return e.volume_db <= -50.0),
+			"t5_recorrido: en el último recodo calla el viento", str(vientos.map(func(e: AudioStreamPlayer3D) -> float: return e.volume_db)))
 	await _andar_hasta_perder_control(_mundo(Vector2(62, 1.0)))
-	_comprobar(nivel.descenso.fin.cruzado, "t5_recorrido: la línea del último recodo saca «Continuará…»")
+	_comprobar(nivel.descenso.fin.cruzado and remate.en_marcha, "t5_recorrido: la línea del último recodo empieza el remate")
+	_comprobar(jugador.invulnerable_guion and (get_tree().get_first_node_in_group(&"interfaz") as Interfaz).menu_bloqueado and not jugador.con_control(),
+			"t5_recorrido: en el remate, sin control, sin menú y a salvo")
+	await _esperar(remate.t_viaje + 0.5)
+	var camara := get_viewport().get_camera_3d() as CamaraIso
+	_comprobar(camara.peso_enfoque > 0.99 and _fuera_de_pantalla(3) == 0,
+			"t5_recorrido: la cámara enseña el poblado entero", "%.2f, %d fuera" % [camara.peso_enfoque, _fuera_de_pantalla(3)])
 
 
 func _ruta(ruta: Array, que: String) -> void:

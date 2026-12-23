@@ -9,6 +9,8 @@ uniform vec3 hondo : source_color = vec3(0.04, 0.08, 0.095);
 uniform vec3 somero : source_color = vec3(0.12, 0.22, 0.23);
 uniform vec3 espuma : source_color = vec3(0.6, 0.66, 0.67);
 uniform float ancho_espuma = 0.3;
+uniform float rugosidad = 0.15;
+uniform float especular = 0.6;  // el vado del descenso los baja: su lámina llana devolvía la luna en blanco
 
 varying vec3 pos_w;
 
@@ -37,7 +39,7 @@ void fragment() {
 	float f2 = smoothstep(0.015, 0.0, abs(bajo - ancho_espuma * (0.8 + 0.5 * vaiven))) * (0.4 + 0.6 * o2);
 	c = mix(c, espuma, clamp(f1 + f2 * 0.8, 0.0, 1.0));
 	ALBEDO = c;
-	ROUGHNESS = 0.15;
-	SPECULAR = 0.6;
+	ROUGHNESS = rugosidad;
+	SPECULAR = especular;
 	ALPHA = 1.0;  // pasa por la cola de transparentes: así puede leer la profundidad de lo opaco
 }

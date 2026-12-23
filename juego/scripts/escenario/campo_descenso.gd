@@ -39,6 +39,8 @@ func _retocar(p: Vector2, s_p: float, h: float) -> float:
 	if s_p >= -0.25:  # lo pisable (y su celda del borde) no se toca
 		return h
 	var w := MapaDescenso.agua_en(p)
+	if w.x > w.z + ORILLA:  # las hondonadas del poblado lejano (t5-atmosfera), sin tocar el cauce
+		h -= MapaDescensoAtmosfera.hundido(p)
 	if w.x <= w.z + 0.25:
 		h = minf(h, w.y - HONDO_CAUCE)
 	elif w.x <= w.z + ORILLA:

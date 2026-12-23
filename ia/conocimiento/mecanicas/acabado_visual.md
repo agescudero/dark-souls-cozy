@@ -98,3 +98,9 @@ Pasillo, sala del sello y mirador, todo con piezas del kit drazgo (muros `muro_a
 
 ## Más detalle
 - `docs/biblia_arte.md`, «Acabado e iluminación», «Maderas» y las paletas.
+
+## El tramo 5 de noche (`t5-atmosfera`)
+- Luz: cuatro haces (más el del caído ocre), sombra solo en el del ejército; antorcha y tres braseros; ambiente +15 % al bajar.
+- El poblado: cuatro hondonadas fuera de lo pisable con 5, 9, 15 y ~40 luces cálidas (nunca blancas), tejados en las dos últimas. Datos en `MapaDescensoAtmosfera.POBLADO`; cada una se ve desde su mirador (la cuarta, en el remate). Las luces son decorado por punto de vista, no un pueblo en un sitio real.
+- La cuesta se lee por el dibujo del suelo (regueros, hierba peinada, raíces) y las piedrecillas; no por inclinar el terreno.
+- Aspecto: roca facetada (`MallasDescenso`), peñascos en el canto de los cortes, orilla, espuma, zarzas y tablones. Archivos en `estructura/escenario_tramos.md`.

@@ -52,6 +52,7 @@ func guion() -> void:
 	jugador.invulnerable_guion = true
 	if "--solo_t5" in OS.get_cmdline_user_args():  # para iterar: solo el ejército del descenso
 		await _ejercito()
+		await _descenso()
 		_terminar()
 		return
 	if "--solo_t4" in OS.get_cmdline_user_args():  # para iterar: solo el tramo 4 y su panorámica
@@ -64,6 +65,8 @@ func guion() -> void:
 		await _camara_de_la_llama()
 		_terminar()
 		return
+	await _ejercito()  # antes que lo demás: después de la panorámica no llegaban a ponerse en marcha
+	await _descenso()
 	for sitio: Array in SITIOS:
 		await _medir(sitio[0], _en(sitio[1]))
 	for sitio: Array in SITIOS_SANTUARIO:
@@ -85,8 +88,14 @@ func guion() -> void:
 	await _camara_de_la_llama()
 	await _tramo4()
 	await _panoramica()
-	await _ejercito()
 	_terminar()
+
+
+## Tramo 5 (tarea t5-atmosfera): un sitio por beat del descenso, con sus luces, vegetación y partículas.
+func _descenso() -> void:
+	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
+	for beat: StringName in MapaDescenso.BEATS:  # los marcadores ya cuentan las rocas que se pisan
+		await _medir(StringName(String(beat).to_lower()), (nivel.descenso.get_node(NodePath(beat)) as Node3D).global_position)
 
 
 ## Tramo 5 (tarea t5-ejercito): los ocho en pie, marchando, rompiendo filas y rodeando al caballero.

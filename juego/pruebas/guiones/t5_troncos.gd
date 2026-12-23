@@ -202,12 +202,20 @@ func _turnos() -> void:
 	await _esperar(0.7)
 	_comprobar(campo.iniciado and campo.preparado != null and not campo.preparado.rodando and campo.l1.brillo_ojos() > 2.0,
 			"t5_troncos: antes de soltarlo, el tronco está a la vista y el leñero enciende los ojos")
+	var l := campo.l1
+	_comprobar(l.anim.accion == &"empujar" and campo.armas[0].dejadas and campo.preparado != null
+			and absf(campo.preparado.position.x - l.position.x - 0.45) < 0.1,
+			"t5_troncos: el leñero empuja sin armas, con las manos en el tronco", "%s" % l.anim.accion)
 	var antes: float = (await _siguiente_turno())[0]
+	var soltado := l.anim.fotograma()
+	_comprobar(absf(soltado - 14.0) < 2.5, "t5_troncos: el tronco sale cuando el clip lo suelta", "fotograma %.1f" % soltado)
+	await _esperar(0.7)
+	_comprobar(l.anim.accion == &"" and not campo.armas[0].dejadas, "t5_troncos: después recupera la espada")
 	var uno := await _siguiente_turno()
 	var dos := await _siguiente_turno()
-	_comprobar(antes < 1.0 and absf(uno[0] - 2.5) < 0.1 and uno[1] == 0 and dos[1] == 0,
+	_comprobar(antes < 1.0 and absf(uno[0] + 0.7 - 2.5) < 0.1 and uno[1] == 0 and dos[1] == 0,
 			"t5_troncos: cada 2,5 s y, parado en la calle 125, siempre por ella",
-			"primero %.2f, luego %.2f; calles %s" % [antes, uno[0], campo.turnos])
+			"primero %.2f, luego %.2f; calles %s" % [antes, uno[0] + 0.7, campo.turnos])
 	_comprobar(jugador.camara._bloqueos.has(&"t5_troncos"), "t5_troncos: la cámara se pone lejos")
 	_colocar(_mundo(Vector2(46, 120)))
 	var tres := await _siguiente_turno()

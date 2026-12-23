@@ -66,15 +66,25 @@ func _marcha() -> void:
 	var sonido := func(ev: StringName) -> void:
 		if ev == &"bloqueo_espada":
 			_golpes_sonados += 1
+	var al_golpear: Array[float] = []
+	var oir := func(ev: StringName) -> void:
+		if ev == &"bloqueo_espada":
+			al_golpear.append(ejercito.soldados[0].anim.fotograma())
+	Sonidos.reproducido.connect(oir)
 	Sonidos.reproducido.connect(sonido)
 	_colocar(_mundo(PASADA_LA_LINEA))
 	var t := await _hasta_estado(E.AVISO, 1.0)
 	await _esperar(0.3)
 	var ojos := ejercito.soldados[0].brillo_ojos()
 	_comprobar(t >= 0.0 and ojos > 2.0, "t5_ejercito_espada: al cruzar la línea se encienden los ojos", "brillo %.1f" % ojos)
+	_comprobar(ejercito.soldados.all(func(e: Enemigo) -> bool: return (e as Esqueleto).anim.accion == &"golpear_suelo"),
+			"t5_ejercito_espada: golpean el suelo con su clip")
 	await _foto("aviso")
 	await _hasta_estado(E.MARCHA, 2.0)
 	_comprobar(_golpes_sonados == 1, "t5_ejercito_espada: un solo golpe contra el suelo", str(_golpes_sonados))
+	Sonidos.reproducido.disconnect(oir)
+	_comprobar(al_golpear.size() == 1 and absf(al_golpear[0] - 8.0) < 2.5,
+			"t5_ejercito_espada: el golpe suena cuando la espada toca el suelo", "fotogramas %s" % [al_golpear])
 	Sonidos.reproducido.disconnect(sonido)
 	await _esperar(0.3)
 	var antes := ejercito.centro

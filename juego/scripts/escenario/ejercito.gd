@@ -9,9 +9,10 @@ extends Node3D
 const ESPADACHIN := "res://escenas/esqueleto_sin_escudo.tscn"
 const ZONA := &"t5_ejercito"
 const GRUPO_ATAQUE := &"ejercito"
-const CLIP_GOLPE := &"atacar_5_golpe_final"
-const T_GOLPE := 28.0 / 24.0  ## s del clip
-const T_IMPACTO := 11.0 / 24.0
+const CLIP_GOLPE := &"golpear_suelo"
+const T_GOLPE := 28.0 / 24.0  ## s que dura el aviso
+const F_GOLPE_SUELO := 8  ## fotograma del clip en que la espada toca el suelo
+const T_IMPACTO := F_GOLPE_SUELO / 24.0
 const OCRE := Color("8a6a2a")
 const GIRO_CAIDO := 100.0  ## grados
 const RADIO_HAZ := 1.8

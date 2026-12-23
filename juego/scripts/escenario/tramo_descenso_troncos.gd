@@ -13,6 +13,9 @@ const ESQUELETO := "res://escenas/esqueleto.tscn"
 const ESQUELETO_SIN_ESCUDO := "res://escenas/esqueleto_sin_escudo.tscn"
 const ARQUERO := "res://escenas/arquero.tscn"
 const ZONA := &"t5_troncos"
+const CLIP_EMPUJAR := &"empujar"
+const F_SOLTAR_TRONCO := 14  ## fotograma del clip en que el tronco echa a rodar
+const F_FIN_EMPUJE := 23
 
 @export var intervalo := 2.5  ## s entre tronco y tronco de los leñeros
 @export var primer_turno := 0.15  ## s desde que empieza hasta el primer gesto
@@ -36,6 +39,7 @@ var l2: Esqueleto
 var a1: Arquero
 var a2: Arquero
 var escudo: Esqueleto
+var armas: Array[ArmasDejadas] = []  ## las espadas de L1 y L2: en el suelo mientras empujan
 var director: DirectorDisparos
 var cuna: CunaTronco
 var iniciado := false
@@ -63,6 +67,9 @@ func _ready() -> void:
 	escudo = _crear(ESQUELETO, "E", MapaDescenso.ESCUDO_TRONCOS) as Esqueleto
 	for l: Esqueleto in [l1, l2]:
 		l.vista = 0.0  # no persigue: empuja troncos
+		var a := ArmasDejadas.new()
+		l.add_child(a)
+		armas.append(a)
 	escudo.vista = 8.0
 	escudo.correa = 6.0
 	director = DirectorDisparos.new()
@@ -184,6 +191,7 @@ func _physics_process(delta: float) -> void:
 		iniciado = true
 		_t = intervalo - primer_turno
 	_vigilar_leneros(p)
+	_vigilar_manos()
 	_vigilar_atropello(delta)
 	var corriendo := iniciado and en_zona
 	if corriendo and not director.activo and director.vivos() > 0:
@@ -246,21 +254,33 @@ func _empujar(delta: float, p: Vector3, corriendo: bool) -> void:
 		_gesto(l1 if _calle == 0 else l2, Vector2(MapaDescenso.X_CALLES, calles[_calle]))
 
 
-## El leñero enciende los ojos y hace el gesto de empujar (un tajo sin daño, a falta del clip «empujar»).
+## El leñero deja la espada, enciende los ojos y empuja: el clip suelta el tronco a los «t_gesto» s.
 func _gesto(l: Esqueleto, desde: Vector2) -> void:
 	preparado = _tronco(desde)
 	_t_gesto = 0.0
 	l.orientar(Vector3.RIGHT)
-	l.anim.poner(Esqueleto.ATAQUE[0], 0.0, 0.08)
-	l.anim.ritmo_accion = float(Esqueleto.ATAQUE[2]) / Personaje.FPS / t_gesto
+	armas[_calle].dejar()
+	l.anim.poner(CLIP_EMPUJAR, 0.0, 0.08)
+	l.anim.ritmo_accion = F_SOLTAR_TRONCO / Personaje.FPS / t_gesto
 	l.brillar(l.brillo_aviso, 0.2)
 	Sonidos.reproducir(&"tronco_astillas", preparado.global_position, -8.0)
-	await l.esperar(t_gesto + 0.35)
-	if l.estado == Enemigo.Estado.REPOSO and l.anim.accion == Esqueleto.ATAQUE[0]:
+	await l.esperar(t_gesto)
+	if l.anim.accion == CLIP_EMPUJAR:
 		l.anim.ritmo_accion = 1.0
-		l.anim.soltar(0.2)
-		l.brillar(1.0, 0.3)
 
+
+## Recupera la espada al acabar de empujar, al armarse, o si el gesto se corta (le hieren o cae).
+func _vigilar_manos() -> void:
+	for i in 2:
+		var l: Esqueleto = l1 if i == 0 else l2
+		if not armas[i].dejadas:
+			continue
+		if l.anim.accion == CLIP_EMPUJAR and not armados[i] and l.anim.fotograma() < F_FIN_EMPUJE:
+			continue
+		armas[i].tomar()
+		l.brillar(1.0, 0.3)
+		if l.anim.accion == CLIP_EMPUJAR:
+			l.anim.soltar(0.2)
 
 func _quitar_troncos() -> void:
 	preparado = null
@@ -282,6 +302,7 @@ func reiniciar_mundo() -> void:
 			e.orientar(Vector3.RIGHT)
 	for i in 2:
 		armados[i] = false
+		armas[i].tomar()
 	l1.vista = 0.0
 	l2.vista = 0.0
 	cuna.reponer()

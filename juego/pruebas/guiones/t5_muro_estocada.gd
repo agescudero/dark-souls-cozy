@@ -18,12 +18,24 @@ func _avance() -> void:
 			"t5_muro_estocada: con el caballero en z = 35, el muro espera al fondo")
 	jugador._t_gracia = 999.0
 	var salvas: Array[int] = []
+	var tambores: Array[float] = []  # en qué fotograma del clip suena cada golpe
+	var oir := func(ev: StringName) -> void:
+		if ev == &"golpe_escudos":
+			tambores.append(muro.escudos[1].anim.fotograma())
+	Sonidos.reproducido.connect(oir)
 	await _activar()
+	_comprobar(muro.escudos.all(func(e: Esqueleto) -> bool: return e.anim.accion == &"golpear_escudo"),
+			"t5_muro_estocada: golpean el escudo con su clip")
 	await _foto("golpes")
 	await _esperar(0.4)
 	_comprobar(muro.reglas.estado == FormacionMuro.Estado.AVANCE and absf(muro.reglas.linea - 16.0) < 0.05,
 			"t5_muro_estocada: al cruzar z = 32, primero golpea los escudos, quieto")
 	await _esperar(2.6)  # antes de la primera salva: los arqueros aún no se han parado a tirar
+	Sonidos.reproducido.disconnect(oir)
+	_comprobar(tambores.size() == 3 and tambores.all(func(f: float) -> bool: return absf(f - 7.0) < 2.5),
+			"t5_muro_estocada: tres golpes de escudo, cada uno al tocar", "fotogramas %s" % [tambores])
+	_comprobar(muro.escudos.all(func(e: Esqueleto) -> bool: return e.anim.accion == &""),
+			"t5_muro_estocada: al echar a andar, sueltan el gesto")
 	var escudo := _local(muro.escudos[1].global_position)
 	var arquero := _local(muro.arqueros[1].global_position)
 	_comprobar(absf(escudo.y - muro.reglas.linea) < 0.3 and absf(escudo.y - arquero.y - 2.5) < 0.4,

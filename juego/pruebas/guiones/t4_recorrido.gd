@@ -92,6 +92,8 @@ func guion() -> void:
 	var recodo := Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z) + Vector2(62, 4.5)
 	_colocar(Vector3(recodo.x, nivel.altura_pisable(recodo), recodo.y))
 	await _esperar(0.4)
+	nivel.descenso.remate.t_viaje = 0.05  # aquí solo se mira el «Continuará…»; el remate, en t5_recorrido
+	nivel.descenso.remate.t_quieta = 0.05
 	await _andar_hasta_perder_control(Vector3(recodo.x, nivel.altura_pisable(recodo), recodo.y - 3.0))
 	await _esperar(0.4)
 	_comprobar(nivel.descenso.fin.cruzado and tr(&"fin_seccion") in interfaz.mensajes().aviso_visible(),

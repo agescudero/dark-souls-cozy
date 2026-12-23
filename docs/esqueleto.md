@@ -148,7 +148,7 @@ Los cuatro esqueletos suben a la categoría común (10.200–12.000): espada y e
 ## Clips del descenso (tarea `clips-esqueleto-descenso`)
 
 En `esqueleto_v1_animado.glb` y en el sin escudo (el de las tabas y el vigía). Fuente:
-`arte/personajes/esqueleto/clips_esqueleto.py`. El juego usa los de las tabas y `tocar_cuerno`. A 24 fps; cada script del juego copia como constante el fotograma que necesite.
+`arte/personajes/esqueleto/clips_esqueleto.py`. El juego usa todos. A 24 fps; cada script del juego copia como constante el fotograma que necesite.
 
 | Clip | Fotogramas | Bucle | Fotograma marcado |
 |---|---|---|---|
@@ -165,7 +165,7 @@ En `esqueleto_v1_animado.glb` y en el sin escudo (el de las tabas y el vigía). 
 - **Cuerno:** nodo `cuerno` del mismo `.glb`, como hijo de `mano_R` con transformación identidad. El vigía sopla vuelto
   hacia el corrillo.
 - **Tronco** (0,5 m de diámetro, eje a 0,25 m): el eje, **0,45 m** por delante del origen del esqueleto, quieto hasta
-  `F_SOLTAR_TRONCO`. `troncos-rodantes` ya está hecha con el leñero a 1,9 m de la salida (`MapaDescenso.LENEROS` y
-  `X_CALLES`): al enchufar el clip hay que acercarlos.
+  `F_SOLTAR_TRONCO`. Los leñeros están a 0,45 m del arranque (`MapaDescenso.LENEROS` y
+  `X_CALLES`, tarea `t5-atmosfera`).
 - **Cruces conocidos, aceptados:** ≤ 5 mm con el ribete de la gola; sentado, faldón y bolsas bajan hasta 15 cm del suelo y
   la capa hasta 5,4 cm (no se ven).

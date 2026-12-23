@@ -148,7 +148,7 @@ func guion() -> void:
 
 func _en_llamita(n: Node) -> bool:
 	while n:
-		if n is LlamaEsperanza:
+		if n is LlamaEsperanza or n.name == &"Reclamo":  # la llamita que se ve bajo los tablones del tramo 5
 			return true
 		n = n.get_parent()
 	return false

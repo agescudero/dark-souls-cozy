@@ -49,3 +49,4 @@
 
 - Tarea `fijar-blancos`: dos eventos del cristal drazgo: `cristal_zumbido` (bucle, `reproducir_bucle`; sube 3 dB al fijarlo) y `cristal_rompe`; el rebote del acero reutiliza `bloqueo_espada`.
 - Tarea `t3-cristal-pila`: dos eventos nuevos, `cristal_surge` (acorde cristalino suave al resurgir el cristal de la pila) y `onda_cristal` (soplo largo de la onda del estallido); el estallido en sí sigue siendo `cristal_rompe`.
+- Tarea `t5-atmosfera`: emisores del descenso (viento, grillos, arroyo, brasas) y siete mudos con nombre (poblado ×4, perro, puerta, voces); lo que falta, en `docs/niveles/tutorial_05_audio.md`. El viento calla en el último recodo.

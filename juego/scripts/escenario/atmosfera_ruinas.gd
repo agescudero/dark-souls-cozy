@@ -176,14 +176,6 @@ func _nieblas() -> void:
 	add_child(tapa)
 
 
-static func _mat_fog(densidad: float, color: Color) -> FogMaterial:
-	var m := FogMaterial.new()
-	m.density = densidad
-	m.albedo = color
-	m.edge_fade = 0.3
-	return m
-
-
 func _brasas_antesala() -> void:
 	var r := MapaRuinasAtmosfera.BRASAS_ANTESALA
 	var p := _particulas(&"BrasasAntesala", 22, 6.0, Recursos.obtener(&"atm_antesala_pm", _pm_antesala.bind(r.size)),
