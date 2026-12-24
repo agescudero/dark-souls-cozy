@@ -82,7 +82,7 @@ combates (`PATIO_*`, `PLAZA_*`, `PLAZA_SALIDAS`) y de los arqueros (`PRESAGIO_OR
 
 ### `campo_relieve.gd` — `CampoRelieve` (RefCounted)
 El relieve de un tramo en una rejilla de 0,5 m: distancia a lo pisable y altura. Fuera de lo pisable es una ladera que cae y **nunca
-tapa** a quien está detrás (se recorre de noroeste a sureste, como mira la cámara). Las filas se miden en paralelo. Es la parte común: cada
+tapa** a quien está detrás (se recorre de noroeste a sureste, como mira la cámara). Las filas se miden en un solo hilo (repartidas en hilos no tardaban menos y cerraban el motor). Es la parte común: cada
 subclase da sus formas y alturas (`_lista_formas()`, `_altura_forma()`, `_techo()`, `_es_pendiente()`, `_levanta_ladera()`, `_alto_ladera()`, `_es_costura()`, `_retocar()`) y llama a `calcular()`.
 - **Entrada:** `s()`, `h()`, `losas()`.
 

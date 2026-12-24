@@ -9,16 +9,25 @@
 Desde la raíz del repositorio (doble clic o consola):
 
 ```
-pruebas.bat                    todo menos los manuales (≈ 10 min; al fusionar una tarea en main)
+pruebas.bat                    todo menos los manuales (≈ 7 min; al fusionar una tarea en main)
 pruebas.bat extra              solo los 6 guiones manuales (fps, cronometrajes y atmósfera a ojo): t3_pelea, tutorial_rendimiento, tutorial_atmosfera, t2_atmosfera, t3_atmosfera, aldea_rendimiento
 pruebas.bat cambios            unitarias + solo los guiones de lo que has tocado respecto a main (cobertura.txt)
 pruebas.bat cambios desde=X    lo mismo, comparando con la rama o el commit X en vez de con main
 pruebas.bat unitarias          solo las unitarias (30 s)
 pruebas.bat equipo foso        solo esos guiones (las unitarias siempre van)
-pruebas.bat secuencial         guiones de uno en uno en vez de 4 a la vez
+pruebas.bat secuencial         guiones de uno en uno en vez de 8 a la vez
+pruebas.bat real               en tiempo real, sin reloj simulado (para diagnosticar)
+pruebas.bat paralelo=4         otro número de guiones a la vez
 ```
 
 Sale con código 0 si todo va bien y 1 si algo falla. El informe completo queda en `juego/pruebas/resultado.txt`.
+
+**Reloj simulado.** Los guiones van con `--fixed-fps 60`: un fotograma es 1/60 s y el motor corre todo lo que puede (la
+completa pasó de 19 min a ≈ 7). Por eso nada mide el tiempo con `Time.get_ticks_*`: se usa `Recursos.ahora_ms()`.
+Lo que va de verdad en tiempo real (el hilo de audio) se espera por el reloj del PC, como en `Sonidos.salir()`.
+
+**Cola.** Con más de 4 guiones, solo corre una batería a la vez en el PC, sea del worktree que sea; las demás esperan
+(«en cola…») y esa espera no cuenta en el total. Lánzala en segundo plano. Las ramas sin este cambio no hacen cola.
 
 ## Qué hay (en términos de Java)
 
@@ -34,6 +43,13 @@ Además, en cada guion cuenta como fallo, aunque sus comprobaciones pasen:
 
 Si un guion acaba con una fuga o con un cierre brusco (código distinto de 0 y 1), el informe muestra también sus
 últimas líneas de salida, marcadas con `│`, para poder diagnosticarlo. Esas líneas no cuentan como fallos.
+
+**Cierre al arrancar** (mismo código, antes de que el guion empiece; ≈ 1 de cada 160 arranques). Era el juego: el relieve
+de los tramos se calculaba con GDScript repartido en hilos. Arreglado en `bateria-estable` (960 arranques sin cierres);
+`prueba_salud` impide volver a lanzar hilos.
+
+**Antes de la batería,** `preparar.gd` reimporta el proyecto si algún `class_name` está sin registrar (tras fusionar, o en
+un worktree nuevo); sin eso fallaba en bloque con «Could not find type».
 
 **Cierre brusco del motor al salir.** De vez en cuando, un guion que ya ha terminado bien se cierra con el código
 −1073741819 (acceso a memoria inválido, en Windows). Pasa en el apagado del motor, sin traza. Investigado el 2026-12-10

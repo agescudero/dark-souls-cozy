@@ -34,7 +34,7 @@ var _panel_fondo: ColorRect
 var _panel: PanelContainer
 var _texto_panel: RichTextLabel
 var _pie_panel: RichTextLabel
-var _abierto_en := 0  ## ms del reloj real en que se abrió el panel (con el juego en pausa no corre el del árbol)
+var _abierto_en := 0  ## ms del reloj de juego en que se abrió el panel (con el juego en pausa no corre el del árbol)
 
 
 func _ready() -> void:
@@ -158,7 +158,7 @@ func mostrar_panel(texto: String, estilo: StringName) -> void:
 	_texto_panel.text = IconosEntrada.formatear(texto)
 	_pie_panel.text = "[right]%s[/right]" % IconosEntrada.formatear(tr(&"ui_cerrar"))
 	_panel_fondo.visible = true
-	_abierto_en = Time.get_ticks_msec()
+	_abierto_en = Recursos.ahora_ms()
 	get_tree().paused = true
 	await panel_cerrado
 
@@ -173,7 +173,7 @@ func texto_panel() -> String:
 
 
 func puede_cerrar_panel() -> bool:
-	return (Time.get_ticks_msec() - _abierto_en) / 1000.0 >= ESPERA_PANEL
+	return (Recursos.ahora_ms() - _abierto_en) / 1000.0 >= ESPERA_PANEL
 
 
 ## Con el panel abierto, Interfaz le pasa todas las pulsaciones (y ninguna llega al juego).

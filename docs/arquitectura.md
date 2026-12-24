@@ -216,6 +216,8 @@ Reglas:
 4. **Esperas: `await esperar(s)`** (de `Personaje`), no `await get_tree().create_timer(s).timeout`. La espera
    se congela con la pausa y muere con el personaje. Con el temporizador del árbol, un esqueleto muerto se
    rearmaba con el menú de pausa abierto: lo caza la prueba `memoria`.
+   - **Medir duraciones: `Recursos.ahora_ms()`**, no `Time.get_ticks_msec()`: en las pruebas el reloj es simulado.
+   - **Nada de GDScript en hilos** (`WorkerThreadPool`, `Thread`) en el juego: cerraba el motor al montar el relieve.
 5. **Referencias a nodos que pueden desaparecer:** `is_instance_valid()` antes de usarlas (el fijado, el
    objetivo de la bola de fuego).
 6. **Cerrar el juego con `Sonidos.salir()`.** Sigue cuatro pasos:

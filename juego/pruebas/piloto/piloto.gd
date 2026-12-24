@@ -17,6 +17,7 @@ static var _bien := 0
 static var _fallos: Array[String] = []
 static var _nombre_guion := "recorrido"
 static var _vigilando := false
+static var _terminado := false  ## el guion ya acabó: el cierre puede tardar más (en tiempo simulado) que el límite
 
 var _eventos_reales := {}  ## acción → eventos de teclado y mando que tenía antes de que el piloto los quitara
 var sorteo_de_escena := {}  ## Enemigo → si la escena lo traía con el sorteo de esperanza encendido (ver _arrancar)
@@ -91,6 +92,8 @@ func guion() -> void:
 
 
 static func _tiempo_agotado(arbol: SceneTree) -> void:
+	if _terminado:
+		return
 	_fallos.append("el guion terminó a tiempo")
 	print("  ✗ el guion terminó a tiempo (se pasó del límite)")
 	print("RESULTADO %s: %d bien, %d fallos" % [_nombre_guion, _bien, _fallos.size()])
@@ -109,6 +112,7 @@ func _comprobar(condicion: bool, que: String, detalle := "") -> void:
 
 ## Fin del guion: resumen y salida con código 1 si algo falló (así lo detecta la batería).
 func _terminar() -> void:
+	_terminado = true
 	Controles.forzado = false
 	print("RESULTADO %s: %d bien, %d fallos" % [_nombre_guion, _bien, _fallos.size()])
 	Sonidos.salir(1 if not _fallos.is_empty() else 0)

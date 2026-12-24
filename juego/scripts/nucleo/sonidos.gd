@@ -169,7 +169,10 @@ func salir(codigo := 0) -> void:
 	while _copias_bucle.any(func(w: WeakRef) -> bool: return w.get_ref() != null) and Time.get_ticks_msec() < limite:
 		await arbol.process_frame
 	print_verbose("salir: bucles soltados (quedaban %d ms de margen)" % (limite - Time.get_ticks_msec()))
-	await arbol.create_timer(0.15, true, false, true).timeout
+	# Por reloj del PC: el hilo de audio va en tiempo real aunque el juego vaya con reloj simulado (pruebas).
+	var margen := Time.get_ticks_msec() + 150
+	while Time.get_ticks_msec() < margen:
+		await arbol.process_frame
 	print_verbose("salir: quit")
 	arbol.quit(codigo)
 
