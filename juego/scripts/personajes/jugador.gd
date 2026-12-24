@@ -159,7 +159,7 @@ var fijador: Fijador
 var carrera: Carrera
 var curarse: Curarse
 var cambio_atuendo: CambioAtuendo  ## cambio rápido de atuendo con la cruceta (tarea atuendo-rapido)
-var _niega_hasta_ms := 0  ## hasta cuándo (reloj real) no se repite el chisporroteo de la vista arcana
+var _niega_hasta_ms := 0  ## hasta cuándo (reloj de juego) no se repite el chisporroteo de la vista arcana
 var aturdimiento: Aturdimiento  ## aturdido por el parry de un esqueleto (tarea mejora-esqueletos)
 var interaccion: Interaccion
 var funda: Funda
@@ -346,9 +346,9 @@ func puede_cambiar_vestimenta() -> bool:
 
 
 ## La vista arcana niega el cambio: chisporroteo turquesa y `arcano_niega`, como mucho una vez cada `ENFRIA_NIEGA` s
-## (reloj real: también suena con el menú de equipo abierto y el juego en pausa).
+## (reloj de juego: también suena con el menú de equipo abierto y el juego en pausa).
 func negar_arcano() -> void:
-	var ahora := Time.get_ticks_msec()
+	var ahora := Recursos.ahora_ms()
 	if ahora < _niega_hasta_ms:
 		return
 	_niega_hasta_ms = ahora + int(ENFRIA_NIEGA * 1000.0)

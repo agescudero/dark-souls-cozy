@@ -122,7 +122,7 @@ func guion() -> void:
 	_comprobar(arqueros.aviso_visible and director.activo and director.modo == DirectorDisparos.Modo.SALVA and director.salvas == 1,
 			"t2_salvas: sale el aviso de rodar y el director empieza una salva")
 	# La primera salva, en tiempo normal: una voltereta a tiempo la esquiva.
-	var inicio_ms := Time.get_ticks_msec()
+	var inicio_ms := Recursos.ahora_ms()
 	var escala_min := 1.0
 	var primera_flecha := false
 	var rodado := false

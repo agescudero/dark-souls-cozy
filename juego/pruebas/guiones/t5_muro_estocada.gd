@@ -75,8 +75,8 @@ func _a_lo_loco() -> void:
 	jugador.murio.connect(func() -> void: muerto[0] = true, CONNECT_ONE_SHOT)
 	await _activar(27.0)
 	await _esperar_estado(FormacionMuro.Estado.FIRME, 12.0)
-	var t0 := Time.get_ticks_msec()
-	while not muerto[0] and Time.get_ticks_msec() - t0 < 45000:
+	var t0 := Recursos.ahora_ms()
+	while not muerto[0] and Recursos.ahora_ms() - t0 < 45000:
 		var e := _mas_cercano()
 		var d := (e.global_position - jugador.global_position) * Vector3(1, 0, 1)
 		if d.length() > 1.1:

@@ -29,13 +29,14 @@ Vista arcana (`vista-arcana`): `zumbido_arcano` (bucle, coral etéreo con `_cora
 ### `recursos.gd` — autoload `Recursos` (Node)
 Caché de mallas, materiales y formas repetidas. Existe para no tener estado en `static var` (ver CLAUDE.md, «Memoria»).
 - **Entrada:** `obtener(clave, crear: Callable)`, `cuantos()`.
+- **Reloj de juego:** `ahora_ms()` — al jugar es el del PC; en las pruebas con reloj simulado (`fps_fijos`, lo pone `Arranque` con `--reloj-fijo=`) cuenta fotogramas. La lógica mide el tiempo con él.
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
 La muestra del kit drazgo (`ESCENA_MUESTRA`) la cargan los guiones `muestra_*`, la del mago negro (`ESCENA_MUESTRA_MAGO`), ninguno ya (solo F6), y la de los cristales (`ESCENA_MUESTRA_CRISTAL`), el guion `fijar_cristal`; abiertas sueltas (F6) no saltan al menú
 (`se_queda()`).
 Lee la línea de comandos: `-- --tutorial` o `-- --demo` se saltan el menú de inicio; `-- --piloto --guion=<nombre>`
-añade el piloto automático a la escena (y lo vuelve a añadir al recargarla).
+añade el piloto automático a la escena (y lo vuelve a añadir al recargarla). Con `--piloto` fija la semilla del azar.
 - **Entrada:** `escena_inicial(args)`.
 - **Lo usan:** la batería de pruebas ([pruebas](pruebas.md)).
 

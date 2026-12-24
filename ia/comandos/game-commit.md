@@ -28,7 +28,7 @@ adelante, `PRINCIPAL` es la carpeta principal (`git worktree list`, primera lín
 - Averigua si la tarea está **terminada**: SPEC `implementada` y `pruebas.bat cambios` en verde después del último cambio en
   `juego/`. Si el SPEC está `borrador` o `en curso`, es un guardado intermedio: se sube la rama y **no** se fusiona en
   `main` (dilo). Si hay cambios en `juego/` sin la batería pasada, pasa `pruebas.bat cambios` antes. **Si la tarea está
-  terminada y se va a fusionar en `main`** (paso 7), pasa antes `pruebas.bat` **completa** (≈ 10 min): es la red de
+  terminada y se va a fusionar en `main`** (paso 7), pasa antes `pruebas.bat` **completa** (≈ 7 min, en segundo plano: si hay otra en marcha, hace cola): es la red de
   seguridad que protege `main` de lo que el mapa de cobertura no prevea.
 - Si no hay nada que guardar pero la rama tiene commits sin subir o sin fusionar, sigue en el paso 3.
 

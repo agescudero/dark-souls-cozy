@@ -367,3 +367,43 @@ func prueba_arranque_pendiente() -> void:
 	nivel.free()
 	var hecha := FileAccess.get_file_as_string("res://tasks/arranque-suelo/SPEC.md").contains("**Estado:** implementada")
 	comprobar(tramos <= 5 or hecha, "hay %d tramos: toca la tarea arranque-suelo antes (/game-refine arranque-suelo)" % tramos)
+
+
+## Con reloj simulado (--fixed-fps) el reloj del PC va por libre: la lógica del juego y de los guiones mide el tiempo
+## con Recursos.ahora_ms() (tarea bateria-estable). Se quedan con el del PC las medidas y la espera al hilo de audio.
+func prueba_nadie_mira_el_reloj_del_pc() -> void:
+	const PERMITIDOS: Array[String] = ["recursos.gd", "sonidos.gd", "rendimiento.gd", "poblado.gd", "poblado_rume.gd"]
+	for ruta in _archivos("res://scripts", ".gd") + _archivos("res://pruebas/guiones", ".gd") + _archivos("res://pruebas/piloto", ".gd"):
+		if PERMITIDOS.any(func(p: String) -> bool: return ruta.ends_with(p)):
+			continue
+		var usos := 0
+		var lineas := FileAccess.get_file_as_string(ruta).split("\n")
+		for l in lineas:
+			# Cronometrar cuánto tarda en construirse un tramo (_t0 y su print_verbose) es una medida.
+			if l.contains("Time.get_ticks") and not l.contains("print_verbose") and not l.strip_edges().begins_with("var t0 := ") \
+					and l.strip_edges() != "_t0 = Time.get_ticks_msec()":
+				usos += 1
+		comprobar(usos == 0, "%s mide el tiempo con Recursos.ahora_ms()" % ruta, "%d usos del reloj del PC" % usos)
+
+
+func prueba_reloj_de_juego() -> void:
+	var recursos := load("res://scripts/nucleo/recursos.gd") as GDScript
+	iguales(recursos.ms_de(90, 60, 777777), 1500, "con reloj simulado, 90 fotogramas a 60 son 1,5 s")
+	iguales(recursos.ms_de(90, 0, 777777), 777777, "al jugar, el reloj del PC")
+
+
+func prueba_orden_de_reparto() -> void:
+	var lista: Array[String] = ["combate", "arena", "foso", "zonas", "memoria"]
+	var primeros: Array[String] = ["zonas"]
+	iguales(Seleccion.ordenar(lista, {"foso": 90.0, "arena": 10.0, "combate": 200.0}, primeros),
+			["zonas", "memoria", "combate", "foso", "arena"] as Array[String],
+			"los sin medir delante (los de «primeros» antes) y los medidos de más a menos")
+	iguales(Seleccion.ordenar(lista, {}, primeros), ["zonas", "arena", "combate", "foso", "memoria"] as Array[String],
+			"sin medidas: «primeros» y el resto por nombre")
+
+
+## GDScript repartido en hilos cerraba el motor de golpe al montar el relieve (tarea bateria-estable).
+func prueba_sin_gdscript_en_hilos() -> void:
+	for ruta in _archivos("res://scripts", ".gd"):
+		var texto := FileAccess.get_file_as_string(ruta)
+		comprobar(not texto.contains("WorkerThreadPool.") and not texto.contains("Thread.new()"), "%s no lanza hilos" % ruta)

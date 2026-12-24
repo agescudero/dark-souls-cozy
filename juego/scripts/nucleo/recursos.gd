@@ -30,3 +30,17 @@ func obtener(clave: Variant, crear: Callable) -> Variant:
 ## Cuántos recursos hay en la caché (lo usa la prueba de memoria: no debe crecer sin fin).
 func cuantos() -> int:
 	return _cache.size()
+
+
+## Fotogramas por segundo del reloj simulado de las pruebas (lo pone Arranque); 0 al jugar.
+var fps_fijos := 0
+
+
+## El reloj del juego, en ms: lo que usa la lógica para medir duraciones (no lo frenan la pausa ni la escala de tiempo).
+## Al jugar es el del PC. En las pruebas, con --fixed-fps, el motor va más deprisa que el PC y se cuentan fotogramas.
+func ahora_ms() -> int:
+	return ms_de(Engine.get_process_frames(), fps_fijos, Time.get_ticks_msec())
+
+
+static func ms_de(fotogramas: int, fps: int, reloj_pc: int) -> int:
+	return fotogramas * 1000 / fps if fps > 0 else reloj_pc

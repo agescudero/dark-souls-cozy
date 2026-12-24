@@ -106,16 +106,17 @@ func calcular() -> void:
 		var desde := Vector2i(((alrededor.position - _origen) / CELDA).floor()).maxi(0)
 		var hasta := Vector2i(((alrededor.end - _origen) / CELDA).ceil()).min(Vector2i(_nx, _nz))
 		_cajas.append(Rect2i(desde, hasta - desde))
-	# Cada fila es independiente: se reparten entre los núcleos (el arranque lo nota) y se espera a que acaben.
-	var tarea := WorkerThreadPool.add_group_task(_medir_fila, _nz + 1, -1, true)
-	WorkerThreadPool.wait_for_group_task_completion(tarea)
+	# En un solo hilo a propósito: repartido entre núcleos no tardaba menos (1022 ms frente a 991 ms los cuatro tramos)
+	# y Godot se cerraba de golpe en ≈ 1 de cada 160 arranques (tarea bateria-estable).
+	for j in _nz + 1:
+		_medir_fila(j)
 	_alturas()
 	_forma.clear()
 	_cercana.clear()
 
 
 # Cada forma solo mira los vértices de su alrededor: mucho más barato que preguntar por todas en cada vértice.
-# Se llama desde varios hilos a la vez: cada uno escribe solo en los vértices de su fila.
+# Mide la fila j de la rejilla.
 func _medir_fila(j: int) -> void:
 	for n in _formas.size():
 		var caja := _cajas[n]

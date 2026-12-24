@@ -86,3 +86,20 @@ static func huecos(filas: Array, todos: Array[String]) -> Dictionary:
 		if not citados.has(g):
 			sueltos.append(g)
 	return {"sin_fila": sueltos, "inexistentes": inventados}
+
+
+## Orden de lanzamiento: los más largos primero, para que ninguno alargue la cola al final. Un guion sin medida (nuevo)
+## va delante, por si es largo: antes los de «primeros», después por nombre; los medidos, de más a menos segundos.
+static func ordenar(lista: Array[String], duraciones: Dictionary, primeros: Array[String]) -> Array[String]:
+	var res: Array[String] = lista.duplicate()
+	res.sort_custom(func(a: String, b: String) -> bool:
+		if duraciones.has(a) != duraciones.has(b):
+			return not duraciones.has(a)
+		if duraciones.has(a) and duraciones[a] != duraciones[b]:
+			return duraciones[a] > duraciones[b]
+		var ia := primeros.find(a)
+		var ib := primeros.find(b)
+		if ia >= 0 or ib >= 0:
+			return ia >= 0 and (ib < 0 or ia < ib)
+		return a < b)
+	return res

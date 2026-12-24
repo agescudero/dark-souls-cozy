@@ -3,17 +3,20 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 10 min) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios` (solo lo que
+**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; con reloj simulado y cola) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios` (solo lo que
 toca lo que has cambiado; ver abajo) · `pruebas.bat <guion> <guion>…` ·
-`pruebas.bat secuencial`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
+`pruebas.bat secuencial` · `real` (en tiempo real) · `paralelo=<n>`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
 
 ## Infraestructura
-- `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (4 a la vez); lee las líneas
+- `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (`EN_PARALELO` = 8); lee las líneas
   «✓ / ✗ / RESULTADO»; cuenta como fallo cualquier `ERROR` de Godot y cualquier fuga al cerrar.
+- **Reloj simulado** (`--fixed-fps 60`, salvo los manuales y `real`): cada fotograma vale 1/60 s y el motor corre todo lo que puede. En guiones y juego las duraciones se miden con `Recursos.ahora_ms()`, nunca con `Time.get_ticks_*` (lo vigila `prueba_salud`). `limite_s()` cuenta tiempo simulado; aparte, el ejecutor corta a los 900 s de reloj (`LIMITE_RELOJ_S`). El azar sale igual en cada tirada (`Arranque.SEMILLA_PRUEBAS`).
+- **Orden y cola:** los guiones se lanzan de más a menos duración según la última tirada (`user://duraciones_bateria.json`, `Seleccion.ordenar`). Una tirada de más de 4 guiones hace cola (`_pedir_turno`, puerto 47831): una sola a la vez en el PC; la espera no cuenta en el total. **Lanzarla en segundo plano**, que puede pasar de 10 min.
 - `seleccion.gd` y `cobertura.txt`: la opción `cambios` del ejecutor. `cobertura.txt` es el mapa «prefijo de ruta → guiones»
   (hay que añadir la fila de cada guion nuevo y de cada archivo de `juego/` nuevo que no entre en una existente);
   `seleccion.gd` es la lógica pura (leer el mapa, elegir guiones, detectar huecos).
+- `preparar.gd`: paso previo de `pruebas.bat`; reimporta el proyecto si falta registrar algún `class_name`.
 - `prueba.gd`: base de las unitarias (como una clase de JUnit): cada método `prueba_*` es un caso.
 - `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
   pulsar botones, comprobar (`comprobar()`), terminar y quitar el sigilo a los enemigos colocados a mano.

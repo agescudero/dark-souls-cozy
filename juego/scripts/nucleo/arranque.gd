@@ -14,6 +14,7 @@ const CARPETA_GUIONES := "res://pruebas/guiones"
 const ESCENA_DEMO := "res://escenas/demo.tscn"
 const ESCENA_TUTORIAL := "res://escenas/tutorial.tscn"
 const ESCENA_MENU := "res://escenas/menu_inicio.tscn"
+const SEMILLA_PRUEBAS := 12345  ## con el piloto, el azar sale igual en cada tirada
 const PREFIJOS_TUTORIAL: Array[String] = ["tutorial_", "t2_", "t3_", "t4_", "t5_", "vista_arcana"]  ## guiones que se juegan en el tutorial
 const ESCENA_MUESTRA := "res://escenas/muestra_drazgo.tscn"  ## la de los guiones «muestra_»
 const ESCENA_MUESTRA_MAGO := "res://escenas/muestra_mago_negro.tscn"  ## la de los guiones «muestra_mago_»
@@ -26,6 +27,11 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var piloto := "--piloto" in args
 	if piloto:
+		# Antes de que la escena haga sus _ready: el azar, siempre el mismo, y el reloj de juego si va simulado.
+		seed(SEMILLA_PRUEBAS)
+		for a: String in args:
+			if a.begins_with("--reloj-fijo="):
+				Recursos.fps_fijos = a.trim_prefix("--reloj-fijo=").to_int()
 		_guion = "recorrido"
 		for a: String in args:
 			if a.begins_with("--guion="):

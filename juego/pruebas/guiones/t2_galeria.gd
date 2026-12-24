@@ -37,7 +37,7 @@ func _local(p: Vector3) -> Vector2:
 
 
 func _ahora() -> float:
-	return Time.get_ticks_msec() / 1000.0 - _t0
+	return Recursos.ahora_ms() / 1000.0 - _t0
 
 
 func _al_tirar(a: Arquero) -> void:
@@ -51,7 +51,7 @@ func guion() -> void:
 	nivel.inicio.omitir()
 	arqueros = nivel.santuario.arqueros
 	director = arqueros.director
-	_t0 = Time.get_ticks_msec() / 1000.0
+	_t0 = Recursos.ahora_ms() / 1000.0
 	director.tiro_soltado.connect(_al_tirar)
 	director.grupo_derrotado.connect(func() -> void: _derrotado = true)
 	jugador._t_gracia = 300.0

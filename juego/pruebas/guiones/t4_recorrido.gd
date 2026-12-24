@@ -196,7 +196,7 @@ func _mundo(p: Vector2) -> Vector3:
 
 
 func _andar(destino: Vector3) -> void:
-	var antes := Time.get_ticks_msec()
+	var antes := Recursos.ahora_ms()
 	var tramo := Vector2(destino.x - jugador.global_position.x, destino.z - jugador.global_position.z).length()
 	var limite := tramo / 2.0 + 2.0
 	var t := 0.0
@@ -219,7 +219,7 @@ func _andar(destino: Vector3) -> void:
 		var w := Vector2(destino.x, destino.z)
 		_atascos.append("no llega a %s (se queda en %s)" % [_local_v(w), _local(jugador)])
 		_colocar(destino)  # para seguir probando el resto
-		print("  atasco: %s tras %d ms" % [_atascos[-1], Time.get_ticks_msec() - antes])
+		print("  atasco: %s tras %d ms" % [_atascos[-1], Recursos.ahora_ms() - antes])
 
 
 func _local(n: Node3D) -> Vector2:
@@ -249,7 +249,7 @@ func _panoramica() -> void:
 	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.ENTRADA or pan.estado == Panoramica.Estado.PLANO, 8.0)
 	var asomo := _local(jugador)
 	_comprobar(asomo.distance_to(MapaSello.ASOMO) < 0.4, "t4_recorrido: se asoma en (32, 3,6)", str(asomo))
-	var ticks_entrada := Time.get_ticks_msec()
+	var ticks_entrada := Recursos.ahora_ms()
 	# El «saltar» no corta la primera vez.
 	await _hasta(func() -> bool: return pan.estado == Panoramica.Estado.PLANO, 4.0)
 	await _evento_accion(&"saltar")
@@ -280,7 +280,7 @@ func _panoramica() -> void:
 	await _hasta(func() -> bool: return pan.tg >= 13.0, 6.0)
 	await _foto("panoramica_C_el_poblado")
 	await _hasta(func() -> bool: return not pan.en_curso, 6.0)
-	var dura := (Time.get_ticks_msec() - ticks_entrada) / 1000.0
+	var dura := (Recursos.ahora_ms() - ticks_entrada) / 1000.0
 	if _capturas == "":  # con fotos (y la espera de la tormenta) el reloj de pared no sirve
 		_comprobar(absf(dura - (pan.t_fin - pan.t_asomado)) < 0.5, "t4_recorrido: desde que se asoma, el plano dura 12,2 s (14,0 en el guion)", "%.2f s" % dura)
 	await _esperar(0.6)

@@ -69,7 +69,7 @@ Sigue `ia/comandos/mantener_conocimiento.md`. Como mínimo:
 ## 4. Verificación final (obligatoria)
 
 - `pruebas.bat cambios` en verde (unitarias, con `prueba_salud`, y los guiones de todo lo que la tarea toca respecto
-  a `main`; la completa se pasa al fusionar, en `/game-commit`). Si la tarea añade un guion, o toca un archivo que
+  a `main`; la completa se pasa al fusionar, en `/game-commit`). Más de 4 guiones hacen cola: lánzala en segundo plano. Si la tarea añade un guion, o toca un archivo que
   `juego/pruebas/cobertura.txt` no conoce, añade la fila. Si queda algún fallo que no se pueda
   arreglar, explícalo uno a uno.
 - Repasa **cada criterio de aceptación** del SPEC y márcalo `[x]` con su evidencia: prueba que lo cubre, medida o

@@ -10,7 +10,7 @@ extends Object
 ## «Hitstop»: congelar el juego unas centésimas al conectar un golpe. Truco clásico para que se sienta.
 ## Si llegan varias a la vez, manda la que acaba más tarde (antes, la primera en acabar descongelaba todo).
 static func parada(arbol: SceneTree, duracion: float) -> void:
-	var fin := Time.get_ticks_msec() + int(duracion * 1000.0)
+	var fin := Recursos.ahora_ms() + int(duracion * 1000.0)
 	if fin <= Recursos.fin_parada:
 		return  # ya hay una parada que dura más: esta no cambia nada
 	Recursos.fin_parada = fin
@@ -53,7 +53,7 @@ static func camara_lenta(arbol: SceneTree, escala: float, segundos: float) -> vo
 
 static func _aplicar_escala(escala: float) -> void:
 	Recursos.escala_tiempo = escala
-	if Time.get_ticks_msec() >= Recursos.fin_parada:  # durante una parada manda ella; al acabar, vuelve a esta
+	if Recursos.ahora_ms() >= Recursos.fin_parada:  # durante una parada manda ella; al acabar, vuelve a esta
 		Engine.time_scale = escala
 
 

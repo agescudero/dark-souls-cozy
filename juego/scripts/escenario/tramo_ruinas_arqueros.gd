@@ -222,7 +222,7 @@ func _mostrar_aviso() -> void:
 	if not _interfaz or aviso_visible:
 		return
 	aviso_visible = true
-	_aviso_ini_ms = Time.get_ticks_msec()
+	_aviso_ini_ms = Recursos.ahora_ms()
 	_interfaz.mostrar_aviso(tr(&"t2_rodar"), AVISO_SIN_FIN)
 
 func _ocultar_aviso() -> void:
@@ -236,7 +236,7 @@ func _vigilar_aviso(vivo: bool, en_zona: bool) -> void:
 	if aviso_visible:
 		if _jugador.estado == Jugador.Estado.RODAR:
 			EstadoJuego.rodar_visto = true
-		if EstadoJuego.rodar_visto or not vivo or Time.get_ticks_msec() - _aviso_ini_ms > t_aviso_rodar * 1000.0:
+		if EstadoJuego.rodar_visto or not vivo or Recursos.ahora_ms() - _aviso_ini_ms > t_aviso_rodar * 1000.0:
 			if not vivo and not EstadoJuego.rodar_visto:
 				_aviso_pendiente = true
 			_ocultar_aviso()

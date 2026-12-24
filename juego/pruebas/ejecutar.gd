@@ -13,13 +13,22 @@ extends SceneTree
 ##      «SCRIPT ERROR» o «ERROR:» en su salida cuenta como fallo, aunque las comprobaciones pasen, y también
 ##      cualquier aviso de fuga de memoria al cerrar («leaked»).
 ## Los guiones se descubren solos: basta con crear el archivo en pruebas/guiones/.
+## Los guiones van con reloj simulado (--fixed-fps: cada fotograma vale 1/60 s y el motor corre todo lo que puede),
+## salvo los manuales y con «real». Se lanzan de más a menos duración según la última tirada (user://). Una tirada de
+## más de SIN_TURNO guiones hace cola: solo corre una a la vez en el PC, sea del worktree que sea.
+## Más opciones:  real  (en tiempo real)  ·  paralelo=<n>  (procesos a la vez, para medir)
 ## Al final escribe el informe completo en pruebas/resultado.txt y sale con código 1 si algo falló.
 
 const Seleccion := preload("res://pruebas/seleccion.gd")
 const CARPETA_GUIONES := "res://pruebas/guiones"
-## Los más largos primero, para repartir mejor el trabajo entre los procesos en paralelo; el resto, detrás.
-const PRIMEROS: Array[String] = ["t2_limites", "t2_recorrido", "t4_limites", "poblado_rume", "sigilo", "equipo"]
-const EN_PARALELO := 4  ## procesos de Godot a la vez (los guiones van en tiempo real)
+## Sin medidas previas, por delante (los más largos que se conocen).
+const PRIMEROS: Array[String] = ["t5_recorrido", "t5_limites", "t2_limites", "t5_troncos", "t4_sala_sello", "t4_limites"]
+const EN_PARALELO := 8  ## procesos de Godot a la vez (8 núcleos; con reloj simulado: 4 → 652 s, 6 → 456 s, 8 → 393 s)
+const FPS_SIMULADOS := 60
+const LIMITE_RELOJ_S := 900.0  ## un guion que pase de esto por el reloj del PC está colgado: se corta
+const SIN_TURNO := 4  ## hasta tantos guiones no se hace cola
+const PUERTO_TURNO := 47831  ## quien lo escucha tiene el turno; se libera solo al morir el proceso
+const DURACIONES := "user://duraciones_bateria.json"  ## común a todos los worktrees
 ## Guiones que miden o se miran a ojo (fps, capturas, cronometrajes): fuera de la batería normal; se lanzan con «extra».
 const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera", "aldea_rendimiento"]
 const CIERRE_BRUSCO := -1073741819  ## 0xC0000005 en Windows: acceso a memoria inválido (ver _trabajador)
@@ -28,7 +37,8 @@ var _informe: PackedStringArray = []
 var _mutex := Mutex.new()
 var _resultados := {}  ## guion → {codigo, salida}
 var _empezado := false
-
+var _turno: TCPServer
+var _reloj_simulado := true
 
 
 func _process(_delta: float) -> bool:
@@ -36,6 +46,7 @@ func _process(_delta: float) -> bool:
 		return false
 	_empezado = true
 	var args := OS.get_cmdline_user_args()
+	_reloj_simulado = not "real" in args
 	var t0 := Time.get_ticks_msec()
 	var fallos := 0
 	fallos += _unitarias()
@@ -60,9 +71,16 @@ func _process(_delta: float) -> bool:
 		elif elegidos.is_empty():
 			elegidos = todos
 		if not elegidos.is_empty():
-			# Se conserva el orden de la lista completa (los más largos primero).
-			var ordenados: Array[String] = completa.filter(func(g: String) -> bool: return g in elegidos)
-			fallos += _guiones(ordenados, "secuencial" in args)
+			var paralelo := 1 if "secuencial" in args else EN_PARALELO
+			for a in args:
+				if a.begins_with("paralelo="):
+					paralelo = maxi(a.trim_prefix("paralelo=").to_int(), 1)
+			if elegidos.size() > SIN_TURNO:
+				var espera := _pedir_turno()
+				if espera > 0.0:
+					_linea("(en cola %.0f s esperando a otra batería; no cuentan en el total)" % espera)
+					t0 += int(espera * 1000.0)
+			fallos += _guiones(Seleccion.ordenar(elegidos, _duraciones().get(_modo(), {}), PRIMEROS), paralelo)
 	_linea("")
 	_linea("══ %s: %d fallos (%.0f s) ══" % ["TODO BIEN" if fallos == 0 else "HAY FALLOS", fallos,
 			(Time.get_ticks_msec() - t0) / 1000.0])
@@ -154,27 +172,59 @@ func _lista_guiones(con_manuales: bool) -> Array[String]:
 	for f in ResourceLoader.list_directory(CARPETA_GUIONES):
 		if f.ends_with(".gd") and (con_manuales or not f.get_basename() in MANUALES):
 			lista.append(f.get_basename())
-	lista.sort_custom(func(a: String, b: String) -> bool:
-		var ia := PRIMEROS.find(a)
-		var ib := PRIMEROS.find(b)
-		if ia >= 0 or ib >= 0:
-			return ia >= 0 and (ib < 0 or ia < ib)
-		return a < b)
+	lista.sort()
 	return lista
 
 
-func _guiones(lista: Array[String], secuencial: bool) -> int:
+## Espera a que no haya otra batería grande en marcha. Devuelve los segundos esperados.
+func _pedir_turno() -> float:
+	_turno = TCPServer.new()
+	var t0 := Time.get_ticks_msec()
+	var avisado := false
+	while _turno.listen(PUERTO_TURNO, "127.0.0.1") != OK:
+		if not avisado:
+			print("Hay otra batería en marcha en este PC: en cola…")
+			avisado = true
+		OS.delay_msec(2000)
+	return (Time.get_ticks_msec() - t0) / 1000.0 if avisado else 0.0
+
+
+func _modo() -> String:
+	return "simulado" if _reloj_simulado else "real"
+
+
+## {modo: {guion: segundos de la última vez}}
+func _duraciones() -> Dictionary:
+	if not FileAccess.file_exists(DURACIONES):
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DURACIONES))
+	return d if d is Dictionary else {}
+
+
+func _guardar_duraciones() -> void:
+	var todas := _duraciones()
+	var mias: Dictionary = todas.get(_modo(), {})
+	for g: String in _resultados:
+		mias[g] = _resultados[g]["s"]
+	todas[_modo()] = mias
+	var f := FileAccess.open(DURACIONES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(todas))
+
+
+func _guiones(lista: Array[String], paralelo: int) -> int:
 	_linea("")
 	_linea("── Pruebas de juego (piloto automático; %d guiones, %s) ──" % [lista.size(),
-			"de uno en uno" if secuencial else "%d a la vez" % EN_PARALELO])
+			"%d a la vez" % paralelo])
 	var pendientes := lista.duplicate()
 	var hilos: Array[Thread] = []
-	for i in (1 if secuencial else EN_PARALELO):
+	for i in paralelo:
 		var h := Thread.new()
 		h.start(_trabajador.bind(pendientes))
 		hilos.append(h)
 	for h in hilos:
 		h.wait_to_finish()
+	_guardar_duraciones()
 	var fallos := 0
 	for g in lista:
 		fallos += _analizar(g, _resultados[g])
@@ -188,27 +238,67 @@ func _trabajador(pendientes: Array) -> void:
 		_mutex.unlock()
 		if g == "":
 			return
-		var salida := []
 		# Sin escena en los argumentos: arranca en el menú y Arranque cambia a la del guion (los «tutorial_*», el
 		# tutorial; los demás, la demo), como en el juego. Pasar la escena como argumento hacía que el motor se
 		# cerrara de golpe al apagarse en --headless en ≈ 1 de cada 10 guiones (medido el 2026-12-10; solo con el
 		# renderizado ficticio: con ventana, 0 de 40).
-		var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"),
-				"--", "--piloto", "--guion=" + g])
+		var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://")])
+		var simulado := _reloj_simulado and not g in MANUALES  # los manuales miden fps: en tiempo real
+		if simulado:
+			args.append_array(PackedStringArray(["--fixed-fps", str(FPS_SIMULADOS)]))
+		args.append_array(PackedStringArray(["--", "--piloto", "--guion=" + g]))
+		if simulado:
+			args.append("--reloj-fijo=%d" % FPS_SIMULADOS)
 		var t0 := Time.get_ticks_msec()
-		var codigo := OS.execute(OS.get_executable_path(), args, salida, true)
+		var r := _lanzar(args)
 		# Cierre brusco del motor DESPUÉS de terminar el guion (acceso a memoria inválido al apagarse, sin traza):
 		# fallo del renderizado ficticio de Godot 4.7.2 al apagarse (ver arriba y pruebas/LEEME.md). Se repite el guion
 		# una vez y el informe lo avisa siempre con «⚠»; si se repite, cuenta como fallo.
 		var reintento := false
-		if codigo == CIERRE_BRUSCO and "RESULTADO" in "".join(salida):
+		if r["codigo"] == CIERRE_BRUSCO and "RESULTADO" in (r["salida"] as String):
 			reintento = true
-			salida.clear()
-			codigo = OS.execute(OS.get_executable_path(), args, salida, true)
+			r = _lanzar(args)
 		_mutex.lock()
-		_resultados[g] = {"codigo": codigo, "salida": _reparar("".join(salida)), "s": (Time.get_ticks_msec() - t0) / 1000.0,
+		_resultados[g] = {"codigo": r["codigo"], "salida": r["salida"], "s": (Time.get_ticks_msec() - t0) / 1000.0,
 				"reintento": reintento}
 		_mutex.unlock()
+
+
+## Lanza un Godot y recoge lo que escribe (salida y, detrás, errores). Si no acaba en LIMITE_RELOJ_S, lo corta.
+func _lanzar(args: PackedStringArray) -> Dictionary:
+	var p := OS.execute_with_pipe(OS.get_executable_path(), args, false)
+	if p.is_empty():
+		return {"codigo": -1, "salida": "ERROR: no se pudo lanzar Godot"}
+	var pid: int = p["pid"]
+	var salida := PackedByteArray()
+	var errores := PackedByteArray()
+	var t0 := Time.get_ticks_msec()
+	var cortado := false
+	while true:
+		var vivo := OS.is_process_running(pid)  # antes de leer: al morir queda una última pasada
+		var leido := _vaciar(p["stdio"], salida) + _vaciar(p["stderr"], errores)
+		if not vivo:
+			break
+		if not cortado and Time.get_ticks_msec() - t0 > LIMITE_RELOJ_S * 1000.0:
+			cortado = true
+			OS.kill(pid)
+		if leido == 0:
+			OS.delay_msec(20)
+	var texto := salida.get_string_from_utf8() + "\n" + errores.get_string_from_utf8()
+	if cortado:
+		texto += "\n  ✗ cortado: más de %.0f s de reloj" % LIMITE_RELOJ_S
+	return {"codigo": OS.get_process_exit_code(pid), "salida": texto.replace("\r", "")}
+
+
+func _vaciar(tubo: FileAccess, destino: PackedByteArray) -> int:
+	var total := 0
+	while true:
+		var trozo := tubo.get_buffer(4096)
+		if trozo.is_empty():
+			return total
+		destino.append_array(trozo)
+		total += trozo.size()
+	return total
 
 
 func _analizar(g: String, r: Dictionary) -> int:
@@ -245,23 +335,3 @@ func _analizar(g: String, r: Dictionary) -> int:
 	for m in malas + contexto:
 		_linea("      " + m)
 	return malas.size()
-
-
-## En Windows, OS.execute lee la salida del otro proceso (UTF-8) como si fuera Windows-1252: «✓» llega como «âœ“».
-## Se deshace devolviendo cada carácter a su byte (tabla 1252 para 0x80–0x9F) y leyendo los bytes como UTF-8.
-const _CP1252 := "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"
-
-func _reparar(texto: String) -> String:
-	if OS.get_name() != "Windows":
-		return texto
-	var bytes := PackedByteArray()
-	for i in texto.length():
-		var c := texto.unicode_at(i)
-		if c < 0x80 or (c >= 0xA0 and c <= 0xFF):
-			bytes.append(c)
-		else:
-			var j := _CP1252.find(texto[i])
-			if j < 0:
-				return texto  # no era doble codificación: se deja tal cual
-			bytes.append(0x80 + j)
-	return bytes.get_string_from_utf8()
