@@ -104,6 +104,13 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   `capitan`, `sacerdote`, `curandero`, `hechicero_oscuro`, `mago_negro`, `rume`, `memorial`, `armas_rotas`, `estatua_diosa`, `poblado_rume`, `drazgo`.
 - `importar_personaje.gd`: script de importación de cada `.glb` de personaje (en su `.import`:
   `import_script/path`). Da acabado a los materiales: grano, poro, madera y tejido. Un `.glb` nuevo tiene que llevarlo.
+  Los de `arte/aldeano/` (`CARPETA_UNIDA`) salen además unidos. Cambiar este script, `unir_personaje.gd` o `maderas.gd`
+  **no reimporta** los `.glb`: hay que tocar sus `.import` (p. ej. `nodes/root_name`).
+- `unir_personaje.gd` (tarea `aligerar-vecinos`; **entrada:** `unir()`, `color_de()`, `con_color()`): une las piezas
+  sueltas de un vecino. Las partes animadas pasan a huesos de `Huesos` (mismas pistas y claves), una malla con piel por
+  material, una sola malla `sombra_unida` que solo proyecta sombra, y la tela cuelga de un `BoneAttachment3D` por parte.
+  Sin niveles de detalle (la sombra sale algo más redonda que antes). `CUSTOM0`/`CUSTOM1` guardan posición y normal de
+  cada pieza. No sirve tal cual para personajes con guardia o capa de brazos (`Animador` filtra por rutas de nodo).
 - `presupuesto_triangulos.gd` — `PresupuestoTriangulos`: la directriz de triángulos por categoría (protagonista 20.000, jefe 18.000, realeza 16.000, común 12.000; tope duro y suelo del 85 %), qué `.glb` es de cada una, `PENDIENTES` (cotas provisionales de lo aún sin rediseñar) y `conjuntos()` (mide un `.glb` ya importado; el protagonista cuenta coraza y túnica por separado). Prueba: unitaria `prueba_salud`.
 - `maderas.gd` — `Maderas`: tabla de qué madera lleva cada personaje (datos y consulta pura),
   qué materiales son tela (`TELAS`) y cuáles de trama gorda (`TELAS_BASTAS`). Cambiarla no reimporta
@@ -122,7 +129,8 @@ Todos sobre el mismo muñeco y medidas que el caballero; sus clips salen de `ani
   | `raiz.gdshader` | Madera viva del poblado Rume: raíces y tablas (veta por UV), suelo con anillos de tocón y roca; venas de savia que laten (`a_la_vena()`, `brillo_savia()`) |
   | `piedra_ruina.gdshader` | Piedra vieja del santuario (escalones y muro de contención): color por vértice, grietas y musgo en coordenadas de mundo |
   | `piedra_tallada.gdshader` | Piedra de escultura (estatua de la diosa): dibujo en coordenadas del modelo, musgo solo abajo; `musgo_pintado` y `grietas_extra` para las variantes (0 en la original) |
-  | `madera.gdshader` | Piel de madera de los personajes y huesos de boj |
+  | `madera.gdshader` | Piel de madera de los personajes y huesos de boj; con `unido`, la veta sale de `CUSTOM0` |
+  | `personaje_unido.gdshader` | Materiales lisos de las piezas unidas: calca el `StandardMaterial3D` de `acabar()` proyectando desde `CUSTOM0`/`CUSTOM1`. Si cambia `acabar()`, cambiarlo aquí |
   | `madera_decorado.gdshader` | Madera del decorado del tutorial |
   | `liso.gdshader` | Un solo color (greybox, puente…) con `no_tapar` |
   | `arcano.gdshader` | Vista arcana (`ConjuntoArcano`): piedra fantasma turquesa y violeta que fluye, formándose como niebla desde un origen del mundo (`progreso`, `origen`, `alcance`); con `suelo` = 1, losas de Voronoi, niebla debajo y fondo deformado (textura de pantalla y profundidad); UV2 = jirones y reborde (`RuinaArcana`); ruido de gradiente (el de valores deja manchas cuadradas); con `no_tapar` |

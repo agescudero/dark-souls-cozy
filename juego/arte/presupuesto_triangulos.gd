@@ -92,7 +92,8 @@ static func cota_pendiente(glb: String, conjunto: StringName) -> int:
 	return PENDIENTES.get(clave_pendiente(glb, conjunto), 0) as int
 
 
-## Triángulos de las mallas visibles en reposo (sin las ocultas por defecto, como las fundas de armas), por conjunto
+## Triángulos de las mallas visibles en reposo (sin las ocultas por defecto, como las fundas de armas, ni las que solo
+## proyectan sombra), por conjunto
 ## que se lleva a la vez. Casi todos los modelos tienen un solo conjunto (&"todo"); el protagonista, dos vestimentas
 ## con sus armas: &"caballero" (coraza, espada, escudo) y &"hechicero" (túnica y bastón), como las reparte
 ## AparienciaJugador._clasificar_piezas (nombre «mago_*» o colgar de «baston»).
@@ -100,7 +101,7 @@ static func conjuntos(escena: Node, glb: String) -> Dictionary:
 	var por_conjunto := {}
 	for n: Node in escena.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if mi.mesh == null or not _visible(mi):
+		if mi.mesh == null or not _visible(mi) or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
 		var c := &"todo"
 		if categoria_de(glb) == &"protagonista":

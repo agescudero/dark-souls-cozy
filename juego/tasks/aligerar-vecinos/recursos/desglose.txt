@@ -1,0 +1,40 @@
+FILA v0 quietos, como ahora             ms   9.89 p99  21.70 draws  4145 render_cpu   2.94 gpu   3.67 proceso  20.44 fisica   1.81
+  sombra: 193 mallas nuevas en lugar de 2169
+FILA v0 sombra                          ms   9.78 p99  23.37 draws  2579 render_cpu   2.54 gpu   3.62 proceso  43.49 fisica   1.70
+  parte: 713 mallas nuevas en lugar de 2169
+FILA v0 parte                           ms  12.72 p99  25.27 draws  2334 render_cpu   2.41 gpu   3.74 proceso 926.34 fisica   1.83
+  parte: 713 mallas nuevas en lugar de 2169
+  sombra: 193 mallas nuevas en lugar de 713
+FILA v0 parte+sombra                    ms  13.10 p99  26.26 draws  1841 render_cpu   2.28 gpu   3.73 proceso  25.60 fisica   1.70
+  material: 300 mallas nuevas en lugar de 2169
+FILA v0 material                        ms   7.48 p99  13.69 draws  1758 render_cpu   2.09 gpu   3.71 proceso 1427.24 fisica   1.72
+  material: 300 mallas nuevas en lugar de 2169
+  sombra: 21 mallas nuevas en lugar de 300
+FILA v0 material+sombra                 ms   7.50 p99  14.67 draws  1490 render_cpu   1.85 gpu   3.71 proceso  74.65 fisica   1.65
+FILA v1 quietos, como ahora             ms   8.17 p99  13.58 draws  4145 render_cpu   2.94 gpu   3.74 proceso  11.61 fisica   1.66
+  sombra: 193 mallas nuevas en lugar de 2169
+FILA v1 sombra                          ms   7.81 p99  14.31 draws  2579 render_cpu   2.45 gpu   3.63 proceso  12.53 fisica   2.16
+  parte: 713 mallas nuevas en lugar de 2169
+FILA v1 parte                           ms   7.42 p99  14.70 draws  2334 render_cpu   2.11 gpu   3.71 proceso  13.30 fisica   1.55
+  parte: 713 mallas nuevas en lugar de 2169
+  sombra: 193 mallas nuevas en lugar de 713
+FILA v1 parte+sombra                    ms   7.48 p99  14.15 draws  1841 render_cpu   1.98 gpu   3.73 proceso 107.57 fisica   1.45
+  material: 300 mallas nuevas en lugar de 2169
+FILA v1 material                        ms   7.61 p99  14.54 draws  1758 render_cpu   1.92 gpu   3.71 proceso  50.15 fisica   1.62
+  material: 300 mallas nuevas en lugar de 2169
+  sombra: 21 mallas nuevas en lugar de 300
+FILA v1 material+sombra                 ms   7.52 p99  14.54 draws  1490 render_cpu   1.93 gpu   3.71 proceso  12.26 fisica   1.67
+  parte: 713 mallas nuevas en lugar de 2169
+  sombra: 193 mallas nuevas en lugar de 713
+FILA vivos parte+sombra                 ms  10.94 p99  14.85 draws  1864 render_cpu   2.87 gpu   3.69 proceso  81.85 fisica   2.76
+FILA vivos parte+sombra sin animar      ms   8.40 p99  15.90 draws  1944 render_cpu   2.41 gpu   3.84 proceso  12.92 fisica   3.06
+FILA vivos como ahora                   ms  13.87 p99  18.30 draws  4336 render_cpu   4.43 gpu   3.71 proceso  23.11 fisica   2.70
+PANTALLA oeste zoom 0: 4 de 21 vecinos
+PANTALLA oeste zoom 1: 6 de 21 vecinos
+PANTALLA oeste zoom 2: 9 de 21 vecinos
+PANTALLA centro zoom 0: 13 de 21 vecinos
+PANTALLA centro zoom 1: 14 de 21 vecinos
+PANTALLA centro zoom 2: 16 de 21 vecinos
+PANTALLA este zoom 0: 8 de 21 vecinos
+PANTALLA este zoom 1: 9 de 21 vecinos
+PANTALLA este zoom 2: 10 de 21 vecinos

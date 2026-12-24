@@ -77,6 +77,8 @@ juego/scripts/personajes/plan_disparos | t2_salvas t2_galeria t2_foso_devolver
 juego/scripts/personajes/vigilancia | sigilo combate t5_cornisa t5_vigia
 juego/scripts/personajes/conducta_vistazos | sigilo
 juego/scripts/personajes/aliado | tutorial_memorial tutorial_inicio tutorial_combate1 t2_foso_cinematica
+juego/arte/unir_personaje | poblado t5_refugiado
+juego/arte/shaders/personaje_unido | poblado t5_refugiado
 juego/scripts/personajes/aldeano | poblado poblado_rume
 juego/scripts/personajes/perfil_aldeano | poblado
 juego/scripts/personajes/actividad_aldeano | poblado

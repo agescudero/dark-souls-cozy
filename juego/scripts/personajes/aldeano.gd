@@ -18,6 +18,7 @@ extends Personaje
 ## o descansa (TRABAJANDO), charla con un vecino (CHARLANDO) o saluda al caballero (SALUDANDO). Una reacción cancela la actividad.
 enum Estado { RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO }
 
+const Union := preload("res://arte/unir_personaje.gd")
 const RADIO_SALUDO := 3.0  ## en personajes (Medidas): 1,75 m
 const RADIO_ALARMA := 6.0  ## m: los vecinos a esta distancia de un ataque también huyen
 const DIST_A_SALVO := 5.5  ## m: hostil, huye si el caballero está más cerca que esto
@@ -30,6 +31,8 @@ const CLIPS_BUCLE: Array[StringName] = [&"hablar", &"escuchar", &"sentado", &"co
 const VUELTA_PUESTO := 1.6  ## la marcha hacia un puesto, más viva que el paseo
 const DIST_CHARLA := 1.1  ## m entre quienes charlan
 const TURNO_CHARLA := 4.0  ## s por turno de palabra
+const RITMO_FUERA := 8.0  ## Hz a los que se anima fuera de pantalla (tarea aligerar-vecinos)
+const MARGEN_PANTALLA := 1.5  ## m: con este margen (cubre su sombra) todavía cuenta como a la vista
 const SIGUE_DIST := 2.0  ## m a los que los niños siguen al caballero
 const SIGUE_TIEMPO := 8.0  ## s
 
@@ -131,8 +134,26 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 30.0 * delta
 	move_and_slide()
+	anim.intervalo = 1.0 / RITMO_FUERA if _puede_ir_a_saltos() and not en_pantalla() else 0.0
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor())
 	_girar_modelo(delta, 8.0)
+
+
+## En su rutina nadie nota que se anime a saltos; reaccionando, huyendo, herido o muerto, siempre a ritmo completo.
+func _puede_ir_a_saltos() -> bool:
+	return estado in [Estado.RUTINA, Estado.IR_A_PUESTO, Estado.TRABAJANDO, Estado.CHARLANDO]
+
+
+## ¿Cae dentro de lo que enseña la cámara, con su margen?
+func en_pantalla() -> bool:
+	var camara := get_viewport().get_camera_3d()
+	if not camara:
+		return true
+	var p := global_position + Vector3.UP * 0.6
+	for plano: Plane in camara.get_frustum():
+		if plano.distance_to(p) > MARGEN_PANTALLA:
+			return false
+	return true
 
 
 func _cambiar(nuevo: Estado) -> void:
@@ -296,21 +317,19 @@ func _morir() -> void:
 	anim.ritmo_accion = 0.0  # tendido para siempre
 
 
-## Cada vecino con su color: copia (compartida por color, en Recursos) del material «ropa» del modelo.
+## Cada vecino con su color: copia (compartida por color y clase de material, en Recursos) de los materiales «ropa»
+## del modelo, el de la tela y el de las piezas unidas.
 func _tenir_ropa() -> void:
 	if color_ropa.a <= 0.0:
 		return
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(i) as StandardMaterial3D
-			if mat and mat.resource_name == "ropa":
+			var mat := mi.mesh.surface_get_material(i)
+			if mat and mat.resource_name == "ropa" and Union.color_de(mat) != null:
 				var color := color_ropa
-				var tenido: StandardMaterial3D = Recursos.obtener("ropa_" + color.to_html(), func() -> StandardMaterial3D:
-					var copia: StandardMaterial3D = mat.duplicate()
-					copia.albedo_color = color
-					return copia)
-				mi.set_surface_override_material(i, tenido)
+				mi.set_surface_override_material(i, Recursos.obtener(StringName("ropa_%s_%s" % [mat.get_class(), color.to_html()]),
+						func() -> Material: return Union.con_color(mat, color)))
 
 
 ## ¿Puede unirse ahora a una charla? (lo pregunta VidaAldea al emparejar)
