@@ -2,8 +2,9 @@ extends "res://pruebas/piloto/piloto.gd"
 ## Rendimiento de la aldea (tarea kit-poblado; manual, solo con ventana): tres sitios × tres zooms a 1920 × 1080, sin
 ## vsync ni tope de fps, con los 21 vecinos. Mide ms por fotograma (medio y percentil 99), órdenes de dibujo, triángulos
 ## (cifra del motor, sombras incluidas) y memoria de vídeo. Si hay nodos del grupo «kit_poblado», mide además, con los
-## vecinos quietos, con ellos a la vista y ocultos (lo que cuesta el kit por sí solo). Con --etiqueta=<t> guarda la tabla en
-## tasks/kit-poblado/recursos/mediciones_<t>.txt; con --capturas=<carpeta>, una foto <t>_<sitio>_<zoom>.png.
+## vecinos quietos, con ellos a la vista y ocultos (lo que cuesta el kit por sí solo). Cada punto se mide PASADAS veces y
+## vale la mediana; con el PC libre, el p99 no pasa de P99_MAXIMO en ninguno. Con --etiqueta=<t> guarda la tabla en
+## tasks/aligerar-vecinos/recursos/mediciones_<t>.txt; con --capturas=<carpeta>, una foto <t>_<sitio>_<zoom>.png.
 ##   Godot_..._console.exe --path juego -- --piloto --guion=aldea_rendimiento --etiqueta=antes --capturas=<carpeta>
 
 const SITIOS := [["oeste", Vector3(-15.0, 0, -21.0)], ["centro", Vector3(0.0, 0, -21.0)], ["este", Vector3(13.5, 0, -22.0)]]
@@ -14,8 +15,15 @@ const PAREJAS := 7  ## veces que se alterna con kit y sin kit en cada punto
 const MS_DE_MAS := 1.0  ## ms medios que puede añadir el kit (la aldea ya no llega a 60 fps sin él: tarea aparte)
 const DRAWS_DE_MAS := 30
 const TRIANGULOS_DE_MAS := 40000
+const PASADAS := 3  ## veces que se mide cada punto; vale la mediana (tarea aligerar-vecinos)
+const P99_MAXIMO := 16.6  ## ms: 60 fps
+const DRAWS_QUIETOS := 1550  ## órdenes de dibujo como mucho en el centro, zoom normal, con los vecinos quietos
 
 var _etiqueta := "ahora"
+
+
+func limite_s() -> float:
+	return 900.0  # nueve puntos con tres pasadas y el coste del kit
 
 
 func inicio() -> Vector3:
@@ -48,12 +56,15 @@ func guion() -> void:
 			Time.get_date_string_from_system()],
 			"sitio   zoom    ms_medio  ms_p99  draws  triangulos  video_MB | lo que cuesta el kit: ms draws triangulos || sin vecinos: draws triangulos"]
 	var coste := [0.0, 0, 0]  # lo máximo que añade el kit: ms, órdenes de dibujo y triángulos
+	var lentos: Array[String] = []  # puntos cuyo p99 no llega a 60 fps
 	for sitio: Array in SITIOS:
 		for zoom: Array in ZOOMS:
 			_colocar(sitio[1])
 			jugador.camara.forzar_nivel(zoom[1])
 			await _esperar(1.5)
-			var m := await _medir(SEGUNDOS)
+			var m := await _medir_mediana()
+			if m["p99"] > P99_MAXIMO:
+				lentos.append("%s %s %.1f ms" % [sitio[0], zoom[0], m["p99"]])
 			var linea := "%-7s %-7s %8.2f %7.2f %6d %11d %9.1f" % [sitio[0], zoom[0], m["medio"], m["p99"], m["draws"],
 					m["triangulos"], m["video"]]
 			await _guardar_foto("%s_%s_%s" % [_etiqueta, sitio[0], zoom[0]])
@@ -90,7 +101,7 @@ func guion() -> void:
 			lineas.append(linea)
 			print(linea)
 	await _desglose(lineas)
-	var carpeta := ProjectSettings.globalize_path("res://tasks/kit-poblado/recursos")
+	var carpeta := ProjectSettings.globalize_path("res://tasks/aligerar-vecinos/recursos")
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	var f := FileAccess.open("%s/mediciones_%s.txt" % [carpeta, _etiqueta], FileAccess.WRITE)
 	f.store_string("\n".join(lineas) + "\n")
@@ -98,7 +109,31 @@ func guion() -> void:
 	_comprobar(coste[0] <= MS_DE_MAS and coste[1] <= DRAWS_DE_MAS and coste[2] <= TRIANGULOS_DE_MAS,
 			"aldea_rendimiento: el kit añade como mucho 1 ms, 30 órdenes de dibujo y 40.000 triángulos",
 			"%.2f ms, %d, %d" % coste)
+	_comprobar(lentos.is_empty(), "aldea_rendimiento: p99 ≤ 16,6 ms en los tres sitios y zooms", ", ".join(lentos))
+	_colocar(SITIOS[1][1])
+	jugador.camara.forzar_nivel(CamaraIso.Zoom.NORMAL)
+	get_parent().get_node(^"Aldeanos").process_mode = Node.PROCESS_MODE_DISABLED
+	await _esperar(1.5)
+	var quietos: int = (await _medir(1.0))["draws"]
+	_comprobar(quietos <= DRAWS_QUIETOS,
+			"aldea_rendimiento: en el centro, con los vecinos quietos, ≤ %d órdenes de dibujo" % DRAWS_QUIETOS, "%d" % quietos)
 	_terminar()
+
+
+## PASADAS medidas seguidas: la mediana de los ms medios y del p99 (un tirón del PC no decide).
+func _medir_mediana() -> Dictionary:
+	var medios: Array[float] = []
+	var p99: Array[float] = []
+	var m := {}
+	for _i in PASADAS:
+		m = await _medir(SEGUNDOS)
+		medios.append(m["medio"])
+		p99.append(m["p99"])
+	medios.sort()
+	p99.sort()
+	m["medio"] = medios[PASADAS / 2]
+	m["p99"] = p99[PASADAS / 2]
+	return m
 
 
 func _muestra(donde: Vector3) -> void:

@@ -72,6 +72,10 @@ var _con_brazos := false
 var _nodo_brazos: AnimationNodeTransition
 var _brazos := 0.0
 var _brazos_obj := 0.0
+## Animar a saltos (vecinos fuera de pantalla): segundos entre pasos del árbol; 0 = en cada fotograma. Las capas, las
+## peticiones y t_anim (lo que lee la lógica) siguen al día en cada «actualizar».
+var intervalo := 0.0: set = _poner_intervalo
+var _sin_avanzar := 0.0
 
 
 func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, vel_correr: float,
@@ -235,6 +239,7 @@ func activar(si: bool) -> void:
 
 ## Reproduce un clip de acción desde un fotograma (24 fps) con un fundido de entrada en segundos.
 func poner(clip: StringName, desde_fotograma: float, fundido: float) -> void:
+	_al_dia()
 	# Si no había ninguna acción visible, no hay nada de lo que fundir dentro del selector.
 	_nodo_accion.xfade_time = fundido if _mezcla > 0.05 else 0.0
 	_arbol.set(&"parameters/accion/transition_request", String(clip))
@@ -290,6 +295,22 @@ func cambiar_velocidades(vel_caminar: float, vel_correr: float, vel_esprintar :=
 	_vel_esprintar = vel_esprintar
 
 
+func _poner_intervalo(v: float) -> void:
+	if is_equal_approx(v, intervalo):
+		return
+	if v <= 0.0:
+		_al_dia()
+	intervalo = v
+	_arbol.callback_mode_process = (AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if v > 0.0
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE)
+
+
+func _al_dia() -> void:
+	if _sin_avanzar > 0.0:
+		_arbol.advance(_sin_avanzar)
+		_sin_avanzar = 0.0
+
+
 ## direccion: hacia dónde se mueve respecto a su frente (x = su derecha, y = adelante); solo cuenta con «lateral».
 func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vector2(0, 1)) -> void:
 	t_anim += delta * ritmo_accion
@@ -343,6 +364,10 @@ func actualizar(delta: float, velocidad: float, en_suelo: bool, direccion := Vec
 		_arbol.set(&"parameters/guardia_total/blend_amount", g * (1.0 - smoothstep(0.0, 1.0, _andar)))
 	if con_pisadas:
 		_pisadas(en_suelo)
+	if intervalo > 0.0:
+		_sin_avanzar += delta
+		if _sin_avanzar >= intervalo - 0.001:
+			_al_dia()
 
 
 ## Fase 0..1 del ciclo de marcha que se está viendo (la libre, si pesa más que la armada). La da el propio árbol.

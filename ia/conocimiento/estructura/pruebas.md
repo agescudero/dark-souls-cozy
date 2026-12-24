@@ -34,7 +34,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, que cada grabado cabe en el campo de su muro (`grabados_encajan`) y, del sello (`kit-drazgo-sello`): cristal de dos materiales cobalto sin blanco, pedestal (nodo `Cristal` a 3,6 m, plinto y columna de radio 0,35 sin cilindros), puerta grande (nodos, mitades del sello con material propio, `ChoqueLosa` aparte) y el JSON del relieve |
 | `prueba_salud` | Salud del proyecto: todos los scripts compilan con tipos obligatorios, cada archivo del juego y del arte sale en su ficha de `ia/conocimiento/estructura/`, `cobertura.txt` sin guiones sueltos ni inexistentes, cada guion en un bloque, cada archivo de `juego/` con fila y selección de guiones por cambios (`seleccion.gd`), y `PresupuestoTriangulos` (topes y suelo por categoría; cada `.glb` de personaje) |
 | `prueba_interfaz` | Mapa de botones (`Controles`: pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda), `IconosEntrada` y `datos/textos.csv` (claves, traducciones y marcas de botón) |
-| `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
+| `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), vecinos unidos (una malla por material, una de sombra, mismos triángulos y ≤ 1 mm en todos los clips frente al `.glb` sin unir), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
 | `prueba_equipo_y_curas` | `Equipo` y `Pieza` (catálogo, compatibilidad, velocidad, vida y maná, radios), `Equipo.ATUENDOS` y `RuletaAtuendos`, `VidaPorEquipo`, `Curacion` y `EstadoFunda` |
 | `prueba_formacion_muro` | `FormacionMuro`: estados, golpes de escudo, cerrar filas, rotura, tope, puestos de los arqueros, huida y recomposición |
 | `prueba_estado` | `EstadoJuego` (esperanza, oro, checkpoints, reiniciar), muerte tipo Souls, `ReglasReinicio`, `ReglasMemorial`, `SorteoEsperanza` y `CuentasResurreccion` |
@@ -58,7 +58,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | Guion | Qué cubre |
 |---|---|
 | `ajustes` | Menú de pausa con teclado, foco al morir el fijado, machacar parry |
-| `poblado` | Los 21 vecinos con oficios: clips y puestos de cada perfil, reparto con aforo, charlas por parejas, reacciones y muerte sueltan el puesto, nadie sale de la aldea ni se engancha; el decorado del kit comparte material (sin luces ni procesos, lo pequeño sin sombra) y el caballero cruza la aldea; con ventana, ≥ 60 fps con los 21 a la vista |
+| `poblado` | Los 21 vecinos con oficios: clips y puestos de cada perfil, reparto con aforo, charlas por parejas, reacciones y muerte sueltan el puesto, nadie sale de la aldea ni se engancha; el decorado del kit comparte material (sin luces ni procesos, lo pequeño sin sombra) y el caballero cruza la aldea; cada uno con su color de ropa; fuera de pantalla se anima a 8 Hz; con ventana, ≥ 60 fps con los 21 a la vista |
 | `arena` | Esqueleto sin escudo y esqueleto mago |
 | `arquero` | Flecha clavada y flechas paradas con el escudo |
 | `bloqueo_fuego` | Devolver bolas de fuego |
@@ -77,7 +77,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `muestra_drazgo` | Muestra del kit drazgo: arco, rampa, puerta cerrada, columna y, al este, el rincón de la cámara (se llega andando, no atraviesa el muro monumental ni la pila, pisa el círculo) y el del sello (no atraviesa pedestal, puerta grande ni balaustrada entera; pasa por el hueco de la rota); con `--capturas`, fotos |
 | `tutorial_avance` | Submenú «Avanzar» del menú (abrir, saltos, volver, textos) y `NivelTutorial.aplicar_avance()` con `camara`, `sala_sello` y `mirador`: su sitio, equipo, 5 de esperanza, checkpoint, sellos apagados y puerta |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
-| `aldea_rendimiento` (manual) | Aldea de la demo: ms, draw calls, triángulos y memoria de vídeo en tres sitios × tres zooms, con y sin el kit, y desglose; `--etiqueta=`, `--capturas=`, `--muestra=x,z` (solo fotos) |
+| `aldea_rendimiento` (manual) | Aldea de la demo: ms, p99 (≤ 16,6 ms, mediana de 3 pasadas), draw calls (≤ 1550 en el centro con vecinos quietos), triángulos y memoria de vídeo en tres sitios × tres zooms, con y sin el kit, y desglose; escribe en `tasks/aligerar-vecinos/recursos/`; `--etiqueta=`, `--capturas=`, `--muestra=x,z` (solo fotos) |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |
 | `reinicio` | «Reiniciar» y la tecla R |
 | `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |

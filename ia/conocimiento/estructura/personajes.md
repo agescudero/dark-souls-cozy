@@ -127,6 +127,12 @@ Reloj del vigía: BASE → AVISO → IDA → ALTERNA → VUELTA. **Entrada:** `a
 ### `aldeano.gd` — `Aldeano` (extends `Personaje`; doce escenas `aldeano_<tipo>.tscn`)
 Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO`. Reverencia con coraza y susto con túnica (radio 3), huye al
 primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
+- **Modelo:** no cuelga de huesos: es un árbol de partes (`torso` → `cabeza` → `sombrero`, `hombro_L` → `mano_L`…) con
+  100–129 mallas sueltas de una superficie, animadas por parte; el esqueleto solo mueve la tela (4–6 mallas con piel).
+  **Al importar se unen** (`arte/unir_personaje.gd`, ver [arte](arte.md)): en el juego no hay nodos `torso`, `cabeza`…,
+  sino huesos de `Huesos`. Para teñir, `Union.color_de()` / `con_color()` (hay materiales estándar y con sombreador).
+- **Fuera de pantalla** (`en_pantalla()`, margen `MARGEN_PANTALLA` 1,5 m) y en su rutina se anima a `RITMO_FUERA` 8 Hz
+  (`Animador.intervalo`); reaccionando, huyendo, herido o muerto, a ritmo completo.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
 - **Pruebas:** guion `poblado`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
@@ -162,6 +168,7 @@ Monta y conduce el `AnimationTree` de cualquier personaje del muñeco: locomoci�
 fijado; `zancadas`, metros por ciclo), marcha libre, capa de guardia, capa de brazos y clips de acción. Lee la fase de la marcha para los pasos.
 - **Entrada:** `poner(clip, desde, fundido)`, `buscar()`, `soltar()`, `fotograma()`, `poner_brazos()`,
   `soltar_brazos()`, `cambiar_velocidades()`, `actualizar()`, `fase_marcha()`, `de_lado()`, `apoyos_cruzados()`.
+- **A saltos:** con `intervalo` > 0 el árbol avanza cada tanto; capas y `fotograma()` siguen al día en cada `actualizar()`.
 - **Señales:** `pisada(fuerte)`.
 - **Pruebas:** unitaria `prueba_modelos`. **Mecánicas:** [movimiento](../mecanicas/movimiento.md), [sonido](../mecanicas/sonido.md).
 

@@ -144,6 +144,8 @@ func guion() -> void:
 			_colocar(lugar[1])
 			await _esperar(2.5)
 			await _foto(lugar[0])
+	_cada_uno_su_color(gente)
+	await _a_saltos(gente)
 	await _kit()
 	if DisplayServer.get_name() != "headless":  # solo con ventana: fps con los 21 vecinos a la vista (tarea mejora-modelos-comunes, CA4)
 		await _rendimiento()
@@ -198,6 +200,76 @@ func _kit() -> void:
 	Controles.movimiento_forzado = Vector3.ZERO
 	_comprobar(atasco == "", "poblado: el caballero cruza la aldea y llega a cada rincón sin engancharse", atasco)
 	await _foto("recorrido")
+
+
+## Cada vecino, con su color en la tela y en sus piezas unidas.
+func _cada_uno_su_color(gente: Array[Aldeano]) -> void:
+	var mal: Array[String] = []
+	var vistos := 0
+	for a: Aldeano in gente:
+		if a.color_ropa.a <= 0.0:
+			continue
+		for mi: MeshInstance3D in a.modelo.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh.surface_get_material(0).resource_name == "ropa":
+				vistos += 1
+				var color: Variant = Aldeano.Union.color_de(mi.get_active_material(0))
+				if color == null or not (color as Color).is_equal_approx(a.color_ropa):
+					mal.append("%s %s" % [a.name, mi.name])
+	_comprobar(vistos > 0 and mal.is_empty(), "poblado: cada vecino lleva su color de ropa", ", ".join(mal))
+
+
+## Tarea aligerar-vecinos: fuera de pantalla, en su rutina, se anima a saltos; a la vista o reaccionando, en cada
+## fotograma desde el mismo instante.
+func _a_saltos(gente: Array[Aldeano]) -> void:
+	jugador.camara.forzar_nivel(CamaraIso.Zoom.CERCA)
+	_colocar(Vector3(-15.0, 0, -21.0))
+	await _esperar(1.0)
+	var pasos := {}
+	for a: Aldeano in gente:
+		pasos[a] = 0
+		var arbol := a.modelo.find_children("*", "AnimationTree", true, false)[0] as AnimationTree
+		arbol.mixer_applied.connect(func() -> void: pasos[a] += 1)
+	# solo cuentan los que se quedan dentro o fuera (y en su rutina) durante todo el segundo
+	var siempre_fuera := {}
+	var siempre_dentro := {}
+	for a: Aldeano in gente:
+		siempre_fuera[a] = a.esta_vivo()
+		siempre_dentro[a] = a.esta_vivo()
+	for _i in 60:
+		await get_tree().physics_frame
+		for a: Aldeano in gente:
+			var dentro := a.en_pantalla()
+			siempre_fuera[a] = siempre_fuera[a] and not dentro and a._puede_ir_a_saltos()
+			siempre_dentro[a] = siempre_dentro[a] and dentro and a._puede_ir_a_saltos()
+	var lejos: Array[Aldeano] = []
+	var cerca: Array[Aldeano] = []
+	for a: Aldeano in gente:
+		if siempre_fuera[a]:
+			lejos.append(a)
+		elif siempre_dentro[a]:
+			cerca.append(a)
+	var mal: Array[String] = []
+	for a: Aldeano in lejos:
+		if pasos[a] < 6 or pasos[a] > 12:
+			mal.append("%s fuera: %d pasos en 1 s" % [a.name, pasos[a]])
+	for a: Aldeano in cerca:
+		if pasos[a] < 45:
+			mal.append("%s a la vista: %d pasos en 1 s" % [a.name, pasos[a]])
+	_comprobar(lejos.size() >= 3 and not cerca.is_empty() and mal.is_empty(),
+			"poblado: fuera de pantalla se anima a unos 8 Hz y a la vista, en cada fotograma",
+			"%d fuera, %d a la vista; %s" % [lejos.size(), cerca.size(), ", ".join(mal)])
+	if lejos.size() >= 2:
+		var asustado := lejos[0]
+		asustado._reaccionar(Aldeano.Estado.SUSTO, &"asustarse", &"", Vector3.BACK)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_comprobar(asustado.anim.intervalo == 0.0, "poblado: quien reacciona fuera de pantalla va a ritmo completo")
+		var otro := lejos[1]
+		_colocar(otro.global_position + Vector3(0.0, 0.0, 2.5))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_comprobar(otro.en_pantalla() and otro.anim.intervalo == 0.0, "poblado: al entrar en pantalla, ritmo completo al instante")
+	jugador.camara.soltar_nivel()
 
 
 ## 5 s en el centro de la aldea, con los 21 vecinos cerca; el fotograma más lento también cuenta.
