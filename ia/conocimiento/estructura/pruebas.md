@@ -3,8 +3,8 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; con reloj simulado y cola) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios` (solo lo que
-toca lo que has cambiado; ver abajo) · `pruebas.bat <guion> <guion>…` ·
+**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; **solo si la pide Álvaro**) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios <bloques>` (humo,
+esos bloques y lo que toca lo cambiado; ver abajo) · `pruebas.bat <bloque>…` · `pruebas.bat <guion> <guion>…` ·
 `pruebas.bat secuencial` · `real` (en tiempo real) · `paralelo=<n>`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
 
@@ -13,9 +13,10 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
   «✓ / ✗ / RESULTADO»; cuenta como fallo cualquier `ERROR` de Godot y cualquier fuga al cerrar.
 - **Reloj simulado** (`--fixed-fps 60`, salvo los manuales y `real`): cada fotograma vale 1/60 s y el motor corre todo lo que puede. En guiones y juego las duraciones se miden con `Recursos.ahora_ms()`, nunca con `Time.get_ticks_*` (lo vigila `prueba_salud`). `limite_s()` cuenta tiempo simulado; aparte, el ejecutor corta a los 900 s de reloj (`LIMITE_RELOJ_S`). El azar sale igual en cada tirada (`Arranque.SEMILLA_PRUEBAS`).
 - **Orden y cola:** los guiones se lanzan de más a menos duración según la última tirada (`user://duraciones_bateria.json`, `Seleccion.ordenar`). Una tirada de más de 4 guiones hace cola (`_pedir_turno`, puerto 47831): una sola a la vez en el PC; la espera no cuenta en el total. **Lanzarla en segundo plano**, que puede pasar de 10 min.
-- `seleccion.gd` y `cobertura.txt`: la opción `cambios` del ejecutor. `cobertura.txt` es el mapa «prefijo de ruta → guiones»
-  (hay que añadir la fila de cada guion nuevo y de cada archivo de `juego/` nuevo que no entre en una existente);
-  `seleccion.gd` es la lógica pura (leer el mapa, elegir guiones, detectar huecos).
+- `seleccion.gd` y `cobertura.txt`: la opción `cambios` del ejecutor. `cobertura.txt` define los **bloques**
+  (`@nombre = guiones`) y el mapa «prefijo de ruta → guiones y `@bloques`». Nunca cae a la batería completa: lo compartido
+  pide `@humo`. Guion nuevo: a un bloque y a sus filas; archivo nuevo de `juego/`: fila (lo exige `prueba_salud`).
+  `seleccion.gd` es la lógica pura (`bloques`, `leer`, `elegir`, `sin_fila`, `huecos`).
 - `preparar.gd`: paso previo de `pruebas.bat`; reimporta el proyecto si falta registrar algún `class_name`.
 - `prueba.gd`: base de las unitarias (como una clase de JUnit): cada método `prueba_*` es un caso.
 - `piloto/piloto.gd`: base de los guiones (`limite_s()`: 240 s antes de darse por colgado; un guion largo lo amplía). Juega sin nadie a los mandos; utilidades para moverse, saltar, atacar,
@@ -31,7 +32,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | Prueba | Qué cubre |
 |---|---|
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, que cada grabado cabe en el campo de su muro (`grabados_encajan`) y, del sello (`kit-drazgo-sello`): cristal de dos materiales cobalto sin blanco, pedestal (nodo `Cristal` a 3,6 m, plinto y columna de radio 0,35 sin cilindros), puerta grande (nodos, mitades del sello con material propio, `ChoqueLosa` aparte) y el JSON del relieve |
-| `prueba_salud` | Salud del proyecto: todos los scripts compilan con tipos obligatorios, cada archivo del juego y del arte sale en su ficha de `ia/conocimiento/estructura/`, `cobertura.txt` sin guiones sueltos ni inexistentes y selección de guiones por cambios (`seleccion.gd`), y `PresupuestoTriangulos` (topes y suelo por categoría; cada `.glb` de personaje) |
+| `prueba_salud` | Salud del proyecto: todos los scripts compilan con tipos obligatorios, cada archivo del juego y del arte sale en su ficha de `ia/conocimiento/estructura/`, `cobertura.txt` sin guiones sueltos ni inexistentes, cada guion en un bloque, cada archivo de `juego/` con fila y selección de guiones por cambios (`seleccion.gd`), y `PresupuestoTriangulos` (topes y suelo por categoría; cada `.glb` de personaje) |
 | `prueba_interfaz` | Mapa de botones (`Controles`: pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda), `IconosEntrada` y `datos/textos.csv` (claves, traducciones y marcas de botón) |
 | `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
 | `prueba_equipo_y_curas` | `Equipo` y `Pieza` (catálogo, compatibilidad, velocidad, vida y maná, radios), `Equipo.ATUENDOS` y `RuletaAtuendos`, `VidaPorEquipo`, `Curacion` y `EstadoFunda` |

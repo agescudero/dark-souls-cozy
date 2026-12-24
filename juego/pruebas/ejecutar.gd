@@ -3,8 +3,10 @@ extends SceneTree
 ##   herramientas/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path juego -s res://pruebas/ejecutar.gd
 ## Opciones (detrás de --):  unitarias  (solo las rápidas)  ·  <guion> ...  (solo esos guiones)  ·  secuencial
 ##   extra  (solo los guiones manuales: MANUALES, fuera de la batería normal)
-##   cambios  (solo los guiones de lo que has tocado respecto a main, según cobertura.txt; si lo tocado es transversal
-##   o no está en el mapa, todos)  ·  desde=<rama o commit>  (con «cambios»: comparar con eso en vez de con main)
+##   <bloque> ...  (los de esos bloques de cobertura.txt: t5.terraplen, mec.combate…)
+##   cambios  (humo, los bloques nombrados y los guiones de lo que has tocado respecto a main, según cobertura.txt)
+##   desde=<rama o commit>  (con «cambios»: comparar con eso en vez de con main)
+## Sin guiones, bloques ni «cambios», la batería completa: solo cuando la pide Álvaro. Una opción desconocida falla.
 ##
 ## Dos niveles, como en Java:
 ##   1. Unitarias (pruebas/unitarias/prueba_*.gd): lógica pura y salud del proyecto. Segundos.
@@ -21,6 +23,7 @@ extends SceneTree
 
 const Seleccion := preload("res://pruebas/seleccion.gd")
 const CARPETA_GUIONES := "res://pruebas/guiones"
+const OPCIONES: Array[String] = ["unitarias", "secuencial", "extra", "cambios", "real"]
 ## Sin medidas previas, por delante (los más largos que se conocen).
 const PRIMEROS: Array[String] = ["t5_recorrido", "t5_limites", "t2_limites", "t5_troncos", "t4_sala_sello", "t4_limites"]
 const EN_PARALELO := 8  ## procesos de Godot a la vez (8 núcleos; con reloj simulado: 4 → 652 s, 6 → 456 s, 8 → 393 s)
@@ -49,8 +52,22 @@ func _process(_delta: float) -> bool:
 	_reloj_simulado = not "real" in args
 	var t0 := Time.get_ticks_msec()
 	var fallos := 0
-	fallos += _unitarias()
-	if not "unitarias" in args:
+	var cobertura := FileAccess.get_file_as_string("res://pruebas/cobertura.txt")
+	var definidos: Dictionary = Seleccion.bloques(cobertura)
+	var pedidos: Array[String] = []
+	var desconocidos: Array[String] = []
+	for a in args:
+		if definidos.has(a):
+			pedidos.append(a)
+		elif not (a in OPCIONES or a.begins_with("desde=") or a.begins_with("paralelo=") or a in _lista_guiones(true)):
+			desconocidos.append(a)
+	# Una errata no puede acabar lanzando la batería entera: se falla sin probar nada.
+	if not desconocidos.is_empty():
+		fallos += 1
+		_linea("✗ no hay guion, bloque ni opción «%s». Bloques: %s" % [" ".join(desconocidos), " ".join(definidos.keys())])
+	else:
+		fallos += _unitarias()
+	if desconocidos.is_empty() and not "unitarias" in args:
 		var completa := _lista_guiones(true)  # con los manuales: solo para ordenar y para nombrarlos a mano
 		var todos := _lista_guiones(false)
 		var elegidos: Array[String] = []
@@ -62,13 +79,18 @@ func _process(_delta: float) -> bool:
 				if not g in elegidos:
 					elegidos.append(g)
 		if "cambios" in args:
-			for g in _guiones_de_los_cambios(args, todos):
+			for g in _guiones_de_los_cambios(args, todos, cobertura, pedidos):
 				if not g in elegidos:
 					elegidos.append(g)
 			if elegidos.is_empty():
 				_linea("")
 				_linea("── Pruebas de juego: ninguna (lo cambiado no las necesita) ──")
-		elif elegidos.is_empty():
+		elif not pedidos.is_empty():
+			for b in pedidos:
+				for g: String in definidos[b]:
+					if not g in elegidos:
+						elegidos.append(g)
+		elif elegidos.is_empty() and not "extra" in args:
 			elegidos = todos
 		if not elegidos.is_empty():
 			var paralelo := 1 if "secuencial" in args else EN_PARALELO
@@ -153,13 +175,12 @@ func _git(carpeta: String, argumentos: Array[String]) -> String:
 	return "".join(salida) if codigo == 0 else ""
 
 
-func _guiones_de_los_cambios(args: PackedStringArray, todos: Array[String]) -> Array[String]:
+func _guiones_de_los_cambios(args: PackedStringArray, todos: Array[String], cobertura: String,
+		pedidos: Array[String]) -> Array[String]:
 	var cambios := _archivos_cambiados(args)
-	var filas := Seleccion.leer(FileAccess.get_file_as_string("res://pruebas/cobertura.txt"))
-	var r: Dictionary = Seleccion.elegir(cambios, filas, todos)
+	var r: Dictionary = Seleccion.elegir(cambios, Seleccion.leer(cobertura), todos, Seleccion.bloques(cobertura), pedidos)
 	_linea("")
-	_linea("── Cambios: %d archivos → %s (%s) ──" % [cambios.size(),
-			"batería completa" if r["completa"] else "%d guiones" % r["guiones"].size(), r["motivo"]])
+	_linea("── Cambios: %d archivos → %d guiones (%s) ──" % [cambios.size(), r["guiones"].size(), r["motivo"]])
 	var res: Array[String] = []
 	res.assign(r["guiones"])
 	return res

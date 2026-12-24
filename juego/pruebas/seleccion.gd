@@ -2,18 +2,39 @@ extends RefCounted
 ## Qué guiones del piloto hay que pasar según lo que se ha cambiado (opción «cambios» de pruebas.bat).
 ## Lógica pura, sin motor ni git: el ejecutor le da la lista de archivos cambiados y el mapa de `cobertura.txt`.
 ##
-## Formato de cobertura.txt: una fila por línea, «prefijo de ruta desde la raíz del repo | guiones separados por
-## espacios». Comentarios con «#». Un prefijo sirve para una carpeta («juego/scripts/combate/») o para un archivo y sus
-## parecidos («juego/scripts/personajes/esqueleto» cubre esqueleto.gd y esqueleto_mago.gd). Guiones especiales:
-##   *  → toda la batería (cambio transversal)      -  → ningún guion (solo las unitarias, que siempre van)
-## Se unen los guiones de todas las filas que encajan. Un archivo bajo `juego/` que no encaja en ninguna fila obliga a
-## pasar todo (más vale pasar de más que dejar algo sin probar); los de fuera de `juego/` no cuentan salvo que encajen.
+## Formato de cobertura.txt. Comentarios con «#».
+##   @nombre = guion guion…        un bloque. Cada guion normal está en uno (y, además, puede estar en «humo»).
+##   prefijo | guiones y @bloques  una fila: ruta desde la raíz del repo. Un prefijo sirve para una carpeta
+##                                 («juego/scripts/combate/») o para un archivo y sus parecidos
+##                                 («juego/scripts/personajes/esqueleto» cubre también esqueleto_mago.gd).
+##   prefijo | -                   no pide guiones (solo las unitarias, que siempre van).
+## Se pasan los guiones de todas las filas que encajan, los de los bloques pedidos y el humo. Nunca la batería entera:
+## un archivo compartido lleva «@humo», y uno de `juego/` sin fila pasa el humo (y la unitaria obliga a ponerle fila).
 ## Un guion cambiado (`juego/pruebas/guiones/<x>.gd`) se pasa a sí mismo.
 
-const TODO := "*"
+const HUMO := "humo"
 const NADA := "-"
 const RAIZ_JUEGO := "juego/"
 const CARPETA_GUIONES := "juego/pruebas/guiones/"
+
+
+## {nombre: Array[String] de guiones} de las líneas «@nombre = …».
+static func bloques(texto: String) -> Dictionary:
+	var res := {}
+	for linea: String in texto.split("\n"):
+		var l := linea.split("#")[0].strip_edges()
+		if not l.begins_with("@") or not "=" in l:
+			continue
+		var partes := l.split("=")
+		res[partes[0].strip_edges().trim_prefix("@")] = _nombres(partes[1])
+	return res
+
+
+static func _nombres(texto: String) -> Array[String]:
+	var res: Array[String] = []
+	for g: String in texto.strip_edges().split(" ", false):
+		res.append(g)
+	return res
 
 
 ## Filas [prefijo, Array[String] de guiones] del texto de cobertura.txt.
@@ -24,10 +45,7 @@ static func leer(texto: String) -> Array:
 		if l == "" or not "|" in l:
 			continue
 		var partes := l.split("|")
-		var nombres: Array[String] = []
-		for g: String in partes[1].strip_edges().split(" ", false):
-			nombres.append(g)
-		filas.append([partes[0].strip_edges(), nombres])
+		filas.append([partes[0].strip_edges(), _nombres(partes[1])])
 	return filas
 
 
@@ -39,46 +57,81 @@ static func _limpia(ruta: String) -> String:
 	return ruta
 
 
-## → {completa: bool, guiones: Array[String] (ordenados, solo existentes), motivo: String}
-static func elegir(cambios: PackedStringArray, filas: Array, todos: Array[String]) -> Dictionary:
+## Guiones de un bloque, o el propio nombre si es un guion.
+static func _expandir(nombre: String, definidos: Dictionary) -> Array:
+	if nombre.begins_with("@"):
+		return definidos.get(nombre.trim_prefix("@"), [])
+	return [nombre]
+
+
+## → {guiones: Array[String] (ordenados, solo existentes), motivo: String}
+## «pedidos»: nombres de bloques que se pasan hayan cambiado o no sus archivos.
+static func elegir(cambios: PackedStringArray, filas: Array, todos: Array[String], definidos: Dictionary,
+		pedidos: Array[String]) -> Dictionary:
 	var elegidos := {}
-	var sin_fila: Array[String] = []
+	var huerfanos := sin_fila(cambios, filas)
 	for c: String in cambios:
 		var ruta := _limpia(c)
 		if ruta.begins_with(CARPETA_GUIONES) and ruta.ends_with(".gd"):
-			elegidos[ruta.trim_prefix(CARPETA_GUIONES).get_basename()] = true
-		var encajo := ruta.begins_with(CARPETA_GUIONES)  # un guion o su carpeta ya es una respuesta
+			var propio := ruta.trim_prefix(CARPETA_GUIONES).get_basename()
+			if propio in todos:
+				elegidos[propio] = true
 		for fila: Array in filas:
 			if not ruta.begins_with(fila[0] as String):
 				continue
-			encajo = true
-			for g: String in fila[1]:
-				if g == TODO:
-					return {"completa": true, "guiones": todos.duplicate(), "motivo": "%s es transversal" % ruta}
-				if g != NADA:
-					elegidos[g] = true
-		if not encajo and ruta.begins_with(RAIZ_JUEGO):
-			sin_fila.append(ruta)
-	if not sin_fila.is_empty():
-		return {"completa": true, "guiones": todos.duplicate(),
-				"motivo": "%s no está en cobertura.txt" % sin_fila[0]}
+			for nombre: String in fila[1]:
+				if nombre != NADA:
+					for g: String in _expandir(nombre, definidos):
+						elegidos[g] = true
+	for b: String in pedidos:
+		for g: String in definidos.get(b, []):
+			elegidos[g] = true
+	# El humo acompaña a cualquier tirada que juegue algo.
+	if not elegidos.is_empty() or not huerfanos.is_empty() or not pedidos.is_empty():
+		for g: String in definidos.get(HUMO, []):
+			elegidos[g] = true
 	var lista: Array[String] = []
 	for g: String in elegidos:
 		if g in todos:
 			lista.append(g)
 	lista.sort()
-	return {"completa": false, "guiones": lista, "motivo": "%d archivos cambiados" % cambios.size()}
+	var motivo := "%d archivos cambiados" % cambios.size()
+	if not pedidos.is_empty():
+		motivo += ", bloques " + " ".join(pedidos)
+	if not huerfanos.is_empty():
+		motivo += "; %s no está en cobertura.txt" % huerfanos[0]
+	return {"guiones": lista, "motivo": motivo}
 
 
-## Guiones que no salen en ninguna fila (para la unitaria que obliga a mantener el mapa) y nombres que no existen.
-static func huecos(filas: Array, todos: Array[String]) -> Dictionary:
+## Archivos de `juego/` que no encajan en ninguna fila (los guiones se responden solos).
+static func sin_fila(rutas: PackedStringArray, filas: Array) -> Array[String]:
+	var res: Array[String] = []
+	for c: String in rutas:
+		var ruta := _limpia(c)
+		if not ruta.begins_with(RAIZ_JUEGO) or ruta.begins_with(CARPETA_GUIONES):
+			continue
+		if not filas.any(func(fila: Array) -> bool: return ruta.begins_with(fila[0] as String)):
+			res.append(ruta)
+	return res
+
+
+## Guiones que no salen en ninguna fila (para la unitaria que obliga a mantener el mapa) y guiones o bloques
+## nombrados que no existen.
+static func huecos(filas: Array, todos: Array[String], definidos: Dictionary) -> Dictionary:
 	var citados := {}
 	var inventados: Array[String] = []
 	for fila: Array in filas:
-		for g: String in fila[1]:
-			if g == TODO or g == NADA:
+		for nombre: String in fila[1]:
+			if nombre == NADA:
 				continue
-			citados[g] = true
+			if nombre.begins_with("@") and not definidos.has(nombre.trim_prefix("@")):
+				inventados.append(nombre)
+			for g: String in _expandir(nombre, definidos):
+				citados[g] = true
+				if not g in todos:
+					inventados.append(g)
+	for b: String in definidos:
+		for g: String in definidos[b]:
 			if not g in todos:
 				inventados.append(g)
 	var sueltos: Array[String] = []

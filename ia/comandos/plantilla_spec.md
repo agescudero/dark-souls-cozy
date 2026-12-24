@@ -75,6 +75,9 @@ N. Actualizar el conocimiento (fichas de la sección «Conocimiento» e índices
 
 ## Pruebas
 
+**Bloques:** los de `juego/pruebas/cobertura.txt` que se pasan con `pruebas.bat cambios <bloques>` (la zona de la tarea y,
+si cambia a propósito una mecánica que afecta hacia atrás, las que toca).
+
 Unitarias y guiones nuevos o modificados, y qué se romperá a propósito para validar cada uno.
 
 ## Riesgos

@@ -25,11 +25,10 @@ adelante, `PRINCIPAL` es la carpeta principal (`git worktree list`, primera lín
 - **Conocimiento al día:** si el diff cambia comportamiento, números o archivos del juego y no toca `ia/conocimiento/`,
   algo falta. Corrígelo siguiendo `ia/comandos/mantener_conocimiento.md` (en un cambio pequeño en `main`, también).
   `pruebas.bat unitarias` (30 s) lo comprueba en parte con `prueba_salud`.
-- Averigua si la tarea está **terminada**: SPEC `implementada` y `pruebas.bat cambios` en verde después del último cambio en
+- Averigua si la tarea está **terminada**: SPEC `implementada` y `pruebas.bat cambios <bloques del SPEC>` en verde después del último cambio en
   `juego/`. Si el SPEC está `borrador` o `en curso`, es un guardado intermedio: se sube la rama y **no** se fusiona en
-  `main` (dilo). Si hay cambios en `juego/` sin la batería pasada, pasa `pruebas.bat cambios` antes. **Si la tarea está
-  terminada y se va a fusionar en `main`** (paso 7), pasa antes `pruebas.bat` **completa** (≈ 7 min, en segundo plano: si hay otra en marcha, hace cola): es la red de
-  seguridad que protege `main` de lo que el mapa de cobertura no prevea.
+  `main` (dilo). Si hay cambios en `juego/` sin la batería pasada, pasa `pruebas.bat cambios` (con los bloques que
+  diga el SPEC) antes. **La completa no se pasa** salvo que Álvaro la pida expresamente, tampoco para fusionar.
 - Si no hay nada que guardar pero la rama tiene commits sin subir o sin fusionar, sigue en el paso 3.
 
 ## 2. Commit
@@ -65,7 +64,7 @@ conectarlo. Sin remoto, la referencia es `main` local.
 5. **Ajustes al juntar:** aunque no haya conflictos de git, lo que entró de `main` puede dejar desfasada una ficha que
    esta rama tocó (o al revés). Mira qué fichas de `ia/conocimiento/` cambiaron en los dos lados
    (`git diff --name-only <base>..origin/main -- ia/` frente a lo de la rama) y concílialas. Si entró algo en `juego/`
-   o hubo conflictos, **vuelve a pasar `pruebas.bat cambios`** (con `prueba_salud`; la completa, solo al fusionar) antes de subir; si cambiaste fichas,
+   o hubo conflictos, **vuelve a pasar `pruebas.bat cambios <bloques del SPEC>`** (con `prueba_salud`) antes de subir; si cambiaste fichas,
    haz un commit con ellas.
 6. Sube: `git push` (la primera vez, `git push -u origin <rama>`).
    - **Nunca** `--force` ni reescribir historia, ni tocar la configuración global de git.

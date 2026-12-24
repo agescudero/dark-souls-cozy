@@ -1,34 +1,51 @@
-# Qué guiones del piloto ejercitan cada parte del juego. Lo lee `pruebas.bat cambios` (ver seleccion.gd).
-# Formato:  prefijo de ruta desde la raíz del repo | guiones separados por espacios     (* = todo, - = ninguno)
-# Se unen todas las filas que encajan. Un archivo bajo juego/ que no encaje en ninguna fila pasa la batería entera.
-# Un guion nuevo debe salir en alguna fila (lo exige prueba_cobertura). Mejor pasar de más que de menos.
+# Qué guiones del piloto ejercitan cada parte del juego. Lo lee `pruebas.bat cambios` (formato en seleccion.gd).
+# Un guion nuevo va en UN bloque de zona o mecánica y, si depende de archivos concretos, en sus filas.
+# Un archivo nuevo de juego/ necesita fila (lo exige prueba_salud). Nada pide la batería entera.
 
-# --- Transversal: lo toca todo ---
-juego/project.godot | *
-juego/scripts/nucleo/ | *
-juego/scripts/personajes/personaje | *
-juego/scripts/personajes/jugador | *
-juego/scripts/personajes/enemigo | *
-juego/scripts/escenario/nivel.gd | *
+# --- Bloques ---
+@humo = combate equipo tutorial_combate1 t2_emboscada t3_ritual t5_tablones
+@mec.combate = combate contraparry bloqueo_fuego arquero arena caida carrera fijar_cristal sigilo
+@mec.equipo = equipo funda atuendo_rapido curar foso
+@mec.partida = ajustes reinicio memoria recarga_efectos muerte_souls esperanza_enemigos
+@demo = zonas poblado poblado_rume muestra_drazgo
+@t1 = tutorial_inicio tutorial_combate1 tutorial_ruinas tutorial_muerte tutorial_memorial tutorial_decorado tutorial_avance
+@t2.santuario = t2_limites t2_emboscada t2_muerte_plaza t2_salvas t2_galeria
+@t2.foso = t2_foso_cinematica t2_foso_devolver t2_foso_muerte t2_foso_caida
+@t3 = t3_ritual t3_fase1 t3_fase2 t3_fase4 t3_resurreccion t3_muerte_jefe t3_derrota t3_sombrero t3_recarga t3_limites t4_cristal_pila
+@t4 = t4_recorrido t4_limites t4_sala_sello vista_arcana
+@t5.mapa = t5_recorrido t5_limites
+@t5.muro = t5_muro_estocada t5_muro_fuego t5_muro_tronco t5_muro_senda
+@t5.terraplen = t5_terraplen t5_troncos
+@t5.zarzal = t5_vado t5_zarzas t5_tablones t5_refugiado
+@t5.vigia = t5_cornisa t5_vigia
+@t5.explanada = t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial t5_memorial t5_isla
+
+# --- Compartido: pasa el humo; la zona la ponen los demás archivos y los bloques del SPEC ---
+juego/project.godot | @humo
+juego/scripts/nucleo/ | @humo
+juego/scripts/personajes/personaje | @humo
+juego/scripts/personajes/jugador | @humo
+juego/scripts/personajes/enemigo | @humo
+juego/scripts/escenario/nivel.gd | @humo
 juego/scripts/escenario/cristal_drazgo | fijar_cristal combate zonas t3_fase1 t3_fase2 t4_cristal_pila
 juego/scripts/escenario/muestra_cristal | fijar_cristal
 juego/pruebas/guiones/fijar_cristal | fijar_cristal
-juego/scripts/escenario/nivel_por_tramos | *
-juego/scripts/escenario/geometria | *
-juego/scripts/escenario/decorado.gd | *
-juego/scripts/escenario/constructor_ | *
-juego/scripts/escenario/esparcido | *
-juego/scripts/escenario/interactuable | *
-juego/scripts/escenario/emisor_choques | *
-juego/arte/ | *
-juego/utilidades/ | *
-juego/pruebas/ejecutar | *
-juego/pruebas/piloto/ | *
+juego/scripts/escenario/nivel_por_tramos | @humo
+juego/scripts/escenario/geometria | @humo
+juego/scripts/escenario/decorado.gd | @humo
+juego/scripts/escenario/constructor_ | @humo
+juego/scripts/escenario/esparcido | @humo
+juego/scripts/escenario/interactuable | @humo
+juego/scripts/escenario/emisor_choques | @humo
+juego/arte/ | @humo
+juego/utilidades/ | @humo
+juego/pruebas/ejecutar | @humo
+juego/pruebas/piloto/ | @humo
 juego/pruebas/prueba.gd | -
-juego/escenas/jugador.tscn | *
-juego/escenas/demo.tscn | *
-juego/escenas/tutorial.tscn | *
-juego/escenas/node_3d.tscn | *
+juego/escenas/jugador.tscn | @humo
+juego/escenas/demo.tscn | @humo
+juego/escenas/tutorial.tscn | @humo
+juego/escenas/node_3d.tscn | @humo
 
 # --- Lo que no se juega: solo unitarias ---
 juego/pruebas/unitarias/ | -
@@ -302,3 +319,8 @@ juego/scripts/escenario/zarzal_descenso | t5_refugiado
 juego/scripts/escenario/mapa_descenso | t5_refugiado
 juego/scripts/escenario/tramo_descenso | t5_refugiado
 juego/scripts/escenario/tablones_podridos | t5_tablones
+
+# --- Base de la vegetación de cada tramo, armas que dejan en el suelo y el paso previo de pruebas.bat ---
+juego/scripts/escenario/vegetacion.gd | @humo t2_limites t3_limites t4_recorrido t5_recorrido t5_limites
+juego/scripts/personajes/armas_dejadas | t5_cornisa t5_vigia t5_troncos t5_terraplen
+juego/pruebas/preparar | @humo

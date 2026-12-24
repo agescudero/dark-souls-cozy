@@ -1,0 +1,158 @@
+﻿Medida por bloques, 2026-12-24 03:01
+
+=== cambios t5.terraplen (salida 0)
+── Cambios: 17 archivos → 8 guiones (17 archivos cambiados, bloques t5.terraplen) ──
+── Pruebas de juego (piloto automático; 8 guiones, 8 a la vez) ──
+  ✓ t5_troncos: 27 bien, 0 fallos (63 s)
+  ✓ tutorial_combate1: 43 bien, 0 fallos (47 s)
+  ✓ t5_terraplen: 19 bien, 0 fallos (45 s)
+  ✓ t2_emboscada: 29 bien, 0 fallos (43 s)
+  ✓ t5_tablones: 12 bien, 0 fallos (34 s)
+  ✓ t3_ritual: 29 bien, 0 fallos (26 s)
+  ✓ equipo: 37 bien, 0 fallos (18 s)
+  ✓ combate: 7 bien, 0 fallos (11 s)
+══ TODO BIEN: 0 fallos (101 s) ══
+
+=== humo (salida 0)
+── Pruebas de juego (piloto automático; 6 guiones, 8 a la vez) ──
+  ✓ tutorial_combate1: 43 bien, 0 fallos (33 s)
+  ✓ t2_emboscada: 29 bien, 0 fallos (31 s)
+  ✓ t5_tablones: 12 bien, 0 fallos (25 s)
+  ✓ t3_ritual: 29 bien, 0 fallos (20 s)
+  ✓ equipo: 37 bien, 0 fallos (14 s)
+  ✓ combate: 7 bien, 0 fallos (9 s)
+══ TODO BIEN: 0 fallos (70 s) ══
+
+=== mec.combate (salida 0)
+── Pruebas de juego (piloto automático; 9 guiones, 8 a la vez) ──
+  ✓ sigilo: 40 bien, 0 fallos (34 s)
+  ✓ carrera: 26 bien, 0 fallos (17 s)
+  ✓ contraparry: 22 bien, 0 fallos (12 s)
+  ✓ arquero: 3 bien, 0 fallos (9 s)
+  ✓ bloqueo_fuego: 16 bien, 0 fallos (9 s)
+  ✓ caida: 10 bien, 0 fallos (9 s)
+  ✓ combate: 7 bien, 0 fallos (11 s)
+  ✓ arena: 6 bien, 0 fallos (7 s)
+  ✓ fijar_cristal: 31 bien, 0 fallos (4 s)
+══ TODO BIEN: 0 fallos (71 s) ══
+
+=== mec.equipo (salida 0)
+── Pruebas de juego (piloto automático; 5 guiones, 8 a la vez) ──
+  ✓ funda: 45 bien, 0 fallos (14 s)
+  ✓ equipo: 37 bien, 0 fallos (15 s)
+  ✓ atuendo_rapido: 35 bien, 0 fallos (9 s)
+  ✓ curar: 20 bien, 0 fallos (8 s)
+  ✓ foso: 5 bien, 0 fallos (7 s)
+══ TODO BIEN: 0 fallos (52 s) ══
+
+=== mec.partida (salida 0)
+── Pruebas de juego (piloto automático; 6 guiones, 8 a la vez) ──
+  ✓ esperanza_enemigos: 70 bien, 0 fallos (21 s)
+  ✓ muerte_souls: 19 bien, 0 fallos (10 s)
+  ✓ ajustes: 16 bien, 0 fallos (10 s)
+  ✓ memoria: 6 bien, 0 fallos (8 s)
+  ✓ recarga_efectos: 3 bien, 0 fallos (4 s)
+  ✓ reinicio: 8 bien, 0 fallos (4 s)
+══ TODO BIEN: 0 fallos (58 s) ══
+
+=== demo (salida 0)
+── Pruebas de juego (piloto automático; 4 guiones, 8 a la vez) ──
+  ✓ poblado_rume: 74 bien, 0 fallos (35 s)
+  ✓ poblado: 18 bien, 0 fallos (33 s)
+  ✓ zonas: 13 bien, 0 fallos (11 s)
+  ✓ muestra_drazgo: 13 bien, 0 fallos (4 s)
+══ TODO BIEN: 0 fallos (72 s) ══
+
+=== t1 (salida 0)
+── Pruebas de juego (piloto automático; 7 guiones, 8 a la vez) ──
+  ✓ tutorial_ruinas: 47 bien, 0 fallos (45 s)
+  ✓ tutorial_muerte: 23 bien, 0 fallos (39 s)
+  ✓ tutorial_memorial: 38 bien, 0 fallos (38 s)
+  ✓ tutorial_inicio: 40 bien, 0 fallos (29 s)
+  ✓ tutorial_combate1: 43 bien, 0 fallos (37 s)
+  ✓ tutorial_avance: 87 bien, 0 fallos (17 s)
+  ✓ tutorial_decorado: 31 bien, 0 fallos (12 s)
+══ TODO BIEN: 0 fallos (82 s) ══
+
+=== t2.santuario (salida 0)
+── Pruebas de juego (piloto automático; 5 guiones, 8 a la vez) ──
+  ✓ t2_salvas: 33 bien, 0 fallos (54 s)
+  ✓ t2_galeria: 32 bien, 0 fallos (53 s)
+  ✓ t2_limites: 25 bien, 0 fallos (46 s)
+  ✓ t2_muerte_plaza: 18 bien, 0 fallos (25 s)
+  ✓ t2_emboscada: 29 bien, 0 fallos (32 s)
+══ TODO BIEN: 0 fallos (91 s) ══
+
+=== t2.foso (salida 0)
+── Pruebas de juego (piloto automático; 4 guiones, 8 a la vez) ──
+  ✓ t2_foso_devolver: 33 bien, 0 fallos (36 s)
+  ✓ t2_foso_caida: 11 bien, 0 fallos (19 s)
+  ✓ t2_foso_muerte: 17 bien, 0 fallos (18 s)
+  ✓ t2_foso_cinematica: 16 bien, 0 fallos (17 s)
+══ TODO BIEN: 0 fallos (72 s) ══
+
+=== t3 (salida 0)
+── Pruebas de juego (piloto automático; 11 guiones, 8 a la vez) ──
+  ✓ t3_recarga: 26 bien, 0 fallos (50 s)
+  ✓ t4_cristal_pila: 59 bien, 0 fallos (45 s)
+  ✓ t3_fase4: 21 bien, 0 fallos (43 s)
+  ✓ t3_muerte_jefe: 68 bien, 0 fallos (41 s)
+  ✓ t3_resurreccion: 19 bien, 0 fallos (40 s)
+  ✓ t3_fase1: 22 bien, 0 fallos (37 s)
+  ✓ t3_limites: 8 bien, 0 fallos (34 s)
+  ✓ t3_fase2: 16 bien, 0 fallos (32 s)
+  ✓ t3_sombrero: 30 bien, 0 fallos (23 s)
+  ✓ t3_derrota: 29 bien, 0 fallos (19 s)
+  ✓ t3_ritual: 29 bien, 0 fallos (19 s)
+══ TODO BIEN: 0 fallos (93 s) ══
+
+=== t4 (salida 0)
+── Pruebas de juego (piloto automático; 4 guiones, 8 a la vez) ──
+  ✓ t4_sala_sello: 77 bien, 0 fallos (55 s)
+  ✓ t4_recorrido: 74 bien, 0 fallos (35 s)
+  ✓ t4_limites: 13 bien, 0 fallos (33 s)
+  ✓ vista_arcana: 61 bien, 0 fallos (28 s)
+══ TODO BIEN: 0 fallos (93 s) ══
+
+=== t5.mapa (salida 0)
+── Pruebas de juego (piloto automático; 2 guiones, 8 a la vez) ──
+  ✓ t5_limites: 7 bien, 0 fallos (53 s)
+  ✓ t5_recorrido: 32 bien, 0 fallos (56 s)
+══ TODO BIEN: 0 fallos (93 s) ══
+
+=== t5.muro (salida 0)
+── Pruebas de juego (piloto automático; 4 guiones, 8 a la vez) ──
+  ✓ t5_muro_estocada: 17 bien, 0 fallos (42 s)
+  ✓ t5_muro_tronco: 9 bien, 0 fallos (30 s)
+  ✓ t5_muro_fuego: 13 bien, 0 fallos (27 s)
+  ✓ t5_muro_senda: 7 bien, 0 fallos (24 s)
+══ TODO BIEN: 0 fallos (79 s) ══
+
+=== t5.terraplen (salida 0)
+── Pruebas de juego (piloto automático; 2 guiones, 8 a la vez) ──
+  ✓ t5_troncos: 27 bien, 0 fallos (49 s)
+  ✓ t5_terraplen: 19 bien, 0 fallos (31 s)
+══ TODO BIEN: 0 fallos (86 s) ══
+
+=== t5.zarzal (salida 0)
+── Pruebas de juego (piloto automático; 4 guiones, 8 a la vez) ──
+  ✓ t5_vado: 27 bien, 0 fallos (38 s)
+  ✓ t5_zarzas: 27 bien, 0 fallos (32 s)
+  ✓ t5_refugiado: 19 bien, 0 fallos (26 s)
+  ✓ t5_tablones: 12 bien, 0 fallos (24 s)
+══ TODO BIEN: 0 fallos (75 s) ══
+
+=== t5.vigia (salida 0)
+── Pruebas de juego (piloto automático; 2 guiones, 8 a la vez) ──
+  ✓ t5_vigia: 29 bien, 0 fallos (30 s)
+  ✓ t5_cornisa: 13 bien, 0 fallos (24 s)
+══ TODO BIEN: 0 fallos (67 s) ══
+
+=== t5.explanada (salida 0)
+── Pruebas de juego (piloto automático; 5 guiones, 8 a la vez) ──
+  ✓ t5_memorial: 22 bien, 0 fallos (39 s)
+  ✓ t5_ejercito_espada: 28 bien, 0 fallos (35 s)
+  ✓ t5_isla: 31 bien, 0 fallos (24 s)
+  ✓ t5_ejercito_memorial: 11 bien, 0 fallos (19 s)
+  ✓ t5_ejercito_fuego: 3 bien, 0 fallos (15 s)
+══ TODO BIEN: 0 fallos (76 s) ══
