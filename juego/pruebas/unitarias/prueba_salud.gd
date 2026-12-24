@@ -225,71 +225,85 @@ const Seleccion := preload("res://pruebas/seleccion.gd")
 const TODOS: Array[String] = ["combate", "arena", "foso", "zonas", "memoria"]
 const MAPA := """
 # comentario
+@humo = memoria
+@demo = zonas foso   # cola
+@mec.pelea = combate arena
 juego/scripts/combate/ | combate arena
 juego/scripts/escenario/mapa_x | zonas foso   # cola
-juego/scripts/nucleo/ | *
+juego/scripts/nucleo/ | @humo
 juego/audio/ | -
 """
 
 
-func _elegir(cambios: Array[String]) -> Dictionary:
-	return Seleccion.elegir(PackedStringArray(cambios), Seleccion.leer(MAPA), TODOS)
+func _elegir(cambios: Array[String], pedidos: Array[String] = []) -> Dictionary:
+	return Seleccion.elegir(PackedStringArray(cambios), Seleccion.leer(MAPA), TODOS, Seleccion.bloques(MAPA), pedidos)
 
 
 func prueba_lectura_del_mapa() -> void:
 	var filas := Seleccion.leer(MAPA)
-	iguales(filas.size(), 4, "se leen 4 filas (sin comentarios ni vacías)")
+	iguales(filas.size(), 4, "se leen 4 filas (sin comentarios, vacías ni bloques)")
 	iguales(filas[1][0], "juego/scripts/escenario/mapa_x", "el prefijo va sin espacios")
 	iguales(filas[1][1], ["zonas", "foso"], "los guiones van separados, sin el comentario de cola")
 
 
 func prueba_une_las_filas_que_encajan() -> void:
 	var r := _elegir(["juego/scripts/combate/golpe.gd", "juego/scripts/escenario/mapa_x.gd"])
-	comprobar(not r["completa"], "dos filas no es la batería completa")
-	iguales(r["guiones"], ["arena", "combate", "foso", "zonas"], "unión ordenada de las dos filas")
+	iguales(r["guiones"], ["arena", "combate", "foso", "memoria", "zonas"], "unión ordenada de las dos filas y el humo")
 
 
-func prueba_transversal_pasa_todo() -> void:
-	var r := _elegir(["juego/scripts/combate/golpe.gd", "juego/scripts/nucleo/efectos.gd"])
-	comprobar(r["completa"], "un archivo transversal pasa todo")
-	iguales(r["guiones"].size(), TODOS.size(), "todos los guiones")
+func prueba_transversal_pasa_solo_el_humo() -> void:
+	var r := _elegir(["juego/scripts/nucleo/efectos.gd"])
+	iguales(r["guiones"], ["memoria"], "un archivo compartido pasa el humo, no todo")
 
 
-func prueba_archivo_sin_fila_pasa_todo() -> void:
+func prueba_archivo_sin_fila_pasa_el_humo() -> void:
 	var r := _elegir(["juego/scripts/interfaz/nuevo.gd"])
-	comprobar(r["completa"], "un archivo de juego/ que no está en el mapa pasa todo")
+	iguales(r["guiones"], ["memoria"], "sin fila: solo el humo")
 	comprobar("cobertura.txt" in r["motivo"], "el motivo lo explica", r["motivo"])
+
+
+func prueba_bloques_pedidos() -> void:
+	var r := _elegir([], ["mec.pelea"])
+	iguales(r["guiones"], ["arena", "combate", "memoria"], "el bloque pedido más el humo")
+	r = _elegir(["juego/scripts/escenario/mapa_x.gd"], ["mec.pelea"])
+	iguales(r["guiones"], ["arena", "combate", "foso", "memoria", "zonas"], "bloque, filas y humo")
+
+
+func prueba_lectura_de_bloques() -> void:
+	var b := Seleccion.bloques(MAPA)
+	iguales(b.size(), 3, "tres bloques")
+	iguales(b["demo"], ["zonas", "foso"], "sin el comentario de cola")
 
 
 func prueba_fuera_de_juego_no_cuenta() -> void:
 	var r := _elegir(["docs/arquitectura.md", "ia/conocimiento/estructura/pruebas.md", "CLAUDE.md"])
-	comprobar(not r["completa"] and r["guiones"].is_empty(), "docs y fichas no piden guiones")
+	comprobar(r["guiones"].is_empty(), "docs y fichas no piden guiones")
 
 
 func prueba_solo_unitarias() -> void:
 	var r := _elegir(["juego/audio/impacto/a.ogg", "juego/audio/impacto/a.ogg.import"])
-	comprobar(not r["completa"] and r["guiones"].is_empty(), "un archivo marcado «-» no pide guiones")
+	comprobar(r["guiones"].is_empty(), "un archivo marcado «-» no pide guiones")
 
 
 func prueba_un_guion_cambiado_se_pasa_a_si_mismo() -> void:
 	var r := _elegir(["juego/pruebas/guiones/foso.gd", "juego/pruebas/guiones/foso.gd.uid"])
-	comprobar(not r["completa"], "un guion no pide la batería entera")
-	iguales(r["guiones"], ["foso"], "solo ese guion")
+	iguales(r["guiones"], ["foso", "memoria"], "ese guion y el humo")
 	r = _elegir(["juego/pruebas/guiones/inexistente.gd"])
-	comprobar(r["guiones"].is_empty() and not r["completa"], "un guion borrado no se intenta pasar")
+	comprobar(r["guiones"].is_empty(), "un guion borrado no se intenta pasar")
 
 
 func prueba_uid_e_import_siguen_a_su_archivo() -> void:
 	var r := _elegir(["juego/scripts/combate/golpe.gd.uid"])
-	iguales(r["guiones"], ["arena", "combate"], "el .uid cuenta como su script")
+	iguales(r["guiones"], ["arena", "combate", "memoria"], "el .uid cuenta como su script")
 
 
 func prueba_sin_cambios() -> void:
 	var r := _elegir([])
-	comprobar(not r["completa"] and r["guiones"].is_empty(), "sin cambios, solo unitarias")
+	comprobar(r["guiones"].is_empty(), "sin cambios, solo unitarias")
 
 
-## El mapa real: cada guion sale en alguna fila y ninguna fila nombra un guion que no existe.
+## El mapa real: cada guion sale en alguna fila, nadie nombra guiones ni bloques que no existen y cada guion normal
+## está en un solo bloque (además del humo).
 func prueba_mapa_real_al_dia() -> void:
 	var texto := FileAccess.get_file_as_string("res://pruebas/cobertura.txt")
 	comprobar(texto != "", "existe pruebas/cobertura.txt")
@@ -297,9 +311,51 @@ func prueba_mapa_real_al_dia() -> void:
 	for f in ResourceLoader.list_directory("res://pruebas/guiones"):
 		if f.ends_with(".gd"):
 			todos.append(f.get_basename())
-	var h := Seleccion.huecos(Seleccion.leer(texto), todos)
+	var bloques := Seleccion.bloques(texto)
+	var h := Seleccion.huecos(Seleccion.leer(texto), todos, bloques)
 	comprobar(h["sin_fila"].is_empty(), "todo guion sale en alguna fila de cobertura.txt", "faltan: " + ", ".join(h["sin_fila"]))
-	comprobar(h["inexistentes"].is_empty(), "cobertura.txt no nombra guiones que no existen", ", ".join(h["inexistentes"]))
+	comprobar(h["inexistentes"].is_empty(), "cobertura.txt no nombra guiones ni bloques que no existen", ", ".join(h["inexistentes"]))
+	comprobar(bloques.has(Seleccion.HUMO), "existe el bloque de humo")
+	for b: String in bloques:
+		comprobar(not b in todos, "el bloque «%s» no se llama como un guion" % b)
+	var manuales: Array = load("res://pruebas/ejecutar.gd").get_script_constant_map()["MANUALES"]
+	for g in todos:
+		if g in manuales:
+			continue
+		var en: Array[String] = []
+		for b: String in bloques:
+			if b != Seleccion.HUMO and g in bloques[b]:
+				en.append(b)
+		comprobar(en.size() == 1, "%s está en un solo bloque" % g, "en: " + ", ".join(en))
+
+
+## Cambiar un archivo compartido pasa el humo, nunca la batería entera.
+func prueba_mapa_real_compartido() -> void:
+	var texto := FileAccess.get_file_as_string("res://pruebas/cobertura.txt")
+	var bloques := Seleccion.bloques(texto)
+	var todos: Array[String] = []
+	for b: String in bloques:
+		for g: String in bloques[b]:
+			if not g in todos:
+				todos.append(g)
+	var humo: Array = bloques.get(Seleccion.HUMO, []).duplicate()
+	humo.sort()
+	for ruta: String in ["juego/scripts/nucleo/sonidos.gd", "juego/scripts/nucleo/estado_juego.gd",
+			"juego/scripts/personajes/jugador.gd", "juego/scripts/personajes/enemigo.gd", "juego/project.godot"]:
+		var r: Dictionary = Seleccion.elegir(PackedStringArray([ruta]), Seleccion.leer(texto), todos, bloques, [] as Array[String])
+		comprobar(not humo.is_empty() and humo.all(func(g: String) -> bool: return g in r["guiones"]), "%s pasa el humo" % ruta)
+		comprobar(r["guiones"].size() < todos.size() / 2, "%s no pasa la batería entera" % ruta, str(r["guiones"].size()))
+
+
+func prueba_todo_archivo_del_juego_tiene_fila() -> void:
+	var filas := Seleccion.leer(FileAccess.get_file_as_string("res://pruebas/cobertura.txt"))
+	var rutas := PackedStringArray()
+	for ruta in _archivos("res://", ""):
+		if not ruta.trim_prefix("res://").begins_with("."):  # la caché del motor no es del proyecto
+			rutas.append("juego/" + ruta.trim_prefix("res://"))
+	var faltan := Seleccion.sin_fila(rutas, filas)
+	comprobar(faltan.is_empty(), "todo archivo de juego/ tiene fila en cobertura.txt",
+			"%d sin fila: %s" % [faltan.size(), ", ".join(faltan.slice(0, 200))])
 
 
 # ══ de prueba_presupuesto_triangulos ══

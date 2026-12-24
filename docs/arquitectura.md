@@ -259,7 +259,7 @@ Pirámide, como en Java:
 | Memoria | nodos, huérfanos, caché, esperas con pausa y recarga | guion `memoria` | incluido |
 | Arte | holguras de las animaciones | `comprobar_choques.py` (Blender) | aparte |
 
-- **Regla:** nada se da por terminado sin `pruebas.bat cambios` en verde (la completa, al fusionar una tarea en `main`).
+- **Regla:** nada se da por terminado sin `pruebas.bat cambios <bloques>` en verde (la batería completa, solo cuando la pide Álvaro).
   Así la duración no crece con el número de guiones: cada cambio paga solo los que le tocan. Cada mecánica llega con su prueba y cada
   error con la prueba que lo habría cazado.
 - **Toda prueba nueva se valida rompiéndola:** se estropea el código a propósito y se comprueba que falla. Una

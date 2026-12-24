@@ -48,7 +48,7 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 | Comando | Etapa | Qué hace | Qué NO hace |
 |---|---|---|---|
 | `/game-refine NOMBRE_TAREA <petición>` | 1. Refinar | En su rama, analiza, pregunta, propone y escribe `juego/tasks/NOMBRE_TAREA/SPEC.md` (con las fichas que hay que leer y actualizar) hasta que Álvaro lo aprueba; corrige las fichas que encuentre mal | No toca código, arte ni escenas |
-| `/game-implement NOMBRE_TAREA` | 2. Implementar | Ejecuta el SPEC aprobado en bucle (prueba → código → romper la prueba → corregir → verificar) con `pruebas.bat` en verde y actualiza `ia/conocimiento/` | No cambia el diseño ni hace commit |
+| `/game-implement NOMBRE_TAREA` | 2. Implementar | Ejecuta el SPEC aprobado en bucle (prueba → código → romper la prueba → corregir → verificar) con `pruebas.bat cambios` en verde y actualiza `ia/conocimiento/` | No cambia el diseño ni hace commit |
 | `/game-commit [pista]` | 3. Guardar | Commit en español; trae `main` a la rama (resuelve choques y concilia fichas), sube y, si la tarea está terminada, la fusiona en `main` y limpia | No fuerza el push ni reescribe la historia |
 
 - **Procedimientos completos:** `ia/comandos/` (los `SKILL.md` de `.claude/skills/` solo remiten allí). Ramas:
@@ -93,11 +93,14 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 
 ## Batería de pruebas (obligatoria antes de dar por terminado cualquier cambio en `juego/`)
 
-- `pruebas.bat cambios` (raíz del repo; unitarias + solo los guiones que tocan lo que has cambiado respecto a `main`, según
-  `juego/pruebas/cobertura.txt`): es la que se pasa **durante el desarrollo y al terminar un cambio**. `pruebas.bat`
-  a secas (≈ 10 min, todo menos los 6 guiones manuales) solo **al fusionar una tarea en `main`** (`/game-commit`) o cuando `cambios` caiga a completa
-  por sí sola. `pruebas.bat unitarias` (30 s), `pruebas.bat <guion>…` para iterar y `pruebas.bat extra` (fps, tiempos y atmósfera a ojo, solo cuando haga falta). Nada se da por terminado sin verla en verde, o
-  sin explicar a Álvaro cada fallo que quede.
+- **Por bloques.** `pruebas.bat cambios <bloques del SPEC>` (raíz del repo): unitarias, el bloque `humo`, esos bloques y
+  los guiones de lo que has cambiado respecto a `main`. Es la que se pasa **durante el desarrollo, al terminar un cambio y
+  antes de fusionar**. Los bloques (por zona y mecánica) están en `juego/pruebas/cobertura.txt`; si cambias a propósito una
+  mecánica que afecta hacia atrás (salto, daño, cámara…), nombra los de todo lo que toca.
+- **La batería completa (`pruebas.bat` a secas, ≈ 7 min) solo cuando Álvaro la pida expresamente.** Ni al terminar ni al
+  fusionar. `pruebas.bat unitarias` (30 s), `pruebas.bat <guion|bloque>…` para iterar y `pruebas.bat extra` (fps, tiempos
+  y atmósfera a ojo, solo cuando haga falta). Nada se da por terminado sin ver lo suyo en verde, o sin explicar a Álvaro
+  cada fallo que quede.
 - **La batería no debe volver a crecer:** una mecánica nueva añade sus comprobaciones al guion de su zona o a la unitaria de su tema, no un guion nuevo (solo si necesita una escena o configuración que ninguno tiene; se dice en el SPEC). Medidas, fps y capturas van a los manuales (`extra`). Presupuesto: batería completa ≤ 10 min.
 - Cada mecánica nueva llega con su comprobación (unitaria o guion del piloto) y cada error con la prueba que lo habría
   cazado. Toda prueba nueva se valida **rompiendo el código a propósito** y viéndola fallar.

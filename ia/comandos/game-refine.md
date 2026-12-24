@@ -84,6 +84,8 @@ Crea o actualiza `juego/tasks/<NOMBRE_TAREA>/SPEC.md` con la plantilla `ia/coman
   la implementación tendrá que actualizar o crear, y las correcciones que hiciste en esta etapa. Así `/game-implement`
   no tiene que volver a buscar.
 - **Archivos que se tocarán**, con la función o sección concreta cuando la sepas.
+- **Bloques de pruebas** (sección «Pruebas»): los de la zona y, si la tarea cambia una mecánica ya existente, todos los
+  que la usen. La batería completa no se planifica: solo la pide Álvaro.
 - Valores concretos, con unidades y en las convenciones del proyecto (radios en personajes, fotogramas a 24 fps),
   marcados como ajustables cuando lo sean.
 - **Criterios de aceptación verificables**: cada uno dice cómo se comprueba (prueba unitaria, guion del piloto,

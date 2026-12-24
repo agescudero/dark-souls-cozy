@@ -40,7 +40,7 @@ En adelante, `<T>`.
    (`juego/pruebas/guiones/`) que comprueba el criterio de aceptación del paso.
 2. **Implementa** con las reglas de código de `CLAUDE.md` y, si toca arte, con `arte_reglas.md`.
 3. **Valida la prueba rompiendo el código a propósito.** Tiene que fallar; después restaura el código.
-4. **Ejecuta** lo rápido mientras iteras (`pruebas.bat unitarias`, `pruebas.bat <guion>`, `pruebas.bat cambios`) y lee
+4. **Ejecuta** lo rápido mientras iteras (`pruebas.bat unitarias`, `pruebas.bat <guion>`, `pruebas.bat cambios <bloques>`) y lee
    `juego/pruebas/resultado.txt`, no la salida de la consola. El arte, con sus scripts de Blender y
    `comprobar_choques.py`: todas las holguras ≥ 0.
 5. **Corrige y repite** hasta verde.
@@ -68,9 +68,9 @@ Sigue `ia/comandos/mantener_conocimiento.md`. Como mínimo:
 
 ## 4. Verificación final (obligatoria)
 
-- `pruebas.bat cambios` en verde (unitarias, con `prueba_salud`, y los guiones de todo lo que la tarea toca respecto
-  a `main`; la completa se pasa al fusionar, en `/game-commit`). Más de 4 guiones hacen cola: lánzala en segundo plano. Si la tarea añade un guion, o toca un archivo que
-  `juego/pruebas/cobertura.txt` no conoce, añade la fila. Si queda algún fallo que no se pueda
+- `pruebas.bat cambios <bloques del SPEC>` en verde (unitarias, con `prueba_salud`, el humo, esos bloques y los guiones
+  de lo que la tarea toca respecto a `main`; **la completa, solo si Álvaro la pide**). Más de 4 guiones hacen cola: lánzala en segundo plano. Si la tarea añade un guion, o toca un archivo que
+  `juego/pruebas/cobertura.txt` no conoce, añade la fila (y el guion, a su bloque). Si queda algún fallo que no se pueda
   arreglar, explícalo uno a uno.
 - Repasa **cada criterio de aceptación** del SPEC y márcalo `[x]` con su evidencia: prueba que lo cubre, medida o
   ruta de la captura. Los que dependan de Álvaro («lo valida jugando») quedan sin marcar y se le piden.

@@ -1,20 +1,25 @@
 # Batería de pruebas
 
-**Regla: ningún desarrollo se da por terminado sin lanzar `pruebas.bat cambios` y verla en verde** (o explicar cada fallo); la batería completa, al fusionar una tarea en `main`.
+**Regla: ningún desarrollo se da por terminado sin lanzar `pruebas.bat cambios` y verla en verde** (o explicar cada fallo); la batería completa, **solo cuando Álvaro la pide**.
 
-**Cómo elige `cambios`:** compara el árbol de trabajo con `main` (`git merge-base`), añade los archivos sin seguir y busca cada uno en `cobertura.txt` (prefijo de ruta → guiones; `*` = todo, `-` = ninguno). Un archivo de `juego/` que no esté en el mapa pasa la batería entera, y el informe dice por qué. `prueba_cobertura` obliga a que todo guion salga en alguna fila: al crear un guion, añade su fila.
+**Cómo elige `cambios`:** compara el árbol de trabajo con `main` (`git merge-base`), añade los archivos sin seguir y junta: los guiones de las filas de `cobertura.txt` que encajen (`ruta | guiones y @bloques`, `-` = ninguno), los de los bloques que le nombres y, si hay algo que jugar, el bloque `humo`. Nunca pasa la batería entera: los archivos compartidos (`nucleo/`, el caballero, los enemigos…) piden el humo, y la zona la ponen los demás archivos y los bloques del SPEC.
+
+**Bloques** (líneas `@nombre = guiones` de `cobertura.txt`): `humo`, `mec.combate`, `mec.equipo`, `mec.partida`, `demo`, `t1`, `t2.santuario`, `t2.foso`, `t3`, `t4`, `t5.mapa`, `t5.muro`, `t5.terraplen`, `t5.zarzal`, `t5.vigia`, `t5.explanada`. `prueba_salud` obliga a que cada guion esté en uno (además del humo), salga en alguna fila y que cada archivo de `juego/` tenga fila.
 
 ## Cómo se lanza
 
 Desde la raíz del repositorio (doble clic o consola):
 
 ```
-pruebas.bat                    todo menos los manuales (≈ 7 min; al fusionar una tarea en main)
+pruebas.bat                    todo menos los manuales (≈ 7 min; solo si la pide Álvaro)
 pruebas.bat extra              solo los 6 guiones manuales (fps, cronometrajes y atmósfera a ojo): t3_pelea, tutorial_rendimiento, tutorial_atmosfera, t2_atmosfera, t3_atmosfera, aldea_rendimiento
-pruebas.bat cambios            unitarias + solo los guiones de lo que has tocado respecto a main (cobertura.txt)
+pruebas.bat cambios            unitarias + humo + los guiones de lo que has tocado respecto a main
+pruebas.bat cambios t5.muro    lo mismo y, además, los bloques que nombres
+pruebas.bat t3 t4              solo esos bloques (las unitarias siempre van)
 pruebas.bat cambios desde=X    lo mismo, comparando con la rama o el commit X en vez de con main
 pruebas.bat unitarias          solo las unitarias (30 s)
 pruebas.bat equipo foso        solo esos guiones (las unitarias siempre van)
+pruebas.bat errata             un nombre que no es guion, bloque ni opción: falla sin lanzar nada
 pruebas.bat secuencial         guiones de uno en uno en vez de 8 a la vez
 pruebas.bat real               en tiempo real, sin reloj simulado (para diagnosticar)
 pruebas.bat paralelo=4         otro número de guiones a la vez
