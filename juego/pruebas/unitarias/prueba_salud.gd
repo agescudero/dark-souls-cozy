@@ -428,7 +428,7 @@ func prueba_arranque_pendiente() -> void:
 ## Con reloj simulado (--fixed-fps) el reloj del PC va por libre: la lógica del juego y de los guiones mide el tiempo
 ## con Recursos.ahora_ms() (tarea bateria-estable). Se quedan con el del PC las medidas y la espera al hilo de audio.
 func prueba_nadie_mira_el_reloj_del_pc() -> void:
-	const PERMITIDOS: Array[String] = ["recursos.gd", "sonidos.gd", "rendimiento.gd", "poblado.gd", "poblado_rume.gd"]
+	const PERMITIDOS: Array[String] = ["recursos.gd", "sonidos.gd", "rendimiento.gd", "poblado.gd", "poblado_rume.gd", "medidor.gd"]
 	for ruta in _archivos("res://scripts", ".gd") + _archivos("res://pruebas/guiones", ".gd") + _archivos("res://pruebas/piloto", ".gd"):
 		if PERMITIDOS.any(func(p: String) -> bool: return ruta.ends_with(p)):
 			continue
