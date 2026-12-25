@@ -73,10 +73,10 @@ func _escondido() -> void:
 	_comprobar(r != null and r.anim.accion == &"asustarse" and not r.has_method(&"recibir_golpe"),
 			"t5_refugiado: está en el árbol, asustado y no es golpeable")
 	_comprobar(r.sollozo != null and r.sollozo.playing, "t5_refugiado: solloza")
-	var vivos: Array[String] = []  # la ropa de fugitivo, apagada en la tela y en las piezas unidas
+	var vivos: Array[String] = []  # la ropa de fugitivo, apagada (por instancia)
 	for mi: MeshInstance3D in r.modelo.find_children("*", "MeshInstance3D", true, false):
-		if mi.name != Refugiado.Union.SOMBRA and mi.mesh.surface_get_material(0).resource_name == "ropa" \
-				and mi.get_surface_override_material(0) == null:
+		var apagado: Variant = mi.get_instance_shader_parameter(&"apagar_tela")
+		if not (apagado is float) or (apagado as float) >= 1.0:
 			vivos.append(String(mi.name))
 	_comprobar(vivos.is_empty(), "t5_refugiado: lleva la ropa apagada", ", ".join(vivos))
 	var fotogramas: Array[float] = []

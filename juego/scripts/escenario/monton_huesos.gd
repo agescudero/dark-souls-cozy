@@ -22,51 +22,112 @@ const BRILLO := 0.6  ## del hueso respecto al de un esqueleto en pie: viejo, per
 
 func _ready() -> void:
 	var modelo := (load(MODELO) as PackedScene).instantiate() as Node3D
+	var esqueleto := Piezas.huesos(modelo)  # el modelo está fundido: cada parte es un hueso
 	for p: Array in PIEZAS:
-		var pivote := modelo.find_child(p[0], true, false) as Node3D
-		if pivote:
-			add_child(_pieza(pivote, p))
+		add_child(_pieza(esqueleto, p))
 	modelo.free()
 
 
-## Las mallas rígidas del pivote (sin lo que cuelga de la mano), tumbadas y apoyadas en el suelo.
-func _pieza(pivote: Node3D, p: Array) -> Node3D:
-	var pieza := Node3D.new()
+## Lo de un hueso y sus hijos (sin lo que cuelga de la mano), tumbado y apoyado en el suelo.
+func _pieza(esqueleto: Skeleton3D, p: Array) -> Node3D:
+	var pieza := MeshInstance3D.new()
 	pieza.name = p[0]
-	_copiar(pivote, Transform3D.IDENTITY, pieza)
+	pieza.mesh = Recursos.obtener(StringName("monton_%s" % p[0]), _recortar.bind(esqueleto, p[0])) as Mesh
 	var giro := Basis(Vector3.UP, p[3]) * Basis(Vector3.RIGHT, p[4]) * Basis(Vector3.BACK, p[5])
 	# Por vértices y no por cajas: girada, la caja de un cráneo queda holgada y lo dejaría flotando.
 	var minimo := Vector3.INF
 	var maximo := -Vector3.INF
-	for n: Node in pieza.get_children():
-		var mi := n as MeshInstance3D
-		for v: Vector3 in mi.mesh.get_faces():
-			var q := giro * (mi.transform * v)
-			minimo = minimo.min(q)
-			maximo = maximo.max(q)
+	for v: Vector3 in pieza.mesh.get_faces():
+		var q := giro * v
+		minimo = minimo.min(q)
+		maximo = maximo.max(q)
 	var centro := (minimo + maximo) * 0.5
 	pieza.transform = Transform3D(giro, Vector3((p[1] as float) - centro.x, -minimo.y, (p[2] as float) - centro.z))
 	return pieza
 
 
-func _copiar(nodo: Node3D, desde: Transform3D, destino: Node3D) -> void:
-	for n: Node in nodo.get_children():
-		var hijo := n as Node3D
-		if not hijo or String(hijo.name).begins_with("mano"):
+## Los triángulos de las mallas fundidas que van con «parte», pasados a sus ejes, con el hueso envejecido.
+static func _recortar(esqueleto: Skeleton3D, parte: StringName) -> ArrayMesh:
+	var pivote := esqueleto.find_bone(parte)
+	var ejes := {}  # hueso → su sitio en los ejes del pivote
+	for i in esqueleto.get_bone_count():
+		var j := i
+		while j >= 0 and j != pivote and not esqueleto.get_bone_name(j).begins_with("mano"):
+			j = esqueleto.get_bone_parent(j)
+		if j == pivote:
+			ejes[i] = esqueleto.get_bone_global_rest(pivote).affine_inverse() * esqueleto.get_bone_global_rest(i)
+	var malla := ArrayMesh.new()
+	for n: Node in esqueleto.get_children():
+		var mi := n as MeshInstance3D
+		if not mi or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
-		var t := desde * hijo.transform
-		var mi := hijo as MeshInstance3D
-		if mi and mi.mesh and mi.skin == null:
-			var copia := MeshInstance3D.new()
-			copia.mesh = mi.mesh
-			copia.transform = t
-			for i in mi.mesh.get_surface_count():
-				var original := mi.get_active_material(i)
-				if original:
-					copia.set_surface_override_material(i, Recursos.obtener(
-							StringName("hueso_%d" % original.get_instance_id()), _viejo.bind(original)) as Material)
-			destino.add_child(copia)
-		_copiar(hijo, t, destino)
+		for s in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(s)
+			var recorte := _solo(a, ejes)
+			if recorte.is_empty():
+				continue
+			var original := mi.get_active_material(s)
+			var formato := (mi.mesh as ArrayMesh).surface_get_format(s) \
+					& ~(Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS)
+			malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, recorte, [], {}, formato)
+			# El material de los fundidos es común (ya va envejecido en el color); el que brilla, copia apagada.
+			malla.surface_set_material(malla.get_surface_count() - 1,
+					original if original is ShaderMaterial else _viejo(original))
+	return malla
+
+
+## La superficie «a» reducida a los vértices de los huesos de «ejes», sin piel; [] si no hay ninguno.
+static func _solo(a: Array, ejes: Dictionary) -> Array:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var huesos: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var nuevo := {}  # índice viejo → nuevo
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var tg := PackedFloat32Array()
+	var indices := PackedInt32Array()
+	var viejos: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i: int in viejos:
+		var hueso := huesos[i * 4]
+		if not ejes.has(hueso):
+			continue
+		if not nuevo.has(i):
+			var t: Transform3D = ejes[hueso]
+			nuevo[i] = v.size()
+			v.append(t * vs[i])
+			n.append((t.basis.inverse().transposed() * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)[i]).normalized())
+			var tangentes: PackedFloat32Array = a[Mesh.ARRAY_TANGENT]
+			var tk := (t.basis * Vector3(tangentes[i * 4], tangentes[i * 4 + 1], tangentes[i * 4 + 2])).normalized()
+			tg.append_array(PackedFloat32Array([tk.x, tk.y, tk.z, tangentes[i * 4 + 3]]))
+		indices.append(nuevo[i])
+	if indices.is_empty():
+		return []
+	var r: Array = []
+	r.resize(Mesh.ARRAY_MAX)
+	r[Mesh.ARRAY_VERTEX] = v
+	r[Mesh.ARRAY_NORMAL] = n
+	r[Mesh.ARRAY_TANGENT] = tg
+	r[Mesh.ARRAY_INDEX] = indices
+	var orden: Array = nuevo.keys()  # en el orden en que se han ido añadiendo
+	var comun := a[Mesh.ARRAY_CUSTOM3] != null
+	if a[Mesh.ARRAY_COLOR] != null:
+		var color := PackedColorArray()
+		for i: int in orden:
+			var c := (a[Mesh.ARRAY_COLOR] as PackedColorArray)[i]
+			# Como _viejo: la madera (tipo 1) no se oscurece.
+			if comun and int((a[Mesh.ARRAY_CUSTOM3] as PackedFloat32Array)[i * 4 + 3]) % 4 != 1:
+				c = Color(c.r * BRILLO, c.g * BRILLO, c.b * BRILLO, c.a)
+			color.append(c)
+		r[Mesh.ARRAY_COLOR] = color
+	for canal: int in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+		if a[canal] == null:
+			continue
+		var datos: PackedFloat32Array = a[canal]
+		var ancho := datos.size() / vs.size()
+		var copia := PackedFloat32Array()
+		for i: int in orden:
+			copia.append_array(datos.slice(i * ancho, (i + 1) * ancho))
+		r[canal] = copia
+	return r
 
 
 static func _viejo(original: Material) -> Material:

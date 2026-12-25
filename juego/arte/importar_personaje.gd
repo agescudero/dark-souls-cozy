@@ -7,7 +7,7 @@ extends EditorScenePostImport
 ##   - relieve: bultos en el mapa de normales, a las dos escalas; más marcados en el metal (piel martillada) que en
 ##     la tela;
 ##   - borde: un poco de luz en el contorno (rim), que separa al personaje del fondo.
-## Los vecinos (CARPETA_UNIDA) salen además con las piezas unidas: arte/unir_personaje.gd.
+## Los personajes (PresupuestoTriangulos.ASIGNACION) salen además fundidos en pocas mallas: arte/fundir_personaje.gd.
 ## Las texturas se proyectan desde los tres ejes del propio objeto («triplanar»): no hacen falta coordenadas UV,
 ## que las piezas hechas por código no tienen. Los materiales que brillan (ojos, cristales) se quedan lisos.
 ## Los materiales «*_vacio» (el hueco negro de una capucha) se importan sin luz y negros: se leen negros desde cualquier
@@ -29,8 +29,7 @@ const TEJIDO_N := preload("res://arte/texturas/tejido_n.png")
 const HEBRAS := preload("res://arte/texturas/hebras.png")
 const HEBRAS_N := preload("res://arte/texturas/hebras_n.png")
 const MADERA := preload("res://arte/shaders/madera.gdshader")
-const UNIR := preload("res://arte/unir_personaje.gd")
-const CARPETA_UNIDA := "res://arte/aldeano/"  ## personajes cuyas piezas sueltas se unen (tarea aligerar-vecinos)
+const FUNDIR := preload("res://arte/fundir_personaje.gd")
 const ESCALA := 3.0  ## repeticiones por metro de la capa base
 const ESCALA_DETALLE := 14.0  ## repeticiones por metro de la capa de detalle
 const PASO_HILO := 0.006  ## m entre hilos de la trama de las telas
@@ -64,8 +63,8 @@ func _post_import(escena: Node) -> Object:
 	var fundas := escena.find_child("fundas", true, false) as Node3D
 	if fundas:
 		fundas.visible = false
-	if archivo.begins_with(CARPETA_UNIDA):
-		UNIR.unir(escena)
+	if PresupuestoTriangulos.ASIGNACION.has(archivo.get_file().get_basename()):
+		FUNDIR.fundir(escena, archivo)
 	return escena
 
 

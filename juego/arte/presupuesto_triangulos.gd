@@ -55,6 +55,21 @@ const ASIGNACION := {
 const PENDIENTES := {
 }
 
+## Superficies (órdenes de dibujo) que puede tener un modelo fundido (tarea fundir-personajes), ocultas incluidas y sin
+## contar las de solo sombra: 15, y 25 el protagonista.
+static func tope_superficies(glb: String) -> int:
+	return 25 if categoria_de(glb) == &"protagonista" else 15
+
+
+static func superficies(escena: Node) -> int:
+	var total := 0
+	for n: Node in escena.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			total += mi.mesh.get_surface_count()
+	return total
+
+
 static func categoria_de(glb: String) -> StringName:
 	return ASIGNACION.get(_base(glb), &"") as StringName
 
@@ -105,7 +120,9 @@ static func conjuntos(escena: Node, glb: String) -> Dictionary:
 			continue
 		var c := &"todo"
 		if categoria_de(glb) == &"protagonista":
-			c = &"hechicero" if String(mi.name).begins_with("mago_") or _cuelga_de(mi, "baston") else &"caballero"
+			var suya := mi.get_meta(&"categoria", &"") as StringName  # fundido (Piezas.CATEGORIA)
+			var mago := suya == &"tunica" or suya == &"baston"
+			c = &"hechicero" if mago or String(mi.name).begins_with("mago_") else &"caballero"
 		var tris := 0
 		for i in mi.mesh.get_surface_count():
 			tris += (mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3

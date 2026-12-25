@@ -7,10 +7,6 @@ extends Node3D
 const ALCANCE := 12.0  ## m en planta
 const FUNDIDO := 0.6  ## s en aparecer o desaparecer (como ConjuntoArcano)
 const CLIP := &"caer_bocabajo"
-## Lo que no es hueso ni extremidad (arma, armadura, ropa, huecos de la cara) no sale en la silueta: por el principio
-## del nombre de la malla.
-const SIN_HUESO := ["hoja", "empunadura", "guarda", "pomo", "acanaladura", "daga", "capa", "faldon", "coraza", "peto",
-		"cinturon", "bolsa", "hebilla", "gola", "lama", "mancha", "amuleto", "hombrera", "escudo", "cuenca", "boca", "boquete"]
 
 var presencia := 0.0
 var _e: Enemigo
@@ -58,7 +54,7 @@ func _montar() -> void:
 	var material: ShaderMaterial = Recursos.obtener(&"silueta_arcana", _material)
 	for n: Node in _figura.find_children("*", "MeshInstance3D", true, false):
 		var m := n as MeshInstance3D
-		if SIN_HUESO.any(func(principio: String) -> bool: return String(m.name).begins_with(principio)):
+		if Piezas.sin_hueso(String(m.name)) or String(m.name).begins_with(Piezas.SOMBRA):
 			m.visible = false
 			continue
 		m.material_override = material

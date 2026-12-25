@@ -18,7 +18,6 @@ extends Personaje
 ## o descansa (TRABAJANDO), charla con un vecino (CHARLANDO) o saluda al caballero (SALUDANDO). Una reacción cancela la actividad.
 enum Estado { RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJANDO, CHARLANDO, SALUDANDO }
 
-const Union := preload("res://arte/unir_personaje.gd")
 const RADIO_SALUDO := 3.0  ## en personajes (Medidas): 1,75 m
 const RADIO_ALARMA := 6.0  ## m: los vecinos a esta distancia de un ataque también huyen
 const DIST_A_SALVO := 5.5  ## m: hostil, huye si el caballero está más cerca que esto
@@ -317,19 +316,12 @@ func _morir() -> void:
 	anim.ritmo_accion = 0.0  # tendido para siempre
 
 
-## Cada vecino con su color: copia (compartida por color y clase de material, en Recursos) de los materiales «ropa»
-## del modelo, el de la tela y el de las piezas unidas.
+## Cada vecino con su color de ropa: el material es de todos, así que va por instancia.
 func _tenir_ropa() -> void:
 	if color_ropa.a <= 0.0:
 		return
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(i)
-			if mat and mat.resource_name == "ropa" and Union.color_de(mat) != null:
-				var color := color_ropa
-				mi.set_surface_override_material(i, Recursos.obtener(StringName("ropa_%s_%s" % [mat.get_class(), color.to_html()]),
-						func() -> Material: return Union.con_color(mat, color)))
+		(n as MeshInstance3D).set_instance_shader_parameter(&"tinte_ropa", color_ropa)
 
 
 ## ¿Puede unirse ahora a una charla? (lo pregunta VidaAldea al emparejar)

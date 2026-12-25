@@ -385,7 +385,10 @@ func prueba_modelos_dentro_de_su_presupuesto() -> void:
 			continue
 		var escena := (load(ruta) as PackedScene).instantiate()
 		var por_conjunto := PresupuestoTriangulos.conjuntos(escena, ruta)
+		var superficies := PresupuestoTriangulos.superficies(escena)
 		escena.free()
+		var tope_s := PresupuestoTriangulos.tope_superficies(ruta)
+		comprobar(superficies <= tope_s, "%s: como mucho %d superficies" % [base, tope_s], str(superficies))
 		var tope := PresupuestoTriangulos.tope(ruta)
 		var suelo := PresupuestoTriangulos.suelo(ruta)
 		for c: StringName in por_conjunto:

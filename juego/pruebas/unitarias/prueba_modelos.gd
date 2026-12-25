@@ -3,8 +3,8 @@ extends "res://pruebas/prueba.gd"
 
 
 # ══ de prueba_acabado_personajes ══
-const Union := preload("res://arte/unir_personaje.gd")
 const Importar := preload("res://arte/importar_personaje.gd")
+const Fundir := preload("res://arte/fundir_personaje.gd")
 const SHADER := "res://arte/shaders/madera.gdshader"
 const SIN_PIEL: Array[String] = ["caballero_v3_animado", "capitan_v2_animado", "hechicero_oscuro_v1_animado"]
 const TEJIDO := "res://arte/texturas/tejido.png"
@@ -37,7 +37,16 @@ func prueba_modelos_de_madera() -> void:
 		if ruta.begins_with("res://arte/poblado/"):  # su material lo pone KitPoblado (poblado.gdshader)
 			continue
 		var base := ruta.get_file().get_basename()
-		var escena := (load(ruta) as PackedScene).instantiate()
+		# Los personajes van fundidos en un material: la tabla se mira sobre sus materiales acabados, antes de fundir (que
+		# cada vértice fundido lleva el suyo lo mira prueba_personajes_fundidos).
+		var personaje := PresupuestoTriangulos.ASIGNACION.has(base)
+		if personaje:
+			var fundido := (load(ruta) as PackedScene).instantiate()
+			var de_madera := _vertices_de_madera(fundido)
+			fundido.free()
+			comprobar((de_madera > 0) == (base not in SIN_PIEL) or base not in Maderas.PERSONAJES and base not in SIN_PIEL,
+					"%s enseña la madera que toca" % ruta.get_file(), "%d vértices" % de_madera)
+		var escena: Node = _acabado(ruta) if personaje else (load(ruta) as PackedScene).instantiate()
 		var con_madera := 0
 		var mal: Array[String] = []
 		for n: Node in escena.find_children("*", "MeshInstance3D", true, false):
@@ -71,15 +80,21 @@ func prueba_modelos_de_madera() -> void:
 	iguales(vistos, Maderas.PERSONAJES.size(), "todos los .glb de la tabla están en el juego")
 
 
+func _vertices_de_madera(escena: Node) -> int:
+	var total := 0
+	for mi: MeshInstance3D in escena.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var bits: Variant = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_CUSTOM3]
+			if bits == null:
+				continue
+			for k in range(3, (bits as PackedFloat32Array).size(), 4):
+				if int((bits as PackedFloat32Array)[k]) % 4 == 1:
+					total += 1
+	return total
+
+
 ## Las telas llevan la trama de tejido de capa de detalle; el pelo, las hebras; lo demás que no brilla, el poro.
 func _revisar_tela(cual: Material, mal: Array[String]) -> void:
-	var unido := cual as ShaderMaterial
-	if unido and unido.shader == Union.UNIDO:  # piezas unidas (vecinos): la trama va como parámetro
-		var capa := unido.get_shader_parameter(&"texture_detail_albedo") as Texture2D
-		var pide := HEBRAS if Maderas.es_pelo(unido.resource_name) else (TEJIDO if Maderas.es_tela(unido.resource_name) else PORO)
-		if capa == null or capa.resource_path != pide:
-			mal.append("%s unido no lleva %s" % [unido.resource_name, pide.get_file()])
-		return
 	var mat := cual as StandardMaterial3D
 	if mat == null or mat.emission_enabled or mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 		return
@@ -238,7 +253,7 @@ func prueba_atrezo_del_esqueleto() -> void:
 ## Solo las mallas rígidas (las de tela y pelo van en el marco de su esqueleto); la coronilla lo es en los tres.
 func prueba_alturas() -> void:
 	for variante: String in ALTURAS:
-		_cargar(variante)
+		_modelo = _sin_unir(MODELO % variante)  # la altura es la del arte: con las piezas aún sueltas
 		var alto := 0.0
 		for n: Node in _modelo.find_children("*", "MeshInstance3D", true, false):
 			var mi := n as MeshInstance3D
@@ -605,10 +620,11 @@ func prueba_piezas_del_poblado() -> void:
 	comprobar(mal.is_empty(), "poblado: cada pieza cabe en su tope, con un material, color por vértice y sin blanco", "; ".join(mal))
 
 
-# ══ de la tarea aligerar-vecinos: piezas unidas sin que cambie nada de sitio ══
-const TIPOS_VECINO: Array[String] = ["granjero", "lenador", "panadera", "herrero", "pescador", "pastora", "anciana",
-		"nino", "nina", "mercader", "tabernera", "guardia"]
+# ══ de las tareas aligerar-vecinos y fundir-personajes: piezas fundidas sin que cambie nada de sitio ══
 const HOLGURA := 0.001  ## m: lo que puede moverse un vértice respecto al modelo sin unir
+## Esqueletos y arquero: un hueso aplica la escala en sus ejes y un nodo con las tres pistas, en los de su padre; en
+## «tocar_cuerno» y «empujar» se separan hasta 3,7 mm (aprobado por Álvaro).
+const HOLGURA_FUNDIDOS := 0.005
 
 
 ## La referencia es el .glb tal cual, sin pasar por la importación.
@@ -632,94 +648,6 @@ func _clave(parte: String, p: Vector3) -> String:
 	return "%s %d %d %d" % [parte, roundi(p.x * 2000.0), roundi(p.y * 2000.0), roundi(p.z * 2000.0)]
 
 
-func prueba_vecinos_unidos() -> void:
-	for tipo in TIPOS_VECINO:
-		var ruta := "res://arte/aldeano/aldeano_%s_v1_animado.glb" % tipo
-		var antes := _sin_unir(ruta)
-		var ahora := (load(ruta) as PackedScene).instantiate() as Node3D
-		var esq := ahora.get_node_or_null(Union.HUESOS) as Skeleton3D
-		comprobar(esq != null, "%s: está unido (tiene «Huesos»)" % tipo)
-		if esq == null:
-			antes.free()
-			ahora.free()
-			continue
-		var raiz := (Engine.get_main_loop() as SceneTree).root
-		raiz.add_child(antes)
-		raiz.add_child(ahora)
-
-		# Lo de antes: materiales, triángulos, puntos (en los ejes de su parte) y color de cada material.
-		var materiales := {}
-		var triangulos := 0
-		var puntos := {}
-		var cajas := {}  # parte → AABB de sus piezas
-		var colores := {}
-		for mi: MeshInstance3D in antes.find_children("*", "MeshInstance3D", true, false):
-			for s in mi.mesh.get_surface_count():
-				var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
-				colores[mat.resource_name] = mat.albedo_color
-				var a := mi.mesh.surface_get_arrays(s)
-				triangulos += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-				if mi.skin != null:
-					continue
-				materiales[mat.resource_name] = true
-				var parte := String(mi.get_parent().name)
-				for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
-					var p := mi.transform * v
-					puntos[_clave(parte, p)] = true
-					cajas[parte] = (cajas[parte] as AABB).expand(p) if cajas.has(parte) else AABB(p, Vector3.ZERO)
-
-		# Lo de ahora.
-		var rigidas := 0
-		var sombras := 0
-		var vistos := 0
-		var fuera := 0
-		var mal: Array[String] = []
-		var unidos := {}
-		for mi: MeshInstance3D in ahora.find_children("*", "MeshInstance3D", true, false):
-			comprobar(mi.skin != null, "%s: no queda ninguna pieza suelta (%s)" % [tipo, mi.name])
-			if mi.name == Union.SOMBRA:
-				sombras += 1
-				if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-					mal.append("la sombra unida se ve")
-				continue
-			var a := mi.mesh.surface_get_arrays(0)
-			vistos += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-			var mat := mi.mesh.surface_get_material(0)
-			var color: Variant = Union.color_de(mat)
-			if color != null and not (color as Color).is_equal_approx(colores[mat.resource_name] as Color):
-				mal.append("%s cambia de color" % mat.resource_name)
-			if a[Mesh.ARRAY_CUSTOM0] == null:
-				continue  # tela con piel: se queda como estaba
-			rigidas += 1
-			unidos[mat.resource_name] = true
-			if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-				mal.append("%s proyecta sombra por su cuenta" % mat.resource_name)
-			var huesos: PackedInt32Array = a[Mesh.ARRAY_BONES]
-			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			for k in vs.size():
-				if not puntos.has(_clave(esq.get_bone_name(huesos[k * 4]), vs[k])):
-					fuera += 1
-		comprobar(mal.is_empty(), "%s: color y sombras" % tipo, "; ".join(mal))
-		iguales(rigidas, materiales.size(), "%s: una malla rígida por material" % tipo)
-		iguales(unidos.size(), materiales.size(), "%s: ningún material perdido" % tipo)
-		iguales(sombras, 1, "%s: una sola malla de sombra" % tipo)
-		iguales(vistos, triangulos, "%s: los mismos triángulos a la vista" % tipo)
-		comprobar(fuera <= vistos / 1000, "%s: cada vértice está donde estaba en su parte" % tipo, "%d fuera" % fuera)
-		_pistas_con_destino(tipo, ahora)
-		# Las poses se comparan con las mismas claves a los dos lados (la importación las reduce): otra copia tal cual, unida
-		# aquí.
-		var copia := _sin_unir(ruta)
-		for mi: MeshInstance3D in copia.find_children("*", "MeshInstance3D", true, false):
-			Importar.acabar(mi.mesh.surface_get_material(0) as StandardMaterial3D)
-		Union.unir(copia)
-		raiz.add_child(copia)
-		_mismas_poses(tipo, antes, copia, copia.get_node(Union.HUESOS) as Skeleton3D, cajas)
-		copia.free()
-		antes.free()
-		ahora.free()
-
-
-## En todos los clips, cada hueso va como iba su parte (medido en las esquinas de la caja de sus piezas).
 func _mismas_poses(tipo: String, antes: Node3D, ahora: Node3D, esq: Skeleton3D, cajas: Dictionary) -> void:
 	var a := antes.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var b := ahora.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
@@ -728,6 +656,9 @@ func _mismas_poses(tipo: String, antes: Node3D, ahora: Node3D, esq: Skeleton3D, 
 		partes[parte] = antes.find_child(parte, true, false)
 	var peor := 0.0
 	var donde := ""
+	var reposo := {}
+	for parte: String in cajas:
+		reposo[parte] = (partes[parte] as Node3D).position
 	for clip: StringName in b.get_animation_list():
 		var anim := b.get_animation(clip)
 		a.play(clip)
@@ -736,6 +667,12 @@ func _mismas_poses(tipo: String, antes: Node3D, ahora: Node3D, esq: Skeleton3D, 
 			var t := anim.length * f / 4.0
 			a.seek(t, true)
 			b.seek(t, true)
+			# Sin importar faltan las pistas de lo que no cambia: el reproductor pone a cero el nodo y el hueso se queda
+			# en reposo (en el juego, importado, las pistas están).
+			var suya := a.get_animation(clip)
+			for parte: String in cajas:
+				if suya.find_track(antes.get_path_to(partes[parte]), Animation.TYPE_POSITION_3D) < 0:
+					(partes[parte] as Node3D).position = reposo[parte]
 			for parte: String in cajas:
 				var de_antes := _en_raiz(partes[parte], antes)
 				var de_ahora := _en_raiz(esq, ahora) * esq.get_bone_global_pose(esq.find_bone(parte))
@@ -745,7 +682,8 @@ func _mismas_poses(tipo: String, antes: Node3D, ahora: Node3D, esq: Skeleton3D, 
 					if d > peor:
 						peor = d
 						donde = "%s en %s %.2f s" % [parte, clip, t]
-	comprobar(peor <= HOLGURA, "%s: ninguna parte se mueve distinta" % tipo, "%.4f m (%s)" % [peor, donde])
+	var holgura := HOLGURA_FUNDIDOS if tipo.begins_with("esqueleto") or tipo.begins_with("arquero") else HOLGURA
+	comprobar(peor <= holgura, "%s: ninguna parte se mueve distinta" % tipo, "%.4f m (%s)" % [peor, donde])
 
 
 ## En el modelo importado, cada pista (la de una parte, ahora a su hueso, y la de la tela) tiene destino.
@@ -761,3 +699,271 @@ func _pistas_con_destino(tipo: String, escena: Node3D) -> void:
 			if nodo == null or (hueso != "" and (nodo as Skeleton3D).find_bone(hueso) < 0):
 				rotas += 1
 	iguales(rotas, 0, "%s: ninguna pista apunta al vacío" % tipo)
+
+
+# ══ de la tarea fundir-personajes: pocas mallas, un material, sin que cambie nada ══
+
+func _ruta_de(archivo: String) -> String:
+	for carpeta: String in DirAccess.get_directories_at("res://arte"):
+		var ruta := "res://arte/%s/%s.glb" % [carpeta, archivo]
+		if ResourceLoader.exists(ruta):
+			return ruta
+	return ""
+
+
+## El .glb sin importar, con los materiales acabados como los deja importar_personaje.gd.
+func _acabado(ruta: String) -> Node3D:
+	var escena := _sin_unir(ruta)
+	var hechos := {}
+	for mi: MeshInstance3D in escena.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as StandardMaterial3D
+			if not hechos.has(mat):
+				var madera := Maderas.madera(ruta, mat.resource_name)
+				if madera.is_empty():
+					Importar.acabar(mat)
+					hechos[mat] = mat
+				else:
+					hechos[mat] = Importar.de_madera(mat.resource_name, madera)
+			if hechos[mat] != mat:
+				mi.mesh.surface_set_material(s, hechos[mat])
+	return escena
+
+
+## ¿Alguna de las piezas que había en ese punto tenía el color, el acabado y la textura de detalle de este vértice?
+func _esta_el_acabado(habia: Array, a: Array, k: int) -> bool:
+	var c: Color = (a[Mesh.ARRAY_COLOR] as PackedColorArray)[k]
+	var c2: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM2]
+	var c3: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM3]
+	return habia.any(func(datos: Dictionary) -> bool:
+		if datos.is_empty():
+			return false
+		var d: Color = datos["color"]
+		if maxf(absf(c.r - d.r), maxf(absf(c.g - d.g), absf(c.b - d.b))) >= 1.5 / 255.0:
+			return false
+		for i in 4:
+			if absf(c2[k * 4 + i] - (datos["c2"][i] as float)) > 0.001:
+				return false
+		for i in 3:
+			if absf(c3[k * 4 + i] - (datos["c3"][i] as float)) > 0.001:
+				return false
+		return int(c3[k * 4 + 3]) % 4 == int(datos["c3"][3]) % 4)
+
+
+func prueba_personajes_fundidos() -> void:
+	var raiz := (Engine.get_main_loop() as SceneTree).root
+	for archivo: String in PresupuestoTriangulos.ASIGNACION:
+		var ruta := _ruta_de(archivo)
+		var antes := _acabado(ruta)
+		var ahora := (load(ruta) as PackedScene).instantiate() as Node3D
+		raiz.add_child(antes)
+		raiz.add_child(ahora)
+		var esq := Piezas.huesos(ahora)
+		comprobar(esq != null, "%s: está fundido" % archivo)
+		if esq == null:
+			antes.free()
+			ahora.free()
+			continue
+		var tope := PresupuestoTriangulos.tope_superficies(ruta)
+		var cuantas := PresupuestoTriangulos.superficies(ahora)
+		comprobar(cuantas <= tope, "%s: %d superficies (tope %d)" % [archivo, cuantas, tope])
+
+		# Antes: triángulos, dónde está cada punto (en los ejes de su parte) y de qué color, y lo que se esconde.
+		var triangulos := 0
+		var puntos := {}
+		var cajas := {}
+		var de_mano := {"mano_R": 0, "mano_L": 0}
+		var sin_hueso := 0
+		for mi: MeshInstance3D in antes.find_children("*", "MeshInstance3D", true, false):
+			for s in mi.mesh.get_surface_count():
+				var a := mi.mesh.surface_get_arrays(s)
+				var n := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				triangulos += n
+				if Piezas.sin_hueso(String(mi.name)):
+					sin_hueso += n
+				var p: Node = mi.get_parent()
+				while p != antes:
+					if de_mano.has(String(p.name)):
+						de_mano[String(p.name)] += n
+						break
+					p = p.get_parent()
+				var acabado: Dictionary = Fundir._datos(mi.mesh.surface_get_material(s))
+				var t := mi.transform
+				var padre := mi.get_parent() as Node3D
+				while padre is MeshInstance3D:
+					t = padre.transform * t
+					padre = padre.get_parent() as Node3D
+				var parte := "tela" if mi.skin != null else String(padre.name)
+				if parte in Fundir.OCULTABLES:  # no es hueso: va con el que la llevaba
+					t = padre.transform * t
+					parte = String(padre.get_parent().name)
+				for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
+					var q := v if mi.skin != null else t * v
+					var clave := _clave(parte, q)
+					if not puntos.has(clave):
+						puntos[clave] = []
+					(puntos[clave] as Array).append(acabado)
+					if mi.skin == null:
+						cajas[parte] = (cajas[parte] as AABB).expand(q) if cajas.has(parte) else AABB(q, Vector3.ZERO)
+
+		# Ahora.
+		var vistos := 0
+		var ocultos := 0
+		var fuera := 0
+		var otro_color := 0
+		var total := 0
+		var sueltas: Array[String] = []
+		for mi: MeshInstance3D in ahora.find_children("*", "MeshInstance3D", true, false):
+			# Sin piel solo quedan las que tienen que quedar: lo que se cuelga de algo y las armas a la espalda.
+			var sin_piel := mi.skin == null
+			if sin_piel and not (String(mi.name) in Fundir.SUELTAS or String(mi.name).begins_with("funda_")):
+				sueltas.append(String(mi.name))
+				continue
+			var sombra := mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if sombra:
+				continue
+			var tela := not sin_piel and mi.get_parent() != esq
+			for s in mi.mesh.get_surface_count():
+				var a := mi.mesh.surface_get_arrays(s)
+				var n := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				vistos += n
+				if Piezas.sin_hueso(String(mi.name)):
+					ocultos += n
+				var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var huesos := PackedInt32Array() if sin_piel else a[Mesh.ARRAY_BONES] as PackedInt32Array
+				var mat := mi.mesh.surface_get_material(s)
+				for k in vs.size():
+					total += 1
+					var parte := String(mi.get_parent().name) if sin_piel \
+							else ("tela" if tela else esq.get_bone_name(huesos[k * 4]))
+					var clave := _clave(parte, mi.transform * vs[k] if sin_piel else vs[k])
+					if not puntos.has(clave):
+						fuera += 1
+					elif mat.resource_name == "personaje_comun" 							and not _esta_el_acabado(puntos[clave], a, k):
+						otro_color += 1
+		comprobar(sueltas.is_empty(), "%s: no queda ninguna pieza suelta" % archivo, ", ".join(sueltas))
+		# Sin animar (las animaciones reescriben la pose y taparían un hueso mal puesto).
+		var movidas: Array[String] = []
+		for i in esq.get_bone_count():
+			var parte := esq.get_bone_name(i)
+			var nodo := antes.find_child(parte, true, false) as Node3D
+			var sin_animar := _en_raiz(nodo, antes).origin
+			var del_hueso := _en_raiz(esq, ahora) * esq.get_bone_global_pose(i).origin
+			if sin_animar.distance_to(del_hueso) > HOLGURA:
+				movidas.append(parte)
+		comprobar(movidas.is_empty(), "%s: cada parte descansa donde descansaba" % archivo, ", ".join(movidas))
+		iguales(vistos, triangulos, "%s: los mismos triángulos a la vista" % archivo)
+		comprobar(fuera <= total / 1000, "%s: cada vértice está donde estaba en su parte" % archivo, "%d de %d" % [fuera, total])
+		comprobar(otro_color <= total / 1000, "%s: cada vértice conserva su color y su acabado" % archivo, "%d de %d" % [otro_color, total])
+		for oculta: String in Fundir.OCULTABLES:
+			if antes.find_child(oculta, true, false):
+				var suya := ahora.find_child(oculta, true, false) as MeshInstance3D
+				comprobar(suya != null and suya.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+						"%s: «%s» se puede ocultar entera, sombra incluida" % [archivo, oculta])
+		if archivo.begins_with("esqueleto") or archivo.begins_with("arquero"):
+			iguales(ocultos, sin_hueso, "%s: la silueta esconde lo mismo" % archivo)
+			for mano: String in de_mano:
+				var n := 0
+				for mi in Piezas.de_parte(ahora, mano):
+					if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+						n += (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				iguales(n, de_mano[mano], "%s: con las armas dejadas se esconde lo mismo de %s" % [archivo, mano])
+			if antes.find_child("escudo_borde*", true, false):
+				comprobar(ahora.find_child("escudo_borde", true, false) is MeshInstance3D, "%s: el canto del escudo va aparte" % archivo)
+			comprobar(not ahora.find_children("pupila*", "MeshInstance3D", true, false).is_empty(), "%s: las pupilas van aparte" % archivo)
+		_pistas_con_destino(archivo, ahora)
+		var copia := _acabado(ruta)
+		Fundir.fundir(copia, ruta)
+		raiz.add_child(copia)
+		_capas_del_animador(archivo, antes, copia)
+		for parte: String in cajas.keys():
+			if esq.find_bone(parte) < 0:
+				cajas.erase(parte)
+		if archivo.begins_with("caballero"):
+			_caido_y_armas(antes, ahora)
+		_mismas_poses(archivo, antes, copia, Piezas.huesos(copia), cajas)
+		copia.free()
+		antes.free()
+		ahora.free()
+
+
+## La guardia y los brazos de Animador mueven las mismas partes fundido que suelto.
+func _capas_del_animador(archivo: String, antes: Node3D, ahora: Node3D) -> void:
+	var listas := []
+	for modelo: Node3D in [antes, ahora]:
+		var ap := modelo.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		if not ap.has_animation(&"guardia") or not ap.has_animation(&"caminar"):
+			return
+		var anim := Animador.new(modelo, [&"guardia"] as Array[StringName], 1.0, 2.0, true)
+		var arbol := anim._arbol.tree_root as AnimationNodeBlendTree
+		var filtradas := {}
+		for capa: Array in [["guardia_alta", &"guardia"], ["brazos", &"sacar"]]:
+			if not arbol.has_node(StringName(capa[0])):
+				continue
+			var clip := ap.get_animation(capa[1])
+			var nodo := arbol.get_node(StringName(capa[0]))
+			for i in clip.get_track_count():
+				if nodo.is_path_filtered(clip.track_get_path(i)):
+					var trozos := Piezas.ruta_por_partes(modelo, clip.track_get_path(i)).split("/")
+					var parte := trozos[trozos.size() - 1].get_slice(":", 0)
+					filtradas["%s %s %d" % [capa[0], parte, clip.track_get_type(i)]] = true
+		listas.append(filtradas.keys())
+		(listas[-1] as Array).sort()
+	comprobar(listas.size() < 2 or not (listas[0] as Array).is_empty(), "%s: la guardia filtra alguna pista" % archivo)
+	if listas.size() == 2:
+		iguales(listas[1], listas[0], "%s: la guardia y los brazos mueven las mismas partes" % archivo)
+
+
+## El montón de huesos sale de las mallas fundidas: los mismos trozos, del mismo tamaño, que con las piezas sueltas.
+func prueba_monton_de_huesos() -> void:
+	var antes := _acabado(MontonHuesos.MODELO)
+	var monton := MontonHuesos.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(monton)
+	iguales(monton.get_child_count(), MontonHuesos.PIEZAS.size(), "el montón tiene todas sus piezas")
+	var mal: Array[String] = []
+	for i in monton.get_child_count():
+		var parte: String = MontonHuesos.PIEZAS[i][0]
+		var caja := AABB()
+		var caras := 0
+		var pivote := antes.find_child(parte, true, false) as Node3D
+		for mi: MeshInstance3D in pivote.find_children("*", "MeshInstance3D", true, false):
+			var t := _en_raiz(mi, pivote)
+			var p: Node = mi.get_parent()
+			while p != pivote and not String(p.name).begins_with("mano"):
+				p = p.get_parent()
+			if p != pivote or mi.skin != null:
+				continue
+			for v: Vector3 in mi.mesh.get_faces():
+				caja = AABB(t * v, Vector3.ZERO) if caras == 0 else caja.expand(t * v)
+				caras += 1
+		var suya := (monton.get_child(i) as MeshInstance3D).mesh
+		var ahora := suya.get_faces()
+		var otra := suya.get_aabb()
+		if ahora.size() != caras or caja.position.distance_to(otra.position) > HOLGURA or caja.size.distance_to(otra.size) > HOLGURA:
+			mal.append("%s: %d/%d vértices, %s/%s" % [parte, ahora.size(), caras, otra.size, caja.size])
+	comprobar(mal.is_empty(), "cada pieza del montón es la del esqueleto", "; ".join(mal))
+	monton.free()
+	antes.free()
+
+
+## Del caballero fundido salen la misma caja de cuerpo tendido y las mismas armas sueltas que con las piezas.
+func _caido_y_armas(antes: Node3D, ahora: Node3D) -> void:
+	for mi: MeshInstance3D in antes.find_children("*", "MeshInstance3D", true, false):
+		mi.visible = not (String(mi.name).begins_with("mago_") or Fundir._bajo(mi, ["mano_R", "mano_L", "fundas"]))
+	for mi: MeshInstance3D in ahora.find_children("*", "MeshInstance3D", true, false):
+		mi.visible = (mi.get_meta(Piezas.CATEGORIA, &"coraza") as StringName) == &"coraza" \
+				and not String(mi.name).begins_with("mago_") and not String(mi.name).begins_with("funda_")
+	var una := CuerpoCaido.caja_silueta(antes, antes, CuerpoCaido.ALTO_TENDIDO)
+	var otra := CuerpoCaido.caja_silueta(ahora, ahora, CuerpoCaido.ALTO_TENDIDO)
+	comprobar(una.position.distance_to(otra.position) < HOLGURA and una.size.distance_to(otra.size) < HOLGURA,
+			"caballero: la misma caja de cuerpo tendido", "%s / %s" % [una, otra])
+	for mano: String in ["mano_R", "mano_L"]:
+		var piezas := 0
+		for n: Node in antes.find_child(mano, true, false).get_children():
+			if n is MeshInstance3D:
+				piezas += (n as MeshInstance3D).mesh.get_faces().size()
+		var sueltas := 0
+		for mi in Piezas.armas_de(ahora, mano):
+			sueltas += mi.mesh.get_faces().size()
+			mi.free()
+		iguales(sueltas, piezas, "caballero: el arma suelta de %s es la de la mano" % mano)

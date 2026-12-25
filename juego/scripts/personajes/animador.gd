@@ -153,7 +153,7 @@ func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, 
 		alta.filter_enabled = true
 		var anim_g := ap.get_animation(&"guardia")
 		for i in anim_g.get_track_count():
-			var ruta := String(anim_g.track_get_path(i))
+			var ruta := Piezas.ruta_por_partes(modelo, anim_g.track_get_path(i))
 			if ruta.contains("/torso") and not ruta.contains("rig_capa"):
 				alta.set_filter_path(anim_g.track_get_path(i), true)
 		bt.add_node(&"guardia_alta", alta)
@@ -179,7 +179,7 @@ func _init(modelo: Node3D, clips_accion: Array[StringName], vel_caminar: float, 
 			var nombre := CLIPS_BRAZOS[i]
 			var anim_b := ap.get_animation(nombre)
 			for t in anim_b.get_track_count():
-				if String(anim_b.track_get_path(t)).contains("hombro_"):
+				if Piezas.ruta_por_partes(modelo, anim_b.track_get_path(t)).contains("hombro_"):
 					capa_brazos.set_filter_path(anim_b.track_get_path(t), true)
 			_nodo_brazos.add_input(nombre)
 			var clip := AnimationNodeAnimation.new()

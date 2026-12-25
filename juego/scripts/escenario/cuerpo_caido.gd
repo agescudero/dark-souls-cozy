@@ -66,12 +66,20 @@ static func caja_silueta(raiz: Node3D, modelo_: Node3D, alto_max: float) -> AABB
 	var a_raiz := raiz.global_transform.affine_inverse()
 	for n: Node in modelo_.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if not mi.is_visible_in_tree() or not mi.mesh or mi.skin != null or mi.skeleton != NodePath("") \
-				or _es_arma(mi, modelo_):
+		if not mi.is_visible_in_tree() or not mi.mesh:
 			continue
-		var b: AABB = a_raiz * mi.global_transform * mi.get_aabb()
-		a = b if not hay else a.merge(b)
-		hay = true
+		var cajas: Array[AABB] = []
+		if mi.has_meta(Piezas.CAJAS):  # fundida: la caja de cada pieza, donde la lleve su hueso
+			var esqueleto := mi.get_parent() as Skeleton3D
+			for c: Array in mi.get_meta(Piezas.CAJAS):
+				if not _hueso_de_arma(esqueleto, c[0]):
+					cajas.append(a_raiz * esqueleto.global_transform * esqueleto.get_bone_global_pose(c[0])
+							* (c[1] as Transform3D) * (c[2] as AABB))
+		elif mi.skin == null and mi.skeleton == NodePath("") and not _es_arma(mi, modelo_):
+			cajas.append(a_raiz * mi.global_transform * mi.get_aabb())
+		for b in cajas:
+			a = b if not hay else a.merge(b)
+			hay = true
 	if not hay:
 		return AABB(Vector3(-0.3, 0, -0.5), Vector3(0.6, ALTO_TENDIDO, 1.0))
 	var arriba := minf(a.end.y, alto_max)
@@ -87,6 +95,15 @@ static func _es_arma(n: Node, modelo_: Node) -> bool:
 		if p.name == &"mano_R" or p.name == &"mano_L":
 			return true
 		p = p.get_parent()
+	return false
+
+
+static func _hueso_de_arma(esqueleto: Skeleton3D, hueso: int) -> bool:
+	while hueso >= 0:
+		var nombre := esqueleto.get_bone_name(hueso)
+		if nombre == "mano_R" or nombre == "mano_L":
+			return true
+		hueso = esqueleto.get_bone_parent(hueso)
 	return false
 
 
@@ -126,29 +143,37 @@ func _sentar() -> void:
 	var p_pose: Array = POSES.get(pose, POSES[&""])
 	var cadera := 0.0
 	for lado: String in ["pierna_R", "pierna_L"]:
-		var p := modelo.find_child(lado, true, false) as Node3D
-		if p:
-			cadera = maxf(cadera, p.global_position.y - global_position.y)
-			p.rotation.x -= PI / 2.0 - 0.08
-	var cabeza := modelo.find_child("cabeza", true, false) as Node3D
-	if cabeza:
-		cabeza.rotation.x += float(p_pose[0])
-		cabeza.rotation.z += float(p_pose[1])  # + ladea hacia su derecha (−X)
-	for lado: String in ["hombro_R", "hombro_L"]:
-		var h := modelo.find_child(lado, true, false) as Node3D
-		if h:
-			h.rotation.x += float(p_pose[2]) if lado == "hombro_R" else -0.25  # brazos caídos hacia delante
-			if lado == "hombro_R":
-				h.rotation.z += float(p_pose[3])  # − abre el brazo derecho hacia fuera
+		cadera = maxf(cadera, _altura(lado))
+		_girar(lado, -(PI / 2.0 - 0.08), 0.0)
+	_girar("cabeza", float(p_pose[0]), float(p_pose[1]))  # z +: ladea hacia su derecha (−X)
+	_girar("hombro_R", float(p_pose[2]), float(p_pose[3]))  # z −: abre el brazo derecho hacia fuera
+	_girar("hombro_L", -0.25, 0.0)  # brazos caídos hacia delante
 	modelo.position.y = -cadera + 0.06
 	modelo.rotation.x = -0.18
+
+
+## Las partes del modelo son huesos (arte/fundir_personaje.gd): se les gira y se les pregunta a ellos.
+func _girar(parte: String, x: float, z: float) -> void:
+	var esqueleto := Piezas.huesos(modelo)
+	var i := esqueleto.find_bone(parte)
+	var giro := esqueleto.get_bone_pose_rotation(i).get_euler()
+	esqueleto.set_bone_pose_rotation(i, Quaternion.from_euler(giro + Vector3(x, 0.0, z)))
+
+
+## Altura de «parte» sobre el pie del cuerpo.
+func _altura(parte: String) -> float:
+	var esqueleto := Piezas.huesos(modelo)
+	var pose := esqueleto.get_bone_global_pose(esqueleto.find_bone(parte))
+	return (esqueleto.global_transform * pose).origin.y - global_position.y
 
 
 ## Fuera espada, escudo y las piezas del mago (el .glb lleva las dos vestimentas): solo la coraza.
 func _ocultar_piezas() -> void:
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if String(mi.name).begins_with("mago_") or _cuelga_de(mi, ["mano_R", "mano_L", "baston"]):
+		var de_otra := (mi.get_meta(Piezas.CATEGORIA, &"") as StringName) in [Equipo.TUNICA, Equipo.ESPADA, Equipo.BASTON,
+				Equipo.ESCUDO]
+		if de_otra or String(mi.name).begins_with("mago_") or _cuelga_de(mi, ["mano_R", "mano_L", "baston"]):
 			mi.visible = false
 
 
@@ -165,33 +190,29 @@ func _cuelga_de(n: Node, padres: Array) -> bool:
 func _apagar_materiales() -> void:
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if not mi.visible or not mi.mesh:
+		if not mi.visible or not mi.mesh or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		for i in mi.mesh.get_surface_count():
-			var original := mi.get_active_material(i)
-			if original:
-				mi.set_surface_override_material(i, Recursos.obtener(
-						StringName("cuerpo_%d" % original.get_instance_id()), apagado.bind(original)))
+		if not mi.has_meta(Piezas.CAJAS):  # las fundidas tienen ya su malla de solo sombra
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_apagar_malla(mi)
 
 
-## Capa y penacho de tinte_capa, por copias propias: las apagadas las comparten todos los cuerpos.
+static func _apagar_malla(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var original := mi.get_active_material(i)
+		if Piezas.es_comun(original):
+			mi.set_instance_shader_parameter(&"caido", 1.0)
+		elif original:
+			mi.set_surface_override_material(i, Recursos.obtener(
+					StringName("cuerpo_%d" % original.get_instance_id()), apagado.bind(original)) as Material)
+
+
+## Capa y penacho de tinte_capa, por instancia.
 func _tenir_capa() -> void:
-	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		if mi.name != &"capa_tela" and mi.name != &"penacho":
-			continue
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.get_active_material(i) as BaseMaterial3D
-			if mat:
-				mi.set_surface_override_material(i, Recursos.obtener(
-						StringName("cuerpo_tinte_%d_%s" % [mat.get_instance_id(), tinte_capa.to_html()]), _tenido.bind(mat, tinte_capa)))
-
-
-static func _tenido(original: BaseMaterial3D, color: Color) -> Material:
-	var m := original.duplicate() as BaseMaterial3D
-	m.albedo_color = color
-	return m
+	for nombre: String in ["capa_tela", "penacho"]:
+		var mi := modelo.find_child(nombre, true, false) as MeshInstance3D
+		if mi:
+			mi.set_instance_shader_parameter(&"tinte_ropa", tinte_capa)
 
 
 static func apagado(original: Material) -> Material:
@@ -231,21 +252,19 @@ static func armas_enteras(espada: Transform3D, escudo: Transform3D) -> Node3D:
 		# Tumbada: lo que en la mano apunta hacia arriba (la hoja; el escudo, de canto) queda horizontal.
 		pieza.transform = (piezas[nombre][1] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO)
 		armas.add_child(pieza)
-		for n: Node in (piezas[nombre][0] as Node).get_children():
-			if n is MeshInstance3D:
-				var mi := n.duplicate() as MeshInstance3D
-				for i in mi.mesh.get_surface_count():
-					var original := mi.get_active_material(i)
-					if original:
-						mi.set_surface_override_material(i, Recursos.obtener(
-								StringName("cuerpo_%d" % original.get_instance_id()), apagado.bind(original)) as Material)
-				pieza.add_child(mi)
+		for mi in Piezas.armas_de(caballero, String((piezas[nombre][0] as Node).name)):
+			_apagar_malla(mi)
+			pieza.add_child(mi)
 	caballero.free()
 	return armas
 
 
-## Color de la capa tal como se ve (apagado), para la cinta de su memorial.
+## Color de la capa tal como se ve (teñida o apagada), para la cinta de su memorial.
 func color_capa() -> Color:
+	if tinte_capa.a > 0.0:
+		return tinte_capa
 	var capa := modelo.find_child("capa_tela", true, false) as MeshInstance3D
-	var m: BaseMaterial3D = capa.get_active_material(0) as BaseMaterial3D if capa and capa.mesh else null
-	return m.albedo_color if m else Color(0.4, 0.12, 0.1)
+	if not capa or not capa.mesh:
+		return Color(0.4, 0.12, 0.1)
+	var colores: PackedColorArray = capa.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	return _apagar(Color(colores[0], 1.0))

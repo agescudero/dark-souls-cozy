@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/esqueleto_v1_animado.glb-ed94fdd2c42b0a75bc24
 [params]
 
 nodes/root_type=""
-nodes/root_name=""
+nodes/root_name="Personaje"
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 array_mesh/deduplicate_surfaces=true

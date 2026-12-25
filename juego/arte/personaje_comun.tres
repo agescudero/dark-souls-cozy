@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=11 format=3]
+
+[ext_resource type="Shader" path="res://arte/shaders/personaje_comun.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://arte/texturas/grano.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/texturas/relieve_n.png" id="3"]
+[ext_resource type="Texture2D" path="res://arte/texturas/poro.png" id="4"]
+[ext_resource type="Texture2D" path="res://arte/texturas/tejido.png" id="5"]
+[ext_resource type="Texture2D" path="res://arte/texturas/tejido_n.png" id="6"]
+[ext_resource type="Texture2D" path="res://arte/texturas/hebras.png" id="7"]
+[ext_resource type="Texture2D" path="res://arte/texturas/hebras_n.png" id="8"]
+
+[resource]
+resource_name = "personaje_comun"
+shader = ExtResource("1")
+shader_parameter/grano_color = ExtResource("2")
+shader_parameter/grano_rugosidad = ExtResource("2")
+shader_parameter/relieve = ExtResource("3")
+shader_parameter/poro = ExtResource("4")
+shader_parameter/poro_n = ExtResource("3")
+shader_parameter/tejido = ExtResource("5")
+shader_parameter/tejido_n = ExtResource("6")
+shader_parameter/hebras = ExtResource("7")
+shader_parameter/hebras_n = ExtResource("8")

@@ -15,6 +15,12 @@ utilidades de dirección y esperas seguras al recargar la escena. Choca con **c�
 - **Entrada:** `zona_en(p)` (pregunta al nivel activo, grupo `mapa`), `orientar()`, `girar_hacia()`, `direccion_hacia()`,
   `cubre(p, grados)`, `empujar()`, `empujar_a()`, `esperar(segundos)`, `paso_libre()`, `punto_de_paseo()`, `andar()`.
 
+### `piezas.gd` — `Piezas` (RefCounted; funciones estáticas, sin dependencias)
+Las piezas de un modelo fundido (`fundir-personajes`): `de_parte(modelo, "mano_R")`, `huesos()`, `armas_de()` (copias
+sueltas para el suelo), `es_comun()`, `ruta_por_partes()` (filtros de `Animador`), `sin_hueso()` (lo que la silueta
+esconde). En un modelo fundido las partes
+son huesos y cada una deja un `BoneAttachment3D` con su nombre; escribir en él no mueve el hueso.
+
 ### `enemigo.gd` — `Enemigo` (extends `Personaje`; 578 l.)
 Base de los esqueletos: vida, marcador, ojos que brillan, aturdimiento, muerte, rearme y revivir. Estados `REPOSO,
 PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; conducta desprevenida `ESTATICO` o
@@ -129,8 +135,8 @@ Estados `RUTINA, REVERENCIA, SUSTO, HUIDA, HERIDO, MUERTO, IR_A_PUESTO, TRABAJAN
 primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
 - **Modelo:** no cuelga de huesos: es un árbol de partes (`torso` → `cabeza` → `sombrero`, `hombro_L` → `mano_L`…) con
   100–129 mallas sueltas de una superficie, animadas por parte; el esqueleto solo mueve la tela (4–6 mallas con piel).
-  **Al importar se unen** (`arte/unir_personaje.gd`, ver [arte](arte.md)): en el juego no hay nodos `torso`, `cabeza`…,
-  sino huesos de `Huesos`. Para teñir, `Union.color_de()` / `con_color()` (hay materiales estándar y con sombreador).
+  **Al importar se funden** (`arte/fundir_personaje.gd`, ver [arte](arte.md)): en el juego no hay nodos `torso`,
+  `cabeza`…, sino huesos de `Huesos`. Se tiñe por instancia (`tinte_ropa`).
 - **Fuera de pantalla** (`en_pantalla()`, margen `MARGEN_PANTALLA` 1,5 m) y en su rutina se anima a `RITMO_FUERA` 8 Hz
   (`Animador.intervalo`); reaccionando, huyendo, herido o muerto, a ritmo completo.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).

@@ -9,7 +9,6 @@ signal se_fue(fuera_de_cuadro: bool)  ## ya no está: porque dejó de verse o, a
 
 enum Estado { ESCONDIDO, RECIBIENDO, AGRADECIENDO, HUYENDO }
 
-const Union := preload("res://arte/unir_personaje.gd")
 const CLIPS: Array[StringName] = [&"asustarse", &"reverencia"]
 const PERFIL := preload("res://datos/aldeanos/nino.tres")
 const COSTE := 1
@@ -159,13 +158,7 @@ func a_la_vista() -> bool:
 	return false
 
 
-## Ropa de fugitivo: copia apagada (compartida, en Recursos) de cada material del modelo, menos la piel.
+## Ropa de fugitivo, apagada: la ropa va marcada en los vértices y se apaga por instancia.
 func _apagar_ropa() -> void:
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(i)
-			if mat and ("ropa" in mat.resource_name or mat.resource_name.begins_with("aldea_")) and Union.color_de(mat) != null:
-				mi.set_surface_override_material(i, Recursos.obtener(
-						StringName("refugiado_%s_%s" % [mat.get_class(), mat.resource_name]), func() -> Material:
-							return Union.con_color(mat, (Union.color_de(mat) as Color) * Color(APAGADO, APAGADO, APAGADO))))
+		(n as MeshInstance3D).set_instance_shader_parameter(&"apagar_tela", APAGADO)

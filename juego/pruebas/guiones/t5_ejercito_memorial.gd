@@ -78,7 +78,8 @@ func _retratar() -> void:
 
 func _capa_de(cuerpo: CuerpoCaido) -> Color:
 	var capa := cuerpo.modelo.find_child("capa_tela", true, false) as MeshInstance3D
-	return (capa.get_active_material(0) as BaseMaterial3D).albedo_color
+	var tinte: Variant = capa.get_instance_shader_parameter(&"tinte_ropa")
+	return tinte if tinte is Color else Color()
 
 
 func _formar(mem: Memorial) -> void:
