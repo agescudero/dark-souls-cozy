@@ -202,7 +202,7 @@ func _kit() -> void:
 	await _foto("recorrido")
 
 
-## Cada vecino, con su color en la tela y en sus piezas unidas.
+## Cada vecino, con su color de ropa en todas sus mallas.
 func _cada_uno_su_color(gente: Array[Aldeano]) -> void:
 	var mal: Array[String] = []
 	var vistos := 0
@@ -210,10 +210,10 @@ func _cada_uno_su_color(gente: Array[Aldeano]) -> void:
 		if a.color_ropa.a <= 0.0:
 			continue
 		for mi: MeshInstance3D in a.modelo.find_children("*", "MeshInstance3D", true, false):
-			if mi.mesh.surface_get_material(0).resource_name == "ropa":
+			if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				vistos += 1
-				var color: Variant = Aldeano.Union.color_de(mi.get_active_material(0))
-				if color == null or not (color as Color).is_equal_approx(a.color_ropa):
+				var tinte: Variant = mi.get_instance_shader_parameter(&"tinte_ropa")
+				if not (tinte is Color) or not (tinte as Color).is_equal_approx(a.color_ropa):
 					mal.append("%s %s" % [a.name, mi.name])
 	_comprobar(vistos > 0 and mal.is_empty(), "poblado: cada vecino lleva su color de ropa", ", ".join(mal))
 

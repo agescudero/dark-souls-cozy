@@ -30,12 +30,10 @@ uniform float rugosidad = 0.45;
 uniform float barniz = 0.3;
 uniform float barniz_rugosidad = 0.35;
 
-uniform bool unido = false;  // piezas unidas (unir_personaje.gd): la veta sale de la posición que tenía la pieza suelta
-
 varying vec3 p_pieza;
 
 void vertex() {
-	p_pieza = unido ? CUSTOM0.xyz : VERTEX;
+	p_pieza = VERTEX;
 }
 
 float hash(vec3 p) {

@@ -110,14 +110,11 @@ func _clasificar_piezas() -> void:
 				_espalda[arma] = []
 			(_espalda[arma] as Array).append(mi)
 			continue
-		if nombre.begins_with("mago_"):
+		if mi.has_meta(Piezas.CATEGORIA):  # fundida: ya dice de qué pieza es
+			(_piezas[mi.get_meta(Piezas.CATEGORIA)] as Array).append(mi)
+			continue
+		if nombre.begins_with("mago_"):  # su tela (las mallas rígidas ya traen la categoría)
 			cat = Equipo.TUNICA
-		elif _cuelga_de(mi, "baston"):
-			cat = Equipo.BASTON
-		elif _cuelga_de(mi, "mano_R"):
-			cat = Equipo.ESPADA
-		elif _cuelga_de(mi, "mano_L"):
-			cat = Equipo.ESCUDO
 		(_piezas[cat] as Array).append(mi)
 
 

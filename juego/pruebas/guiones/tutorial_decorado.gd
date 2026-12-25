@@ -70,8 +70,19 @@ func _cuerpos() -> void:
 				continue
 			if _cuelga_de(mi, cc.modelo, ["mano_R", "mano_L", "baston"]) and not nombre in con_armas:
 				con_armas.append(nombre)
+			if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				continue
+			# Fundido: la pieza de equipo va apuntada en la malla, y el apagado, por instancia.
+			if (mi.get_meta(Piezas.CATEGORIA, &"coraza") as StringName) != &"coraza" and not nombre in con_armas \
+					and not String(mi.name).begins_with("mago_"):
+				con_armas.append(nombre)
 			for i in mi.mesh.get_surface_count():
 				var m := mi.get_active_material(i)
+				if Piezas.es_comun(m):
+					var caido: Variant = mi.get_instance_shader_parameter(&"caido")
+					if not (caido is float and is_equal_approx(caido as float, 1.0)) and not nombre in no_apagados:
+						no_apagados.append(nombre)
+					continue
 				var original := mi.mesh.surface_get_material(i)
 				if m is BaseMaterial3D and (m as BaseMaterial3D).emission_enabled and not nombre in brillan:
 					brillan.append(nombre)

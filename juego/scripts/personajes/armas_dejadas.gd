@@ -28,8 +28,7 @@ func dejar() -> void:
 		return
 	dejadas = true
 	for mano: String in ["mano_R", "mano_L"]:
-		for n: Node in _e.modelo.find_child(mano, true, false).find_children("*", "MeshInstance3D", true, false):
-			var m := n as MeshInstance3D
+		for m: MeshInstance3D in Piezas.de_parte(_e.modelo, mano):
 			if m.is_visible_in_tree():  # el cuerno, aún oculto en la mano, no es un arma suya
 				m.visible = false
 				_escondidas.append(m)

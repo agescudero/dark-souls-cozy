@@ -82,16 +82,13 @@ func centro_tendido() -> Vector3:
 	return global_position
 
 
-## Capa y penacho del color de color_capa (AparienciaJugador ya le dio materiales propios: no toca los del .glb).
+## Capa y penacho del color de color_capa, por instancia (el material es de todos).
 func _pintar() -> void:
 	for n: Node in modelo.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.name != &"capa_tela" and mi.name != &"penacho":
 			continue
-		for i in mi.mesh.get_surface_count():
-			var mat := mi.get_active_material(i) as BaseMaterial3D
-			if mat:
-				mat.albedo_color = color_capa
+		mi.set_instance_shader_parameter(&"tinte_ropa", color_capa)
 
 
 ## Escudo en alto, quieto.

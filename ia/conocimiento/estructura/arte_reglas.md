@@ -24,6 +24,9 @@
 - Poses por dirección: brazos, hoja y escudo se colocan con vectores (`br`, `esp`, `esc` en `animaciones_v3.py`), en
   marco del personaje o del mundo.
 - Estilo y paleta: `docs/biblia_arte.md` (low-poly suavizado: lo hace `kit.py`). Presupuesto de triángulos: ver la tabla de `docs/biblia_arte.md` (Construcción): protagonista 20.000, jefe 18.000, realeza 16.000, común 12.000; tope duro y suelo del 85 % (`PresupuestoTriangulos`).
+- **Superficies en el juego:** ningún personaje pasa de 15 órdenes de dibujo (25 el protagonista), contadas tras
+  fundirlo (`PresupuestoTriangulos.tope_superficies()`, unitaria `prueba_salud`). Un modelo nuevo entra en
+  `ASIGNACION` y se funde solo; lo que el juego oculte, busque o cuelgue, hay que declararlo en `fundir_personaje.gd`.
 - Caras: tapadas salvo que haga falta enseñarlas, y entonces el **rostro estándar** (`kit.rostro`; `docs/biblia_arte.md`, «Rostros»).
 
 ## Control de calidad (obligatorio antes de enseñar animaciones)

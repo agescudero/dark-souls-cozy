@@ -267,9 +267,12 @@ func _comprobar_ropa(cuando: String) -> void:
 				mal.append(nombre)
 		elif (nombre.begins_with("yelmo") or nombre.begins_with("penacho") or nombre.begins_with("coraza")) and tunica and mi.is_visible_in_tree():
 			mal.append(nombre)
-		if nombre == "mago_cara":
-			var mat := mi.get_active_material(0) as BaseMaterial3D
-			cara_ok = mat != null and mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+		if nombre == "mago_unida":  # fundida: la cara son los vértices de tipo «hueco negro» (2)
+			var bits: PackedFloat32Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM3]
+			for k in range(3, bits.size(), 4):
+				if int(bits[k]) % 4 == 2:
+					cara_ok = true
+					break
 	print("equipo: ropa %s -> capas del mago %d, mal puestas %s, cara sin sombreado %s" % [cuando, capas_mago, mal, cara_ok])
-	_comprobar(capas_mago >= 2 and mal.is_empty(), "equipo: cada vestimenta enseña su capa (%s)" % cuando, str(mal))
+	_comprobar(capas_mago >= 1 and mal.is_empty(), "equipo: cada vestimenta enseña su capa (%s)" % cuando, str(mal))
 	_comprobar(cara_ok, "equipo: la cara del mago es negra sin sombreado (%s)" % cuando)

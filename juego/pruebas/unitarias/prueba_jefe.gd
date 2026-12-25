@@ -296,27 +296,41 @@ func _pierna(clip: String, f: int) -> float:
 func _pose(clip: String, f: float, nodo: String) -> Transform3D:
 	var anim := _animador.get_animation(clip)
 	var t := (f - 1) / FPS
-	var n := _modelo.find_child(nodo, true, false) as Node3D
 	var total := Transform3D.IDENTITY
+	var n: Node3D = null
+	# Fundido: las partes son huesos de «Huesos»; por encima de él siguen los nodos.
+	var esqueleto := Piezas.huesos(_modelo)
+	var i := esqueleto.find_bone(nodo) if esqueleto else -1
+	if i < 0:
+		n = _modelo.find_child(nodo, true, false) as Node3D
+	else:
+		while i >= 0:
+			var ruta_hueso := NodePath("%s:%s" % [_modelo.get_path_to(esqueleto), esqueleto.get_bone_name(i)])
+			total = _local(anim, ruta_hueso, esqueleto.get_bone_rest(i), t) * total
+			i = esqueleto.get_bone_parent(i)
+		n = esqueleto.get_parent() as Node3D
 	while n and n != _modelo:
-		var local := n.transform
-		var pos := local.origin
-		var rot := local.basis.get_rotation_quaternion()
-		var esc := local.basis.get_scale()
-		var ruta := NodePath(_modelo.get_path_to(n))
-		for i in anim.get_track_count():
-			if anim.track_get_path(i) != ruta:
-				continue
-			match anim.track_get_type(i):
-				Animation.TYPE_POSITION_3D:
-					pos = anim.position_track_interpolate(i, t)
-				Animation.TYPE_ROTATION_3D:
-					rot = anim.rotation_track_interpolate(i, t)
-				Animation.TYPE_SCALE_3D:
-					esc = anim.scale_track_interpolate(i, t)
-		total = Transform3D(Basis(rot).scaled_local(esc), pos) * total
+		total = _local(anim, NodePath(_modelo.get_path_to(n)), n.transform, t) * total
 		n = n.get_parent() as Node3D
 	return total
+
+
+## La transformada local de «ruta» en el segundo «t»: la de sus pistas y, donde no las haya, la de reposo.
+func _local(anim: Animation, ruta: NodePath, reposo: Transform3D, t: float) -> Transform3D:
+	var pos := reposo.origin
+	var rot := reposo.basis.get_rotation_quaternion()
+	var esc := reposo.basis.get_scale()
+	for i in anim.get_track_count():
+		if anim.track_get_path(i) != ruta:
+			continue
+		match anim.track_get_type(i):
+			Animation.TYPE_POSITION_3D:
+				pos = anim.position_track_interpolate(i, t)
+			Animation.TYPE_ROTATION_3D:
+				rot = anim.rotation_track_interpolate(i, t)
+			Animation.TYPE_SCALE_3D:
+				esc = anim.scale_track_interpolate(i, t)
+	return Transform3D(Basis(rot).scaled_local(esc), pos)
 
 
 func _global(raiz: Node3D, n: Node3D) -> Transform3D:

@@ -42,7 +42,8 @@ alejarse, marca ▼.
 
 ### `apariencia_jugador.gd` — `AparienciaJugador`
 Solo lo visual: enseña u oculta piezas del equipo, armas a la espalda (nodos `funda_*`), sombra bajo los pies y
-punto donde se clavan las flechas.
+punto donde se clavan las flechas. El modelo llega fundido: cada malla dice su pieza de equipo en la meta
+`categoria` (la tela, por el prefijo `mago_`); las armas guardadas siguen siendo nodos.
 - **Entrada:** `aplicar(equipo)`, `poner_en_espalda(si)`, `en_espalda()`, `mallas(pieza)`, `mallas_espalda(pieza)`,
   `punto_anclaje(en_escudo)`, `encender_cristal(bool)` / `cristal_encendido()` (el cristal del bastón en el gesto del primer fuego: luz naranja y malla emisiva).
 - **Mecánicas:** [equipo](../mecanicas/equipo.md), [armas_guardadas](../mecanicas/armas_guardadas.md).

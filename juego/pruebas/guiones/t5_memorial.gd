@@ -99,9 +99,9 @@ func _caido() -> void:
 			"t5_memorial: el caído tiene su memorial, en su zona")
 	for pieza: String in ["capa_tela", "penacho"]:
 		var mi := entrada.cuerpo.modelo.find_child(pieza, true, false) as MeshInstance3D
-		var mat := mi.get_active_material(0) as BaseMaterial3D
-		_comprobar(mat != null and mat.albedo_color.is_equal_approx(EntradaDescenso.VERDE),
-				"t5_memorial: %s, verde musgo" % pieza, str(mat.albedo_color if mat else Color()))
+		var tinte: Variant = mi.get_instance_shader_parameter(&"tinte_ropa")  # fundido: el color va por instancia
+		_comprobar(tinte is Color and (tinte as Color).is_equal_approx(EntradaDescenso.VERDE),
+				"t5_memorial: %s, verde musgo" % pieza, str(tinte))
 	_comprobar(mem.color_cinta.is_equal_approx(EntradaDescenso.VERDE), "t5_memorial: la cinta, del mismo verde")
 	await _foto("caido")
 	await _mirar_a(mem.global_position)

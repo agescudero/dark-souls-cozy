@@ -240,9 +240,8 @@ func _armas_en_el_suelo() -> Node3D:
 		pieza.basis = Basis(Vector3.UP, deg_to_rad(datos[1][1] as float)) * Basis(Vector3.RIGHT, -PI / 2.0)
 		pieza.position = Vector3(donde.x, MapaTutorial.altura_pisable(donde) + (datos[2] as float), donde.y)
 		armas.add_child(pieza)
-		for n: Node in (datos[0] as Node).get_children():
-			if n is MeshInstance3D:
-				pieza.add_child(n.duplicate())
+		for mi in Piezas.armas_de(caballero, String((datos[0] as Node).name)):
+			pieza.add_child(mi)
 	caballero.free()
 	armas.add_child(BrilloUsable.new())
 	var i := Interactuable.new()
