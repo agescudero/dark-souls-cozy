@@ -33,7 +33,8 @@ const SIN_TURNO := 4  ## hasta tantos guiones no se hace cola
 const PUERTO_TURNO := 47831  ## quien lo escucha tiene el turno; se libera solo al morir el proceso
 const DURACIONES := "user://duraciones_bateria.json"  ## común a todos los worktrees
 ## Guiones que miden o se miran a ojo (fps, capturas, cronometrajes): fuera de la batería normal; se lanzan con «extra».
-const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera", "aldea_rendimiento"]
+const MANUALES: Array[String] = ["t3_pelea", "tutorial_rendimiento", "tutorial_atmosfera", "t2_atmosfera", "t3_atmosfera", "aldea_rendimiento", "base_rendimiento",
+		"tutorial_base_rendimiento"]
 const CIERRE_BRUSCO := -1073741819  ## 0xC0000005 en Windows: acceso a memoria inválido (ver _trabajador)
 
 var _informe: PackedStringArray = []

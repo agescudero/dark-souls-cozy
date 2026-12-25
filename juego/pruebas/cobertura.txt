@@ -91,6 +91,10 @@ juego/scripts/escenario/kit_poblado | poblado
 juego/arte/poblado/ | poblado
 juego/arte/shaders/poblado | poblado
 juego/pruebas/guiones/aldea_rendimiento | aldea_rendimiento
+juego/pruebas/guiones/base_rendimiento | base_rendimiento
+juego/pruebas/guiones/tutorial_base_rendimiento | tutorial_base_rendimiento
+juego/pruebas/rendimiento/ | @humo
+juego/export_presets.cfg | @humo
 juego/datos/aldeanos | poblado
 juego/scripts/personajes/figurante | poblado poblado_rume
 juego/scripts/personajes/deambulante | poblado poblado_rume zonas

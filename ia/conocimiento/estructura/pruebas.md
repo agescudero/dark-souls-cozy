@@ -3,7 +3,7 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; **solo si la pide Álvaro**) · `pruebas.bat extra` (solo los 6 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios <bloques>` (humo,
+**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; **solo si la pide Álvaro**) · `pruebas.bat extra` (solo los 8 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento`, `base_rendimiento`, `tutorial_base_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios <bloques>` (humo,
 esos bloques y lo que toca lo cambiado; ver abajo) · `pruebas.bat <bloque>…` · `pruebas.bat <guion> <guion>…` ·
 `pruebas.bat secuencial` · `real` (en tiempo real) · `paralelo=<n>`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
@@ -26,12 +26,15 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 - `piloto/piloto_ejercito.gd`: base de los `t5_ejercito_*` (tutorial con el tramo 5, coordenadas locales, esperar un estado, morir).
 - `piloto/piloto_muro.gd`: base de los guiones `t5_muro_*` (`_preparar`, `_activar`, `_equipar`, `_estocada`, `_tras_la_salva`, `_vencer_con_espada`, `_sin_morir`).
 - `datos/ruta_tutorial.gd`: recorrido de referencia del tutorial (de ① a ⑮).
+- `piloto/medidor.gd`: base de los guiones `*base_rendimiento`: cronometra un punto (proceso y física con marcas propias; CPU de render y GPU del motor), aplica una variante (`sin_personajes`, `ocultos`, `sin_animar`, `sin_sombras`, `media_resolucion`; `espera_proceso` y `espera_fisica` validan las marcas) y escribe una línea JSON (`--salida=`).
+- `rendimiento/lanzar.gd` (lo lanza `rendimiento.bat`, raíz del repo, con Godot cerrado; `rendimiento-base`): exporta (preset `Medicion` de `juego/export_presets.cfg`), lanza cada punto en un proceso aparte, tres pasadas, y escribe `tasks/rendimiento-base/recursos/informe.md`. Opciones: `--pasadas=`, `--solo=`, `--sin-exportar`, `--sin-integrada`, `--segundos=`, `--ocupado`. Las cuentas (medianas, diferencia, qué limita) están en `rendimiento/resumen.gd`.
 - Los guiones que empiezan por `tutorial_` o `t2_` juegan el tutorial; los `muestra_`, la escena de muestra; los demás, la demo.
 
 ## Unitarias (`unitarias/`)
 | Prueba | Qué cubre |
 |---|---|
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, que cada grabado cabe en el campo de su muro (`grabados_encajan`) y, del sello (`kit-drazgo-sello`): cristal de dos materiales cobalto sin blanco, pedestal (nodo `Cristal` a 3,6 m, plinto y columna de radio 0,35 sin cilindros), puerta grande (nodos, mitades del sello con material propio, `ChoqueLosa` aparte) y el JSON del relieve |
+| `prueba_rendimiento` | Las cuentas de la medición base (`rendimiento/resumen.gd`): mediana, diferencia entre pasadas, qué limita y si son los personajes |
 | `prueba_salud` | Salud del proyecto: todos los scripts compilan con tipos obligatorios, cada archivo del juego y del arte sale en su ficha de `ia/conocimiento/estructura/`, `cobertura.txt` sin guiones sueltos ni inexistentes, cada guion en un bloque, cada archivo de `juego/` con fila y selección de guiones por cambios (`seleccion.gd`), y `PresupuestoTriangulos` (topes y suelo por categoría; cada `.glb` de personaje) |
 | `prueba_interfaz` | Mapa de botones (`Controles`: pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda), `IconosEntrada` y `datos/textos.csv` (claves, traducciones y marcas de botón) |
 | `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), vecinos unidos (una malla por material, una de sombra, mismos triángulos y ≤ 1 mm en todos los clips frente al `.glb` sin unir), clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |
@@ -78,6 +81,8 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `tutorial_avance` | Submenú «Avanzar» del menú (abrir, saltos, volver, textos) y `NivelTutorial.aplicar_avance()` con `camara`, `sala_sello` y `mirador`: su sitio, equipo, 5 de esperanza, checkpoint, sellos apagados y puerta |
 | `poblado_rume` | Túnel y plaza de ida y vuelta, armas guardadas, rampa y mirador, saltos contra todos los bordes; la penumbra y su vuelta atrás; los Rumes (gestos, figurantes, el anciano no sale); savia y copos; fps en la plaza con ventana |
 | `aldea_rendimiento` (manual) | Aldea de la demo: ms, p99 (≤ 16,6 ms, mediana de 3 pasadas), draw calls (≤ 1550 en el centro con vecinos quietos), triángulos y memoria de vídeo en tres sitios × tres zooms, con y sin el kit, y desglose; escribe en `tasks/aligerar-vecinos/recursos/`; `--etiqueta=`, `--capturas=`, `--muestra=x,z` (solo fotos) |
+| `base_rendimiento` (manual) | Medición base, demo: `aldea` y `poblado_rume` (`piloto/medidor.gd`); sin ventana solo comprueba el montaje |
+| `tutorial_base_rendimiento` (manual) | Medición base, tutorial: `ejercito`, `camara_llama` y `panoramica` |
 | `recarga_efectos` | Recargar en mitad de efectos no da errores |
 | `reinicio` | «Reiniciar» y la tecla R |
 | `sigilo` | Desprevenidos, vista, oído, alerta, furtivo (en la cripta) |

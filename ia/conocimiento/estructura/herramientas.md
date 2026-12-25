@@ -2,7 +2,7 @@
 
 > Rutas de los programas, utilidades de Godot por línea de comandos y los datos que no son código.
 > **Palabras clave:** Godot, Blender, Git, ruta, consola, headless, importar, utilidad, iconos, texturas, hoja de
-> contactos, hoja de fotogramas, audio, WAV, textos, traducción.
+> contactos, hoja de fotogramas, audio, WAV, textos, traducción, exportar, plantillas, preset, rendimiento, medición.
 
 ## Programas en el PC (Windows)
 | Herramienta | Ruta |
@@ -24,6 +24,11 @@ godot --headless --path juego -s res://utilidades/generar_iconos.gd      # icono
 godot --path juego --script utilidades/hoja_fotogramas.gd -- <salida.png> <lado> <carpeta>:<f1,f2...>
 godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <hasta> <paso> <salida.png> [recorte]
 ```
+
+## Exportar y medir el rendimiento
+- Plantillas de exportación 4.7.2 en `%APPDATA%\Godot\export_templates\4.7.2.stable\` (solo las de Windows; de la publicación oficial de Godot en GitHub). No se versionan.
+- `juego/export_presets.cfg`, preset `Medicion`: incluye `pruebas/` y los `.json`; sale a `juego/export/` (ignorada). **No es el preset para publicar.**
+- `rendimiento.bat` (raíz): medición base completa, con Godot cerrado (ver [pruebas](pruebas.md)).
 
 ## Utilidades (`juego/utilidades/`)
 - `generar_texturas.gd`: genera `juego/arte/texturas/` (son la fuente de verdad de esas texturas).

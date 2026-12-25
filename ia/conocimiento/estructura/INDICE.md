@@ -25,4 +25,4 @@ no el archivo entero.
 | [jugador](jugador.md) | `Jugador` y sus componentes | jugador, caballero, componente, fijador, carrera, funda, curarse, cambio de atuendo |
 | [nucleo](nucleo.md) | Autoloads y utilidades comunes: `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada`, `EstadoJuego`, `Capas`, `Medidas`, `Efectos` | autoload, capas, medidas, radio, efectos, recursos, estado de la partida |
 | [personajes](personajes.md) | `Personaje`, enemigos, NPC y `Animador` | personaje, enemigo, esqueleto, arquero, mago, aldeano, deambulante, figurante, rume, animador, flanqueo, grupo de ataque, director de disparos, salva, vigía, tabas, delatable |
-| [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt, reloj simulado, cola, batería lenta, intermitente, fixed-fps |
+| [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt, reloj simulado, cola, batería lenta, intermitente, fixed-fps, rendimiento, medición, fps, CPU, GPU, medidor |
