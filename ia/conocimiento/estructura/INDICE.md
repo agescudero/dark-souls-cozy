@@ -12,7 +12,7 @@ no el archivo entero.
 | Ficha | Qué cubre | Palabras clave |
 |---|---|---|
 | [arte](arte.md) | Scripts de Blender (kit, personajes, escenario), `.glb` exportados, importación en Godot, sombreadores, texturas, comandos | Blender, modelo, animación, clip, kit, glb, importar, shader, textura, madera, mago negro, mago enemigo, hechicero, estatua, diosa, Elanda, rume, poblado, raíz, presupuesto, triángulos, tabas, cuerno, empujar, atrezo, unir mallas, draw calls, vecinos |
-| [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos, presupuesto, tope |
+| [arte_reglas](arte_reglas.md) | Arte como código, convenciones del muñeco, control de calidad y lecciones aprendidas | holguras, choques, yelmo, escudo, 24 fps, muelles, ANIMS, triángulos, presupuesto, tope, superficies, draw calls, órdenes de dibujo, coste, ahorro |
 | [combate](combate.md) | `scripts/combate/`: `Golpe`, `BolaFuego`, `Flecha`, `Devolucion`, `Percepcion` | golpe, golpeable, proyectil, flecha, bola, devolver, percepción |
 | [documentacion](documentacion.md) | Qué hay en `docs/`, `juego/README.md`, `juego/tasks/`, `referencias/` y cada sección | docs, ficha, biblia, arquitectura, SPEC, PROGRESO, referencia |
 | [equipo](equipo.md) | `scripts/equipo/`: `Equipo` y `Pieza` | equipo, pieza, catálogo, velocidad, obtenidas, atuendo, ruleta, vida por equipo |
@@ -25,4 +25,4 @@ no el archivo entero.
 | [jugador](jugador.md) | `Jugador` y sus componentes | jugador, caballero, componente, fijador, carrera, funda, curarse, cambio de atuendo |
 | [nucleo](nucleo.md) | Autoloads y utilidades comunes: `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada`, `EstadoJuego`, `Capas`, `Medidas`, `Efectos` | autoload, capas, medidas, radio, efectos, recursos, estado de la partida |
 | [personajes](personajes.md) | `Personaje`, enemigos, NPC y `Animador` | personaje, enemigo, esqueleto, arquero, mago, aldeano, deambulante, figurante, rume, animador, flanqueo, grupo de ataque, director de disparos, salva, vigía, tabas, delatable |
-| [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt, reloj simulado, cola, batería lenta, intermitente, fixed-fps, rendimiento, medición, fps, CPU, GPU, medidor |
+| [pruebas](pruebas.md) | Batería, base de unitarias, piloto y qué cubre cada guion | prueba, guion, piloto, unitaria, batería, resultado.txt, reloj simulado, cola, batería lenta, intermitente, fixed-fps, rendimiento, medición, fps, CPU, GPU, medidor, presupuesto, draw calls, p99, ventana |

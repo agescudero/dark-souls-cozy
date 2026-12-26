@@ -3,6 +3,8 @@ extends SceneTree
 ##   herramientas/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path juego -s res://pruebas/ejecutar.gd
 ## Opciones (detrás de --):  unitarias  (solo las rápidas)  ·  <guion> ...  (solo esos guiones)  ·  secuencial
 ##   extra  (solo los guiones manuales: MANUALES, fuera de la batería normal)
+##   rendimiento  (con ventana: órdenes de dibujo y percentil 99 de cada punto, rendimiento/presupuesto.gd)
+##   La batería completa, y «cambios» si toca arte o niveles, pasan además la tirada rápida con ventana (solo dibujo).
 ##   <bloque> ...  (los de esos bloques de cobertura.txt: t5.terraplen, mec.combate…)
 ##   cambios  (humo, los bloques nombrados y los guiones de lo que has tocado respecto a main, según cobertura.txt)
 ##   desde=<rama o commit>  (con «cambios»: comparar con eso en vez de con main)
@@ -22,8 +24,10 @@ extends SceneTree
 ## Al final escribe el informe completo en pruebas/resultado.txt y sale con código 1 si algo falló.
 
 const Seleccion := preload("res://pruebas/seleccion.gd")
+const Presupuesto := preload("res://pruebas/rendimiento/presupuesto.gd")
+const PASADAS_RENDIMIENTO := 3  ## en «rendimiento», vale la mediana
 const CARPETA_GUIONES := "res://pruebas/guiones"
-const OPCIONES: Array[String] = ["unitarias", "secuencial", "extra", "cambios", "real"]
+const OPCIONES: Array[String] = ["unitarias", "secuencial", "extra", "cambios", "real", "rendimiento"]
 ## Sin medidas previas, por delante (los más largos que se conocen).
 const PRIMEROS: Array[String] = ["t5_recorrido", "t5_limites", "t2_limites", "t5_troncos", "t4_sala_sello", "t4_limites"]
 const EN_PARALELO := 8  ## procesos de Godot a la vez (8 núcleos; con reloj simulado: 4 → 652 s, 6 → 456 s, 8 → 393 s)
@@ -79,7 +83,11 @@ func _process(_delta: float) -> bool:
 			for g in MANUALES:
 				if not g in elegidos:
 					elegidos.append(g)
+		# Pasada con ventana: «completa» (dibujo y p99), «rapida» (solo dibujo) o ninguna.
+		var ventana := "completa" if "rendimiento" in args else ""
 		if "cambios" in args:
+			if ventana == "" and Seleccion.pide_ventana(_archivos_cambiados(args)):
+				ventana = "rapida"
 			for g in _guiones_de_los_cambios(args, todos, cobertura, pedidos):
 				if not g in elegidos:
 					elegidos.append(g)
@@ -91,19 +99,23 @@ func _process(_delta: float) -> bool:
 				for g: String in definidos[b]:
 					if not g in elegidos:
 						elegidos.append(g)
-		elif elegidos.is_empty() and not "extra" in args:
+		elif elegidos.is_empty() and not "extra" in args and ventana == "":
 			elegidos = todos
-		if not elegidos.is_empty():
+			ventana = "rapida"
+		if not elegidos.is_empty() or ventana != "":
 			var paralelo := 1 if "secuencial" in args else EN_PARALELO
 			for a in args:
 				if a.begins_with("paralelo="):
 					paralelo = maxi(a.trim_prefix("paralelo=").to_int(), 1)
-			if elegidos.size() > SIN_TURNO:
+			if elegidos.size() > SIN_TURNO or ventana != "":
 				var espera := _pedir_turno()
 				if espera > 0.0:
 					_linea("(en cola %.0f s esperando a otra batería; no cuentan en el total)" % espera)
 					t0 += int(espera * 1000.0)
-			fallos += _guiones(Seleccion.ordenar(elegidos, _duraciones().get(_modo(), {}), PRIMEROS), paralelo)
+			if not elegidos.is_empty():
+				fallos += _guiones(Seleccion.ordenar(elegidos, _duraciones().get(_modo(), {}), PRIMEROS), paralelo)
+			if ventana != "":  # después y de uno en uno: nada más dibujando a la vez
+				fallos += _rendimiento(ventana == "completa")
 	_linea("")
 	_linea("══ %s: %d fallos (%.0f s) ══" % ["TODO BIEN" if fallos == 0 else "HAY FALLOS", fallos,
 			(Time.get_ticks_msec() - t0) / 1000.0])
@@ -251,6 +263,45 @@ func _guiones(lista: Array[String], paralelo: int) -> int:
 	for g in lista:
 		fallos += _analizar(g, _resultados[g])
 	return fallos
+
+
+# --- 3. Presupuesto de rendimiento (con ventana) ----------------------------------------------
+
+func _rendimiento(completa: bool) -> int:
+	_linea("")
+	_linea("── Rendimiento (con ventana; %s) ──" % ("órdenes de dibujo y p99" if completa else "órdenes de dibujo"))
+	var otro := completa and _hay_otro_godot()
+	var medidas: Array = []
+	var fallos := 0
+	for pasada in (PASADAS_RENDIMIENTO if completa else 1):
+		for g in Presupuesto.GUIONES:
+			var args := PackedStringArray(["--audio-driver", "Dummy", "--path", ProjectSettings.globalize_path("res://"),
+					"--", "--piloto", "--guion=" + g, "--pasada=%d" % (pasada + 1)])
+			if not completa:
+				args.append("--segundos=%.1f" % Presupuesto.SEGUNDOS_RAPIDA)
+			var t0 := Time.get_ticks_msec()
+			var r := _lanzar(args)
+			r["s"] = (Time.get_ticks_msec() - t0) / 1000.0
+			medidas.append_array(Presupuesto.medidas(r["salida"]))
+			fallos += _analizar(g, r)
+	var v: Dictionary = Presupuesto.juzgar(medidas, completa, otro)
+	for l: String in v["bien"]:
+		_linea("  ✓ " + l)
+	for l: String in v["avisos"]:
+		_linea("  ⚠ " + l)
+	for l: String in v["fallos"]:
+		_linea("  ✗ " + l)
+	return fallos + (v["fallos"] as Array).size()
+
+
+## Otro Godot que no sea una batería (p. ej. el editor): el p99 de la medida no vale.
+func _hay_otro_godot() -> bool:
+	var salida := []
+	var orden := "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'Godot*' -and $_.CommandLine -notlike '*ejecutar.gd*' }" \
+			+ " | ForEach-Object { $_.ProcessId }"  # sin comillas dobles: no llegan bien
+	if OS.execute("powershell", ["-NoProfile", "-Command", orden], salida) != 0:
+		return false
+	return "".join(salida).strip_edges() != ""
 
 
 func _trabajador(pendientes: Array) -> void:

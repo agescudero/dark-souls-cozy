@@ -74,6 +74,9 @@ Sigue `ia/comandos/mantener_conocimiento.md`. Como mínimo:
   arreglar, explícalo uno a uno.
 - Repasa **cada criterio de aceptación** del SPEC y márcalo `[x]` con su evidencia: prueba que lo cubre, medida o
   ruta de la captura. Los que dependan de Álvaro («lo valida jugando») quedan sin marcar y se le piden.
+- Si la tarea añade o cambia arte o un nivel: pasa `pruebas.bat rendimiento` y anota en «Coste de rendimiento» del
+  SPEC lo medido (antes → después). Un tope de `pruebas/rendimiento/presupuesto.gd` o de superficies no se sube para que
+  pase la prueba: es una decisión de Álvaro.
 - Comprueba que los números de las fichas tocadas coinciden con el código.
 - Si la tarea cambia algo que se ve, genera capturas, vídeo u hojas de fotogramas (piloto, `hoja_contactos.gd`,
   `hoja_fotogramas.gd`, renders de Blender) y enséñalos.

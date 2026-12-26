@@ -61,6 +61,33 @@ static func tope_superficies(glb: String) -> int:
 	return 25 if categoria_de(glb) == &"protagonista" else 15
 
 
+## Escenario y atrezo (tarea presupuesto-rendimiento): todo `.glb` de arte/ que no sea de un personaje. Ocultas
+## incluidas, sin contar las de solo sombra.
+const TOPE_ESCENA := 10
+
+## Modelos que ya pasaban de TOPE_ESCENA al poner el tope: congelados, no pueden crecer. Los que bajen de él se sacan
+## de la lista (lo exige prueba_salud).
+const PENDIENTES_ESCENA := {
+	"trono_reina_v1": 40,
+	"trono_rey_v1": 36,
+	"memorial_v1": 36,
+	"atrezo_esqueleto_v1": 34,
+	"armas_rotas_v1": 16,
+	"sombrero_caido_v1": 14,
+}
+
+
+## Un `.glb` de personaje, o la versión sin animar de uno (no se funde ni sale en el juego).
+static func es_de_personaje(glb: String) -> bool:
+	var base := _base(glb)
+	return ASIGNACION.has(base) or ASIGNACION.has(base + "_animado")
+
+
+## Lo que puede tener un modelo de escenario o atrezo: su cifra congelada o TOPE_ESCENA.
+static func tope_superficies_escena(glb: String) -> int:
+	return PENDIENTES_ESCENA.get(_base(glb), TOPE_ESCENA) as int
+
+
 static func superficies(escena: Node) -> int:
 	var total := 0
 	for n: Node in escena.find_children("*", "MeshInstance3D", true, false):

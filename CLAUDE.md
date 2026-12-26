@@ -97,6 +97,8 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
   los guiones de lo que has cambiado respecto a `main`. Es la que se pasa **durante el desarrollo, al terminar un cambio y
   antes de fusionar**. Los bloques (por zona y mecánica) están en `juego/pruebas/cobertura.txt`; si cambias a propósito una
   mecánica que afecta hacia atrás (salto, daño, cámara…), nombra los de todo lo que toca.
+- **Ventana:** si cambia arte o niveles, `cambios` abre además una ventana del juego ≈ 1 min (cuenta órdenes de
+  dibujo). `pruebas.bat rendimiento` mide además el percentil 99.
 - **La batería completa (`pruebas.bat` a secas, ≈ 7 min) solo cuando Álvaro la pida expresamente.** Ni al terminar ni al
   fusionar. `pruebas.bat unitarias` (30 s), `pruebas.bat <guion|bloque>…` para iterar y `pruebas.bat extra` (fps, tiempos
   y atmósfera a ojo, solo cuando haga falta). Nada se da por terminado sin ver lo suyo en verde, o sin explicar a Álvaro
@@ -112,6 +114,9 @@ raíz del repo; su mensaje dice cómo seguir (dar el tramo o la carpeta).
 - **Presupuesto de triángulos por categoría** (protagonista 20.000 · jefe 18.000 · realeza 16.000 · común 12.000, tope
   duro y suelo del 85 %): tabla en `docs/biblia_arte.md`, datos en `juego/arte/presupuesto_triangulos.gd`, lo hace
   cumplir `prueba_salud`. Manos con dedos solo los Rumes.
+- **Coste de rendimiento:** toda tarea de arte o de nivel sigue las directrices de ahorro de `arte_reglas.md` («Coste y
+  ahorro»: superficies por modelo, órdenes de dibujo por punto de referencia, p99 < 16,7 ms) y declara su coste en el
+  SPEC. Los topes los hacen cumplir `prueba_salud` y la pasada con ventana; no se suben sin preguntar a Álvaro.
 - **Antes de modelar, animar o regenerar un `.glb`: `ia/conocimiento/estructura/arte_reglas.md`** (control de calidad
   y lecciones aprendidas). La fuente de verdad son los scripts de Python, nunca los `.glb`.
 - Comandos de Blender y Godot: `ia/conocimiento/estructura/arte.md` y `herramientas.md`.

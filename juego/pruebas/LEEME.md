@@ -17,6 +17,7 @@ pruebas.bat cambios            unitarias + humo + los guiones de lo que has toca
 pruebas.bat cambios t5.muro    lo mismo y, además, los bloques que nombres
 pruebas.bat t3 t4              solo esos bloques (las unitarias siempre van)
 pruebas.bat cambios desde=X    lo mismo, comparando con la rama o el commit X en vez de con main
+pruebas.bat rendimiento        con ventana: órdenes de dibujo y percentil 99 de cada punto (rendimiento/presupuesto.gd); la rápida (solo dibujo) va sola en la completa y en «cambios» si toca arte o niveles
 pruebas.bat unitarias          solo las unitarias (30 s)
 pruebas.bat equipo foso        solo esos guiones (las unitarias siempre van)
 pruebas.bat errata             un nombre que no es guion, bloque ni opción: falla sin lanzar nada
