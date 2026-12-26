@@ -16,8 +16,8 @@ const MS_DE_MAS := 1.0  ## ms medios que puede añadir el kit (la aldea ya no ll
 const DRAWS_DE_MAS := 30
 const TRIANGULOS_DE_MAS := 40000
 const PASADAS := 3  ## veces que se mide cada punto; vale la mediana (tarea aligerar-vecinos)
-const P99_MAXIMO := 16.6  ## ms: 60 fps
-const DRAWS_QUIETOS := 1550  ## órdenes de dibujo como mucho en el centro, zoom normal, con los vecinos quietos
+const Presupuesto := preload("res://pruebas/rendimiento/presupuesto.gd")
+const P99_MAXIMO := Presupuesto.P99_MAXIMO
 
 var _etiqueta := "ahora"
 
@@ -109,14 +109,14 @@ func guion() -> void:
 	_comprobar(coste[0] <= MS_DE_MAS and coste[1] <= DRAWS_DE_MAS and coste[2] <= TRIANGULOS_DE_MAS,
 			"aldea_rendimiento: el kit añade como mucho 1 ms, 30 órdenes de dibujo y 40.000 triángulos",
 			"%.2f ms, %d, %d" % coste)
-	_comprobar(lentos.is_empty(), "aldea_rendimiento: p99 ≤ 16,6 ms en los tres sitios y zooms", ", ".join(lentos))
+	_comprobar(lentos.is_empty(), "aldea_rendimiento: p99 ≤ 16,7 ms en los tres sitios y zooms", ", ".join(lentos))
 	_colocar(SITIOS[1][1])
 	jugador.camara.forzar_nivel(CamaraIso.Zoom.NORMAL)
 	get_parent().get_node(^"Aldeanos").process_mode = Node.PROCESS_MODE_DISABLED
 	await _esperar(1.5)
 	var quietos: int = (await _medir(1.0))["draws"]
-	_comprobar(quietos <= DRAWS_QUIETOS,
-			"aldea_rendimiento: en el centro, con los vecinos quietos, ≤ %d órdenes de dibujo" % DRAWS_QUIETOS, "%d" % quietos)
+	_comprobar(quietos <= Presupuesto.tope("aldea"),
+			"aldea_rendimiento: en el centro, con los vecinos quietos, ≤ %d órdenes de dibujo" % Presupuesto.tope("aldea"), "%d" % quietos)
 	_terminar()
 
 

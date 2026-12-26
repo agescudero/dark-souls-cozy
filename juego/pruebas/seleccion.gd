@@ -16,6 +16,9 @@ const HUMO := "humo"
 const NADA := "-"
 const RAIZ_JUEGO := "juego/"
 const CARPETA_GUIONES := "juego/pruebas/guiones/"
+## Lo que, al cambiar, pide ademÃ¡s la tirada con ventana que cuenta las Ã³rdenes de dibujo (rendimiento/presupuesto.gd).
+const PREFIJOS_VENTANA: Array[String] = ["juego/arte/", "juego/escenas/", "juego/scripts/escenario/", "juego/project.godot",
+		"juego/pruebas/rendimiento/presupuesto"]
 
 
 ## {nombre: Array[String] de guiones} de las líneas «@nombre = …».
@@ -101,6 +104,14 @@ static func elegir(cambios: PackedStringArray, filas: Array, todos: Array[String
 	if not huerfanos.is_empty():
 		motivo += "; %s no está en cobertura.txt" % huerfanos[0]
 	return {"guiones": lista, "motivo": motivo}
+
+
+## Â¿Toca arte o niveles?
+static func pide_ventana(cambios: PackedStringArray) -> bool:
+	for c: String in cambios:
+		if PREFIJOS_VENTANA.any(func(p: String) -> bool: return c.begins_with(p)):
+			return true
+	return false
 
 
 ## Archivos de `juego/` que no encajan en ninguna fila (los guiones se responden solos).

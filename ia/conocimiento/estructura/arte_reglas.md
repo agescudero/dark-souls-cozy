@@ -29,6 +29,34 @@
   `ASIGNACION` y se funde solo; lo que el juego oculte, busque o cuelgue, hay que declararlo en `fundir_personaje.gd`.
 - Caras: tapadas salvo que haga falta enseñarlas, y entonces el **rostro estándar** (`kit.rostro`; `docs/biblia_arte.md`, «Rostros»).
 
+## Coste y ahorro (obligatorio en toda tarea de arte o de nivel; `presupuesto-rendimiento`)
+
+**Presupuestos** (los hacen cumplir las pruebas; no se suben sin preguntar a Álvaro; detalle en [pruebas](pruebas.md)):
+
+| Qué | Tope | Dónde |
+|---|---|---|
+| Superficies de un personaje | 15; 25 el protagonista | `PresupuestoTriangulos.tope_superficies()` |
+| Superficies de escenario o atrezo | 10 (lo ideal, 1) | `PresupuestoTriangulos.TOPE_ESCENA` |
+| Ya pasados, congelados | tronos 40 y 36, memorial 36, atrezo del esqueleto 34, armas rotas 16, sombrero caído 14 | `PresupuestoTriangulos.PENDIENTES_ESCENA` |
+| Órdenes de dibujo por punto | aldea 850 · poblado Rume 350 · campamento 1.000 · cámara de la llama 1.100 · ejército 450 · panorámica 100 (nunca > 1.500) | `pruebas/rendimiento/presupuesto.gd` `DRAWS` |
+| Percentil 99 a 1080p | < 16,7 ms en la RTX 4060 | `presupuesto.gd` `P99_MAXIMO` |
+
+**Directrices de ahorro:**
+1. **Personajes:** muñeco por piezas en Blender, fundido al importar (`fundir_personaje.gd`) con `personaje_comun.tres`.
+   En malla aparte solo lo que se oculta, se busca o brilla. Un sombreador propio nuevo es una superficie más.
+2. **Escenario y atrezo:** las piezas de una composición se funden en una malla; un material y color por vértice, como
+   el kit de poblado (1 superficie).
+3. **Lo repetido** (árboles, piedras, matas): `MultiMesh` repartido por celdas con `Trozos`; malla y material de
+   `Recursos.obtener()`.
+4. **Sombras:** lo pequeño no proyecta (`cast_shadow` apagado); los personajes llevan una sombra unida. Como mucho una
+   luz con sombra por zona nueva; las demás, sin sombra.
+5. **Mundo continuo:** lo de un tramo cuelga de su nodo para que se pueda dormir; nada global sin devolver.
+6. **Ya probado y sin ganancia, no repetir:** agrupar muros sueltos en `MultiMesh`; trocear la vegetación por tramo;
+   bajar el filtro de sombra (granula y Álvaro no lo quiere).
+7. Una malla fundida no tiene niveles de detalle: suben los triángulos dibujados; respeta el presupuesto de triángulos.
+
+**Declarar el coste:** sección «Coste de rendimiento» del SPEC (`ia/comandos/plantilla_spec.md`).
+
 ## Control de calidad (obligatorio antes de enseñar animaciones)
 - Ejecuta `comprobar_choques.py` sobre los clips tocados: **todas las holguras deben ser ≥ 0**. Mide escudo–yelmo y
   hoja–cabeza/coraza; con el hechicero, bastón/mangas–rostro/sombrero, bastón–suelo y sombrero–suelo; en personajes sin

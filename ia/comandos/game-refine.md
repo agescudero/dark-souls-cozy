@@ -46,7 +46,9 @@ corrígela ya** (`ia/comandos/mantener_conocimiento.md`) y anótalo para el SPEC
    muere a mitad, en pausa, con un menú abierto, al reiniciar, con cada pieza de equipo, con cada tipo de enemigo,
    con las armas guardadas, en el tutorial y en la demo, con mando y con teclado.
 4. **Coste y riesgo**: qué es caro (arte, animaciones, IA), qué puede romper y si conviene trocear la tarea en
-   varias (`jefe-arena-1-arte`, `jefe-arena-2-combate`...).
+   varias (`jefe-arena-1-arte`, `jefe-arena-2-combate`...). Si la tarea añade o cambia **arte o un nivel**, lee
+   `ia/conocimiento/estructura/arte_reglas.md`, «Coste y ahorro», diseña dentro de esas directrices y rellena en el SPEC
+   la sección «Coste de rendimiento». Si pide pasar un tope, se pregunta a Álvaro.
 
 ## 3. Mirada de diseño
 

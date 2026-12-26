@@ -138,6 +138,8 @@ func medir(nombre: String, segundos: float, sigue_bien: Callable, al_final := Ca
 	bien = bien and jugador.vida == vida  # herido o muerto a media medida, la escena ya no es la que toca
 	if _variante == "base" and _con_ventana and _segundos <= 0.0:  # con la ventana recortada no da tiempo
 		bien = bien and (al_final if al_final.is_valid() else sigue_bien).call()
+	elif _variante == "base" and _con_ventana:  # ventana corta (presupuesto): vale cÃ³mo estaba o cÃ³mo debe acabar
+		bien = bien and (sigue_bien.call() or (al_final.is_valid() and al_final.call()))
 	if _con_ventana:
 		bien = bien and DisplayServer.window_get_size() == Vector2i(1920, 1080)
 	m.merge(_datos(nombre, _pasada, bien))

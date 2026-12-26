@@ -3,10 +3,20 @@
 > La batería, la base de las unitarias, el piloto automático y qué cubre cada guion. **Palabras clave:** prueba,
 > batería, unitaria, guion, piloto, resultado, comprobación, rendimiento, fuga.
 
-**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; **solo si la pide Álvaro**) · `pruebas.bat extra` (solo los 8 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento`, `base_rendimiento`, `tutorial_base_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios <bloques>` (humo,
+**Cómo se lanza:** `pruebas.bat` (todo menos los manuales, ≈ 7 min; **solo si la pide Álvaro**) · `pruebas.bat rendimiento` (con ventana: dibujo y p99) · `pruebas.bat extra` (solo los 8 guiones manuales: `t3_pelea`, `tutorial_rendimiento`, `aldea_rendimiento`, `base_rendimiento`, `tutorial_base_rendimiento` y los tres `*_atmosfera`; miden fps, tiempos o se miran a ojo. **Ojo:** `ejecutar.gd` lanza todos los guiones con `--headless`, así que por esta vía no hay fps ni órdenes de dibujo; para medir se lanza Godot con ventana a mano o `rendimiento.bat`) · `pruebas.bat unitarias` (30 s) · `pruebas.bat cambios <bloques>` (humo,
 esos bloques y lo que toca lo cambiado; ver abajo) · `pruebas.bat <bloque>…` · `pruebas.bat <guion> <guion>…` ·
 `pruebas.bat secuencial` · `real` (en tiempo real) · `paralelo=<n>`. Sale con 0 si todo va bien. **Lee el informe en `juego/pruebas/resultado.txt`**, no la salida
 de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ventana): `juego/pruebas/LEEME.md`.
+
+## Presupuesto de rendimiento (`presupuesto-rendimiento`)
+- **Superficies:** `prueba_salud` (personajes; escenario y atrezo, todo `.glb` de `arte/`).
+- **Órdenes de dibujo:** pasada **con ventana** (1920 × 1080), después de los guiones y de uno en uno: rápida
+  (ventanas de 3 s, una pasada) en la batería completa y en `cambios` si toca `Seleccion.PREFIJOS_VENTANA` (arte,
+  escenas, `scripts/escenario`, `project.godot`, los topes); completa (`pruebas.bat rendimiento`: ventanas enteras,
+  3 pasadas, mediana) con el **p99** además. Topes y veredicto en `pruebas/rendimiento/presupuesto.gd`
+  (`DRAWS`, `P99_MAXIMO` 16,7 ms, `juzgar()`); un tope es lo medido × 1,25, nunca > 1.500.
+- El p99 solo falla en la RTX 4060 y sin otro Godot abierto; si no, avisa con «⚠». La ventana sin abrir, minimizada o
+  con menos de 1920 × 1080 es un fallo.
 
 ## Infraestructura
 - `ejecutar.gd`: el ejecutor. Corre las unitarias y lanza un proceso por guion (`EN_PARALELO` = 8); lee las líneas
@@ -37,7 +47,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | Prueba | Qué cubre |
 |---|---|
 | `prueba_kit_drazgo` | `KitDrazgo`: modelos, planta, altura, triángulos, choque sin cilindros, materiales que se desvanecen, nodos `Hueco` y `Fuego`, que cada grabado cabe en el campo de su muro (`grabados_encajan`) y, del sello (`kit-drazgo-sello`): cristal de dos materiales cobalto sin blanco, pedestal (nodo `Cristal` a 3,6 m, plinto y columna de radio 0,35 sin cilindros), puerta grande (nodos, mitades del sello con material propio, `ChoqueLosa` aparte) y el JSON del relieve |
-| `prueba_rendimiento` | Las cuentas de la medición base (`rendimiento/resumen.gd`): mediana, diferencia entre pasadas, qué limita y si son los personajes |
+| `prueba_rendimiento` | Las cuentas de la medición base (`rendimiento/resumen.gd`): mediana, diferencia entre pasadas, qué limita y si son los personajes; y el presupuesto (`rendimiento/presupuesto.gd`): topes, veredicto de dibujo y p99 |
 | `prueba_salud` | Salud del proyecto: todos los scripts compilan con tipos obligatorios, cada archivo del juego y del arte sale en su ficha de `ia/conocimiento/estructura/`, `cobertura.txt` sin guiones sueltos ni inexistentes, cada guion en un bloque, cada archivo de `juego/` con fila y selección de guiones por cambios (`seleccion.gd`), y `PresupuestoTriangulos` (topes y suelo por categoría; cada `.glb` de personaje) |
 | `prueba_interfaz` | Mapa de botones (`Controles`: pausa, equipo, Y, atuendo en cruceta y flechas, fijado solo en stick y rueda), `IconosEntrada` y `datos/textos.csv` (claves, traducciones y marcas de botón) |
 | `prueba_modelos` | Tabla `Maderas` y acabado de `importar_personaje.gd` (tejido sin costuras), personajes fundidos (tope de superficies, mismos triángulos, cada vértice en su sitio con su color y acabado, y las mismas poses que el `.glb` sin fundir: ≤ 1 mm, 5 en esqueletos), montón de huesos, clips y duraciones de los Rumes, `PenumbraRume.cantidad()`, `Animador.apoyos_cruzados()` y suelo pisado, y `EstatuaDiosa` (modelo, estados, musgo, rota) |

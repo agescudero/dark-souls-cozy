@@ -62,6 +62,17 @@ Para que `/game-implement` lea solo lo necesario (ver `ia/comandos/mantener_cono
 Modelos, piezas, animaciones (clip, duración, fotogramas clave), holguras que hay que medir, sonidos por evento.
 («No aplica» si no aplica.) Referencias: `recursos/<imagen>.png`.
 
+## Coste de rendimiento
+
+Obligatorio si la tarea añade o cambia arte o un nivel; si no, «No aplica». Directrices y topes:
+`ia/conocimiento/estructura/arte_reglas.md`, «Coste y ahorro».
+
+- **Qué se añade:** modelos (superficies y triángulos previstos), copias a la vista, luces (y cuáles con sombra),
+  partículas.
+- **Qué directrices de ahorro se aplican.**
+- **Punto de referencia que lo ve** y órdenes de dibujo esperadas. Una zona nueva dice cuál la cubre o añade el suyo.
+- **Medido al implementar:** antes → después (`pruebas.bat rendimiento`).
+
 ## Plan de implementación
 
 1. Paso que deja el juego funcionando.

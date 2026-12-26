@@ -302,6 +302,15 @@ func prueba_sin_cambios() -> void:
 	comprobar(r["guiones"].is_empty(), "sin cambios, solo unitarias")
 
 
+## La tirada con ventana solo la piden el arte, los niveles, el proyecto y los propios topes.
+func prueba_pide_ventana() -> void:
+	for ruta: String in ["juego/arte/trono/trono_rey_v1.glb", "juego/escenas/demo.tscn", "juego/project.godot",
+			"juego/scripts/escenario/decorado.gd", "juego/pruebas/rendimiento/presupuesto.gd"]:
+		comprobar(Seleccion.pide_ventana(PackedStringArray([ruta])), "%s pide ventana" % ruta)
+	comprobar(not Seleccion.pide_ventana(PackedStringArray(["juego/scripts/personajes/enemigo.gd", "docs/x.md",
+			"arte/kit/kit.py"])), "lo demás no")
+
+
 ## El mapa real: cada guion sale en alguna fila, nadie nombra guiones ni bloques que no existen y cada guion normal
 ## está en un solo bloque (además del humo).
 func prueba_mapa_real_al_dia() -> void:
@@ -401,6 +410,31 @@ func prueba_modelos_dentro_de_su_presupuesto() -> void:
 				comprobar(n <= tope and n >= suelo, "%s: entre %d y %d triángulos" % [que, suelo, tope], str(n))
 		vistos += 1
 	comprobar(vistos >= 28, "se han medido todos los personajes", str(vistos))
+
+
+func prueba_escenario_y_atrezo_dentro_de_sus_superficies() -> void:
+	var vistos := {}
+	for ruta in _glbs_de_escena():
+		var base := ruta.get_file().get_basename()
+		var escena := (load(ruta) as PackedScene).instantiate()
+		var cuantas := PresupuestoTriangulos.superficies(escena)
+		escena.free()
+		var tope := PresupuestoTriangulos.tope_superficies_escena(ruta)
+		comprobar(cuantas <= tope, "%s: como mucho %d superficies" % [base, tope], str(cuantas))
+		vistos[base] = cuantas
+	comprobar(vistos.size() >= 75, "se han medido todos los modelos de escenario y atrezo", str(vistos.size()))
+	for base: String in PresupuestoTriangulos.PENDIENTES_ESCENA:
+		comprobar(vistos.get(base, 0) > PresupuestoTriangulos.TOPE_ESCENA,
+				"pendiente %s: existe y aún pasa del tope (si no, sácalo de la lista)" % base, str(vistos.get(base, "no está")))
+
+
+func _glbs_de_escena() -> Array[String]:
+	var lista: Array[String] = []
+	for sub in DirAccess.get_directories_at(CARPETA):
+		for f in DirAccess.get_files_at(CARPETA + sub):
+			if f.ends_with(".glb") and not PresupuestoTriangulos.es_de_personaje(f):
+				lista.append("%s%s/%s" % [CARPETA, sub, f])
+	return lista
 
 
 func prueba_pendientes_existen() -> void:
