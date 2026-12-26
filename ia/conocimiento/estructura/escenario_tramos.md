@@ -20,7 +20,19 @@ celda (orden de la lista y `mapa()`). Grupos `mapa` y `nivel`.
 - **Entrada:** `agregar_tramo()`, `zona_en()`, `suelo_en()`, `zona_poblada_en()` (false), `tramo_en()`, `dueno()`,
   `muestra()`, `vecindad()`, `transitable()`, `altura()`, `altura_pisable()`, `color_suelo()`, `suelo_seguro()`.
 
+### `reglas_activacion.gd` — `ReglasActivacion` (RefCounted; reglas puras; `solo-lo-que-se-ve`)
+Qué se duerme por lejanía: `distancia_a_rect()`, `tramo_dormido()` (45/40 m, 2 s de espera, nunca en combate) y `ritmo()` de un personaje (`Ritmo`: completo, reducido fuera de pantalla, quieto a más de 40/38 m). **Pruebas:** `prueba_planes`.
+
+### `activacion_tramos.gd` — `ActivacionTramos` (Node; hijo interno de `NivelPorTramos`; `solo-lo-que-se-ve`)
+Duerme (ocultos y `PROCESS_MODE_DISABLED`) los tramos lejos del caballero y de donde mira la cámara; espera 2 s y no duerme si hay un `Enemigo.en_combate()`. Con `Tramo.bloquea_activacion()` (la panorámica) no toca nada. Al despertar, se hace visible y vuelve a procesar al tic siguiente (no todo en un fotograma). **Entrada:** `dormido(t)`, `NivelPorTramos.activacion`.
+
+### `acompana_caballero.gd` — `AcompanaCaballero` (Node3D; lo crea `AtmosferaTutorial`, cuelga del nivel)
+`LunaJugador` y el viento del campamento: siguen al caballero por todo el nivel, con el tramo 1 dormido o no.
+
 ## Constructores (los usan los tramos)
+
+### `trozos.gd` — `Trozos` (RefCounted; `solo-lo-que-se-ve`)
+Reparte lo repetido en celdas de 25 m del mundo (`LADO`), un `MultiMeshInstance3D` por celda (`nombre`, `nombre_1`...: se buscan por prefijo). **Entrada:** `celdas()` (pura), `multimallas()`. Lo usan `ConstructorBosque` y `Esparcido`. **Pruebas:** `prueba_planes`, `tutorial_decorado`.
 
 ### `constructor_terreno.gd` — `ConstructorTerreno` (RefCounted)
 Rejilla de 0,5 m alineada en el mundo: malla «Terreno», colisión «SueloColision» y «Limites» invisibles (capa
@@ -352,18 +364,18 @@ El rincón del refugiado (⑫, `t5-refugiado`): `RefugioDescenso` crea el `Refug
 U); lo coloca `DecoradoDescenso._arbol_hueco()` con `MapaDescenso.ARBOL_HUECO`, `ARBOL_RADIO` y `BOCA_ARBOL`. La ruta de
 huida (`RUTA_REFUGIADO`) despeja árboles (`distancia_huida()`). **Pruebas:** guion `t5_refugiado`, `prueba_mapas_descenso`.
 
-### `encuentros_descenso.gd` — `EncuentrosDescenso` (Node3D, hijo «Encuentros» del tramo 5), `cuerno.gd` — `Cuerno`, `reposo_lejanos.gd` — `ReposoLejanos`
+### `encuentros_descenso.gd` — `EncuentrosDescenso` (Node3D, hijo «Encuentros» del tramo 5), `cuerno.gd` — `Cuerno`
 Los encuentros del tramo 5 desde los datos de `MapaDescenso` (`TABA_*`, `VIGIA*`, `RUTA_VIGIA`, `TRIGGER_VIGIA_*`, `CUERNO`,
 `ANTORCHA`, `DORMIDOS`): las tabas, el vigía, los dormidos, la antorcha y el trigger. Reinicia él (grupo `reiniciables`) al
 vigía, el cuerno y los dormidos. Los encuentros siguientes del tramo se añaden aquí. `Cuerno`: `alza`, `sonar()`, `reponer()`,
-señal `cuerno_tocado`. `ReposoLejanos`: su lista de enemigos sin física ni animación a más de 40 m.
+señal `cuerno_tocado`. `EncuentrosDescenso.enemigos`: las tabas, el vigía y los dormidos (de su reposo lejano se encarga `RitmoPersonajes`).
 `TramoDescenso.apagar()` los retira (guiones que prueban otra cosa). **Pruebas:** guiones `t5_cornisa` y `t5_vigia`.
 
 ### `arcano_isla.gd` — `ArcanoIsla` (VistaArcana; hija de `Tramo5`, atajo `TramoDescenso.arcano`)
 El puente y la isla que solo existen con la túnica ([mecánica](../mecanicas/vista_arcana_isla.md)), con `MapaDescenso.ARCANO_*`. **Entrada:** `puente`, `tapon`, `vasijas`, `altar`, `objeto_pendiente`. **Pruebas:** guion `t5_isla`.
 
 ### `zarzal_descenso.gd` — `ZarzalDescenso`, `zarza.gd` — `Zarza`, `tablones_podridos.gd` — `TablonesPodridos` (`t5-zarzal`)
-El zarzal (⑪), hijo de `TramoDescenso` (`zarzal`; `apagar()` lo retira). `ZarzalDescenso` monta las zarzas, los tablones, las vasijas y la llamita del hoyo desde `MapaDescenso`, y los dos dormidos (que reinicia él, con su `ReposoLejanos`). **Entrada:** `zarzas`, `tablones`, `vasijas`, `llamita`; `Zarza.recibir_golpe()`, `prender()`, `alcanzada_por_fuego()`, señal `prendida`; `TablonesPodridos.recibir_golpe()`, `encima()`, señal `roto_ahora`. **Mecánica:** `mecanicas/zarzas_y_tablones.md`.
+El zarzal (⑪), hijo de `TramoDescenso` (`zarzal`; `apagar()` lo retira). `ZarzalDescenso` monta las zarzas, los tablones, las vasijas y la llamita del hoyo desde `MapaDescenso`, y los dos dormidos (que reinicia él). **Entrada:** `zarzas`, `tablones`, `vasijas`, `llamita`; `Zarza.recibir_golpe()`, `prender()`, `alcanzada_por_fuego()`, señal `prendida`; `TablonesPodridos.recibir_golpe()`, `encima()`, señal `roto_ahora`. **Mecánica:** `mecanicas/zarzas_y_tablones.md`.
 
 ### `atmosfera_descenso.gd` — `AtmosferaDescenso` (`Atmosfera`; `TramoDescenso.atmosfera`) y `mapa_descenso_atmosfera.gd` — `MapaDescensoAtmosfera` (`t5-atmosfera`)
 La noche del tramo 5: cuatro haces (el quinto, sobre el caído ocre, es de `Ejercito`; sombra solo en `HAZ_SOMBRA`, el del ejército), las luces de los tres braseros (la pieza la pone `DecoradoDescenso._braseros()`; la antorcha, `EncuentrosDescenso`), luz ambiente que sube hasta +15 % al bajar (`factor_ambiente()`, restaurada fuera del tramo), luciérnagas, chispas, `NieblaVado` y los emisores (`emisores` suenan; `mudos`, con nombre y sin `stream`). No toca la niebla volumétrica. Datos, en `MapaDescensoAtmosfera`. **Pruebas:** unitaria `prueba_mapas_descenso`, guion `t5_recorrido` (`_noche`).

@@ -36,7 +36,7 @@
 - `Zarza` y `TablonesPodridos` cumplen el contrato golpeable y miran `Golpe.tipo`; `ZarzalDescenso` los monta.
 - La explosión hostil no pasa por `Golpe.tipo`: avisa al grupo `quemables` (`Zarza.alcanzada_por_fuego`).
 - Dormidos: `ZarzalDescenso` los crea, escucha `Zarza.prendida` (`Enemigo.morir_asomando()`, luego `MontonHuesos`) y los
-  reinicia él (`volver_a_dormir()`); lejos, los para su `ReposoLejanos`.
+  reinicia él (`volver_a_dormir()`); lejos, los para `RitmoPersonajes`.
 - `EstadoJuego.tablones_descenso`; la llamita se marca **al recogerla** (`llamita_fija_soltada` / `soltar_llamita_fija`).
 - Archivos: [escenario_tramos](../estructura/escenario_tramos.md).
 

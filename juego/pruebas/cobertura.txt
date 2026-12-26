@@ -153,7 +153,6 @@ juego/scripts/escenario/poblado_lejos | t5_recorrido
 juego/scripts/escenario/mallas_descenso | t5_recorrido t5_limites t5_zarzas
 juego/scripts/escenario/remate_descenso | t5_recorrido
 juego/scripts/escenario/cuerno | t5_vigia
-juego/scripts/escenario/reposo_lejanos | t5_vigia t5_zarzas
 juego/scripts/personajes/vigia | t5_vigia
 juego/scripts/personajes/partida_tabas | t5_cornisa
 juego/scripts/personajes/marca_delatora | t5_vigia
@@ -332,3 +331,10 @@ juego/scripts/escenario/tablones_podridos | t5_tablones
 juego/scripts/escenario/vegetacion.gd | @humo t2_limites t3_limites t4_recorrido t5_recorrido t5_limites
 juego/scripts/personajes/armas_dejadas | t5_cornisa t5_vigia t5_troncos t5_terraplen
 juego/pruebas/preparar | @humo
+
+# solo-lo-que-se-ve
+juego/scripts/escenario/reglas_activacion | @humo t4_recorrido t5_recorrido poblado
+juego/scripts/escenario/activacion_tramos | @humo t4_recorrido t5_recorrido
+juego/scripts/escenario/acompana_caballero | @t1
+juego/scripts/personajes/ritmo_personajes | @humo poblado poblado_rume t5_vigia t5_zarzas t4_recorrido t5_recorrido
+juego/scripts/escenario/trozos | @humo t4_recorrido t5_recorrido tutorial_decorado poblado

@@ -14,7 +14,7 @@ var vigia: Esqueleto
 var carrera: Vigia
 var cuerno: Cuerno
 var dormidos: Array[Esqueleto] = []
-var reposo: ReposoLejanos
+var enemigos: Array[Esqueleto] = []  ## las tabas, el vigía y los dormidos
 
 var _tramo: Tramo
 var _anterior := Vector2.INF  ## dónde estaba el caballero el paso anterior (local), para el trigger
@@ -30,16 +30,13 @@ func _ready() -> void:
 	_crear_tabas()
 	_crear_vigia()
 	_crear_antorcha()
-	reposo = ReposoLejanos.new()
-	reposo.name = "ReposoLejanos"
-	reposo.enemigos.assign(tabas + [vigia] + dormidos)
-	add_child(reposo)
+	enemigos.assign(tabas + [vigia] + dormidos)
 	_buscar.call_deferred()  # el tramo se construye antes que el caballero
 
 
 func _buscar() -> void:
 	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
-	for e: Esqueleto in reposo.enemigos:
+	for e: Esqueleto in enemigos:
 		e.objetivo = j
 
 

@@ -11,7 +11,7 @@ extends SceneTree
 const Resumen := preload("res://pruebas/rendimiento/resumen.gd")
 const PUERTO_TURNO := 47831  ## el mismo turno que la batería (ejecutar.gd): no corren a la vez
 ## Punto → guion que lo mide.
-const PUNTOS := {"aldea": "base_rendimiento", "camara_llama": "tutorial_base_rendimiento",
+const PUNTOS := {"campamento": "tutorial_base_rendimiento", "aldea": "base_rendimiento", "camara_llama": "tutorial_base_rendimiento",
 		"ejercito": "tutorial_base_rendimiento", "poblado_rume": "base_rendimiento", "panoramica": "tutorial_base_rendimiento"}
 const VARIANTES: Array[String] = ["base", "sin_personajes", "ocultos", "sin_animar", "sin_sombras", "media_resolucion"]
 const PRESET := "Medicion"

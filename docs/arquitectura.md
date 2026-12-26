@@ -289,6 +289,7 @@ Norma de todo el proyecto (decidida con Álvaro en la tarea `t2-mundo-continuo`)
 5. **Excepciones admitidas:** menú de inicio → partida, «Reiniciar» y, temporalmente, «Continuará…» → demo. Cualquier
    otra la aprueba Álvaro.
 6. No hay checkpoints: se reaparece en el **último memorial formado o descansado** (`EstadoJuego.memorial_activo`) o, antes del primero, al inicio del nivel.
+7. Un tramo tiene que poder **dormirse** (oculto y sin procesar) sin romper nada: lo que deba seguir vivo al alejarse (lo que acompaña al caballero) cuelga del nivel, y lo global que coja (cámara, niebla, luz ambiente) lo suelta al irse el caballero.
 
 **Componer, no heredar.** El nivel *tiene* tramos (un contenedor de objetos, cada uno con su propio origen: al nodo se
 le da una posición y sus hijos se colocan respecto a él). La herencia queda para el comportamiento común (`Tramo`,

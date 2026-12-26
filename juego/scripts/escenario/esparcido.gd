@@ -91,24 +91,13 @@ func _ready() -> void:
 			transformadas.append(Transform3D(b.scaled(Vector3.ONE * esc), Vector3(p.x, _tramo.terreno.h_en(p) + hundido, p.y)))
 			colores.append(color)
 		posiciones[tipo] = pts
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = _malla(tipo)
-		mm.instance_count = pts.size()
-		for i in pts.size():
-			mm.set_instance_transform(i, transformadas[i])
-			mm.set_instance_color(i, colores[i])
 		var mat := ShaderMaterial.new()
 		mat.shader = sombreador
 		mat.set_shader_parameter(&"tipo", TIPOS.keys().find(tipo))
 		mat.set_shader_parameter(&"ruido", ruido)
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = String(tipo)
-		mmi.multimesh = mm
-		mmi.material_override = mat
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
+		for mmi in Trozos.multimallas(self, String(tipo), _malla(tipo), mat, transformadas, _tramo.desplazamiento(),
+				PackedColorArray(colores)):
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 

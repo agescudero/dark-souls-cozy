@@ -40,10 +40,6 @@ func _ready() -> void:
 			z.reiniciar_mundo()
 		if not z.cierra_paso:
 			_crear_dormido(z)
-	var reposo := ReposoLejanos.new()
-	reposo.name = "ReposoLejanos"
-	reposo.enemigos.assign(dormidos)
-	add_child(reposo)
 	_buscar.call_deferred()  # el tramo se construye antes que el caballero
 	var hoyo := MapaDescenso.HOYO
 	tablones = TablonesPodridos.new()

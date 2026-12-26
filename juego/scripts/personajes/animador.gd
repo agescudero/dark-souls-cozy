@@ -232,7 +232,7 @@ func _clip(nombre: StringName, duracion: float, bucle: bool) -> AnimationNodeAni
 	return c
 
 
-## Para los que están lejos (ReposoLejanos): sin animar.
+## Para los que están lejos (RitmoPersonajes): sin animar.
 func activar(si: bool) -> void:
 	_arbol.active = si
 

@@ -18,10 +18,12 @@ const RONDAS := 5
 const VENTANA_CICLO := 2.0  ## s
 const CADA_CUANTO_VARIANTE := 30  ## fotogramas entre repasos de la variante (el juego puede volver a encender algo)
 const VARIANTES: Array[String] = ["base", "sin_personajes", "ocultos", "sin_animar", "sin_sombras", "media_resolucion",
+		"sin_lejanos",
 		"espera_proceso", "espera_fisica"]  ## las dos últimas validan las marcas
 const ESPERA_VALIDACION := 3000  ## µs
 
 var _punto := ""
+var _quitados: Array[Node] = []  ## tramos sacados del árbol por «sin_lejanos»
 var _variante := "base"
 var _salida := ""
 var _pasada := 1
@@ -98,6 +100,8 @@ func guion() -> void:
 	for nombre: String in todos:
 		if _punto == "" or _punto == nombre:
 			await (todos[nombre] as Callable).call()
+	for t: Node in _quitados:
+		t.free()
 	_terminar()
 
 
@@ -262,10 +266,26 @@ func _aplicar_variante() -> void:
 			for p: Node3D in _personajes(escena):
 				for m: AnimationMixer in p.find_children("*", "AnimationMixer", true, false):
 					m.active = false
+		"sin_lejanos":
+			_quitar_lejanos(escena)
 		"media_resolucion":
 			get_viewport().scaling_3d_scale = 0.5
 		_:
 			Sombras.aplicar(_variante, escena, get_viewport())
+
+
+## Los tramos a más de DORMIR_TRAMO del caballero, fuera del árbol: el punto como si el mundo no los tuviera.
+func _quitar_lejanos(escena: Node) -> void:
+	var nivel := escena.get_node_or_null(^"Nivel") as NivelPorTramos
+	if nivel == null or not _quitados.is_empty():
+		return
+	var p := Vector2(jugador.global_position.x, jugador.global_position.z)
+	for t: Tramo in nivel.tramos:
+		var r := Rect2(t.mapa().position + t.desplazamiento(), t.mapa().size)
+		if ReglasActivacion.distancia_a_rect(p, r) > ReglasActivacion.DORMIR_TRAMO:
+			_quitados.append(t)
+			nivel.remove_child(t)
+			print("sin_lejanos: fuera %s" % t.name)
 
 
 ## Caballero, enemigos y NPC (los que respiran quietos son «Figurante»).

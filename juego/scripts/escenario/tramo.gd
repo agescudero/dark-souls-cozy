@@ -215,3 +215,8 @@ func cuerpo_estatico(nombre: String, forma: Shape3D, t: Transform3D) -> StaticBo
 	cuerpo.add_child(col)
 	add_child(cuerpo)
 	return cuerpo
+
+
+## ¿Hay ahora algo del tramo que no permite dormir ni despertar tramos? (La panorámica los oculta ella.)
+func bloquea_activacion() -> bool:
+	return false

@@ -21,7 +21,7 @@ sueltas para el suelo), `es_comun()`, `ruta_por_partes()` (filtros de `Animador`
 esconde). En un modelo fundido las partes
 son huesos y cada una deja un `BoneAttachment3D` con su nombre; escribir en él no mueve el hueso.
 
-### `enemigo.gd` — `Enemigo` (extends `Personaje`; 578 l.)
+### `enemigo.gd` — `Enemigo` (extends `Personaje`; 728 l.)
 Base de los esqueletos: vida, marcador, ojos que brillan, aturdimiento, muerte, rearme y revivir. Estados `REPOSO,
 PERSEGUIR, ACECHO, ATAQUE, BLOQUEO, HERIDO, ATURDIDO, MUERTO, DORMIDO, GUION`; conducta desprevenida `ESTATICO` o
 `VISTAZOS`. Las subclases sobrescriben `_clips_accion()`, `_vel_animacion()`, `_usa_guardia()`, `_comportamiento()`.
@@ -137,8 +137,8 @@ primer golpe con los vecinos, muere con 2. Capa `NEUTRALES`.
   100–129 mallas sueltas de una superficie, animadas por parte; el esqueleto solo mueve la tela (4–6 mallas con piel).
   **Al importar se funden** (`arte/fundir_personaje.gd`, ver [arte](arte.md)): en el juego no hay nodos `torso`,
   `cabeza`…, sino huesos de `Huesos`. Se tiñe por instancia (`tinte_ropa`).
-- **Fuera de pantalla** (`en_pantalla()`, margen `MARGEN_PANTALLA` 1,5 m) y en su rutina se anima a `RITMO_FUERA` 8 Hz
-  (`Animador.intervalo`); reaccionando, huyendo, herido o muerto, a ritmo completo.
+- **Fuera de pantalla** y en su rutina se anima a saltos, y lejos se queda quieto (`RitmoPersonajes`, `puede_abaratarse()`).
+  Reaccionando, huyendo, herido o muerto, a ritmo completo.
 - **Entrada:** «# --- Rutina y reacciones», «# --- Contrato golpeable» (`recibir_golpe()`).
 - **Pruebas:** guion `poblado`. **Mecánicas:** [npc](../mecanicas/npc.md).
 
@@ -168,6 +168,9 @@ artesano Rumes. **Pruebas:** guion `poblado_rume`. **Mecánicas:** [npc](../meca
 El caballero aliado del tutorial (capa y penacho de `color_capa`, por override: azul noche en las ruinas, burdeos en K). Actor sin IA que mueven `SecuenciaRuinas` y `SecuenciaFoso`.
 - **Entrada:** `guardia()`, `bloquear()`, `contraatacar()`, `morir()`, `enterrar()`, `centro_tendido()`; en el foso, `bajar_escudo()`, `alzar_escudo()`, `devolver()`, `herir()`, `derribar()`, `yacer()`.
 - **Señales:** `tendido`. **Mecánicas:** [tutorial](../mecanicas/tutorial.md), [memorial](../mecanicas/memorial.md).
+
+### `ritmo_personajes.gd` — `RitmoPersonajes` (Node; hijo interno de `Nivel` y `NivelPorTramos`; `solo-lo-que-se-ve`)
+Recorre el grupo `personajes` y, a quien se deja (`Personaje.puede_abaratarse()`: enemigos fuera de combate, aldeanos en su rutina, deambulantes), lo anima a 8 Hz fuera de pantalla y lo deja quieto (sin física ni animación) a más de 40 m. `Personaje.ritmo` dice cómo va; `Enemigo.en_combate()`, quién está peleando. **Pruebas:** `prueba_planes`, guiones `poblado`, `t5_vigia`.
 
 ### `animador.gd` — `Animador` (RefCounted)
 Monta y conduce el `AnimationTree` de cualquier personaje del muñeco: locomoción con mezcla continua (y lateral con

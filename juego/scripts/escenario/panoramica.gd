@@ -385,7 +385,7 @@ func _ocultar_otros_tramos(ocultar: bool) -> void:
 	_recortar_bajada(ocultar and estado == Estado.LIBRE)
 	if ocultar:
 		for n in _tramo.get_parent().get_children():
-			if n is Node3D and n != _tramo and n is Tramo:
+			if n is Node3D and n != _tramo and (n is Tramo or n is AcompanaCaballero):  # su luz tampoco va en el plano
 				_ocultos[n] = (n as Node3D).visible
 				(n as Node3D).visible = false
 		# Y los árboles reales de este tramo: la perspectiva los enseñaría enormes; el bosque de la vista es C1.

@@ -250,7 +250,7 @@ func _reinicio_a_medias() -> void:
 # --- Lejanos ------------------------------------------------------------------------------------
 
 func _lejanos() -> void:
-	var todos := enc.reposo.enemigos
+	var todos := enc.enemigos
 	_colocar(_mundo(Vector2(10, 180)))
 	await _esperar(0.5)
 	_comprobar(todos.size() == 6 and todos.all(func(e: Enemigo) -> bool: return not e.is_physics_processing()),
@@ -258,5 +258,5 @@ func _lejanos() -> void:
 			str(todos.map(func(e: Enemigo) -> bool: return e.is_physics_processing())))
 	_colocar(_mundo(SALIDA))
 	await _esperar(0.5)
-	_comprobar(todos.all(func(e: Enemigo) -> bool: return e.is_physics_processing() and not enc.reposo.en_reposo(e)),
+	_comprobar(todos.all(func(e: Enemigo) -> bool: return e.is_physics_processing() and e.ritmo != ReglasActivacion.Ritmo.QUIETO),
 			"t5_vigia: al acercarse vuelven")

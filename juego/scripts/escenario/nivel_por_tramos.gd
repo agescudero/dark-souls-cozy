@@ -13,6 +13,8 @@ const HOLGURA_MAPA := 2.0  ## m más allá de su dibujo en los que un tramo toda
 const INFLUENCIA := -1.0  ## un tramo decide la altura hasta 1 m fuera de lo que se pisa de él
 
 var tramos: Array[Tramo] = []
+var activacion: ActivacionTramos  ## duerme los lejanos (solo con el nivel en el árbol)
+var ritmo: RitmoPersonajes  ## abarata a los personajes que no se ven
 # Rectángulos de cada tramo en el mundo, calculados una vez: su dibujo, hasta dónde mide y su bosque de fondo.
 var _mapas: Array[Rect2] = []
 var _medibles: Array[Rect2] = []
@@ -35,6 +37,11 @@ func agregar_tramo(t: Tramo, nombre: String, desplazamiento := Vector3.ZERO) -> 
 func _enter_tree() -> void:
 	add_to_group(&"mapa")
 	add_to_group(&"nivel")
+	if activacion == null:
+		activacion = ActivacionTramos.new(self)
+		add_child(activacion, false, Node.INTERNAL_MODE_BACK)
+		ritmo = RitmoPersonajes.new()
+		add_child(ritmo, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Contrato de los niveles (ver Nivel.zona_poblada_en): los niveles por tramos no tienen aún zonas pobladas.

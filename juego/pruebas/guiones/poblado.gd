@@ -39,6 +39,7 @@ func guion() -> void:
 			"%d vecinos, %d tipos de puesto" % [gente.size(), tipos_de_puesto.size()])
 	await _foto("poblado")
 
+	_vigilar_saltos()
 	# 2. Oficios: todos en fase de trabajo y listos para elegir
 	for a: Aldeano in gente:
 		a._fase = PlanRutina.Fase.TRABAJO
@@ -144,6 +145,7 @@ func guion() -> void:
 			_colocar(lugar[1])
 			await _esperar(2.5)
 			await _foto(lugar[0])
+	_comprobar_sin_saltos("poblado")
 	_cada_uno_su_color(gente)
 	await _a_saltos(gente)
 	await _kit()

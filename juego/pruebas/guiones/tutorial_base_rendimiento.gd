@@ -3,17 +3,18 @@ extends "res://pruebas/piloto/medidor.gd"
 ## monta como en tutorial_rendimiento. Ver piloto/medidor.gd; la tanda entera se lanza con rendimiento.bat.
 
 const SITIO_CAMARA := Vector2(20, 21)  ## local del tramo 3
+const SITIO_CAMPAMENTO := Vector2(13.2, 39.2)  ## local del tramo 1
 const SITIO_EJERCITO := Vector2(52, 100.5)  ## local del descenso
 const DERECHA_HASTA := 4.0  ## s de giro a la derecha en la vista libre; el resto, a la izquierda
 
 
 func inicio() -> Vector3:
-	return _en(Vector2(13.2, 39.2))  # el campamento
+	return _en(SITIO_CAMPAMENTO)
 
 
 func puntos() -> Dictionary:
 	# el ejército, primero: después de la panorámica no llega a ponerse en marcha
-	return {"ejercito": _ejercito, "camara_llama": _camara_llama, "panoramica": _panoramica}
+	return {"campamento": _campamento, "ejercito": _ejercito, "camara_llama": _camara_llama, "panoramica": _panoramica}
 
 
 func preparar() -> void:
@@ -31,6 +32,11 @@ func _nivel() -> NivelTutorial:
 
 func _en(p: Vector2) -> Vector3:
 	return Vector3(p.x, _nivel().altura_pisable(p), p.y)
+
+
+func _campamento() -> void:
+	_colocar(_en(SITIO_CAMPAMENTO))
+	await medir("campamento", 15.0, func() -> bool: return jugador.global_position.distance_to(_en(SITIO_CAMPAMENTO)) < 3.0)
 
 
 func _ejercito() -> void:

@@ -30,8 +30,6 @@ const CLIPS_BUCLE: Array[StringName] = [&"hablar", &"escuchar", &"sentado", &"co
 const VUELTA_PUESTO := 1.6  ## la marcha hacia un puesto, más viva que el paseo
 const DIST_CHARLA := 1.1  ## m entre quienes charlan
 const TURNO_CHARLA := 4.0  ## s por turno de palabra
-const RITMO_FUERA := 8.0  ## Hz a los que se anima fuera de pantalla (tarea aligerar-vecinos)
-const MARGEN_PANTALLA := 1.5  ## m: con este margen (cubre su sombra) todavía cuenta como a la vista
 const SIGUE_DIST := 2.0  ## m a los que los niños siguen al caballero
 const SIGUE_TIEMPO := 8.0  ## s
 
@@ -133,26 +131,18 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 30.0 * delta
 	move_and_slide()
-	anim.intervalo = 1.0 / RITMO_FUERA if _puede_ir_a_saltos() and not en_pantalla() else 0.0
 	anim.actualizar(delta, Vector2(velocity.x, velocity.z).length(), is_on_floor())
 	_girar_modelo(delta, 8.0)
+
+
+## En su rutina nadie nota que se anime a saltos o se quede quieto lejos; reaccionando, huyendo, herido o muerto, no.
+func puede_abaratarse() -> bool:
+	return _puede_ir_a_saltos()
 
 
 ## En su rutina nadie nota que se anime a saltos; reaccionando, huyendo, herido o muerto, siempre a ritmo completo.
 func _puede_ir_a_saltos() -> bool:
 	return estado in [Estado.RUTINA, Estado.IR_A_PUESTO, Estado.TRABAJANDO, Estado.CHARLANDO]
-
-
-## ¿Cae dentro de lo que enseña la cámara, con su margen?
-func en_pantalla() -> bool:
-	var camara := get_viewport().get_camera_3d()
-	if not camara:
-		return true
-	var p := global_position + Vector3.UP * 0.6
-	for plano: Plane in camara.get_frustum():
-		if plano.distance_to(p) > MARGEN_PANTALLA:
-			return false
-	return true
 
 
 func _cambiar(nuevo: Estado) -> void:

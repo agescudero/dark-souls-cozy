@@ -50,6 +50,7 @@ func guion() -> void:
 	jugador._t_gracia = 999.0
 	EstadoJuego.sumar_esperanza(ESPERANZA)
 	EstadoJuego.sumar_oro(ORO)
+	_vigilar_saltos()
 	_colocar(_mundo(Vector2(20, 50)))
 	await _esperar(0.3)
 	var puerta := nivel.sello.puerta
@@ -59,6 +60,10 @@ func guion() -> void:
 	var punto_de_reaparicion := EstadoJuego.memorial_activo.duplicate()
 	var escena := get_tree().current_scene
 	await _recorrer(HASTA_LA_PUERTA)
+	_comprobar(nivel.activacion.dormido(nivel.campamento) and not nivel.campamento.visible and not nivel.campamento.can_process(),
+			"t4_recorrido: el campamento, a más de 45 m, oculto y sin procesar",
+			str(get_tree().get_nodes_in_group(&"enemigos").filter(func(e: Node) -> bool: return nivel.campamento.is_ancestor_of(e)).map(
+				func(e: Enemigo) -> String: return "%s est=%d combate=%s" % [e.name, e.estado, e.en_combate()])))
 	# La puerta cerrada se nota: empujando hacia el norte no se cruza.
 	var antes := _local(jugador)
 	await _empujar_al_norte(2.0)
@@ -90,6 +95,7 @@ func guion() -> void:
 	_comprobar(EstadoJuego.esperanza == ESPERANZA and EstadoJuego.oro == ORO, "t4_recorrido: y conserva la esperanza y el oro")
 	# El «Continuará…» está en el último recodo del tramo 5, que anda t5_recorrido: aquí, a dos pasos de la línea.
 	var recodo := Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z) + Vector2(62, 4.5)
+	_comprobar_sin_saltos("t4_recorrido")
 	_colocar(Vector3(recodo.x, nivel.altura_pisable(recodo), recodo.y))
 	await _esperar(0.4)
 	nivel.descenso.remate.t_viaje = 0.05  # aquí solo se mira el «Continuará…»; el remate, en t5_recorrido
@@ -398,7 +404,7 @@ func _telones_visibles(pan: Panoramica) -> int:
 func _restaurado(pan: Panoramica, interfaz: Interfaz) -> bool:
 	return not pan.en_curso and jugador.con_control() and not interfaz.menu_bloqueado and interfaz.cine().barras_puestas() < 0.05 \
 			and get_viewport().get_camera_3d() == jugador.camara and _telones_visibles(pan) == 0 and not pan.bosque.visible \
-			and nivel.camara.visible and nivel.campamento.visible and nivel.santuario.visible
+			and nivel.tramos.all(func(t: Tramo) -> bool: return t.visible != nivel.activacion.dormido(t))
 
 
 func _tramo_local(n: Node3D) -> Vector2:

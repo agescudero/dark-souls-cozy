@@ -342,3 +342,58 @@ func _andar_hasta_perder_control(p: Vector3, limite := 5.0) -> void:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 	_mover(Vector3.ZERO)
+
+
+# --- Sin saltos (solo-lo-que-se-ve) ---------------------------------------------------------------
+var _vistos_dormidos: Array[String] = []  ## lo que se ha visto dormido o abaratado estando en pantalla
+var _seguidos: Dictionary = {}  ## qué → fotogramas seguidos fallando (uno solo es el salto de un teletransporte)
+var _fotogramas_mirados := 0
+
+
+## Desde ahora, en cada fotograma: ningún tramo del suelo que se ve está dormido y ningún personaje en pantalla va
+## quieto ni a saltos. Se cierra con _comprobar_sin_saltos().
+func _vigilar_saltos() -> void:
+	get_tree().process_frame.connect(_mirar_saltos)
+
+
+func _mirar_saltos() -> void:
+	var vista := get_viewport()
+	var camara := vista.get_camera_3d() as CamaraIso
+	var nivel := get_parent().get_node_or_null(^"Nivel")
+	if camara == null or nivel == null:
+		return
+	_fotogramas_mirados += 1
+	var mal: Array[String] = []
+	var tramos := nivel as NivelPorTramos
+	if tramos:
+		var tam := vista.get_visible_rect().size
+		var suelo := Plane(Vector3.UP, jugador.global_position.y)
+		for i in 5:
+			for j in 5:
+				var s := tam * Vector2(i, j) / 4.0
+				var p: Variant = suelo.intersects_ray(camara.project_ray_origin(s), camara.project_ray_normal(s))
+				if p == null:
+					continue
+				var q := Vector2((p as Vector3).x, (p as Vector3).z)
+				for t: Tramo in tramos.tramos:
+					if t.mapa().has_point(q - t.desplazamiento()) \
+							and (not t.visible or not t.can_process()):
+						mal.append("tramo %s dormido a la vista" % t.name)
+	for n: Node in get_tree().get_nodes_in_group(&"personajes"):
+		var p := n as Personaje
+		if p != jugador and p.is_visible_in_tree() and p.anim and p.en_pantalla() \
+				and p.ritmo != ReglasActivacion.Ritmo.COMPLETO:
+			mal.append("%s a ritmo reducido en pantalla" % p.name)
+	for que: String in _seguidos.keys():
+		if not que in mal:
+			_seguidos.erase(que)
+	for que in mal:
+		_seguidos[que] = int(_seguidos.get(que, 0)) + 1
+		if _seguidos[que] == 3 and not que in _vistos_dormidos:
+			_vistos_dormidos.append(que)
+
+
+func _comprobar_sin_saltos(guion_: String) -> void:
+	get_tree().process_frame.disconnect(_mirar_saltos)
+	_comprobar(_fotogramas_mirados > 100 and _vistos_dormidos.is_empty(), "%s: nada dormido ni a saltos a la vista" % guion_,
+			"%d fotogramas; %s" % [_fotogramas_mirados, ", ".join(_vistos_dormidos)])

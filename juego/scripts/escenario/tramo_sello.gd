@@ -82,6 +82,10 @@ func altura_fondo(p: Vector2) -> float:
 	return altura(p)
 
 
+func bloquea_activacion() -> bool:
+	return panoramica != null and panoramica.en_curso
+
+
 func zona_en(p: Vector2) -> StringName:
 	return MapaSello.zona_en(p)
 
