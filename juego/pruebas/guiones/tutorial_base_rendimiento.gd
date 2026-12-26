@@ -7,10 +7,6 @@ const SITIO_EJERCITO := Vector2(52, 100.5)  ## local del descenso
 const DERECHA_HASTA := 4.0  ## s de giro a la derecha en la vista libre; el resto, a la izquierda
 
 
-func limite_s() -> float:
-	return 420.0
-
-
 func inicio() -> Vector3:
 	return _en(Vector2(13.2, 39.2))  # el campamento
 
