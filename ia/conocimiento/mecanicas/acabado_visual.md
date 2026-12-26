@@ -43,6 +43,9 @@
 | Copos de luz | 24, de 12 s de vida | `PobladoRume.copos` |
 | Niebla volumétrica en el santuario | 0,012 a Y ≤ 0,5 → 0,006 a Y ≥ 8,5 | `MapaRuinasAtmosfera.NIEBLA_ABAJO`, `NIEBLA_ARRIBA` |
 | Antorchas / braseros | 1,2 a 5 m / 1,8 a 7 m; sombra solo en `Brasero2` y `Brasero3` | `MapaRuinasAtmosfera.FUEGOS` |
+| Sombra direccional (sol de la demo, luna del tutorial) | alcance 40 m, desenfoque 1,2; modo y tramos por defecto de Godot (4) | `demo.tscn` (`Sol`), `tutorial.tscn` (`Luna`) |
+| Otras luces con sombra del tutorial | la luna que sigue al caballero (foco), la hoguera (omni), un haz en la sala del sello y otro en el ejército | `AtmosferaTutorial._luna_jugador()`, `_luces_calidas()`; `HAZ_SOMBRA` de `MapaSelloAtmosfera` y `MapaDescensoAtmosfera` |
+| Mapas y filtro de sombra (direccional y de focos) | mapas de 2048 (`sombras-y-luces`; antes 4096) y filtro por defecto (`SOFT_LOW`). `SOFT_VERY_LOW` granula el borde y `SOFT_MEDIUM` cuesta más de lo que ahorra el mapa | `project.godot`, `[rendering]` |
 | Fogonazo de presagio | cada 3 s, 0,5 s, energía 3, 13 m | `AtmosferaRuinas.periodo_fogonazo`, `t_fogonazo`, `energia_fogonazo`, `alcance_fogonazo` |
 | Luz de conjuro | `#9A6BFF`, energía 1,2, 3,5 m, se apaga en 0,3 s | `LuzConjuro.energia`, `alcance`, `t_apagar` |
 | Blanco puro | solo esperanza: llamitas, farolillo del mago negro y antorchas de la diosa | regla de color de `docs/biblia_arte.md` |

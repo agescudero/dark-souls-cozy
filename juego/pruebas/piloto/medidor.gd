@@ -1,7 +1,8 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## Base de los guiones de la medición base (tarea rendimiento-base): mide un punto y escribe una línea JSON.
 ## Opciones: --punto=<nombre> (sin él, todos los del guion, seguidos), --variante=<nombre>, --salida=<archivo>,
-## --pasada=<n> y --segundos=<s> (ventana más corta, para probar). Los lanza pruebas/rendimiento/lanzar.gd.
+## --pasada=<n>, --segundos=<s> (ventana más corta, para probar) e --inventario=<archivo> (quién proyecta sombra en
+## cada punto) y --fotos=<carpeta> (en vez de medir, fotos_sombra.gd). Las variantes de sombra, en variantes_sombra.gd. Los lanza pruebas/rendimiento/lanzar.gd.
 ## Sin ventana no se mide: solo comprueba que cada punto se monta.
 ##
 ## Proceso y física se cronometran con marcas propias (los monitores TIME_PROCESS y TIME_PHYSICS_PROCESS de Godot no
@@ -9,8 +10,12 @@ extends "res://pruebas/piloto/piloto.gd"
 ##   proceso = de SceneTree.process_frame a RenderingServer.frame_pre_draw (_process, animaciones, diferidas, tweens);
 ##   física  = de SceneTree.physics_frame al tic siguiente o al proceso (_physics_process y el paso del motor).
 
+const Sombras := preload("res://pruebas/piloto/variantes_sombra.gd")
+const Fotos := preload("res://pruebas/piloto/fotos_sombra.gd")
 const ASIENTO := 3.0  ## s antes de medir: cargas, sombreadores y que la pelea arranque
 const TRAS_VARIANTE := 1.0  ## s
+const RONDAS := 5
+const VENTANA_CICLO := 2.0  ## s
 const CADA_CUANTO_VARIANTE := 30  ## fotogramas entre repasos de la variante (el juego puede volver a encender algo)
 const VARIANTES: Array[String] = ["base", "sin_personajes", "ocultos", "sin_animar", "sin_sombras", "media_resolucion",
 		"espera_proceso", "espera_fisica"]  ## las dos últimas validan las marcas
@@ -22,6 +27,10 @@ var _salida := ""
 var _pasada := 1
 var _segundos := 0.0
 var _con_ventana := true
+var _inventario := ""
+var _paseo := 0.0  ## --paseo=<s>: en vez de medir, anda de lado a lado con la variante puesta (para --write-movie)
+var _fotos := ""
+var _ciclo: PackedStringArray = []  ## --ciclo=<v,v>: variantes alternadas en rondas sobre el punto ya montado
 
 var _midiendo := false
 var _t_proceso := 0
@@ -32,7 +41,7 @@ var _tics := 0
 
 
 func limite_s() -> float:
-	return 300.0
+	return 1800.0
 
 
 ## Los puntos del guion: nombre → Callable que lo monta y lo mide llamando a medir().
@@ -58,11 +67,19 @@ func guion() -> void:
 			_pasada = a.trim_prefix("--pasada=").to_int()
 		elif a.begins_with("--segundos="):
 			_segundos = a.trim_prefix("--segundos=").to_float()
+		elif a.begins_with("--inventario="):
+			_inventario = a.trim_prefix("--inventario=")
+		elif a.begins_with("--paseo="):
+			_paseo = a.trim_prefix("--paseo=").to_float()
+		elif a.begins_with("--fotos="):
+			_fotos = a.trim_prefix("--fotos=")
+		elif a.begins_with("--ciclo="):
+			_ciclo = a.trim_prefix("--ciclo=").split(",")
 	_con_ventana = DisplayServer.get_name() != "headless"
 	if not _con_ventana:
 		_segundos = 0.5
 	var todos := puntos()
-	if not VARIANTES.has(_variante) or (_punto != "" and not todos.has(_punto)):
+	if not (VARIANTES.has(_variante) or Sombras.NOMBRES.has(_variante)) or (_punto != "" and not todos.has(_punto)):
 		_comprobar(false, "medición: existen el punto «%s» y la variante «%s»" % [_punto, _variante])
 		_terminar()
 		return
@@ -90,6 +107,26 @@ func guion() -> void:
 func medir(nombre: String, segundos: float, sigue_bien: Callable, al_final := Callable(), cada_fotograma := Callable()) -> void:
 	await _esperar(ASIENTO if _con_ventana else 0.5)
 	var bien: bool = sigue_bien.call()
+	if _inventario != "":
+		var f := FileAccess.open("%s_%s.json" % [_inventario, nombre], FileAccess.WRITE)
+		f.store_string(JSON.stringify(Sombras.inventario(get_parent(), get_viewport().get_camera_3d()), " "))
+		f.close()
+	if _paseo > 0.0:
+		_aplicar_variante()
+		jugador.camara.forzar_nivel(CamaraIso.Zoom.CERCA)
+		await _esperar(1.0)
+		for accion: StringName in [&"mover_der", &"mover_izq"]:
+			Input.action_press(accion)
+			await _esperar(_paseo * 0.5)
+			Input.action_release(accion)
+		return
+	if _fotos != "":
+		jugador.invulnerable_guion = true
+		await Fotos.hacer(nombre, get_parent(), jugador.camara, _fotos, Array(_ciclo) if not _ciclo.is_empty() else Sombras.NOMBRES + ["sin_sombras"])
+		return
+	if not _ciclo.is_empty():
+		await _alternar(nombre, bien)
+		return
 	_aplicar_variante()
 	await _esperar(TRAS_VARIANTE)
 	var vida := jugador.vida
@@ -99,14 +136,38 @@ func medir(nombre: String, segundos: float, sigue_bien: Callable, al_final := Ca
 		bien = bien and (al_final if al_final.is_valid() else sigue_bien).call()
 	if _con_ventana:
 		bien = bien and DisplayServer.window_get_size() == Vector2i(1920, 1080)
-	m.merge({"punto": nombre, "variante": _variante, "pasada": _pasada, "valida": bien,
-			"gpu_nombre": RenderingServer.get_video_adapter_name(), "version": Engine.get_version_info()["string"],
-			"depuracion": OS.is_debug_build(), "cpu_nombre": OS.get_processor_name(),
-			"controlador": " ".join(OS.get_video_adapter_driver_info())})
+	m.merge(_datos(nombre, _pasada, bien))
 	print("medicion %s" % JSON.stringify(m))
 	_escribir(m)
 	_comprobar(bien, "medición: %s montado como toca (%s)" % [nombre, _variante])
 	await _guardar_foto("%s_%s" % [nombre, _variante])
+
+
+## Las variantes del ciclo, una detrás de otra en ventanas cortas y varias rondas (el orden rota): así lo que cambie la
+## pelea se reparte entre todas. La primera ronda calienta (sombreadores) y no cuenta.
+func _alternar(nombre: String, bien: bool) -> void:
+	for ronda in RONDAS + 1:
+		for i in _ciclo.size():
+			_variante = _ciclo[(i + ronda) % _ciclo.size()]
+			jugador.invulnerable_guion = true
+			var cambios := Sombras.aplicar_reversible(_variante, get_parent(), get_viewport())
+			await _esperar(0.4)
+			for f in 6:  # en la integrada 0,4 s son muy pocos fotogramas
+				await get_tree().process_frame
+			var m := await _ventana(VENTANA_CICLO if _con_ventana else 0.1, Callable())
+			Sombras.restaurar(get_viewport(), cambios)
+			if ronda > 0:
+				m.merge(_datos(nombre, ronda, bien))
+				_escribir(m)
+		print("ciclo %s: ronda %d" % [nombre, ronda])
+	_comprobar(bien, "medición: %s montado como toca (ciclo)" % nombre)
+
+
+func _datos(nombre: String, pasada: int, bien: bool) -> Dictionary:
+	return {"punto": nombre, "variante": _variante, "pasada": pasada, "valida": bien,
+			"gpu_nombre": RenderingServer.get_video_adapter_name(), "version": Engine.get_version_info()["string"],
+			"depuracion": OS.is_debug_build(), "cpu_nombre": OS.get_processor_name(),
+			"controlador": " ".join(OS.get_video_adapter_driver_info())}
 
 
 func _ventana(segundos: float, cada_fotograma: Callable) -> Dictionary:
@@ -132,7 +193,7 @@ func _ventana(segundos: float, cada_fotograma: Callable) -> Dictionary:
 		suma["gpu"] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		suma["draws"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		suma["triangulos"] += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-		if tiempos.size() % CADA_CUANTO_VARIANTE == 0:
+		if _ciclo.is_empty() and tiempos.size() % CADA_CUANTO_VARIANTE == 0:  # en el ciclo, reaplicar da tirones
 			_aplicar_variante()
 		if cada_fotograma.is_valid():
 			cada_fotograma.call((ahora - inicio_us) / 1e6)
@@ -201,11 +262,10 @@ func _aplicar_variante() -> void:
 			for p: Node3D in _personajes(escena):
 				for m: AnimationMixer in p.find_children("*", "AnimationMixer", true, false):
 					m.active = false
-		"sin_sombras":
-			for l: Light3D in escena.find_children("*", "Light3D", true, false):
-				l.shadow_enabled = false
 		"media_resolucion":
 			get_viewport().scaling_3d_scale = 0.5
+		_:
+			Sombras.aplicar(_variante, escena, get_viewport())
 
 
 ## Caballero, enemigos y NPC (los que respiran quietos son «Figurante»).

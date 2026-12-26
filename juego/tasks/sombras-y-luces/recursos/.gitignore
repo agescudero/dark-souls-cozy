@@ -1,0 +1,7 @@
+# Pesados y regenerables: no van a git
+fotos/
+videos/
+inventario/
+*.log
+*.jsonl
+hojas/dif_*.png

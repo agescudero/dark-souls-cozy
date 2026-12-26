@@ -2,6 +2,9 @@ extends SceneTree
 ## Medición base de rendimiento (tarea rendimiento-base): exporta, lanza cada punto en un Godot aparte, uno detrás de
 ## otro, y escribe el informe. Se lanza con rendimiento.bat (raíz del repo), con Godot cerrado.
 ## Opciones:  --pasadas=<n> (3)  --solo=<punto,punto>  --sin-exportar  --sin-integrada  --segundos=<s> (ventana corta)
+##   --variantes=<v,v> (por defecto, las de la medición base; con ellas la integrada mide las mismas y con las mismas
+##   pasadas)  --sin-editor
+##   --ciclo (con --variantes: cada punto se monta una vez por gráfica y las variantes se alternan en rondas)
 ##   --ocupado (no exige el equipo libre: el informe queda marcado como no válido)  --salida=<carpeta>
 ## Sale con 1 si algo falla, si un punto no se montó como toca o si las pasadas no se repiten.
 
@@ -21,6 +24,10 @@ var _pasadas := 3
 var _puntos: Array = PUNTOS.keys()
 var _exportar := true
 var _integrada := true
+var _editor := true
+var _variantes: Array = VARIANTES
+var _variantes_pedidas := false
+var _ciclo := false
 var _segundos := 0.0
 var _ocupado := false
 var _carpeta := ""
@@ -49,6 +56,13 @@ func _lanzar_todo() -> int:
 			_exportar = false
 		elif a == "--sin-integrada":
 			_integrada = false
+		elif a == "--ciclo":
+			_ciclo = true
+		elif a == "--sin-editor":
+			_editor = false
+		elif a.begins_with("--variantes="):
+			_variantes = Array(a.trim_prefix("--variantes=").split(","))
+			_variantes_pedidas = true
 		elif a.begins_with("--segundos="):
 			_segundos = a.trim_prefix("--segundos=").to_float()
 		elif a == "--ocupado":
@@ -76,7 +90,11 @@ func _lanzar_todo() -> int:
 		return 1
 	var crudo := _carpeta + "/medidas.jsonl"
 	DirAccess.remove_absolute(crudo)
-	var partes: Array[String] = ["editor"]
+	if _ciclo:
+		return _lanzar_ciclo(exe, crudo)
+	var partes: Array[String] = []
+	if _editor or not _exportar:
+		partes.append("editor")
 	if _exportar:
 		partes.push_front("exportado")
 
@@ -86,8 +104,8 @@ func _lanzar_todo() -> int:
 			_correr(parte, exe, punto, "base", 0, "", 2.0)
 	for pasada in range(1, _pasadas + 1):
 		for parte in partes:
-			for variante in VARIANTES:
-				if parte == "editor" and variante != "base":
+			for variante: String in _variantes:
+				if parte == "editor" and variante != "base" and not _variantes_pedidas:
 					continue
 				for punto: String in _puntos:
 					if not _ocupado and not _libre():
@@ -96,6 +114,50 @@ func _lanzar_todo() -> int:
 					_correr(parte, exe, punto, variante, pasada, crudo)
 	if _exportar and _integrada:
 		_medir_integrada(exe, crudo)
+	_escribir_informe()
+	for f in _fallos:
+		printerr("✗ " + f)
+	print("Informe: %s/informe.md" % _carpeta)
+	return 0 if _fallos.is_empty() else 1
+
+
+## --ciclo: un proceso por punto y gráfica; el medidor alterna las variantes y deja una línea por variante y ronda.
+func _lanzar_ciclo(exe: String, crudo: String) -> int:
+	var graficas := {"exportado": -1}
+	if _integrada:
+		var principal := _correr("exportado", exe, _puntos[0], "base", 0, "", 1.0)
+		for i in 3:
+			var m := _correr("exportado", exe, _puntos[0], "base", 0, "", 1.0, i)
+			if not m.is_empty() and not principal.is_empty() and m["gpu_nombre"] != principal["gpu_nombre"]:
+				graficas["integrada"] = i
+				break
+		if not graficas.has("integrada"):
+			_fallos.append("no se encuentra la gráfica integrada")
+	for parte: String in graficas:
+		for punto: String in _puntos:
+			if not _ocupado and not _libre():
+				return 1
+			print("— Ciclo · %s · %s" % [parte, punto])
+			var temporal := _carpeta + "/ultima.jsonl"
+			DirAccess.remove_absolute(temporal)
+			var args: Array[String] = []
+			if graficas[parte] >= 0:
+				args.append_array(["--gpu-index", str(graficas[parte])])
+			args.append_array(["--", "--piloto", "--guion=" + String(PUNTOS[punto]), "--punto=" + punto,
+					"--ciclo=" + ",".join(PackedStringArray(_variantes)), "--salida=" + temporal])
+			var codigo := OS.execute(exe, args)
+			var lineas := FileAccess.get_file_as_string(temporal).split("\n", false)
+			DirAccess.remove_absolute(temporal)
+			if codigo != 0 or lineas.is_empty():
+				_fallos.append("%s · %s: ciclo con código %d y %d líneas" % [parte, punto, codigo, lineas.size()])
+			var f := FileAccess.open(crudo, FileAccess.READ_WRITE if FileAccess.file_exists(crudo) else FileAccess.WRITE)
+			f.seek_end()
+			for linea in lineas:
+				var m: Dictionary = JSON.parse_string(linea)
+				m["parte"] = parte
+				_medidas.append(m)
+				f.store_line(JSON.stringify(m))
+			f.close()
 	_escribir_informe()
 	for f in _fallos:
 		printerr("✗ " + f)
@@ -197,16 +259,20 @@ func _medir_integrada(exe: String, crudo: String) -> void:
 		_fallos.append("no se encuentra la gráfica integrada")
 		return
 	for punto: String in _puntos:
-		print("— Gráfica integrada · %s" % punto)
-		var m := _correr("exportado", exe, punto, "base", 1, "", 0.0, indice)
-		if m.is_empty():
-			continue
-		m["parte"] = "integrada"
-		_medidas.append(m)
-		var f := FileAccess.open(crudo, FileAccess.READ_WRITE)
-		f.seek_end()
-		f.store_line(JSON.stringify(m))
-		f.close()
+		_correr("exportado", exe, punto, "base", 0, "", 2.0, indice)
+	for pasada in range(1, (_pasadas if _variantes_pedidas else 1) + 1):
+		for variante: String in (_variantes if _variantes_pedidas else ["base"]):
+			for punto: String in _puntos:
+				print("— Gráfica integrada · pasada %d · %s · %s" % [pasada, punto, variante])
+				var m := _correr("exportado", exe, punto, variante, pasada, "", 0.0, indice)
+				if m.is_empty():
+					continue
+				m["parte"] = "integrada"
+				_medidas.append(m)
+				var f := FileAccess.open(crudo, FileAccess.READ_WRITE if FileAccess.file_exists(crudo) else FileAccess.WRITE)
+				f.seek_end()
+				f.store_line(JSON.stringify(m))
+				f.close()
 
 
 func _de(parte: String, punto: String, variante: String) -> Array:
@@ -301,7 +367,7 @@ func _escribir_informe() -> void:
 				for c: Array in Resumen.COLUMNAS:
 					difs.append("%.1f %%" % (Resumen.diferencia(Resumen.columna(base, c[0])) * 100.0))
 				l.append("| %s |" % " | ".join(difs))
-			for variante in VARIANTES:
+			for variante: String in _variantes:
 				var p := _de(parte, punto, variante)
 				if variante != "base" and not p.is_empty():
 					var mv := Resumen.medianas(p)
