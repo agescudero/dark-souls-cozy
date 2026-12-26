@@ -1,7 +1,7 @@
 # Mundo continuo — mecánica
 
 > El juego es un único escenario: de una zona a otra se anda, sin pantallas de carga. **Palabras clave:** mundo, tramo,
-> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, santuario, foso, rampa, ladera, cámara de la llama, tramo 3, tramo 4, sello, sala del sello, mirador, bajada, jefe.
+> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, santuario, foso, rampa, ladera, cámara de la llama, tramo 3, tramo 4, sello, sala del sello, mirador, bajada, jefe, lejos, dormir, rendimiento, MultiMesh.
 
 ## Qué hace (para el jugador)
 - Se pasa de una zona a la siguiente andando, sin fundidos ni cargas, y no se nota dónde acaba una.
@@ -39,6 +39,8 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 | Muro de contención | x 81–85, sigue la escalinata + 0,6 (tope 8,5) | `MapaRuinas.alto_muro_reten()` |
 | Claro del bosque ante estatuas, vasijas, llamitas y arbustos | 5,5 m hacia la cámara; radio 1,8 m (estatuas, 2,8) | `MapaRuinas.CLARO_LARGO`, `CLARO_RADIO`, `CLARO_RADIO_ESTATUA`, `tapa_desvio()` |
 | Aumento de arranque que obliga a preguntar | más de 1 s en una tarea | `docs/arquitectura.md` §7 |
+
+- **Lo lejano no cuesta** (`solo-lo-que-se-ve`): un tramo a más de 45 m del caballero y de donde mira la cámara se duerme (oculto y sin procesar) a los 2 s y despierta a menos de 40 m; no si tiene enemigos en combate. Un personaje fuera de cámara y sin pelear se anima a 8 Hz; a más de 40 m se queda quieto. El bosque y el esparcido se reparten en celdas de 25 m (`Trozos`). `ReglasActivacion`, `ActivacionTramos`, `RitmoPersonajes`.
 
 ## Cómo está hecho
 - `NivelPorTramos` compone; cada `Tramo` trabaja en sus coordenadas locales y colgado de su nodo desplazado.

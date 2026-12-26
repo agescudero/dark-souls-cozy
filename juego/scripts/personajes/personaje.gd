@@ -16,17 +16,40 @@ extends CharacterBody3D
 
 const FPS := Animador.FPS  ## las animaciones van a 24 fotogramas por segundo
 const FRENADA_EMPUJE := 9.0  ## m/s² con que se apaga un empuje (salvo que se pida una duración)
+const MARGEN_PANTALLA := 1.5  ## m: con este margen (cubre su sombra) todavía cuenta como a la vista
 
 var anim: Animador
 var mirada := 0.0  ## orientación objetivo (rad, eje Y)
 var t_estado := 0.0  ## s en el estado actual (cada subclase tiene su propio enum de estados)
 var vida := 3
+var ritmo := ReglasActivacion.Ritmo.COMPLETO  ## lo pone RitmoPersonajes
 
 var _empuje := Vector3.ZERO
 var _frenada := FRENADA_EMPUJE
 var _mapa: Node  ## el nivel activo (grupo «mapa»): sabe en qué zona cae cada punto
 
 @onready var modelo: Node3D = $Modelo
+
+
+func _enter_tree() -> void:
+	add_to_group(&"personajes")
+
+
+## ¿Se le puede animar a saltos fuera de pantalla y dejar quieto lejos? (RitmoPersonajes). Por defecto, no.
+func puede_abaratarse() -> bool:
+	return false
+
+
+## ¿Cae dentro de lo que enseña la cámara, con su margen?
+func en_pantalla() -> bool:
+	var camara := get_viewport().get_camera_3d()
+	if not camara:
+		return true
+	var p := global_position + Vector3.UP * 0.6
+	for plano: Plane in camara.get_frustum():
+		if plano.distance_to(p) > MARGEN_PANTALLA:
+			return false
+	return true
 
 
 ## La zona del nivel activo a la que pertenece un punto (&"" en un pasillo, fuera del escenario o sin nivel).

@@ -293,3 +293,39 @@ func prueba_charlas() -> void:
 	iguales(PlanRutina.quien_habla(0.0, 4.0, 0), 0, "habla primero quien inicia")
 	iguales(PlanRutina.quien_habla(4.5, 4.0, 0), 1, "pasado el turno, habla el otro")
 	iguales(PlanRutina.quien_habla(8.5, 4.0, 0), 0, "y vuelve")
+
+
+# ══ lo que se duerme por lejanía (ReglasActivacion) ══
+func prueba_tramos_dormidos() -> void:
+	var r := Rect2(0, 0, 10, 10)
+	casi(ReglasActivacion.distancia_a_rect(Vector2(5, 5), r), 0.0, "dentro del tramo, distancia 0")
+	casi(ReglasActivacion.distancia_a_rect(Vector2(13, 14), r), 5.0, "fuera, al borde más cercano")
+	comprobar(not ReglasActivacion.tramo_dormido(false, 46.0, 1.0, false), "lejos, pero todavía no el tiempo de espera")
+	comprobar(ReglasActivacion.tramo_dormido(false, 46.0, 2.0, false), "lejos y pasada la espera, se duerme")
+	comprobar(not ReglasActivacion.tramo_dormido(false, 43.0, 9.0, false), "entre 40 y 45, el despierto sigue despierto")
+	comprobar(ReglasActivacion.tramo_dormido(true, 43.0, 0.0, false), "entre 40 y 45, el dormido sigue dormido")
+	comprobar(not ReglasActivacion.tramo_dormido(true, 39.0, 0.0, false), "por debajo de 40 despierta")
+	comprobar(not ReglasActivacion.tramo_dormido(true, 200.0, 9.0, true), "con alguien en combate no duerme")
+
+
+func prueba_ritmo_de_personajes() -> void:
+	var R := ReglasActivacion.Ritmo
+	iguales(ReglasActivacion.ritmo(R.COMPLETO, 10.0, true, false), R.COMPLETO, "en pantalla, completo")
+	iguales(ReglasActivacion.ritmo(R.COMPLETO, 20.0, false, false), R.REDUCIDO, "fuera de pantalla, reducido")
+	iguales(ReglasActivacion.ritmo(R.REDUCIDO, 41.0, false, false), R.QUIETO, "a más de 40 m, quieto")
+	iguales(ReglasActivacion.ritmo(R.QUIETO, 39.0, false, false), R.QUIETO, "entre 38 y 40, el quieto sigue quieto")
+	iguales(ReglasActivacion.ritmo(R.REDUCIDO, 39.0, false, false), R.REDUCIDO, "entre 38 y 40, el despierto sigue")
+	iguales(ReglasActivacion.ritmo(R.QUIETO, 37.0, false, false), R.REDUCIDO, "por debajo de 38 despierta")
+	iguales(ReglasActivacion.ritmo(R.QUIETO, 90.0, false, true), R.COMPLETO, "en combate, completo aunque esté lejos")
+
+
+func prueba_celdas_de_lo_repetido() -> void:
+	var copias: Array[Transform3D] = []
+	for p: Vector3 in [Vector3(1, 0, 1), Vector3(24, 0, 1), Vector3(26, 0, 1), Vector3(2, 5, 2), Vector3(-1, 0, 1)]:
+		copias.append(Transform3D(Basis(), p))
+	var r := Trozos.celdas(copias, Vector2.ZERO)
+	iguales(r.size(), 3, "tres celdas de 25 m")
+	iguales(Array(r[Vector2i(0, 0)]), [0, 1, 3], "cada copia en su celda y en el orden en que venían (la altura no cuenta)")
+	iguales(Array(r[Vector2i(1, 0)]), [2], "pasados los 25 m, otra")
+	iguales(Array(r[Vector2i(-1, 0)]), [4], "también en negativo")
+	iguales(Trozos.celdas(copias, Vector2(1, 0)).size(), 2, "las celdas son del mundo: cuenta el desplazamiento del tramo")

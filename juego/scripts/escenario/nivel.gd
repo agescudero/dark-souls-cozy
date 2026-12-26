@@ -226,6 +226,9 @@ static func suelo_en(p: Vector3) -> StringName:
 
 ## Contrato de los niveles (grupo «nivel»): si un punto cae en una zona poblada. Se pregunta al nivel activo, no a
 ## zona_en() directamente, porque zona_en() mira los rectángulos de la demo aunque se juegue otro nivel.
+var ritmo: RitmoPersonajes  ## abarata a los personajes que no se ven
+
+
 func zona_poblada_en(p: Vector3) -> bool:
 	return es_poblada(zona_en(p))
 
@@ -235,6 +238,9 @@ func zona_poblada_en(p: Vector3) -> bool:
 ## su zona en su _ready, el nivel ya está en el grupo.
 func _enter_tree() -> void:
 	add_to_group(&"mapa")
+	if ritmo == null:
+		ritmo = RitmoPersonajes.new()
+		add_child(ritmo, false, Node.INTERNAL_MODE_BACK)
 
 
 func _ready() -> void:

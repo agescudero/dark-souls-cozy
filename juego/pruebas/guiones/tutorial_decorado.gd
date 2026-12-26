@@ -199,9 +199,13 @@ func _esparcido(nivel: NivelTutorial) -> void:
 	var malos: Array[String] = []
 	for tipo: StringName in [&"piedras", &"hojas", &"matas"]:
 		var pts: PackedVector2Array = nivel.esparcido.get(tipo, PackedVector2Array())
-		var nodo := nivel.campamento.get_node_or_null(NodePath("Esparcido/" + String(tipo))) as MultiMeshInstance3D
-		if pts.size() < 500 or not nodo or nodo.multimesh.instance_count != pts.size() \
-				or nodo.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		var total := 0  # repartido en celdas (Trozos)
+		var sin_sombra := true
+		for n: Node in nivel.campamento.get_node(^"Esparcido").find_children(String(tipo) + "*", "MultiMeshInstance3D", false, false):
+			var nodo := n as MultiMeshInstance3D
+			total += nodo.multimesh.instance_count
+			sin_sombra = sin_sombra and nodo.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if pts.size() < 500 or total != pts.size() or not sin_sombra:
 			malos.append("%s: %d" % [tipo, pts.size()])
 			continue
 		for i in range(0, pts.size(), 5):
@@ -246,7 +250,7 @@ func _arboles(nivel: NivelTutorial) -> void:
 	var malos: Array[String] = []
 	for mmi: Node in nivel.campamento.find_children("Arboles*", "MultiMeshInstance3D", false, false):
 		var m := (mmi as MultiMeshInstance3D).material_override as ShaderMaterial
-		var tronco := String(mmi.name).ends_with("Tronco")
+		var tronco := String(mmi.name).contains("Tronco")  # repartidos en celdas (Trozos)
 		if not m or m.get_shader_parameter(&"ruido") == null or m.get_shader_parameter(&"parte") != (0 if tronco else 1):
 			malos.append(mmi.name)
 	_comprobar(malos.is_empty() and nivel.campamento.find_children("Arboles*", "MultiMeshInstance3D", false, false).size() >= 7,

@@ -103,6 +103,7 @@ func guion() -> void:
 	nivel.santuario.foso.apagar()
 	nivel.sello.apagar()
 	await _esperar(0.5)
+	_vigilar_saltos()
 	_noche()
 	_perfil()
 	await _foto("escalon_desde_arriba")
@@ -116,6 +117,7 @@ func guion() -> void:
 	await _avance_del_menu()
 	await _saltos()
 	await _andar_todo()
+	_comprobar_sin_saltos("t5_recorrido")
 	_terminar()
 
 

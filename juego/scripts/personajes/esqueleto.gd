@@ -510,6 +510,11 @@ func guion_atacar(t_impacto: float) -> void:
 		anim.soltar(0.2)
 
 
+## El vigía a la carrera (aunque no se mueva ese tic) también es combate.
+func en_combate() -> bool:
+	return (vigia != null and vigia.manda() and estado != Estado.MUERTO) or super()
+
+
 # --- Defensa ---------------------------------------------------------------------
 
 ## Con la guardia alzada para lo que le llega de frente (salvo lo imbloqueable). Si el golpe quema a través

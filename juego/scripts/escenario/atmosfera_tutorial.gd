@@ -21,12 +21,11 @@ const GRILLOS := [Vector2(10, 36), Vector2(24, 22), Vector2(34, 10), Vector2(47,
 var ruinas: SecuenciaRuinas  ## para callar el ambiente al morir B
 var buhos := 0  ## cuántas veces ha ululado (para las pruebas)
 var _t_buho := 0.0
-var _viento: Node3D
-var _luna: SpotLight3D
-var _jugador: Node3D
+var _compania: AcompanaCaballero  ## la luz y el viento que siguen al caballero
 
 
 func _ready() -> void:
+	_compania = AcompanaCaballero.new()
 	_haces(MapaTutorial.HACES, &"haces_luna")
 	_luces_calidas()
 	_luna_jugador()
@@ -42,15 +41,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(_jugador):
-		_jugador = get_tree().get_first_node_in_group(&"jugador") as Node3D
-	if _jugador and _viento:
-		_viento.global_position = _jugador.global_position + Vector3.UP * 3.0
-	if _jugador and _luna:
-		# Desde el noroeste y arriba, apuntando a los pies: la sombra del caballero cae hacia el sureste, como la luna.
-		var desde := Vector3(-0.45, 1.0, -0.45).normalized() * ALTURA_LUNA
-		_luna.global_position = _jugador.global_position + desde
-		_luna.look_at(_jugador.global_position, Vector3.FORWARD)
 	_t_buho -= delta
 	if _t_buho <= 0.0:
 		_t_buho = randf_range(INTERVALO_BUHO.x, INTERVALO_BUHO.y)
@@ -83,18 +73,21 @@ func _luces_calidas() -> void:
 ## del caballero (unos 7 m de radio). Sin él, lejos de las luces, el camino apenas se leía. Pálido pero no blanco
 ## puro (el blanco es de las llamitas).
 func _luna_jugador() -> void:
-	_luna = SpotLight3D.new()
-	_luna.name = "LunaJugador"
-	_luna.light_color = COLOR_LUNA_JUGADOR
-	_luna.light_energy = 2.2
-	_luna.light_volumetric_fog_energy = 0.0  # no un rayo visible: solo luz en el suelo
-	_luna.spot_range = ALTURA_LUNA * 2.0
-	_luna.spot_attenuation = 0.0
-	_luna.spot_angle = rad_to_deg(atan(RADIO_LUNA / ALTURA_LUNA))
-	_luna.spot_angle_attenuation = 1.6  # borde muy suave: se funde con la noche
-	_luna.shadow_enabled = true
-	_luna.add_to_group(&"luna_jugador")
-	add_child(_luna)
+	var luna := SpotLight3D.new()
+	luna.name = "LunaJugador"
+	luna.light_color = COLOR_LUNA_JUGADOR
+	luna.light_energy = 2.2
+	luna.light_volumetric_fog_energy = 0.0  # no un rayo visible: solo luz en el suelo
+	luna.spot_range = ALTURA_LUNA * 2.0
+	luna.spot_attenuation = 0.0
+	luna.spot_angle = rad_to_deg(atan(RADIO_LUNA / ALTURA_LUNA))
+	luna.spot_angle_attenuation = 1.6  # borde muy suave: se funde con la noche
+	luna.shadow_enabled = true
+	luna.add_to_group(&"luna_jugador")
+	_compania.name = "AcompanaCaballero"
+	_compania.altura_luna = ALTURA_LUNA
+	_compania.luna = luna
+	_compania.add_child(luna)
 
 
 # --- Partículas y niebla -----------------------------------------------------------------------------
@@ -213,7 +206,9 @@ func _ambientes() -> void:
 	add_child(nodo)
 	for i in GRILLOS.size():
 		_emisor(nodo, "Grillos%d" % (i + 1), &"grillos", _en(GRILLOS[i], 1.0), 0.0, 22.0)
-	_viento = _emisor(nodo, "Viento", &"viento", Vector3.ZERO, 0.0, 1000.0)
+	_compania.viento = _emisor(_compania, "Viento", &"viento", Vector3.ZERO, 0.0, 1000.0)
+	# Fuera del tramo (que se duerme): cuelga del nivel. El tramo es hijo de este, así que todavía se está montando.
+	get_parent().get_parent().add_child.call_deferred(_compania)
 	_emisor(nodo, "BrasasHoguera", &"brasas", _en(MapaTutorial.LUCES_CALIDAS[0][1], 0.3), 0.0, 14.0)
 	_emisor(nodo, "BrasasBrasero", &"brasas", _en(MapaTutorial.LUCES_CALIDAS[4][1], 0.9), 2.0, 16.0)
 	_emisor(nodo, "Arroyo", &"arroyo", _en(MapaTutorial.PUENTE, -0.5), 0.0, 24.0)

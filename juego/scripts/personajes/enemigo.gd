@@ -242,6 +242,28 @@ func se_puede_fijar() -> bool:
 	return esta_vivo()
 
 
+func puede_abaratarse() -> bool:
+	return not en_combate()
+
+
+## ¿Está peleando o haciendo algo que se tiene que ver igual esté donde esté? (solo-lo-que-se-ve: no se duerme ni se
+## abarata). Desprevenido en su puesto, dormido bajo tierra o muerto, no.
+func en_combate() -> bool:
+	match estado:
+		Estado.MUERTO:
+			return false
+		Estado.DORMIDO:
+			return _alzando
+		Estado.GUION:  # un actor parado y lejos, no: cuando eche a andar volverá a contar
+			return Vector2(velocity.x, velocity.z).length() > 0.1 or vector_al_objetivo().length() <= ReglasActivacion.DORMIR_PERSONAJE
+		Estado.REPOSO:
+			if Vector2(velocity.x, velocity.z).length() > 0.1:
+				return true
+			return not esta_desprevenido() and objetivo_vivo() and en_mi_zona(objetivo.global_position) \
+					and (sigilo or vector_al_objetivo().length() <= ReglasActivacion.DORMIR_PERSONAJE)  # sin sigilo, alerta siempre
+	return true
+
+
 ## Punto al que apunta la cámara y el marcador de fijado.
 func punto_fijado() -> Vector3:
 	return global_position + Vector3.UP * 0.6

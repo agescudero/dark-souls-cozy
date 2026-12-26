@@ -63,7 +63,7 @@
 | Vigía: velocidad / respingo / toque | 2,6 m/s / 0,3 s / 0,8 s | `Vigia.velocidad`, `t_respingo`, `t_tocar` |
 | Vista y correa de los alzados por el cuerno | 12 m | `EncuentrosDescenso.VISTA_ALZADOS` |
 | Tabas: intervalo | 3–5 s | `PartidaTabas.intervalo` |
-| Lejanos: se paran / vuelven | > 40 m / < 38 m | `ReposoLejanos.DORMIR`, `DESPERTAR` |
+| Lejanos: se paran / vuelven | > 40 m / < 38 m | `ReglasActivacion.DORMIR_PERSONAJE`, `DESPERTAR_PERSONAJE` (solo desprevenidos o dormidos) |
 | Turnos: intervalo en total | 2,0 s, o por tiradores vivos (magos del foso: 1,8 / 2,0 / 2,4 s con 1 / 2 / 3) | `DirectorDisparos.intervalo`, `intervalos_por_vivos` |
 
 ## Cómo está hecho

@@ -113,3 +113,8 @@ func _acabar_gesto() -> void:
 	gesto = &""
 	estado = Estado.PARADO
 	t_estado = 0.0
+
+
+## Pasea y hace gestos: no hay nada suyo que se tenga que ver sin mirarlo.
+func puede_abaratarse() -> bool:
+	return true

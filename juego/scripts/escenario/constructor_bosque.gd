@@ -124,17 +124,11 @@ func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
 		for parte: int in 2:  # 0 tronco, 1 copa
 			if variantes[v][parte] == null or lista.is_empty():
 				continue
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = variantes[v][parte]
-			mm.instance_count = lista.size()
-			for n in lista.size():
-				mm.set_instance_transform(n, lista[n])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "Arboles%d%s" % [v, "Tronco" if parte == 0 else "Copa"]
-			mmi.multimesh = mm
-			mmi.material_override = _mat_copa(CORTEZA if parte == 0 else VERDES_COPA[v], 0.0 if parte == 0 else 1.0)
-			_tramo.add_child(mmi)
+			var copias: Array[Transform3D] = []
+			copias.assign(lista)
+			var nombre := "Arboles%d%s" % [v, "Tronco" if parte == 0 else "Copa"]
+			var material := _mat_copa(CORTEZA if parte == 0 else VERDES_COPA[v], 0.0 if parte == 0 else 1.0)
+			Trozos.multimallas(_tramo, nombre, variantes[v][parte], material, copias, _tramo.desplazamiento())
 
 
 func _libre_para_arbol(p: Vector2, separacion: float, celdas: Dictionary) -> bool:
