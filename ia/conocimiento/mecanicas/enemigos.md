@@ -4,7 +4,7 @@
 > **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
 > correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe, flanquear, flanco, emboscada,
 > cadencia de grupo, director de disparos, salva, turnos, adelanto, vigía, cuerno, alarma, tabas, delatable, lejanos,
-> ejército, formación, marcha.
+> ejército, formación, marcha, patrulla, franja, carril.
 
 ## Qué hace (para el jugador)
 - **Esqueleto de espada:** lejos, persigue con el escudo bajado (más lento que el caballero corriendo); cerca, **acecha**
@@ -22,6 +22,7 @@
   filas a 6 m, o si hieren a uno. Sueltos, cuatro acechan a 1,4 m y el resto a 2,8; un tajo cada vez, cada 0,5 s. Si el
   caballero sale de la zona 1,5 s, vuelven a formar (con su daño). Morir los devuelve; vencidos los ocho, no vuelven
   nunca. `Ejercito`, `FormacionMarcha`.
+- **Patrulla en franja** (tramo 5, campo de los troncos): cuatro con escudo en fila van y vienen; si uno te ve (≤ 4 m) acuden los cuatro, sin salir de su franja ([troncos_rodantes](troncos_rodantes.md), `PatrullaCarril`).
 - **Arquero:** no se mueve (salvo la marcha guionizada de A1–A3 a su línea); dispara con aviso si el caballero entra en su mitad del escenario o dentro de su `alcance`, y solo con **línea de tiro libre** (sin escenario entre su mano y el caballero: el borde de la repisa le tapa a quien sube por la rampa y entonces espera, en vez de clavar flechas en el parapeto) ([proyectiles](proyectiles.md)). En el tutorial 02 manda su zona y los arqueros son A1–A3 (la repisa de arriba de la rampa no tiene ninguno: son dos esqueletos con espada), bajo un **director de disparos**: **salva** (los tres encienden los ojos a la vez y sueltan con 0,15 s de desfase, una salva cada 3 s, con adelanto 0,7 de la velocidad del caballero; la primera, sin adelanto) o **turnos** (uno cada 2 s en total, rotando; si otro esqueleto tapa la línea, ese turno pasa o espera; en la galería, salvas si el caballero está a menos de 9 m de la línea). Una salva hiere con un solo rombo como mucho (gracia de 0,9 s del caballero). Las flechas atraviesan a los esqueletos.
 - **Muro de escudos (tramo 5, `t5-muro-escudos`):** tres escudos en línea y cuatro arqueros detrás. Al acercarse (z = 32) golpean los escudos tres veces y avanzan hasta tapar la garganta; no se cruza mientras los tres sigan en pie y en guardia. Salva cada 3 s (cada bola que les da adelanta otra); al caer uno cierran filas; el muro se rompe con un solo escudo, sin arqueros o con el caballero detrás, y entonces pelean como siempre (arqueros por turnos si está a < 3 m). Se gana con la estocada, con el fuego, con el tronco de 3 m o por la senda alta. Si el caballero huye ≥ 1,5 s, los vivos se curan y vuelven. Regla en `FormacionMuro`, nodo `MuroEscudos`; números: `FormacionMuro.z_ini/z_fin/z_activar/vel_avance/t_golpes/t_huida/distancia_arqueros`, `MuroEscudos.dist_encima/zoom/t_cerrar/tope_holgura`.
 - **Vigía y cuerno** (tramo 5): al alertarse, o al cruzar la boca de la barranquera, no pelea: respingo de 0,3 s, corre a
@@ -104,6 +105,7 @@
 - Tarea `t5-zarzal`: dos dormidos bajo las zarzas, que mueren asomando si se quema la suya antes de estar de pie
   ([zarzas_y_tablones](zarzas_y_tablones.md)). Un empujón puede tirar a un esqueleto al hoyo; allí se queda.
 
+- Tarea `zona-troncos`: patrulla en franja (`PatrullaCarril`).
 - Tarea `t5-vado`: el vado (`EncuentroVado`), `DirectorDisparos.no_tapan` y la muerte al agua.
 - Tarea `t5-muro-escudos`: el muro de escudos del tramo 5 con su tronco.
 

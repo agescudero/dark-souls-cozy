@@ -37,7 +37,7 @@ func guion() -> void:
 	campo = nivel.descenso.troncos
 	campo.child_entered_tree.connect(_al_entrar)
 	await _esperar(0.8)
-	_los_cinco()
+	_los_diez()
 	await _no_empieza_fuera()
 	# Las pruebas del tronco, con el encuentro parado y los enemigos quietos.
 	campo.set_physics_process(false)
@@ -53,6 +53,7 @@ func guion() -> void:
 	await _turnos()
 	await _cruzar_sin_reaccionar()
 	await _flechas()
+	await _patrulla()
 	_terminar()
 
 
@@ -62,15 +63,16 @@ func _al_entrar(n: Node) -> void:
 		t.golpeo.connect(func(q: Personaje, r: StringName) -> void: _golpes.append([q, r]))
 
 
-func _los_cinco() -> void:
+func _los_diez() -> void:
 	var mal: Array[String] = []
 	for e: Enemigo in campo.enemigos():
 		if e.zona != &"t5_troncos" or not sorteo_de_escena.get(e, false) or e.esta_desprevenido() or e.vida_maxima != 3:
 			mal.append("%s: zona %s, sortea %s" % [e.name, e.zona, sorteo_de_escena.get(e, false)])
-	_comprobar(mal.is_empty() and campo.enemigos().size() == 5,
-			"t5_troncos: cinco en el campo, con 3 de vida, sorteando esperanza y sin sigilo (a la espalda, golpe normal)", "; ".join(mal))
-	_comprobar(not campo.l1.con_escudo and not campo.l2.con_escudo and campo.escudo.con_escudo,
-			"t5_troncos: los leñeros sin escudo y el de la salida con él")
+	_comprobar(mal.is_empty() and campo.enemigos().size() == 10,
+			"t5_troncos: diez en el campo, con 3 de vida, sorteando esperanza y sin sigilo (a la espalda, golpe normal)", "; ".join(mal))
+	_comprobar(not campo.l1.con_escudo and not campo.l2.con_escudo and campo.arqueros.size() == 4
+			and campo.escudos.size() == 4 and campo.escudos.all(func(e: Esqueleto) -> bool: return e.con_escudo and e.carril != null),
+			"t5_troncos: dos leñeros sin escudo, cuatro arqueros y cuatro con escudo patrullando")
 
 
 func _no_empieza_fuera() -> void:
@@ -160,7 +162,7 @@ func _al_caballero() -> void:
 
 
 func _a_un_esqueleto() -> void:
-	var e := campo.escudo
+	var e := campo.escudos[0]
 	_colocar(_mundo(Vector2(46, 129)))
 	e.global_position = _mundo(Vector2(46, 120))
 	e.reset_physics_interpolation()
@@ -185,6 +187,12 @@ func _a_un_esqueleto() -> void:
 	e.estado = Enemigo.Estado.REPOSO
 
 
+## Deja quietos (o en marcha) a los de la franja, para mirar otra cosa.
+func _franja(quieta: bool) -> void:
+	for e: Esqueleto in campo.escudos:
+		e.set_physics_process(not quieta)
+
+
 ## Espera al siguiente tronco soltado y devuelve [segundos, calle].
 func _siguiente_turno(limite := 8.0) -> Array:
 	var n := campo.turnos.size()
@@ -197,35 +205,44 @@ func _siguiente_turno(limite := 8.0) -> Array:
 
 func _turnos() -> void:
 	jugador.invulnerable_guion = true
-	campo.escudo.set_physics_process(false)
+	_franja(true)
 	_colocar(_mundo(Vector2(46, 125)))
 	await _esperar(0.7)
-	_comprobar(campo.iniciado and campo.preparado != null and not campo.preparado.rodando and campo.l1.brillo_ojos() > 2.0,
+	_comprobar(campo.iniciado and campo.preparados[0] != null and not campo.preparados[0].rodando and campo.l1.brillo_ojos() > 2.0,
 			"t5_troncos: antes de soltarlo, el tronco está a la vista y el leñero enciende los ojos")
 	var l := campo.l1
-	_comprobar(l.anim.accion == &"empujar" and campo.armas[0].dejadas and campo.preparado != null
-			and absf(campo.preparado.position.x - l.position.x - 0.45) < 0.1,
+	_comprobar(l.anim.accion == &"empujar" and campo.armas[0].dejadas and campo.preparados[0] != null
+			and absf(campo.preparados[0].position.x - l.position.x - 0.45) < 0.1,
 			"t5_troncos: el leñero empuja sin armas, con las manos en el tronco", "%s" % l.anim.accion)
 	var antes: float = (await _siguiente_turno())[0]
 	var soltado := l.anim.fotograma()
 	_comprobar(absf(soltado - 14.0) < 2.5, "t5_troncos: el tronco sale cuando el clip lo suelta", "fotograma %.1f" % soltado)
 	await _esperar(0.7)
 	_comprobar(l.anim.accion == &"" and not campo.armas[0].dejadas, "t5_troncos: después recupera la espada")
-	var uno := await _siguiente_turno()
-	var dos := await _siguiente_turno()
-	_comprobar(antes < 1.0 and absf(uno[0] + 0.7 - 2.5) < 0.1 and uno[1] == 0 and dos[1] == 0,
-			"t5_troncos: cada 2,5 s y, parado en la calle 125, siempre por ella",
-			"primero %.2f, luego %.2f; calles %s" % [antes, uno[0] + 0.7, campo.turnos])
+	_comprobar(antes < 1.0, "t5_troncos: parado en la calle 125, el primero sale enseguida", "%.2f s" % antes)
+	# Cada leñero a su ritmo, estés donde estés.
+	for donde: float in [125.0, 129.0]:
+		_colocar(_mundo(Vector2(46, donde)))
+		var salidas: Array = [[], []]
+		var t := 0.0
+		var n := campo.turnos.size()
+		while t < 8.0:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			while campo.turnos.size() > n:
+				salidas[campo.turnos[n]].append(t)
+				n += 1
+		var huecos: Array = [[], []]
+		for i in 2:
+			for k in range(1, salidas[i].size()):
+				huecos[i].append(snappedf(salidas[i][k] - salidas[i][k - 1], 0.01))
+		var bien := huecos.all(func(h: Array) -> bool:
+			return h.size() >= 3 and h.all(func(x: float) -> bool: return absf(x - 1.7) < 0.1))
+		var desfase := fposmod(salidas[1][0] - salidas[0][0], 1.7) if bien else 0.0
+		_comprobar(bien and absf(desfase - 0.85) < 0.15,
+				"t5_troncos: en z = %.0f, cada leñero tira cada 1,7 s, a contratiempo" % donde,
+				"huecos %s, desfase %.2f" % [huecos, desfase])
 	_comprobar(jugador.camara._bloqueos.has(&"t5_troncos"), "t5_troncos: la cámara se pone lejos")
-	_colocar(_mundo(Vector2(46, 120)))
-	var tres := await _siguiente_turno()
-	var cuatro := await _siguiente_turno()
-	_comprobar(tres[1] == 1 and cuatro[1] == 1, "t5_troncos: parado en la calle 120, por la 120", "%s" % [campo.turnos])
-	_colocar(_mundo(Vector2(46, 129)))
-	var cinco := await _siguiente_turno()
-	var seis := await _siguiente_turno()
-	var siete := await _siguiente_turno()
-	_comprobar(cinco[1] != seis[1] and seis[1] != siete[1], "t5_troncos: fuera de las dos calles, alternan", "%s" % [campo.turnos])
 	_colocar(_mundo(Vector2(60, 116)))
 	jugador.global_position = _mundo(Vector2(57.3, 110.5))
 	var n := campo.turnos.size()
@@ -244,7 +261,7 @@ func _cruzar_sin_reaccionar() -> void:
 		await _esperar(1.0)
 		_colocar(_mundo(Vector2(46, 131.5)))  # fuera del campo: entra andando, como en el juego
 		ReinicioMundo.ejecutar(get_tree())
-		campo.escudo.set_physics_process(false)
+		_franja(true)
 		campo.director.bloqueado = true
 		jugador.vida = jugador.vida_max()
 		jugador._t_gracia = 0.0
@@ -264,7 +281,7 @@ func _cruzar_sin_reaccionar() -> void:
 
 func _flechas() -> void:
 	ReinicioMundo.ejecutar(get_tree())
-	campo.escudo.set_physics_process(false)
+	_franja(true)
 	campo.intervalo = 1000.0
 	jugador.invulnerable_guion = true
 	_colocar(_mundo(Vector2(46, 123)))
@@ -279,8 +296,30 @@ func _flechas() -> void:
 	var huecos: Array[float] = []
 	for i in range(1, sueltas.size()):
 		huecos.append(snappedf(sueltas[i] - sueltas[i - 1], 0.01))
-	_comprobar(sueltas.size() >= 4 and huecos.all(func(h: float) -> bool: return absf(h - 2.5) < 0.25),
-			"t5_troncos: los arqueros disparan por turnos, una flecha cada 2,5 s", "%s" % [huecos])
+	_comprobar(sueltas.size() >= 8 and huecos.all(func(h: float) -> bool: return absf(h - 1.25) < 0.15),
+			"t5_troncos: con los cuatro arqueros, una flecha cada 1,25 s", "%s" % [huecos])
+	campo.arqueros[2].morir_ya()
+	campo.arqueros[3].morir_ya()
+	_comprobar(is_equal_approx(campo.director.intervalo_actual(), 2.5), "t5_troncos: con dos arqueros, una cada 2,5 s",
+			"%.2f" % campo.director.intervalo_actual())
+	ReinicioMundo.ejecutar(get_tree())
+	_franja(true)
+	await _esperar(0.3)
+	# El extremo este del campo: le llegan. Las rocas tapan a alguno según dónde esté, así que se mira en tres puntos.
+	jugador.vida = jugador.vida_max()
+	jugador._t_gracia = 0.0
+	jugador.invulnerable_guion = false
+	var ciegos: Array[String] = ["A1", "A2", "A3", "A4"]
+	for p: Vector2 in [Vector2(56, 116), Vector2(56, 123), Vector2(56, 120)]:
+		_colocar(_mundo(p))
+		await _esperar(0.3)
+		for a: Arquero in campo.arqueros:
+			if a.a_tiro():
+				ciegos.erase(String(a.name))
+	var antes := jugador.vida
+	await _esperar(5.0)
+	_comprobar(ciegos.is_empty() and jugador.vida < antes, "t5_troncos: en el extremo este los cuatro llegan y le dan flechas",
+			"sin tiro %s, vida %d → %d" % [ciegos, antes, jugador.vida])
 	campo.director.bloqueado = true
 	jugador.invulnerable_guion = false
 	await _esperar(2.0)
@@ -289,7 +328,7 @@ func _flechas() -> void:
 		var roca: Vector2 = MapaDescenso.ROCAS[i][0]
 		var radio: float = MapaDescenso.ROCAS[i][1]
 		var mal: Array[String] = []
-		for a: Arquero in [campo.a1, campo.a2]:
+		for a: Arquero in campo.arqueros:
 			var de := Vector2(_local(a).x, _local(a).z)
 			_colocar(_mundo(roca + (roca - de).normalized() * (radio * 0.75 + 0.4)))
 			jugador.vida = jugador.vida_max()
@@ -308,3 +347,68 @@ func _flechas() -> void:
 	campo.a1.tirar(0.0)
 	await _esperar(2.8)
 	_comprobar(jugador.vida == jugador.vida_max() - 1, "t5_troncos: al descubierto, la flecha da", "vida %d" % jugador.vida)
+
+
+## La fila de la franja: va y viene sin salirse; con el caballero al lado pelean sin salir de ella y después vuelven.
+func _patrulla() -> void:
+	campo.director.bloqueado = true
+	jugador.invulnerable_guion = true
+	_colocar(_mundo(Vector2(46, 129)))
+	ReinicioMundo.ejecutar(get_tree())
+	_franja(false)
+	var minimo := INF
+	var maximo := -INF
+	var ancho := 0.0
+	var recorrido := [INF, -INF]
+	var t := 0.0
+	while t < 10.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		for e: Esqueleto in campo.escudos:
+			var p := _local(e)
+			minimo = minf(minimo, p.x)
+			maximo = maxf(maximo, p.x)
+			ancho = maxf(ancho, absf(p.z - 115.5))
+		var x := _local(campo.escudos[0]).x
+		recorrido = [minf(recorrido[0], x), maxf(recorrido[1], x)]
+	_comprobar(recorrido[1] - recorrido[0] > 2.5 and minimo > 44.0 and maximo < 54.0 and ancho < 0.3,
+			"t5_troncos: los cuatro patrullan su franja sin salirse",
+			"x %.1f–%.1f, recorre %.1f, ancho %.2f" % [minimo, maximo, recorrido[1] - recorrido[0], ancho])
+	# A 3 m al sur del segundo: fuera de la franja.
+	_colocar(_mundo(Vector2(_local(campo.escudos[1]).x, 118.5)))
+	ancho = 0.0
+	var pelean := 0
+	t = 0.0
+	while t < 5.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		pelean = maxi(pelean, campo.escudos.filter(func(e: Esqueleto) -> bool: return e.carril.peleando).size())
+		for e: Esqueleto in campo.escudos:
+			ancho = maxf(ancho, absf(_local(e).z - 115.5))
+	var cerca := _local(campo.escudos[1]).z
+	_comprobar(pelean >= 2 and ancho <= 0.85 and cerca > 115.9,
+			"t5_troncos: con el caballero al lado se le arriman sin salir de la franja",
+			"pelean %d, ancho %.2f, z %.2f" % [pelean, ancho, cerca])
+	_colocar(_mundo(Vector2(46, 129)))
+	await _esperar(5.0)
+	# Junto al del oeste y lejos del del este: si uno le ve, van los cuatro.
+	ReinicioMundo.ejecutar(get_tree())
+	_franja(false)
+	var este := _local(campo.escudos[3]).x
+	_colocar(_mundo(Vector2(_local(campo.escudos[0]).x - 3.0, 117.0)))
+	var lejos: float = campo.escudos[3].distancia_vista()
+	await _esperar(3.0)
+	var van := campo.escudos.filter(func(e: Esqueleto) -> bool: return e.carril.peleando).size()
+	_comprobar(lejos > 5.0 and van == 4 and este - _local(campo.escudos[3]).x > 2.0,
+			"t5_troncos: si uno le ve, vienen los cuatro",
+			"el del este a %.1f m, van %d, avanza %.1f" % [lejos, van, este - _local(campo.escudos[3]).x])
+	_colocar(_mundo(Vector2(46, 129)))
+	await _esperar(6.0)
+	var mal: Array[String] = []
+	for e: Esqueleto in campo.escudos:
+		if e.carril.peleando or absf(_local(e).z - 115.5) > 0.2 or absf(e.global_position.x - e.carril.sitio().x) > 0.5:
+			mal.append("%s en %s" % [e.name, _local(e)])
+	_comprobar(mal.is_empty(), "t5_troncos: al alejarse vuelven a la fila", "; ".join(mal))
+	campo.director.bloqueado = false
+	jugador.invulnerable_guion = false
+

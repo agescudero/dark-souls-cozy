@@ -72,6 +72,12 @@ la vez). Con escudo para de frente y hace parry al empezar a atacar. No salta ni
 mano. `PartidaTabas`: dos jugadores sentados (`jugar_tabas*`), huesecillos que saltan; `jugando()`, `lanzamientos`.
 **Pruebas:** guiones `t5_vigia`, `t5_cornisa`.
 
+### `patrulla_carril.gd` — `PatrullaCarril` (Node; componente de un `Esqueleto`; `zona-troncos`)
+Patrulla en una franja a lo largo de X: en fila (`hueco` sobre un centro que va y viene, compartido por quien
+la lleva: `Fila`, reloj y alerta) y, si alguno de la fila ve al caballero, pelea sin salir de la franja (`Esqueleto.carril`, `Esqueleto._en_carril()`).
+**Entrada:** puras `centro_en()`, `recortar()`, `pelea()`; `sitio()`, `recortar_velocidad()`; valores exportados.
+**Pruebas:** unitaria `prueba_combate`, guiones `t5_troncos`, `t5_terraplen`.
+
 ### `armas_dejadas.gd` — `ArmasDejadas` (Node3D; hijo de un `Esqueleto`)
 Manos libres para los gestos sin armas: `dejar()` esconde las de las manos y las pone en el suelo (`atrezo_esqueleto_v1`),
 `tomar()` las devuelve; `cuerno()` da la pieza del atrezo. Lo usan `PartidaTabas`, `Vigia` y `Cuerno`.

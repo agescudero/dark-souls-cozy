@@ -292,3 +292,22 @@ func prueba_cadencia_de_grupo() -> void:
 	comprobar(not TacticaFlanqueo.grupo_permite([0.5, 99.0] as Array[float], 0.9), "un compañero atacó hace 0,5 s: no")
 	comprobar(TacticaFlanqueo.grupo_permite([0.9, 5.0] as Array[float], 0.9), "a los 0,9 s ya se puede")
 	comprobar(TacticaFlanqueo.grupo_permite([0.1] as Array[float], 0.0), "con cadencia 0 siempre")
+
+
+## La fila de la franja (PatrullaCarril, tarea zona-troncos): va y viene, pelea con histéresis y no sale de la franja.
+func prueba_patrulla_en_franja() -> void:
+	var en := func(t: float) -> Vector2: return PatrullaCarril.centro_en(t, 49.0, 1.5, 1.0, 1.0)
+	iguales(en.call(0.0), Vector2(49.0, -1.0), "sale del centro hacia el oeste")
+	iguales(en.call(2.0), Vector2(47.5, 0.0), "se para en el extremo oeste")
+	iguales(en.call(4.0), Vector2(49.0, 1.0), "vuelve hacia el este")
+	iguales(en.call(6.0), Vector2(50.5, 0.0), "se para en el extremo este")
+	iguales(en.call(8.0), Vector2(49.0, -1.0), "y repite cada 8 s")
+	var r := func(p: Vector2, v: Vector2) -> Vector2: return PatrullaCarril.recortar(p, v, 115.5, 0.75, 43.5, 54.5)
+	iguales(r.call(Vector2(49, 115.5), Vector2(1, 1)), Vector2(1, 1), "dentro de la franja se mueve libre")
+	iguales(r.call(Vector2(49, 116.25), Vector2(1, 1)), Vector2(1, 0), "en el borde no sale")
+	iguales(r.call(Vector2(54.5, 115.5), Vector2(1, -1)), Vector2(0, -1), "ni por el extremo")
+	iguales(r.call(Vector2(49, 117.0), Vector2(0, 0.5)), Vector2(0, -1), "empujado fuera, vuelve")
+	comprobar(PatrullaCarril.pelea(false, 3.9, 4.0, 5.0) and not PatrullaCarril.pelea(false, 4.1, 4.0, 5.0),
+			"deja la fila a 4 m")
+	comprobar(PatrullaCarril.pelea(true, 4.9, 4.0, 5.0) and not PatrullaCarril.pelea(true, 5.1, 4.0, 5.0),
+			"y vuelve a ella a 5 m")

@@ -189,8 +189,12 @@ const ALTO_ROCA := 1.1
 
 # --- El campo de los troncos (⑥ y ⑦) -----------------------------------------------------------------
 const LENEROS: PackedVector2Array = [Vector2(35.85, 125), Vector2(35.85, 120)]  ## L1 y L2: su z es la de su calle; a 0,45 m del tronco
-const ARQUEROS_TRONCOS: PackedVector2Array = [Vector2(35.6, 127.3), Vector2(35.6, 118)]
-const ESCUDO_TRONCOS := Vector2(51, 115.8)
+const ARQUEROS_TRONCOS: PackedVector2Array = [Vector2(35.6, 127.3), Vector2(35.6, 118), Vector2(35.6, 122.5),
+		Vector2(34, 113.8)]
+## Los caballeros de la franja (tarea zona-troncos): patrullan el carril de tu tronco, en fila, delante de la salida.
+const FRANJA_CENTRO := 49.0  ## x del centro de la fila al empezar
+const FRANJA_HUECOS: PackedFloat32Array = [-3.0, -1.0, 1.0, 3.0]  ## cada uno respecto al centro
+const FRANJA_X := Vector2(43.5, 54.5)  ## de dónde no salen peleando
 const X_CALLES := 36.3  ## de dónde salen los troncos de los leñeros
 const FIN_CALLE := 57.0
 const TRONCO_CABALLERO := Vector2(36.3, 115.5)
