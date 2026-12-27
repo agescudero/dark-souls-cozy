@@ -258,7 +258,7 @@ const ARCANO_FONDO := 5.8  ## lo más alto que queda el terreno debajo
 
 # --- El ejército y el segundo caído (tarea t5-ejercito) ------------------------------------------------
 
-const EJERCITO_CENTRO := Vector2(46, 87)  ## centro del bloque formado
+const EJERCITO_CENTRO := Vector2(46, 88)  ## centro del bloque formado (dos filas de 8)
 const EJERCITO_RUMBO := PI / 4.0  ## formados, miran al sureste
 const EJERCITO_ANCLA := Vector2(46, 92)  ## centro de la correa: la explanada
 const EJERCITO_LINEA_Z := 101.0  ## al norte de esta z, dentro de la explanada, se ponen en marcha
@@ -314,6 +314,7 @@ const MURO_ZONA := &"t5_muro"
 const MURO_TRONCO := Vector2(60, 30.8)  ## el tronco de 3 m, con la cuña detrás
 const MURO_TRONCO_FIN := Vector2(60, 12)
 const MURO_ARQUEROS: PackedVector2Array = [Vector2(58.5, 13.5), Vector2(59.5, 13.5), Vector2(60.5, 13.5), Vector2(61.5, 13.5)]
+const MURO_MAGO := Vector2(56.2, 18.1)  ## al final de la senda alta, a +4,4, al norte de por donde se salta
 
 const FIN_A := Vector2(60, 2.5)
 const FIN_B := Vector2(64, 2.5)

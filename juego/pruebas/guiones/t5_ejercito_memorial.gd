@@ -1,6 +1,6 @@
 extends "res://pruebas/piloto/piloto_ejercito.gd"
-## El caído ocre y el fin del ejército (tarea t5-ejercito): el memorial solo se ofrece con los ocho caídos; con uno en
-## pie vuelven los ocho; vencidos no vuelven, con el memorial sin formar o formado; formado, se reaparece en él.
+## El caído ocre y el fin del ejército (tarea t5-ejercito): el memorial solo se ofrece con los dieciséis caídos; con uno en
+## pie vuelven los dieciséis; vencidos no vuelven, con el memorial sin formar o formado; formado, se reaparece en él.
 
 
 func guion() -> void:
@@ -17,7 +17,7 @@ func guion() -> void:
 	_comprobar(_capa_de(ejercito.caido).is_equal_approx(Ejercito.OCRE), "t5_ejercito_memorial: la capa del caído se ve ocre",
 			str(_capa_de(ejercito.caido)))
 
-	for i in 7:
+	for i in 15:
 		ejercito.soldados[i].morir_ya()
 	await _esperar(0.3)
 	_comprobar(not mem.interactuable.activo and not EstadoJuego.ejercito_vencido,
@@ -26,7 +26,7 @@ func guion() -> void:
 	var llenos := true
 	for e in ejercito.soldados:
 		llenos = llenos and e.vida == 3
-	_comprobar(_vivos().size() == 8 and llenos, "t5_ejercito_memorial: con uno en pie, al morir vuelven los ocho",
+	_comprobar(_vivos().size() == 16 and llenos, "t5_ejercito_memorial: con uno en pie, al morir vuelven los dieciséis",
 			str(_vivos().size()))
 
 	for e in ejercito.soldados:
@@ -55,7 +55,7 @@ func guion() -> void:
 	await _morir_y_reaparecer()
 	var d := Vector2(jugador.global_position.x, jugador.global_position.z).distance_to(
 			Vector2(mem.punto_reaparicion().origin.x, mem.punto_reaparicion().origin.z))
-	_comprobar(d < 0.3 and _vivos().is_empty(), "t5_ejercito_memorial: formado, se reaparece en él y los ocho no están",
+	_comprobar(d < 0.3 and _vivos().is_empty(), "t5_ejercito_memorial: formado, se reaparece en él y los dieciséis no están",
 			"%.2f m, %d vivos" % [d, _vivos().size()])
 	await _foto("tumulo_ocre")
 	_terminar()

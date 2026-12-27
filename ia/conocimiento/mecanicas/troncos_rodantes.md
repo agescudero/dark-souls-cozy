@@ -31,7 +31,7 @@
 `scripts/escenario/`: `reglas_tronco.gd`, `tronco_rodante.gd`, `cuna_tronco.gd`, `tramo_descenso_troncos.gd` (ver [escenario_tramos](../estructura/escenario_tramos.md)). Un tronco en otra parte: `desde`, `hasta`, `suelo`, `rocas`, `add_child()` y `rodar()`.
 
 ## El tronco del muro de escudos (`t5-muro-escudos`)
-En (60, 30,8), de 3 m (`MuroEscudos.largo_tronco`), rueda al norte hasta z = 12. La cuña va detrás (`CunaTronco.lado` = -1). Con `TroncoRodante.revienta_en_escudos`, al dar en un escudo golpea a los de su línea (hasta `FILA` = 0,8 m por delante) y se rompe: los arqueros no lo reciben. Huir o morir lo reponen.
+En (60, 30,8), de 3 m (`MuroEscudos.largo_tronco`), rueda al norte hasta z = 12. **La cuña va delante**, cuesta abajo (`CunaTronco.lado` = 1): la espada solo la alcanza desde su lado (`solo_de_frente`), el fuego desde cualquiera. Al soltarse **cruje 0,6 s** (`MuroEscudos.t_aviso_tronco`, `TroncoRodante.avisar()`) y luego rueda: hay que saltar o rodar. Con `TroncoRodante.revienta_en_escudos`, al dar en un escudo golpea a los de su línea (hasta `FILA` = 0,8 m por delante) y se rompe: los arqueros no lo reciben. Huir o morir lo reponen.
 
 ## Pruebas
 Unitarias en `prueba_combate` y `prueba_mapas_descenso`; guiones `t5_troncos` (tronco, turnos, flechas, rocas, cruce con las dos vestimentas, patrulla) y `t5_terraplen` (subir, leñeros, cuña, encuadre del atropello, fuego, reinicio).
@@ -40,3 +40,4 @@ Unitarias en `prueba_combate` y `prueba_mapas_descenso`; guiones `t5_troncos` (t
 - `troncos-rodantes`: creado. `troncos-ajustes`: cadencia 2,5 s, el primero apunta, encuadre del atropello.
 - `zona-troncos`: más difícil (troncos cada 1,7 s, cuatro arqueros, cuatro en la franja en vez de uno, tu tronco los mata). Tras jugarlo: cada leñero con su ritmo y la franja acude entera.
 - `t5-atmosfera`: los leñeros empujan con su clip (el tronco sale en el fotograma 14) y dejan la espada a los pies; están en x = 35,85. Un tronco no alcanza lo que queda a más de 0,25 m por detrás de él (`ReglasTronco.toca`). El terraplén tiene curvas las esquinas del norte.
+- `esqueletos-segunda-mitad-descenso`: la cuña del muro, delante y con aviso.

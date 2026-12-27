@@ -21,7 +21,7 @@ func _bola() -> void:
 func _huida() -> void:
 	jugador._t_gracia = 999.0
 	var conSorteo := muro._todos().all(func(e: Enemigo) -> bool: return sorteo_de_escena[e])
-	_comprobar(conSorteo and muro._todos().size() == 7, "t5_muro_fuego: los siete sueltan esperanza")
+	_comprobar(conSorteo and muro._todos().size() == 8, "t5_muro_fuego: los ocho (con el mago) sueltan esperanza")
 	await _activar()
 	await _esperar(3.0)
 	_comprobar(absf(jugador.camara.factor_zoom - 1.15) < 0.02 and jugador.camara.zoom_bloqueado(),
@@ -45,7 +45,7 @@ func _huida() -> void:
 			"t5_muro_fuego: vuelven andando a su puesto y se suelta el encuadre")
 	muro.reiniciar_mundo()
 	await _esperar(0.3)
-	_comprobar(muro.escudos_vivos() == 3 and muro.arqueros_vivos() == 4, "t5_muro_fuego: el reinicio devuelve a los siete")
+	_comprobar(muro.escudos_vivos() == 3 and muro.arqueros_vivos() == 4, "t5_muro_fuego: el reinicio devuelve a todos")
 
 
 func _fuego() -> void:
@@ -55,6 +55,7 @@ func _fuego() -> void:
 	jugador._t_gracia = 0.0
 	_sin_morir = true
 	rombos = 0
+	muro.mago.morir_ya()  # su bola cae justo en el hueco en que se conjura; aquí se mide el fuego contra el muro
 	await _activar(29.0)
 	await _tras_la_salva()  # se empieza entre salvas: una flecha corta el conjuro
 	var respuestas := 0

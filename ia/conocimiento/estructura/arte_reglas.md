@@ -38,7 +38,7 @@
 | Superficies de un personaje | 15; 25 el protagonista | `PresupuestoTriangulos.tope_superficies()` |
 | Superficies de escenario o atrezo | 10 (lo ideal, 1) | `PresupuestoTriangulos.TOPE_ESCENA` |
 | Ya pasados, congelados | tronos 40 y 36, memorial 36, atrezo del esqueleto 34, armas rotas 16, sombrero caído 14 | `PresupuestoTriangulos.PENDIENTES_ESCENA` |
-| Órdenes de dibujo por punto | aldea 850 · poblado Rume 350 · campamento 1.000 · cámara de la llama 1.100 · ejército 450 · panorámica 100 (nunca > 1.500) | `pruebas/rendimiento/presupuesto.gd` `DRAWS` |
+| Órdenes de dibujo por punto | aldea 850 · poblado Rume 350 · campamento 1.000 · cámara de la llama 1.100 · ejército 650 · panorámica 100 (nunca > 1.500) | `pruebas/rendimiento/presupuesto.gd` `DRAWS` |
 | Percentil 99 a 1080p | < 16,7 ms en la RTX 4060 | `presupuesto.gd` `P99_MAXIMO` |
 
 **Directrices de ahorro:**

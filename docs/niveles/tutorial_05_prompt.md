@@ -21,7 +21,7 @@ Vas a construir en Godot el tramo que sigue al mirador: la bajada por el monte h
 
 El caballero acaba de ver Lordania entera y ahora tiene que bajar hasta ella. La ladera es más abierta que el bosque del principio, pero sus muertos no descansan: vigilan, tienden emboscadas y pelean juntos. El jugador llega con todo aprendido (escudo, voltereta, devolver el fuego, túnica) y aquí lo combina. Lo nuevo es **la altura**: saltar, caer sobre alguien, tomar la posición de quien te dispara, soltar un tronco cuesta abajo.
 
-Hay dos picos. **El ejército** (⑨) es para disfrutar: ocho espadachines a los que ir mermando a espada o a fuego. **El muro de escudos** (⑬) es un reto de verdad. Entre los dos hay un respiro largo, con el zarzal y el refugiado. La bajada acaba en silencio, con las luces del poblado al lado.
+Hay dos picos. **El ejército** (⑨) es para disfrutar: dieciséis espadachines que te rodean, a los que ir mermando a espada o a fuego. **El muro de escudos** (⑬) es un reto de verdad. Entre los dos hay un respiro largo, con el zarzal y el refugiado. La bajada acaba en silencio, con las luces del poblado al lado.
 
 Tono «dark souls cozy»: travieso y melancólico, nunca gore. Los esqueletos tienen vida propia: juegan a las tabas y se asustan.
 
@@ -99,18 +99,18 @@ Hasta ahora siempre se subía alejándose de la cámara. Aquí se baja hacia el 
 
 **Zonas de enemigos** (`zona_en()`): `t5_caido` (el claro, sin enemigos: es la zona del memorial), `t5_corrillo` (cornisa y corrillo), `t5_barranquera`, `t5_troncos` (campo, pie de las rocas y terraplén), `t5_ejercito` (explanada), `t5_vado` (las dos orillas y las piedras), `t5_zarzal` (claro) y `t5_muro` (rellano, pie de la senda, senda alta, garganta y retaguardia). El resto no es de nadie. La isla tampoco: desde ella no se pelea.
 
-**Enemigos: 31.** Todos con su vida de siempre: 3, los magos 2.
+**Enemigos: 40.** Todos con su vida de siempre: 3, los magos 2.
 
 | Zona | Espada | Escudo | Arquero | Mago |
 |---|---|---|---|---|
 | Corrillo | 2 | | | |
 | Barranquera | 1 vigía + 3 dormidos | | | |
 | Campo de los troncos | 2 leñeros | 1 | 2 | |
-| Ejército | 8 | | | |
+| Ejército | 16 | | | |
 | Vado | | 1 | | 2 |
 | Zarzal | 2 dormidos | | | |
-| Muro | | 3 | 4 | |
-| **Total** | **18** | **5** | **6** | **2** |
+| Muro | | 3 | 4 | 1 |
+| **Total** | **26** | **5** | **6** | **3** |
 
 Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto del juego; el ejército, solo mientras no lo hayas vencido (⑨). **Ojo:** en el tutorial el sorteo está apagado, así que cada encuentro tiene que poner `suelta_esperanza = true`.
 
@@ -177,16 +177,17 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - Para qué: recompensa a quien tomó la altura, y un valle entre dos picos.
 
 ### ⑨ El ejército, en (45, 92)
-- Una explanada de unos 23 × 23 m bajo una luna grande en (46, 92). Al fondo, **ocho espadachines** formados y quietos, mirando al sureste:
-  - en bloque a 1,2 m, centrado en (46, 87): cuatro delante y cuatro detrás, desplazados 0,6.
-- **Trigger** en la línea z = 101, dentro de la explanada: se encienden los dieciséis ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
-- A 6 m del caballero rompen filas y cargan.
+- Una explanada de unos 23 × 23 m bajo una luna grande en (46, 92). Al fondo, **dieciséis espadachines** formados y quietos, mirando al sureste:
+  - en una muralla a 1,2 m, de unos 9 m, centrada en (46, 88): ocho delante y ocho detrás, desplazados 0,6.
+- **Trigger** en la línea z = 101, dentro de la explanada: se encienden todos los ojos a la vez, un solo golpe de espada contra el suelo, y echan a andar **en bloque** (§5.4).
+- A 6 m del caballero rompen filas y **le rodean** (`esqueletos-segunda-mitad-descenso`): los 4 de cada extremo van por fuera hasta sus costados y su espalda (a ±100, 123, 147 y 170°); los 8 del centro le encaran. Quieto, en 6 s está rodeado; se evita corriendo, rompiendo una punta (sus bajas no se reponen) o con el borde a la espalda.
+- **Atacan hasta dos a la vez**, el segundo solo desde otro lado (≥ 90°) y 0,5 s después.
 - **Vida 3** (decisión de Álvaro: se van mermando, no se regalan). Dos bolas bien puestas tumban al grupo que pillen; hay maná para tres antes de tener que correr o sacar la espada.
-- Encuadre lejos ×1,2 mientras quede más de uno.
+- Encuadre lejos ×1,35 mientras quede más de uno.
 - Sin rocas ni pilares en el centro: es un sitio para moverse.
 - **El segundo caído.** Detrás de la formación, en (46,5, 83,8), yace **otro caballero** con capa y penacho **ocre** (`#8A6A2A`), bajo un haz de luna pequeño. Se le ve al fondo desde la entrada, entre las filas: lo han matado ellos. A su lado, dos montones de huesos en (44,6, 83,7) y (48,3, 84,2) dicen que vendió cara la vida.
   - Al caer el último espadachín se puede convertir en memorial, id `ejercito`, con la cinta ocre. Es la regla de siempre: su zona, sin enemigos vivos.
-  - **Vencido el ejército, no vuelve nunca más**, ni al morir ni al descansar, se haya formado el memorial o no (`EstadoJuego.ejercito_vencido`). Si mueres con alguno en pie, vuelven los ocho.
+  - **Vencido el ejército, no vuelve nunca más**, ni al morir ni al descansar, se haya formado el memorial o no (`EstadoJuego.ejercito_vencido`). Si mueres con alguno en pie, vuelven los dieciséis.
   - Está junto a la salida, fuera del sitio donde se pelea: los cadáveres de caballero son sólidos.
 - Para qué: el momento de poder del tramo, y un descanso ganado justo después. Tiene que dar vértigo al verlos y gusto al deshacerlos.
 
@@ -229,11 +230,12 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
   |---|---|---|
   | **Estocada en carrera** | Rompe la guardia de uno: 1 s de hueco | Correr de frente entre dos salvas |
   | **Fuego** | Cada bola quita 1 a cada escudo. Hacen falta tres, y la explosión no llega a los arqueros | Todo el maná, a pecho descubierto |
-  | **El tronco con cuña** de (60, 30,8), de 3 m | Barre la garganta: 2 de daño a los tres y guardia rota 2 s | Tres golpes a la cuña bajo las flechas. El propio tronco cubre un poco |
+  | **El tronco con cuña** de (60, 30,8), de 3 m | Barre la garganta: 2 de daño a los tres y guardia rota 2 s | La cuña está delante, cuesta abajo: tres golpes desde su camino, con las flechas a la espalda, y saltar o rodar (cruje 0,6 s antes de rodar) |
   | **La senda alta** | Dos rocas de 2 m, (52,2, 28,6) a +2,8 y (50,9, 25,7) a +3,6, y la cornisa a +4,4. Desde su final se cae encima de los arqueros | Saltar mientras los arqueros te siguen |
 
+- **Arriba, al final de la senda alta, un mago esqueleto** (56,2, 18,1): su bola cae en el hueco entre las salvas. Se sube a por él; no cuenta para romper el muro.
 - Las cuatro se combinan. Lo que no funciona es pegar de frente: el escudo para, y el que ataca hace parry.
-- Implementado (`t5-muro-escudos`): con los tres en pie y en guardia no se cruza la línea; cada bola que les da trae otra salva; si huye, los vivos se curan del todo. El tronco revienta en los escudos (no llega a los arqueros) y se repone al huir o morir; su cuña va detrás, al sur.
+- Implementado (`t5-muro-escudos`): con los tres en pie y en guardia no se cruza la línea; cada bola que les da trae otra salva; si huye, los vivos se curan del todo. El tronco revienta en los escudos (no llega a los arqueros) y se repone al huir o morir; su cuña va delante, al norte; desde detrás la espada no llega, el fuego sí.
 - El muro no cierra la salida: si el caballero se va del rellano, vuelve a su sitio y se recompone.
 - Para qué: todo lo aprendido en el tramo, en un solo problema. Tiene que costar algún intento.
 
@@ -268,7 +270,7 @@ Todos sortean esperanza al morir y vuelven con `ReinicioMundo`, como en el resto
 - **Hecho (`t5-tabas-vigia`):** silueta tumbada de sus huesos, sin armas ni armadura (`MarcaDelatora`).
 
 ### 5.4 `FormacionMarcha` (el ejército)
-- Clase pura con pruebas: puestos relativos de 2 × 4, centro y rumbo. Los ocho andan a 1,6 m/s sin perder el sitio, con el paso acompasado, girando el bloque hacia el caballero como mucho 40°/s.
+- Clase pura con pruebas: puestos relativos en dos filas, centro y rumbo. Los dieciséis andan a 1,6 m/s sin perder el sitio, con el paso acompasado, girando el bloque hacia el caballero como mucho 25°/s. El cerco, en `TacticaCerco`.
 - **Huida:** si el caballero sale de la zona 1,5 s, vuelven andando y se recompactan con los que queden.
 - **Rompe filas** a 6 m del caballero, si una bola da a alguno, o si le hieren. Entonces cada uno pasa a su conducta normal de espadachín.
 - **Dos anillos** para que no se amontonen: los cuatro más cercanos acechan a 1,4 m; los demás, a 2,8 m, y ocupan el hueco de quien cae.
@@ -344,7 +346,7 @@ En un Resource o en variables exportadas, para cambiarlos jugando.
 | Dormidos del zarzal: distancia a la que se alzan | 3 m |
 | Muro: avance / salva / cerrar filas | 0,6 m/s / 3,0 s / 1,2 s |
 | Muro: distancia de los arqueros | 2,5 m (la explosión llega a 1,5) |
-| Encuadre: campo / ejército / muro | lejos / lejos ×1,2 / lejos ×1,15 |
+| Encuadre: campo / ejército / muro | lejos / lejos ×1,35 / lejos ×1,15 |
 
 **Si el muro resulta injusto**, sube primero la salva a 3,5 s y después baja a tres arqueros. No toques la vida ni el escudo.
 
@@ -390,13 +392,13 @@ De Álvaro, el 21-12-2026:
 - **El nombre:** «El Descenso de los Caídos».
 - **El caído de la entrada** lleva capa verde musgo y su cuerpo se convierte en memorial.
 - **La muerte** es tipo Souls, como en el resto del juego.
-- **El ejército:** ocho espadachines, con vida 3.
+- **El ejército:** dieciséis espadachines, con vida 3.
 - **El muro:** tres con escudo en línea y cuatro arqueros detrás. Tiene que ser un reto.
 - **La bola y el escudo** funcionan como hoy.
 - **Las ideas** aceptadas: troncos tuyos y suyos, tablones, zarzas, vigía, esqueletos con vida propia, luces que se acercan, refugiado y túnica que delata.
 - **Sin atajo:** se descarta el camino de la vaguada, con su portón. En su lugar, un segundo caído tras el ejército, que se convierte en memorial. El ejército vencido no vuelve.
 - **La entrada del poblado** queda fuera. El altar de la isla, reservado.
-- **Tras revisar este documento:** el ejército ataca de uno en uno cada 0,5 s; los textos de §9 valen como están; el caído no tiene nombre; la cueva de los tablones es un hoyo a cielo abierto.
+- **Tras revisar este documento:** el ejército ataca de uno en uno cada 0,5 s (desde `esqueletos-segunda-mitad-descenso`, hasta dos); los textos de §9 valen como están; el caído no tiene nombre; la cueva de los tablones es un hoyo a cielo abierto.
 
 Propuestas por defecto, pendientes de su visto bueno (cada una, en su `/game-refine`):
 

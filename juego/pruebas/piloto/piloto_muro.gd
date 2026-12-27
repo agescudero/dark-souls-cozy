@@ -72,6 +72,8 @@ func _mas_cercano() -> Enemigo:
 	var mejor: Enemigo = null
 	var d := INF
 	for e: Enemigo in muro._todos():
+		if e is EsqueletoMago:  # arriba: se le busca aposta (t5_muro_senda)
+			continue
 		if e.esta_vivo() and e.global_position.distance_to(jugador.global_position) < d:
 			d = e.global_position.distance_to(jugador.global_position)
 			mejor = e

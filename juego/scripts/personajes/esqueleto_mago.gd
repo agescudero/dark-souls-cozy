@@ -14,11 +14,13 @@ signal bola_lanzada(bola: BolaFuego)  ## acaba de soltar esta bola contra el cab
 const CLIP := &"conjurar"
 const F_SOLTAR := 12.0
 const F_FIN := 24.0
+const BORDE_MAX := 5.0  ## m: lo más lejos que se busca el borde (más allá, lo que tape es cobertura y se respeta)
 
 @export var cadencia := 3.0  ## s entre bola y bola
 @export var desfase := 0.0  ## s de retraso del primer conjuro (dos magos juntos no disparan a la vez)
 @export var dano_bola := BolaFuego.DANO_HOSTIL  ## rombos que quita su bola
 @export var vel_bola := BolaFuego.VEL_HOSTIL  ## m/s de su bola hasta que se la devuelven
+@export var salva_el_borde := false  ## desde una cornisa: si la recta se queda en su borde, sale llana hasta pasarlo
 
 var _t_desde_conjuro := 0.0
 var _lanzada := false
@@ -148,8 +150,31 @@ func _lanzar_bola() -> void:
 	b.vel_hostil = vel_bola
 	get_parent().add_child(b)
 	b.lanzar_hostil(desde, blanco - desde, self)
+	var paso := _paso_sobre_el_borde(desde, blanco)
+	if paso.is_finite():
+		b.doblar_en(paso, blanco)
 	bola_lanzada.emit(b)
 	tiro_hecho.emit()
+
+
+## Primer punto, saliendo a la altura de las manos, desde el que se ve el blanco por debajo de la cornisa. INF: tira
+## recto (no hace falta, o no hay borde que salvar).
+func _paso_sobre_el_borde(desde: Vector3, blanco: Vector3) -> Vector3:
+	if not salva_el_borde or _despejado(desde, blanco):
+		return Vector3.INF
+	var llano := (blanco - desde) * Vector3(1, 0, 1)
+	var s := 0.25
+	while s <= minf(BORDE_MAX, llano.length()):
+		var p := desde + llano.normalized() * s
+		if _despejado(p + Vector3.DOWN * 0.2, blanco):  # con margen: la bola no roza el canto
+			return p
+		s += 0.25
+	return Vector3.INF
+
+
+func _despejado(desde: Vector3, hasta: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(desde, hasta, Capas.ESCENARIO)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _al_ser_herido() -> void:

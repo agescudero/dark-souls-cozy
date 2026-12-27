@@ -101,3 +101,63 @@ func prueba_anillos() -> void:
 			"al caer uno, entra el más cercano de fuera y los demás se quedan")
 	var pocos: Array[bool] = [true, false, false, false, false, false, false, false]
 	iguales(FormacionMarcha.interiores(d, pocos, r, 4).count(true), 1, "con un solo vivo, un solo interior")
+
+
+func prueba_puestos_de_dieciseis() -> void:
+	var p := FormacionMarcha.puestos(16)
+	iguales(p.size(), 16, "dieciséis puestos")
+	var izq := INF
+	var der := -INF
+	for i in 16:
+		casi(p[i].y, 0.6 if i < 8 else -0.6, "dos filas de ocho: puesto %d" % i)
+		izq = minf(izq, p[i].x)
+		der = maxf(der, p[i].x)
+	casi(der - izq, 9.0, "una muralla de 9 m")
+
+
+func prueba_papeles_del_cerco() -> void:
+	var angulos: Array[float] = []
+	var vivos: Array[bool] = []
+	for i in 16:
+		angulos.append(-0.75 + i * 0.1)
+		vivos.append(true)
+	var destinos := PackedFloat32Array([1.7, 2.1, 2.5, 3.0])
+	var r := TacticaCerco.papeles(angulos, vivos, destinos)
+	iguales(r["papel"], [-1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1] as Array[int], "cuatro por punta")
+	casi(r["destino"][0], 3.0, "el más abierto, al fondo")
+	casi(r["destino"][15], 3.0, "en las dos puntas")
+	casi(r["destino"][3], 1.7, "el más centrado, al costado")
+	for i in 9:
+		vivos[i] = false
+	var pocos := TacticaCerco.papeles(angulos, vivos, destinos)
+	iguales((pocos["papel"] as Array).count(0), 14, "con siete, uno por punta")
+
+
+func prueba_puntos_del_cerco() -> void:
+	var j := Vector2(10, 10)
+	var p := TacticaCerco.punto(j, 0.0, 1, 0.3, 2.9, 3.0, 1.8)
+	casi(p.distance_to(j), 3.0, "una punta viaja por fuera")
+	casi(TacticaCerco.angulo(j, p, 0.0), 0.3 + PI / 6.0, "de 30° en 30°")
+	var q := TacticaCerco.punto(j, 0.0, -1, -2.8, 2.9, 3.0, 1.8)
+	casi(q.distance_to(j), 1.8, "llegada, se cierra")
+	casi(TacticaCerco.angulo(j, q, 0.0), -2.9, "en su ángulo")
+	var detras := TacticaCerco.punto(j, 0.0, 1, -3.1, 2.9, 3.0, 1.8)
+	casi(TacticaCerco.angulo(j, detras, 0.0), 2.9, "pasada la espalda, vuelve por detrás y no por delante")
+	var centro := TacticaCerco.punto(j, 0.0, 0, 0.2, 0.0, 3.0, 2.8)
+	casi(TacticaCerco.angulo(j, centro, 0.0), 0.2, "el centro se queda donde está si ya es delante")
+	casi(centro.distance_to(j), 2.8, "en su anillo")
+	var vuelta := TacticaCerco.punto(j, 0.0, 0, 2.5, 0.0, 3.0, 1.4)
+	casi(TacticaCerco.angulo(j, vuelta, 0.0), 2.5 - PI / 6.0, "el que quedó detrás vuelve rodeando")
+
+
+func prueba_segundo_atacante() -> void:
+	var nadie: Array[float] = []
+	var uno: Array[float] = [0.0]
+	var dos: Array[float] = [0.0, PI]
+	var espalda: Array[float] = [3.0]
+	comprobar(TacticaCerco.puede_sumarse(nadie, 0.0, 2, PI / 2.0), "sin nadie, cualquiera")
+	comprobar(not TacticaCerco.puede_sumarse(uno, PI / 4.0, 2, PI / 2.0), "del mismo lado, no")
+	comprobar(TacticaCerco.puede_sumarse(uno, -PI * 0.75, 2, PI / 2.0), "desde la espalda, sí")
+	comprobar(not TacticaCerco.puede_sumarse(dos, PI / 2.0, 2, PI / 2.0), "nunca tres")
+	comprobar(not TacticaCerco.puede_sumarse(uno, PI, 1, PI / 2.0), "con una plaza, uno")
+	comprobar(not TacticaCerco.puede_sumarse(espalda, -3.0, 2, PI / 2.0), "a la espalda, ±180° es el mismo lado")
