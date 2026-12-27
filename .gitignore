@@ -35,3 +35,6 @@ juego/pruebas/resultado.txt
 
 # Registro de lecturas bloqueadas por el hook de Claude Code
 .claude/hooks/bloqueos.log
+
+# Notas personales de tareas pendientes
+juego/tareas_pendientes.txt
