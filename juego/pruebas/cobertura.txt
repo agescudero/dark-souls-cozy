@@ -312,7 +312,7 @@ juego/pruebas/guiones/t4_sala_sello | t4_sala_sello
 # --- vista-arcana (el conjunto arcano: pretil, puente y oratorio de la cámara de la llama) ---
 juego/scripts/escenario/conjunto_arcano | vista_arcana t4_cristal_pila t3_recarga t5_isla
 juego/scripts/escenario/reglas_arcano | vista_arcana t5_isla
-juego/scripts/escenario/arcano_camara | vista_arcana t3_recarga t3_limites t4_recorrido
+juego/scripts/escenario/arcano_camara | vista_arcana t3_recarga t3_limites t4_recorrido t5_isla
 juego/scripts/escenario/arcano_isla | t5_isla t5_recorrido t5_limites
 juego/scripts/escenario/vista_arcana_base | vista_arcana t5_isla t3_recarga t3_limites t4_recorrido
 juego/arte/shaders/arcano | vista_arcana

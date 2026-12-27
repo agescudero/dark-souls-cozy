@@ -66,6 +66,7 @@ func guion() -> void:
 	await _nadie_le_sigue()
 	await _quitarsela_en_la_boca()
 	await _arboles_y_recarga()
+	await _camara_no_se_cuelga()
 	_terminar()
 
 
@@ -264,3 +265,31 @@ func _arboles_y_recarga() -> void:
 	_comprobar(otra.puente.progreso == 1.0 and otra.puente.con_colision, "t5_isla: al recargar con la túnica puesta, la isla ya está formada")
 	otra.queue_free()
 	await get_tree().physics_frame
+
+
+## Tarea error-cambio-equipo: con la vista de la cámara del mago activa y aún sin revelar (así llega «Avanzar»), ponerse la
+## túnica aquí, con el tramo 3 dormido, no se lleva la cámara; y reaparecer suelta cualquier encuadre.
+func _camara_no_se_cuelga() -> void:
+	_colocar(_mundo(Vector2(33, 120), Y + 0.05))
+	jugador.equipar_atuendo(&"caballero")
+	await _esperar(3.0)
+	nivel.camara.arcano.activar()
+	EstadoJuego.vista_arcana_vista = false
+	_comprobar(nivel.camara.process_mode == Node.PROCESS_MODE_DISABLED, "t5_isla: (control) desde aquí el tramo 3 está dormido")
+	jugador.equipar_atuendo(&"hechicero")
+	await _esperar(0.5)
+	var pronto := jugador.camara.peso_enfoque
+	await _esperar(3.5)
+	var tarde := jugador.camara.peso_enfoque
+	_comprobar(EstadoJuego.vista_arcana_vista and pronto == 0.0 and tarde == 0.0,
+			"t5_isla: la primera túnica lejos de la cámara del mago no mueve la cámara", "peso %.2f y %.2f" % [pronto, tarde])
+	jugador.camara.enfocar(_mundo(Vector2(33, 20)), 0.1, 0.35)
+	await _esperar(0.5)
+	_comprobar(jugador.camara.enfocando(), "t5_isla: (control) hay un encuadre puesto antes de reaparecer")
+	await jugador._reaparecer(false)
+	await _esperar(1.5)
+	var c := jugador.camara
+	var foco := c.global_position - c.global_basis.z * c.distancia
+	var lejos := Vector2(foco.x, foco.z).distance_to(Vector2(jugador.global_position.x, jugador.global_position.z))
+	_comprobar(c.peso_enfoque == 0.0 and lejos < 3.0, "t5_isla: al reaparecer la cámara vuelve al caballero",
+			"peso %.2f, foco a %.1f m" % [c.peso_enfoque, lejos])

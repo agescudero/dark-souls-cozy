@@ -183,6 +183,23 @@ func volver_al_jugador(duracion: float) -> void:
 	_mover_enfoque(0.0, duracion)
 
 
+## Enfoca «punto» a medias (`peso`) y vuelve sola: `ida` s hasta allí, a los `total` s de empezar regresa en `vuelta` s.
+## Todo en el tween de la cámara: quien lo pide puede ser de un tramo dormido, cuyas esperas no avanzan. Otro enfoque lo corta.
+func asomar(punto: Vector3, ida: float, peso: float, total: float, vuelta: float) -> void:
+	enfocar(punto, ida, peso)
+	_t_enfoque.tween_interval(maxf(total - ida, 0.0))
+	_t_enfoque.tween_property(self, "peso_enfoque", 0.0, maxf(vuelta, 0.01)).set_trans(Tween.TRANS_SINE) \
+			.set_ease(Tween.EASE_IN_OUT)
+
+
+## Suelta cualquier enfoque al instante (al reaparecer, con la pantalla en negro).
+func soltar_enfoque() -> void:
+	if _t_enfoque:
+		_t_enfoque.kill()
+	_nodo_enfoque = null
+	peso_enfoque = 0.0
+
+
 ## Encuadre de duelo (cámara de la llama, §5.7): el foco pasa a ser la mezcla de caballero, «jefe» y «centro» (en planta) y el
 ## encuadre se abre `factor_duelo`. Sustituye al peso del fijado. `terminar_duelo()` lo deshace.
 func duelo(jefe: Node3D, centro: Vector3) -> void:

@@ -1090,6 +1090,7 @@ func _reaparecer(revivir: bool) -> void:
 	_empuje = Vector3.ZERO
 	reset_physics_interpolation()
 	if camara:
+		camara.soltar_enfoque()  # ningún encuadre sobrevive a reaparecer; quien quiera otro lo pide tras `reaparecio`
 		camara.saltar_a_objetivo()
 	anim.soltar(0.01)
 	if revivir:
