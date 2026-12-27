@@ -29,6 +29,8 @@
 
 ## Cómo está hecho
 - `Jugador._estado_libre()` mueve y decide guardia y carrera; `_saltar()`, `_empezar_rodar()` / `_estado_rodar()`.
+- Se mueve con `Personaje.mover_sin_atascarse()`: Godot Physics puede dejar la cápsula clavada (ni anda ni salta) al
+  rozar a la vez el suelo y el canto de una caja (pasó en el túmulo del foso); entonces se la levanta 3 mm.
 - `PulsacionEsquivar` (pura) distingue voltereta y carrera; `Carrera` corre y lleva la estocada.
 - El `Animador` mezcla la marcha según la velocidad (tercer punto: `esprintar`) y, con fijado, según la dirección.
 - Archivos: [jugador](../estructura/jugador.md) (`Jugador`, `Carrera`, `PulsacionEsquivar`), [personajes](../estructura/personajes.md) (`Animador`).

@@ -13,7 +13,7 @@ Jerarquía (máx. 3 niveles): `Personaje` → `Jugador` | `Enemigo` → `Esquele
 Base de todo lo que anda con el muñeco articulado: modelo y `Animador`, orientación suave (`mirada`), empujes,
 utilidades de dirección y esperas seguras al recargar la escena. Choca con **cápsula** (nunca cilindro).
 - **Entrada:** `zona_en(p)` (pregunta al nivel activo, grupo `mapa`), `orientar()`, `girar_hacia()`, `direccion_hacia()`,
-  `cubre(p, grados)`, `empujar()`, `empujar_a()`, `esperar(segundos)`, `paso_libre()`, `punto_de_paseo()`, `andar()`.
+  `cubre(p, grados)`, `empujar()`, `empujar_a()`, `esperar(segundos)`, `paso_libre()`, `punto_de_paseo()`, `andar()`, `mover_sin_atascarse()`.
 
 ### `piezas.gd` — `Piezas` (RefCounted; funciones estáticas, sin dependencias)
 Las piezas de un modelo fundido (`fundir-personajes`): `de_parte(modelo, "mano_R")`, `huesos()`, `armas_de()` (copias

@@ -130,6 +130,21 @@ func _aplicar_empuje(delta: float) -> void:
 	_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 
 
+## move_and_slide() con salida de un fallo de Godot Physics: rozando a la vez el suelo y el canto de una caja (el
+## túmulo de un memorial), la cápsula puede quedar en un punto del que no la deja moverse en ninguna dirección, ni al
+## saltar. Si quería moverse, no se ha movido nada y tampoco puede subir, se la levanta unos milímetros.
+func mover_sin_atascarse() -> void:
+	var antes := global_position
+	var queria := velocity.y > 0.0 or Vector2(velocity.x, velocity.z).length_squared() > 0.01
+	move_and_slide()
+	# (distancia y no is_equal_approx: su margen crece con las coordenadas y a 200 m ya son 2 mm)
+	if not queria or global_position.distance_squared_to(antes) > 1e-10:
+		return
+	var subida := KinematicCollision3D.new()
+	if test_move(global_transform, Vector3.UP * 0.01, subida) and subida.get_travel().length_squared() < 1e-10:
+		global_position.y += 0.003
+
+
 ## Espera de «segundos» ligada a este personaje: úsala con await en vez de get_tree().create_timer().
 ## Se congela con la pausa, como el resto del personaje (el temporizador del árbol seguía corriendo con el
 ## menú abierto: un esqueleto muerto se rearmaba durante la pausa). Y si el personaje desaparece mientras

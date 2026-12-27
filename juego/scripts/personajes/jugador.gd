@@ -269,7 +269,7 @@ func _physics_process(delta: float) -> void:
 
 	_aplicar_gravedad(delta)
 	var estaba_en_suelo := is_on_floor()
-	move_and_slide()
+	mover_sin_atascarse()
 	_tras_mover(estaba_en_suelo, delta)
 	# El escudo bajando (defender suelto en LIBRE) se ve bajar en bajada_guardia; cortado o en alto, como siempre.
 	var bajando := guardia_alta and estado == Estado.LIBRE and _t_bajada < _bajada_total

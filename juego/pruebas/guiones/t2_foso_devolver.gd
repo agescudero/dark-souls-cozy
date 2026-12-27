@@ -297,12 +297,31 @@ func _memorial() -> void:
 		await _esperar(0.1)
 		t += 0.1
 	await _foto("memorial_k")
+	await _esquina_del_tumulo()
 	jugador.vida = 0
 	jugador.call(&"_morir")
 	await _esperar(6.5)
 	var lejos := (jugador.global_position - mem.punto_reaparicion().origin) * Vector3(1, 0, 1)
 	_comprobar(jugador.esta_vivo() and lejos.length() < 1.0, "t2_foso_devolver: y es donde se reaparece",
 			"a %.2f m; en %s, punto %s" % [lejos.length(), jugador.global_position - Vector3(_o.x, 0, _o.y), mem.punto_reaparicion().origin - Vector3(_o.x, 0, _o.y)])
+
+
+## Regresión: en este punto exacto, rozando el suelo y el canto derecho del túmulo, Godot Physics dejaba clavado al
+## caballero, sin poder andar ni saltar (Personaje.mover_sin_atascarse). El punto es global y depende de la precisión:
+## si se mueve el memorial de K, hay que volver a buscarlo.
+func _esquina_del_tumulo() -> void:
+	const PUNTO := Vector3(185.77211, 8.500942, -34.88765)
+	jugador.global_position = PUNTO
+	jugador.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+	var t := 0.0
+	while t < 0.4:
+		_mover(Vector3(1, 0, 0))
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_mover(Vector3.ZERO)
+	var andado := ((jugador.global_position - PUNTO) * Vector3(1, 0, 1)).length()
+	_comprobar(andado > 0.5, "t2_foso_devolver: rozando la esquina del túmulo no se queda clavado", "anda %.2f m" % andado)
 
 
 func _salida() -> void:
