@@ -8,7 +8,7 @@
 @mec.equipo = equipo funda atuendo_rapido curar foso
 @mec.partida = ajustes reinicio memoria recarga_efectos muerte_souls esperanza_enemigos
 @demo = zonas poblado poblado_rume muestra_drazgo
-@t1 = tutorial_inicio tutorial_combate1 tutorial_ruinas tutorial_muerte tutorial_memorial tutorial_decorado tutorial_avance
+@t1 = tutorial_inicio tutorial_combate1 tutorial_ruinas tutorial_muerte tutorial_memorial tutorial_decorado tutorial_avance tutorial_carga
 @t2.santuario = t2_limites t2_emboscada t2_muerte_plaza t2_salvas t2_galeria
 @t2.foso = t2_foso_cinematica t2_foso_devolver t2_foso_muerte t2_foso_caida
 @t3 = t3_ritual t3_fase1 t3_fase2 t3_fase4 t3_resurreccion t3_muerte_jefe t3_derrota t3_sombrero t3_recarga t3_limites t4_cristal_pila
@@ -124,7 +124,12 @@ juego/escenas/aldeano | poblado poblado_rume
 juego/escenas/rume | poblado_rume
 juego/escenas/estatua | t2_limites
 juego/escenas/muestra_drazgo | muestra_drazgo
-juego/escenas/menu_inicio | ajustes reinicio tutorial_avance
+juego/escenas/menu_inicio | ajustes reinicio tutorial_avance tutorial_carga
+juego/scripts/interfaz/menu_inicio | tutorial_carga tutorial_avance
+juego/scripts/interfaz/pantalla_carga | tutorial_carga
+juego/scripts/nucleo/transicion | tutorial_carga reinicio
+juego/scripts/nucleo/reglas_carga | tutorial_carga
+juego/scripts/escenario/nivel_por_tramos | tutorial_carga
 juego/escenas/aliado | tutorial_memorial tutorial_inicio
 juego/escenas/ | poblado sigilo carrera foso tutorial_combate1 tutorial_memorial poblado_rume
 

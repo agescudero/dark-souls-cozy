@@ -97,6 +97,8 @@ const EVENTOS := {
 	&"tronco_rueda": ["Un tronco que rueda cuesta abajo: retumbo grave de madera sobre tierra, continuo (log rolling loop, wooden rumble)", -5.0],
 	&"tronco_astillas": ["El tronco se deshace: madera que se parte en astillas (wood splinter, log break)", -5.0],
 	&"cuna_golpe": ["La cuña del tronco recibe un golpe: taco de madera que cede (wood knock, wedge hit)", -4.0],
+	&"empezar_partida": ["Elegir en el menú de inicio y empezar: campanada muy grave y solemne con cola larga (deep bell toll, dark gong, boom with long tail)", -5.0],
+	&"menu_mover": ["Pasar de una opción a otra en el menú de inicio: «tic» muy corto y discreto (ui tick, soft click, menu move)", -10.0],
 }
 ## Eventos que se oyen en bucle (ambientes): con reproducir_bucle, no con reproducir.
 const BUCLES: Array[StringName] = [&"grillos", &"viento", &"brasas", &"arroyo", &"memorial_candil", &"cristal_zumbido", &"zumbido_arcano", &"hilo_luz", &"puerta_grande_hunde", &"tronco_rueda"]
@@ -257,6 +259,11 @@ func _en_bucle(s: AudioStream) -> AudioStream:
 	return s
 
 
+## ¿Cerrando el juego? (Transicion: no seguir cargando.)
+func saliendo() -> bool:
+	return _saliendo
+
+
 ## Cuántos archivos reales (no provisionales) tiene cada evento; lo usa el piloto para el informe.
 func archivos_reales(evento: StringName) -> int:
 	var lista: Array = _bancos.get(evento, [])
@@ -365,6 +372,8 @@ func _provisional(evento: StringName) -> AudioStreamWAV:
 		&"tronco_rueda": m = _mezclar(_ruido_continuo(2.0, 0.02, 0.8, 6.0), _zumbido(2.0, 55.0))
 		&"tronco_astillas": m = _mezclar(_chasquidos(0.45, 18), _golpe_sordo(0.3, 85.0))
 		&"cuna_golpe": m = _mezclar(_golpe_sordo(0.14, 240.0), _ruido_corto(0.05, 0.35, 0.6))
+		&"empezar_partida": m = _campana()
+		&"menu_mover": m = _mezclar(_metal(0.06, [1760.0, 2640.0]), _ruido_corto(0.012, 0.6, 0.5))
 		_: m = _ruido_corto(0.05, 0.5, 0.5)
 	var datos := PackedByteArray()
 	datos.resize(m.size() * 2)
@@ -548,6 +557,30 @@ func _mezclar(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Arra
 	for i in otro.size():
 		out[i] += otro[i]
 	return out
+
+
+## La campanada de empezar partida (≈ 3,6 s): un golpe sordo muy grave, la campana (parciales graves que decaen
+## despacio, los agudos antes) y un soplo. Se apaga del todo al final y se ajusta a un pico fijo para que no sature.
+func _campana() -> PackedFloat32Array:
+	var n := int(3.6 * MUESTREO)
+	var campana := PackedFloat32Array()
+	campana.resize(n)
+	var parciales := [[55.0, 1.0, 0.8], [110.3, 0.7, 1.0], [164.8, 0.45, 1.4], [220.9, 0.3, 1.9], [331.0, 0.16, 2.8], [467.0, 0.09, 4.0]]
+	for i in n:
+		var t := float(i) / MUESTREO
+		var v := 0.0
+		for p: Array in parciales:
+			v += sin(TAU * float(p[0]) * t) * float(p[1]) * exp(-t * float(p[2]))
+		campana[i] = v
+	var m := _mezclar(campana, _mezclar(_golpe_sordo(1.2, 62.0), _soplido(1.3, 0.04, 0.25)))
+	var pico := 1e-6
+	for i in m.size():
+		var resta := float(m.size() - 1 - i) / MUESTREO  # s hasta el final
+		m[i] *= minf(resta / 0.8, 1.0) * minf(float(i) / (0.006 * MUESTREO), 1.0)
+		pico = maxf(pico, absf(m[i]))
+	for i in m.size():
+		m[i] *= 0.85 / pico
+	return m
 
 
 ## Tres hipidos de niño y un silencio: en bucle, un llanto bajito.

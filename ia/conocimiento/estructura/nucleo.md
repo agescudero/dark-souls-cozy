@@ -5,7 +5,7 @@
 > sonidos, controles, botones, estado de la partida, arranque, piloto.
 
 Autoloads, en este orden (`project.godot`, sección `[autoload]`): `Controles`, `Sonidos`, `Recursos`, `Arranque`,
-`IconosEntrada`, `EstadoJuego`.
+`IconosEntrada`, `EstadoJuego`, `Transicion`.
 
 ## Archivos
 
@@ -63,6 +63,15 @@ indicadores de lo ya visto (también el presagio, la primera salva y la primera 
 - **Pruebas:** unitarias `prueba_estado`.
 - **Mecánicas:** [curacion_y_esperanza](../mecanicas/curacion_y_esperanza.md), [objetos_y_oro](../mecanicas/objetos_y_oro.md),
   [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md), [memorial](../mecanicas/memorial.md).
+
+### `transicion.gd` — autoload `Transicion` (Node)
+Cambiar de escena con fundido, «Cargando...» y barra (`menu-inicio`): lectura en segundo plano y, en un `NivelPorTramos`, un tramo por fotograma con la escena parada. Con `--piloto`, `real = false`: cambios directos salvo que el guion lo pida.
+- **Entrada:** `empezar(ruta)` (menú), `reiniciar()` (pausa y R; pone la partida a cero).
+- **Señales:** `negro_completo`, `paso(progreso)`, `terminada`.
+- **Pruebas:** guiones `tutorial_carga`, `reinicio`.
+
+### `reglas_carga.gd` — `ReglasCarga` (función estática)
+`progreso(lectura, tramos_hechos, tramos)`: pasos iguales de la barra. **Pruebas:** unitaria `prueba_carga`.
 
 ### `capas.gd` — `Capas` (constantes)
 Capas de colisión con nombre: `ESCENARIO` (1), `JUGADOR` (2), `DESTRUCTIBLES` (4), `ESCOMBROS` (8), `ENEMIGOS` (16),

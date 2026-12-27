@@ -10,6 +10,8 @@ var camara: TramoCamara
 var sello: TramoSello
 var descenso: TramoDescenso
 
+const TRAMOS := 5  ## cuántos compone (la barra de carga lo necesita antes de instanciar; lo vigila tutorial_carga)
+
 ## Atajos a las secuencias y datos del tramo 1.
 var inicio: TutorialInicio:
 	get: return campamento.inicio
@@ -45,7 +47,7 @@ func _enter_tree() -> void:
 	_t0 = Time.get_ticks_msec()
 
 
-func _ready() -> void:
+func _al_completar() -> void:
 	if EstadoJuego.avance != &"":
 		aplicar_avance.call_deferred()  # tras TutorialInicio._empezar, que también va aplazado
 	print_verbose("NivelTutorial: construido en %d ms" % (Time.get_ticks_msec() - _t0))

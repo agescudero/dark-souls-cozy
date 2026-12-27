@@ -51,7 +51,11 @@ Barras negras (entran y salen en 0,4 s) y desaturado del mundo con un sombreador
 - **Mecánicas:** [camara_y_fijado](../mecanicas/camara_y_fijado.md), [tutorial](../mecanicas/tutorial.md).
 
 ### `menu_inicio.gd` — `MenuInicio` (Control; escena `escenas/menu_inicio.tscn`, escena principal)
-Elige tutorial o demo; cada botón con destino lleva en su metadato `escena` adónde va. «Avanzar» (`Caja/Avanzar`) abre el submenú `Avances` (un botón por salto: `AvanceCamara`, `AvanceSala`, `AvanceMirador`, y `Volver`; `ui_cancel` también regresa).
+Elige tutorial o demo; cada botón con destino lleva en su metadato `escena` adónde va. «Avanzar» (`Caja/Avanzar`) abre el submenú `Avances` (un botón por salto: `AvanceCamara`, `AvanceTrasMago`, `AvanceSala`, `AvanceMirador`, `AvanceDescenso`, `AvanceEjercito`, `AvanceVado`, `AvanceMuro`, y `Volver`; `ui_cancel` también regresa). `_tic` (sonido al moverse). Al elegir: `_ir` (sonido y `Transicion.empezar`) y `_responder` (destellos y desvanecido).
+
+### `pantalla_carga.gd` — `PantallaCarga` (CanvasLayer 100; la crea y borra `Transicion`)
+Negro, «Cargando...» y barra; se queda todas las pulsaciones (por eso va como último hijo de la raíz).
+- **Entrada:** `fundir()`, `mostrar_carga()`, `poner()`; para pruebas `progreso()`, `negro()`, `carga_visible()`.
 
 ### `barra_jefe.gd` — `BarraJefe` (Control; la crea `Interfaz`, `Interfaz.barra_jefe()`)
 La barra de un jefe, genérica: `mostrar(nombre, maxima, marcas)`, `poner(vida)`, `ocultar(tras)`, `vincular(fuente, nombre, marcas)` (escucha `vida_cambiada` y `derrotado`).

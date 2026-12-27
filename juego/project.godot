@@ -22,6 +22,7 @@ Recursos="*res://scripts/nucleo/recursos.gd"
 Arranque="*res://scripts/nucleo/arranque.gd"
 IconosEntrada="*res://scripts/nucleo/iconos_entrada.gd"
 EstadoJuego="*res://scripts/nucleo/estado_juego.gd"
+Transicion="*res://scripts/nucleo/transicion.gd"
 
 [debug]
 
