@@ -73,6 +73,7 @@
 - Unitarias `prueba_jefe`, `prueba_planes`; guiones `t3_fase1` (fase 1, aturdir), `t3_fase2` (devolver) y `t3_fase4` (ráfagas y derrota) y `tutorial_avance`. Los `muestra_mago_*` se borraron en `limpieza-test`: ya no se comprueba aparte el vuelo sin saltos, la velocidad del vuelo, que mire al caballero, la devuelta a 20,25 m/s ni que atraviese; sí lo cubren las unitarias y los guiones de la cámara de la llama.
 
 - Tarea `t3-cristal-pila` (2026-12): los sellos ya no se apagan al mirar el sombrero sino al romper con magia el cristal que resurge en la pila; bloqueos de z = 10,9 y 25,7; pista de 30 s; punto «tras el mago» del menú Avanzar.
+- Arreglo `error-jefe` (2026-12): jugando desde el menú el mago no estaba: `menu-inicio` monta los tramos con la escena parada, el rayo que buscaba su suelo no encontraba nada y quedaba en y = 0, 10 m bajo la cámara (morir no lo recuperaba). Ahora `MagoNegro._apoyar_en()` toma la altura del puesto y el rayo solo la afina. Lo caza `tutorial_carga`.
 ## Relacionadas
 [proyectiles](proyectiles.md), [defensa](defensa.md), [enemigos](enemigos.md), [camara_y_fijado](camara_y_fijado.md),
 [interfaz_y_controles](interfaz_y_controles.md). Diseño: `docs/mago_negro.md`, `docs/niveles/tutorial_03_prompt.md` §5, §7.

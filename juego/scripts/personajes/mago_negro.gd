@@ -79,7 +79,7 @@ func _ready() -> void:
 	super._ready()
 	_marcador.visible = false  # el jefe no lleva rombos: su vida va en la barra
 	vida = fases.vida()
-	_suelo = _buscar_suelo()
+	_apoyar_en(global_position)
 	_antes = global_position
 	_crear_aro()
 	_poner_bucle(&"flotar", 0.0, 0.0)
@@ -185,8 +185,7 @@ func reiniciar_jefe(puesto: Vector3) -> void:
 	_sombrero = null
 	modelo.visible = true
 	_borrar_bolas()
-	_suelo = _buscar_suelo()
-	global_position = Vector3(puesto.x, _suelo, puesto.z)
+	_apoyar_en(puesto)
 	reset_physics_interpolation()
 	vida_cambiada.emit(vida, vida_maxima)
 
@@ -474,6 +473,15 @@ func _paso_libre(delta: float) -> void:
 	velocity.y = 0.0
 	move_and_slide()
 	global_position.y = _suelo + maxf(altura, 0.0)
+
+
+## Lo pone de pie en «puesto», que trae la altura de su suelo: el rayo solo la afina. No puede depender de él: en la
+## carga por partes la escena está parada, el suelo aún no está en la física y el rayo no encuentra nada (error-jefe).
+func _apoyar_en(puesto: Vector3) -> void:
+	global_position = puesto
+	_suelo = puesto.y
+	_suelo = _buscar_suelo()
+	global_position.y = _suelo
 
 
 ## La y del suelo bajo «punto», sin contar los destructibles (barriles, vasijas): el sombrero cae al suelo de verdad.
