@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0fdlq5lsw60n"
-path="res://.godot/imported/tejido.png-0b2a953e8faa8e2fab410ed7d74fb491.ctex"
+uid="uid://d1ty1wxl30p5h"
+path.s3tc="res://.godot/imported/tejido.png-0b2a953e8faa8e2fab410ed7d74fb491.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://arte/texturas/tejido.png"
-dest_files=["res://.godot/imported/tejido.png-0b2a953e8faa8e2fab410ed7d74fb491.ctex"]
+dest_files=["res://.godot/imported/tejido.png-0b2a953e8faa8e2fab410ed7d74fb491.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
