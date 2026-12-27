@@ -33,6 +33,41 @@ func agregar_tramo(t: Tramo, nombre: String, desplazamiento := Vector3.ZERO) -> 
 	add_child(t)
 
 
+## Carga por partes (tarea menu-inicio): antes de entrar en el árbol, Transicion saca los tramos y luego los añade uno
+## por fotograma; el nivel no se da por montado hasta completar(). Cargado de golpe (F6, pruebas), todo pasa en _ready.
+var por_partes := false
+signal completado  ## el nivel cargado por partes ya está entero
+
+
+## Saca los tramos (con el nivel aún fuera del árbol) y los devuelve en orden; siguen en «tramos».
+func separar_tramos() -> Array[Tramo]:
+	por_partes = true
+	for t in tramos:
+		remove_child(t)
+	return tramos.duplicate()
+
+
+func anadir_tramo(i: int) -> void:
+	add_child(tramos[i])
+
+
+## Con todos los tramos dentro.
+func completar() -> void:
+	por_partes = false
+	completado.emit()
+	_al_completar()
+
+
+func _ready() -> void:
+	if not por_partes:
+		_al_completar()
+
+
+## Lo que la subclase hace con el nivel ya entero (nunca en su _ready: en la carga por partes aún no hay tramos).
+func _al_completar() -> void:
+	pass
+
+
 ## En _enter_tree, antes que cualquier _ready (también el de los tramos, que son hijos).
 func _enter_tree() -> void:
 	add_to_group(&"mapa")

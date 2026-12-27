@@ -79,6 +79,9 @@ func _buscar() -> void:
 
 
 func _empezar() -> void:
+	var nivel := get_tree().get_first_node_in_group(&"nivel") as NivelPorTramos
+	if nivel and nivel.por_partes:
+		await nivel.completado  # nada suena ni se mueve mientras se ve la pantalla de carga
 	_buscar()
 	if _omitido:
 		return

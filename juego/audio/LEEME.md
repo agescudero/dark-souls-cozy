@@ -58,6 +58,8 @@ Los eventos del tutorial 05 (el descenso), incluidos los emisores aún mudos (`p
 | `esqueleto_vigia` | el vigía de la cripta va a girarse hacia la entrada | bone creak soft, neck crack |
 | `golpe_furtivo` | golpe crítico del caballero a un esqueleto desprevenido (doble de daño) | critical hit, heavy impact, bone crunch, sword ring, backstab |
 | `zona_nueva` | el «shooon» al llegar a una zona con nombre, con su rótulo («Ruinas Drazgas») | area reveal, deep whoosh, low gong, boom reverb tail |
+| `empezar_partida` | elegir en el menú de inicio: la campanada solemne que acompaña al fundido | deep bell toll, dark gong, long tail |
+| `menu_mover` | el «tic» al pasar de una opción a otra en el menú de inicio | ui tick, soft click |
 | `parry_esqueleto` | un esqueleto desvía con el escudo un espadazo del caballero | parry, sword deflect, sharp metal clash |
 | `aturdido` | el caballero queda aturdido por ese parry | stun, dizzy, short ringing |
 | `tronco_rueda` | un tronco rueda cuesta abajo (bucle que va con él; campo de los troncos) | log rolling loop, wooden rumble |

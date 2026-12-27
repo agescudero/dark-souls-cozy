@@ -95,8 +95,7 @@ func derecho_vertical() -> bool:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed(&"reiniciar"):
-		EstadoJuego.reiniciar_partida()  # reiniciar es empezar la partida de cero (esperanza incluida)
-		get_tree().reload_current_scene.call_deferred()
+		Transicion.reiniciar()  # empezar la partida de cero (esperanza incluida)
 
 
 # --- Construcción del mapa ---------------------------------------------------

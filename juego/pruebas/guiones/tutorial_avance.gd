@@ -42,6 +42,11 @@ func guion() -> void:
 
 ## El menú: «Avanzar» no lleva a ningún sitio, abre el submenú; «Volver» regresa.
 func _menu() -> void:
+	var tics: Array[StringName] = []
+	var oir := func(e: StringName) -> void:
+		if e == &"menu_mover":
+			tics.append(e)
+	Sonidos.reproducido.connect(oir)
 	var menu := (load("res://escenas/menu_inicio.tscn") as PackedScene).instantiate()
 	add_child(menu)
 	var avanzar := menu.get_node(^"Caja/Avanzar") as Button
@@ -49,7 +54,12 @@ func _menu() -> void:
 			"tutorial_avance: el botón «Avanzar» del menú no carga nada: abre el submenú")
 	var avances := menu.get_node(^"Avances") as Control
 	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: el submenú empieza cerrado")
+	_comprobar(tics.is_empty(), "tutorial_avance: el menú se abre sin «tic»")
+	(menu.get_node(^"Caja/Demo") as Button).grab_focus()
+	avanzar.grab_focus()
+	_comprobar(tics.size() == 2, "tutorial_avance: cada paso de una opción a otra suena un «tic»", str(tics.size()))
 	avanzar.pressed.emit()
+	_comprobar(tics.size() == 2, "tutorial_avance: abrir el submenú no suena como un paso", str(tics.size()))
 	_comprobar(avances.visible and not (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Avanzar» abre el submenú")
 	var esperados := {&"AvanceCamara": "camara", &"AvanceTrasMago": "tras_mago", &"AvanceSala": "sala_sello", &"AvanceMirador": "mirador",
 			&"AvanceDescenso": "descenso", &"AvanceEjercito": "ejercito", &"AvanceVado": "vado", &"AvanceMuro": "muro"}
@@ -64,6 +74,7 @@ func _menu() -> void:
 			"tutorial_avance: los textos de los saltos están traducidos")
 	(avances.get_node(^"Volver") as Button).pressed.emit()
 	_comprobar(not avances.visible and (menu.get_node(^"Caja") as Control).visible, "tutorial_avance: «Volver» regresa al menú principal")
+	Sonidos.reproducido.disconnect(oir)
 	menu.queue_free()
 	await get_tree().process_frame
 

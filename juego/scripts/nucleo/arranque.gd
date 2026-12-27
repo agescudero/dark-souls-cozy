@@ -81,7 +81,8 @@ static func escena_inicial(args: PackedStringArray) -> String:
 
 func _poner_piloto() -> void:
 	var escena := get_tree().current_scene
-	if escena == null or escena.has_node(^"Piloto"):
+	# Un guion que cambia de escena se cuelga de la raíz para sobrevivir (tutorial_carga): no se le pone otro.
+	if escena == null or escena.has_node(^"Piloto") or get_tree().root.has_node(^"Piloto"):
 		return
 	var ruta := "%s/%s.gd" % [CARPETA_GUIONES, _guion]
 	var script := load(ruta) as GDScript if ResourceLoader.exists(ruta) else null

@@ -1,7 +1,7 @@
 # Interfaz y controles — mecánica
 
 > El mapa de botones, el HUD, los menús (inicio, pausa, equipo) y los textos en pantalla. **Palabras clave:** botón,
-> mando, teclado, ratón, Xbox, PlayStation, HUD, rombos, maná, menú, pausa, equipo, inicio, mensaje, aviso, panel,
+> cargando, barra de carga, pantalla de carga, transición, fundido, mando, teclado, ratón, Xbox, PlayStation, HUD, rombos, maná, menú, pausa, equipo, inicio, mensaje, aviso, panel,
 > texto, traducción, icono de botón, chuleta, rótulo de zona, título de zona.
 
 ## Mapa de botones (fuente: cabecera de `Controles`)
@@ -31,6 +31,8 @@
 - **HUD:** rombos de vida (arriba a la izquierda), barra de maná con la túnica, esperanza (arriba a la derecha), oro
   (abajo a la derecha, solo cuando hay motivo) y una chuleta de controles abajo a la izquierda (oculta en el tutorial).
 - **Menú de inicio:** elegir tutorial o demo (`-- --tutorial` / `-- --demo` se lo saltan).
+- **Al moverse entre opciones** suena un «tic» (`menu_mover`): al cambiar el foco o pasar el ratón; no al abrir el menú ni el submenú.
+- **Respuesta al elegir** (`menu-inicio`): suena `empezar_partida`, el botón destella en dorado, el resto se apaga y la pantalla funde a negro con «Cargando...» y una barra abajo a la derecha; el nivel entra fundiendo desde negro. «Reiniciar» (pausa o R) usa la misma pantalla, sin sonido. Durante la carga no cuenta ninguna pulsación.
 - **Pausa:** continuar, reiniciar…; al cerrarla se ignoran los botones un instante para no atacar ni saltar sin querer.
 - **Menú de equipo:** las tres ranuras ([equipo](equipo.md)); muestra también el oro.
 - **Textos:** aviso abajo (no bloquea, p. ej. «{mover} Moverse»), mensaje narrativo arriba, aviso flotante sobre lo que
@@ -47,6 +49,11 @@
 | Iconos | familia Xbox forzada | `IconosEntrada` |
 | Barras de cine | entran y salen en 0,4 s | `Cine` |
 | Rótulo de zona: espera / entra / queda / sale | 0,35 / 0,8 / 2,4 / 1,0 s | `RotuloZona.T_*` |
+| Parpadeo del botón / destellos | 0,6 s / 4 | `MenuInicio.T_PARPADEO`, `DESTELLOS` |
+| Retardo / fundido a negro desde el menú | 0,4 s / 1,2 s | `Transicion.RETARDO_MENU`, `FUNDIDO_MENU` |
+| Fundido de «Reiniciar» / de entrada | 0,4 s / 0,5 s | `Transicion.FUNDIDO_REINICIAR`, `FUNDIDO_ENTRADA` |
+| «Cargando...», mínimo | 0,6 s | `Transicion.MINIMO_CARGANDO` |
+| Barra | 320 × 8 px a 40 px de los bordes | `PantallaCarga.BARRA`, `MARGEN` |
 
 ## Cómo está hecho
 - `Controles` registra las acciones por código (teclas por posición física: valen en teclado español).
@@ -57,7 +64,7 @@
   [herramientas](../estructura/herramientas.md) (textos).
 
 ## Pruebas
-- Unitarias `prueba_interfaz`; guiones `ajustes`, `reinicio`, `equipo`, `atuendo_rapido`.
+- Unitarias `prueba_interfaz`, `prueba_carga`; guiones `ajustes`, `reinicio`, `equipo`, `atuendo_rapido`, `tutorial_carga`.
 
 ## Relacionadas
 - [camara_y_fijado](camara_y_fijado.md), [curacion_y_esperanza](curacion_y_esperanza.md), [objetos_y_oro](objetos_y_oro.md).
@@ -65,6 +72,7 @@
 
 ## Historia
 - Tarea `curar-tutorial-esperanza-menus`: Start equipo, Back pausa, reiniciar fuera del mando.
+- Tarea `menu-inicio`: respuesta al elegir en el menú y pantalla de carga con barra (también en «Reiniciar»).
 - Tarea `contemplar-libre`: la vista libre del mirador usa el stick (izquierdo o derecho) / WASD para mirar y B para salir; pista `t4_contemplar_pista` abajo.
 - Tarea `atuendo-rapido`: la cruceta y las flechas pasan a cambiar de atuendo; el fijado, solo con el stick derecho y la rueda (contextual); chuleta y marca `{atuendo}` al día.
 - Tarea `t5-titulo-caido`: el rótulo de zona pasa de `Mensajes` a `RotuloZona` (filetes, espera y pausa).

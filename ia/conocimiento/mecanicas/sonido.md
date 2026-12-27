@@ -17,6 +17,8 @@
   cinemática del foso. Al caer el último mago, los bucles callan 2,5 s. Lo que aún no tiene grabación está puesto y mudo.
 - En la cámara de la llama: brasas en los cuatro braseros y en la antorcha del recodo, viento tras el arco y `CantoRitual` (mudo) sobre la pila. Al caer el jefe, los bucles callan 2,5 s. El resto de lo que falta (cántico, vuelo, herido…) lo pondrá cada actor cuando haya grabación: `docs/niveles/tutorial_03_audio.md`.
 
+- Al empezar partida desde el menú suena `empezar_partida` (campanada grave de ≈ 3,6 s, provisional `Sonidos._campana()`).
+
 ## Reglas y números
 | Regla | Valor | Dónde |
 |---|---|---|
@@ -38,6 +40,7 @@
 - Guiones `carrera`, `t2_atmosfera`; unitaria `prueba_modelos`; muchos guiones escuchan `Sonidos.reproducido`.
 
 ## Historia
+- Tarea `menu-inicio`: eventos `empezar_partida` y `menu_mover` (el «tic» del menú de inicio).
 - Tarea `t5-refugiado`: evento `sollozo` (bucle en el refugiado; provisional `Sonidos._sollozo()`). El oyente es la
   cámara, a 30 m del caballero: el alcance de un bucle 3D tiene que contar con ello.
 - Tarea `pasos`: pasos con los pies (sustituyó a `PasosTutorial`).

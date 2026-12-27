@@ -390,12 +390,7 @@ func _crear_pausa() -> void:
 	titulo.add_theme_color_override(&"font_color", Color(0.92, 0.78, 0.5))
 	caja.add_child(titulo)
 	_boton_continuar = _boton(caja, "Continuar", func() -> void: pausar(false))
-	_boton(caja, "Reiniciar", func() -> void:
-		get_tree().paused = false
-		EstadoJuego.reiniciar_partida()
-		# Aplazado: recargar en mitad del manejo de la pulsación saca a esta interfaz del árbol y lo que
-		# quede de la función (marcar la pulsación como atendida) fallaría sin viewport.
-		get_tree().reload_current_scene.call_deferred())
+	_boton(caja, "Reiniciar", func() -> void: Transicion.reiniciar())
 	_boton(caja, "Salir", func() -> void: Sonidos.salir())
 
 

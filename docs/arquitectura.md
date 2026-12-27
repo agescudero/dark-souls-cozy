@@ -26,7 +26,7 @@ La arquitectura que sí encaja es la propia de Godot. Equivalencias con Spring:
 |---|---|---|
 | Árbol de nodos y escenas (`.tscn`) | el contenedor y sus beans | `demo.tscn`, `jugador.tscn`... |
 | Script adjunto a un nodo | una subclase del tipo del nodo | `Jugador extends Personaje extends CharacterBody3D` |
-| Autoload | bean singleton | `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada` |
+| Autoload | bean singleton | `Controles`, `Sonidos`, `Recursos`, `Arranque`, `IconosEntrada`, `Transicion` |
 | Señal (`signal`) | evento / listener | `jugador.vida_cambiada`, `murio`, `sin_mana` |
 | Resource | objeto de datos serializable | `Pieza` |
 | RefCounted | objeto normal con recolección | `Animador`, `Fijador`, `Interaccion`, `Golpe`, `Equipo` |

@@ -12,6 +12,9 @@
   cruzar el arco de su salida (solo con los sellos apagados, tras inspeccionar el sombrero del mago), el **tramo 4**: el pasillo del relieve con su escalinata, la sala del sello (con la puerta grande, cerrada por ahora) y el mirador (en greybox, sin enemigos); al final, la bajada, que sigue en el **tramo 5** (`t5-greybox`: el descenso hasta el poblado, en greybox; de momento, solo con enemigos en [el campo de los troncos](troncos_rodantes.md), y la [isla arcana](vista_arcana_isla.md) al oeste del terraplén); en su último recodo, «Continuará…» y la demo (provisional).
 - Caer al foso devuelve a la plataforma, lejos del borde, con un rombo menos.
 
+- Al empezar o reiniciar, el tutorial se construye **tramo a tramo** tras la pantalla de carga, un tramo por fotograma, con la escena parada (`menu-inicio`; `Transicion`, `NivelPorTramos.separar_tramos()` / `anadir_tramo()` / `completar()`). Cargado de golpe (F6, pruebas) queda igual.
+- **Un tramo no empieza nada visible ni sonoro en su `_ready`** si el nivel va `por_partes`: espera a la señal `completado` (como `TutorialInicio`).
+
 ## Reglas (norma para todo el proyecto)
 La norma está en `docs/arquitectura.md`, «7. Mundo continuo». Lo esencial: zona nueva = tramo, no escena; un tramo no
 nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Continuará…» → demo (temporal).

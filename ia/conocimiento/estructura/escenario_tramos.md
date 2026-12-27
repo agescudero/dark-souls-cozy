@@ -17,6 +17,7 @@ Contrato de un tramo, en **coordenadas locales** (su origen es el desplazamiento
 ### `nivel_por_tramos.gd` — `NivelPorTramos` (Node3D)
 La lista de tramos y la conversión mundo ↔ local. Compone lo pisable (máximo), la altura (continua) y el dueño de cada
 celda (orden de la lista y `mapa()`). Grupos `mapa` y `nivel`.
+- **Carga por partes** (`menu-inicio`): `por_partes`, `separar_tramos()`, `anadir_tramo(i)`, `completar()`, señal `completado`; las subclases hacen en `_al_completar()` lo que necesite el nivel entero.
 - **Entrada:** `agregar_tramo()`, `zona_en()`, `suelo_en()`, `zona_poblada_en()` (false), `tramo_en()`, `dueno()`,
   `muestra()`, `vecindad()`, `transitable()`, `altura()`, `altura_pisable()`, `color_suelo()`, `suelo_seguro()`.
 
