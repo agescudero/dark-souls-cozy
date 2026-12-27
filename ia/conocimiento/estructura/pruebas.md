@@ -54,7 +54,7 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `prueba_equipo_y_curas` | `Equipo` y `Pieza` (catálogo, compatibilidad, velocidad, vida y maná, radios), `Equipo.ATUENDOS` y `RuletaAtuendos`, `VidaPorEquipo`, `Curacion` y `EstadoFunda` |
 | `prueba_formacion_muro` | `FormacionMuro`: estados, golpes de escudo, cerrar filas, rotura, tope, puestos de los arqueros, huida y recomposición |
 | `prueba_estado` | `EstadoJuego` (esperanza, oro, checkpoints, reiniciar), muerte tipo Souls, `ReglasReinicio`, `ReglasMemorial`, `SorteoEsperanza` y `CuentasResurreccion` |
-| `prueba_formacion_marcha` | `FormacionMarcha`: puestos (1–8), lo que alcanza una bola, giro, activación, rotura, huida y anillos |
+| `prueba_formacion_marcha` | `FormacionMarcha`: puestos (1–8 y 16), lo que alcanza una bola, giro, activación, rotura, huida, anillos y `TacticaCerco` (papeles, puntos, segundo atacante) |
 | `prueba_combate` | `Devolucion` (cono, elección, rebote), `PulsacionEsquivar`, `Percepcion` y `ConductaVistazos`, `TacticaFlanqueo` |
 | `prueba_planes` | `PlanVuelo`, `PlanEsquinas`, `PlanEscolta`, `PlanDisparos` y `PlanRutina` |
 | `prueba_jefe` | `FasesJefe` (umbrales 30/20/10, daño por tipo, tope de 5), `BarraJefe`, clips y duraciones del mago negro (final de `derrota` = `sombrero_caido_v1.glb`) y `RecordatorioDevolucion`, `PistaCristal` (toca a los 30 s, una vez, solo en la cámara) y `PrimerFuego` (gesto solo la primera vez, cristal en el fotograma 8, clip de 22) |
@@ -110,17 +110,17 @@ de la consola. Detalle (incluido el cierre brusco conocido de Godot 4.7.2 sin ve
 | `t3_limites` | Cámara de la llama: bordes, ni troncos ni límites ni árboles en lo pisable, ningún muro ni árbol tapa desde la cámara y se ven las cuatro esquinas con el encuadre de combate |
 | `t5_muro_estocada` | El muro (`t5-muro-escudos`): espera, tres golpes, avance, firme, salvas cada 3 s, no se cruza la línea, a lo loco se muere, y se gana con la estocada |
 | `t5_muro_fuego` | El muro: esperanza, encuadre, cerrar filas, huida y reinicio; tres bolas tumban los escudos, no llegan a los arqueros y cada una trae su salva |
-| `t5_muro_tronco` | El muro: la cuña de su tronco (el fuego lo quema; huir o morir lo reponen), 2 a los tres escudos y guardia rota, revienta sin llegar a los arqueros |
-| `t5_muro_senda` | El muro: por las dos rocas a la senda, caer sobre un arquero y romper el muro por detrás |
+| `t5_muro_tronco` | El muro: la cuña de su tronco, delante (desde detrás no; el fuego sí, desde el sur; cruje, arrolla quieto y no saltando; huir o morir lo reponen), 2 a los tres escudos y guardia rota, revienta sin llegar a los arqueros |
+| `t5_muro_senda` | El muro: el mago tira entre salvas; por las dos rocas a la senda, matarlo, caer sobre un arquero y romper el muro por detrás |
 | `t5_recorrido` | El tramo 5 (`t5-greybox`): el escalón de 0,8 m (corte limpio, esqueletos en el borde), los 24 saltos con coraza y túnica, el tramo entero ida y vuelta, el «Continuará…» y fotos por beat |
 | `t5_cornisa` | Tramo 5 ④ (`t5-tabas-vigia`): los de las tabas no oyen trotar (sin distraer, sí), juegan, saltar sin atacar alerta, el ataque en caída mata a uno de un golpe furtivo (también cayendo encima) y el reinicio; con `--capturas`, fotogramas de la partida |
 | `t5_vigia` | Tramo 5 ⑤: corriendo se le alcanza y no suena; trotando o dejándole, toca y los tres se alzan y acuden; tropieza y sigue; siluetas con la túnica; reinicio a media carrera y a medio alzar; reposo a más de 40 m; con `--capturas`, fotos |
 | `t5_troncos` | El campo de los troncos (`troncos-rodantes`): el tronco (calle, caída, daño, salto, voltereta, guardia rota), turnos de los leñeros, cruce sin reaccionar (coraza y túnica), flechas (cadencia y extremo este), rocas y la patrulla de la franja (`zona-troncos`); fotos `salto_*` |
 | `t5_terraplen` | Las tres rocas, los leñeros arriba, la cuña, el atropello y su encuadre, el fuego y el reinicio; fotos `atropello_*` |
 | `t5_limites` | Los límites del tramo 5: no se sale andando ni saltando, el vado rescata sin daño, ni árboles ni orla en el camino y nada lo tapa |
-| `t5_ejercito_espada` | El ejército a espada: espera, aviso, marcha, rotura a 6 m, anillos y tajos de uno en uno, huida, morir y vencerlos |
+| `t5_ejercito_espada` | El ejército a espada: espera, aviso, marcha, rotura a 6 m, el cerco, anillos y tajos de dos en dos, huida, morir y vencerlos |
 | `t5_ejercito_fuego` | Dos bolas al bloque: rompen filas y caen ≥ 3 |
-| `t5_ejercito_memorial` | El caído ocre y el memorial; vencidos no vuelven (sin formarlo y formado); con uno en pie, los ocho |
+| `t5_ejercito_memorial` | El caído ocre y el memorial; vencidos no vuelven (sin formarlo y formado); con uno en pie, los dieciséis |
 | `t5_isla` | La isla arcana (`t5-isla-arcana`): volumen del zumbido arriba y abajo, sin túnica no se pasa, ponerse y quitarse la túnica en la boca, cruzar, bordes, vasijas y oro, altar, primera vez, árboles y recarga; la primera túnica lejos de la cámara del mago no mueve la cámara (tramo 3 dormido) y reaparecer suelta el encuadre |
 | `t5_memorial` | La entrada del tramo 5 (`t5-titulo-caido`): el título solo hacia el oeste y una vez, oculto en pausa y esperando a un mensaje; el caído verde y su memorial; la vasija con 3 monedas; morir y reaparecer en él; recarga con el túmulo |
 | `t5_vado` | El vado (`t5-vado`): puestos, la línea, turnos de 2,6 s, rescate y respiro, bola devuelta, cruce a saltos y hasta el zarzal, fuego amigo, el del escudo no cruza y al agua se desmorona (llamita en la orilla), reinicio al morir |

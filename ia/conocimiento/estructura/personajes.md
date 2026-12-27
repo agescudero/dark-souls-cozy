@@ -93,6 +93,12 @@ Reglas del bloque que marcha: `puestos()`, `en_mundo()`, `girar()`, `siguiente()
 ### `formacion_muro.gd` — `FormacionMuro` (RefCounted, regla pura)
 El muro de escudos del tramo 5 (`t5-muro-escudos`): `Estado` `ESPERA/AVANCE/FIRME/ROTO`, `activar()`, `avanzar()`, `golpes_dados()`, `revisar()` (rotura), `detras()`, `tope()`, `puestos_x()` (cerrar filas), `z_arqueros()`, `huida()`, `recomponer()`. La aplica `MuroEscudos` ([escenario_tramos](escenario_tramos.md)). Ganchos en los enemigos: `Esqueleto.puesto_formacion` (`_en_puesto_del_muro()`) y señal `quemado`, `Arquero.puesto_marcha`/`vel_marcha`/`sonido_tensar`, `DirectorDisparos.adelantar_salva()`, `Enemigo.curar_del_todo()`. **Pruebas:** `prueba_formacion_muro`, guiones `t5_muro_*`.
 
+### `tactica_cerco.gd` — `TacticaCerco` (RefCounted; funciones estáticas puras, `esqueletos-segunda-mitad-descenso`)
+El cerco del ejército sin motor: `angulo()` (respecto al eje caballero → ejército), `papeles()` (puntas y sus destinos),
+`punto()` (a dónde va cada uno rodeando por fuera) y `puede_sumarse()` (segundo atacante). Lo aplican `Ejercito` (`_repartir()`,
+`_envolver()`) y `Esqueleto` (`punto_cerco`, `_ir_al_cerco()`; `plazas_ataque`, `_hay_plaza()`). **Pruebas:**
+`prueba_formacion_marcha`, guion `t5_ejercito_espada`.
+
 ### `tactica_flanqueo.gd` — `TacticaFlanqueo` (RefCounted; funciones estáticas puras)
 Las reglas del flanqueo sin motor: dónde espera un flanqueador y si el grupo deja atacar.
 - **Entrada:** `punto_de_flanco(caballero, frontal, lado, dist, angulo)` (en el plano x–z) y
@@ -121,7 +127,7 @@ Las reglas del director sin motor. **Entrada:** `punto_de_mira(caballero, veloci
 
 ### `esqueleto_mago.gd` — `EsqueletoMago` (extends `Enemigo`; escena `esqueleto_mago.tscn`)
 Sobre un pilar; con el caballero en su zona y alerta, conjura una bola (`BolaFuego.lanzar_hostil()`, fotograma 12 de
-`conjurar`). 2 de vida. Bajo un `DirectorDisparos` conjura cuando se lo piden. **Exports:** `dano_bola`, `vel_bola`. **Entrada:** `a_tiro()`, `tirar()`, `cancelar_tiro()`, `guion_conjurar()` (gesto de cinemática, sin bola), `conjurando()` (está cargando y no ha soltado), `punto_conjuro()`. **Señales:** `bola_lanzada(bola)`. **Pruebas:** guiones `arena`, `bloqueo_fuego`, `t2_foso_devolver`.
+`conjurar`). 2 de vida. Bajo un `DirectorDisparos` conjura cuando se lo piden. **Exports:** `dano_bola`, `vel_bola`, `salva_el_borde` (desde una cornisa, la bola sale llana hasta pasar el canto: `_paso_sobre_el_borde()`; el mago del muro). **Entrada:** `a_tiro()`, `tirar()`, `cancelar_tiro()`, `guion_conjurar()` (gesto de cinemática, sin bola), `conjurando()` (está cargando y no ha soltado), `punto_conjuro()`. **Señales:** `bola_lanzada(bola)`. **Pruebas:** guiones `arena`, `bloqueo_fuego`, `t2_foso_devolver`.
 
 ### `luz_conjuro.gd` — `LuzConjuro` (OmniLight3D; componente de `EsqueletoMago`)
 Luz violeta que sube mientras el mago carga y se apaga al soltar, cortarse o morir. Solo la llevan M1–M4 del foso (la pone

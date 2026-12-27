@@ -43,8 +43,8 @@ func _ejercito() -> void:
 	var ejercito := _nivel().descenso.ejercito
 	_colocar(_en(SITIO_EJERCITO + Vector2(MapaDescenso.DESPLAZAMIENTO.x, MapaDescenso.DESPLAZAMIENTO.z)))
 	await medir("ejercito", 15.0,
-			func() -> bool: return ejercito.vivos() == 8 and ejercito.estado != FormacionMarcha.Estado.ESPERA,
-			func() -> bool: return ejercito.vivos() == 8 and ejercito.estado == FormacionMarcha.Estado.SUELTOS)
+			func() -> bool: return ejercito.vivos() == ejercito.cuantos and ejercito.estado != FormacionMarcha.Estado.ESPERA,
+			func() -> bool: return ejercito.vivos() == ejercito.cuantos and ejercito.estado == FormacionMarcha.Estado.SUELTOS)
 
 
 func _camara_llama() -> void:

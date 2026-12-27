@@ -6,7 +6,7 @@ extends Enemigo
 ##              (el combo del caballero rebota) y gira despacio, así que rodar a su espalda funciona.
 ##   ATAQUE     cuando hay brecha: acaba de parar un golpe (contraataque), el caballero se recupera de un
 ##              ataque o de una voltereta, le da la espalda, o se le acaba la paciencia (y entonces toca parry).
-## Solo ataca un esqueleto a la vez. No salta: se para en los bordes en vez de caerse. No sale de su zona
+## Solo ataca un esqueleto a la vez (salvo los grupos con «plazas_ataque»: el ejército). No salta: se para en los bordes en vez de caerse. No sale de su zona
 ## (ver Nivel): si el caballero se mete en un pasillo, vuelve a su puesto.
 ## Recibe golpes con el contrato «golpeable» (ver Golpe); su escudo para lo que le llega de frente.
 ## Sin escudo (con_escudo = false, escena esqueleto_sin_escudo.tscn) no se cubre nunca: rodea igual, pero
@@ -77,6 +77,9 @@ var vigia: Vigia  ## componente que corre a un cuerno en vez de pelear (lo pone 
 @export var radio_llegada := 0.4  ## m del punto de flanco a los que se da por llegado
 @export var grupo_ataque: StringName = &""  ## los del mismo grupo respetan «cadencia_grupo» entre ataques (vacío: ninguno)
 @export var cadencia_grupo := 0.9  ## s mínimos entre el inicio de dos ataques de miembros distintos del grupo
+## Tajos a la vez dentro de su grupo (1: el turno único de siempre). El segundo, solo desde otro lado del caballero.
+@export var plazas_ataque := 1
+@export var separacion_ataque := 90.0  ## grados, vistos desde el caballero, entre dos que atacan a la vez
 
 ## Centro de la correa: a más de «correa» m de aquí no persigue. Si nadie lo pone antes de entrar en el árbol, es su
 ## puesto. (El esqueleto del claro del tutorial se alza a un lado del claro, pero su correa rodea el claro entero.)
@@ -103,6 +106,9 @@ var paso_formacion := Vector3.ZERO
 var mirada_formacion := Vector3.ZERO
 ## Patrulla en una franja sin salir de ella (tarea zona-troncos); null en los demás.
 var carril: PatrullaCarril
+## Finito: rodea al caballero yendo a este punto (lo pone Ejercito cada fotograma, ver TacticaCerco).
+var punto_cerco := Vector3.INF
+var vel_cerco := 2.5
 
 
 func _clips_accion() -> Array[StringName]:
@@ -238,6 +244,8 @@ func _moverse(delta: float) -> void:
 				_actualizar_marcador()
 			if not en_zona:
 				vigilancia.calmar()  # en su puesto y sin el caballero en su zona: vuelve a vigilar
+	elif punto_cerco.is_finite():
+		deseada = _ir_al_cerco(obj, delta)
 	elif _flanqueando():
 		deseada = _moverse_a_flanco(obj, delta)
 	elif dist > dist_acecho + 0.9:
@@ -357,6 +365,23 @@ func _avance_cerco(obj: Vector3) -> Vector3:
 	return obj.normalized() * vel_acorralar
 
 
+## Hacia su sitio en el cerco: lejos, corre sin escudo; llegado, acecha encarando al caballero.
+func _ir_al_cerco(obj: Vector3, delta: float) -> Vector3:
+	var al := (punto_cerco - global_position) * Vector3(1, 0, 1)
+	if al.length() > 0.5:
+		estado = Estado.PERSEGUIR
+		anim.guardia_obj = 0.0
+		girar_hacia(al, 8.0, delta)
+		return al.normalized() * vel_cerco
+	if estado != Estado.ACECHO:
+		_t_paciencia = randf_range(paciencia.x, paciencia.y)
+	estado = Estado.ACECHO
+	anim.guardia_obj = 1.0 if con_escudo else 0.0
+	_girar_despacio(obj, delta)
+	_t_paciencia -= delta
+	return (al * 3.0).limit_length(vel_acecho)
+
+
 ## FLANQUEAR activo: hay un compañero frontal con vida (en pie o bajo guion) y no se ha rendido de buscar su flanco.
 func _flanqueando() -> bool:
 	return tactica == Tactica.FLANQUEAR and not _flanco_cedido and is_instance_valid(frontal) \
@@ -397,8 +422,23 @@ func _puede_atacar(obj: Vector3) -> bool:
 	var alcance := alcance_ataque
 	if _flanqueando() and _en_flanco:
 		alcance = dist_flanqueo + 0.2  # desde su flanco: el tajo se acerca mientras se prepara
-	return ataca and _turno == null and _t_desde_ataque >= cadencia and obj.length() < alcance \
-			and obj.normalized().dot(frente_visual()) > 0.7 and _grupo_permite()
+	var libre := _turno == null or (plazas_ataque > 1 and _turno.grupo_ataque == grupo_ataque)
+	return ataca and libre and _t_desde_ataque >= cadencia and obj.length() < alcance \
+			and obj.normalized().dot(frente_visual()) > 0.7 and _grupo_permite() and _hay_plaza()
+
+
+## Con varias plazas: cuántos del grupo están ya atacando y desde dónde.
+func _hay_plaza() -> bool:
+	if plazas_ataque <= 1:
+		return true
+	var j := Vector2(objetivo.global_position.x, objetivo.global_position.z)
+	var atacando: Array[float] = []
+	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
+		var e := n as Esqueleto
+		if e and e != self and e.grupo_ataque == grupo_ataque and e.estado == Estado.ATAQUE:
+			atacando.append(TacticaCerco.angulo(j, Vector2(e.global_position.x, e.global_position.z), 0.0))
+	return TacticaCerco.puede_sumarse(atacando, TacticaCerco.angulo(j, Vector2(global_position.x, global_position.z), 0.0),
+			plazas_ataque, deg_to_rad(separacion_ataque))
 
 
 ## Cadencia de grupo: ningún compañero vivo del mismo grupo ha empezado un ataque hace menos de «cadencia_grupo» s.
@@ -520,7 +560,8 @@ func _atacando(delta: float) -> void:
 	if f >= impacto + 1.0 and estado == Estado.ATAQUE:
 		_brillar(1.0, 0.3)
 	if f >= float(ATAQUE[3]) and estado == Estado.ATAQUE:
-		_turno = null
+		if _turno == self:
+			_turno = null
 		_t_sin_guardia = t_recuperacion
 		volver_a_reposo(0.15)
 

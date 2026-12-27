@@ -10,6 +10,7 @@ signal quemado
 @export var golpes := 3
 @export var largo := 2.0  ## m del tronco
 @export var lado := 1.0  ## dónde va la cuña: 1, cuesta abajo (delante del tronco); -1, arriba (detrás)
+@export var solo_de_frente := false  ## true: la espada solo la alcanza desde su lado del tronco; el fuego, desde cualquiera
 
 const AVANCE := 0.06  ## m que cede la cuña con cada golpe
 
@@ -34,21 +35,27 @@ func _ready() -> void:
 	_taco = MeshInstance3D.new()
 	_taco.name = "Cuna"
 	var prisma := PrismMesh.new()
-	prisma.size = Vector3(0.34, 0.3, 0.7)
+	# Con «solo_de_frente» queda al otro lado del tronco (mide 0,5) según la cámara: tiene que asomar por encima.
+	prisma.size = Vector3(0.4, 0.65, 1.0) if solo_de_frente else Vector3(0.34, 0.3, 0.7)
 	prisma.left_to_right = 0.0
 	_taco.mesh = prisma
 	var claro := StandardMaterial3D.new()
 	claro.albedo_color = Color("c09a62")
 	claro.roughness = 1.0
+	if solo_de_frente:  # de noche su cara queda en sombra y no se ve qué golpear
+		claro.emission_enabled = true
+		claro.emission = claro.albedo_color * 0.6
 	_taco.material_override = claro
-	_taco.position = Vector3(0.4 * lado, 0.15, 0)
+	_taco.position = Vector3(0.4 * lado, prisma.size.y * 0.5, 0)
 	_taco.rotation.y = 0.0 if lado > 0.0 else PI
 	add_child(_taco)
 	var forma := BoxShape3D.new()
 	forma.size = Vector3(0.45, 1.0, 0.9)  # alto: la bola de fuego vuela por encima del tronco
+	if solo_de_frente:
+		forma.size.x = 0.98  # asoma por el otro lado del tronco: si no, este le tapa la bola de fuego
 	_choque_cuna = CollisionShape3D.new()
 	_choque_cuna.shape = forma
-	_choque_cuna.position = Vector3(0.4 * lado, 0.5, 0)
+	_choque_cuna.position = Vector3((0.13 if solo_de_frente else 0.4) * lado, 0.5, 0)
 	add_child(_choque_cuna)
 	reponer()
 
@@ -86,6 +93,8 @@ func recibir_golpe(golpe: Golpe) -> StringName:
 	if golpe.tipo == Golpe.TIPO_BOLA or golpe.tipo == Golpe.TIPO_BOLA_DEVUELTA:
 		_quemar()
 		return Golpe.HERIDO
+	if solo_de_frente and to_local(golpe.origen).x * lado < 0.0:
+		return Golpe.ESQUIVADO  # desde detrás del tronco no se llega a la cuña
 	dados += ReglasTronco.golpes_de_cuna(golpe.fuerza)
 	Sonidos.reproducir(&"cuna_golpe", global_position)
 	Efectos.chispas(get_parent(), _taco.global_position)

@@ -129,7 +129,7 @@ func prueba_beats_y_zonas() -> void:
 func prueba_sitios_del_ejercito() -> void:
 	var sitios: Array[Vector2] = [MapaDescenso.CAIDO_OCRE, MapaDescenso.EJERCITO_ANCLA]
 	sitios.append_array(MapaDescenso.HUESOS)
-	for local in FormacionMarcha.puestos(8):
+	for local in FormacionMarcha.puestos(16):
 		sitios.append(FormacionMarcha.en_mundo(MapaDescenso.EJERCITO_CENTRO, MapaDescenso.EJERCITO_RUMBO, local))
 	for p in sitios:
 		comprobar(MapaDescenso.transitable(p) > 0.3 and MapaDescenso.zona_en(p) == &"t5_ejercito",

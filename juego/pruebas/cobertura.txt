@@ -174,6 +174,7 @@ juego/scripts/escenario/encuentro_vado | t5_vado t5_recorrido t5_limites
 juego/scripts/escenario/ejercito | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/monton_huesos | t5_ejercito_memorial t5_zarzas
 juego/scripts/personajes/formacion_marcha | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
+juego/scripts/personajes/tactica_cerco | t5_ejercito_espada t5_ejercito_fuego t5_ejercito_memorial
 juego/scripts/escenario/reinicio_mundo | tutorial_muerte reinicio tutorial_memorial muerte_souls t2_muerte_plaza t2_salvas t3_muerte_jefe
 juego/scripts/escenario/monton_esperanza | muerte_souls tutorial_muerte
 juego/scripts/escenario/reglas_reinicio | -

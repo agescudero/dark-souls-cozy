@@ -78,6 +78,8 @@ var _guion_desde := Vector3.ZERO
 var _guion_hasta := Vector3.ZERO
 var _guion_dura := 0.0  ## > 0: bola de guion en vuelo (ver lanzar_guion)
 var _guion_t := 0.0
+var _paso := Vector3.INF  ## punto por el que pasa antes de ir a «_tras_paso» (ver doblar_en)
+var _tras_paso := Vector3.ZERO
 
 
 
@@ -104,6 +106,13 @@ func lanzar_hostil(desde: Vector3, dir: Vector3, lanzador: Node3D) -> void:
 	_lanzador = lanzador
 	_origen = lanzador as Enemigo
 	lanzar(desde, dir, null)
+
+
+## Vuela recta hasta «paso» y allí dobla hacia «blanco»: quien tira desde una cornisa salva así su borde.
+func doblar_en(paso: Vector3, blanco: Vector3) -> void:
+	_paso = paso
+	_tras_paso = blanco
+	_dir = (paso - global_position).normalized()
 
 
 ## Bola de guion (cinemática del foso): va de «desde» a «hasta» en «segundos» justos, sin chocar con nada ni herir a
@@ -143,6 +152,7 @@ func _volar_guion(delta: float) -> void:
 
 ## Sale de vuelta desde donde está (ver arriba). dir: hacia dónde; altura: de crucero (NAN = recta en 3D).
 func devolver(dir: Vector3, altura: float) -> void:
+	_paso = Vector3.INF
 	_hostil = false
 	rebotable = false
 	devuelta = true
@@ -224,6 +234,9 @@ func _physics_process(delta: float) -> void:
 		_dir = _dir.slerp(hacia, clampf(giro_persecucion * delta, 0.0, 1.0)).normalized()
 	var desde := _desde_rayo
 	var hasta := global_position + _dir * _velocidad() * delta
+	var dobla := _paso.is_finite() and global_position.distance_to(_paso) <= _velocidad() * delta
+	if dobla:
+		hasta = _paso
 	if not is_nan(_altura):  # baja hasta la altura de vasijas y esqueletos sin perder la dirección
 		hasta.y = lerpf(hasta.y, _altura, clampf(8.0 * delta, 0.0, 1.0))
 	var r := _rayo(desde, hasta)
@@ -250,6 +263,9 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = hasta
 	_desde_rayo = hasta
+	if dobla:
+		_dir = (_tras_paso - hasta).normalized()
+		_paso = Vector3.INF
 	_recorrido += _velocidad() * delta
 	if _recorrido >= alcance:
 		_explotar()

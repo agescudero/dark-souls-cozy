@@ -1,12 +1,13 @@
 class_name MuroEscudos
 extends Node3D
 ## El muro de escudos del tramo 5 (tarea t5-muro-escudos, beat ⑬): tres esqueletos con escudo en línea y cuatro arqueros
-## detrás. Crea a los siete, les aplica las reglas de FormacionMuro, gobierna a los arqueros con un DirectorDisparos (salva,
+## detrás, y un mago arriba, al final de la senda alta. Los crea, les aplica las reglas de FormacionMuro, gobierna a los arqueros con un DirectorDisparos (salva,
 ## turnos si el caballero está encima y una salva de respuesta a cada bola contra el muro), frena al caballero en la línea
 ## mientras estén los tres, pone el tronco con su cuña (CunaTronco), abre el encuadre y lo reinicia todo (ReinicioMundo). Hijo de TramoDescenso: coordenadas locales.
 
 const ESCENA_ESCUDO := preload("res://escenas/esqueleto.tscn")
 const ESCENA_ARQUERO := preload("res://escenas/arquero.tscn")
+const ESCENA_MAGO := preload("res://escenas/esqueleto_mago.tscn")
 const MOTIVO := &"t5_muro"
 const CLIP_ESCUDO := &"golpear_escudo"
 const F_GOLPE_ESCUDO := 7  ## fotograma del clip en que la espada toca el escudo
@@ -18,10 +19,14 @@ const VISTA_SUELTOS := 22.0  ## m de vista y correa de los escudos con el muro r
 @export var tope_holgura := 0.6  ## m que puede haberse ido atrás un escudo sin dejar hueco
 @export var t_cerrar := 1.2  ## s en juntarse los dos que quedan
 @export var largo_tronco := 3.0
+@export var t_aviso_tronco := 0.6  ## s que cruje antes de rodar: la cuña se rompe desde su camino
+@export var t_bola_tras_salva := 1.5  ## s tras empezar una salva en que conjura el mago: su bola cae en el hueco
+@export var periodo_mago := 3.0  ## s entre bolas cuando no hay salvas (sin arqueros o por turnos)
 
 var reglas := FormacionMuro.new()
 var escudos: Array[Esqueleto] = []
 var arqueros: Array[Arquero] = []
+var mago: EsqueletoMago  ## arriba, al final de la senda alta: no cuenta para romper el muro
 var director: DirectorDisparos
 var cuna: CunaTronco
 var apagado := false
@@ -34,6 +39,8 @@ var _sonados := 0  ## golpes de escudo que ya han sonado
 var _responder := false
 var _encuadrando := false
 var _t_paso := 0.0
+var _t_bola := -1.0  ## s que faltan para que conjure el mago (< 0: nada pendiente)
+var _salvas_vistas := 0
 
 
 func _ready() -> void:
@@ -50,10 +57,14 @@ func _ready() -> void:
 		var a := _crear(ESCENA_ARQUERO, "Arquero%d" % i, MapaDescenso.MURO_ARQUEROS[i]) as Arquero
 		director.registrar(a)
 		arqueros.append(a)
+	mago = _crear(ESCENA_MAGO, "Mago", MapaDescenso.MURO_MAGO) as EsqueletoMago
+	mago.bajo_director = true  # no tira por su cuenta: se lo pide _tiros_del_mago()
+	mago.salva_el_borde = true  # tira desde la cornisa
 	cuna = CunaTronco.new()
 	cuna.name = "Cuna"
 	cuna.largo = largo_tronco
-	cuna.lado = -1.0
+	cuna.lado = 1.0  # cuesta abajo, del lado de los esqueletos: se golpea desde delante del tronco
+	cuna.solo_de_frente = true
 	cuna.desde = MapaDescenso.MURO_TRONCO
 	cuna.hasta = MapaDescenso.MURO_TRONCO_FIN
 	cuna.suelo = MapaDescenso.altura
@@ -71,7 +82,7 @@ func _soltar_tronco() -> void:
 	t.suelo = cuna.suelo
 	t.rocas = MapaDescenso.ROCAS
 	add_child(t)
-	t.rodar()
+	t.avisar(t_aviso_tronco)
 
 
 ## Cada intento es entero: sin troncos rodando y con el de la cuña otra vez en su sitio.
@@ -125,12 +136,14 @@ func apagar() -> void:
 	cuna.queue_free()
 	escudos.clear()
 	arqueros.clear()
+	mago = null
 
 
 func _todos() -> Array[Enemigo]:
 	var todos: Array[Enemigo] = []
 	todos.append_array(escudos)
 	todos.append_array(arqueros)
+	todos.append(mago)
 	return todos
 
 
@@ -164,6 +177,7 @@ func _physics_process(delta: float) -> void:
 	if en_zona:
 		_frenar(p2)
 	_disparos(en_zona)
+	_tiros_del_mago(delta, en_zona)
 	_encuadrar(en_zona and reglas.estado != FormacionMuro.Estado.ESPERA and escudos_vivos() + arqueros_vivos() > 0)
 
 
@@ -237,6 +251,29 @@ func _disparos(en_zona: bool) -> void:
 		director.adelantar_salva()
 
 
+## El mago no va con el director de los arqueros (saldría dentro de la salva): conjura a mitad de cada periodo, y a su
+## aire cuando no hay salvas.
+func _tiros_del_mago(delta: float, en_zona: bool) -> void:
+	if not director.activo:
+		_salvas_vistas = 0
+	if not en_zona or reglas.estado == FormacionMuro.Estado.ESPERA or not mago.esta_vivo():
+		_t_bola = -1.0
+		mago.cancelar_tiro()
+		return
+	if director.activo and director.modo == DirectorDisparos.Modo.SALVA:
+		if director.salvas > 0 and director.salvas != _salvas_vistas:
+			_salvas_vistas = director.salvas
+			_t_bola = t_bola_tras_salva
+		if _t_bola < 0.0:
+			return
+	elif _t_bola < 0.0:
+		_t_bola = periodo_mago
+	_t_bola -= delta
+	if _t_bola <= 0.0 and mago.a_tiro():
+		_t_bola = -1.0
+		mago.tirar(0.0)
+
+
 func _al_quemar() -> void:
 	if reglas.estado != FormacionMuro.Estado.ROTO:
 		_responder = true
@@ -257,6 +294,9 @@ func _soltar() -> void:
 
 ## El caballero se ha ido: los vivos se curan del todo y vuelven andando a su sitio; los muertos siguen muertos.
 func _recomponer() -> void:
+	_t_bola = -1.0
+	if mago.esta_vivo():
+		mago.cancelar_tiro()
 	director.pausar()
 	_reponer_tronco()
 	reglas.recomponer(escudos_vivos(), arqueros_vivos())

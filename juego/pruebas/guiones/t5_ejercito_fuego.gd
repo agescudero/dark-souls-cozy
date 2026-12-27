@@ -21,7 +21,7 @@ func guion() -> void:
 	await _bola()
 	await _esperar(2.0)
 	await _foto("segunda_bola")
-	var caidos := 8 - _vivos().size()
+	var caidos := ejercito.cuantos - _vivos().size()
 	_comprobar(caidos >= 3, "t5_ejercito_fuego: con dos bolas caen varios", "%d caídos" % caidos)
 	print("  con dos bolas caen %d" % caidos)
 	_terminar()

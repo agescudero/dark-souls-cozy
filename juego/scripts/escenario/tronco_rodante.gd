@@ -29,6 +29,7 @@ var _giro: Node3D
 var _caida := 0.0  ## m/s hacia abajo
 var _golpeados: Array[Personaje] = []
 var _t_polvo := 0.0
+var _t_aviso := 0.0  ## s que faltan para echar a rodar (0: sin aviso en marcha)
 
 
 func _ready() -> void:
@@ -44,6 +45,12 @@ func direccion() -> Vector2:
 	return (hasta - desde).normalized()
 
 
+## Cruje y se balancea «segundos» antes de echar a rodar.
+func avisar(segundos: float) -> void:
+	_t_aviso = segundos
+	Sonidos.reproducir(&"tronco_astillas", global_position, -8.0)
+
+
 func rodar() -> void:
 	rodando = true
 	Sonidos.reproducir_bucle(&"tronco_rueda", self, 0.0, 45.0)
@@ -54,6 +61,13 @@ func _suelo_en(p: Vector2) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if _t_aviso > 0.0:
+		_t_aviso -= delta
+		_giro.rotation.z = 0.12 * sin(_t_aviso * 30.0)
+		if _t_aviso <= 0.0:
+			_giro.rotation.z = 0.0
+			rodar()
+		return
 	if not rodando:
 		return
 	var antes := recorrido

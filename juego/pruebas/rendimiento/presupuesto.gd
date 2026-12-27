@@ -14,7 +14,7 @@ const DRAWS := {
 	"poblado_rume": 350,
 	"campamento": 1000,
 	"camara_llama": 1100,
-	"ejercito": 450,
+	"ejercito": 650,  # 16 soldados (esqueletos-segunda-mitad-descenso; autorizado por Álvaro): 512 medidas × 1,25
 	"panoramica": 100,
 }
 ## Los guiones que miden esos puntos (se lanzan con ventana).
