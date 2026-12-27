@@ -101,6 +101,8 @@ var _flanco_cedido := false  ## no llegó a tiempo: acecha como cualquiera hasta
 var en_formacion := false
 var paso_formacion := Vector3.ZERO
 var mirada_formacion := Vector3.ZERO
+## Patrulla en una franja sin salir de ella (tarea zona-troncos); null en los demás.
+var carril: PatrullaCarril
 
 
 func _clips_accion() -> Array[StringName]:
@@ -152,6 +154,8 @@ func _olvidar_ataque() -> void:
 	_ha_golpeado = false
 	_gesto_parry = false
 	_olvidar_flanco()
+	if carril:
+		carril.peleando = false
 	if _turno == self:
 		_turno = null
 
@@ -183,7 +187,11 @@ func _comportamiento(delta: float) -> void:
 		_en_formacion(delta)
 		return
 	match estado:
-		Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO: _moverse(delta)
+		Estado.REPOSO, Estado.PERSEGUIR, Estado.ACECHO:
+			if carril:
+				_en_carril(delta)
+			else:
+				_moverse(delta)
 		Estado.ATAQUE: _atacando(delta)
 		Estado.BLOQUEO: _bloqueando(delta)
 
@@ -263,6 +271,49 @@ func _moverse(delta: float) -> void:
 
 	if estado == Estado.ACECHO and _puede_atacar(obj) and _hay_brecha():
 		_empezar_ataque()
+
+
+## En su franja (PatrullaCarril): en la fila, andando con ella; con el caballero cerca, en ACECHO le encara, se le
+## acerca cuanto la franja le deja y ataca si le alcanza y hay brecha.
+func _en_carril(delta: float) -> void:
+	var obj := vector_al_objetivo()
+	carril.peleando = carril.fila.alerta
+	var deseada := Vector3.ZERO
+	if _t_sin_guardia > 0.0:
+		estado = Estado.ACECHO
+		anim.guardia_obj = 0.0
+	elif carril.peleando:
+		estado = Estado.ACECHO
+		anim.guardia_obj = 1.0 if con_escudo else 0.0
+		_girar_despacio(obj, delta)
+		# A «dist_acecho» del caballero; si eso cae fuera de la franja, lo más cerca que se pueda.
+		var meta := objetivo.global_position - obj.normalized() * dist_acecho
+		meta.x = clampf(meta.x, carril.x_min, carril.x_max)
+		meta.z = clampf(meta.z, carril.z - carril.semiancho, carril.z + carril.semiancho)
+		deseada = ((meta - global_position) * Vector3(2, 0, 2)).limit_length(carril.vel_pelea)
+		deseada = carril.recortar_velocidad(self, deseada + _separacion())
+		_t_paciencia -= delta
+	else:
+		estado = Estado.REPOSO
+		anim.guardia_obj = 0.0
+		var sitio := carril.sitio()
+		var falta := Vector3(sitio.x - global_position.x, 0.0, carril.z - global_position.z)
+		deseada = (falta * 4.0).limit_length(carril.vel_reunion)
+		if falta.length() > 0.5:
+			girar_hacia(falta, 8.0, delta)
+		elif sitio.y != 0.0:
+			girar_hacia(Vector3(sitio.y, 0.0, 0.0), 8.0, delta)
+	desplazar(deseada, delta)
+	if carril.peleando and _puede_atacar(obj) and _hay_brecha():
+		_empezar_ataque()
+
+
+## A cuánto tiene al caballero, si puede verle (en su zona y a su altura); INF si no. Lo mira quien lleva su fila.
+func distancia_vista() -> float:
+	if not esta_vivo() or not objetivo_vivo() or not en_mi_zona(objetivo.global_position) or esta_desprevenido() \
+			or absf(objetivo.global_position.y - global_position.y) >= desnivel_max:
+		return INF
+	return vector_al_objetivo().length()
 
 
 ## Acelera hacia la velocidad horizontal «deseada», sumando el empuje de los golpes.
@@ -460,6 +511,8 @@ func _atacando(delta: float) -> void:
 		_empuje = _empuje.move_toward(Vector3.ZERO, _frenada * delta)
 	if puesto_formacion.is_finite() and global_position.z > puesto_formacion.z + 0.6:
 		hv.z = minf(hv.z, 0.0)  # el muro no sale de su sitio persiguiendo un tajo
+	if carril:
+		hv = carril.recortar_velocidad(self, hv)
 	velocity.x = hv.x
 	velocity.z = hv.z
 	if not _ha_golpeado and f >= impacto - 1.0 and f <= impacto + 1.0:

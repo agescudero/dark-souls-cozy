@@ -165,6 +165,7 @@ juego/arte/shaders/silueta_arcana | t5_vigia
 juego/scripts/escenario/reglas_tronco | t5_troncos t5_terraplen t5_muro_tronco
 juego/scripts/escenario/tronco_rodante | t5_troncos t5_terraplen t5_muro_tronco
 juego/scripts/escenario/cuna_tronco | t5_terraplen t5_muro_tronco
+juego/scripts/personajes/patrulla_carril | t5_troncos t5_terraplen
 juego/scripts/escenario/muro_escudos | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_recorrido t5_limites t5_muro_tronco
 juego/scripts/personajes/formacion_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_muro_tronco
 juego/pruebas/piloto/piloto_muro | t5_muro_estocada t5_muro_fuego t5_muro_senda t5_muro_tronco

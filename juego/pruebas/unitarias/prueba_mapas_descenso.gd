@@ -167,7 +167,13 @@ func prueba_calles_de_los_troncos() -> void:
 				comprobar(not ReglasTronco.choca_roca(p, Vector2.RIGHT, 2.0, r[0], r[1]),
 						"la calle z %.1f no toca la roca %s" % [c.y, r[0]], "en x %.1f" % x)
 			x += 0.25
-	iguales(MapaDescenso.zona_en(MapaDescenso.ESCUDO_TRONCOS), &"t5_troncos", "el del escudo vive en el campo")
+	for h: float in MapaDescenso.FRANJA_HUECOS:
+		for x: float in [MapaDescenso.FRANJA_CENTRO + h - 1.5, MapaDescenso.FRANJA_CENTRO + h + 1.5]:
+			var p := Vector2(x, MapaDescenso.TRONCO_CABALLERO.y)
+			iguales(MapaDescenso.zona_en(p), &"t5_troncos", "la patrulla no sale del campo (x %.1f)" % x)
+			comprobar(x >= MapaDescenso.FRANJA_X.x and x <= MapaDescenso.FRANJA_X.y, "la fila cabe en su franja", "x %.1f" % x)
+	for a: Vector2 in MapaDescenso.ARQUEROS_TRONCOS:
+		iguales(MapaDescenso.zona_en(a), &"t5_troncos", "los arqueros viven en el campo")
 
 
 func prueba_rescate_y_arboles() -> void:
