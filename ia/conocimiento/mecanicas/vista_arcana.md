@@ -14,7 +14,7 @@
   En el oratorio:
   un altar con una **llamita** de esperanza (valor 1) y **nueve vasijas** con oro (2–4 monedas cada una). Sin túnica no hay nada
   de eso (ni las monedas sueltas ni la llamita) y el pretil vuelve a ser un muro.
-- La primera vez que ocurre en la partida, la cámara se deja llevar un poco hacia el oratorio (peso 0,35, 2,5 s) **sin quitar el control**.
+- La primera vez que ocurre en la partida, **si el caballero está en la cámara del mago**, la cámara se deja llevar un poco hacia el oratorio (peso 0,35, 2,5 s) **sin quitar el control**. Desde otra zona no se mueve (y esa primera vez se gasta igual).
 - **Sobre suelo arcano se va de mago a la fuerza:** la cruceta (y el cambio de vestimenta del menú de equipo) no cambian; chisporroteo
   turquesa y sonido `arcano_niega` (como mucho cada 0,4 s). Así nadie se cae ni queda empotrado. Es la norma de la mecánica, no un texto.
 - Nunca se cae uno ni se queda empotrado: lo arcano no se esfuma bajo los pies de nadie y lo que reaparece (el pretil) no choca con
@@ -68,10 +68,10 @@
 - **Montar otra vista en otra zona:** (1) datos de planta en el `Mapa…` del tramo; (2) un nodo hijo del tramo que herede de
   `VistaArcana` (losas, plataforma, pretiles, pilares, límites, tapón, vasijas, luz y niebla), como `ArcanoCamara` o
   `ArcanoIsla`; cree su `ConjuntoArcano` (`huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido`) y cuelgue todo de
-  `contenido`; (3) `activo` cuando toque; (4) si cruza el borde de lo pisable, `caja_paso()`/`paso_limites()` y `_tapon()`;
-  `ConjuntoArcano`, rellena `huellas`, `y_suelo`, `origen_barrido`, `punto_zumbido` y cuelga mallas (con `vestir`), cuerpos y objetos de `contenido`;
-  (3) `activar()` cuando toque; (4) si cruza el borde de lo pisable, `caja_paso()`/`paso_limites()` y un tapón; (5) árboles y esparcido fuera de la huella
-  (`estorba_arbol`, `tapa_lo_pisable`, `admite_esparcido`). Los objetos de dentro van como hijos de `contenido` (las monedas que caen se quedan dentro).
+  `contenido` (mallas con `vestir`); (3) `activo` cuando toque; (4) si cruza el borde de lo pisable,
+  `caja_paso()`/`paso_limites()` y `_tapon()`; (5) árboles y esparcido fuera de la huella (`estorba_arbol`,
+  `tapa_lo_pisable`, `admite_esparcido`). Los objetos de dentro van como hijos de `contenido` (las monedas que caen se
+  quedan dentro).
 - Archivos: `ConjuntoArcano`, `ReglasArcano`, `VistaArcana`, `ArcanoCamara`, `ArcanoIsla`, `RuinaArcana` → [escenario_tramos](../estructura/escenario_tramos.md); `Jugador`, `CambioAtuendo` → [jugador](../estructura/jugador.md);
   sonidos y `EstadoJuego` → [nucleo](../estructura/nucleo.md); sombreador → [arte](../estructura/arte.md).
 
@@ -87,6 +87,7 @@
 - [mundo_continuo](mundo_continuo.md): el tramo 3. [jefe_mago_negro](jefe_mago_negro.md): la derrota que la activa.
 
 ## Historia
+- Tarea `error-cambio-equipo`: la deriva solo ocurre en la cámara del mago. Se disparaba desde cualquier zona (p. ej. tras «Avanzar») y, con el tramo 3 dormido, la vuelta (un tween de `ArcanoCamara`) no llegaba: la cámara quedaba desplazada. Ahora la vuelta va en el tween de la cámara (`CamaraIso.asomar()`).
 - Tarea `t5-tabas-vigia`: la túnica delata a los dormidos (guion `t5_vigia`).
 - Tarea `t5-zarzal`: también a los dos dormidos del zarzal (guion `t5_zarzas`).
 - Tarea `vista-arcana`: la mecánica y su primer uso (el puente y el oratorio de la cámara). Decisión de Álvaro: fundido de 0,6 s (no 1,0 s) y negar también la vestimenta del menú de equipo.

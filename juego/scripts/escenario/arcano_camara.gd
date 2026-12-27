@@ -165,18 +165,22 @@ func _borde_x() -> float:
 
 # --- Cámara ---------------------------------------------------------------------------------------
 
-## La primera revelación: la cámara se deja llevar hacia el oratorio (peso 0,35), sin quitar el control.
+## La primera revelación: la cámara se deja llevar hacia el oratorio (peso 0,35), sin quitar el control. Solo con el
+## caballero en la cámara del mago: la túnica puede revelarlo desde cualquier parte del mundo.
 func _derivar_camara() -> void:
+	var j := get_tree().get_first_node_in_group(&"jugador") as Node3D
+	if j == null:
+		return
+	var p := to_local(j.global_position)
+	if MapaCamara.zona_en(Vector2(p.x, p.z)) == &"":
+		return
 	if _camara == null:
 		_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	if _camara == null:
 		return
 	derivas += 1
 	var d := MapaCamara.ARCANO_DERIVA
-	_camara.enfocar(to_global(Vector3(d.x, MapaCamara.ARCANO_ALTURA, d.y)), deriva_ida, deriva_peso)
-	await esperar(deriva_total)
-	if is_instance_valid(_camara) and derivas > 0:
-		_camara.volver_al_jugador(deriva_vuelta)
+	_camara.asomar(to_global(Vector3(d.x, MapaCamara.ARCANO_ALTURA, d.y)), deriva_ida, deriva_peso, deriva_total, deriva_vuelta)
 
 
 # --- Utilidades -----------------------------------------------------------------------------------
@@ -187,10 +191,3 @@ func _caja(tam: Vector3) -> BoxMesh:
 				var m := BoxMesh.new()
 				m.size = tam
 				return m) as BoxMesh
-
-
-## Espera ligada a este nodo (se congela con la pausa y desaparece con él al reiniciar).
-func esperar(segundos: float) -> Signal:
-	var t := create_tween()
-	t.tween_interval(maxf(segundos, 0.0))
-	return t.finished
