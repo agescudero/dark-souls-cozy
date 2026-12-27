@@ -14,6 +14,7 @@
 
 - Al empezar o reiniciar, el tutorial se construye **tramo a tramo** tras la pantalla de carga, un tramo por fotograma, con la escena parada (`menu-inicio`; `Transicion`, `NivelPorTramos.separar_tramos()` / `anadir_tramo()` / `completar()`). Cargado de golpe (F6, pruebas) queda igual.
 - **Un tramo no empieza nada visible ni sonoro en su `_ready`** si el nivel va `por_partes`: espera a la señal `completado` (como `TutorialInicio`).
+- **Ni mide el suelo con un rayo al montarse:** en la carga por partes la escena está parada y sus cuerpos no están en la física, así que el rayo no encuentra nada. La altura se da con datos (`MapaX.ALTURA…`) y el rayo, si lo hay, solo la afina (`MagoNegro._apoyar_en()`). Los guiones cargan de golpe: solo `tutorial_carga` lo ve.
 
 ## Reglas (norma para todo el proyecto)
 La norma está en `docs/arquitectura.md`, «7. Mundo continuo». Lo esencial: zona nueva = tramo, no escena; un tramo no

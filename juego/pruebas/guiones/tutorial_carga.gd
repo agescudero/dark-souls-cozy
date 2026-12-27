@@ -24,6 +24,7 @@ func limite_s() -> float:
 func guion() -> void:
 	await _esperar(0.5)
 	var de_golpe := _huella()
+	var alturas_de_golpe := _alturas()
 	var escena := get_tree().current_scene
 	var raiz := get_tree().root
 	escena.remove_child(self)
@@ -74,6 +75,7 @@ func guion() -> void:
 			"carga: los %d tramos están montados (NivelTutorial.TRAMOS)" % NivelTutorial.TRAMOS)
 	var por_partes := _huella()
 	_comprobar(por_partes == de_golpe, "carga: el nivel por partes queda igual que cargado de golpe", "%s / %s" % [por_partes, de_golpe])
+	_comprobar_alturas(alturas_de_golpe)
 	jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
 	await _esperar(1.0)
 	_comprobar(not jugador.con_control() and (get_tree().current_scene.get_node(^"Interfaz") as Interfaz).cine().barras_puestas(),
@@ -186,6 +188,42 @@ func _huella() -> Array[String]:
 	for t: Tramo in nivel.tramos:
 		var enemigos := get_tree().get_nodes_in_group(&"enemigos").filter(func(e: Node) -> bool: return t.is_ancestor_of(e)).size()
 		r.append("%s: %d choques, %d enemigos" % [t.name, t.find_children("*", "CollisionShape3D", true, false).size(), enemigos])
+	return r
+
+
+## Nadie queda hundido ni en el aire por haberse montado con la escena parada (error-jefe: el mago negro acababa 10 m
+## bajo su sala, porque el suelo aún no estaba en la física).
+func _comprobar_alturas(de_golpe: Dictionary) -> void:
+	var por_partes := _alturas()
+	var mal: Array[String] = []
+	for ruta: String in de_golpe:
+		var antes: Array = de_golpe[ruta]
+		var ahora: Array = por_partes.get(ruta, [])
+		var igual := antes.size() == ahora.size()
+		for i: int in antes.size() if igual else 0:
+			igual = igual and absf((ahora[i] as float) - (antes[i] as float)) <= 0.5
+		if not igual:
+			mal.append("%s: %s (de golpe %s)" % [ruta, ahora, antes])
+	_comprobar(mal.is_empty(), "carga: por partes, todos los personajes quedan a la misma altura que de golpe", str(mal))
+	var mago := get_tree().current_scene.get_node_or_null(^"Nivel/Tramo3/Combate/MagoNegro") as Node3D
+	_comprobar(mago != null and absf(mago.global_position.y - MapaCamara.ALTURA_CAMARA) < 0.5,
+			"carga: desde el menú, el mago negro está en el suelo de su cámara", "y = %s" % (mago.global_position.y if mago else "sin mago"))
+
+
+## Las alturas de cada personaje, por su ruta. Los nombres automáticos («@Node3D@1477») cambian de una carga a otra: se
+## igualan, y quienes comparten ruta se comparan ordenados.
+func _alturas() -> Dictionary:
+	var r := {}
+	var escena := get_tree().current_scene
+	var automatico := RegEx.create_from_string("@[^/]*")
+	for n: Node in get_tree().get_nodes_in_group(&"personajes"):
+		if n is Node3D and not n is Jugador and escena.is_ancestor_of(n):
+			var ruta := automatico.sub(str(escena.get_path_to(n)), "*", true)
+			if not r.has(ruta):
+				r[ruta] = []
+			(r[ruta] as Array).append((n as Node3D).global_position.y)
+	for alturas: Array in r.values():
+		alturas.sort()
 	return r
 
 
