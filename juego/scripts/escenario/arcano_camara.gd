@@ -9,15 +9,16 @@ extends VistaArcana
 ## - el `tapon`: la pared invisible que cierra el paso del borde de la cámara (el terreno no levanta la suya ahí:
 ##   `TramoCamara.paso_limites`) mientras el puente no existe. Se apaga con la colisión del puente.
 ## `activar()` enciende la vista (el zumbido empieza): la derrota del mago en su fotograma 84, o desde el principio al recargar
-## con el jefe vencido. La primera revelación lleva la cámara un poco hacia el oratorio, sin quitar el control.
+## con el jefe vencido. La primera revelación es una cinemática corta (tarea zonas-magicas): el caballero se para, la cámara se
+## centra en la entrada del puente con el mensaje de la visión de mago y vuelve.
 
 const LLAMA := preload("res://escenas/llama_esperanza.tscn")
 const PIEDRA_KIT := "drazgo_verde"
 const BORDE_PRETIL := 0.4  ## m: medio grosor del pretil (su huella llega a 28,1–28,9)
 
-@export var deriva_peso := 0.35  ## cuánto se deja llevar la cámara hacia ARCANO_DERIVA (0 = nada, 1 = del todo)
+@export var deriva_peso := 1.0  ## cuánto va la cámara hacia ARCANO_DERIVA (0 = nada, 1 = centrada en él)
 @export var deriva_ida := 0.8  ## s hasta el encuadre
-@export var deriva_total := 2.5  ## s con peso (desde que empieza)
+@export var deriva_total := 3.5  ## s con peso (desde que empieza)
 @export var deriva_vuelta := 1.0  ## s de vuelta al caballero
 @export var luz_oratorio := 6.0  ## m de alcance de la luz turquesa del oratorio
 
@@ -27,6 +28,7 @@ var altar: MeshInstance3D
 var derivas := 0  ## cuántas veces se ha llevado la cámara (los guiones lo cuentan)
 
 var _camara: CamaraIso
+var _espera: Jugador  ## primera revelación pendiente: el caballero, hasta que esté libre y en el suelo
 
 
 func _ready() -> void:
@@ -165,22 +167,44 @@ func _borde_x() -> float:
 
 # --- Cámara ---------------------------------------------------------------------------------------
 
-## La primera revelación: la cámara se deja llevar hacia el oratorio (peso 0,35), sin quitar el control. Solo con el
-## caballero en la cámara del mago: la túnica puede revelarlo desde cualquier parte del mundo.
+## La primera revelación (tarea zonas-magicas): queda pendiente hasta que el caballero esté libre y en el suelo (el cambio de
+## atuendo dura 0,35 s y el menú de equipo puede abrirse en el aire). Solo con el caballero en la cámara del mago: fuera no
+## puede ser la primera vez en una partida normal (el bastón pide la túnica y las salidas se abren con él), salvo con «Avanzar».
 func _derivar_camara() -> void:
-	var j := get_tree().get_first_node_in_group(&"jugador") as Node3D
+	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
 	if j == null:
 		return
 	var p := to_local(j.global_position)
 	if MapaCamara.zona_en(Vector2(p.x, p.z)) == &"":
 		return
+	_espera = j
+
+
+## Con la pausa o el menú de equipo abiertos este nodo no avanza: la cinemática empieza al cerrarlos.
+func _physics_process(_delta: float) -> void:
+	if _espera == null or _espera.estado != Jugador.Estado.LIBRE or not _espera.is_on_floor():
+		return
+	_cinematica(_espera)
+	_espera = null
+
+
+## El caballero se para, la cámara se centra en la entrada del puente mientras sale el mensaje, y vuelve. La espera va en un
+## tween de este nodo, no en el de la cámara: otro enfoque corta el suyo y el control no volvería.
+func _cinematica(j: Jugador) -> void:
 	if _camara == null:
 		_camara = get_tree().get_first_node_in_group(&"camara") as CamaraIso
 	if _camara == null:
 		return
 	derivas += 1
+	j.tomar_control()
 	var d := MapaCamara.ARCANO_DERIVA
 	_camara.asomar(to_global(Vector3(d.x, MapaCamara.ARCANO_ALTURA, d.y)), deriva_ida, deriva_peso, deriva_total, deriva_vuelta)
+	var interfaz := get_tree().get_first_node_in_group(&"interfaz") as Interfaz
+	if interfaz:
+		interfaz.mostrar_mensaje_narrativo(tr(&"arcano_vision_mago"))
+	var fin := create_tween()
+	fin.tween_interval(deriva_total + deriva_vuelta)
+	fin.tween_callback(j.devolver_control)
 
 
 # --- Utilidades -----------------------------------------------------------------------------------

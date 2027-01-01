@@ -6,6 +6,9 @@ extends Node3D
 
 const COLOR_TURQUESA := Color("5FE3D0")
 const COLOR_VIOLETA := Color("8E6FE0")
+## m que se sube solo el dibujo de las losas: el suelo del terreno se mete bajo la boca del puente a la misma altura y las
+## dos caras parpadeaban. La colisión no se mueve.
+const ALZADO_LOSA := 0.015
 
 var puente: ConjuntoArcano  ## lo que solo existe con la túnica
 var tapon: StaticBody3D  ## la pared que cierra el paso mientras no hay puente
@@ -26,6 +29,7 @@ func _losa(c: Node3D, nombre: String, poli: PackedVector2Array, abiertas: Packed
 	malla.mesh = Recursos.obtener(StringName("%s_losa_%d" % [prefijo, semilla]),
 			func() -> ArrayMesh: return RuinaArcana.losa(poli, abiertas, y, semilla)) as ArrayMesh
 	puente.vestir(malla, true)
+	malla.position.y = ALZADO_LOSA
 	c.add_child(malla)
 
 

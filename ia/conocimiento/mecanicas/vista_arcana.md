@@ -14,7 +14,7 @@
   En el oratorio:
   un altar con una **llamita** de esperanza (valor 1) y **nueve vasijas** con oro (2–4 monedas cada una). Sin túnica no hay nada
   de eso (ni las monedas sueltas ni la llamita) y el pretil vuelve a ser un muro.
-- La primera vez que ocurre en la partida, **si el caballero está en la cámara del mago**, la cámara se deja llevar un poco hacia el oratorio (peso 0,35, 2,5 s) **sin quitar el control**. Desde otra zona no se mueve (y esa primera vez se gasta igual).
+- La primera vez que ocurre en la partida, **si el caballero está en la cámara del mago**, hay una cinemática corta: el caballero se para, la cámara se centra en la entrada del puente (4,5 s en total), sale «Puedes ver nuevos caminos con la visión de un mago.» y vuelve. En una partida normal la primera vez es siempre en esa sala (el bastón pide la túnica y las salidas se abren con él); desde otra zona (atajos de «Avanzar») no pasa nada y se gasta igual.
 - **Sobre suelo arcano se va de mago a la fuerza:** la cruceta (y el cambio de vestimenta del menú de equipo) no cambian; chisporroteo
   turquesa y sonido `arcano_niega` (como mucho cada 0,4 s). Así nadie se cae ni queda empotrado. Es la norma de la mecánica, no un texto.
 - Nunca se cae uno ni se queda empotrado: lo arcano no se esfuma bajo los pies de nadie y lo que reaparece (el pretil) no choca con
@@ -40,7 +40,8 @@
 | Alguien dentro (al reaparecer) | huella + 0,3 m; entre −1 y +3 m del suelo | `ConjuntoArcano.ocupado()`, `ALTO_DENTRO` |
 | Zumbido | 9 m **desde el caballero** (no la cámara, que es el oyente); entero en el 35 % del radio; bucle `zumbido_arcano` | `ConjuntoArcano.radio_zumbido`, `punto_zumbido`, `ReglasArcano.volumen_zumbido()` |
 | Negación del cambio | enfriamiento 0,4 s (reloj real) | `Jugador.ENFRIA_NIEGA`, `negar_arcano()` |
-| Deriva de cámara | peso 0,35 hacia (31, 18); ida 0,8 s, total 2,5 s, vuelta 1,0 s | `ArcanoCamara.deriva_*` |
+| Cinemática de la primera vez | peso 1,0 hacia (31, 18); ida 0,8 s, total 3,5 s, vuelta 1,0 s; sin control 4,5 s | `ArcanoCamara.deriva_*`, `_cinematica()` |
+| Dibujo de las losas | 1,5 cm sobre la colisión (el terreno se mete bajo la boca y parpadeaba) | `VistaArcana.ALZADO_LOSA` |
 | Oro de las vasijas | 3,2,4,2,3,4,2,3,2 (25) | `MapaCamara.ARCANO_ORO` |
 | Pared invisible | 3 m, capa `LIMITES`, borde del oratorio y lados del puente | `MapaCamara.ARCANO_ALTO_LIMITE` |
 | Árboles | ninguno a menos de 2 m de la huella; la huella cuenta como pisable a +10 en `tapa_lo_pisable()` | `MapaCamara.ARCANO_MARGEN_ARBOL` |
@@ -60,6 +61,7 @@
   profundidad las muestras más cercanas (sin fantasmas del caballero); los transparentes que queden detrás de un suelo no se ven a través.
   `vestir(malla, suelo)` pone el material arcano propio; lo demás (vasijas, piedra) recibe un velo (`material_overlay`) solo durante el fundido.
 - **Seguridad simétrica:** lo que se esfuma no lo hace mientras `pisa(jugador)`; lo que reaparece espera a que `ocupado()` sea falso.
+- **Cinemática:** `_derivar_camara()` solo la deja pendiente; `_physics_process` la empieza con el caballero `LIBRE` y en el suelo (no corta el cambio de atuendo y, con el menú de equipo abierto, espera a que se cierre). La vuelta del control va en un tween de `ArcanoCamara`, no en el de la cámara. En pausa se congela, salvo el mensaje (la interfaz sigue).
 - **Negar:** `Jugador.puede_cambiar_atuendo()` = libre y `not sobre_suelo_arcano()`; `CambioAtuendo.intentar()` distingue «se ignora» de «se niega»
   (`negar_arcano()`: `Efectos.chispas_arcano` + `arcano_niega`); `Interfaz._cambiar_pieza()` niega la vestimenta con `puede_cambiar_vestimenta()`.
 - **Límites del terreno:** el puente nace donde el terreno levanta su pared invisible. `Tramo.caja_paso()` / `paso_limites()` dejan sin pared ese
@@ -78,8 +80,8 @@
 ## Pruebas
 - Unitaria `prueba_arcano` (`ReglasArcano`: modos, fundido e inversión, huella con margen y altura; `RuinaArcana`: determinismo,
   medidas y ≤ 2.000 triángulos; datos de `MapaCamara.ARCANO_*` en `prueba_mapas_camara_sello`).
-- Guion `vista_arcana` (con `--capturas`: fotos con y sin túnica y fotogramas para el GIF): zumbido en el fotograma 84, puente y pretil con y sin túnica, tapón, deriva
-  de cámara sin quitar el control, cruzar y no caerse, negación (cruceta y menú) sobre el puente, vasijas, oro y llamita, cambio forzado sobre el puente y en el pretil,
+- Guion `vista_arcana` (con `--capturas`: fotos con y sin túnica y fotogramas para el GIF): zumbido en el fotograma 84, losa sobre el suelo en la boca, puente y pretil con y sin túnica, tapón, cinemática
+  (control, cámara, mensaje, pausa y menú), cruzar y no caerse, negación (cruceta y menú) sobre el puente, vasijas, oro y llamita, cambio forzado sobre el puente y en el pretil,
   recarga activa, árboles.
 
 ## Relacionadas
@@ -95,6 +97,8 @@
 
 - Tarea `sala-magica`: de cajas turquesa con rejilla («ciberespacio») a ruina espectral. Álvaro eligió piedra fantasma (no niebla ni
   agua), formas de ruina y turquesa con violeta. La isla arcana del tramo 5 hereda el aspecto.
+
+- Tarea `zonas-magicas`: la primera revelación pasa de una deriva suave sin quitar el control a una cinemática con mensaje (decisión de Álvaro), y se arregla el parpadeo de la primera losa. Texto `arcano_vision_mago`.
 
 ## Más detalle
 - `docs/niveles/tutorial_04_prompt.md`, §5.2 (vista arcana) y beats ④ y ⑤; `docs/niveles/tutorial_04_camara.png` y `.json`.
