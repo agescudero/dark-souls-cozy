@@ -3,8 +3,8 @@ extends "res://pruebas/piloto/piloto_camara.gd"
 ## Antes de vencer al mago no hay zumbido, el pretil choca y el puente no existe; el zumbido empieza en el fotograma 84 de la derrota;
 ## con la túnica aparece el puente (el pretil se esfuma, el tapón se abre), se cruza, se rompen las nueve vasijas, se recoge el oro y la
 ## llamita; encima del puente la cruceta y el menú niegan el cambio (chisporroteo y `arcano_niega`); sin túnica no hay nada; un cambio
-## forzado no tira al caballero del puente ni lo empotra en el pretil; la primera revelación lleva la cámara (peso 0,35) sin quitar
-## el control; recargar con el jefe vencido arranca activo y coherente con el atuendo.
+## forzado no tira al caballero del puente ni lo empotra en el pretil; la primera revelación es una cinemática (zonas-magicas): sin
+## control 4,5 s, la cámara centrada en la boca del puente y el mensaje de la visión de mago, una sola vez; recargar con el jefe vencido arranca activo y coherente con el atuendo.
 ## Con `--capturas=<carpeta>`: fotos con y sin túnica y los fotogramas de la revelación para el GIF (`grab_NNNN.png`).
 
 const Y_PUENTE := 10.1  ## m: pies sobre el suelo del puente y del oratorio
@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	if _midiendo:
 		if combate and combate.camara:
 			_peso_max = maxf(_peso_max, combate.camara.peso_enfoque)
-		if not jugador.con_control():
+		if not jugador.con_control() and not get_tree().paused:
 			_sin_control += 1
 	_y_min = minf(_y_min, jugador.global_position.y)
 
@@ -38,6 +38,12 @@ func _physics_process(delta: float) -> void:
 func _mundo_y(p: Vector2, y: float) -> Vector3:
 	var v := _mundo(p)
 	return Vector3(v.x, y, v.z)
+
+
+## ¿Está en pantalla el mensaje de la visión de mago?
+func _mensaje_de_mago() -> bool:
+	var rotulo := interfaz.mensajes()._narrativo
+	return rotulo.modulate.a > 0.9 and "la visión de un mago" in rotulo.text
 
 
 ## ¿Un rayo de «a» a «b» (locales del tramo 3, con su altura) topa con algo que para a quien anda?
@@ -82,6 +88,15 @@ func guion() -> void:
 	_comprobar(cajas.is_empty(), "vista_arcana: ni pilares ni pretiles arcanos son cajas (sala-magica)", ", ".join(cajas))
 	_comprobar(suelos == 2, "vista_arcana: el puente y el oratorio llevan el material de suelo (losas y fondo deformado)", "%d" % suelos)
 
+	# 0b. La boca del puente no comparte altura con el suelo de la cámara, que se mete bajo él: parpadeaba (zonas-magicas).
+	var losa := puente.contenido.get_node(^"SueloPuente") as MeshInstance3D
+	var cara := losa.position.y + losa.mesh.get_aabb().end.y
+	var holgura := INF
+	for x: float in [28.0, 28.2, 28.4]:
+		holgura = minf(holgura, cara - nivel.camara.terreno.h_en(Vector2(x, 18.0)))
+	_comprobar(holgura >= 0.01, "vista_arcana: la losa del puente queda por encima del suelo que solapa en la boca (zonas-magicas)",
+			"holgura %.4f m" % holgura)
+
 	# 1. Antes de vencer al mago: nada suena, el pretil es el muro de siempre y no hay puente (CA1, CA2).
 	_comprobar(not arc.esta_activo() and puente._zumbido != null and not puente._zumbido.playing,
 			"vista_arcana: antes de la derrota la vista está apagada y no suena el zumbido (CA1)")
@@ -114,7 +129,7 @@ func guion() -> void:
 	_comprobar(not EstadoJuego.vista_arcana_vista and _primeras == 0, "vista_arcana: sin túnica aún no hay primera revelación")
 	await _esperar(2.0)
 
-	# 3. Junto al pretil, con la túnica: la cruceta cambia, aparece el puente y la cámara deriva sin quitar el control (CA2, CA7).
+	# 3. Junto al pretil, con la túnica: la cruceta cambia, aparece el puente y empieza la cinemática (CA2, CA7; zonas-magicas).
 	_colocar(_mundo(Vector2(26, 18)))
 	await _esperar(0.4)
 	_comprobar(puente._zumbido.volume_db - puente._zumbido_db > -3.0, "vista_arcana: junto al pretil el zumbido se oye entero (t5-isla-arcana)",
@@ -134,12 +149,31 @@ func guion() -> void:
 	_comprobar(puente.progreso == 1.0 and puente.con_colision and pretil.progreso == 0.0 and not pretil.con_colision,
 			"vista_arcana: con la túnica aparece el puente (existe y choca) y el pretil se esfuma (CA2)")
 	_comprobar(arc.tapon.process_mode == Node.PROCESS_MODE_DISABLED, "vista_arcana: con el puente el tapón del paso se abre (CA9)")
-	await _esperar(2.4)
+	_comprobar(not jugador.con_control() and combate.camara.peso_enfoque > 0.99,
+			"vista_arcana: la primera vez el caballero se para y la cámara se centra en la boca del puente (zonas-magicas)",
+			"peso %.2f, control %s" % [combate.camara.peso_enfoque, jugador.con_control()])
+	_comprobar(_mensaje_de_mago(), "vista_arcana: con la cámara allí sale el mensaje de la visión de mago (zonas-magicas)")
+	await _foto("cinematica")
+	# Pausa y menú de equipo a media cinemática: se congela y el control vuelve igual.
+	if _capturas == "":  # grabando no: el mensaje se gastaría durante la pausa y el GIF mentiría
+		get_tree().paused = true
+		interfaz._cambiar_pieza(Equipo.Ranura.VESTIMENTA, 1)
+		interfaz._cambiar_pieza(Equipo.Ranura.VESTIMENTA, 1)
+		await _esperar(5.0)
+		_comprobar(_con_tunica() and not jugador.con_control() and combate.camara.peso_enfoque > 0.99,
+				"vista_arcana: en pausa la cinemática se congela (zonas-magicas)")
+		get_tree().paused = false
+	await _hasta(func() -> bool: return jugador.con_control(), 6.0)
+	await _esperar(0.2)
 	_midiendo = false
 	_grabando = false
-	_comprobar(arc.derivas == 1 and _peso_max > 0.3 and _peso_max < 0.4 and _sin_control == 0,
-			"vista_arcana: la deriva de cámara es de peso 0,35 y no quita el control (CA7)", "derivas %d, peso %.2f, %d fotogramas sin control" % [arc.derivas, _peso_max, _sin_control])
-	_comprobar(not combate.camara.enfocando(), "vista_arcana: pasados 2,5 s la cámara vuelve al caballero (CA7)")
+	var segundos := _sin_control / float(Engine.physics_ticks_per_second)
+	_comprobar(arc.derivas == 1 and _peso_max > 0.99 and segundos > 4.3 and segundos < 4.7,
+			"vista_arcana: la cinemática dura 4,5 s sin control, con la cámara centrada (zonas-magicas)",
+			"derivas %d, peso %.2f, %.2f s sin control" % [arc.derivas, _peso_max, segundos])
+	_comprobar(jugador.con_control() and not combate.camara.enfocando(),
+			"vista_arcana: después vuelven el control y la cámara al caballero (zonas-magicas)")
+
 	_comprobar(not _topa(Vector3(26.5, 10.5, 18), Vector3(30.5, 10.5, 18)), "vista_arcana: con la túnica se sale de la cámara por donde estaba el pretil (CA2)")
 	_comprobar(_topa(Vector3(31, 12, 18), Vector3(31, 9.0, 18)), "vista_arcana: el puente se pisa (un rayo desde arriba topa con su suelo) (CA2)")
 
@@ -250,6 +284,23 @@ func guion() -> void:
 	_comprobar(_con_tunica() and puente.progreso == 1.0 and _revelados == rev + 1 and _primeras == 1 and arc.derivas == 1,
 			"vista_arcana: la segunda vez aparece de nuevo sin repetir la primera vez ni la deriva (CA7)", "rev %d→%d, primeras %d, derivas %d" % [rev, _revelados, _primeras, arc.derivas])
 
+	# 10b. Primera revelación desde el menú de equipo: la cinemática espera a que se cierre. Y en 10 no se repitió el mensaje.
+	_comprobar(jugador.con_control() and not _mensaje_de_mago(), "vista_arcana: la segunda vez no hay cinemática ni mensaje (zonas-magicas)")
+	await _atuendo(&"atuendo_sig")  # coraza
+	await _esperar(0.6)
+	EstadoJuego.vista_arcana_vista = false
+	get_tree().paused = true
+	interfaz._cambiar_pieza(Equipo.Ranura.VESTIMENTA, 1)
+	await _esperar(1.0)
+	_comprobar(_con_tunica() and jugador.con_control() and not combate.camara.enfocando() and arc.derivas == 1,
+			"vista_arcana: con el menú abierto la cinemática aún no empieza (zonas-magicas)")
+	get_tree().paused = false
+	await _esperar(1.3)
+	_comprobar(arc.derivas == 2 and not jugador.con_control() and _mensaje_de_mago(),
+			"vista_arcana: al cerrar el menú empieza la cinemática (zonas-magicas)", "derivas %d" % arc.derivas)
+	await _hasta(func() -> bool: return jugador.con_control(), 6.0)
+	_comprobar(jugador.con_control(), "vista_arcana: y devuelve el control (zonas-magicas)")
+
 	# 11. Recarga con el jefe vencido: otra vista nace ya activa y coherente con el atuendo (túnica puesta), sin fundido ni deriva (CA8).
 	var otra := ArcanoCamara.new()
 	nivel.camara.add_child(otra)
@@ -272,6 +323,8 @@ func _grabar() -> void:
 	var n := 0
 	while _grabando:
 		await RenderingServer.frame_post_draw
+		if get_tree().paused:
+			continue
 		n += 1
 		var img := get_viewport().get_texture().get_image()
 		img.resize(640, 360, Image.INTERPOLATE_BILINEAR)

@@ -246,6 +246,8 @@ func guion() -> void:
 	_comprobar(jugador.equipo.vestimenta == Equipo.TUNICA and jugador.equipo.arma == Equipo.BASTON and cp.cambio_atuendo_visto,
 			"t4_cristal_pila: la cruceta pone la túnica y el bastón")
 	_comprobar(not _atuendo_visible(), "t4_cristal_pila: el aviso `t4_atuendo` se va con el primer cambio (CA3)", m.aviso_visible())
+	await _hasta(func() -> bool: return jugador.con_control(), 6.0)  # estrenar la túnica: cinemática de la zona mágica
+	_comprobar(jugador.con_control() and nivel.camara.arcano.derivas == 1, "t4_cristal_pila: estrenar la túnica enseña el puente y devuelve el control (zonas-magicas)")
 	cp.pista.reiniciar()
 	cp.pista.segundos = 2.0
 	await _esperar(2.6)
