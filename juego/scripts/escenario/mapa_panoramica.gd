@@ -207,22 +207,49 @@ static func luces() -> Array[Dictionary]:
 	return salida
 
 
-## Copas del bosque que baja la ladera (C1, reales): Vector4(x, y, z, tamaño) en las coordenadas locales del tramo. «asomo»
-## es el punto desde el que se mira; polares alrededor suyo (más densas cerca), sin pisar el dibujo de los tramos ni a menos de
-## `minima` m. La altura baja con la distancia: y_asomo − pendiente·(d − 8) más un ruido de ±1,5 m.
-static func copas(asomo: Vector3, cuantas: int, pendiente: float, minima := 20.0, maxima := 150.0) -> Array[Vector4]:
+## Un árbol del bosque que baja la ladera: «pie» es el centro de su base, en las coordenadas locales del tramo.
+class Arbol:
+	var pie := Vector3.ZERO
+	var ancho := 0.0
+	var alto := 0.0
+	var redonda := false  ## copa redonda o pino
+	var color := Color.BLACK
+
+
+const ELEV_CERCA := -33.0  ## elevación (°, desde el ojo) de las cimas más cercanas
+const ELEV_LEJOS := -14.0  ## y de las más lejanas: un grado sobre donde acaba el arte de los telones (−15°)
+const ELEV_TOPE := -13.5  ## ninguna cima sube de aquí: las luces del poblado empiezan en ≈ −11,5°
+const PARTE_REDONDAS := 0.4
+const COPA_CERCA := Color(0.022, 0.040, 0.052)
+const COPA_LEJOS := Color(0.12, 0.17, 0.27)
+
+
+## El bosque que baja la ladera (C1, real): polares alrededor de «asomo», sin pisar el dibujo de los tramos ni a menos de
+## `minima` m. La altura de cada cima no sale de una pendiente fija sino de su elevación vista desde «ojo» (la cámara en
+## reposo): así las lejanas suben hasta el borde del arte y no queda un pozo entre el bosque y el paisaje pintado.
+static func copas(asomo: Vector3, ojo: Vector3, cuantas: int, minima := 17.0, maxima := 150.0) -> Array[Arbol]:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 777
-	var salida: Array[Vector4] = []
+	rng.seed = 91
+	var salida: Array[Arbol] = []
 	var zona := MapaSello.MAPA.grow(MapaSello.MARGEN)
 	var intentos := 0
 	while salida.size() < cuantas and intentos < cuantas * 8:
 		intentos += 1
-		var d := minima + (maxima - minima) * pow(rng.randf(), 1.8)
+		var k := rng.randf()
+		var d := lerpf(minima, maxima, k)
 		var r := rng.randf_range(ARCO_DESDE, ARCO_HASTA)
 		var p := Vector2(asomo.x + d * sin(deg_to_rad(r)), asomo.z - d * cos(deg_to_rad(r)))
 		if zona.has_point(p):
 			continue
-		var y := asomo.y - pendiente * (d - 8.0) + rng.randf_range(-1.5, 1.5)
-		salida.append(Vector4(p.x, y, p.y, rng.randf_range(3.0, 6.0)))
+		var a := Arbol.new()
+		a.redonda = rng.randf() < PARTE_REDONDAS
+		a.ancho = rng.randf_range(2.2, 4.2) * (0.7 + 0.8 * k) * (0.85 if a.redonda else 1.0)
+		a.alto = a.ancho * (rng.randf_range(1.6, 2.1) if a.redonda else rng.randf_range(1.5, 2.3))
+		# Las redondas, un poco más abajo: la línea del bosque la dibujan los pinos.
+		var elevacion := minf(lerpf(ELEV_CERCA, ELEV_LEJOS, pow(k, 0.6)) + rng.randf_range(-1.2, 1.2) - (0.8 if a.redonda else 0.0), ELEV_TOPE)
+		var cima := ojo.y + p.distance_to(Vector2(ojo.x, ojo.z)) * tan(deg_to_rad(elevacion))
+		a.pie = Vector3(p.x, cima - a.alto, p.y)
+		a.color = COPA_CERCA.lerp(COPA_LEJOS, k) * rng.randf_range(0.8, 1.2)
+		a.color.a = 1.0
+		salida.append(a)
 	return salida

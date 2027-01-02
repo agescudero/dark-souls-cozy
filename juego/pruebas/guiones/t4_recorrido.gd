@@ -274,8 +274,10 @@ func _panoramica() -> void:
 	_comprobar(not nivel.camara.visible and not nivel.campamento.visible and not nivel.santuario.visible and nivel.sello.visible,
 			"t4_recorrido: durante el plano los demás tramos están ocultos")
 	await _hasta(func() -> bool: return pan.tg >= 2.4, 6.0)
+	_tercera_persona(pan, "en la bahía")
 	await _foto("panoramica_A_la_bahia")
 	await _hasta(func() -> bool: return pan.tg >= 9.6, 12.0)
+	_tercera_persona(pan, "en la Catedral")
 	await _foto("panoramica_B_la_catedral")
 	if _capturas != "":  # con la cámara quieta, otra foto 1,5 s después: la tormenta tiene que haberse movido
 		pan.process_mode = Node.PROCESS_MODE_DISABLED
@@ -284,6 +286,8 @@ func _panoramica() -> void:
 		await _foto("panoramica_B_tormenta_t1_5")
 		pan.process_mode = Node.PROCESS_MODE_INHERIT
 	await _hasta(func() -> bool: return pan.tg >= 13.0, 6.0)
+	_tercera_persona(pan, "en el poblado")
+	_comprobar(jugador.camara.sin_transparencias, "t4_recorrido: en la vista de la panorámica nada se vuelve transparente")
 	await _foto("panoramica_C_el_poblado")
 	await _hasta(func() -> bool: return not pan.en_curso, 6.0)
 	var dura := (Recursos.ahora_ms() - ticks_entrada) / 1000.0
@@ -340,6 +344,7 @@ func _panoramica() -> void:
 	_comprobar(libre.cabeceo <= libre.cabeceo_max + 0.0001 and libre.cabeceo >= libre.cabeceo_max - 0.1,
 			"t4_recorrido: hacia arriba, tope del cabeceo", "%.2f" % libre.cabeceo)
 	await _esperar(0.3)
+	_tercera_persona(pan, "arriba a la derecha")
 	await _foto("contemplar_extremo_derecho_la_catedral")
 	# A la izquierda, hasta el otro tope (el pueblo pesquero).
 	await _girar(&"mover_izq", func() -> bool: return libre.rumbo <= libre.rumbo_min + 0.05, 14.0)
@@ -349,9 +354,12 @@ func _panoramica() -> void:
 			"t4_recorrido: en el tope izquierdo entran el pueblo pesquero y el cementerio y el encuadre no sale del arte", "%.1f" % (libre.rumbo_min - semi))
 	await _girar(&"mover_abajo", func() -> bool: return libre.cabeceo <= -2.0, 8.0)
 	await _esperar(0.4)
+	_tercera_persona(pan, "a la izquierda")
 	await _foto("contemplar_extremo_izquierdo_el_pueblo_pesquero")
 	await _girar(&"mover_abajo", func() -> bool: return libre.cabeceo <= libre.cabeceo_min + 0.05, 8.0)
 	_comprobar(libre.cabeceo >= libre.cabeceo_min - 0.0001, "t4_recorrido: hacia abajo, tope del cabeceo", "%.2f" % libre.cabeceo)
+	await _esperar(0.4)
+	_tercera_persona(pan, "abajo")
 	# Con la pausa abierta, B cierra la pausa y no saca de la vista.
 	interfaz.pausar(true)
 	await _esperar(0.2)
@@ -368,7 +376,24 @@ func _panoramica() -> void:
 	_comprobar(_restaurado(pan, interfaz) and pan.contemplar.activo and not EstadoJuego.panoramica_vista and interfaz.aviso_visible() == "",
 			"t4_recorrido: al salir todo vuelve a su sitio, la pista se oculta y «Contemplar» se reactiva")
 	_comprobar(_recorte_bajada(pan) < -1.0e8, "t4_recorrido: al salir vuelve a dibujarse la bajada")
+	_comprobar(not jugador.camara.sin_transparencias and jugador.frente_visual().dot(Vector3(0, 0, -1)) > 0.95,
+			"t4_recorrido: al salir vuelve la transparencia de la cámara del juego y el caballero mira al norte")
 	EstadoJuego.panoramica_vista = true
+
+
+## Tercera persona (mejoras-mirador): cabeza y hombros del caballero caen dentro del encuadre (entre las barras de cine) y
+## él mira hacia donde mira la cámara.
+func _tercera_persona(pan: Panoramica, donde: String) -> void:
+	var camara := pan.camara_vista
+	var tamano := get_viewport().get_visible_rect().size
+	var cabeza := camara.unproject_position(jugador.global_position + Vector3.UP * 0.9) / tamano
+	_comprobar(not camara.is_position_behind(jugador.global_position + Vector3.UP * 0.9)
+			and cabeza.x > 0.3 and cabeza.x < 0.7 and cabeza.y > 0.55 and cabeza.y < 0.86,
+			"t4_recorrido: %s se le ve la cabeza de espaldas, en primer término" % donde, str(cabeza))
+	var dir := -camara.global_transform.basis.z
+	var frente := jugador.frente_visual()
+	var coseno := Vector2(frente.x, frente.z).normalized().dot(Vector2(dir.x, dir.z).normalized())
+	_comprobar(coseno > 0.95, "t4_recorrido: %s el caballero mira adonde mira la cámara" % donde, "%.3f" % coseno)
 
 
 ## Mantiene una acción de movimiento pulsada hasta que se cumpla la condición (con tope en segundos) y la suelta.

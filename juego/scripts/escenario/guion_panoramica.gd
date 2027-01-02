@@ -72,6 +72,16 @@ static func direccion(rumbo_grados: float, cabeceo_grados: float) -> Vector3:
 	return Vector3(sin(r) * cos(c), sin(c), -cos(r) * cos(c))
 
 
+## Dónde se pone la cámara de vista en tercera persona: a «altura» y «retroceso» del caballero (en «base», sus pies)
+## cuando mira al norte con «cabeceo_ref», y de ahí rodeándole (en un pivote a «altura_pivote») según el rumbo y el
+## cabeceo. Como gira igual que la mirada, el caballero ocupa siempre el mismo sitio del encuadre.
+static func orbita(base: Vector3, rumbo_grados: float, cabeceo_grados: float, altura: float, retroceso: float,
+		altura_pivote: float, cabeceo_ref: float) -> Vector3:
+	var desfase := Vector3(0.0, altura - altura_pivote, retroceso)
+	var giro := Basis(Vector3.UP, deg_to_rad(-rumbo_grados)) * Basis(Vector3.RIGHT, deg_to_rad(cabeceo_grados - cabeceo_ref))
+	return base + Vector3(0.0, altura_pivote, 0.0) + giro * desfase
+
+
 ## Punto del cilindro de radio `distancia` (centro `centro`) en un rumbo y una elevación.
 static func punto_en_cilindro(centro: Vector3, distancia: float, rumbo_grados: float, elevacion: float) -> Vector3:
 	return centro + direccion(rumbo_grados, elevacion) * distancia

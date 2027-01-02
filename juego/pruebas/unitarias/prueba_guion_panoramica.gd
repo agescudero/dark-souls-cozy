@@ -189,27 +189,56 @@ func prueba_malla_del_arte() -> void:
 	telon.free()
 
 
+## La órbita de la tercera persona (mejoras-mirador): el caballero queda en el mismo sitio de la pantalla.
+func prueba_orbita_en_reposo() -> void:
+	var base := Vector3(10, 5, 20)
+	var pos := GuionPanoramica.orbita(base, 0.0, -14.0, 2.7, 3.8, 1.0, -14.0)
+	comprobar(pos.distance_to(base + Vector3(0, 2.7, 3.8)) < 0.001, "en reposo: 2,7 m de alto y 3,8 m detrás", str(pos))
+
+
+func prueba_orbita_mantiene_al_caballero_en_pantalla() -> void:
+	var base := Vector3(10, 5, 20)
+	var pivote := base + Vector3(0, 1.0, 0)
+	var referencia := Vector3.ZERO
+	var peor := 0.0
+	for r: float in [0.0, -83.0, -5.0, 38.0]:
+		for c: float in [-14.0, -2.0, 8.0, 11.0]:
+			var pos := GuionPanoramica.orbita(base, r, c, 2.7, 3.8, 1.0, -14.0)
+			var camara := Transform3D(Basis.looking_at(GuionPanoramica.direccion(r, c), Vector3.UP), pos)
+			var visto := camara.affine_inverse() * pivote  # el pivote en coordenadas de la cámara
+			if referencia == Vector3.ZERO:
+				referencia = visto
+			peor = maxf(peor, visto.distance_to(referencia))
+	comprobar(peor < 0.001, "con cualquier rumbo y cabeceo el caballero está en el mismo sitio del encuadre", "%.3f" % peor)
+
+
 func prueba_copas_de_c1() -> void:
 	var asomo := Vector3(32.0, 10.5, 3.6)
-	var copas := MapaPanoramica.copas(asomo, 1200, 0.32)
-	iguales(copas.size(), 1200, "1.200 copas")
-	var mal := 0
+	var ojo := asomo + Vector3(0, 2.7, 3.8)
+	var copas := MapaPanoramica.copas(asomo, ojo, 7000)
+	iguales(copas.size(), 7000, "7.000 árboles")
+	var en_tramo := 0
 	var cerca := 1.0e9
-	var tamano_ok := true
+	var cima_max := -90.0
+	var lejanas_min := 0.0
+	var redondas := 0
 	for c in copas:
-		var p := Vector2(c.x, c.z)
+		var p := Vector2(c.pie.x, c.pie.z)
 		if MapaSello.MAPA.grow(MapaSello.MARGEN).has_point(p):
-			mal += 1
-		cerca = minf(cerca, p.distance_to(Vector2(asomo.x, asomo.z)))
-		tamano_ok = tamano_ok and c.w >= 3.0 and c.w <= 6.0
-	iguales(mal, 0, "ninguna copa en el dibujo de los tramos")
-	comprobar(cerca >= 20.0, "ninguna a menos de 20 m", "%.1f" % cerca)
-	comprobar(tamano_ok, "copas de 3 a 6 m")
-	var lejos: Vector4 = copas[0]
-	for c in copas:
-		if Vector2(c.x, c.z).distance_to(Vector2(asomo.x, asomo.z)) > Vector2(lejos.x, lejos.z).distance_to(Vector2(asomo.x, asomo.z)):
-			lejos = c
-	comprobar(lejos.y < asomo.y - 20.0, "las lejanas están mucho más abajo: baja la ladera", "%.1f" % lejos.y)
+			en_tramo += 1
+		var d := p.distance_to(Vector2(asomo.x, asomo.z))
+		cerca = minf(cerca, d)
+		var llano := p.distance_to(Vector2(ojo.x, ojo.z))
+		var elevacion := rad_to_deg(atan2(c.pie.y + c.alto - ojo.y, llano))
+		cima_max = maxf(cima_max, elevacion)
+		if d > 130.0:
+			lejanas_min = minf(lejanas_min, elevacion)
+		redondas += 1 if c.redonda else 0
+	iguales(en_tramo, 0, "ninguno en el dibujo de los tramos")
+	comprobar(cerca >= 17.0, "ninguno a menos de 17 m", "%.1f" % cerca)
+	comprobar(cima_max <= -13.5 + 0.01, "ninguna cima sube de −13,5° (se vería el poblado tapado)", "%.2f" % cima_max)
+	comprobar(lejanas_min >= -18.0, "las lejanas llegan hasta donde acaba el arte (−15°): no queda pozo", "%.2f" % lejanas_min)
+	comprobar(redondas > 2400 and redondas < 3200, "≈ 40 % de copas redondas, el resto pinos", str(redondas))
 
 
 # --- La vista libre del mirador (contemplar-libre): `MiradaLibre` -------------------------------------------
