@@ -143,8 +143,8 @@ solo pinos y no giran al caballero. `camara_A_2_4m.png` y `camara_B_3_0m.png` so
 - **Punto de referencia:** el mirador y la vista libre de `tutorial_rendimiento`; p99 < 16,7 ms.
 - **Medido al implementar:** órdenes de dibujo de `panoramica`, 132–137 con tope subido de 100 a **200** (decisión de Álvaro; el
   exceso es la sombra de la luz del caballero, +30, y el propio caballero, +28; el bosque, +2). Vista libre: 86 → 86 fps
-  medios. p99: 14,6 ms en una tirada corta y 19,1 ms en la completa, con otro Godot abierto (aviso, no fallo; otros puntos
-  sin tocar salieron igual de altos): **falta medirlo con el editor cerrado**.
+  medios. p99: **14,8 ms** con el editor cerrado (`pruebas.bat rendimiento` en `main`, 0 fallos). Los 19,1 ms anteriores
+  eran con otro Godot abierto.
 
 ## Plan de implementación
 
@@ -165,7 +165,8 @@ solo pinos y no giran al caballero. `camara_A_2_4m.png` y `camara_B_3_0m.png` so
 - [x] **CA4** — El caballero mira hacia donde mira la cámara y al salir queda como estaba previsto. · *Guion `t4_recorrido`*
 - [x] **CA5** — El pretil no se tramada en la vista; en el juego normal la transparencia sigue. · *Captura; guion (valor de la cámara actual)*
 - [ ] **CA6** — El yelmo se distingue del fondo. · *Álvaro*
-- [ ] **CA7** — p99 < 16,7 ms en el mirador. · *`tutorial_rendimiento`*
+- [x] **CA7** — p99 < 16,7 ms en el mirador. · *`tutorial_rendimiento`*
+  - 14,8 ms el 2027-01-02, en `main` y sin otro Godot abierto.
 
 ## Pruebas
 
