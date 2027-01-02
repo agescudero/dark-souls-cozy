@@ -42,6 +42,7 @@ func guion() -> void:
 	await _desde_dentro(z[0])
 	await _dano(z)
 	await _mago(z[1])
+	await _rescoldo(z[2])
 	await _dormidos(zarzal)
 	_terminar()
 
@@ -94,6 +95,7 @@ func _fuego(z: Array[Zarza]) -> void:
 	await _esperar(1.6)
 	_comprobar(z[2].estado == Zarza.Estado.CENIZA, "t5_zarzas: arde 1,5 s y queda ceniza", "estado %d" % z[2].estado)
 	await _foto("zarza_ceniza")
+	_ceniza(z[2])
 	await _ir_a(_mundo(Vector2(73.5, 43.1)), 0.2, 4.0)
 	_comprobar(_x() > 72.0, "t5_zarzas: quemada, deja pasar", "x %.2f" % _x())
 	ReinicioMundo.ejecutar(get_tree())
@@ -103,6 +105,47 @@ func _fuego(z: Array[Zarza]) -> void:
 	await _esperar(0.3)
 	await _ir_a(_mundo(Vector2(73.5, 43.1)), 0.2, 3.0)
 	_comprobar(_x() < z[2].position.x, "t5_zarzas: y la del rincón vuelve a cerrar", "x %.2f" % _x())
+
+
+## El resto que deja: irregular, bajo y de una sola superficie, con brasas y humo recién quemado.
+func _ceniza(zarza: Zarza) -> void:
+	var resto := zarza.get_node(^"Ceniza") as MeshInstance3D
+	var caja := resto.mesh.get_aabb()
+	_comprobar(resto.visible and resto.mesh is ArrayMesh and resto.mesh.get_surface_count() == 1,
+			"t5_zarzas: la ceniza es una malla de una superficie", resto.mesh.get_class())
+	_comprobar(caja.end.y > 0.1 and caja.end.y <= 0.3 and caja.end.x <= zarza.radio and caja.position.x >= -zarza.radio,
+			"t5_zarzas: con montones y tocones, sin salirse de la zarza", str(caja))
+	var triangulos: int = (resto.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+	_comprobar(triangulos <= 600, "t5_zarzas: y barata (600 triángulos como mucho)", str(triangulos))
+	_comprobar(zarza.has_node(^"Rescoldo"), "t5_zarzas: recién quemada tiene brasas y humo")
+
+
+## Las brasas y el humo se van solos, el reinicio los quita y la que nace quemada sale fría.
+func _rescoldo(zarza: Zarza) -> void:
+	_de_caballero()
+	_colocar(_mundo(Vector2(67.5, 44)))
+	await _esperar(0.3)
+	zarza.prender()
+	await _esperar(1.8)
+	await _foto("rescoldo")
+	await _esperar(7.0)
+	_comprobar(zarza.estado == Zarza.Estado.CENIZA and not zarza.has_node(^"Rescoldo"), "t5_zarzas: brasas y humo se apagan solos")
+	await _foto("ceniza_fria")
+	ReinicioMundo.ejecutar(get_tree())
+	await _esperar(0.3)
+	zarza.prender()
+	await _esperar(1.8)
+	ReinicioMundo.ejecutar(get_tree())
+	await _esperar(0.3)
+	_comprobar(zarza.estado == Zarza.Estado.SECA and not zarza.has_node(^"Rescoldo"), "t5_zarzas: el reinicio quita brasas y humo")
+	var antes := zarza.no_vuelve
+	zarza.no_vuelve = func() -> bool: return true
+	ReinicioMundo.ejecutar(get_tree())
+	await _esperar(0.3)
+	_comprobar(zarza.estado == Zarza.Estado.CENIZA and not zarza.has_node(^"Rescoldo"), "t5_zarzas: la que nace quemada sale fría")
+	zarza.no_vuelve = antes
+	ReinicioMundo.ejecutar(get_tree())
+	await _esperar(0.3)
 
 
 func _desde_dentro(zarza: Zarza) -> void:
@@ -168,8 +211,8 @@ func _dormidos(zarzal: ZarzalDescenso) -> void:
 	await _esperar(0.3)
 	zarzal.distancia_alzar = 3.0
 	_comprobar(d.size() == 2 and d.all(func(e: Esqueleto) -> bool:
-			return e.esta_dormido() and e.delatable and sorteo_de_escena.get(e, false) and e.vida == 3),
-			"t5_zarzas: dos dormidos bajo las zarzas, delatables y con sorteo de esperanza")
+			return e.esta_dormido() and sorteo_de_escena.get(e, false) and e.vida == 3),
+			"t5_zarzas: dos dormidos bajo las zarzas, con sorteo de esperanza")
 	# Por el centro del camino al norte no se alza ninguno.
 	_de_caballero()
 	_colocar(_mundo(Vector2(60, 50)))
@@ -178,13 +221,14 @@ func _dormidos(zarzal: ZarzalDescenso) -> void:
 	await _ir_a(_mundo(Vector2(61, 38.5)), 0.3, 5.0)
 	_comprobar(d.all(func(e: Esqueleto) -> bool: return e.esta_dormido() and not e.esta_alzandose()),
 			"t5_zarzas: por el centro del camino no despierta ninguno")
-	# Con la túnica se les ve bajo tierra.
+	# Con la túnica tampoco se les ve.
 	_de_mago()
 	_colocar(_mundo(Vector2(61.5, 44)))
 	await _esperar(1.2)
-	var marca := d[0].find_children("*", "MarcaDelatora", false, false)
-	_comprobar(marca.size() == 1 and (marca[0] as MarcaDelatora).presencia > 0.9, "t5_zarzas: la túnica los delata")
-	await _foto("dormido_delatado")
+	var dibujado := d[0].find_children("*", "MeshInstance3D", true, false).filter(
+			func(m: MeshInstance3D) -> bool: return m.is_visible_in_tree()).size()
+	_comprobar(dibujado == 0, "t5_zarzas: con la túnica no se ve al dormido", str(dibujado))
+	await _foto("dormido_con_tunica")
 	# Quemada su zarza estando dormido: asoma, muere y deja un montoncito.
 	d[0].suelta_esperanza = true  # el piloto lo apaga; con probabilidad 1, para que no dependa del azar
 	d[0].prob_esperanza = 1.0

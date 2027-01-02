@@ -22,7 +22,7 @@ alta el evento en `Sonidos.EVENTOS` y ponerles el `stream`.
 |---|---|---|
 | `zona_nueva` | El rótulo de la zona al empezar el tramo | Acorde corto y grave (reveal swell) |
 | `tabas` | Las tabas del refugiado | Huesecillos que chocan (knucklebones, small bones rattle) |
-| `cuerno_vigia` | El vigía toca el cuerno | Cuerno de guerra, una llamada (war horn call) |
+| `cuerno_vigia` | El vigía toca el cuerno | Hecho: ronco y grave, con eco (`utilidades/generar_cuerno.gd`) |
 | `tronco_rueda` | Un tronco baja por su calle (bucle) | Tronco pesado rodando (log rolling loop) |
 | `tronco_astillas` | El tronco revienta | Madera que se parte (wood crash, splinter) |
 | `cuna_golpe` | Se golpea la cuña de los troncos | Mazazo en madera (wooden wedge hit) |

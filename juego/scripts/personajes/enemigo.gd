@@ -30,7 +30,6 @@ var bajo_director := false
 @export var alcance_fijado := 0.0  ## m a los que se le puede fijar; 0 = el del caballero (9 m). El jefe: 20
 @export var t_alzarse := 1.5  ## s que tarda en salir del suelo
 @export var hondo_dormido := 0.9  ## m bajo el suelo a los que espera dormido
-@export var delatable := false  ## dormido, la túnica enseña su silueta bajo tierra (MarcaDelatora)
 
 @export_group("Sigilo")
 @export var sigilo := true  ## false: nunca está desprevenido (siempre alerta, como antes de la tarea sigilo)
@@ -97,8 +96,6 @@ func _ready() -> void:
 	_actualizar_marcador()
 	vigilancia = Vigilancia.new(self)
 	_estrellas = Efectos.estrellas(self)
-	if delatable:
-		add_child(MarcaDelatora.new())
 
 
 # --- Para sobrescribir ------------------------------------------------------------

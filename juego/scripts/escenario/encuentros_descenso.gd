@@ -118,7 +118,6 @@ func _crear_vigia() -> void:
 		var e := _crear("Dormido%d" % (i + 1), MapaDescenso.DORMIDOS[i], MapaDescenso.VIGIA_MIRA)
 		e.sigilo = false
 		e.reinicio_memorial = false
-		e.delatable = true
 		e.vista = VISTA_ALZADOS
 		e.correa = VISTA_ALZADOS
 		add_child(e)

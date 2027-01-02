@@ -20,7 +20,6 @@ const INCLINACION := Vector2(5.0, 10.0)  ## grados
 var fin: FinProvisional
 var atmosfera: AtmosferaDescenso
 var vegetacion: VegetacionDescenso
-var piedrecillas: Piedrecillas
 var poblado: PobladoLejos
 var remate: RemateDescenso
 var troncos: TramoDescensoTroncos  ## el campo de los troncos (⑥ y ⑦)
@@ -66,9 +65,6 @@ func _ready() -> void:
 	vegetacion = VegetacionDescenso.new()
 	vegetacion.name = "Vegetacion"
 	add_child(vegetacion)
-	piedrecillas = Piedrecillas.new()
-	piedrecillas.name = "Piedrecillas"
-	add_child(piedrecillas)
 	poblado = PobladoLejos.new()
 	poblado.name = "Poblado"
 	add_child(poblado)

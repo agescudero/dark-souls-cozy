@@ -5,7 +5,7 @@
 
 ## Qué hace (para el jugador)
 - **Zarzas secas (tres):** solo les afecta el fuego (bola del bastón, devuelta o explosión de un mago). Arden 1,5 s,
-  quitan 1 (una vez por quema, el escudo no lo para) a quien las toque y dejan ceniza. La espada no les hace nada: en la
+  quitan 1 (una vez por quema, el escudo no lo para) a quien las toque y dejan un lecho de ceniza con tocones quemados, brasas (≈ 5 s) y un hilo de humo (≈ 6 s; la que el mundo deja ya quemada sale fría). La espada no les hace nada: en la
   que **cierra el paso** al rincón rebota; las otras dos se atraviesan andando y solo sueltan ramitas, sin frenar el brazo.
   Vuelven con el mundo (morir o descansar), salvo la que cierra el paso cuando el refugiado ya está a salvo
   (`Zarza.no_vuelve`, [npc](npc.md)).
@@ -16,8 +16,7 @@
   las tablas caen al fondo.
 - **Esqueletos:** se paran en el borde; un empujón los tira y se quedan abajo.
 - **Dos dormidos** (bajo las dos zarzas que no cierran el paso): esqueletos sin escudo, vida 3, con sorteo de
-  esperanza. Se alzan con el caballero a menos de 3 m (por el centro del camino no despiertan) y con la túnica se ve su
-  silueta. Si su zarza arde **antes de que estén de pie**, asoman medio cuerpo, se desmoronan y queda un montoncito; ya
+  esperanza. Se alzan con el caballero a menos de 3 m (por el centro del camino no despiertan). Si su zarza arde **antes de que estén de pie**, asoman medio cuerpo, se desmoronan y queda un montoncito; ya
   en pie, el fuego solo les quita 1 si la tocan. Morir o descansar los devuelve a dormir.
 
 ## Reglas y números
@@ -25,6 +24,7 @@
 |---|---|---|
 | Zarzas: centro, radio, cierra | (57,6, 44,6) 1,5 · (65,6, 40,8) 1,5 · (70,6, 43,6) 1,4 cierra | `MapaDescenso.ZARZAS` |
 | Arder / daño | 1,5 s / 1 | `Zarza.t_ardiendo`, `dano` |
+| Ceniza: radio, brasas, humo | radio × 0,85; 5 s; 4 s + 2 s | `MallasDescenso.ceniza()`, `Zarza.T_BRASAS`, `T_HUMO`, `T_HUMO_SUBE` |
 | Dormidos: se alzan a | 3 m en planta | `ZarzalDescenso.distancia_alzar` |
 | Asomar antes de desmoronarse | 0,6 s | `Enemigo.morir_asomando()` |
 | Vasijas y llamita del hoyo | 3, 2, 3 monedas | `MapaDescenso.VASIJAS_HOYO`, `LLAMITA_HOYO` |
@@ -48,3 +48,4 @@
 
 ## Historia
 - Tarea `t5-zarzal`: zarzas, tablones, hoyo y los dos dormidos.
+- Tarea `pulir-descenso`: la ceniza deja de ser un disco; los dormidos ya no se delatan con la túnica.

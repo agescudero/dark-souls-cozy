@@ -1,13 +1,14 @@
 class_name MallasDescenso
 extends RefCounted
 ## Mallas por código del aspecto definitivo del tramo 5 (tarea t5-atmosfera): la roca facetada que viste las cajas de
-## los cortes y de las piedras que se pisan, las matas de la orla y la maraña de las zarzas. Puras y deterministas. Solo
+## los cortes y de las piedras que se pisan, las matas de la orla, la maraña de las zarzas y la ceniza que dejan. Puras y deterministas. Solo
 ## dibujan: las colisiones son de quien las usa.
 
 const CARA := 0.5  ## m de lado, más o menos, de cada faceta
 const HONDO := 0.28  ## m que puede meterse una cara lateral de la roca (nunca sale de la caja: se pisa lo que se ve)
 const HONDO_CIMA := 0.16  ## m que se mete el canto de arriba
 const LADO_ROCA := Color("5f594f")
+const CELDAS := 17  ## por lado, de la cuadrícula de la ceniza
 
 
 ## Una caja de «tam» centrada en el origen, hecha de roca: caras rotas hacia dentro, estratos y la cima plana, a ras, del
@@ -123,6 +124,84 @@ static func zarza(r: float, alto: float, ramas: int) -> ArrayMesh:
 			sube -= azar.randf_range(0.5, 0.9)  # la punta se vence
 			rumbo = rumbo.rotated(azar.randf_range(-0.9, 0.9))
 	return st.commit()
+
+
+## Lo que queda de una zarza de radio «r»: un lecho de ceniza de relieve suave, moteado de gris y carbón, que se deshace
+## en grano por el borde, con tocones carbonizados. El centro queda llano: ahí caen los huesos de quien dormía debajo.
+static func ceniza(r: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 23 + roundi(r * 10.0)
+	var radio := r * 0.85
+	var monticulos: Array[Vector4] = []  # centro (x, z), ancho y alto
+	for i in 7:
+		var sitio := Vector2.from_angle(TAU * i / 7.0 + azar.randf_range(-0.35, 0.35)) * azar.randf_range(0.55, 0.7) * radio
+		monticulos.append(Vector4(sitio.x, sitio.y, azar.randf_range(0.2, 0.34), azar.randf_range(0.07, 0.15)))
+	# Cuadrícula descolocada (una radial dibuja un molinillo de reflejos): cada vértice con su altura y su color; el
+	# borde, desigual y transparente.
+	var ruido := FastNoiseLite.new()
+	ruido.seed = 7
+	ruido.frequency = 2.6
+	var paso := radio * 2.0 / CELDAS
+	var puntos: Array[Vector3] = []
+	var colores: Array[Color] = []
+	for j in CELDAS + 1:
+		for i in CELDAS + 1:
+			var p := Vector2(i, j) * paso - Vector2.ONE * radio \
+					+ Vector2(azar.randf_range(-0.3, 0.3), azar.randf_range(-0.3, 0.3)) * paso
+			var fuera := p.length() / (radio * (1.0 + 0.22 * ruido.get_noise_2d(p.x * 0.8, p.y * 0.8)))
+			p = p.limit_length(radio * 1.08)
+			var alto := 0.0
+			for m in monticulos:
+				alto = maxf(alto, m.w * exp(-p.distance_squared_to(Vector2(m.x, m.y)) / (m.z * m.z * 0.5)))
+			puntos.append(Vector3(p.x, 0.012 if fuera > 0.95 else 0.02 + alto + azar.randf_range(0.0, 0.012), p.y))
+			var claro := alto / 0.13 + ruido.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.9 + azar.randf_range(-0.12, 0.12)
+			var color := Color("302a26").lerp(Color("8f857a"), clampf(claro, 0.0, 1.0))
+			if azar.randf() < 0.08:
+				color = Color("bcb2a4")  # copos pálidos
+			color.a = 0.0 if fuera > 1.0 else (0.65 if fuera > 0.8 else 1.0)
+			colores.append(color)
+	var tri := func(a: int, b: int, c: int) -> void:
+		if colores[a].a + colores[b].a + colores[c].a == 0.0:
+			return
+		if (puntos[c] - puntos[a]).cross(puntos[b] - puntos[a]).y < 0.0:
+			var t := b
+			b = c
+			c = t
+		for k: int in [a, b, c]:
+			st.set_smooth_group(0)
+			st.set_color(colores[k])
+			st.add_vertex(puntos[k])
+	for j in CELDAS:
+		for i in CELDAS:
+			var a := j * (CELDAS + 1) + i
+			var c := a + CELDAS + 1
+			if (i + j) % 2 == 0:
+				tri.call(a, a + 1, c + 1)
+				tri.call(a, c + 1, c)
+			else:
+				tri.call(a, a + 1, c)
+				tri.call(a + 1, c + 1, c)
+	st.generate_normals()
+	for i in 6:  # tocones y ramitas quemadas
+		var pie := Vector2.from_angle(TAU * i / 6.0 + azar.randf_range(-0.4, 0.4)) * azar.randf_range(0.5, 0.75) * radio
+		var a := Vector3(pie.x, 0.0, pie.y)
+		var b := a + Vector3(azar.randf_range(-0.16, 0.16), azar.randf_range(0.15, 0.22), azar.randf_range(-0.16, 0.16))
+		_vara(st, a, b, 0.04, 0.024, Color("17110e"))
+		_vara(st, b, b + Vector3(azar.randf_range(-0.12, 0.12), 0.04, azar.randf_range(-0.12, 0.12)), 0.022, 0.005, Color("2c2420"))
+	return st.commit()
+
+
+static func material_ceniza() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH  # el borde se deshace en grano
+	m.roughness = 1.0
+	m.metallic_specular = 0.05  # mate: con brillo, la luna la vuelve piedra mojada
+	Geometria.con_grano(m, 2.4, 0.8)
+	return m
 
 
 ## Un prisma de tres caras de «a» a «b».

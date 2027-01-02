@@ -66,6 +66,7 @@ Los eventos del tutorial 05 (el descenso), incluidos los emisores aún mudos (`p
 | `tronco_astillas` | el tronco se deshace al final de su calle | wood splinter, log break |
 | `cuna_golpe` | la cuña del tronco del caballero recibe un golpe | wood knock, wedge hit |
 | `zarza_arde` | una zarza seca prende | dry bush ignite, fire crackle |
+| `cuerno_vigia` | el vigía toca el cuerno de alarma (tramo 5). Ya tiene `cuerno.wav`, sintetizado con `utilidades/generar_cuerno.gd` | war horn, alarm call, low |
 | `tablon_cruje` | tablas podridas al pisarlas | old wood creak step |
 | `tablon_rompe` | las tablas ceden | wood floor collapse, planks break |
 

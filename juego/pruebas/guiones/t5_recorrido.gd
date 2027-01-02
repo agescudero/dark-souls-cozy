@@ -352,7 +352,7 @@ func _andar_todo() -> void:
 
 ## Desde cada mirador, a zoom normal, su hondonada entera está en pantalla (la cuarta se ve en el remate).
 func _poblado() -> void:
-	_comprobar(nivel.descenso.piedrecillas.tandas > 0, "t5_recorrido: ruedan piedrecillas ladera abajo")
+	_comprobar(nivel.descenso.find_child("Piedrecillas", true, false) == null, "t5_recorrido: en la bajada no rueda nada solo")
 	for i in 3:
 		var h: Array = MapaDescensoAtmosfera.POBLADO[i]
 		_colocar(_mundo(h[0]))

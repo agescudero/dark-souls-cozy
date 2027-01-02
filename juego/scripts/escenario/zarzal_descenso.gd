@@ -101,7 +101,6 @@ func _crear_dormido(zarza: Zarza) -> void:
 	e.suelta_esperanza = true
 	e.sigilo = false
 	e.reinicio_memorial = false
-	e.delatable = true
 	add_child(e)
 	e.dormir()
 	dormidos.append(e)

@@ -10,8 +10,8 @@ const PARTE := &"parte"
 const CATEGORIA := &"categoria"  ## en las mallas fundidas del caballero: la pieza de equipo de la que son
 const CAJAS := &"cajas"  ## en las mallas rígidas fundidas: [hueso, transformación, caja] de cada pieza que llevan  ## metadato de una malla fundida: «mano_R», «mano_L»
 
-## Lo que no es hueso ni extremidad (arma, armadura, ropa, huecos de la cara) no sale en la silueta de un dormido: por el
-## principio del nombre de la pieza (MarcaDelatora). El fundido lo usa para no mezclarlo con el hueso.
+## Lo que no es hueso ni extremidad (arma, armadura, ropa, huecos de la cara), por el principio del nombre de la pieza.
+## El fundido de personajes lo usa para no mezclarlo con el hueso.
 const SIN_HUESO := ["hoja", "empunadura", "guarda", "pomo", "acanaladura", "daga", "capa", "faldon", "coraza", "peto",
 		"cinturon", "bolsa", "hebilla", "gola", "lama", "mancha", "amuleto", "hombrera", "escudo", "cuenca", "boca", "boquete"]
 

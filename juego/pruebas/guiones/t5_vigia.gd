@@ -1,8 +1,8 @@
 extends "res://pruebas/piloto/piloto.gd"
 ## El vigía del cuerno (tarea t5-tabas-vigia, beat ⑤). Rama 1: corriendo se le alcanza, tres tajos y muere sin sonar; los
 ## dormidos siguen dormidos. Rama 2: trotando no se llega (y un golpe solo le hace tropezar): suena el cuerno, los tres se
-## alzan a la vez y acuden. Además: la silueta de los dormidos con la túnica, el reinicio (también a media carrera y a medio
-## alzar) y el reposo de los enemigos lejanos. Con --capturas, fotos con y sin túnica y del alzado.
+## alzan a la vez y acuden. Además: con la túnica no se dibuja a los dormidos, el reinicio (también a media carrera y a medio
+## alzar) y el reposo de los enemigos lejanos. Con --capturas, fotos con túnica y del alzado.
 
 const SALIDA := Vector2(47, 150.4)  ## en el corrillo, a un paso del trigger
 
@@ -43,7 +43,7 @@ func guion() -> void:
 	enc.cuerno.cuerno_tocado.connect(func() -> void: _toques += 1)
 	await _esperar(0.6)
 	_al_empezar()
-	await _siluetas()
+	await _bajo_tierra()
 	await _foto_del_cuerno()
 	await _rama_alcanzado()
 	await _rama_tarde()
@@ -58,8 +58,8 @@ func _al_empezar() -> void:
 			"t5_vigia: el vigía vigila desprevenido, sin escudo y con sorteo de esperanza")
 	var bien := enc.dormidos.size() == 3
 	for e: Esqueleto in enc.dormidos:
-		bien = bien and e.esta_dormido() and e.delatable and e.zona == &"t5_barranquera" and sorteo_de_escena[e]
-	_comprobar(bien, "t5_vigia: tres dormidos en la barranquera, delatables y con sorteo de esperanza")
+		bien = bien and e.esta_dormido() and e.zona == &"t5_barranquera" and sorteo_de_escena[e]
+	_comprobar(bien, "t5_vigia: tres dormidos en la barranquera, con sorteo de esperanza")
 
 
 func _reiniciar() -> void:
@@ -85,39 +85,20 @@ func _todo_en_su_sitio(que: String) -> void:
 
 # --- La túnica ----------------------------------------------------------------------------------
 
-func _marca(e: Enemigo) -> MarcaDelatora:
-	for n: Node in e.get_children():
-		if n is MarcaDelatora:
-			return n as MarcaDelatora
-	return null
+## Cuántas mallas se dibujan de cada dormido: ninguna mientras esté bajo tierra, tampoco con la túnica.
+func _dibujado() -> Array:
+	return enc.dormidos.map(func(e: Esqueleto) -> int: return e.find_children("*", "MeshInstance3D", true, false).filter(
+			func(m: MeshInstance3D) -> bool: return m.is_visible_in_tree()).size())
 
 
-func _marcas() -> Array:
-	return enc.dormidos.map(func(e: Esqueleto) -> bool: return _marca(e) != null and _marca(e).visible)
-
-
-func _siluetas() -> void:
-	await _esperar(0.8)
-	_comprobar(_marcas() == [false, false, false], "t5_vigia: sin túnica no se ve ningún dormido", str(_marcas()))
-	await _foto("sin_tunica")
+func _bajo_tierra() -> void:
 	jugador.equipar_atuendo(&"hechicero")
-	await _esperar(1.2)
-	_comprobar(_marcas() == [true, false, false], "t5_vigia: con la túnica, desde la boca se ve el que está a 12 m o menos (11 m) y no los de más lejos",
-			str(_marcas()))
-	await _foto("con_tunica")
 	_colocar(_mundo(Vector2(47, 143)))
-	await _esperar(1.0)
-	_comprobar(_marcas() == [true, true, true], "t5_vigia: acercándose se ven los tres", str(_marcas()))
+	await _esperar(1.2)
+	_comprobar(_dibujado() == [0, 0, 0], "t5_vigia: con la túnica y de cerca no se ve ningún dormido", str(_dibujado()))
 	await _foto("con_tunica_cerca")
-	var ajenos := 0
-	for n: Node in get_tree().get_nodes_in_group(&"enemigos"):
-		if n is Esqueleto and not enc.dormidos.has(n as Esqueleto) and not nivel.descenso.zarzal.dormidos.has(n as Esqueleto) \
-				and _marca(n as Enemigo) != null:
-			ajenos += 1
-	_comprobar(ajenos == 0, "t5_vigia: los demás enemigos del nivel no tienen silueta", str(ajenos))
 	jugador.equipar_atuendo(&"caballero")
 	await _esperar(1.0)
-	_comprobar(_marcas() == [false, false, false], "t5_vigia: al quitarse la túnica desaparecen", str(_marcas()))
 	await _reiniciar()
 
 
