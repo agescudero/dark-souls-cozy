@@ -17,7 +17,7 @@ utilidades de dirección y esperas seguras al recargar la escena. Choca con **c�
 
 ### `piezas.gd` — `Piezas` (RefCounted; funciones estáticas, sin dependencias)
 Las piezas de un modelo fundido (`fundir-personajes`): `de_parte(modelo, "mano_R")`, `huesos()`, `armas_de()` (copias
-sueltas para el suelo), `es_comun()`, `ruta_por_partes()` (filtros de `Animador`), `sin_hueso()` (lo que la silueta
+sueltas para el suelo), `es_comun()`, `ruta_por_partes()` (filtros de `Animador`), `sin_hueso()` (lo que el fundido
 esconde). En un modelo fundido las partes
 son huesos y cada una deja un `BoneAttachment3D` con su nombre; escribir en él no mueve el hueso.
 
@@ -81,10 +81,6 @@ la lleva: `Fila`, reloj y alerta) y, si alguno de la fila ve al caballero, pelea
 ### `armas_dejadas.gd` — `ArmasDejadas` (Node3D; hijo de un `Esqueleto`)
 Manos libres para los gestos sin armas: `dejar()` esconde las de las manos y las pone en el suelo (`atrezo_esqueleto_v1`),
 `tomar()` las devuelve; `cuerno()` da la pieza del atrezo. Lo usan `PartidaTabas`, `Vigia` y `Cuerno`.
-
-### `marca_delatora.gd` — `MarcaDelatora` (Node3D; la crea un `Enemigo` con `delatable`)
-La silueta de huesos de un dormido vista con la túnica (copia del modelo en la pose final de `caer_bocabajo`, sin armas ni
-armadura, sombreador `arte/shaders/silueta_arcana.gdshader`). **Pruebas:** guion `t5_vigia`.
 
 ### `formacion_marcha.gd` — `FormacionMarcha` (RefCounted; funciones estáticas puras, `t5-ejercito`)
 Reglas del bloque que marcha: `puestos()`, `en_mundo()`, `girar()`, `siguiente()` (ESPERA → AVISO → MARCHA → SUELTOS → REGRESO) e `interiores()` (los dos anillos). Lo aplica `Ejercito` (escenario). **Pruebas:** `prueba_formacion_marcha`.

@@ -49,11 +49,6 @@ const MANCHA_HIERBA := Vector2(0.5, 0.11)
 const MANCHA_DESDE := 0.12
 const FORMAS_ANCHAS: Array[StringName] = [&"claro", &"explanada", &"campo", &"rellano", &"orilla_sur", &"orilla_norte",
 		&"zarzal", &"corrillo"]
-## Piedrecillas que ruedan solas: cada cuánto (s), cuántas y cuánto recorren (m).
-const PIEDRECILLAS_CADA := Vector2(4.0, 9.0)
-const PIEDRECILLAS := Vector2i(3, 6)
-const PIEDRECILLAS_M := 2.0
-
 
 ## Hacia dónde baja el suelo en «p».
 static func ladera_abajo(p: Vector2) -> Vector2:

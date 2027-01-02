@@ -37,6 +37,8 @@ godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <h
 - `hoja_contactos.gd`: hoja de contactos de capturas del piloto, para validar movimiento.
 - `hoja_estatuas.gd`: capturas en Godot de Elanda y sus variantes, con la cámara del juego, de día y de noche
   (`godot --path juego -s res://utilidades/hoja_estatuas.gd -- <carpeta>`; con ventana).
+- `generar_cuerno.gd`: sintetiza las tres variantes del cuerno del vigía; la elegida (la «c») está en `juego/audio/cuerno_vigia/`
+  (`godot --headless --path juego -s res://utilidades/generar_cuerno.gd -- <carpeta>`).
 - `inspeccionar.gd`: imprime el árbol del caballero importado y sus animaciones.
 
 ## Datos que no son código

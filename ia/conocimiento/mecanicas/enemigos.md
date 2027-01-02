@@ -3,7 +3,7 @@
 > Los esqueletos: de espada (con y sin escudo), arquero y mago. Cómo persiguen, acechan, atacan, mueren y vuelven.
 > **Palabras clave:** esqueleto, enemigo, arquero, mago, sin escudo, IA, perseguir, acecho, rodear, brecha, paciencia,
 > correa, zona, muerte, desmoronarse, rearme, revivir, reiniciar, dormido, alzarse, jefe, flanquear, flanco, emboscada, cerco, envolver, rodearte,
-> cadencia de grupo, director de disparos, salva, turnos, adelanto, vigía, cuerno, alarma, tabas, delatable, lejanos,
+> cadencia de grupo, director de disparos, salva, turnos, adelanto, vigía, cuerno, alarma, tabas, lejanos,
 > ejército, formación, marcha, patrulla, franja, carril.
 
 ## Qué hace (para el jugador)
@@ -31,8 +31,6 @@
   hieren tropieza y sigue; un golpe mientras toca corta el toque. Muerto antes, los dormidos siguen dormidos.
   Corriendo se le alcanza; trotando, no.
 - **Las tabas** (tramo 5): dos sin escudo, distraídos ([sigilo](sigilo.md)), lanzan huesecillos cada 3–5 s.
-- **Dormidos delatables:** con la túnica, a 12 m o menos, se ve su silueta tumbada bajo tierra (solo los marcados; los
-  de otros tramos, no). Ver [vista_arcana](vista_arcana.md).
 - **Lejanos en reposo** (tramo 5): a más de 40 m, sin física ni animación; vuelven a menos de 38 m.
 - **Mago:** sobre un pilar; conjura bolas de fuego con aviso. 2 de vida.
 - **El vado (tramo 5):** dos magos en la orilla norte, por turnos (una bola cada 2,6 s en total), y uno con escudo al final de las piedras que no cruza. Empiezan al pasar z = 76 y callan al salir de la zona; cámara de lejos y desplazada hacia los magos. Tiran aunque el del escudo esté en medio (otro mago sí tapa) y su fuego les hiere. Los tres sortean esperanza.
@@ -104,7 +102,7 @@
 - Tarea `t3-ritual-fase1`: `Enemigo.alzarse_de_huesos()` / `cancelar_alzarse()` / `restablecer()` (resurrección del jefe, cancelable; un cancelado queda DORMIDO bajo tierra), `Esqueleto.vel_regreso`, `DirectorDisparos.bloqueado`; los nueve del jefe: [jefe_mago_negro](jefe_mago_negro.md).
 - Tarea `troncos-rodantes`: el campo de los troncos del tramo 5 (dos leñeros que no persiguen hasta sacar la espada, dos arqueros por turnos, uno con escudo): [troncos_rodantes](troncos_rodantes.md).
 - Tarea `muerte-souls`: `volver_a_dormir()`; el reinicio es del mundo entero (`ReinicioMundo`), no de la zona de la muerte.
-- Tarea `t5-tabas-vigia`: los seis primeros del tramo 5, `Vigia` + `Cuerno`, dormidos delatables y reposo de lejanos.
+- Tarea `t5-tabas-vigia`: los seis primeros del tramo 5, `Vigia` + `Cuerno`, dormidos delatables (quitado en `pulir-descenso`) y reposo de lejanos.
 - Tarea `t5-zarzal`: dos dormidos bajo las zarzas, que mueren asomando si se quema la suya antes de estar de pie
   ([zarzas_y_tablones](zarzas_y_tablones.md)). Un empujón puede tirar a un esqueleto al hoyo; allí se queda.
 

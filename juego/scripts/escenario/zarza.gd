@@ -15,7 +15,9 @@ const ALTO_PARED := 3.0  ## m: la que cierra el paso no se salta
 const FONDO_PARED := 1.2  ## m
 const RAMAS := 46
 const COLOR_RAMA := Color("5A4632")
-const COLOR_CENIZA := Color("35302E")
+const T_BRASAS := 5.0  ## s que tardan en apagarse las brasas
+const T_HUMO := 4.0  ## s que sigue saliendo humo
+const T_HUMO_SUBE := 2.0  ## s que dura cada voluta
 
 var radio := 1.5
 var cierra_paso := false
@@ -30,6 +32,7 @@ var _quemados: Array[Node] = []
 var _maranya: MeshInstance3D
 var _ceniza: MeshInstance3D
 var _fuego: Node3D
+var _rescoldo: Node3D  ## brasas y humo, solo recién quemada
 
 
 func _ready() -> void:
@@ -57,14 +60,9 @@ func _ready() -> void:
 	add_child(_maranya)
 	_ceniza = MeshInstance3D.new()
 	_ceniza.name = "Ceniza"
-	var disco := CylinderMesh.new()
-	disco.top_radius = radio * 0.8
-	disco.bottom_radius = radio * 0.85
-	disco.height = 0.03
-	disco.radial_segments = 11
-	_ceniza.mesh = disco
-	_ceniza.material_override = Recursos.obtener(&"zarza_ceniza", _material.bind(COLOR_CENIZA))
-	_ceniza.position.y = 0.015
+	_ceniza.mesh = Recursos.obtener(StringName("zarza_ceniza_%.2f" % radio), MallasDescenso.ceniza.bind(radio)) as Mesh
+	_ceniza.material_override = Recursos.obtener(&"zarza_ceniza", MallasDescenso.material_ceniza)
+	_ceniza.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ceniza)
 	_poner_seca()
 
@@ -110,6 +108,7 @@ func _poner_seca() -> void:
 	estado = Estado.SECA
 	_quemados.clear()
 	_apagar_fuego()
+	_apagar_rescoldo()
 	_maranya.visible = true
 	_maranya.scale = Vector3.ONE
 	_ceniza.visible = false
@@ -119,6 +118,7 @@ func _poner_seca() -> void:
 func _consumir() -> void:
 	estado = Estado.CENIZA
 	_apagar_fuego()
+	_apagar_rescoldo()
 	_maranya.visible = false
 	_ceniza.visible = true
 	collision_layer = 0
@@ -128,6 +128,88 @@ func _apagar_fuego() -> void:
 	if _fuego:
 		_fuego.queue_free()
 		_fuego = null
+
+
+func _apagar_rescoldo() -> void:
+	if is_instance_valid(_rescoldo):
+		_rescoldo.queue_free()
+	_rescoldo = null
+
+
+## Brasas que se apagan solas y un hilo de humo; después no queda más que la ceniza fría.
+func _encender_rescoldo() -> void:
+	_rescoldo = Node3D.new()
+	_rescoldo.name = "Rescoldo"
+	add_child(_rescoldo)
+	var brasas := CPUParticles3D.new()
+	var punto := BoxMesh.new()
+	punto.size = Vector3(0.04, 0.025, 0.04)
+	punto.material = Recursos.obtener(&"zarza_brasa", _material_particula.bind(false))
+	brasas.mesh = punto
+	brasas.one_shot = true
+	brasas.explosiveness = 1.0
+	brasas.amount = 24
+	brasas.lifetime = T_BRASAS
+	brasas.lifetime_randomness = 0.6
+	brasas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	brasas.emission_box_extents = Vector3(radio * 0.55, 0.02, radio * 0.55)
+	brasas.gravity = Vector3.ZERO
+	brasas.scale_amount_min = 0.5
+	brasas.scale_amount_max = 1.3
+	brasas.color_ramp = Recursos.obtener(&"zarza_brasa_rampa",
+			_rampa.bind([Color(1.0, 0.72, 0.25), Color(1.0, 0.35, 0.05), Color(0.35, 0.05, 0.02, 0.0)]))
+	brasas.position.y = 0.1
+	brasas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rescoldo.add_child(brasas)
+	var humo := CPUParticles3D.new()
+	var voluta := SphereMesh.new()
+	voluta.radius = 0.16
+	voluta.height = 0.32
+	voluta.radial_segments = 9
+	voluta.rings = 5
+	voluta.material = Recursos.obtener(&"zarza_humo", _material_particula.bind(true))
+	humo.mesh = voluta
+	humo.amount = 16
+	humo.lifetime = T_HUMO_SUBE
+	humo.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	humo.emission_sphere_radius = radio * 0.3
+	humo.direction = Vector3.UP
+	humo.spread = 10.0
+	humo.gravity = Vector3(0.15, 0.25, 0.0)
+	humo.initial_velocity_min = 0.35
+	humo.initial_velocity_max = 0.6
+	humo.scale_amount_min = 0.5
+	humo.scale_amount_max = 1.4
+	humo.color_ramp = Recursos.obtener(&"zarza_humo_rampa",
+			_rampa.bind([Color(0.6, 0.57, 0.55, 0.0), Color(0.6, 0.57, 0.55, 0.38), Color(0.6, 0.57, 0.55, 0.0)]))
+	humo.position.y = 0.2
+	humo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rescoldo.add_child(humo)
+	var t := _rescoldo.create_tween()  # del nodo: la pausa lo congela y muere con él
+	t.tween_interval(T_HUMO)
+	t.tween_callback(func() -> void: humo.emitting = false)
+	t.tween_interval(maxf(T_HUMO_SUBE, T_BRASAS - T_HUMO) + 0.2)
+	t.tween_callback(_apagar_rescoldo)
+
+
+static func _material_particula(transparente: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	if transparente:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	else:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.1
+	return m
+
+
+static func _rampa(colores: Array) -> Gradient:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(range(colores.size()).map(func(i: int) -> float: return float(i) / (colores.size() - 1)))
+	g.colors = PackedColorArray(colores)
+	return g
 
 
 func _physics_process(delta: float) -> void:
@@ -145,6 +227,7 @@ func _physics_process(delta: float) -> void:
 	_quemar()
 	if _t >= t_ardiendo:
 		_consumir()
+		_encender_rescoldo()
 
 
 ## Quita `dano` a quien la toque, una vez por quema. El escudo no lo para; rodando se libra (y puede quemarse después).

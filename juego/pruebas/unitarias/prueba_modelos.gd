@@ -861,7 +861,7 @@ func prueba_personajes_fundidos() -> void:
 				comprobar(suya != null and suya.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
 						"%s: «%s» se puede ocultar entera, sombra incluida" % [archivo, oculta])
 		if archivo.begins_with("esqueleto") or archivo.begins_with("arquero"):
-			iguales(ocultos, sin_hueso, "%s: la silueta esconde lo mismo" % archivo)
+			iguales(ocultos, sin_hueso, "%s: lo que se esconde sigue fuera del hueso" % archivo)
 			for mano: String in de_mano:
 				var n := 0
 				for mi in Piezas.de_parte(ahora, mano):
@@ -967,3 +967,11 @@ func _caido_y_armas(antes: Node3D, ahora: Node3D) -> void:
 			sueltas += mi.mesh.get_faces().size()
 			mi.free()
 		iguales(sueltas, piezas, "caballero: el arma suelta de %s es la de la mano" % mano)
+
+
+# ══ el cuerno del vigía (pulir-descenso) ══
+func prueba_cuerno_del_vigia() -> void:
+	var ruta := "res://audio/cuerno_vigia/cuerno.wav"
+	var audio := load(ruta) as AudioStream if ResourceLoader.exists(ruta) else null
+	comprobar(audio != null and audio.get_length() >= 1.8, "el cuerno del vigía suena con su archivo (≥ 1,8 s)",
+			"%s" % ("sin archivo" if audio == null else "%.2f s" % audio.get_length()))

@@ -17,6 +17,7 @@
   cinemática del foso. Al caer el último mago, los bucles callan 2,5 s. Lo que aún no tiene grabación está puesto y mudo.
 - En la cámara de la llama: brasas en los cuatro braseros y en la antorcha del recodo, viento tras el arco y `CantoRitual` (mudo) sobre la pila. Al caer el jefe, los bucles callan 2,5 s. El resto de lo que falta (cántico, vuelo, herido…) lo pondrá cada actor cuando haya grabación: `docs/niveles/tutorial_03_audio.md`.
 
+- El cuerno del vigía es un toque ronco y grave con eco largo (≈ 2,75 s), sintetizado a archivo.
 - Al empezar partida desde el menú suena `empezar_partida` (campanada grave de ≈ 3,6 s, provisional `Sonidos._campana()`).
 
 ## Reglas y números
@@ -53,3 +54,4 @@
 - Tarea `fijar-blancos`: dos eventos del cristal drazgo: `cristal_zumbido` (bucle, `reproducir_bucle`; sube 3 dB al fijarlo) y `cristal_rompe`; el rebote del acero reutiliza `bloqueo_espada`.
 - Tarea `t3-cristal-pila`: dos eventos nuevos, `cristal_surge` (acorde cristalino suave al resurgir el cristal de la pila) y `onda_cristal` (soplo largo de la onda del estallido); el estallido en sí sigue siendo `cristal_rompe`.
 - Tarea `t5-atmosfera`: emisores del descenso (viento, grillos, arroyo, brasas) y siete mudos con nombre (poblado ×4, perro, puerta, voces); lo que falta, en `docs/niveles/tutorial_05_audio.md`. El viento calla en el último recodo.
+- Tarea `pulir-descenso`: `cuerno_vigia` pasa del zumbido provisional a `juego/audio/cuerno_vigia/cuerno.wav` (`utilidades/generar_cuerno.gd`, variante «c»; unitaria `prueba_modelos`).
