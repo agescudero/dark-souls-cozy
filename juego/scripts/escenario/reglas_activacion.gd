@@ -9,6 +9,8 @@ enum Ritmo { COMPLETO, REDUCIDO, QUIETO }
 const DORMIR_TRAMO := 45.0  ## m del punto de vista al dibujo del tramo
 const DESPERTAR_TRAMO := 40.0
 const ESPERA_DORMIR := 2.0  ## s lejos antes de dormir: sus guiones sueltan lo que tengan cogido (encuadre, ambiente)
+const MONTAR_TRAMO := 80.0  ## m del punto de vista al tramo con su margen: más cerca, se monta a trozos (carga-por-proximidad)
+const PRESUPUESTO_MS := 4  ## lo que se gasta en montar por fotograma
 const DORMIR_PERSONAJE := 40.0
 const DESPERTAR_PERSONAJE := 38.0
 
@@ -32,3 +34,18 @@ static func ritmo(actual: Ritmo, distancia: float, en_pantalla: bool, en_combate
 	if distancia > DORMIR_PERSONAJE or (actual == Ritmo.QUIETO and distancia >= DESPERTAR_PERSONAJE):
 		return Ritmo.QUIETO
 	return Ritmo.REDUCIDO
+
+
+## ¿Tiene que estar ya montado un tramo a esta distancia? Más cerca de donde se duerme, se vería a medias.
+static func urgente(distancia: float) -> bool:
+	return distancia < DORMIR_TRAMO
+
+
+## De los tramos sin montar (sus distancias), cuál toca: el más cercano de los que están a menos de MONTAR_TRAMO; -1 si
+## ninguno.
+static func siguiente(distancias: PackedFloat32Array) -> int:
+	var mejor := -1
+	for i in distancias.size():
+		if distancias[i] < MONTAR_TRAMO and (mejor < 0 or distancias[i] < distancias[mejor]):
+			mejor = i
+	return mejor

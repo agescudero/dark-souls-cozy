@@ -5,6 +5,8 @@ extends Vegetacion
 ## datos, en MapaDescensoAtmosfera. Tipa a su padre como Tramo, nunca TramoDescenso (ciclo entre scripts).
 
 const PASO := 0.4  ## m entre secciones de un reguero
+const CELDA_HIERBA := 0.6  ## m: rejilla de las matas
+const FILAS_POR_PASO := 4  ## filas de matas por paso del montaje (≈ 4 ms)
 const BANDA := 30.0  ## m de z de cada MultiMesh de hierba: para que la cámara descarte lo que no ve
 const DESNIVEL := 0.15  ## m: entre dos puntos contiguos más que esto es un corte, no una ladera
 
@@ -13,16 +15,26 @@ var matas := 0  ## cuántas de hierba (las pruebas)
 var _grava: Array[Transform3D] = []
 var _manchas := FastNoiseLite.new()
 var _tramo: Tramo
+var _bandas := {}  ## banda → matas sorteadas, hasta que se dibujan
 
 
-func _ready() -> void:
+## Los pasos del montaje (Tramo.pasos()), ya colgado del tramo: la hierba, por filas.
+func pasos() -> Array[Callable]:
 	_tramo = get_parent() as Tramo
 	_rng.seed = 55
 	_manchas.seed = 12
 	_manchas.frequency = 1.0
-	_regueros()
-	_hierba()
-	_raices()
+	var r: Array[Callable] = [_regueros]
+	var z := MapaDescenso.MAPA.position.y
+	var filas := PackedFloat32Array()
+	while z < MapaDescenso.MAPA.end.y:
+		filas.append(z)
+		z += CELDA_HIERBA
+	for desde in range(0, filas.size(), FILAS_POR_PASO):
+		r.append(_sortear_hierba.bind(filas.slice(desde, desde + FILAS_POR_PASO)))
+	r.append(_hierba)
+	r.append(_raices)
+	return r
 
 
 func _suelo(p: Vector2) -> float:
@@ -116,16 +128,13 @@ func _cinta(st: SurfaceTool, puntos: PackedVector2Array, ancho: float) -> void:
 				st.add_vertex(filas[v[0]][v[1]])
 
 
-func _hierba() -> void:
-	var bandas := {}
+func _sortear_hierba(filas: PackedFloat32Array) -> void:
 	var zona := MapaDescenso.MAPA
-	const CELDA := 0.6
-	var z := zona.position.y
-	while z < zona.end.y:
+	for z: float in filas:
 		var x := zona.position.x
 		while x < zona.end.x:
-			var p := Vector2(x, z) + Vector2(_rng.randf(), _rng.randf()) * CELDA
-			x += CELDA
+			var p := Vector2(x, z) + Vector2(_rng.randf(), _rng.randf()) * CELDA_HIERBA
+			x += CELDA_HIERBA
 			var s := _tramo.transitable(p)
 			if s < -2.0 or MapaDescenso.distancia_arcana(p) < 0.5 or MapaDescensoAtmosfera.en_hondonada(p) and s < -0.3 \
 					or _en_el_agua(p, 0.5) or _es_corte(p):
@@ -138,17 +147,19 @@ func _hierba() -> void:
 			if _manchas.get_noise_2d(p.dot(cuesta.orthogonal()) * MapaDescensoAtmosfera.MANCHA_HIERBA.x,
 					p.dot(cuesta) * MapaDescensoAtmosfera.MANCHA_HIERBA.y) < MapaDescensoAtmosfera.MANCHA_DESDE:
 				continue
-			if _rng.randf() > densidad * CELDA * CELDA:
+			if _rng.randf() > densidad * CELDA_HIERBA * CELDA_HIERBA:
 				continue
 			var abajo := MapaDescensoAtmosfera.ladera_abajo(p).rotated(_rng.randf_range(-0.2, 0.2))
 			var t := _rng.randf_range(0.75, 1.3)
 			var base := Basis(Vector3.UP, -abajo.angle()).scaled_local(Vector3(t, t, t))
 			var banda := int(p.y / BANDA)
-			if not bandas.has(banda):
-				bandas[banda] = [] as Array[Transform3D]
-			(bandas[banda] as Array[Transform3D]).append(Transform3D(base, Vector3(p.x, _suelo(p), p.y)))
+			if not _bandas.has(banda):
+				_bandas[banda] = [] as Array[Transform3D]
+			(_bandas[banda] as Array[Transform3D]).append(Transform3D(base, Vector3(p.x, _suelo(p), p.y)))
 			matas += 1
-		z += CELDA
+
+
+func _hierba() -> void:
 	var malla: Mesh = Recursos.obtener(&"descenso_hierba", _malla_hierba)
 	var material: StandardMaterial3D = Recursos.obtener(&"descenso_hierba_mat", func() -> StandardMaterial3D:
 		var m := StandardMaterial3D.new()
@@ -157,8 +168,9 @@ func _hierba() -> void:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.roughness = 1.0
 		return m)
-	for banda: int in bandas:
-		_multi("Hierba%d" % banda, malla, material, bandas[banda])
+	for banda: int in _bandas:
+		_multi("Hierba%d" % banda, malla, material, _bandas[banda])
+	_bandas.clear()
 
 
 ## Una mata peinada: briznas que salen de un punto y se tumban hacia +X (ladera abajo al colocarla), oscuras en el pie.

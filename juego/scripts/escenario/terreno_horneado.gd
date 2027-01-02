@@ -24,8 +24,10 @@ extends Resource
 @export var h := PackedFloat32Array()
 @export var propia := PackedByteArray()
 @export var malla: ArrayMesh
-@export var forma_suelo: ConcavePolygonShape3D
-@export var forma_limites: ConcavePolygonShape3D  ## null si el tramo no levanta ninguno
+# Del choque se guardan los triángulos, no las formas: una forma leída de disco se prepara entera en el hilo principal
+# en cuanto llega, y son decenas de milisegundos de golpe (tarea carga-por-proximidad).
+@export var caras_suelo: Array[PackedVector3Array] = []  ## el choque del suelo, en trozos
+@export var caras_limites := PackedVector3Array()  ## vacío si el tramo no levanta ninguno
 
 @export_group("Bosque (ConstructorBosque)")
 @export var arboles: Array = []  ## por variante, sus Array[Transform3D]

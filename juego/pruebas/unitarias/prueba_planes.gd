@@ -308,6 +308,14 @@ func prueba_tramos_dormidos() -> void:
 	comprobar(not ReglasActivacion.tramo_dormido(true, 200.0, 9.0, true), "con alguien en combate no duerme")
 
 
+func prueba_montaje_por_proximidad() -> void:
+	comprobar(ReglasActivacion.urgente(44.9), "a menos de 45 m tiene que estar entero")
+	comprobar(not ReglasActivacion.urgente(45.0), "a 45 m aún puede montarse a trozos")
+	iguales(ReglasActivacion.siguiente(PackedFloat32Array([90.0, 81.0])), -1, "a más de 80 m no se empieza ninguno")
+	iguales(ReglasActivacion.siguiente(PackedFloat32Array([79.0, 60.0, 70.0])), 1, "primero el más cercano")
+	iguales(ReglasActivacion.siguiente(PackedFloat32Array()), -1, "sin pendientes, ninguno")
+
+
 func prueba_ritmo_de_personajes() -> void:
 	var R := ReglasActivacion.Ritmo
 	iguales(ReglasActivacion.ritmo(R.COMPLETO, 10.0, true, false), R.COMPLETO, "en pantalla, completo")

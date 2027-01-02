@@ -34,29 +34,30 @@ func _init() -> void:
 	rng.seed = SEMILLA
 
 
-func _ready() -> void:
-	construir_suelo()
-	_puente()
-	_agua()
-	construir_bosque()
-	_rocas()
-	_objetos()
-	construir_esparcido()
-	_marcadores()
-	inicio = TutorialInicio.new()
-	inicio.name = "TutorialInicio"
-	add_child(inicio)
-	combate = TutorialCombate.new()
-	combate.name = "TutorialCombate"
-	add_child(combate)
-	ruinas = SecuenciaRuinas.new()
-	ruinas.name = "SecuenciaRuinas"
-	ruinas.combate = combate
-	add_child(ruinas)
-	atmosfera = AtmosferaTutorial.new()
-	atmosfera.name = "Atmosfera"
-	atmosfera.ruinas = ruinas
-	add_child(atmosfera)
+func recursos() -> PackedStringArray:
+	return PackedStringArray(["res://escenas/aliado.tscn", "res://escenas/esqueleto.tscn", "res://escenas/esqueleto_sin_escudo.tscn", "res://escenas/llama_esperanza.tscn", "res://arte/caballero/caballero_v3_animado.glb"])
+
+
+func pasos() -> Array[Callable]:
+	return [pasos_suelo, _puente, _agua, construir_bosque, _rocas, _objetos, pasos_esparcido, _marcadores,
+		func() -> void:
+			inicio = TutorialInicio.new()
+			inicio.name = "TutorialInicio"
+			add_child(inicio),
+		func() -> void:
+			combate = TutorialCombate.new()
+			combate.name = "TutorialCombate"
+			add_child(combate),
+		func() -> void:
+			ruinas = SecuenciaRuinas.new()
+			ruinas.name = "SecuenciaRuinas"
+			ruinas.combate = combate
+			add_child(ruinas),
+		func() -> void:
+			atmosfera = AtmosferaTutorial.new()
+			atmosfera.name = "Atmosfera"
+			atmosfera.ruinas = ruinas
+			add_child(atmosfera)]
 
 
 # --- Contrato de Tramo ---------------------------------------------------------------------------------

@@ -133,6 +133,7 @@ juego/scripts/interfaz/pantalla_carga | tutorial_carga
 juego/scripts/nucleo/transicion | tutorial_carga reinicio
 juego/scripts/nucleo/reglas_carga | tutorial_carga
 juego/scripts/escenario/nivel_por_tramos | tutorial_carga
+juego/scripts/escenario/montaje_tramos | tutorial_carga
 juego/escenas/aliado | tutorial_memorial tutorial_inicio
 juego/escenas/ | poblado sigilo carrera foso tutorial_combate1 tutorial_memorial poblado_rume
 

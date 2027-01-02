@@ -24,28 +24,40 @@ func _init() -> void:
 	rng.seed = SEMILLA
 
 
-func _ready() -> void:
-	construir_suelo()
-	_decorado = DecoradoRuinas.new(self)
-	_decorado.construir()
-	_desvios = DesviosRuinas.new()  # antes del bosque: su huella cuenta para lo esparcido
-	_desvios.name = "Desvios"
-	add_child(_desvios)
-	construir_bosque()
-	construir_esparcido()
-	_marcadores()
-	var vegetacion := VegetacionRuinas.new()
-	vegetacion.name = "Vegetacion"
-	add_child(vegetacion)
-	atmosfera = AtmosferaRuinas.new()
-	atmosfera.name = "Atmosfera"
-	add_child(atmosfera)
-	combates =TramoRuinasCombates.new()
-	combates.name = "Combates"
-	add_child(combates)
-	arqueros = TramoRuinasArqueros.new()
-	arqueros.name = "Arqueros"
-	add_child(arqueros)
+func recursos() -> PackedStringArray:
+	return PackedStringArray(["res://escenas/flecha.tscn", "res://escenas/aliado.tscn", "res://escenas/arquero.tscn", "res://escenas/esqueleto.tscn", "res://escenas/esqueleto_mago.tscn", "res://escenas/esqueleto_sin_escudo.tscn", "res://escenas/estatua_elanda_musgo.tscn", "res://escenas/estatua_elanda_rota.tscn", "res://escenas/llama_esperanza.tscn", "res://arte/drazgo/drazgo_arco_v1.glb", "res://arte/drazgo/drazgo_brasero_v1.glb", "res://arte/drazgo/drazgo_columna_v1.glb", "res://arte/drazgo/drazgo_columna_rota_v1.glb", "res://arte/drazgo/drazgo_muro_alto_4_v1.glb", "res://arte/drazgo/drazgo_muro_bajo_4_v1.glb", "res://arte/drazgo/drazgo_muro_roto_v1.glb", "res://arte/drazgo/drazgo_panel_relieve_v1.glb", "res://arte/drazgo/drazgo_puerta_losa_v1.glb"])
+
+
+func pasos() -> Array[Callable]:
+	return [pasos_suelo,
+		func() -> Array[Callable]:
+			_decorado = DecoradoRuinas.new(self)
+			return _decorado.pasos(),
+		func() -> void:
+			_desvios = DesviosRuinas.new()  # antes del bosque: su huella cuenta para lo esparcido
+			_desvios.name = "Desvios"
+			add_child(_desvios),
+		construir_bosque, pasos_esparcido, _marcadores,
+		func() -> void:
+			var vegetacion := VegetacionRuinas.new()
+			vegetacion.name = "Vegetacion"
+			add_child(vegetacion),
+		func() -> void:
+			atmosfera = AtmosferaRuinas.new()
+			atmosfera.name = "Atmosfera"
+			add_child(atmosfera),
+		func() -> void:
+			combates = TramoRuinasCombates.new()
+			combates.name = "Combates"
+			add_child(combates),
+		func() -> void:
+			arqueros = TramoRuinasArqueros.new()
+			arqueros.name = "Arqueros"
+			add_child(arqueros),
+		_montar_foso]
+
+
+func _montar_foso() -> void:
 	encuadre_foso = EncuadreZona.new()
 	encuadre_foso.name = "EncuadreFoso"
 	encuadre_foso.zona = MapaRuinas.SALA_FOSO

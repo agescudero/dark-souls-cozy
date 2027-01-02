@@ -39,35 +39,72 @@ func _init() -> void:
 	rng.seed = SEMILLA
 
 
-func _ready() -> void:
-	construir_suelo()
-	decorado = DecoradoDescenso.new(self)
-	decorado.construir()
-	decorado.construir_orla()
-	construir_bosque()
-	construir_esparcido()
-	arcano = ArcanoIsla.new()
-	add_child(arcano)
-	_marcadores()
-	encuentros = EncuentrosDescenso.new(self)
-	add_child(encuentros)
-	troncos = TramoDescensoTroncos.new()
-	troncos.name = "Troncos"
-	add_child(troncos)
-	zarzal = ZarzalDescenso.new()
-	zarzal.name = "Zarzal"
-	add_child(zarzal)
-	refugio = RefugioDescenso.new(self)
-	add_child(refugio)
-	atmosfera = AtmosferaDescenso.new()
-	atmosfera.name = "Atmosfera"
-	add_child(atmosfera)
-	vegetacion = VegetacionDescenso.new()
-	vegetacion.name = "Vegetacion"
-	add_child(vegetacion)
-	poblado = PobladoLejos.new()
-	poblado.name = "Poblado"
-	add_child(poblado)
+func recursos() -> PackedStringArray:
+	return PackedStringArray(["res://escenas/arquero.tscn", "res://escenas/esqueleto.tscn", "res://escenas/esqueleto_mago.tscn", "res://escenas/esqueleto_sin_escudo.tscn", "res://escenas/refugiado.tscn", "res://arte/drazgo/drazgo_brasero_v1.glb", "res://arte/esqueleto/atrezo_esqueleto_v1.glb"])
+
+
+func pasos() -> Array[Callable]:
+	return [pasos_suelo,
+		func() -> Array[Callable]:
+			decorado = DecoradoDescenso.new(self)
+			return decorado.pasos(),
+		construir_bosque, pasos_esparcido,
+		func() -> void:
+			arcano = ArcanoIsla.new()
+			add_child(arcano),
+		_marcadores,
+		func() -> void:
+			encuentros = EncuentrosDescenso.new(self)
+			add_child(encuentros),
+		func() -> void:
+			troncos = TramoDescensoTroncos.new()
+			troncos.name = "Troncos"
+			add_child(troncos),
+		func() -> void:
+			zarzal = ZarzalDescenso.new()
+			zarzal.name = "Zarzal"
+			add_child(zarzal),
+		func() -> void:
+			refugio = RefugioDescenso.new(self)
+			add_child(refugio),
+		func() -> void:
+			atmosfera = AtmosferaDescenso.new()
+			atmosfera.name = "Atmosfera"
+			add_child(atmosfera),
+		func() -> Array[Callable]:
+			vegetacion = VegetacionDescenso.new()
+			vegetacion.name = "Vegetacion"
+			add_child(vegetacion)
+			return vegetacion.pasos(),
+		func() -> void:
+			poblado = PobladoLejos.new()
+			poblado.name = "Poblado"
+			add_child(poblado),
+		_montar_final,
+		func() -> void:
+			vado = EncuentroVado.new()
+			vado.name = "EncuentroVado"
+			add_child(vado),
+		func() -> void:
+			entrada = EntradaDescenso.new()
+			entrada.name = "Entrada"
+			add_child(entrada),
+		func() -> Array[Callable]:
+			ejercito = Ejercito.new()
+			ejercito.name = "Ejercito"
+			ejercito.tramo = self
+			ejercito.por_pasos = true
+			add_child(ejercito)
+			return ejercito.pasos(),
+		func() -> Array[Callable]:
+			muro = MuroEscudos.new()
+			muro.name = "Muro"
+			add_child(muro)
+			return muro.pasos()]
+
+
+## El «Continuará…» y el remate de cámara que va antes.
+func _montar_final() -> void:
 	fin = FinProvisional.new()
 	fin.name = "FinProvisional"
 	fin.a = MapaDescenso.FIN_A
@@ -81,19 +118,6 @@ func _ready() -> void:
 	remate.tramo = self
 	add_child(remate)
 	fin.antes = remate.mostrar
-	vado = EncuentroVado.new()
-	vado.name = "EncuentroVado"
-	add_child(vado)
-	entrada = EntradaDescenso.new()
-	entrada.name = "Entrada"
-	add_child(entrada)
-	ejercito = Ejercito.new()
-	ejercito.name = "Ejercito"
-	ejercito.tramo = self
-	add_child(ejercito)
-	muro = MuroEscudos.new()
-	muro.name = "Muro"
-	add_child(muro)
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin «Continuará…», enemigos (cuerno, troncos, vado,

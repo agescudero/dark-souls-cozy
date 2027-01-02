@@ -26,7 +26,7 @@ var pantalla: PantallaCarga
 
 # Lo que aún no está en el árbol: si se cierra a media carga, hay que borrarlo a mano.
 var _escena: Node
-var _tramos: Array[Node] = []
+var _tramos: Array[Tramo] = []  ## los que se montan antes de jugar
 var _leyendo := ""  ## ruta que se está leyendo en segundo plano
 
 
@@ -40,9 +40,6 @@ func _exit_tree() -> void:
 	if _leyendo != "":
 		ResourceLoader.load_threaded_get(_leyendo)
 		_leyendo = ""
-	for t in _tramos:
-		if is_instance_valid(t) and t.get_parent() == null:  # los ya colgados los borra su nivel
-			t.free()
 	_tramos.clear()
 	if is_instance_valid(_escena) and _escena.get_parent() == null:
 		_escena.free()
@@ -105,7 +102,7 @@ func _cambiar(ruta: String, retardo: float, fundido: float, a_cero: bool) -> voi
 	for i in _tramos.size():
 		if _cerrando():
 			return
-		nivel.anadir_tramo(i)
+		nivel.anadir_tramo(_tramos[i])
 		await get_tree().process_frame  # lo aplazado del tramo (los ambientes en bucle) ya está creado
 		if _cerrando():
 			return
@@ -154,14 +151,16 @@ func _leer(ruta: String) -> PackedScene:
 	return null
 
 
-## Cuántos tramos tendrá la escena, para que la lectura solo llene su parte de la barra (antes de instanciarla no se
-## puede preguntar al nivel).
+## Cuántos tramos se montarán, para que la lectura solo llene su parte de la barra (antes de instanciar la escena no se
+## puede preguntar al nivel; si luego son más, la barra espera en vez de retroceder).
 func _tramos_de(ruta: String) -> int:
-	return NivelTutorial.TRAMOS if ruta.ends_with("/tutorial.tscn") else 0
+	if not ruta.ends_with("/tutorial.tscn"):
+		return 0
+	return 1 if EstadoJuego.carga_gradual else NivelTutorial.TRAMOS
 
 
 func _avanzar(lectura: float, hechos: int, total: int) -> void:
-	pantalla.poner(ReglasCarga.progreso(lectura, hechos, total))
+	pantalla.poner(maxf(pantalla.progreso(), ReglasCarga.progreso(lectura, hechos, total)))
 	paso.emit(pantalla.progreso())
 
 

@@ -10,6 +10,8 @@ extends "res://pruebas/piloto/piloto.gd"
 ## Con `--solo_t3` (tras `--piloto --guion=tutorial_rendimiento`) mide solo la cámara de la llama (≈ 1 min).
 
 const SEGUNDOS := 5.0
+const RUTA_TUTORIAL := preload("res://pruebas/datos/ruta_tutorial.gd")
+const CARRERA := 5.3  ## m/s
 ## En coordenadas del mundo.
 const SITIOS := [[&"campamento", Vector2(13.2, 39.2)], [&"ruinas", Vector2(84, 24.5)], [&"costura", Vector2(86.2, 3)],
 		[&"plaza", Vector2(108, -32.5)], [&"escalinata", Vector2(163, -21.5)], [&"foso", Vector2(185, -33)]]
@@ -45,6 +47,10 @@ func _local(p: Vector2) -> Vector3:
 
 func guion() -> void:
 	print("tutorial_rendimiento · arranque: %d ms desde que abre el motor" % Time.get_ticks_msec())
+	if "--solo_proximidad" in OS.get_cmdline_user_args():  # andando por las cinco zonas, montándolas (carga-por-proximidad)
+		await _proximidad()
+		_terminar()
+		return
 	var nivel := get_parent().get_node(^"Nivel") as NivelTutorial
 	nivel.inicio.omitir()
 	EstadoJuego.cinematica_ruinas_vista = true  # medir el sitio, no la cinemática
@@ -251,3 +257,60 @@ func _medir(nombre: StringName, sitio: Vector3, segundos := SEGUNDOS) -> void:
 		_comprobar(medios >= 60.0, "tutorial_rendimiento: ≥ 60 fps en %s" % nombre, detalle)
 	else:
 		_comprobar(fotogramas > 0, "tutorial_rendimiento: %s se recorre (sin ventana no se mide)" % nombre, detalle)
+
+
+## El nivel como al jugar (solo lo cercano) y el caballero a la carrera hasta el final: lo que tarda cada fotograma,
+## aparte los que estaban montando. Se cambia de escena, así que va sola.
+func _proximidad() -> void:
+	# Con «--de_golpe», el mismo recorrido con todo montado: para saber si un tirón es del montaje o del juego.
+	EstadoJuego.carga_gradual = not "--de_golpe" in OS.get_cmdline_user_args()
+	EstadoJuego.reiniciar_partida()
+	EstadoJuego.cinematica_ruinas_vista = true
+	EstadoJuego.cinematica_foso_vista = true
+	var raiz := get_tree().root
+	get_parent().remove_child(self)
+	raiz.add_child(self)
+	get_tree().change_scene_to_file("res://escenas/tutorial.tscn")
+	await get_tree().scene_changed
+	await _esperar(2.0)
+	var nivel := get_tree().current_scene.get_node(^"Nivel") as NivelTutorial
+	jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
+	nivel.inicio.omitir()
+	await _esperar(2.0)
+	var ruta := RUTA_TUTORIAL.completa()
+	var todos := PackedFloat32Array()
+	var montando := PackedFloat32Array()
+	var i := 0
+	var en_tramo := 0.0
+	var antes := Recursos.reloj_pc_us()
+	var trabajaba := false
+	while i < ruta.size() - 1:
+		await get_tree().process_frame
+		var ahora := Recursos.reloj_pc_us()
+		var ms := (ahora - antes) / 1000.0
+		antes = ahora
+		todos.append(ms)
+		var trabaja := nivel.montaje.trabajando()
+		if trabaja or trabajaba:
+			montando.append(ms)
+		if ms > 33.0:
+			print("tutorial_rendimiento · fotograma de %.0f ms%s, en %s" % [
+					ms, " montando" if trabaja or trabajaba else "", jugador.global_position.snappedf(0.1)])
+		trabajaba = trabaja
+		en_tramo += CARRERA * get_process_delta_time()
+		while i < ruta.size() - 1 and en_tramo >= ruta[i].distance_to(ruta[i + 1]):
+			en_tramo -= ruta[i].distance_to(ruta[i + 1])
+			i += 1
+		var p := ruta[i].lerp(ruta[i + 1], en_tramo / ruta[i].distance_to(ruta[i + 1])) if i < ruta.size() - 1 else ruta[i]
+		jugador.invulnerable_guion = true
+		_colocar(Vector3(p.x, nivel.altura_pisable(p), p.y))
+	for lista: Array in [["andando", todos], ["montando", montando]]:
+		var t: PackedFloat32Array = lista[1]
+		if t.is_empty():
+			continue
+		t.sort()
+		print("tutorial_rendimiento · %s: %d fotogramas, mediana %.1f ms, p99 %.1f ms, peor %.1f ms, %d de más de 33 ms" % [
+				lista[0], t.size(), t[t.size() / 2], t[int(t.size() * 0.99)], t[-1], Array(t).filter(func(x: float) -> bool: return x > 33.0).size()])
+	print("tutorial_rendimiento · proximidad: %d tramos montados, %d terminados de golpe" % [
+			nivel.tramos.filter(func(t: Tramo) -> bool: return t.montado).size(), nivel.montaje.forzados])
+	_comprobar(nivel.montaje.forzados == 0, "tutorial_rendimiento: andando, ningún tramo se termina de golpe")

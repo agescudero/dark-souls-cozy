@@ -33,3 +33,17 @@ const BORDES := [
 	[Vector2(55.1, 30.5), Vector2(53.8, 33.1)],  # desde el puente hacia el agua (sur)
 	[Vector2(55.1, 30.5), Vector2(56.4, 27.9)],  # desde el puente hacia el agua (norte)
 ]
+
+
+## El recorrido de referencia seguido de los beats de las demás zonas, en coordenadas del mundo y sin llegar a
+## «Continuará...» (montaje por proximidad: `tutorial_carga` y `tutorial_rendimiento`).
+static func completa() -> Array[Vector2]:
+	var r: Array[Vector2] = []
+	r.assign(Array(RUTA))
+	for zona: Array in [[MapaRuinas.BEATS, MapaRuinas.DESPLAZAMIENTO], [MapaCamara.BEATS, MapaCamara.DESPLAZAMIENTO],
+			[MapaSello.BEATS, MapaSello.DESPLAZAMIENTO], [MapaDescenso.BEATS, MapaDescenso.DESPLAZAMIENTO]]:
+		var d: Vector3 = zona[1]
+		for nombre: StringName in zona[0]:
+			if nombre != &"T5_B14":
+				r.append((zona[0][nombre] as Vector2) + Vector2(d.x, d.z))
+	return r
