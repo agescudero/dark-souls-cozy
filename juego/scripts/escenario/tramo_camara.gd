@@ -72,7 +72,7 @@ func margen() -> float:
 
 func campo() -> CampoCamara:
 	if not _relieve:
-		_relieve = CampoCamara.new()
+		_relieve = CampoCamara.new(cocido())
 	return _relieve
 
 

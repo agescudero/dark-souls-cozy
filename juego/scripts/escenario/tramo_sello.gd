@@ -65,7 +65,7 @@ func margen() -> float:
 
 func campo() -> CampoSello:
 	if not _relieve:
-		_relieve = CampoSello.new()
+		_relieve = CampoSello.new(cocido())
 	return _relieve
 
 
