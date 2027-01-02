@@ -291,6 +291,7 @@ juego/pruebas/guiones/t4_limites | t4_limites
 juego/scripts/escenario/panoramica | t4_recorrido tutorial_avance tutorial_rendimiento t4_limites
 juego/scripts/escenario/telon_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/mapa_panoramica | t4_recorrido tutorial_rendimiento
+juego/scripts/escenario/bosque_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/guion_panoramica | t4_recorrido tutorial_rendimiento
 juego/scripts/escenario/mirada_libre | t4_recorrido
 juego/arte/shaders/luces_lejanas | t4_recorrido tutorial_rendimiento

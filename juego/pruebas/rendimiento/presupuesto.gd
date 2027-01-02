@@ -15,7 +15,7 @@ const DRAWS := {
 	"campamento": 1000,
 	"camara_llama": 1100,
 	"ejercito": 650,  # 16 soldados (esqueletos-segunda-mitad-descenso; autorizado por Álvaro): 512 medidas × 1,25
-	"panoramica": 100,
+	"panoramica": 200,
 }
 ## Los guiones que miden esos puntos (se lanzan con ventana).
 const GUIONES: Array[String] = ["base_rendimiento", "tutorial_base_rendimiento"]

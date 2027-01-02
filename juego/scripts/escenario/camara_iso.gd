@@ -38,6 +38,7 @@ var _nivel_forzado := -1  ## ≥ 0: nivel de zoom impuesto (ver forzar_nivel); �
 var manual := false  ## las pruebas que fijan size a mano para sus fotos lo activan: el zoom deja de aplicarse
 var inclinacion_actual := 0.0  ## grados, en transición hacia la del nivel
 var foco_transparencias := Vector3.ZERO  ## lo último que se dijo a los sombreadores como posición del caballero
+var sin_transparencias := false  ## la pone `Panoramica` mientras manda su cámara: nada se vuelve transparente
 ## Multiplica el alto visible del nivel de zoom (1 = el encuadre del nivel; 1,15 = un 15 % más abierto). Lo cambia
 ## ajustar_zoom() (el combate del claro del tutorial abre el encuadre). Se combina con los tres niveles.
 var factor_zoom := 1.0
@@ -137,7 +138,8 @@ func _vista(delta: float) -> Vector3:
 ## dónde está el caballero y hacia dónde mira la cámara.
 func _avisar_transparencias(p: Vector3) -> void:
 	foco_transparencias = p
-	RenderingServer.global_shader_parameter_set(&"jugador_pos", p)
+	# Con el «caballero» en las nubes ningún sombreador lo ve tapado.
+	RenderingServer.global_shader_parameter_set(&"jugador_pos", Vector3(0.0, 1.0e6, 0.0) if sin_transparencias else p)
 	RenderingServer.global_shader_parameter_set(&"camara_dir", -global_basis.z)
 
 

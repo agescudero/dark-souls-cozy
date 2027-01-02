@@ -16,9 +16,10 @@ enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, LIBRE, SALIDA }
 
 @export_group("Cámara de vista")
 @export var fov := 43.0  ## grados verticales (≈ 70° horizontales en 16:9)
-@export var altura_ojos := 2.2  ## m sobre el suelo del caballero (con 1,6 el pretil de la balaustrada tapaba el poblado)
-@export var retroceso := 1.6  ## m detrás del caballero (al sur)
-@export var paralaje := 2.0  ## m de desplazamiento lateral durante el barrido
+@export var altura_ojos := 2.7  ## m sobre los pies del caballero, con la cámara en reposo (mirando al norte, cabeceo_c)
+@export var retroceso := 3.8  ## m detrás del caballero: tercera persona cercana, se le ven la cabeza y los hombros
+@export var altura_pivote := 1.0  ## m: el punto del caballero alrededor del que orbita la cámara
+@export var paralaje := 0.0  ## m de desplazamiento lateral: con la órbita sacaría al caballero del centro
 @export var desenfoque_distancia := 1500.0  ## m: el desenfoque lejano del tutorial (40 m) emborronaba todo el fondo; aquí empieza en C3 (1.500 m)
 @export var desenfoque_transicion := 3500.0  ## m hasta el desenfoque entero: C2 y C3 nítidas, C4 y C5 con un velo de bruma
 @export var desenfoque_cantidad := 0.004  ## 0 = nítido; el del tutorial es 0,05 (a 15 m ya borra el fondo)
@@ -47,9 +48,8 @@ enum Estado { INACTIVO, PASEO, ENTRADA, PLANO, LIBRE, SALIDA }
 @export var libre_recorte_x := 21.5  ## m (x local del tramo): en la vista libre no se dibuja el suelo al oeste de aquí (la bajada, por donde seguirá el juego)
 @export var zoom_abierto := 1.15
 @export_group("Mundo")
-@export var copas := 1200
+@export var copas := 7000  ## árboles del bosque que baja la ladera
 @export var distancia_precarga := 20.0  ## m al trigger a los que se piden en hilo las texturas del arte (≈ 200 ms de golpe si no)
-@export var pendiente_ladera := 0.9  ## con 0,32 las copas tapaban el poblado; así quedan por debajo de −20°
 
 var estado := Estado.INACTIVO
 var en_curso := false
@@ -60,7 +60,7 @@ var contemplar: Interactuable
 var tg := 0.0  ## tiempo del guion (s)
 var telones: Array[TelonPanoramica] = []
 var cielo: TelonPanoramica
-var bosque: MultiMeshInstance3D  ## C1
+var bosque: BosquePanoramica  ## C1
 var luces: MultiMeshInstance3D  ## las luces lejanas del poblado y de otros lugares (billboards aditivos que titilan)
 var aullido: MeshInstance3D  ## el Aullido sobre la Catedral
 
@@ -319,9 +319,18 @@ func _fundido(opacidad: float) -> void:
 
 func _poner_pose(t: float) -> void:
 	var p := guion.pose(t)
-	var pos := _base + Vector3(p["lateral"] as float, altura_ojos, retroceso)
-	var dir := GuionPanoramica.direccion(p["rumbo"] as float, p["cabeceo"] as float)
-	camara_vista.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
+	_colocar_camara(p["rumbo"] as float, p["cabeceo"] as float, p["lateral"] as float)
+
+
+## Tercera persona cercana: la cámara rodea al caballero (`GuionPanoramica.orbita()`) y él se vuelve hacia donde se mira,
+## así que siempre se le ve el cogote.
+func _colocar_camara(rumbo: float, cabeceo: float, lateral: float) -> void:
+	var dir := GuionPanoramica.direccion(rumbo, cabeceo)
+	var base := Basis.looking_at(dir, Vector3.UP)
+	var pos := GuionPanoramica.orbita(_base, rumbo, cabeceo, altura_ojos, retroceso, altura_pivote, cabeceo_c)
+	camara_vista.global_transform = Transform3D(base, pos + base.x * lateral)
+	if is_instance_valid(_jugador):
+		_jugador.orientar(Vector3(dir.x, 0.0, dir.z))
 
 
 ## La vista libre: arranca donde acaba el plano (poblado, rumbo_c / cabeceo_c) y deja la pista a la vista.
@@ -347,9 +356,7 @@ func _semicampo() -> float:
 
 
 func _poner_pose_libre() -> void:
-	var pos := _base + Vector3(_libre.lateral(), altura_ojos, retroceso)
-	var dir := GuionPanoramica.direccion(_libre.rumbo, _libre.cabeceo)
-	camara_vista.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
+	_colocar_camara(_libre.rumbo, _libre.cabeceo, _libre.lateral())
 
 
 func _ocultar_pista() -> void:
@@ -360,6 +367,7 @@ func _ocultar_pista() -> void:
 ## Pasa a la cámara de vista (visible = true en todo lo suyo) o vuelve a la del juego.
 func _mostrar(vista: bool) -> void:
 	camara_vista.current = vista
+	_transparencias(not vista)
 	for t in telones:
 		t.visible = vista
 	cielo.visible = vista
@@ -380,14 +388,25 @@ func _mostrar(vista: bool) -> void:
 			cam.saltar_a_objetivo()
 
 
+## El efecto de «no tapar al caballero» es de la cámara del juego: en la de vista agujerearía el pretil.
+func _transparencias(si: bool) -> void:
+	if is_instance_valid(_jugador) and _jugador.camara:
+		_jugador.camara.sin_transparencias = not si
+
+
 ## Mientras dura, los demás tramos no se ven (la perspectiva enseñaría las ruinas y la cámara de la llama).
 func _ocultar_otros_tramos(ocultar: bool) -> void:
 	_recortar_bajada(ocultar and estado == Estado.LIBRE)
 	if ocultar:
 		for n in _tramo.get_parent().get_children():
-			if n is Node3D and n != _tramo and (n is Tramo or n is AcompanaCaballero):  # su luz tampoco va en el plano
+			if n is Node3D and n != _tramo and n is Tramo:
 				_ocultos[n] = (n as Node3D).visible
 				(n as Node3D).visible = false
+		# De lo que va con el caballero se queda su luz (se le tiene que leer) y se va el viento.
+		for n in _tramo.get_parent().get_children():
+			if n is AcompanaCaballero and (n as AcompanaCaballero).viento:
+				_ocultos[(n as AcompanaCaballero).viento] = (n as AcompanaCaballero).viento.visible
+				(n as AcompanaCaballero).viento.visible = false
 		# Y los árboles reales de este tramo: la perspectiva los enseñaría enormes; el bosque de la vista es C1.
 		for n in _tramo.get_children():
 			if n is Node3D and String(n.name).begins_with("Arboles"):
@@ -422,6 +441,8 @@ func _restaurar() -> void:
 	estado = Estado.INACTIVO
 	_ocultar_pista()
 	_mostrar_fuera()
+	if is_instance_valid(_jugador):
+		_jugador.orientar(Vector3(0, 0, -1))
 	if is_instance_valid(_jugador) and _jugador.camara:
 		_jugador.camara.forzar_lejos(&"panoramica", false)
 		_jugador.camara.ajustar_zoom(1.0, 0.4)
@@ -443,6 +464,7 @@ func _mostrar_fuera() -> void:
 		bosque.visible = false
 		luces.visible = false
 		aullido.visible = false
+	_transparencias(true)
 	_ocultar_otros_tramos(false)
 	if is_instance_valid(_jugador) and _jugador.camara and _jugador.camara.is_inside_tree():
 		_jugador.camara.make_current()
@@ -470,44 +492,12 @@ func _input(evento: InputEvent) -> void:
 
 func _construir_bosque() -> void:
 	var asomo := _local3(MapaSello.ASOMO)
-	var lista := MapaPanoramica.copas(asomo, copas, pendiente_ladera)
-	var malla := Recursos.obtener(&"panoramica_copa", _malla_copa) as CylinderMesh
-	var mat := Recursos.obtener(&"panoramica_copa_mat", _material_copa) as StandardMaterial3D
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = malla
-	mm.instance_count = lista.size()
-	for i in lista.size():
-		var c: Vector4 = lista[i]
-		var alto := c.w * 1.3
-		var b := Basis.from_scale(Vector3(c.w, alto, c.w))
-		mm.set_instance_transform(i, Transform3D(b, Vector3(c.x, c.y + alto * 0.5, c.z)))
-	bosque = MultiMeshInstance3D.new()
+	bosque = BosquePanoramica.new()
 	bosque.name = "CopasC1"
-	bosque.multimesh = mm
-	bosque.material_override = mat
-	bosque.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bosque.visible = false
 	add_child(bosque)
 	bosque.position = Vector3.ZERO  # las copas están en locales del tramo (el padre de este nodo)
-
-
-func _malla_copa() -> CylinderMesh:
-	var m := CylinderMesh.new()
-	m.top_radius = 0.0
-	m.bottom_radius = 0.5
-	m.height = 1.0
-	m.radial_segments = 6
-	m.rings = 1
-	return m
-
-
-func _material_copa() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.03, 0.05, 0.07)
-	m.disable_fog = true
-	return m
+	bosque.construir(MapaPanoramica.copas(asomo, asomo + Vector3(0.0, altura_ojos, retroceso), copas))
 
 # --- Luces lejanas y Aullido ---------------------------------------------------------------------------------
 
