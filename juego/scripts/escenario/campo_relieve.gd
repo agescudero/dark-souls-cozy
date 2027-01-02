@@ -3,7 +3,8 @@ extends RefCounted
 ## El relieve de un tramo, calculado una vez en una rejilla de 0,5 m a partir de sus «formas» (datos puros, MapaRuinas o
 ## MapaCamara): la «distancia con signo» a lo pisable y la altura del suelo, que fuera de lo pisable es una ladera.
 ## Es la parte común de CampoRuinas y CampoCamara; cada subclase dice cuáles son sus formas y alturas (los métodos
-## «_…» que sobrescribe, como los abstractos de Java) y llama a calcular() al final de su _init.
+## «_…» que sobrescribe, como los abstractos de Java) y llama a calcular() al final de su _init. Con el terreno horneado
+## (tarea arranque-suelo) las rejillas no se calculan: se leen.
 ##
 ## Cómo es la ladera: cae desde lo pisable cercano («CAIDA» m por metro) y nunca sube tanto que tape a alguien que esté
 ## detrás de ella. La cámara mira al noroeste y baja 35°, así que un punto a «d» m al sureste de otro (en diagonal) solo
@@ -84,7 +85,15 @@ func _retocar(_p: Vector2, _s_p: float, h: float) -> float:
 
 # --- Cálculo -------------------------------------------------------------------------------------------
 
-func calcular() -> void:
+func calcular(horneado: TerrenoHorneado = null) -> void:
+	if horneado and horneado.completo:
+		_origen = horneado.relieve_origen
+		_nx = horneado.relieve_nx
+		_nz = horneado.relieve_nz
+		_s = horneado.relieve_s
+		_h = horneado.relieve_h
+		_losas = horneado.relieve_losas
+		return
 	var zona := _zona()
 	_formas = _lista_formas()
 	_origen = zona.position
@@ -113,6 +122,13 @@ func calcular() -> void:
 	_alturas()
 	_forma.clear()
 	_cercana.clear()
+	if horneado:
+		horneado.relieve_origen = _origen
+		horneado.relieve_nx = _nx
+		horneado.relieve_nz = _nz
+		horneado.relieve_s = _s
+		horneado.relieve_h = _h
+		horneado.relieve_losas = _losas
 
 
 # Cada forma solo mira los vértices de su alrededor: mucho más barato que preguntar por todas en cada vértice.

@@ -36,6 +36,10 @@ func _init(tramo: Tramo) -> void:
 
 
 func construir() -> void:
+	var cocido := _tramo.cocido()
+	if cocido.completo:
+		_leer(cocido)
+		return
 	_vecindad = _tramo.nivel.vecindad(_tramo)
 	var hueco := _tramo.caja_hueco()
 	_junto_hueco = hueco.grow(1.0) if hueco.has_area() else Rect2()
@@ -43,6 +47,47 @@ func construir() -> void:
 	_medir()
 	_malla()
 	_limites()
+	cocido.origen = _origen
+	cocido.nx = _nx
+	cocido.nz = _nz
+	cocido.s = _s
+	cocido.s_limite = _s_limite
+	cocido.s_propio = _s_propio
+	cocido.h = _h
+	cocido.propia = _propia
+
+
+## Con el terreno horneado (tarea arranque-suelo): las rejillas y los nodos, sin medir nada.
+func _leer(cocido: TerrenoHorneado) -> void:
+	_origen = cocido.origen
+	_nx = cocido.nx
+	_nz = cocido.nz
+	_s = cocido.s
+	_s_limite = cocido.s_limite
+	_s_propio = cocido.s_propio
+	_h = cocido.h
+	_propia = cocido.propia
+	_poner_malla(cocido.malla)
+	_poner_suelo(cocido.forma_suelo)
+	if cocido.forma_limites:
+		_poner_limites(cocido.forma_limites)
+
+
+func _poner_malla(malla: ArrayMesh) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Terreno"
+	mi.mesh = malla
+	mi.material_override = _tramo.material_suelo()
+	_tramo.add_child(mi)
+
+
+func _poner_suelo(forma: ConcavePolygonShape3D) -> void:
+	_tramo.cuerpo_estatico("SueloColision", forma, Transform3D.IDENTITY)
+
+
+## En su propia capa: paran a quien anda, pero no a las flechas ni a las bolas de fuego.
+func _poner_limites(forma: ConcavePolygonShape3D) -> void:
+	_tramo.cuerpo_estatico("Limites", forma, Transform3D.IDENTITY).collision_layer = Capas.LIMITES
 
 
 func nx() -> int:
@@ -166,11 +211,8 @@ func _malla() -> void:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var malla := ArrayMesh.new()
 	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mi := MeshInstance3D.new()
-	mi.name = "Terreno"
-	mi.mesh = malla
-	mi.material_override = _tramo.material_suelo()
-	_tramo.add_child(mi)
+	_tramo.cocido().malla = malla
+	_poner_malla(malla)
 	# Colisión: solo la parte del dibujo (el margen de bosque de fondo no se pisa nunca).
 	var caras := PackedVector3Array()
 	var dibujo := _tramo.mapa().grow(1.0)
@@ -185,7 +227,8 @@ func _malla() -> void:
 			caras.append_array([a, b, c, b, d, c])
 	var forma := ConcavePolygonShape3D.new()
 	forma.set_faces(caras)
-	_tramo.cuerpo_estatico("SueloColision", forma, Transform3D.IDENTITY)
+	_tramo.cocido().forma_suelo = forma
+	_poner_suelo(forma)
 
 
 func _en_hueco(i: int, j: int) -> bool:
@@ -221,8 +264,8 @@ func _limites() -> void:
 	var forma := ConcavePolygonShape3D.new()
 	forma.backface_collision = true  # las paredes paran por las dos caras
 	forma.set_faces(caras)
-	# En su propia capa: paran a quien anda, pero no a las flechas ni a las bolas de fuego.
-	_tramo.cuerpo_estatico("Limites", forma, Transform3D.IDENTITY).collision_layer = Capas.LIMITES
+	_tramo.cocido().forma_limites = forma
+	_poner_limites(forma)
 
 
 ## Trozos del borde (s = 0) que cruzan la celda (i, j). Esquinas: 0 (i, j), 1 (i+1, j), 2 (i+1, j+1), 3 (i, j+1).

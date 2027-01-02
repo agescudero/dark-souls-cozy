@@ -4,8 +4,8 @@ extends CampoRelieve
 ## sello, el mirador y el arranque de la bajada, con la ladera alrededor (al norte del mirador, el acantilado).
 
 
-func _init() -> void:
-	calcular()
+func _init(horneado: TerrenoHorneado = null) -> void:
+	calcular(horneado)
 
 
 func _zona() -> Rect2:

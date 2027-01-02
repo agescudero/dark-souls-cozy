@@ -35,6 +35,9 @@ juego/scripts/escenario/geometria | @humo
 juego/scripts/escenario/decorado.gd | @humo
 juego/scripts/escenario/constructor_ | @humo
 juego/scripts/escenario/esparcido | @humo
+juego/scripts/escenario/horneado | @humo tutorial_carga reinicio
+juego/scripts/escenario/terreno_horneado | @humo tutorial_carga reinicio
+juego/datos/horneado/ | @humo tutorial_carga
 juego/scripts/escenario/interactuable | @humo
 juego/scripts/escenario/emisor_choques | @humo
 juego/arte/ | @humo

@@ -286,6 +286,8 @@ Norma de todo el proyecto (decidida con Álvaro en la tarea `t2-mundo-continuo`)
    un tramo cuelgan de su nodo.
 4. Hoy todos se construyen al arrancar. Se mide el arranque en cada tramo nuevo; si sube más de 1 s en una tarea, se
    pregunta a Álvaro antes de cachear, repartir en fotogramas o cargar por proximidad.
+   El relieve, el suelo y el reparto del bosque van **horneados** (aprobado en `arranque-suelo`): `hornear.bat` tras
+   cambiar un mapa o un constructor.
 5. **Excepciones admitidas:** menú de inicio → partida, «Reiniciar» y, temporalmente, «Continuará…» → demo. Cualquier
    otra la aprueba Álvaro.
 6. No hay checkpoints: se reaparece en el **último memorial formado o descansado** (`EstadoJuego.memorial_activo`) o, antes del primero, al inicio del nivel.

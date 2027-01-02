@@ -59,6 +59,9 @@ conectarlo. Sin remoto, la referencia es `main` local.
      tocaron el mismo número, manda el código).
    - Un `.glb` o cualquier binario en conflicto **no se elige a ciegas**: resuelve los scripts de Python de los que sale
      y regenéralo (arte como código). Igual con escenas `.tscn` que no se entiendan.
+   - **Terreno horneado** (`juego/datos/horneado/`): no se elige un lado. Quédate con cualquiera para cerrar el choque y,
+     con los mapas ya fusionados, lanza `hornear.bat` y añade el resultado. Hazlo también si `main` trae cambios de mapas
+     sin conflicto (la firma ya no coincide).
    - Si el choque toca diseño (las dos ramas cambian la misma mecánica de forma distinta) o no estás seguro, para,
      enseña a Álvaro qué choca y pregunta. `git merge --abort` deja todo como estaba.
 5. **Ajustes al juntar:** aunque no haya conflictos de git, lo que entró de `main` puede dejar desfasada una ficha que

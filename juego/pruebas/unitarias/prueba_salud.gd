@@ -452,16 +452,6 @@ func _glbs_de_personaje() -> Array[String]:
 	return lista
 
 
-## Deuda con disparador: el suelo de los tramos alarga el arranque (juego/tasks/arranque-suelo/SPEC.md). Antes de añadir
-## un sexto tramo se hace esa tarea.
-func prueba_arranque_pendiente() -> void:
-	var nivel := NivelTutorial.new()
-	var tramos := nivel.tramos.size()
-	nivel.free()
-	var hecha := FileAccess.get_file_as_string("res://tasks/arranque-suelo/SPEC.md").contains("**Estado:** implementada")
-	comprobar(tramos <= 5 or hecha, "hay %d tramos: toca la tarea arranque-suelo antes (/game-refine arranque-suelo)" % tramos)
-
-
 ## Con reloj simulado (--fixed-fps) el reloj del PC va por libre: la lógica del juego y de los guiones mide el tiempo
 ## con Recursos.ahora_ms() (tarea bateria-estable). Se quedan con el del PC las medidas y la espera al hilo de audio.
 func prueba_nadie_mira_el_reloj_del_pc() -> void:

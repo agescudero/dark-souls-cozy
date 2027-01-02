@@ -1,7 +1,7 @@
 # Mundo continuo — mecánica
 
 > El juego es un único escenario: de una zona a otra se anda, sin pantallas de carga. **Palabras clave:** mundo, tramo,
-> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, santuario, foso, rampa, ladera, cámara de la llama, tramo 3, tramo 4, sello, sala del sello, mirador, bajada, jefe, lejos, dormir, rendimiento, MultiMesh.
+> continuo, costura, pantalla de carga, zona nueva, desplazamiento, ampliar el nivel, horneado, arranque, santuario, foso, rampa, ladera, cámara de la llama, tramo 3, tramo 4, sello, sala del sello, mirador, bajada, jefe, lejos, dormir, rendimiento, MultiMesh.
 
 ## Qué hace (para el jugador)
 - Se pasa de una zona a la siguiente andando, sin fundidos ni cargas, y no se nota dónde acaba una.
@@ -78,5 +78,5 @@ nombra a otro; excepciones admitidas, menú → partida, «Reiniciar» y «Conti
 - Tarea `t3-ritual-fase1`: la cámara del jefe es un tramo con sellos de brasas (`Capas.LIMITES`) que cierran entrada y salida; sigue sin cambio de escena ([jefe_mago_negro](jefe_mago_negro.md)).
 - Tarea `vista-arcana`: la cámara de la llama gana un conjunto arcano (pretil este que se esfuma con la túnica, puente y oratorio a +10 con vasijas y una llamita) y un «paso» en los límites del terreno (`Tramo.caja_paso()`); lo enciende la derrota en el fotograma 84 ([vista_arcana](vista_arcana.md)).
 
-- **Antes de añadir un sexto tramo:** hay que hacer `juego/tasks/arranque-suelo` (lo vigila `prueba_salud`).
+- Tarea `arranque-suelo`: el terreno va horneado (montar los cinco tramos pasó de 6,4 a 1,9 s). **Zona nueva o mapa cambiado:** `hornear.bat` ([escenario_tramos](../estructura/escenario_tramos.md)).
 - Tarea `t5-atmosfera`: el remate de ⑭. Antes del «Continuará…» (`FinProvisional.antes` → `RemateDescenso`): el caballero sin control y a salvo, mirando al norte; la cámara va al poblado (2 s) y espera (4 s). No se salta; la pausa lo congela.

@@ -28,6 +28,16 @@ func _init(tramo: Tramo) -> void:
 
 
 func construir() -> void:
+	var cocido := _tramo.cocido()
+	if cocido.completo:
+		_rng.state = cocido.rng_estado
+	else:
+		_repartir(cocido)
+	_dibujar(cocido)
+
+
+## El reparto: dónde va cada árbol (lo que se hornea).
+func _repartir(cocido: TerrenoHorneado) -> void:
 	var terreno := _tramo.terreno
 	var celdas := {}  ## Vector2i (celda de 2 m) → posiciones de los árboles que caen en ella
 	var arboles: Array[Vector2] = []
@@ -60,7 +70,8 @@ func construir() -> void:
 				_plantar(p, arboles, celdas)
 			x += paso
 		y += paso
-	_dibujar(arboles, fijos)
+	_colocar(arboles, fijos, cocido)
+	cocido.rng_estado = _rng.state
 
 
 ## ¿Se queda un árbol ya repartido? Fuera si cae en el suelo de otro tramo, si un vecino ha abierto camino ahí o si
@@ -79,18 +90,11 @@ func _se_queda(p: Vector2, fijo: bool) -> bool:
 
 
 # Reparto en variantes y troncos con colisión cerca del camino.
-func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
+func _colocar(arboles: Array[Vector2], fijos: PackedVector2Array, cocido: TerrenoHorneado) -> void:
 	var forzados := _tramo.arboles_forzados()
-	var variantes := _mallas_arbol()
 	var por_variante: Array = [[], [], [], []]
-	var troncos := StaticBody3D.new()
-	troncos.name = "Troncos"
-	troncos.collision_layer = Capas.ESCENARIO
-	troncos.collision_mask = 0
-	_tramo.add_child(troncos)
-	var forma_tronco := CylinderShape3D.new()
-	forma_tronco.radius = 0.25
-	forma_tronco.height = 3.0
+	var troncos := PackedVector3Array()
+	var copas := PackedVector2Array()
 	for p in arboles:
 		# Los tres sorteos se hacen siempre, también para los que la criba va a quitar.
 		var esc := _rng.randf_range(0.8, 1.35)
@@ -113,14 +117,33 @@ func _dibujar(arboles: Array[Vector2], fijos: PackedVector2Array) -> void:
 			variante = 3  # sin copa: la arboleda muerta y los árboles de los caballeros sentados (que no los tape)
 		(por_variante[variante] as Array).append(t)
 		if variante != 3:
-			_tramo.copas.append(p)
+			copas.append(p)
 		if _tramo.terreno.s_en(p) > LEJOS_COLISION:
-			var col := CollisionShape3D.new()
-			col.shape = forma_tronco
-			col.position = Vector3(p.x, h + 1.5, p.y)
-			troncos.add_child(col)
+			troncos.append(Vector3(p.x, h + 1.5, p.y))
+	cocido.arboles = por_variante
+	cocido.troncos = troncos
+	cocido.copas = copas
+
+
+# Los nodos: troncos con choque y un MultiMesh por variante.
+func _dibujar(cocido: TerrenoHorneado) -> void:
+	_tramo.copas.append_array(cocido.copas)
+	var variantes := _mallas_arbol()
+	var troncos := StaticBody3D.new()
+	troncos.name = "Troncos"
+	troncos.collision_layer = Capas.ESCENARIO
+	troncos.collision_mask = 0
+	_tramo.add_child(troncos)
+	var forma_tronco := CylinderShape3D.new()
+	forma_tronco.radius = 0.25
+	forma_tronco.height = 3.0
+	for posicion in cocido.troncos:
+		var col := CollisionShape3D.new()
+		col.shape = forma_tronco
+		col.position = posicion
+		troncos.add_child(col)
 	for v in variantes.size():
-		var lista: Array = por_variante[v]
+		var lista: Array = cocido.arboles[v]
 		for parte: int in 2:  # 0 tronco, 1 copa
 			if variantes[v][parte] == null or lista.is_empty():
 				continue

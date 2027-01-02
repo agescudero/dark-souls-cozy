@@ -4,8 +4,8 @@ extends CampoRelieve
 ## alrededor, el muro de contención de la escalinata y el borde del foso.
 
 
-func _init() -> void:
-	calcular()
+func _init(horneado: TerrenoHorneado = null) -> void:
+	calcular(horneado)
 
 
 func _zona() -> Rect2:
