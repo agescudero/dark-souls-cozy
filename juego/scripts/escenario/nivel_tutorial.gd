@@ -47,6 +47,36 @@ func _enter_tree() -> void:
 	_t0 = Time.get_ticks_msec()
 
 
+## El destino de «Avanzar», el memorial activo o el despertar.
+func punto_de_aparicion() -> Vector2:
+	if AVANCES.has(EstadoJuego.avance):
+		var datos: Array = AVANCES[EstadoJuego.avance]
+		var desp: Vector3 = datos[1]
+		return (datos[0] as Vector2) + Vector2(desp.x, desp.z)
+	if owner and EstadoJuego.memorial_activo_en(owner.scene_file_path):
+		var t: Transform3D = EstadoJuego.memorial_activo["transform"]
+		return Vector2(t.origin.x, t.origin.z)
+	return MapaTutorial.BEATS[&"Inicio"]
+
+
+## Además, los que el avance usa nada más llegar (aunque queden a más de 45 m).
+func iniciales() -> Array[Tramo]:
+	var r := super()
+	for t: Tramo in _tramos_del_avance(EstadoJuego.avance):
+		if not t in r:
+			r.append(t)
+	return r
+
+
+func _tramos_del_avance(id: StringName) -> Array[Tramo]:
+	var r: Array[Tramo] = []
+	if id == &"tras_mago" or id in AVANCES_TRAS_EL_JEFE:
+		r.append(camara)
+	if id == &"mirador" or id in AVANCES_DEL_DESCENSO:
+		r.append(sello)
+	return r
+
+
 func _al_completar() -> void:
 	if EstadoJuego.avance != &"":
 		aplicar_avance.call_deferred()  # tras TutorialInicio._empezar, que también va aplazado
@@ -80,6 +110,8 @@ func aplicar_avance() -> void:
 	var j := get_tree().get_first_node_in_group(&"jugador") as Jugador
 	if not AVANCES.has(id) or not j:
 		return
+	for t in _tramos_del_avance(id):
+		asegurar(t)
 	inicio.omitir()
 	var datos: Array = AVANCES[id]
 	var local: Vector2 = datos[0]
@@ -127,5 +159,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 func abrir_paso_de_depuracion() -> void:
+	asegurar(camara)
+	asegurar(sello)
 	camara.apagar_combate()
 	sello.sala.abrir_ya()

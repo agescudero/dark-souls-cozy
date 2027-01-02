@@ -36,6 +36,12 @@ func cuantos() -> int:
 var fps_fijos := 0
 
 
+## El reloj del PC, en µs: para repartir trabajo entre fotogramas (MontajeTramos), donde cuenta lo que tarda de verdad.
+## La lógica del juego usa ahora_ms().
+func reloj_pc_us() -> int:
+	return Time.get_ticks_usec()
+
+
 ## El reloj del juego, en ms: lo que usa la lógica para medir duraciones (no lo frenan la pausa ni la escala de tiempo).
 ## Al jugar es el del PC. En las pruebas, con --fixed-fps, el motor va más deprisa que el PC y se cuentan fotogramas.
 func ahora_ms() -> int:

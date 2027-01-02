@@ -18,6 +18,7 @@ const CELDA := 0.25  ## m: rejilla de celdas prohibidas por los objetos
 ## El centro del camino empieza a 1 m del borde; la distancia sale interpolada de la rejilla del terreno (de 0,5 m),
 ## que en las puntas de los caminos se desvía unos centímetros: 0,9 deja holgura.
 const UMBRAL_CENTRO := 0.9
+const POR_PASO := 1500  ## candidatos por paso del montaje (≈ 3 ms)
 
 ## Por tipo: densidades (piezas/m²) en el bosque, el borde y el centro del camino; tamaño (m) mínimo y máximo.
 const TIPOS := {
@@ -40,6 +41,11 @@ var _prohibido := PackedByteArray()
 var _origen := Vector2.ZERO
 var _nx := 0
 var _nz := 0
+var _rng := RandomNumberGenerator.new()
+var _criba := RandomNumberGenerator.new()
+var _puntos := PackedVector2Array()
+var _transformadas: Array[Transform3D] = []
+var _colores := PackedColorArray()
 
 
 func _init(tramo: Tramo) -> void:
@@ -47,58 +53,65 @@ func _init(tramo: Tramo) -> void:
 	_tramo = tramo
 
 
-func _ready() -> void:
+## Los pasos del reparto (Tramo.pasos()): cada tipo se sortea a trozos de POR_PASO candidatos y se dibuja al final.
+func pasos() -> Array[Callable]:
 	var zona := _tramo.mapa().grow(MARGEN)
 	_vecindad = _tramo.nivel.vecindad(_tramo)
 	_marcar_objetos(zona)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEMILLA
-	var criba := RandomNumberGenerator.new()
-	criba.seed = SEMILLA + 1
-	var sombreador: Shader = load("res://arte/shaders/esparcido.gdshader")
-	var ruido: Texture2D = load("res://arte/texturas/ruido.png")
+	_rng.seed = SEMILLA
+	_criba.seed = SEMILLA + 1
+	var r: Array[Callable] = []
 	for tipo: StringName in TIPOS:
-		var datos: Dictionary = TIPOS[tipo]
-		var densidad: Array = datos["densidad"]
-		var tam: Array = datos["tam"]
-		var maxima: float = densidad.max()
-		var cuantos := int(zona.get_area() * maxima)
-		var pts := PackedVector2Array()
-		var transformadas: Array[Transform3D] = []
-		var colores: Array[Color] = []
-		var hasta := _tramo.esparcido_hasta()
-		for i in cuantos:
-			var p := zona.position + Vector2(rng.randf(), rng.randf()) * zona.size
-			var s := _tramo.terreno.s_propio_en(p)
-			if s < -hasta:
-				continue
-			var d := _densidad(densidad, s)
-			var hueco := tipo == &"matas" and _tramo.hueco_con_hierba(p)
-			if hueco:  # hierba en el hueco de una losa que falta
-				d = maxima
-			if rng.randf() * maxima >= d or not _libre(p, hueco):
-				continue
-			var esc := rng.randf_range(tam[0] as float, tam[1] as float)
-			var b := Basis(Vector3.UP, rng.randf() * TAU)
-			if tipo == &"hojas":
-				b = b * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
-			var hundido := -0.3 * esc if tipo == &"piedras" else 0.004
-			var paleta: Array = COLORES[tipo]
-			var color := (paleta[rng.randi() % paleta.size()] as Color) * rng.randf_range(0.85, 1.15)
-			if not _se_queda(p, s, d, densidad, criba):
-				continue
-			pts.append(p)
-			transformadas.append(Transform3D(b.scaled(Vector3.ONE * esc), Vector3(p.x, _tramo.terreno.h_en(p) + hundido, p.y)))
-			colores.append(color)
-		posiciones[tipo] = pts
-		var mat := ShaderMaterial.new()
-		mat.shader = sombreador
-		mat.set_shader_parameter(&"tipo", TIPOS.keys().find(tipo))
-		mat.set_shader_parameter(&"ruido", ruido)
-		for mmi in Trozos.multimallas(self, String(tipo), _malla(tipo), mat, transformadas, _tramo.desplazamiento(),
-				PackedColorArray(colores)):
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var cuantos := int(zona.get_area() * (TIPOS[tipo]["densidad"] as Array).max())
+		for desde in range(0, cuantos, POR_PASO):
+			r.append(_sortear.bind(tipo, zona, mini(POR_PASO, cuantos - desde)))
+		r.append(_dibujar.bind(tipo))
+	return r
 
+
+func _sortear(tipo: StringName, zona: Rect2, cuantos: int) -> void:
+	var datos: Dictionary = TIPOS[tipo]
+	var densidad: Array = datos["densidad"]
+	var tam: Array = datos["tam"]
+	var maxima: float = densidad.max()
+	var hasta := _tramo.esparcido_hasta()
+	for i in cuantos:
+		var p := zona.position + Vector2(_rng.randf(), _rng.randf()) * zona.size
+		var s := _tramo.terreno.s_propio_en(p)
+		if s < -hasta:
+			continue
+		var d := _densidad(densidad, s)
+		var hueco := tipo == &"matas" and _tramo.hueco_con_hierba(p)
+		if hueco:  # hierba en el hueco de una losa que falta
+			d = maxima
+		if _rng.randf() * maxima >= d or not _libre(p, hueco):
+			continue
+		var esc := _rng.randf_range(tam[0] as float, tam[1] as float)
+		var b := Basis(Vector3.UP, _rng.randf() * TAU)
+		if tipo == &"hojas":
+			b = b * Basis(Vector3.RIGHT, _rng.randf_range(-0.25, 0.25))
+		var hundido := -0.3 * esc if tipo == &"piedras" else 0.004
+		var paleta: Array = COLORES[tipo]
+		var color := (paleta[_rng.randi() % paleta.size()] as Color) * _rng.randf_range(0.85, 1.15)
+		if not _se_queda(p, s, d, densidad, _criba):
+			continue
+		_puntos.append(p)
+		_transformadas.append(Transform3D(b.scaled(Vector3.ONE * esc), Vector3(p.x, _tramo.terreno.h_en(p) + hundido, p.y)))
+		_colores.append(color)
+
+
+func _dibujar(tipo: StringName) -> void:
+	posiciones[tipo] = _puntos.duplicate()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://arte/shaders/esparcido.gdshader")
+	mat.set_shader_parameter(&"tipo", TIPOS.keys().find(tipo))
+	mat.set_shader_parameter(&"ruido", load("res://arte/texturas/ruido.png"))
+	for mmi in Trozos.multimallas(self, String(tipo), _malla(tipo), mat, _transformadas, _tramo.desplazamiento(),
+			_colores):
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_puntos.clear()
+	_transformadas.clear()
+	_colores.clear()
 
 
 func _densidad(densidad: Array, s: float) -> float:

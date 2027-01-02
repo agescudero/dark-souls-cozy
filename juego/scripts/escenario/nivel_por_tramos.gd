@@ -24,17 +24,35 @@ var _fondos: Array[Rect2] = []
 var usar_horneado := true
 var carpeta_horneado := Horneado.CARPETA
 var _horneados := {}
+var _rutas_horneado := {}
 var _horneados_leidos := false
 
+## Montaje por proximidad (tarea carga-por-proximidad): de entrada solo se montan los tramos de «iniciales()» y el resto
+## los monta MontajeTramos mientras se juega. El piloto lo monta todo de golpe salvo que el guion pida lo contrario.
+var gradual := EstadoJuego.carga_gradual
+var montaje: MontajeTramos
+var listo := false  ## ya se puede jugar: los tramos iniciales están montados
 
-## Lo horneado de un tramo, o null si hay que calcularlo.
-func horneado_de(t: Tramo) -> TerrenoHorneado:
+
+## El archivo horneado de un tramo («» si hay que calcularlo). La primera vez comprueba que valen todos.
+func ruta_horneado(t: Tramo) -> String:
 	if not usar_horneado:
-		return null
+		return ""
 	if not _horneados_leidos:
 		_horneados_leidos = true
-		_horneados = Horneado.leer(carpeta_horneado, ficha_tramos())
-	return _horneados.get(String(t.name))
+		_rutas_horneado = Horneado.comprobar(carpeta_horneado, ficha_tramos())
+	return _rutas_horneado.get(String(t.name), "")
+
+
+## Lo horneado de un tramo, o null si hay que calcularlo. Se lee al pedirlo, cada tramo el suyo.
+func horneado_de(t: Tramo) -> TerrenoHorneado:
+	var ruta := ruta_horneado(t)
+	if ruta == "":
+		return null
+	if not _horneados.has(ruta):
+		var h := ResourceLoader.load(ruta) as TerrenoHorneado
+		_horneados[ruta] = h if h and h.completo else null
+	return _horneados[ruta]
 
 
 ## [nombre, script, desplazamiento] de cada tramo: lo que entra en la firma de lo horneado.
@@ -54,37 +72,78 @@ func agregar_tramo(t: Tramo, nombre: String, desplazamiento := Vector3.ZERO) -> 
 	add_child(t)
 
 
-## Carga por partes (tarea menu-inicio): antes de entrar en el árbol, Transicion saca los tramos y luego los añade uno
+## Carga por partes (tarea menu-inicio): antes de entrar en el árbol, Transicion aplaza los tramos y luego los monta uno
 ## por fotograma; el nivel no se da por montado hasta completar(). Cargado de golpe (F6, pruebas), todo pasa en _ready.
 var por_partes := false
-signal completado  ## el nivel cargado por partes ya está entero
+signal completado  ## el nivel cargado por partes ya está listo para jugar (sus tramos iniciales)
 
 
-## Saca los tramos (con el nivel aún fuera del árbol) y los devuelve en orden; siguen en «tramos».
+## Aplaza los tramos (con el nivel aún fuera del árbol) y devuelve, en orden, los que hay que montar antes de jugar.
 func separar_tramos() -> Array[Tramo]:
 	por_partes = true
 	for t in tramos:
-		remove_child(t)
-	return tramos.duplicate()
+		t.aplazado = true
+	return iniciales()
 
 
-func anadir_tramo(i: int) -> void:
-	add_child(tramos[i])
+func anadir_tramo(t: Tramo) -> void:
+	asegurar(t)
 
 
-## Con todos los tramos dentro.
+## Con los tramos iniciales montados.
 func completar() -> void:
 	por_partes = false
+	listo = true
 	completado.emit()
 	_al_completar()
 
 
+## Dónde va a aparecer el caballero (x, z): lo que hay cerca se monta antes de jugar.
+func punto_de_aparicion() -> Vector2:
+	return Vector2.ZERO
+
+
+## Los tramos que hay que montar antes de jugar: todos si la carga no es gradual; si lo es, el primero (pone al caballero
+## como empieza la partida) y los que ya están cerca de donde aparece.
+func iniciales() -> Array[Tramo]:
+	var r: Array[Tramo] = []
+	var p := punto_de_aparicion()
+	for i in tramos.size():
+		if not gradual or i == 0 or ReglasActivacion.urgente(distancia(tramos[i], p)):
+			r.append(tramos[i])
+	return r
+
+
+## De un punto del mundo al dibujo de un tramo con su margen de bosque (0 dentro).
+func distancia(t: Tramo, p: Vector2) -> float:
+	return ReglasActivacion.distancia_a_rect(p, _fondos[tramos.find(t)])
+
+
+## El tramo, entero ya: si está a medias se termina de golpe. Lo que hable con un tramo lejano lo pide antes.
+func asegurar(t: Tramo) -> void:
+	if t.montado or not t.is_inside_tree():
+		return
+	t.montar()
+	t.visible = true
+	t.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## Un tramo montado mientras se juega, lejos: queda dormido.
+func dejar_montado(t: Tramo) -> void:
+	activacion.dejar_dormido(t)
+
+
 func _ready() -> void:
-	if not por_partes:
-		_al_completar()
+	if por_partes:
+		return
+	if gradual:
+		for t in iniciales():
+			asegurar(t)
+	listo = true
+	_al_completar()
 
 
-## Lo que la subclase hace con el nivel ya entero (nunca en su _ready: en la carga por partes aún no hay tramos).
+## Lo que la subclase hace con el nivel listo (nunca en su _ready: en la carga por partes aún no hay tramos montados).
 func _al_completar() -> void:
 	pass
 
@@ -93,11 +152,20 @@ func _al_completar() -> void:
 func _enter_tree() -> void:
 	add_to_group(&"mapa")
 	add_to_group(&"nivel")
+	if gradual:  # antes que el _ready de los tramos
+		for t in tramos:
+			t.aplazado = true
+	for t in tramos:
+		if t.aplazado and not t.montado:
+			t.visible = false
+			t.process_mode = Node.PROCESS_MODE_DISABLED
 	if activacion == null:
 		activacion = ActivacionTramos.new(self)
 		add_child(activacion, false, Node.INTERNAL_MODE_BACK)
 		ritmo = RitmoPersonajes.new()
 		add_child(ritmo, false, Node.INTERNAL_MODE_BACK)
+		montaje = MontajeTramos.new(self)
+		add_child(montaje, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Contrato de los niveles (ver Nivel.zona_poblada_en): los niveles por tramos no tienen aún zonas pobladas.

@@ -43,20 +43,34 @@ var _t_bola := -1.0  ## s que faltan para que conjure el mago (< 0: nada pendien
 var _salvas_vistas := 0
 
 
-func _ready() -> void:
-	add_to_group(ReinicioMundo.GRUPO)
-	director = DirectorDisparos.new()
-	director.name = "Director"
-	add_child(director)
+## Los pasos del montaje (Tramo.pasos()), ya colgado del tramo: un enemigo por paso.
+func pasos() -> Array[Callable]:
+	var r: Array[Callable] = [func() -> void:
+		director = DirectorDisparos.new()
+		director.name = "Director"
+		add_child(director)]
 	for i in FormacionMuro.X_TRES.size():
-		var e := _crear(ESCENA_ESCUDO, "Escudo%d" % i, Vector2(FormacionMuro.X_TRES[i], reglas.z_ini)) as Esqueleto
-		e.quemado.connect(_al_quemar)
-		escudos.append(e)
-		_x.append(FormacionMuro.X_TRES[i])
+		r.append(_poner_escudo.bind(i))
 	for i in MapaDescenso.MURO_ARQUEROS.size():
-		var a := _crear(ESCENA_ARQUERO, "Arquero%d" % i, MapaDescenso.MURO_ARQUEROS[i]) as Arquero
-		director.registrar(a)
-		arqueros.append(a)
+		r.append(_poner_arquero.bind(i))
+	r.append(_poner_mago_y_tronco)
+	return r
+
+
+func _poner_escudo(i: int) -> void:
+	var e := _crear(ESCENA_ESCUDO, "Escudo%d" % i, Vector2(FormacionMuro.X_TRES[i], reglas.z_ini)) as Esqueleto
+	e.quemado.connect(_al_quemar)
+	escudos.append(e)
+	_x.append(FormacionMuro.X_TRES[i])
+
+
+func _poner_arquero(i: int) -> void:
+	var a := _crear(ESCENA_ARQUERO, "Arquero%d" % i, MapaDescenso.MURO_ARQUEROS[i]) as Arquero
+	director.registrar(a)
+	arqueros.append(a)
+
+
+func _poner_mago_y_tronco() -> void:
 	mago = _crear(ESCENA_MAGO, "Mago", MapaDescenso.MURO_MAGO) as EsqueletoMago
 	mago.bajo_director = true  # no tira por su cuenta: se lo pide _tiros_del_mago()
 	mago.salva_el_borde = true  # tira desde la cornisa
@@ -70,6 +84,7 @@ func _ready() -> void:
 	cuna.suelo = MapaDescenso.altura
 	cuna.soltado.connect(_soltar_tronco)
 	add_child(cuna)
+	add_to_group(ReinicioMundo.GRUPO)  # ya está entero
 	_buscar.call_deferred()  # el jugador aún no está listo
 
 

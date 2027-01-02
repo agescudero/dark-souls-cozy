@@ -284,8 +284,9 @@ Norma de todo el proyecto (decidida con Álvaro en la tarea `t2-mundo-continuo`)
 3. Un tramo **no nombra a otro**: lo que necesite de sus vecinos (qué es pisable, alturas) se lo da el compositor
    (`NivelPorTramos`). Así, más adelante, se podrá construir y borrar por proximidad sin reescribirlo. Las secuencias de
    un tramo cuelgan de su nodo.
-4. Hoy todos se construyen al arrancar. Se mide el arranque en cada tramo nuevo; si sube más de 1 s en una tarea, se
-   pregunta a Álvaro antes de cachear, repartir en fotogramas o cargar por proximidad.
+4. Se cargan **por proximidad** (`carga-por-proximidad`): al arrancar, solo los cercanos; los demás, a trozos mientras
+   se juega (`MontajeTramos`), y no se borran. Cada tramo declara sus `pasos()` de montaje y sus `recursos()`, y no
+   supone que los demás estén montados (quien los necesite, `NivelPorTramos.asegurar()`).
    El relieve, el suelo y el reparto del bosque van **horneados** (aprobado en `arranque-suelo`): `hornear.bat` tras
    cambiar un mapa o un constructor.
 5. **Excepciones admitidas:** menú de inicio → partida, «Reiniciar» y, temporalmente, «Continuará…» → demo. Cualquier

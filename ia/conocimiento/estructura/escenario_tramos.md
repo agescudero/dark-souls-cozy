@@ -1,7 +1,7 @@
 # Estructura: escenario — tramos (`juego/scripts/escenario/`, el mundo continuo)
 
 > Cómo se construye y se compone un nivel por tramos dentro de una sola escena. **Palabras clave:** tramo, mundo
-> continuo, costura, zona nueva, desplazamiento, terreno, rejilla, límites invisibles, bosque, esparcido, santuario,
+> continuo, costura, proximidad, montaje, zona nueva, desplazamiento, terreno, rejilla, límites invisibles, bosque, esparcido, santuario,
 > foso, rampa, ladera.
 
 ## Base y composición
@@ -12,20 +12,29 @@ Contrato de un tramo, en **coordenadas locales** (su origen es el desplazamiento
   `zona_en()`, `suelo_en()`), aspecto (`color_suelo()`, `material_suelo()`), ganchos del bosque y del esparcido
   (`arboles_fijos()`, `arboles_forzados()` (abetos con copa que se plantan siempre: el seto de la repisa), `admite_arbol()`, `estorba_arbol()`, `arbol_muerto()`, `objetos_solidos()`,
   `admite_esparcido()`, `esparcido_hasta()`), relieve (`altura_fondo()`, `hueco()` y `caja_hueco()` para suelos que
-  faltan, `suelo_seguro()`, `dano_caida()`) y `construir_suelo()` / `construir_bosque()` / `construir_esparcido()`.
+  faltan, `suelo_seguro()`, `dano_caida()`) y `pasos_suelo()` / `construir_bosque()` / `pasos_esparcido()`.
+- **Montaje** (`carga-por-proximidad`): el tramo no construye en `_ready`, sino en `pasos() -> Array[Callable]` (cada
+  paso, idealmente < 8 ms; uno que devuelva un `Array` antepone esos subpasos, y su lambda se declara así, no `-> void`).
+  `avanzar_montaje()` da uno; `montar()`, todos. Señal `terminado`, `montado`, `aplazado`. `recursos()` lista las escenas
+  y modelos que instancia, para leerlos en segundo plano. **Un tramo nuevo declara los dos.** A medias está oculto y sin
+  procesar.
 
 ### `nivel_por_tramos.gd` — `NivelPorTramos` (Node3D)
 La lista de tramos y la conversión mundo ↔ local. Compone lo pisable (máximo), la altura (continua) y el dueño de cada
 celda (orden de la lista y `mapa()`). Grupos `mapa` y `nivel`.
-- **Carga por partes** (`menu-inicio`): `por_partes`, `separar_tramos()`, `anadir_tramo(i)`, `completar()`, señal `completado`; las subclases hacen en `_al_completar()` lo que necesite el nivel entero.
+- **Carga por partes** (`menu-inicio`): `por_partes`, `separar_tramos()`, `anadir_tramo(t)`, `completar()`, señal `completado` (ya se puede jugar); las subclases hacen en `_al_completar()` lo que necesite los tramos iniciales.
+- **Proximidad** (`carga-por-proximidad`): con `gradual` (`EstadoJuego.carga_gradual`: al jugar; con el piloto o `--script`, no) `iniciales()` son el primer tramo (pone al caballero como empieza la partida) y los que estén a < 45 m de `punto_de_aparicion()`; el resto lo monta `MontajeTramos`. **Quien hable con un tramo que puede estar lejos llama antes a `asegurar(t)`.**
 - **Entrada:** `agregar_tramo()`, `zona_en()`, `suelo_en()`, `zona_poblada_en()` (false), `tramo_en()`, `dueno()`,
   `muestra()`, `vecindad()`, `transitable()`, `altura()`, `altura_pisable()`, `color_suelo()`, `suelo_seguro()`.
 
 ### `reglas_activacion.gd` — `ReglasActivacion` (RefCounted; reglas puras; `solo-lo-que-se-ve`)
-Qué se duerme por lejanía: `distancia_a_rect()`, `tramo_dormido()` (45/40 m, 2 s de espera, nunca en combate) y `ritmo()` de un personaje (`Ritmo`: completo, reducido fuera de pantalla, quieto a más de 40/38 m). **Pruebas:** `prueba_planes`.
+Qué se duerme por lejanía (y qué toca montar: `urgente()`, `siguiente()`): `distancia_a_rect()`, `tramo_dormido()` (45/40 m, 2 s de espera, nunca en combate) y `ritmo()` de un personaje (`Ritmo`: completo, reducido fuera de pantalla, quieto a más de 40/38 m). **Pruebas:** `prueba_planes`.
 
 ### `activacion_tramos.gd` — `ActivacionTramos` (Node; hijo interno de `NivelPorTramos`; `solo-lo-que-se-ve`)
 Duerme (ocultos y `PROCESS_MODE_DISABLED`) los tramos lejos del caballero y de donde mira la cámara; espera 2 s y no duerme si hay un `Enemigo.en_combate()`. Con `Tramo.bloquea_activacion()` (la panorámica) no toca nada. Al despertar, se hace visible y vuelve a procesar al tic siguiente (no todo en un fotograma). **Entrada:** `dormido(t)`, `NivelPorTramos.activacion`.
+
+### `montaje_tramos.gd` — `MontajeTramos` (Node; hijo interno de `NivelPorTramos`; `carga-por-proximidad`)
+Mientras se juega, monta el tramo pendiente más cercano a menos de `ReglasActivacion.MONTAR_TRAMO` (80 m): pide sus `recursos()` y su horneado en segundo plano y da pasos hasta `PRESUPUESTO_MS` (4 ms) por fotograma; al acabar queda dormido. A menos de 45 m sin estar entero, lo termina de golpe con aviso y lo cuenta en `forzados`. **Pruebas:** `tutorial_carga`.
 
 ### `acompana_caballero.gd` — `AcompanaCaballero` (Node3D; lo crea `AtmosferaTutorial`, cuelga del nivel)
 `LunaJugador` y el viento del campamento: siguen al caballero por todo el nivel, con el tramo 1 dormido o no.
@@ -46,10 +55,10 @@ en `TerrenoHorneado`; un fuente nuevo que cambie el terreno, en `PREFIJOS`. En e
 Reparte lo repetido en celdas de 25 m del mundo (`LADO`), un `MultiMeshInstance3D` por celda (`nombre`, `nombre_1`...: se buscan por prefijo). **Entrada:** `celdas()` (pura), `multimallas()`. Lo usan `ConstructorBosque` y `Esparcido`. **Pruebas:** `prueba_planes`, `tutorial_decorado`.
 
 ### `constructor_terreno.gd` — `ConstructorTerreno` (RefCounted)
-Rejilla de 0,5 m alineada en el mundo: malla «Terreno», colisión «SueloColision» y «Limites» invisibles (capa
+Rejilla de 0,5 m alineada en el mundo: malla «Terreno», colisión «SueloColision» (en trozos de 8.000 triángulos) y «Limites» invisibles (capa
 `Capas.LIMITES`: los personajes chocan, las flechas pasan). En un hueco sin suelo no hay malla, colisión ni pared. Fuera
 de `vecindad()` mide con los datos del tramo (es casi todo el mundo y ahorra segundos).
-- **Entrada:** `construir()` (con lo horneado, `_leer()`; si no, `_medir()`, `_malla()`, `_limites()`), `punto()`, `s_en()`,
+- **Entrada:** `construir()` (con lo horneado, `pasos_de_lectura()`; si no, `_medir()`, `_malla()`, `_limites()`), `punto()`, `s_en()`,
   `s_propio_en()`, `h_en()`.
 
 ### `constructor_bosque.gd` — `ConstructorBosque` (RefCounted)

@@ -41,11 +41,13 @@ func construir() -> void:
 	_muros.collision_layer = Capas.ESCENARIO
 	_muros.collision_mask = 0
 	_padre.add_child(_muros)
+
+func pasos() -> Array[Callable]:
+	var r: Array[Callable] = [construir]
 	for n in MapaCamara.MUROS.size():
-		_muro(n, MapaCamara.MUROS[n])
-	_objetos()
-	_monumental()
-	_fuegos()
+		r.append(_muro.bind(n, MapaCamara.MUROS[n]))
+	r.append_array([_objetos, _monumental, _fuegos])
+	return r
 
 
 # Cada tramo recto de la línea del muro se parte en piezas cortas, para que sigan la escalinata. Las piezas de en medio

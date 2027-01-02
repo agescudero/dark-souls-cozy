@@ -350,18 +350,25 @@ static func altura_rampa(p: Vector2) -> float:
 
 
 ## Metros desde el patio hasta «p» por dentro de la rampa.
-static func recorrido_rampa(p: Vector2) -> float:
+static func recorrido_rampa(p: Vector2, base: Array = []) -> float:
+	if base.is_empty():
+		base = base_rampa()
 	var q := p
 	var d := Geometria.distancia_polilinea(p, RAMPA)
 	var medio := ANCHO_RAMPA * 0.5
 	if d > medio:  # fuera: el punto del borde más cercano
 		var eje := _mas_cercano(RAMPA, p, false)
 		q = eje + (p - eje).limit_length(medio)
+	return _recorrido_hasta(q, base[0], base[1])
+
+
+## [esquinas de la rampa, metros hasta cada una]: lo que no depende del punto (se calcula una vez al medir muchos).
+static func base_rampa() -> Array:
 	var esquinas := _esquinas_rampa()
 	var recorridos := PackedFloat32Array()
 	for i in esquinas.size():
 		recorridos.append(_recorrido_hasta(esquinas[i], esquinas, recorridos))
-	return _recorrido_hasta(q, esquinas, recorridos)
+	return [esquinas, recorridos]
 
 
 ## Metros desde el patio hasta la repisa por la rampa.

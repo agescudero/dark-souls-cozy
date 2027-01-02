@@ -48,6 +48,7 @@ const VEL_PUESTO := 4.0  ## m/s como mucho para no perder el sitio al girar el b
 @export_group("")
 
 var tramo: TramoDescenso
+var por_pasos := false  ## lo monta su tramo, paso a paso (pasos()); si no, entero al entrar en el árbol
 var estado := FormacionMarcha.Estado.ESPERA
 var soldados: Array[Esqueleto] = []
 var centro := MapaDescenso.EJERCITO_CENTRO  ## del bloque, local del tramo
@@ -72,14 +73,28 @@ var _jugador: Jugador
 
 
 func _ready() -> void:
-	add_to_group(ReinicioMundo.GRUPO)
-	_poner_caido()
+	if not por_pasos:
+		for paso in pasos():
+			paso.call()
+
+
+## Los pasos del montaje (Tramo.pasos()), ya colgado del tramo: un soldado por paso.
+func pasos() -> Array[Callable]:
+	var r: Array[Callable] = [_poner_caido, _poner_sonido]
+	if not EstadoJuego.ejercito_vencido:
+		_locales = FormacionMarcha.puestos(cuantos, separacion, fondo, desfase)
+		var escena := load(ESPADACHIN) as PackedScene
+		for i in cuantos:
+			r.append(_crear.bind(escena, i))
+	r.append(add_to_group.bind(ReinicioMundo.GRUPO))  # ya está entero
+	return r
+
+
+func _poner_sonido() -> void:
 	marcha_sonido = AudioStreamPlayer3D.new()
 	marcha_sonido.name = "marcha_huesos"
 	marcha_sonido.position = _sitio(centro)
 	add_child(marcha_sonido)
-	if not EstadoJuego.ejercito_vencido:
-		_crear()
 
 
 ## Para los guiones que cruzan la explanada probando otra cosa: sin ejército.
@@ -118,40 +133,37 @@ func _en_mundo(p: Vector2) -> Vector3:
 	return to_global(_sitio(p))
 
 
-func _crear() -> void:
-	var escena := load(ESPADACHIN) as PackedScene
-	_locales = FormacionMarcha.puestos(cuantos, separacion, fondo, desfase)
-	for i in cuantos:
-		var e := escena.instantiate() as Esqueleto
-		e.name = "Espadachin%d" % (i + 1)
-		e.sigilo = false
-		e.vista = 22.0
-		e.correa = 22.0
-		e.desnivel_max = 2.0  # la explanada baja 1 m de punta a punta
-		e.ancla_correa = tramo.global_position + _sitio(MapaDescenso.EJERCITO_ANCLA)
-		e.reinicio_memorial = false
-		e.suelta_esperanza = true
-		e.grupo_ataque = GRUPO_ATAQUE
-		e.cadencia_grupo = cadencia
-		e.paciencia = paciencia
-		e.plazas_ataque = plazas_ataque
-		e.separacion_ataque = separacion_ataque
-		e.vel_cerco = vel_envolver
-		e.position = _sitio(FormacionMarcha.en_mundo(centro, rumbo, _locales[i]), 0.02)
-		e.rotation.y = rumbo
-		add_child(e)
-		e.zona = ZONA
-		e.en_formacion = true
-		e.mirada_formacion = _dir(rumbo)
-		e.murio.connect(_al_caer_uno)
-		e.brillar(OJOS_ESPERA, 0.01)
-		soldados.append(e)
-		_dentro.append(false)
-		_papel.append(0)
-		_destino.append(0.0)
-		_puesto.append(i)
-		_vida.append(e.vida)
-		_mascara.append(e.collision_mask)
+func _crear(escena: PackedScene, i: int) -> void:
+	var e := escena.instantiate() as Esqueleto
+	e.name = "Espadachin%d" % (i + 1)
+	e.sigilo = false
+	e.vista = 22.0
+	e.correa = 22.0
+	e.desnivel_max = 2.0  # la explanada baja 1 m de punta a punta
+	e.ancla_correa = tramo.global_position + _sitio(MapaDescenso.EJERCITO_ANCLA)
+	e.reinicio_memorial = false
+	e.suelta_esperanza = true
+	e.grupo_ataque = GRUPO_ATAQUE
+	e.cadencia_grupo = cadencia
+	e.paciencia = paciencia
+	e.plazas_ataque = plazas_ataque
+	e.separacion_ataque = separacion_ataque
+	e.vel_cerco = vel_envolver
+	e.position = _sitio(FormacionMarcha.en_mundo(centro, rumbo, _locales[i]), 0.02)
+	e.rotation.y = rumbo
+	add_child(e)
+	e.zona = ZONA
+	e.en_formacion = true
+	e.mirada_formacion = _dir(rumbo)
+	e.murio.connect(_al_caer_uno)
+	e.brillar(OJOS_ESPERA, 0.01)
+	soldados.append(e)
+	_dentro.append(false)
+	_papel.append(0)
+	_destino.append(0.0)
+	_puesto.append(i)
+	_vida.append(e.vida)
+	_mascara.append(e.collision_mask)
 
 
 func _poner_caido() -> void:

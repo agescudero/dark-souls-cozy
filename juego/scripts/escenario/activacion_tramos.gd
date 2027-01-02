@@ -24,6 +24,12 @@ func dormido(t: Tramo) -> bool:
 	return _dormidos.has(t)
 
 
+## Un tramo recién montado lejos: se queda oculto y sin procesar, como los dormidos, hasta que toque despertarlo.
+func dejar_dormido(t: Tramo) -> void:
+	_dormidos[t] = true
+	_t_lejos[t] = ReglasActivacion.ESPERA_DORMIR
+
+
 func _physics_process(delta: float) -> void:
 	for t in _por_procesar:
 		t.process_mode = Node.PROCESS_MODE_INHERIT
@@ -33,6 +39,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_tics += 1
 	for t in _nivel.tramos:
+		if not t.montado:
+			continue
 		var r := Rect2(t.mapa().position + t.desplazamiento(), t.mapa().size)
 		var d := INF
 		for p in puntos:

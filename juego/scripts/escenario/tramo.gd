@@ -187,24 +187,84 @@ func hueco_con_hierba(_p: Vector2) -> bool:
 	return false
 
 
-# --- Construcción (la llama el _ready de cada subclase, en este orden) ------------------------------------
+# --- Montaje (tarea carga-por-proximidad) ----------------------------------------------------------------
+
+## Con todos sus pasos dados.
+signal terminado
+var montado := false
+## Lo pone NivelPorTramos antes de que el tramo entre en el árbol: no se monta solo, lo monta el nivel cuando toque.
+var aplazado := false
+var _pendientes: Array[Callable] = []
+var _empezado := false
+
+
+func _ready() -> void:
+	if not aplazado:
+		montar()
+
+
+## La construcción, como lista ordenada de pasos: cada subclase da la suya. Cada paso cuelga lo que crea (nada queda
+## suelto entre uno y otro) y se da una sola vez. Un paso puede devolver otra lista de pasos, que se dan a continuación
+## (así se parte un constructor largo sin cambiar el orden en que crea las cosas).
+func pasos() -> Array[Callable]:
+	return []
+
+
+## Lo que conviene leer en segundo plano antes de montarlo (escenas y modelos). Si falta algo, se lee al usarlo.
+func recursos() -> PackedStringArray:
+	return PackedStringArray()
+
+
+## Da el siguiente paso. Devuelve true cuando el tramo está entero.
+func avanzar_montaje() -> bool:
+	if montado:
+		return true
+	if not _empezado:
+		_empezado = true
+		_pendientes = pasos()
+	if not _pendientes.is_empty():
+		var mas: Variant = (_pendientes.pop_front() as Callable).call()
+		if mas is Array:  # un paso largo devuelve los suyos, que van antes que los demás
+			var delante: Array[Callable] = []
+			delante.assign(mas)
+			_pendientes = delante + _pendientes
+	if _pendientes.is_empty():
+		montado = true
+		terminado.emit()
+	return montado
+
+
+## Todos los pasos que queden, de una vez.
+func montar() -> void:
+	while not avanzar_montaje():
+		pass
+
+
+# --- Construcción (pasos comunes) -----------------------------------------------------------------------
 
 func construir_suelo() -> void:
+	for p in pasos_suelo():
+		p.call()
+
+
+## El suelo, como pasos del montaje: con lo horneado, cada nodo aparte; sin ello, se calcula en uno.
+func pasos_suelo() -> Array[Callable]:
 	terreno = ConstructorTerreno.new(self)
+	if cocido().completo:
+		return terreno.pasos_de_lectura(cocido())
 	terreno.construir()
+	return []
 
 
 func construir_bosque() -> void:
 	ConstructorBosque.new(self).construir()
 
 
-func construir_esparcido() -> void:
-	var t0 := Time.get_ticks_msec()
+func pasos_esparcido() -> Array[Callable]:
 	var e := Esparcido.new(self)
 	add_child(e)
 	esparcido = e.posiciones
-	print_verbose("%s: esparcido en %d ms (%s)" % [name, Time.get_ticks_msec() - t0,
-			esparcido.values().map(func(v: PackedVector2Array) -> int: return v.size())])
+	return e.pasos()
 
 
 # --- Utilidades para construir ----------------------------------------------------------------------------

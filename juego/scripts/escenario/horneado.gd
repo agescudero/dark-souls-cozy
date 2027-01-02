@@ -30,7 +30,19 @@ static func firma(tramos: Array) -> String:
 
 ## Nombre del tramo → TerrenoHorneado. Vacío (con un aviso) si no vale todo.
 static func leer(carpeta: String, tramos: Array) -> Dictionary:
-	var comprobar := OS.has_feature("editor")
+	var rutas := comprobar(carpeta, tramos)
+	var leidos := {}
+	for nombre: String in rutas:
+		var h := ResourceLoader.load(rutas[nombre]) as TerrenoHorneado
+		if h == null or not h.completo:
+			return _no_vale(carpeta, "%s no se lee" % (rutas[nombre] as String).get_file())
+		leidos[nombre] = h
+	return leidos
+
+
+## Nombre del tramo → ruta de su archivo, sin leerlos. Vacío (con un aviso) si no vale todo.
+static func comprobar(carpeta: String, tramos: Array) -> Dictionary:
+	var en_editor := OS.has_feature("editor")
 	var indice: Variant = null
 	if FileAccess.file_exists(carpeta.path_join(INDICE)):
 		var json := JSON.new()  # JSON.parse_string daría un ERROR con un índice roto
@@ -39,19 +51,16 @@ static func leer(carpeta: String, tramos: Array) -> Dictionary:
 	if not indice is Dictionary or not (indice as Dictionary).get("archivos") is Dictionary:
 		return _no_vale(carpeta, "falta el índice o está roto")
 	var datos := indice as Dictionary
-	if comprobar and datos.get("firma") != firma(tramos):
+	if en_editor and datos.get("firma") != firma(tramos):
 		return _no_vale(carpeta, "los fuentes o los tramos han cambiado")
 	var leidos := {}
 	for t: Array in tramos:
 		var archivo := "%s.res" % t[0]
 		var ruta := carpeta.path_join(archivo)
 		# El resumen se mira antes de cargar: Godot daría un ERROR con un archivo a medias.
-		if not ResourceLoader.exists(ruta) or (comprobar and FileAccess.get_md5(ruta) != (datos["archivos"] as Dictionary).get(archivo)):
+		if not ResourceLoader.exists(ruta) or (en_editor and FileAccess.get_md5(ruta) != (datos["archivos"] as Dictionary).get(archivo)):
 			return _no_vale(carpeta, "%s falta o está tocado" % archivo)
-		var h := ResourceLoader.load(ruta) as TerrenoHorneado
-		if h == null or not h.completo:
-			return _no_vale(carpeta, "%s no se lee" % archivo)
-		leidos[t[0]] = h
+		leidos[t[0]] = ruta
 	return leidos
 
 

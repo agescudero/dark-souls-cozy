@@ -1,9 +1,13 @@
 extends "res://pruebas/piloto/piloto.gd"
-## La pantalla de carga de verdad (tarea menu-inicio). Menú → tutorial (parpadeo, campanada, fundido, «Cargando...», la
-## barra y el nivel construido tramo a tramo, que queda como cargado de golpe), menú → «Avanzar», y menú → demo →
-## «Reiniciar»; acaba cerrando a media carga. El guion se cuelga de la raíz para sobrevivir a los cambios de escena.
+## La pantalla de carga de verdad (tarea menu-inicio) y el montaje por proximidad (tarea carga-por-proximidad). Menú →
+## tutorial (parpadeo, campanada, fundido, «Cargando...», la barra y solo lo cercano montado), andando hasta el final
+## (cada tramo llega entero antes de verse y queda como cargado de golpe), montado en otro orden, «Avanzar», demo →
+## «Reiniciar», y reiniciar y cerrar con un tramo a medias. El guion se cuelga de la raíz para sobrevivir a los cambios de
+## escena.
 
 const MENU := "res://escenas/menu_inicio.tscn"
+const RUTA_TUTORIAL := preload("res://pruebas/datos/ruta_tutorial.gd")
+const PASO_ANDANDO := 5.3 / 60.0  ## m por fotograma de física, a la carrera
 
 var _sonidos: Array[StringName] = []
 var _pasos: Array[float] = []
@@ -13,6 +17,8 @@ var _motivo := ""  ## qué se ha procesado, movido o sonado durante la carga («
 var _donde := Vector3.INF
 var _cargando := false
 var _foto_hecha := false
+var _huellas := {}  ## por tramo, la de recién montado
+var _tarde: Array[String] = []  ## tramos vistos a menos de 45 m sin estar enteros
 
 
 ## Las lecturas en segundo plano van por el reloj del PC y aquí los fotogramas corren sueltos: en tiempo simulado
@@ -24,6 +30,7 @@ func limite_s() -> float:
 func guion() -> void:
 	await _esperar(0.5)
 	var de_golpe := _huella()
+	var huellas_de_golpe := _huellas_por_tramo()
 	var alturas_de_golpe := _alturas()
 	var escena := get_tree().current_scene
 	var raiz := get_tree().root
@@ -42,6 +49,7 @@ func guion() -> void:
 	Transicion.paso.connect(_al_paso)
 
 	# --- Menú → Tutorial -------------------------------------------------------------------------
+	EstadoJuego.carga_gradual = true  # como al jugar: de entrada solo lo cercano (tarea carga-por-proximidad)
 	EstadoJuego.reiniciar_partida()  # el despertar solo sale una vez por partida
 	var menu := await _ir_al_menu()
 	var boton := menu.get_node(^"Caja/Tutorial") as Button
@@ -67,15 +75,12 @@ func guion() -> void:
 	_comprobar(hasta_negro >= 1.0 and hasta_negro <= 2.0, "carga: negro entre 1 y 2 s después de pulsar", "%.2f s" % hasta_negro)
 	_comprobar(_sonidos.count(&"empezar_partida") == 1, "carga: la campanada suena una sola vez")
 	_comprobar(get_tree().current_scene.scene_file_path == "res://escenas/tutorial.tscn", "carga: se llega al tutorial (la segunda elección no cuenta)")
-	_comprobar(_distintos().size() >= NivelTutorial.TRAMOS + 1, "carga: la barra pasa por la lectura y por cada tramo", str(_distintos()))
 	_comprobar(_creciente() and not _pasos.is_empty() and is_equal_approx(_pasos[-1], 1.0), "carga: la barra no retrocede y acaba al 100 %", str(_pasos))
 	_comprobar(_motivo == "", "carga: durante la carga la escena está parada, el caballero quieto y el nivel callado", _motivo)
-	var nivel := get_tree().current_scene.get_node(^"Nivel") as NivelTutorial
-	_comprobar(nivel.tramos.size() == NivelTutorial.TRAMOS and nivel.tramos.all(func(t: Tramo) -> bool: return t.is_inside_tree()),
-			"carga: los %d tramos están montados (NivelTutorial.TRAMOS)" % NivelTutorial.TRAMOS)
-	var por_partes := _huella()
-	_comprobar(por_partes == de_golpe, "carga: el nivel por partes queda igual que cargado de golpe", "%s / %s" % [por_partes, de_golpe])
-	_comprobar_alturas(alturas_de_golpe)
+	var nivel := _nivel()
+	_comprobar(_distintos().size() >= nivel.iniciales().size() + 1, "carga: la barra pasa por la lectura y por cada tramo inicial", str(_distintos()))
+	_comprobar_lo_cercano("en el inicio", MapaTutorial.BEATS[&"Inicio"] as Vector2)
+	_comprobar_lo_lejano(MapaTutorial.BEATS[&"Inicio"] as Vector2)
 	jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
 	await _esperar(1.0)
 	_comprobar(not jugador.con_control() and (get_tree().current_scene.get_node(^"Interfaz") as Interfaz).cine().barras_puestas(),
@@ -83,6 +88,29 @@ func guion() -> void:
 	_comprobar(get_tree().current_scene.process_mode == Node.PROCESS_MODE_INHERIT
 			and (get_tree().current_scene.get_node(^"Interfaz")).process_mode == Node.PROCESS_MODE_ALWAYS,
 			"carga: al acabar la escena se procesa y la interfaz sigue activa en pausa")
+
+	# --- Andando hasta el final: cada tramo llega entero antes de verse ------------------------------
+	(nivel.tramos[0] as TramoCampamento).inicio.omitir()
+	_huellas.clear()
+	_tarde.clear()
+	await _andar(nivel, func() -> bool: return false)
+	_comprobar(nivel.montaje.forzados == 0 and _tarde.is_empty(), "proximidad: andando, ningún tramo hay que terminarlo de golpe",
+			"%d forzados, %s" % [nivel.montaje.forzados, _tarde])
+	_comprobar(nivel.tramos.all(func(t: Tramo) -> bool: return t.montado), "proximidad: al acabar el recorrido están todos montados")
+	_comprobar(_huellas == huellas_de_golpe, "proximidad: cada tramo montado andando queda como de golpe",
+			"%s / %s" % [_huellas, huellas_de_golpe])
+	_comprobar_recursos(nivel)
+
+	# --- Montados en otro orden ---------------------------------------------------------------------
+	EstadoJuego.reiniciar_partida()
+	await _entrar_al_tutorial()
+	nivel = _nivel()
+	for i in range(nivel.tramos.size() - 1, -1, -1):
+		nivel.asegurar(nivel.tramos[i])
+	await _esperar(0.5)
+	var por_partes := _huella()
+	_comprobar(por_partes == de_golpe, "proximidad: montados al revés, quedan como cargados de golpe", "%s / %s" % [por_partes, de_golpe])
+	_comprobar_alturas(alturas_de_golpe)
 
 	# --- Menú → Avanzar ---------------------------------------------------------------------------
 	menu = await _ir_al_menu()
@@ -94,6 +122,7 @@ func guion() -> void:
 	jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
 	var local := Vector2(jugador.global_position.x - MapaSello.DESPLAZAMIENTO.x, jugador.global_position.z - MapaSello.DESPLAZAMIENTO.z)
 	_comprobar(local.distance_to(MapaSello.AVANCE_SALA) < 0.6 and EstadoJuego.avance == &"", "carga: «Avanzar» se aplica con el nivel entero", "en %s" % local)
+	_comprobar_lo_cercano("con «Avanzar»", Vector2(jugador.global_position.x, jugador.global_position.z))
 
 	# --- Menú → Demo → Reiniciar ------------------------------------------------------------------
 	menu = await _ir_al_menu()
@@ -122,12 +151,14 @@ func guion() -> void:
 	_comprobar(not Transicion.activa and not get_tree().root.has_node(^"PantallaCarga"), "carga: la pantalla de carga se quita")
 	_comprobar(not _sonidos.has(&"empezar_partida"), "carga: «Reiniciar» no toca la campanada")
 
-	# --- Cerrar la ventana a media carga (entre tramos) -------------------------------------------
-	menu = await _ir_al_menu()
-	_pasos.clear()
-	(menu.get_node(^"Caja/Tutorial") as Button).pressed.emit()
-	while _pasos.is_empty() or _pasos[-1] < 0.45:
-		await get_tree().process_frame
+	# --- Reiniciar y cerrar con un tramo a medio montar --------------------------------------------
+	await _dejar_un_tramo_a_medias()
+	Transicion.reiniciar()
+	await Transicion.terminada
+	await _esperar(0.3)
+	_comprobar(_nivel().tramos.any(func(t: Tramo) -> bool: return not t.montado), "proximidad: «Reiniciar» a media construcción empieza de cero")
+	await _andar_en_partida_nueva(func(n: NivelTutorial) -> bool: return n.montaje.leyendo())
+	_comprobar(_nivel().montaje.leyendo(), "proximidad: se cierra con una lectura a medias")
 	# Como al cerrar la ventana (no Sonidos.salir): cualquier ERROR o fuga de este cierre lo caza la batería.
 	_terminado = true
 	print("RESULTADO %s: %d bien, %d fallos" % [_nombre_guion, _bien, _fallos.size()])
@@ -136,6 +167,92 @@ func guion() -> void:
 	await get_tree().process_frame
 	OS.delay_msec(300)
 	get_tree().quit(1 if not _fallos.is_empty() else 0)
+
+
+func _nivel() -> NivelTutorial:
+	return get_tree().current_scene.get_node(^"Nivel") as NivelTutorial
+
+
+func _entrar_al_tutorial() -> void:
+	var menu := await _ir_al_menu()
+	_pasos.clear()
+	(menu.get_node(^"Caja/Tutorial") as Button).pressed.emit()
+	await Transicion.terminada
+	await _esperar(0.3)
+	jugador = get_tree().get_first_node_in_group(&"jugador") as Jugador
+
+
+## Entra en una partida nueva y anda hasta que se cumpla «parar».
+func _andar_en_partida_nueva(parar: Callable) -> void:
+	EstadoJuego.reiniciar_partida()
+	await _entrar_al_tutorial()
+	var nivel := _nivel()
+	(nivel.tramos[0] as TramoCampamento).inicio.omitir()
+	await _andar(nivel, parar.bind(nivel))
+
+
+func _dejar_un_tramo_a_medias() -> void:
+	var a_medias := func(n: NivelTutorial) -> bool:
+		return n.tramos.any(func(t: Tramo) -> bool: return not t.montado and t.get_child_count() > 0)
+	await _andar_en_partida_nueva(a_medias)
+	var nivel := _nivel()
+	_comprobar(a_medias.call(nivel), "proximidad: hay un tramo a medio montar")
+	_comprobar(nivel.tramos.all(func(t: Tramo) -> bool:
+		return t.montado or (not t.visible and t.process_mode == Node.PROCESS_MODE_DISABLED)), "proximidad: lo que está a medias ni se ve ni se procesa")
+
+
+## El caballero, a la carrera (sin daño) por el recorrido de las cinco zonas, sin llegar a «Continuará...».
+func _andar(nivel: NivelTutorial, parar: Callable) -> void:
+	var ruta := RUTA_TUTORIAL.completa()
+	for i in ruta.size() - 1:
+		var pasos := maxi(ceili(ruta[i].distance_to(ruta[i + 1]) / PASO_ANDANDO), 1)
+		for k in pasos:
+			var p := ruta[i].lerp(ruta[i + 1], float(k) / pasos)
+			jugador.invulnerable_guion = true
+			_colocar(Vector3(p.x, nivel.altura_pisable(p), p.y))
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			for t in nivel.tramos:
+				if t.montado and not _huellas.has(t.name):
+					_huellas[t.name] = _huella_de(t)
+				elif not t.montado and ReglasActivacion.urgente(nivel.distancia(t, p)) and not _tarde.has(String(t.name)):
+					_tarde.append(String(t.name))
+			if parar.call():
+				return
+
+
+## De entrada (o donde deje «Avanzar») lo cercano está montado.
+func _comprobar_lo_cercano(cuando: String, donde: Vector2) -> void:
+	var nivel := _nivel()
+	var cerca := nivel.tramos.filter(func(t: Tramo) -> bool: return ReglasActivacion.urgente(nivel.distancia(t, donde)))
+	_comprobar(cerca.all(func(t: Tramo) -> bool: return t.montado), "proximidad: %s, lo de menos de 45 m está entero" % cuando)
+
+
+## Lo que aún no está montado ni se ve ni se procesa; lo que queda a más de 80 m no se ha empezado.
+func _comprobar_lo_lejano(donde: Vector2) -> void:
+	var nivel := _nivel()
+	var sin := nivel.tramos.filter(func(t: Tramo) -> bool: return not t.montado)
+	_comprobar(not sin.is_empty() and sin.all(func(t: Tramo) -> bool:
+		return (not t.visible and t.process_mode == Node.PROCESS_MODE_DISABLED
+				and (nivel.distancia(t, donde) < ReglasActivacion.MONTAR_TRAMO or t.get_child_count() == 0))),
+			"proximidad: en el inicio, lo lejano está sin montar", "%d sin montar" % sin.size())
+
+
+## Lo que cada tramo pide en segundo plano existe y cubre las escenas que instancia.
+func _comprobar_recursos(nivel: NivelTutorial) -> void:
+	var mal: Array[String] = []
+	for i in range(1, nivel.tramos.size()):
+		var t := nivel.tramos[i]
+		var rutas := t.recursos()
+		for r: String in rutas:
+			if not ResourceLoader.exists(r):
+				mal.append("%s: no existe %s" % [t.name, r])
+		for n: Node in t.find_children("*", "", true, false):
+			if n.scene_file_path.ends_with(".tscn") and not rutas.has(n.scene_file_path):
+				var falta := "%s: falta %s" % [t.name, n.scene_file_path]
+				if not mal.has(falta):
+					mal.append(falta)
+	_comprobar(mal.is_empty(), "proximidad: cada tramo pide en segundo plano lo que instancia", str(mal))
 
 
 func _ir_al_menu() -> Control:
@@ -184,11 +301,21 @@ func _al_paso(progreso: float) -> void:
 ## Lo que no cambia al jugar, por tramo: choques y enemigos.
 func _huella() -> Array[String]:
 	var r: Array[String] = []
-	var nivel := get_tree().current_scene.get_node(^"Nivel") as NivelTutorial
-	for t: Tramo in nivel.tramos:
-		var enemigos := get_tree().get_nodes_in_group(&"enemigos").filter(func(e: Node) -> bool: return t.is_ancestor_of(e)).size()
-		r.append("%s: %d choques, %d enemigos" % [t.name, t.find_children("*", "CollisionShape3D", true, false).size(), enemigos])
+	for t: Tramo in _nivel().tramos:
+		r.append(_huella_de(t))
 	return r
+
+
+func _huellas_por_tramo() -> Dictionary:
+	var r := {}
+	for t: Tramo in _nivel().tramos:
+		r[t.name] = _huella_de(t)
+	return r
+
+
+func _huella_de(t: Tramo) -> String:
+	var enemigos := get_tree().get_nodes_in_group(&"enemigos").filter(func(e: Node) -> bool: return t.is_ancestor_of(e)).size()
+	return "%s: %d choques, %d enemigos" % [t.name, t.find_children("*", "CollisionShape3D", true, false).size(), enemigos]
 
 
 ## Nadie queda hundido ni en el aire por haberse montado con la escena parada (error-jefe: el mago negro acababa 10 m

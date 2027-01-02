@@ -23,31 +23,38 @@ func _init() -> void:
 	rng.seed = SEMILLA
 
 
-func _ready() -> void:
-	construir_suelo()
-	_decorado = DecoradoCamara.new(self)
-	_decorado.construir()
-	construir_bosque()
-	construir_esparcido()
-	_marcadores()
-	sello_entrada = _sello("SelloEntrada", MapaCamara.SELLO_ENTRADA, MapaCamara.ALTO_SELLO_ENTRADA, Vector3(0, 0, -1))
-	sello_salida = _sello("SelloSalida", MapaCamara.SELLO_SALIDA, MapaCamara.ALTO_SELLO_SALIDA, Vector3(0, 0, 1))
-	sello_salida.encender(0.0)  # arde desde antes de que llegue el caballero
-	atmosfera = AtmosferaCamara.new()  # antes del combate: crea las luces de los braseros y la llama de la pila que él busca
-	atmosfera.name = "Atmosfera"
-	add_child(atmosfera)
-	var vegetacion := VegetacionCamara.new()
-	vegetacion.name = "Vegetacion"
-	add_child(vegetacion)
-	arcano = ArcanoCamara.new()  # antes del combate: la derrota lo activa en su fotograma 84
-	add_child(arcano)
-	combate = CombateMagoNegro.new()
-	combate.name = "Combate"
-	combate.sello_entrada = sello_entrada
-	combate.sello_salida = sello_salida
-	add_child(combate)
-	atmosfera.vincular(sello_salida, combate)
+func recursos() -> PackedStringArray:
+	return PackedStringArray(["res://escenas/esqueleto.tscn", "res://escenas/esqueleto_mago.tscn", "res://escenas/esqueleto_sin_escudo.tscn", "res://escenas/llama_esperanza.tscn", "res://escenas/mago_negro.tscn", "res://arte/drazgo/drazgo_arco_v1.glb", "res://arte/drazgo/drazgo_brasero_v1.glb", "res://arte/drazgo/drazgo_circulo_ritual_v1.glb", "res://arte/drazgo/drazgo_columna_rota_v1.glb", "res://arte/drazgo/drazgo_contrafuerte_monumental_v1.glb", "res://arte/drazgo/drazgo_grabado_g1_ofrenda_v1.glb", "res://arte/drazgo/drazgo_grabado_g2_vigilia_v1.glb", "res://arte/drazgo/drazgo_grabado_g3_diosa_luna_v1.glb", "res://arte/drazgo/drazgo_grabado_g4_sombra_v1.glb", "res://arte/drazgo/drazgo_grabado_g5_ultima_llama_v1.glb", "res://arte/drazgo/drazgo_media_columna_v1.glb", "res://arte/drazgo/drazgo_muro_alto_2_v1.glb", "res://arte/drazgo/drazgo_muro_monumental_2_v1.glb", "res://arte/drazgo/drazgo_muro_monumental_4_v1.glb", "res://arte/drazgo/drazgo_panel_relieve_v1.glb", "res://arte/drazgo/drazgo_pila_ritual_v1.glb"])
 
+
+func pasos() -> Array[Callable]:
+	return [pasos_suelo,
+		func() -> Array[Callable]:
+			_decorado = DecoradoCamara.new(self)
+			return _decorado.pasos(),
+		construir_bosque, pasos_esparcido, _marcadores,
+		func() -> void:
+			sello_entrada = _sello("SelloEntrada", MapaCamara.SELLO_ENTRADA, MapaCamara.ALTO_SELLO_ENTRADA, Vector3(0, 0, -1))
+			sello_salida = _sello("SelloSalida", MapaCamara.SELLO_SALIDA, MapaCamara.ALTO_SELLO_SALIDA, Vector3(0, 0, 1))
+			sello_salida.encender(0.0),  # arde desde antes de que llegue el caballero
+		func() -> void:
+			atmosfera = AtmosferaCamara.new()  # antes del combate: crea las luces de los braseros y la llama de la pila que él busca
+			atmosfera.name = "Atmosfera"
+			add_child(atmosfera),
+		func() -> void:
+			var vegetacion := VegetacionCamara.new()
+			vegetacion.name = "Vegetacion"
+			add_child(vegetacion),
+		func() -> void:
+			arcano = ArcanoCamara.new()  # antes del combate: la derrota lo activa en su fotograma 84
+			add_child(arcano),
+		func() -> void:
+			combate = CombateMagoNegro.new()
+			combate.name = "Combate"
+			combate.sello_entrada = sello_entrada
+			combate.sello_salida = sello_salida
+			add_child(combate)
+			atmosfera.vincular(sello_salida, combate)]
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin jefe, esqueletos ni sellos (el «Continuará…» es del tramo 4).

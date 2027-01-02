@@ -14,9 +14,11 @@ extends RefCounted
 
 const CELDA := 0.5  ## m: lado de la rejilla
 const ALTO_MURO := 4.0  ## m por encima del suelo de los límites invisibles (un salto sube 0,94)
+const CARAS_POR_FORMA := 8000  ## triángulos del choque del suelo por forma (≈ 4 ms al prepararla)
 const SOLAPE_HUECO := 0.25  ## m que un hueco cuenta como pisable para los límites: sin pared en sus bordes
 
 var _tramo: Tramo
+var _suelo: StaticBody3D
 # Rejilla: (nx + 1) × (nz + 1) vértices desde «_origen» (mundo).
 var _origen := Vector2.ZERO
 var _nx := 0
@@ -38,7 +40,8 @@ func _init(tramo: Tramo) -> void:
 func construir() -> void:
 	var cocido := _tramo.cocido()
 	if cocido.completo:
-		_leer(cocido)
+		for p in pasos_de_lectura(cocido):
+			p.call()
 		return
 	_vecindad = _tramo.nivel.vecindad(_tramo)
 	var hueco := _tramo.caja_hueco()
@@ -57,8 +60,18 @@ func construir() -> void:
 	cocido.propia = _propia
 
 
-## Con el terreno horneado (tarea arranque-suelo): las rejillas y los nodos, sin medir nada.
-func _leer(cocido: TerrenoHorneado) -> void:
+## Con el terreno horneado (tarea arranque-suelo): las rejillas y los nodos, sin medir nada. Cada nodo, en su paso
+## (montarlo cuesta: tarea carga-por-proximidad).
+func pasos_de_lectura(cocido: TerrenoHorneado) -> Array[Callable]:
+	var r: Array[Callable] = [_leer_rejillas.bind(cocido), _poner_malla.bind(cocido.malla)]
+	for caras in cocido.caras_suelo:
+		r.append(_poner_suelo.bind(caras))
+	if not cocido.caras_limites.is_empty():
+		r.append(_poner_limites.bind(cocido.caras_limites))
+	return r
+
+
+func _leer_rejillas(cocido: TerrenoHorneado) -> void:
 	_origen = cocido.origen
 	_nx = cocido.nx
 	_nz = cocido.nz
@@ -67,10 +80,6 @@ func _leer(cocido: TerrenoHorneado) -> void:
 	_s_propio = cocido.s_propio
 	_h = cocido.h
 	_propia = cocido.propia
-	_poner_malla(cocido.malla)
-	_poner_suelo(cocido.forma_suelo)
-	if cocido.forma_limites:
-		_poner_limites(cocido.forma_limites)
 
 
 func _poner_malla(malla: ArrayMesh) -> void:
@@ -81,12 +90,24 @@ func _poner_malla(malla: ArrayMesh) -> void:
 	_tramo.add_child(mi)
 
 
-func _poner_suelo(forma: ConcavePolygonShape3D) -> void:
-	_tramo.cuerpo_estatico("SueloColision", forma, Transform3D.IDENTITY)
+## El choque del suelo va en trozos, todos en «SueloColision»: el motor prepara cada forma al asignarla y la entera tarda
+## decenas de milisegundos (tarea carga-por-proximidad).
+func _poner_suelo(caras: PackedVector3Array) -> void:
+	var forma := ConcavePolygonShape3D.new()
+	forma.set_faces(caras)
+	if _suelo == null:
+		_suelo = _tramo.cuerpo_estatico("SueloColision", forma, Transform3D.IDENTITY)
+		return
+	var col := CollisionShape3D.new()
+	col.shape = forma
+	_suelo.add_child(col)
 
 
 ## En su propia capa: paran a quien anda, pero no a las flechas ni a las bolas de fuego.
-func _poner_limites(forma: ConcavePolygonShape3D) -> void:
+func _poner_limites(caras: PackedVector3Array) -> void:
+	var forma := ConcavePolygonShape3D.new()
+	forma.backface_collision = true  # las paredes paran por las dos caras
+	forma.set_faces(caras)
 	_tramo.cuerpo_estatico("Limites", forma, Transform3D.IDENTITY).collision_layer = Capas.LIMITES
 
 
@@ -225,10 +246,11 @@ func _malla() -> void:
 			var c := _v(i, j + 1)
 			var d := _v(i + 1, j + 1)
 			caras.append_array([a, b, c, b, d, c])
-	var forma := ConcavePolygonShape3D.new()
-	forma.set_faces(caras)
-	_tramo.cocido().forma_suelo = forma
-	_poner_suelo(forma)
+	var trozos: Array[PackedVector3Array] = []
+	for desde in range(0, caras.size(), CARAS_POR_FORMA * 3):
+		trozos.append(caras.slice(desde, desde + CARAS_POR_FORMA * 3))
+		_poner_suelo(trozos[-1])
+	_tramo.cocido().caras_suelo = trozos
 
 
 func _en_hueco(i: int, j: int) -> bool:
@@ -261,11 +283,8 @@ func _limites() -> void:
 				caras.append_array([a0, b0, a1, b0, b1, a1])
 	if caras.is_empty():
 		return
-	var forma := ConcavePolygonShape3D.new()
-	forma.backface_collision = true  # las paredes paran por las dos caras
-	forma.set_faces(caras)
-	_tramo.cocido().forma_limites = forma
-	_poner_limites(forma)
+	_tramo.cocido().caras_limites = caras
+	_poner_limites(caras)
 
 
 ## Trozos del borde (s = 0) que cruzan la celda (i, j). Esquinas: 0 (i, j), 1 (i+1, j), 2 (i+1, j+1), 3 (i, j+1).

@@ -24,26 +24,33 @@ func _init() -> void:
 	rng.seed = SEMILLA
 
 
-func _ready() -> void:
-	construir_suelo()
-	_decorado = DecoradoSello.new(self)
-	_decorado.construir()
-	puerta = _decorado.puerta
-	sala = SalaSello.new()
-	sala.name = "SalaSello"
-	sala.puerta = puerta
-	add_child(sala)
-	construir_bosque()
-	construir_esparcido()
-	_marcadores()
-	atmosfera = AtmosferaSello.new()
-	atmosfera.name = "Atmosfera"
-	add_child(atmosfera)
-	var vegetacion := VegetacionSello.new()
-	vegetacion.name = "Vegetacion"
-	add_child(vegetacion)
-	panoramica = Panoramica.new()
-	add_child(panoramica)
+func recursos() -> PackedStringArray:
+	return PackedStringArray(["res://escenas/cristal_drazgo.tscn", "res://arte/drazgo/drazgo_balaustrada_caida_2_v1.glb", "res://arte/drazgo/drazgo_balaustrada_entera_2_v1.glb", "res://arte/drazgo/drazgo_contrafuerte_monumental_v1.glb", "res://arte/drazgo/drazgo_muro_alto_2_v1.glb", "res://arte/drazgo/drazgo_muro_bajo_2_v1.glb", "res://arte/drazgo/drazgo_muro_monumental_2_v1.glb", "res://arte/drazgo/drazgo_muro_monumental_4_v1.glb", "res://arte/drazgo/drazgo_pedestal_alto_v1.glb", "res://arte/drazgo/drazgo_puerta_losa_grande_v1.glb", "res://arte/drazgo/drazgo_relieve_baston_v1.glb"])
+
+
+func pasos() -> Array[Callable]:
+	return [pasos_suelo,
+		func() -> Array[Callable]:
+			_decorado = DecoradoSello.new(self)
+			return _decorado.pasos(),
+		func() -> void: puerta = _decorado.puerta,
+		func() -> void:
+			sala = SalaSello.new()
+			sala.name = "SalaSello"
+			sala.puerta = puerta
+			add_child(sala),
+		construir_bosque, pasos_esparcido, _marcadores,
+		func() -> void:
+			atmosfera = AtmosferaSello.new()
+			atmosfera.name = "Atmosfera"
+			add_child(atmosfera),
+		func() -> void:
+			var vegetacion := VegetacionSello.new()
+			vegetacion.name = "Vegetacion"
+			add_child(vegetacion),
+		func() -> void:
+			panoramica = Panoramica.new()
+			add_child(panoramica)]
 
 
 ## Para los guiones que cruzan este tramo probando otra cosa: sin panorámica.

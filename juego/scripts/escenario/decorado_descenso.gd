@@ -9,6 +9,7 @@ const SOBRE_SUELO := 0.012  ## m que sube lo que se ve (no la colisión): a ras,
 const CIMA_CORTE := Color("4a4538")  ## tierra con algo de verdín: el borde del suelo de arriba
 const CIMA_PIEDRA := Color("6b665b")  ## las que se pisan, algo más claras: se buscan para saltar
 const PASO_ORLA := 0.9  ## m entre matas
+const FILAS_ORLA_POR_PASO := 12  ## filas de la orla por paso del montaje
 const ORLA_DESDE := 0.3  ## m fuera de lo pisable
 const ORLA_HASTA := 0.9
 
@@ -29,19 +30,22 @@ func construir() -> void:
 	_rocas.collision_layer = Capas.ESCENARIO
 	_rocas.collision_mask = 0
 	_padre.add_child(_rocas)
+
+
+## Los pasos del montaje (Tramo.pasos()).
+func pasos() -> Array[Callable]:
+	var r: Array[Callable] = [construir]
 	for c: Array in MapaDescenso.CORTES:
-		_corte(c)
+		r.append(_corte.bind(c))
+	r.append_array([_bloques, _canto_de_la_orilla, _coberturas, _tronco, _arbol_hueco, _arroyo, _espuma, _orilla, _braseros,
+			construir_orla])
+	return r
+
+
+func _bloques() -> void:
 	for b: Array in MapaDescenso.BLOQUES:
 		var alto: float = (b[3] as float) - (b[4] as float)
 		_caja(String(b[0]), b[1], b[3] - alto * 0.5, Vector3(b[2].x, alto, b[2].y), 0.0, CIMA_PIEDRA)
-	_canto_de_la_orilla()
-	_coberturas()
-	_tronco()
-	_arbol_hueco()
-	_arroyo()
-	_espuma()
-	_orilla()
-	_braseros()
 
 
 func _corte(c: Array) -> void:
@@ -275,14 +279,29 @@ func _quad_espuma(st: SurfaceTool, v: Array, alfa: Array) -> void:
 
 ## La orla del límite: matas y piedras bajas (menos de 1 m), sin colisión, justo por fuera de lo pisable. Ni en los cortes
 ## (ahí la pared ya se ve) ni en el agua. Se llama después de construir el suelo.
-func construir_orla() -> void:
+func construir_orla() -> Array[Callable]:
 	var azar := RandomNumberGenerator.new()
 	azar.seed = 57
 	var matas: Array[Transform3D] = []
 	var piedras: Array[Transform3D] = []
+	var filas := PackedFloat32Array()
+	var z := MapaDescenso.MAPA.position.y
+	while z < MapaDescenso.MAPA.end.y:
+		filas.append(z)
+		z += PASO_ORLA
+	var r: Array[Callable] = []
+	for desde in range(0, filas.size(), FILAS_ORLA_POR_PASO):
+		r.append(_sortear_orla.bind(filas.slice(desde, desde + FILAS_ORLA_POR_PASO), azar, matas, piedras))
+	r.append(func() -> void:
+		_repartir("OrlaMatas", MallasDescenso.mata(5), Recursos.obtener(&"descenso_mata", MallasDescenso.material_mata), matas)
+		_repartir("OrlaPiedras", Geometria.roca(77), _material(&"roca"), piedras))
+	return r
+
+
+func _sortear_orla(filas: PackedFloat32Array, azar: RandomNumberGenerator, matas: Array[Transform3D],
+		piedras: Array[Transform3D]) -> void:
 	var zona := MapaDescenso.MAPA
-	var z := zona.position.y
-	while z < zona.end.y:
+	for z: float in filas:
 		var x := zona.position.x
 		while x < zona.end.x:
 			var p := Vector2(x, z) + Vector2(azar.randf_range(-0.35, 0.35), azar.randf_range(-0.35, 0.35))
@@ -303,9 +322,6 @@ func construir_orla() -> void:
 			else:
 				matas.append(Transform3D(base.scaled(Vector3(0.7, 0.55, 0.7) * tam), Vector3(p.x, h + 0.1, p.y)))
 			orla.append(p)
-		z += PASO_ORLA
-	_repartir("OrlaMatas", MallasDescenso.mata(5), Recursos.obtener(&"descenso_mata", MallasDescenso.material_mata), matas)
-	_repartir("OrlaPiedras", Geometria.roca(77), _material(&"roca"), piedras)
 
 
 func _repartir(nombre: String, malla: Mesh, material: Material, puestos: Array[Transform3D]) -> void:

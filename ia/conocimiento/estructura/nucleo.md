@@ -30,6 +30,7 @@ Vista arcana (`vista-arcana`): `zumbido_arcano` (bucle, coral etéreo con `_cora
 Caché de mallas, materiales y formas repetidas. Existe para no tener estado en `static var` (ver CLAUDE.md, «Memoria»).
 - **Entrada:** `obtener(clave, crear: Callable)`, `cuantos()`.
 - **Reloj de juego:** `ahora_ms()` — al jugar es el del PC; en las pruebas con reloj simulado (`fps_fijos`, lo pone `Arranque` con `--reloj-fijo=`) cuenta fotogramas. La lógica mide el tiempo con él.
+- **Reloj del PC en microsegundos:** `reloj_pc_us()`, para presupuestar trabajo dentro de un fotograma (`MontajeTramos`); no para la lógica del juego.
 - **Pruebas:** guion `memoria`.
 
 ### `arranque.gd` — autoload `Arranque` (Node)
@@ -47,6 +48,7 @@ Convierte las marcas de botón de los textos (`{atacar}`, `{bloquear}`, `{atuend
 - **Pruebas:** unitaria `prueba_interfaz`.
 
 ### `estado_juego.gd` — autoload `EstadoJuego` (Node)
+- `carga_gradual` (`carga-por-proximidad`): los niveles se montan por proximidad; cierto al jugar, falso con `--piloto` o `--script` salvo que el guion lo pida. `reiniciar_partida()` no lo toca.
 - `ejercito_vencido` (`t5-ejercito`): cayeron los ocho del descenso; solo lo borra `reiniciar_partida()`.
 Lo que la partida recuerda aunque cambie o se recargue la escena: esperanza, oro, memorial activo (dónde reaparecer), montón de esperanza dejado al morir, llamitas fijas ya soltadas,
 indicadores de lo ya visto (también el presagio, la primera salva y la primera voltereta del tutorial 02: `presagio_t2_visto`, `salva_t2_vista`, `rodar_visto`) y memoriales formados. `reiniciar_partida()` lo pone todo a cero. `cinematica_mago_vista`: la cinemática del mago negro ya se vio (la segunda vez, entrada corta). `mago_negro_vencido` y `sombrero_inspeccionado` (`t3-derrota-sombrero`): al recargar la cámara de la llama, qué queda como la dejó la derrota. `cristal_pila_roto` (`t3-cristal-pila`): el cristal de la pila ya estalló (sellos apagados, pila vacía); `primer_fuego_visto`: el gesto de mirar el bastón antes del primer disparo, una vez por partida. `titulo_descenso_visto` (`t5-titulo-caido`): ya salió el nombre del tramo 5.
@@ -65,7 +67,7 @@ indicadores de lo ya visto (también el presagio, la primera salva y la primera 
   [vida_muerte_reaparicion](../mecanicas/vida_muerte_reaparicion.md), [memorial](../mecanicas/memorial.md).
 
 ### `transicion.gd` — autoload `Transicion` (Node)
-Cambiar de escena con fundido, «Cargando...» y barra (`menu-inicio`): lectura en segundo plano y, en un `NivelPorTramos`, un tramo por fotograma con la escena parada. Con `--piloto`, `real = false`: cambios directos salvo que el guion lo pida.
+Cambiar de escena con fundido, «Cargando...» y barra (`menu-inicio`): lectura en segundo plano y, en un `NivelPorTramos`, sus tramos iniciales (todos si no es gradual), uno por fotograma y con la escena parada. Con `--piloto`, `real = false`: cambios directos salvo que el guion lo pida.
 - **Entrada:** `empezar(ruta)` (menú), `reiniciar()` (pausa y R; pone la partida a cero).
 - **Señales:** `negro_completo`, `paso(progreso)`, `terminada`.
 - **Pruebas:** guiones `tutorial_carga`, `reinicio`.

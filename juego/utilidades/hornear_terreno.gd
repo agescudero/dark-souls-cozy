@@ -23,12 +23,13 @@ func _hornear() -> void:
 		quit(1)
 		return
 	nivel.set(&"usar_horneado", false)
+	nivel.set(&"gradual", false)  # se hornean todos
 	var tramos: Array = nivel.call(&"separar_tramos")
 	root.add_child(escena)
 	paused = true
 	var horneados := {}
 	for i: int in tramos.size():
-		nivel.call(&"anadir_tramo", i)
+		nivel.call(&"anadir_tramo", tramos[i])
 		var tramo: Node = tramos[i]
 		horneados[String(tramo.name)] = tramo.call(&"cocido")
 	var guion: Script = load("res://scripts/escenario/horneado.gd")

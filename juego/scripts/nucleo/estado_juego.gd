@@ -19,6 +19,10 @@ signal esperanza_cambiada(total: int)
 signal oro_cambiado(total: int, cambio: int)
 signal monton_cambiado  ## el montón de esperanza se creó, se recogió o se perdió (muerte-souls)
 
+## Montar los niveles por proximidad (tarea carga-por-proximidad). Solo al jugar: con el piloto o con un guion suelto
+## (unitarias, utilidades), de golpe, salvo que se pida lo contrario. No es de la partida: «Reiniciar» no lo toca.
+var carga_gradual := not ("--piloto" in OS.get_cmdline_user_args() or "--script" in OS.get_cmdline_args()
+		or "-s" in OS.get_cmdline_args())
 var esperanza := 0
 var avance: StringName = &""  ## punto al que saltar al empezar el tutorial (opción «Avanzar» del menú); NivelTutorial lo consume
 var oro := 0

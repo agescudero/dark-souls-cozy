@@ -17,14 +17,9 @@ func _init(padre: Node3D) -> void:
 	_padre = padre
 
 
-func construir() -> void:
-	_muros()
-	_muro_reten()
-	_paredes_foso()
-	_objetos()
-	_fuegos()
-	EscalerasRuinas.construir(_padre)
-	MuroRetenRuinas.construir(_padre)
+func pasos() -> Array[Callable]:
+	return [_muros, _muro_reten, _paredes_foso, _objetos, _fuegos, EscalerasRuinas.pasos.bind(_padre),
+			MuroRetenRuinas.construir.bind(_padre)]
 
 
 func _muros() -> void:
