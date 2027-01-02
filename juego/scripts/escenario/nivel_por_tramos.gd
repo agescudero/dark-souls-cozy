@@ -20,6 +20,27 @@ var _mapas: Array[Rect2] = []
 var _medibles: Array[Rect2] = []
 var _fondos: Array[Rect2] = []
 
+## Terreno horneado (tarea arranque-suelo): la utilidad y las pruebas lo apagan para calcularlo.
+var usar_horneado := true
+var carpeta_horneado := Horneado.CARPETA
+var _horneados := {}
+var _horneados_leidos := false
+
+
+## Lo horneado de un tramo, o null si hay que calcularlo.
+func horneado_de(t: Tramo) -> TerrenoHorneado:
+	if not usar_horneado:
+		return null
+	if not _horneados_leidos:
+		_horneados_leidos = true
+		_horneados = Horneado.leer(carpeta_horneado, ficha_tramos())
+	return _horneados.get(String(t.name))
+
+
+## [nombre, script, desplazamiento] de cada tramo: lo que entra en la firma de lo horneado.
+func ficha_tramos() -> Array:
+	return tramos.map(func(t: Tramo) -> Array: return [String(t.name), (t.get_script() as Script).resource_path, t.desplazamiento()])
+
 
 func agregar_tramo(t: Tramo, nombre: String, desplazamiento := Vector3.ZERO) -> void:
 	t.name = nombre

@@ -4,8 +4,8 @@ extends CampoRelieve
 ## la salida, con la ladera alrededor.
 
 
-func _init() -> void:
-	calcular()
+func _init(horneado: TerrenoHorneado = null) -> void:
+	calcular(horneado)
 
 
 func _zona() -> Rect2:

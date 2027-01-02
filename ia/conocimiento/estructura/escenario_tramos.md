@@ -32,6 +32,16 @@ Duerme (ocultos y `PROCESS_MODE_DISABLED`) los tramos lejos del caballero y de d
 
 ## Constructores (los usan los tramos)
 
+### `horneado.gd` — `Horneado` y `terreno_horneado.gd` — `TerrenoHorneado` (Resource; `arranque-suelo`)
+El relieve, la rejilla y las mallas del suelo, los límites y el reparto del bosque salen siempre igual: se guardan en
+`juego/datos/horneado/` (un `.res` por tramo, en LFS, e `indice.json` con la firma) y al arrancar solo se leen. La firma
+junta la lista de tramos y los fuentes de `Horneado.PREFIJOS`; si no coincide o falta algo, se calcula como antes y sale
+un aviso. **Tras cambiar un mapa o un constructor: `hornear.bat`** (si no, falla `prueba_horneado`). En el juego
+exportado no se comprueba la firma. **Ojo:** un dato nuevo que salga de montar el suelo o el bosque tiene que ir también
+en `TerrenoHorneado`; un fuente nuevo que cambie el terreno, en `PREFIJOS`. En el tramo, `Tramo.cocido()`; en el nivel,
+`usar_horneado`, `horneado_de()` y `ficha_tramos()`.
+- **Entrada:** `Horneado.leer()`, `guardar()`, `firma()`.
+
 ### `trozos.gd` — `Trozos` (RefCounted; `solo-lo-que-se-ve`)
 Reparte lo repetido en celdas de 25 m del mundo (`LADO`), un `MultiMeshInstance3D` por celda (`nombre`, `nombre_1`...: se buscan por prefijo). **Entrada:** `celdas()` (pura), `multimallas()`. Lo usan `ConstructorBosque` y `Esparcido`. **Pruebas:** `prueba_planes`, `tutorial_decorado`.
 
@@ -39,12 +49,13 @@ Reparte lo repetido en celdas de 25 m del mundo (`LADO`), un `MultiMeshInstance3
 Rejilla de 0,5 m alineada en el mundo: malla «Terreno», colisión «SueloColision» y «Limites» invisibles (capa
 `Capas.LIMITES`: los personajes chocan, las flechas pasan). En un hueco sin suelo no hay malla, colisión ni pared. Fuera
 de `vecindad()` mide con los datos del tramo (es casi todo el mundo y ahorra segundos).
-- **Entrada:** `construir()`, `punto()`, `s_en()`, `s_propio_en()`, `h_en()`.
+- **Entrada:** `construir()` (con lo horneado, `_leer()`; si no, `_medir()`, `_malla()`, `_limites()`), `punto()`, `s_en()`,
+  `s_propio_en()`, `h_en()`.
 
 ### `constructor_bosque.gd` — `ConstructorBosque` (RefCounted)
 Muros de árboles y bosque de fondo («Troncos», `Arboles*`). Reparte con lo pisable del propio tramo y **filtra
 después** (`_se_queda()`): filtrar dentro del reparto cambiaría las variantes de todo el bosque.
-- **Entrada:** `construir()`.
+- **Entrada:** `construir()`: `_repartir()` (lo que se hornea, con el estado del azar) y `_dibujar()` (los nodos).
 
 ### `esparcido.gd` — `Esparcido` (Node3D)
 Piedrecitas, hojas y matas con `MultiMeshInstance3D`, según la distancia a lo transitable; semilla fija.

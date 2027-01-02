@@ -17,6 +17,16 @@ var copas := PackedVector2Array()
 var terreno: ConstructorTerreno
 
 var rng := RandomNumberGenerator.new()
+var _cocido: TerrenoHorneado
+
+
+## Lo horneado de este tramo. Si no lo hay, uno vacío que los constructores van llenando al calcular.
+func cocido() -> TerrenoHorneado:
+	if _cocido == null:
+		_cocido = nivel.horneado_de(self) if nivel else null
+		if _cocido == null:
+			_cocido = TerrenoHorneado.new()
+	return _cocido
 
 
 ## El desplazamiento en el plano (la posición del nodo).

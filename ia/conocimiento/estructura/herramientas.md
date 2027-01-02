@@ -40,6 +40,8 @@ godot --path juego --script utilidades/hoja_contactos.gd -- <carpeta> <desde> <h
 - `generar_cuerno.gd`: sintetiza las tres variantes del cuerno del vigía; la elegida (la «c») está en `juego/audio/cuerno_vigia/`
   (`godot --headless --path juego -s res://utilidades/generar_cuerno.gd -- <carpeta>`).
 - `inspeccionar.gd`: imprime el árbol del caballero importado y sus animaciones.
+- `hornear_terreno.gd`: calcula el terreno de los tramos y lo guarda en `juego/datos/horneado/` ([escenario_tramos](escenario_tramos.md)).
+  Se lanza con `hornear.bat` desde la raíz (también en un worktree), después de cambiar un mapa o un constructor.
 
 ## Datos que no son código
 - `juego/datos/textos.csv` (+ `textos.es.translation`): todos los textos del juego con su clave; marcas de botón

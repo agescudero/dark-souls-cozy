@@ -9,8 +9,8 @@ const ORILLA := 1.0  ## m a cada lado del cauce en los que el terreno asoma sobr
 var _techos := {}
 
 
-func _init() -> void:
-	calcular()
+func _init(horneado: TerrenoHorneado = null) -> void:
+	calcular(horneado)
 
 
 func _zona() -> Rect2:
